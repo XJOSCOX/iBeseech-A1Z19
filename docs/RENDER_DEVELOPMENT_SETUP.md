@@ -1,0 +1,53 @@
+# Render Development Setup
+
+P3-T011 prepares the repository under D123. The owner provisions the service after independent review and explicit approval of the exact candidate commit. Render's web-service creation action starts the first build and deploy. Stop before that action while the approval gate is open. [Render web services](https://render.com/docs/web-services) · [Deployment checkpoint and recovery](HOSTED_BACKEND_DEPLOYMENT.md)
+
+## Dashboard configuration for the approved deployment
+
+| Setting | Required value |
+|---|---|
+| Source | GitHub repository `XJOSCOX/iBeseech-A1Z19`, tracked branch `main` |
+| Name and type | `ibeseech-api-dev`, Web Service |
+| Runtime and region | Native Node, Oregon |
+| Instance and root | Free, repository root with Root Directory left blank |
+| Health check path | `/health/ready` |
+| Auto-Deploy | Off. Verify before any subsequent push. |
+| Build | Use the exact command below |
+| Start | `npm start --workspace @ibeseech/api` |
+| HTTPS | Render-assigned hostname, recorded only after provisioning |
+
+The approved revision must be the checked `main` tip when creating the service. The build starts by checking Render's commit against the independently reviewed, owner-approved SHA. The check lives in the Dashboard build command so a different repository revision cannot replace it.
+
+```sh
+test -n "${APPROVED_DEPLOY_SHA:-}" && test "${RENDER_GIT_COMMIT:-}" = "$APPROVED_DEPLOY_SHA" || { echo 'Deploy revision is not approved.' >&2; exit 1; }; node --version && npm --version && npm ci --include=dev && npm run build:api
+```
+
+The pinned package and lockfile require Node 24.22.3 and npm 11.19.1. The build installs development tools from the root lockfile and builds configuration, generates Prisma, builds the database workspace, then compiles the API. The start command uses compiled JavaScript. Prisma generation performs no migration. The exact build ran successfully in WSL Ubuntu 24.04 against the checksum-verified official Linux distribution. Render's exact runtime selection remains subject to first-build verification. [Render Node version selection](https://render.com/docs/node-version) · [Node 24.22.3 release](https://nodejs.org/en/blog/release/v24.22.3) · [Task evidence](Tasks/In%20Progress/P3-T011.md#local-validation--2026-11-29)
+
+## Settings and certificate
+
+| Variable | Required value |
+|---|---|
+| `APP_NAME` | `iBeseech` |
+| `APP_ENV` | `development` |
+| `LOG_LEVEL` | `info` for routine validation. Successful health summaries are at trace. |
+| `HOSTED_LISTENER_ENABLED` | `true` only on the separately authorized hosted Development service |
+| `PORT`, `RENDER`, `RENDER_GIT_COMMIT` | Render supplies these. Leave them provider-managed. |
+| `NODE_VERSION` | `24.22.3` |
+| `APPROVED_DEPLOY_SHA` | The full SHA after independent review and explicit owner deployment approval |
+| `DATABASE_URL` | Enter the existing restricted runtime connection directly in Render. Use the dedicated Development session pooler on 5432 and the approved TLS mode. |
+| `NODE_EXTRA_CA_CERTS` | `/etc/secrets/supabase-ca.pem` |
+
+Once the deployment gate is satisfied, the owner adds a Render Secret File named `supabase-ca.pem` containing the existing Supabase project CA from the ignored local setup. The CA is public trust material. Render mounts it at the absolute path before startup. Enter only the runtime database URL through the provider Dashboard. Migration and bootstrap credentials, Supabase provider keys and the full local environment file stay outside this service. No registration capacity value is approved or needed. [Render environment and secret files](https://render.com/docs/configure-environment-variables) · [Supabase Development setup](SUPABASE_DEVELOPMENT_SETUP.md)
+
+## Listener and database boundaries
+
+The default listener is `127.0.0.1`, with sample local port 3100. Explicit process inputs `HOSTED_LISTENER_ENABLED=true`, `APP_ENV=development` and `RENDER=true` are required for `0.0.0.0`. The flags cannot be populated from the local environment file. The decimal provider port is validated and the documented Render-reserved ports are rejected in hosted mode. The real process fails closed if Node has loaded no extra CA. The existing PostgreSQL driver verifies the certificate and hostname and requires the approved identity and schema before HTTP opens.
+
+Render terminates public HTTPS at its edge and forwards HTTP to the service port. Leave Fastify proxy trust disabled. Forwarded headers do not establish identity, authority or client attribution. CORS remains disabled and the current public surface contains only health and standardized unknown-route responses, with noindex headers. User-facing activation remains gated, and D097's account restrictions remain in force. [Render network behavior](https://render.com/docs/web-services#connect-to-your-web-service) · [API health contracts](BACKEND_HEALTH_ENDPOINTS.md)
+
+Each process has at most two database connections against the runtime role's four-connection limit. A local process plus a single hosted instance can consume all four. A replacement can temporarily overlap the old instance, so stop the local API and any runtime-role diagnostic connections before an authorized deploy or rollback. Allow graceful shutdown to release the prior pool before starting other runtime sessions. The dedicated migration role and existing connection, query and readiness limits retain their separate controls. [Database integration](BACKEND_DATABASE_INTEGRATION.md)
+
+## Free service limitations
+
+Render documents Free Web Services in Oregon with 0.1 CPU and 512 MB RAM. Free instances can spin down after 15 minutes without inbound traffic and take about a minute to wake. The workspace shares 750 free instance-hours per calendar month. Build and bandwidth allowances are separate. Confirm the Free compute and workspace billing conditions in the Dashboard before provisioning. Do not enable paid capacity or artificial keep-alive traffic. The filesystem is ephemeral, provider restarts are possible, and a single Free instance has no scale-out or available shell access. Application and deployment logs are available in the Dashboard. The Hobby workspace log period is seven days. [Free service limits](https://render.com/docs/free) · [Compute plans](https://render.com/docs/compute-plans) · [Regions](https://render.com/docs/regions) · [Render logs](https://render.com/docs/logging)

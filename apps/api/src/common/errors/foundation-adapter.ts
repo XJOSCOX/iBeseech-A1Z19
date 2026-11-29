@@ -6,7 +6,7 @@ import { createRequestId, requestIdHeader } from '../request-correlation.js';
 import { sendHttpError, sendNotFound } from './http-error-handler.js';
 
 export class FoundationAdapter extends FastifyAdapter {
-  constructor(logger?: BackendLogger) {
+  constructor(logger?: BackendLogger, noIndex = false) {
     const complete = logger && requestCompletion(logger);
     super({
       logger: false,
@@ -18,6 +18,7 @@ export class FoundationAdapter extends FastifyAdapter {
         request: FastifyRequest,
         reply: FastifyReply,
       ) {
+        if (noIndex) reply.header('x-robots-tag', 'noindex, nofollow');
         if (complete) {
           const started = performance.now();
           reply.raw.once('finish', () => {
@@ -29,6 +30,7 @@ export class FoundationAdapter extends FastifyAdapter {
     });
     this.getInstance().addHook('onRequest', (request, reply, done) => {
       reply.header(requestIdHeader, request.id);
+      if (noIndex) reply.header('x-robots-tag', 'noindex, nofollow');
       done();
     });
     if (complete) {

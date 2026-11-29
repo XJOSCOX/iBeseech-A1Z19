@@ -132,7 +132,7 @@ test('a failed HTTP bind releases the already initialized database handle', asyn
         },
       }),
     ),
-    { message: 'API loopback listener could not start.' },
+    { message: 'API listener could not start.' },
   );
   assert.equal(closes, 1);
   assert.equal(blocker.listening, true);

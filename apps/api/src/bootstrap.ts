@@ -20,7 +20,10 @@ export async function createApiApplication(
   logger?: BackendLogger,
 ): Promise<NestFastifyApplication> {
   logger?.lifecycle('http.initialization.started');
-  const adapter = new FoundationAdapter(logger);
+  const adapter = new FoundationAdapter(
+    logger,
+    configuration.listenerHost === '0.0.0.0',
+  );
   let app: NestFastifyApplication | undefined;
   let failure: Error;
   try {
@@ -56,7 +59,7 @@ export async function createApiApplication(
 
 export class ApiListenerError extends Error {
   constructor() {
-    super('API loopback listener could not start.');
+    super('API listener could not start.');
   }
 }
 
@@ -67,9 +70,8 @@ export async function startApi(
 ): Promise<NestFastifyApplication> {
   const app = await createApiApplication(configuration, connect, logger);
   try {
-    const { port } = app.get<ApiConfiguration>(API_CONFIGURATION);
-    // Hosted network binding is enabled only by a later authorized task.
-    await app.listen({ port, host: '127.0.0.1' });
+    const { port, listenerHost } = app.get<ApiConfiguration>(API_CONFIGURATION);
+    await app.listen({ port, host: listenerHost });
     return app;
   } catch {
     logger?.lifecycle('http.listener.failed');

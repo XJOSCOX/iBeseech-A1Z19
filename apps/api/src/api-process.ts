@@ -1,4 +1,5 @@
 import process from 'node:process';
+import { getCACertificates } from 'node:tls';
 import { openDevelopmentRuntime } from '@ibeseech/database';
 import type { EnvironmentInput } from '@ibeseech/configuration/server';
 import { ApiListenerError, startApi } from './bootstrap.js';
@@ -26,6 +27,14 @@ export async function runApiProcess(
   }
   const logger = new BackendLogger(configuration);
   logger.lifecycle('application.configuration.validated');
+  if (
+    configuration.listenerHost === '0.0.0.0' &&
+    !getCACertificates('extra').length
+  ) {
+    logger.lifecycle('database.certificate_trust.missing');
+    process.exitCode = 1;
+    return;
+  }
   logger.lifecycle('application.started');
   let app: Awaited<ReturnType<typeof startApi>>;
   try {

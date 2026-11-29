@@ -1,5 +1,7 @@
 # Progress Register
 
+**P3-T011 is Awaiting Review and P3-T012 is Blocked under D123.** The repository candidate includes guarded Render binding, explicit CA trust and an exact-SHA build gate. All 66 tests passed on Windows and Ubuntu under WSL. The guarded Render build passed in WSL. Read-only Supabase validation used a local loopback fixture. Eleven prior tasks are Completed. Independent review and owner approval of the exact deployable SHA remain prerequisites for the owner’s service creation. [Render configuration](RENDER_DEVELOPMENT_SETUP.md) · [Deployment gate](HOSTED_BACKEND_DEPLOYMENT.md).
+
 **P3-T010 is Completed under D122. Eleven tasks are Completed and zero are active.** The owner confirmed both liveness paths returned alive and readiness returned ready. Independent review accepted the health and terminal correction commits within scope. [Final acceptance](Tasks/Completed/P3-T010.md#final-acceptance).
 
 **P3-T010 implementation evidence before acceptance.** Ten prior tasks were Completed. The local backend exposes process liveness and separate database readiness. All 61 tests passed. Live Supabase validation confirmed restricted TLS startup, one read-only query for six readiness requests, correlated responses and cleanup. Independent review and explicit owner acceptance were pending at the implementation push. [Health guide](BACKEND_HEALTH_ENDPOINTS.md) · [Task evidence](Tasks/Completed/P3-T010.md).

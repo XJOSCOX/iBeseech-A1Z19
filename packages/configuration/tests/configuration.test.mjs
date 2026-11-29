@@ -63,6 +63,7 @@ test('four explicit environment identifiers and default log level', () => {
       environment,
       port: 3000,
       logLevel: 'info',
+      listenerHost: '127.0.0.1',
     });
   }
   assert.equal(

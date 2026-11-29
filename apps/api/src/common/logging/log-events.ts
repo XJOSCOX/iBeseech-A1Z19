@@ -7,6 +7,7 @@ export const lifecycleEvents = {
   'application.shutdown.completed': ['info', 'application'],
   'application.shutdown.failed': ['error', 'application'],
   'database.initialization.started': ['info', 'database'],
+  'database.certificate_trust.missing': ['error', 'database'],
   'database.connection.established': ['info', 'database'],
   'database.connection.failed': ['error', 'database'],
   'database.cleanup.completed': ['info', 'database'],

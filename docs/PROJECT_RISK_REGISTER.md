@@ -46,3 +46,7 @@ Review the acceptable residual risk before any release gate that depends on a mi
 P3-T005 verified both Development connection profiles with the owner-supplied CA. It found broad public-schema default grants and a bootstrap role with RLS bypass. The Data API remains disabled. Require separately authorized privilege correction and isolated policy enforcement tests before application schema creation. Provider-side session credential revocation verification remains open under RISK-025. [Database inspection](PRISMA_DATABASE_SETUP.md#privileges-and-rls).
 
 P3-T005A was accepted under D113 and kept provider-managed catalog ownership and ACLs intact. The segregated application schema, restricted roles and rollback-only positive and negative fixtures address the Development privilege findings. Provider-internal TLS and the earlier RISK-025 credential verification remain open. [Task evidence](Tasks/Completed/P3-T005A.md).
+
+### Restricted Development hosting preparation
+
+P3-T011 addresses the overlap and unintended-release cases relevant to RISK-016, RISK-019 and RISK-024 with guarded binding, an exact-SHA build check and a four-connection budget across runtime processes. Render Free cold starts, shared quotas, provider restarts and actual deployed recovery remain unverified. RISK-025 and provider-internal TLS uncertainty remain open. [Deployment limits](RENDER_DEVELOPMENT_SETUP.md#free-service-limitations) · [Recovery](HOSTED_BACKEND_DEPLOYMENT.md#recovery).

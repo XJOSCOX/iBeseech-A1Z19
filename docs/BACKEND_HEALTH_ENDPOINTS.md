@@ -1,6 +1,6 @@
 # Backend Health Endpoints
 
-P3-T010 implements loopback-only HTTP probes under D121. The health module uses the existing NestJS database service, error contract and request logging. It uses one managed Prisma client and the existing two-connection pool. No credentials, configuration values, dependency identities or member information are returned.
+P3-T010 implemented local HTTP probes under D121. P3-T011 preserves loopback by default and prepares the same probes for an explicitly authorized Render Development listener. The health module uses the existing NestJS database service, error contract and request logging. It uses one managed Prisma client and the existing two-connection pool. No credentials, configuration values, dependency identities or member information are returned.
 
 | GET path | Meaning | Response |
 |---|---|---|
@@ -23,7 +23,7 @@ Successful health checks are logged at trace only. Failures keep their normal se
 
 ## Future Render health check
 
-Use `/health/ready` as the recommended HTTP health-check path for a separately approved Render web service because it verifies the critical database before the service receives traffic. Render uses its configured path both during deployment and for running instances. A sustained database outage can therefore remove the instance from routing and eventually trigger a restart. Review that trade-off during deployment approval. The loopback implementation does not configure or deploy Render. [Render health check behavior](https://render.com/docs/health-checks)
+Use `/health/ready` as the recommended HTTP health-check path for a separately approved Render web service because it verifies the critical database before the service receives traffic. Render uses its configured path both during deployment and for running instances. A sustained database outage can therefore remove the instance from routing and eventually trigger a restart. Review that trade-off during deployment approval. P3-T012 remains the separate deployment gate. [Deployment status](HOSTED_BACKEND_DEPLOYMENT.md). [Render health check behavior](https://render.com/docs/health-checks)
 
 ## Owner manual test
 

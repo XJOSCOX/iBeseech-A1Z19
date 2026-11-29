@@ -33,11 +33,20 @@ export function loadApiEnvironment(
     DATABASE_URL: input.DATABASE_URL,
   });
   const processFields = allowedFields(provided);
-  if (provided.APP_ENV !== undefined && provided.APP_ENV !== 'local') {
-    return processFields;
+  // Local dotenv values cannot opt in to public binding.
+  const hostedFields = {
+    HOSTED_LISTENER_ENABLED: provided.HOSTED_LISTENER_ENABLED,
+    RENDER: provided.RENDER,
+  };
+  if (
+    (provided.APP_ENV !== undefined && provided.APP_ENV !== 'local') ||
+    provided.RENDER === 'true' ||
+    provided.HOSTED_LISTENER_ENABLED === 'true'
+  ) {
+    return { ...processFields, ...hostedFields };
   }
   if (Object.values(processFields).every((value) => value !== undefined)) {
-    return processFields;
+    return { ...processFields, ...hostedFields };
   }
   let local: EnvironmentInput | undefined;
   try {
@@ -49,12 +58,13 @@ export function loadApiEnvironment(
       'code' in error &&
       error.code === 'ENOENT'
     ) {
-      return processFields;
+      return { ...processFields, ...hostedFields };
     }
   }
   // Filesystem and parser details stay outside the startup diagnostic.
   if (!local) throw new Error('API environment file could not be loaded.');
   return {
+    ...hostedFields,
     APP_NAME: processFields.APP_NAME ?? local.APP_NAME,
     APP_ENV: processFields.APP_ENV ?? local.APP_ENV,
     PORT: processFields.PORT ?? local.PORT,
@@ -66,7 +76,11 @@ export function loadApiEnvironment(
 export function readApiConfiguration(
   input: EnvironmentInput,
 ): ApiConfiguration {
-  const result = parseServerConfiguration(applicationFields(input));
+  const result = parseServerConfiguration({
+    ...applicationFields(input),
+    HOSTED_LISTENER_ENABLED: input.HOSTED_LISTENER_ENABLED,
+    RENDER: input.RENDER,
+  });
   if (result.status !== 'ready') {
     throw new Error('API application configuration is invalid.');
   }

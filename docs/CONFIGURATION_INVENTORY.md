@@ -114,6 +114,7 @@ G = Governed business. O = Operational. I = Infrastructure. A stated approved ca
 | CFG-077 | I | Environment registration ceiling (`LIMIT_USER`) | Proposed 10000, no separators. Missing/malformed/invalid fails closed for new admission. | P3 contract, P4 admission / I | [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md) | P3 parses strict decimal capacity without a fallback. Revision and continuity are validated with P4 admission. | Required control approved. Initial value/range pending OD-057. |
 | CFG-078 | G | Global operational registration capacity | Founder or explicitly authorized staff, never above the environment ceiling | P5 / A | [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md) | Audit scoped changes and atomically apply effective lower limit | Publication details pending OD-027/048/057. |
 | CFG-079 | O | Registration capacity advisory thresholds | Proposed 75%, 90%, 95%, 100% | P5/P11 / S | [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md) | Alert scoped recipients at deduplicated crossings | Proposal pending OD-058. |
+| CFG-080 | I | Restricted Render listener, certificate and exact revision | Default loopback. Explicit hosted Development process opt-in only. | P3-T011/P3-T012 / I | [Render Development setup](RENDER_DEVELOPMENT_SETUP.md) | Validate provider marker, port and Node CA loading. Require provider build SHA match and exact deployment approval. | Repository preparation under D123. Deployment separate. |
 
 ## Protected rules
 

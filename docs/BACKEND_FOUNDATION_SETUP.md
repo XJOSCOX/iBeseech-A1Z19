@@ -7,7 +7,7 @@ P3-T006 implements the private `@ibeseech/api` workspace under `apps/api/`. The 
 | Path within `apps/api` | Purpose |
 |---|---|
 | `src/main.ts`, `src/api-process.ts` | Compiled entry point, fixed diagnostics and process shutdown signals |
-| `src/bootstrap.ts` | Nest creation, Fastify initialization, loopback binding and startup cleanup |
+| `src/bootstrap.ts` | Nest creation, Fastify initialization, validated binding and startup cleanup |
 | `src/app.module.ts` | Modular root and explicit injected configuration |
 | `src/config/api-configuration.ts` | Core field selection, environment precedence and existing server-side parser |
 | `src/database/database.module.ts`, `src/database/database.service.ts` | Nest dependency injection and lifecycle ownership of the Prisma runtime |
@@ -24,7 +24,7 @@ The configuration boundary selects `APP_NAME`, `APP_ENV`, `PORT`, and `LOG_LEVEL
 2. With no explicit environment or with `APP_ENV=local`, missing fields may fall back to the ignored repository-root `.env`. The path is resolved relative to the API module and works from other working directories. Only the four application fields and `DATABASE_URL` leave the loader. If all five are supplied by the process, the file is skipped.
 3. With explicit `development`, `staging` or `production`, supply the core settings and `DATABASE_URL` through the process environment. The database connector accepts only local and authorized Development profiles. The loader skips the local file. Hosted deployments can inject these settings without changing the parser or the configuration provider.
 
-Application construction initializes Nest and Fastify and verifies database identity before binding a socket. The process entry point separately opens the validated port on **127.0.0.1**. The host is fixed for this phase. Non-loopback binding requires a separately authorized hosting task with validated listener settings. CORS and proxy trust are disabled. P3-T010 exposes only the local health, liveness and readiness routes. Product, Swagger and administrative routes remain deferred. Unmapped HTTP requests return the [standardized P3-T008 404](BACKEND_ERROR_HANDLING.md) and omit the URL. [P3-T009 structured logging](BACKEND_STRUCTURED_LOGGING.md) correlates requests and emits safe lifecycle events.
+Application construction initializes Nest and Fastify and verifies database identity before binding a socket. The process opens the validated port on **127.0.0.1** by default. P3-T011 prepares binding to **0.0.0.0** only for explicit process-authorized Render Development. Deployment remains separately gated. [Hosted settings](RENDER_DEVELOPMENT_SETUP.md). CORS and proxy trust are disabled. P3-T010 exposes only the local health, liveness and readiness routes. Product, Swagger and administrative routes remain deferred. Unmapped HTTP requests return the [standardized P3-T008 404](BACKEND_ERROR_HANDLING.md) and omit the URL. [P3-T009 structured logging](BACKEND_STRUCTURED_LOGGING.md) correlates requests and emits safe lifecycle events.
 
 The process handles SIGINT and SIGTERM by closing the Nest application and releasing the database pool once. Bind failures close the attempted application and exit with a safe message. Compiled process tests verify port release and successful shutdown, including on Windows through a test-only signal event bridge.
 

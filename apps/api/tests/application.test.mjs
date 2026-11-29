@@ -63,6 +63,8 @@ test('loads local defaults, preserves explicit process values and discards unrel
       PORT: '4311',
       LOG_LEVEL: 'warn',
       DATABASE_URL: undefined,
+      HOSTED_LISTENER_ENABLED: undefined,
+      RENDER: undefined,
     },
   );
   assert.equal(loadApiEnvironment({ PORT: '' }, local).PORT, '');
@@ -106,6 +108,7 @@ test('initializes the real Nest module with Fastify, no listener, and no provide
   assert.equal(app.get(API_CONFIGURATION), configuration);
   assert.deepEqual(Object.keys(configuration).sort(), [
     'environment',
+    'listenerHost',
     'logLevel',
     'name',
     'port',
