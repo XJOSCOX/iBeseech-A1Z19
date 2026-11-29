@@ -1,0 +1,46 @@
+package com.ibeseech.app.core.preferences
+
+import android.content.Context
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.ibeseech.app.core.designsystem.theme.AppearanceMode
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import java.io.IOException
+
+private val Context.foundationDataStore by preferencesDataStore(
+    name = "foundation_display",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
+
+internal class FoundationPreferences(
+    private val store: DataStore<Preferences>,
+) {
+    constructor(context: Context) : this(context.applicationContext.foundationDataStore)
+
+    val appearance =
+        store.data
+            .catch { failure -> if (failure is IOException) emit(emptyPreferences()) else throw failure }
+            .map { AppearanceMode.fromPreference(it[APPEARANCE]) }
+
+    suspend fun setAppearance(mode: AppearanceMode) {
+        store.edit { it[APPEARANCE] = mode.preferenceValue }
+    }
+
+    private companion object {
+        val APPEARANCE = stringPreferencesKey("appearance")
+    }
+}
+
+internal data class AppearanceControls(
+    val mode: AppearanceMode,
+    val select: (AppearanceMode) -> Unit,
+)
+
+internal val LocalAppearanceControls = staticCompositionLocalOf<AppearanceControls?> { null }

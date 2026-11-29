@@ -59,6 +59,7 @@ internal fun FoundationContent(
             Text(stringResource(R.string.showcase_detail), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.app_build_version, configuration.versionName, configuration.versionCode))
             FoundationDivider()
+            AppearancePicker()
             FoundationCard {
                 Text(stringResource(R.string.showcase_feedback), style = MaterialTheme.typography.titleMedium)
                 val colors = LocalFeedbackColors.current

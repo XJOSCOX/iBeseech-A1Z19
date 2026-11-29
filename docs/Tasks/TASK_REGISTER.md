@@ -11,7 +11,7 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 | Active tasks | 3 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 2 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 15 |
 
@@ -37,8 +37,8 @@ Completion percentage: **83.3%** (fifteen accepted completions out of eighteen r
 | P3 | Application Foundation / Android | P3-T013 | Native Android Foundation | 13 | P3-T011 and P3-T012 Completed. D101/D126/D127 | Completed | [Task](Completed/P3-T013.md) | D127, 2026-11-29 | [Android foundation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/b4a14e98377902f2023e518ff57169ccefb75b49) | Android build, unit test, Lint, ktlint and APK inspection passed | Accepted within reviewed scope | Explicit, D128 | 2026-11-29 | Instrumentation execution and native API connectivity carry forward. |
 | P3 | Application Foundation / Android | P3-T014 | Android Environment Configuration | 14 | P3-T013 prerequisite checks. D125/D127 | Completed | [Task](Completed/P3-T014.md) | D127, 2026-11-29 | [Environment configuration](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/348be096798c83c1d4005ad813f5565025eae338) | Both APKs built, six JVM tests passed, Lint and ktlint passed. | Accepted within reviewed scope | Explicit, D128 | 2026-11-29 | Instrumentation execution and native API connectivity carry forward. |
 
-| P3 | Application Foundation / Android | P3-T015 | Android Design System | 15 | P3-T013 and P3-T014 Completed | Awaiting Review | [Task](In%20Progress/P3-T015.md) | D130, 2026-11-29 | Design system commit | Twelve JVM cases passed, both instrumentation APKs compiled | Pending | Pending | — | Individual validation and owner review pending. |
-| P3 | Application Foundation / Android | P3-T016 | Light, Dark and System Themes | 16 | P3-T015 passing validation | In Progress | [Task](In%20Progress/P3-T016.md) | D130, 2026-11-29 | Pending evidence | Pending | Pending | Pending | — | Individual validation and owner review pending. |
+| P3 | Application Foundation / Android | P3-T015 | Android Design System | 15 | P3-T013 and P3-T014 Completed | Awaiting Review | [Task](In%20Progress/P3-T015.md) | D130, 2026-11-29 | [Design system](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/9cbe933b793b5f0722112ab46cc1b8e0b162d450) | Twelve JVM cases passed, both instrumentation APKs compiled | Pending | Pending | — | Individual validation and owner review pending. |
+| P3 | Application Foundation / Android | P3-T016 | Light, Dark and System Themes | 16 | P3-T015 passing validation | Awaiting Review | [Task](In%20Progress/P3-T016.md) | D130, 2026-11-29 | Appearance implementation commit | Eighteen JVM cases passed, both instrumentation APKs compiled | Pending | Pending | — | Individual validation and owner review pending. |
 | P3 | Application Foundation / Android | P3-T017 | Localization Foundation | 17 | P3-T016 passing validation | In Progress | [Task](In%20Progress/P3-T017.md) | D130, 2026-11-29 | Pending evidence | Pending | Pending | Pending | — | Individual validation and owner review pending. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.

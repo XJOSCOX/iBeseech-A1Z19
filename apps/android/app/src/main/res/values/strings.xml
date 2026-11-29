@@ -24,4 +24,9 @@
     <string name="showcase_error_detail">An example of an error state.</string>
     <string name="showcase_dialog_title">Sample dialog</string>
     <string name="showcase_dialog_detail">This dialog demonstrates the shared component.</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_system">System</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="preference_save_error">Could not save your preference. Try again.</string>
 </resources>
