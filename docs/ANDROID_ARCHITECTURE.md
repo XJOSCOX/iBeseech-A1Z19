@@ -42,3 +42,5 @@ P3-T019 validates backend HTTP error envelopes and uses the Android string catal
 P3-T020 supplies a Development-only Navigation Compose shell. Verify future session and eligibility gates before any Production member graph can exist. [Android navigation](ANDROID_NAVIGATION.md).
 
 See the [device integration matrix](ANDROID_DEVICE_INTEGRATION_TESTING.md) for emulator results and the remaining physical-phone checks.
+
+D137–D138 add a Development-only typed legal entry graph and installation welcome preference. The P4 authenticated graph and enforceable acceptance remain separate. [Android entry](ANDROID_ENTRY_EXPERIENCE.md).

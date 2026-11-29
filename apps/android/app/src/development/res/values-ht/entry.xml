@@ -1,0 +1,24 @@
+<resources>
+    <string name="entry_welcome_title">Byenveni sou iBeseech</string>
+    <string name="entry_welcome_description">Anvan w kontinye, li règleman ki esplike kijan iBeseech fonksyone ak kijan nou trete enfòmasyon w yo.</string>
+    <string name="entry_age">Pou granmoun ki gen 18 an oswa plis.</string>
+    <string name="entry_terms">Kondisyon itilizasyon</string>
+    <string name="entry_privacy">Règleman sou vi prive</string>
+    <string name="entry_cookies">Règleman sou bonbon</string>
+    <string name="entry_agree_terms">Mwen dakò ak Kondisyon itilizasyon yo.</string>
+    <string name="entry_acknowledge_privacy">Mwen rekonèt mwen pran konesans de Règleman sou vi prive a.</string>
+    <string name="entry_continue">Kontinye</string>
+    <string name="entry_documents_unavailable">Gen yon règleman obligatwa ki pa disponib. Mete aplikasyon an ajou epi eseye ankò.</string>
+    <string name="entry_login_title">Konekte sou iBeseech</string>
+    <string name="entry_login_preview_notice">Koneksyon an pa disponib pou kounye a. Chan ki anba yo la sèlman pou montre kijan sa ap parèt.</string>
+    <string name="entry_email">Adrès imèl</string>
+    <string name="entry_password">Modpas</string>
+    <string name="entry_sign_in">Konekte</string>
+    <string name="entry_login_policy_notice">Lè w kontinye, ou dakò ak Kondisyon itilizasyon nou yo epi ou rekonèt ou pran konesans de Règleman sou vi prive nou an ak Règleman sou bonbon nou an.</string>
+    <string name="entry_open_preview">Louvri apèsi devlopman an</string>
+    <string name="entry_back">Tounen</string>
+    <string name="entry_draft_version">Vèsyon bouyon %1$s</string>
+    <string name="entry_document_language">Lang dokiman an: %1$s</string>
+    <string name="entry_document_fallback">Bouyon sa a disponib nan lang %1$s.</string>
+    <string name="entry_reset">Rekòmanse apèsi akey la</string>
+</resources>

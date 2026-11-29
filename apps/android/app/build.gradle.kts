@@ -1,3 +1,6 @@
+import java.nio.ByteBuffer
+import java.security.MessageDigest
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -47,6 +50,14 @@ android {
 }
 
 androidComponents {
+    onVariants(selector().withFlavor("environment" to "development")) { variant ->
+        val policyDirectory = layout.projectDirectory.dir("../../../docs/legal")
+        val policies =
+            tasks.register<GenerateDevelopmentPolicies>("generateDevelopmentPolicyAssets") {
+                sources.from(listOf("Terms-of-Service.md", "Privacy-Policy.md", "Cookie-Policy.md").map(policyDirectory::file))
+            }
+        variant.sources.assets?.addGeneratedSourceDirectory(policies, GenerateDevelopmentPolicies::outputDirectory)
+    }
     beforeVariants { variant ->
         variant.enable = variant.buildType == "debug" &&
             ("environment" to "development") in variant.productFlavors
@@ -78,4 +89,57 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+@CacheableTask
+abstract class GenerateDevelopmentPolicies : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val documents =
+            linkedMapOf(
+                "terms-of-service" to "Terms-of-Service.md",
+                "privacy-policy" to "Privacy-Policy.md",
+                "cookie-policy" to "Cookie-Policy.md",
+            )
+        val files = sources.files.associateBy { it.name }
+        val assets = outputDirectory.dir("policies").get().asFile
+        check(assets.mkdirs() || assets.isDirectory)
+        val manifest =
+            documents.map { (id, name) ->
+                val input = checkNotNull(files[name]) { "Required policy missing: $name" }
+                check(input.isFile && input.length() in 1..262_144) { "Invalid policy: $name" }
+                val bytes = input.readBytes()
+                val markdown =
+                    Charsets.UTF_8
+                        .newDecoder()
+                        .decode(ByteBuffer.wrap(bytes))
+                        .toString()
+                val lines =
+                    markdown
+                        .lineSequence()
+                        .filter { it.isNotBlank() }
+                        .take(3)
+                        .toList()
+                val title = lines.firstOrNull()?.takeIf { it.startsWith("# ") }?.removePrefix("# ")
+                val metadata = lines.getOrNull(1)?.split(" | ")
+                val version = metadata?.firstOrNull()?.removePrefix("**Version ")
+                check(
+                    lines.size == 3 && !title.isNullOrBlank() && '\t' !in title &&
+                        version != null && version.matches(Regex("[0-9]+(?:\\.[0-9]+)+")) &&
+                        metadata != null && metadata.size == 3 && metadata[1] == "English" &&
+                        metadata[2].startsWith("Draft ") && metadata[2].endsWith("**"),
+                ) { "Invalid policy draft metadata: $name" }
+                val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+                assets.resolve("$id-en.md").writeBytes(bytes)
+                listOf(id, "en", version, "draft", hash, title).joinToString("\t")
+            }
+        assets.resolve("index.tsv").writeText(manifest.joinToString("\n", postfix = "\n"))
+    }
 }

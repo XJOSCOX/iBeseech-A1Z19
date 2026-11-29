@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. P3-T018 and P3-T019 are Completed under D134. P3-T020 and P3-T021 are Completed under D136. No implementation task is active. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. P3-T018 and P3-T019 are Completed under D134. P3-T020 and P3-T021 are Completed under D136. P3-T021A is Awaiting Review as the sole active task under D137–D138. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -8,14 +8,14 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 0 |
+| Active tasks | 1 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 22 |
 
-Completion percentage: **100%** (twenty-two accepted completions out of twenty-two registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Completion percentage: **95.7%** (twenty-two accepted completions out of twenty-three registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -46,6 +46,8 @@ Completion percentage: **100%** (twenty-two accepted completions out of twenty-t
 
 | P3 | Application Foundation / Android | P3-T020 | Android Navigation Foundation | 20 | D134 and D132 | Completed | [Task](Completed/P3-T020.md) | D135, 2026-11-29 | [Navigation implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/e0fdc7485282366c1c0f39875082fe09777fd612) | 56 unique JVM cases passed, 11 instrumentation cases compiled | Accepted within reviewed documentation | Explicit, D136 | 2026-11-29 | Individual physical-phone checks remain unconfirmed. |
 | P3 | Application Foundation / Android | P3-T021 | Physical Device Integration Testing | 21 | P3-T020 passing local validation | Completed | [Task](Completed/P3-T021.md) | D135, 2026-11-29 | [Device evidence](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/b661e87e3665ae212932ee5ee54be93aa905e508) | 56 JVM, 66 backend and 12 authorized emulator cases passed | Accepted within reviewed documentation | Explicit, D136 | 2026-11-29 | Individual physical-phone checks remain unconfirmed. |
+
+| P3 | Application Foundation / Android | P3-T021A | Android Legal Entry and Authentication Preview | 21A | P3-T020 and P3-T021 Completed, D132 and D137–D138 | Awaiting Review | [Task](In%20Progress/P3-T021A.md) | D137–D138, 2026-11-29 | Android entry implementation commit | 62 JVM, 17 emulator and 66 backend cases passed | Pending | Pending | — | Independent review and physical phone evidence pending. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

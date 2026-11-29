@@ -1,0 +1,24 @@
+<resources>
+    <string name="entry_welcome_title">Ti diamo il benvenuto su iBeseech</string>
+    <string name="entry_welcome_description">Prima di continuare, consulta le informative su come funziona iBeseech e su come trattiamo i tuoi dati.</string>
+    <string name="entry_age">Per persone di almeno 18 anni.</string>
+    <string name="entry_terms">Termini di servizio</string>
+    <string name="entry_privacy">Informativa sulla privacy</string>
+    <string name="entry_cookies">Informativa sui cookie</string>
+    <string name="entry_agree_terms">Accetto i Termini di servizio.</string>
+    <string name="entry_acknowledge_privacy">Dichiaro di aver preso visione dell’informativa sulla privacy.</string>
+    <string name="entry_continue">Continua</string>
+    <string name="entry_documents_unavailable">Un documento obbligatorio non è disponibile. Aggiorna l’app e riprova.</string>
+    <string name="entry_login_title">Accedi a iBeseech</string>
+    <string name="entry_login_preview_notice">L’accesso non è al momento disponibile. I campi qui sotto sono solo di anteprima.</string>
+    <string name="entry_email">Indirizzo e-mail</string>
+    <string name="entry_password">Password</string>
+    <string name="entry_sign_in">Accedi</string>
+    <string name="entry_login_policy_notice">Continuando, accetti i nostri Termini di servizio e dichiari di aver preso visione dell’informativa sulla privacy e dell’informativa sui cookie.</string>
+    <string name="entry_open_preview">Apri anteprima di sviluppo</string>
+    <string name="entry_back">Indietro</string>
+    <string name="entry_draft_version">Versione preliminare %1$s</string>
+    <string name="entry_document_language">Lingua del documento: %1$s</string>
+    <string name="entry_document_fallback">Questa bozza è disponibile in %1$s.</string>
+    <string name="entry_reset">Ripristina l’anteprima di benvenuto</string>
+</resources>

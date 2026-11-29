@@ -62,3 +62,5 @@ Profile includes:
 Notifications and safety resources must remain easily accessible.
 
 The P3-T020 preview implements only the ordered destination placeholders and preserves the approved functional scope for later tasks. [Android navigation](ANDROID_NAVIGATION.md).
+
+D138 distinguishes the one-time local welcome, subsequent login and future authenticated navigation. The five tabs are reachable only through an explicit Development preview until protected P4 gates exist. [Android entry](ANDROID_ENTRY_EXPERIENCE.md).

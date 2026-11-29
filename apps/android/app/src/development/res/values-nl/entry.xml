@@ -1,0 +1,24 @@
+<resources>
+    <string name="entry_welcome_title">Welkom bij iBeseech</string>
+    <string name="entry_welcome_description">Lees voordat je doorgaat hoe iBeseech werkt en hoe we met je informatie omgaan.</string>
+    <string name="entry_age">Voor volwassenen van 18 jaar en ouder.</string>
+    <string name="entry_terms">Gebruiksvoorwaarden</string>
+    <string name="entry_privacy">Privacybeleid</string>
+    <string name="entry_cookies">Cookiebeleid</string>
+    <string name="entry_agree_terms">Ik ga akkoord met de Gebruiksvoorwaarden.</string>
+    <string name="entry_acknowledge_privacy">Ik heb kennisgenomen van het Privacybeleid.</string>
+    <string name="entry_continue">Doorgaan</string>
+    <string name="entry_documents_unavailable">Een verplicht document is niet beschikbaar. Werk de app bij en probeer het opnieuw.</string>
+    <string name="entry_login_title">Inloggen bij iBeseech</string>
+    <string name="entry_login_preview_notice">Inloggen is momenteel niet mogelijk. De velden hieronder zijn alleen een voorbeeld.</string>
+    <string name="entry_email">E-mailadres</string>
+    <string name="entry_password">Wachtwoord</string>
+    <string name="entry_sign_in">Inloggen</string>
+    <string name="entry_login_policy_notice">Door verder te gaan, ga je akkoord met onze Gebruiksvoorwaarden en bevestig je dat je kennis hebt genomen van ons Privacybeleid en Cookiebeleid.</string>
+    <string name="entry_open_preview">Ontwikkelvoorbeeld openen</string>
+    <string name="entry_back">Terug</string>
+    <string name="entry_draft_version">Conceptversie %1$s</string>
+    <string name="entry_document_language">Taal van het document: %1$s</string>
+    <string name="entry_document_fallback">Dit concept is beschikbaar in het %1$s.</string>
+    <string name="entry_reset">Welkomstvoorbeeld herstellen</string>
+</resources>

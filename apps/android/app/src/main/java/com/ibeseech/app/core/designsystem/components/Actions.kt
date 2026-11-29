@@ -22,13 +22,14 @@ import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 internal fun PrimaryButton(
     label: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
 ) {
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = Modifier.sizeIn(minHeight = DesignTokens.touchTarget),
+        modifier = modifier.sizeIn(minHeight = DesignTokens.touchTarget),
         colors =
             ButtonDefaults.buttonColors(
                 disabledContentColor = LocalFeedbackColors.current.disabledText,

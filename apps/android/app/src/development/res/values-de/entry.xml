@@ -1,0 +1,24 @@
+<resources>
+    <string name="entry_welcome_title">Willkommen bei iBeseech</string>
+    <string name="entry_welcome_description">Lies vor dem Fortfahren die Richtlinien zur Funktionsweise von iBeseech und zum Umgang mit deinen Daten.</string>
+    <string name="entry_age">Für Erwachsene ab 18 Jahren.</string>
+    <string name="entry_terms">Nutzungsbedingungen</string>
+    <string name="entry_privacy">Datenschutzerklärung</string>
+    <string name="entry_cookies">Cookie-Richtlinie</string>
+    <string name="entry_agree_terms">Ich stimme den Nutzungsbedingungen zu.</string>
+    <string name="entry_acknowledge_privacy">Ich habe die Datenschutzerklärung zur Kenntnis genommen.</string>
+    <string name="entry_continue">Weiter</string>
+    <string name="entry_documents_unavailable">Eine erforderliche Richtlinie ist nicht verfügbar. Aktualisiere die App und versuche es erneut.</string>
+    <string name="entry_login_title">Bei iBeseech anmelden</string>
+    <string name="entry_login_preview_notice">Die Anmeldung ist derzeit nicht verfügbar. Die folgenden Felder dienen nur der Vorschau.</string>
+    <string name="entry_email">E-Mail-Adresse</string>
+    <string name="entry_password">Passwort</string>
+    <string name="entry_sign_in">Anmelden</string>
+    <string name="entry_login_policy_notice">Wenn du fortfährst, stimmst du unseren Nutzungsbedingungen zu und bestätigst, dass du unsere Datenschutzerklärung und Cookie-Richtlinie zur Kenntnis genommen hast.</string>
+    <string name="entry_open_preview">Entwicklungsvorschau öffnen</string>
+    <string name="entry_back">Zurück</string>
+    <string name="entry_draft_version">Entwurfsversion %1$s</string>
+    <string name="entry_document_language">Sprache des Dokuments: %1$s</string>
+    <string name="entry_document_fallback">Dieser Entwurf ist auf %1$s verfügbar.</string>
+    <string name="entry_reset">Willkommensvorschau zurücksetzen</string>
+</resources>

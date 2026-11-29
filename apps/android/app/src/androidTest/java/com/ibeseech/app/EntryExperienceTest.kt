@@ -1,0 +1,95 @@
+package com.ibeseech.app
+
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.test.espresso.Espresso.pressBack
+import com.ibeseech.app.core.preferences.FoundationPreferences
+import com.ibeseech.app.feature.entry.WelcomePreference
+import com.ibeseech.app.feature.entry.legal.PolicyId
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+class EntryExperienceTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+    private lateinit var preference: WelcomePreference
+    private var original = false
+
+    @Before
+    fun beginAtWelcome() =
+        runBlocking {
+            preference = WelcomePreference(compose.activity)
+            original = preference.completed.first()
+            preference.setCompleted(false)
+            compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-welcome") }
+        }
+
+    @After
+    fun restorePreference() = runBlocking { preference.setCompleted(original) }
+
+    @Test
+    fun welcomeRequiresBothControlsAndRestoresSelectionAfterReading() {
+        compose.onNodeWithTag("entry-continue").assertIsNotEnabled()
+        compose.clickEntry("entry-agree-terms")
+        compose.onNodeWithTag("entry-continue").assertIsNotEnabled()
+        compose.clickEntry("entry-policy-terms-of-service")
+        compose.onNodeWithTag("legal-viewer").assertExists()
+        pressBack()
+        compose.onNodeWithTag("entry-agree-terms").assertIsOn()
+        compose.clickEntry("entry-acknowledge-privacy")
+        compose.onNodeWithTag("entry-continue").assertIsEnabled()
+        compose.clickEntry("entry-continue")
+        compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-login") }
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("entry-login").assertExists()
+    }
+
+    @Test
+    fun loginOffersReadOnlyPoliciesAndDisabledAuthentication() {
+        completeWelcome()
+        compose.onNodeWithTag("entry-sign-in").assertIsNotEnabled()
+        for (id in PolicyId.entries) {
+            compose.clickEntry("entry-policy-" + id.identifier)
+            compose.onNodeWithTag("legal-viewer").assertExists()
+            if (id == PolicyId.COOKIES) compose.onNodeWithTag("legal-table").assertExists()
+            compose.clickEntry("entry-back")
+            compose.onNodeWithTag("entry-login").assertExists()
+        }
+        runBlocking { assertEquals(true, preference.completed.first()) }
+    }
+
+    @Test
+    fun explicitPreviewReturnsToLoginAndResetPreservesDisplayPreferences() {
+        val display = FoundationPreferences(compose.activity)
+        val before = runBlocking { display.display.first() }
+        compose.openDashboard()
+        compose.onNodeWithTag("preview-tab-DISCOVER").assertExists()
+        pressBack()
+        compose.onNodeWithTag("entry-login").assertExists()
+        compose.clickEntry("entry-open-preview")
+        compose.clickEntry("preview-open-tools")
+        compose.clickEntry("entry-reset")
+        compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-welcome") }
+        compose.onNodeWithTag("entry-continue").assertIsNotEnabled()
+        runBlocking {
+            assertFalse(preference.completed.first())
+            assertEquals(before, display.display.first())
+        }
+    }
+
+    private fun completeWelcome() {
+        compose.clickEntry("entry-agree-terms")
+        compose.clickEntry("entry-acknowledge-privacy")
+        compose.clickEntry("entry-continue")
+        compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-login") }
+    }
+}

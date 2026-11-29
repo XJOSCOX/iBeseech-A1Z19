@@ -2,6 +2,7 @@ package com.ibeseech.app
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.isDisplayed
@@ -18,6 +19,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
@@ -27,6 +29,7 @@ import com.ibeseech.app.navigation.EventsHome
 import com.ibeseech.app.navigation.EventsTab
 import com.ibeseech.app.navigation.LikesHome
 import com.ibeseech.app.navigation.LikesTab
+import com.ibeseech.app.navigation.PreviewNavigation
 import com.ibeseech.app.navigation.PreviewTab
 import com.ibeseech.app.navigation.selectPreviewTab
 import kotlinx.serialization.Serializable
@@ -41,7 +44,7 @@ class NavigationStateTest {
     @Test
     fun savedStateRestoresSelectedTab() {
         val restoration = StateRestorationTester(compose)
-        restoration.setContent { IbeseechApp(dark = false, saveFailed = false) }
+        restoration.setContent { IbeseechTheme(dark = false) { PreviewNavigation(Modifier, AppConfiguration.current) } }
         select(PreviewTab.EVENTS)
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithTag("preview-tab-EVENTS").assertIsSelected()
@@ -54,7 +57,9 @@ class NavigationStateTest {
         compose.setContent {
             val current = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(current.density, fontScale = 1.6f)) {
-                FoundationLocale(language.value) { IbeseechApp(dark = dark.value, saveFailed = false) }
+                FoundationLocale(
+                    language.value,
+                ) { IbeseechTheme(dark = dark.value) { PreviewNavigation(Modifier, AppConfiguration.current) } }
             }
         }
         select(PreviewTab.CHATS)

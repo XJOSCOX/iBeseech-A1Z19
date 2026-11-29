@@ -7,12 +7,30 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.Lifecycle
+import com.ibeseech.app.feature.entry.WelcomePreference
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class DevelopmentLifecycleTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    private lateinit var welcome: WelcomePreference
+    private var originalCompletion = false
+
+    @Before
+    fun enterDashboard() {
+        welcome = WelcomePreference(compose.activity)
+        originalCompletion = runBlocking { welcome.completed.first() }
+        compose.openDashboard()
+    }
+
+    @After
+    fun restoreWelcome() = runBlocking { welcome.setCompleted(originalCompletion) }
 
     @Test
     fun backgroundAndResumePreserveTheSelectedTabAndToolsReturn() {

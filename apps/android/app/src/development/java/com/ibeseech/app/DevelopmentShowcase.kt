@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ibeseech.app.core.config.AppConfiguration
@@ -42,6 +43,7 @@ import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 internal fun DevelopmentShowcase(
     modifier: Modifier,
     configuration: AppConfiguration,
+    resetWelcome: (() -> Unit)? = null,
 ) {
     var input by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -60,6 +62,9 @@ internal fun DevelopmentShowcase(
             Text(stringResource(R.string.showcase_detail), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.app_build_version, configuration.versionName, configuration.versionCode))
             FoundationDivider()
+            if (resetWelcome != null) {
+                FoundationTextButton(stringResource(R.string.entry_reset), resetWelcome, modifier = Modifier.testTag("entry-reset"))
+            }
             AppearancePicker()
             LanguagePicker()
             if (!LocalInspectionMode.current) ConnectivityShowcase(configuration)

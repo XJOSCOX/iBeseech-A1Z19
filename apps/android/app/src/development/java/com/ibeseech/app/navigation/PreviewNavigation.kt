@@ -30,6 +30,7 @@ import com.ibeseech.app.feature.preview.FeaturePlaceholder
 internal fun PreviewNavigation(
     modifier: Modifier,
     configuration: AppConfiguration,
+    resetWelcome: (() -> Unit)? = null,
 ) {
     val controller = rememberNavController()
     val entry by controller.currentBackStackEntryAsState()
@@ -72,7 +73,7 @@ internal fun PreviewNavigation(
             previewTab<EventsTab, EventsHome>(PreviewTab.EVENTS, EventsHome)
             previewTab<ChatsTab, ChatsHome>(PreviewTab.CHATS, ChatsHome)
             previewTab<ProfileTab, ProfileHome>(PreviewTab.PROFILE, ProfileHome)
-            composable<DevelopmentTools> { DevelopmentShowcase(Modifier, configuration) }
+            composable<DevelopmentTools> { DevelopmentShowcase(Modifier, configuration, resetWelcome) }
         }
     }
 }

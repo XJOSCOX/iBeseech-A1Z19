@@ -1,0 +1,156 @@
+package com.ibeseech.app.feature.entry
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.ibeseech.app.R
+import com.ibeseech.app.core.config.AppConfiguration
+import com.ibeseech.app.core.designsystem.components.LoadingIndicator
+import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import com.ibeseech.app.feature.entry.legal.LegalViewer
+import com.ibeseech.app.feature.entry.legal.PolicyId
+import com.ibeseech.app.feature.entry.legal.PolicyLibrary
+import com.ibeseech.app.navigation.PreviewNavigation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import java.io.IOException
+
+@Serializable private data object Welcome
+
+@Serializable private data object Login
+
+@Serializable private data class ReadPolicy(
+    val id: PolicyId,
+)
+
+@Serializable private data object DashboardPreview
+
+@Composable
+internal fun EntryNavigation(
+    modifier: Modifier,
+    configuration: AppConfiguration,
+) {
+    val context = LocalContext.current.applicationContext
+    val preference = remember(context) { WelcomePreference(context) }
+    val completed by preference.completed.collectAsStateWithLifecycle(initialValue = null)
+    val policies by produceState<PolicyLibrary?>(null, context) {
+        value =
+            withContext(Dispatchers.IO) {
+                PolicyLibrary.load { path -> context.assets.open(path).use { it.readBytes() } }
+            }
+    }
+    val saved = completed
+    val library = policies
+    if (saved == null || library == null) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+        return
+    }
+    EntryGraph(modifier, configuration, preference, library, saved)
+}
+
+@Composable
+private fun EntryGraph(
+    modifier: Modifier,
+    configuration: AppConfiguration,
+    preference: WelcomePreference,
+    library: PolicyLibrary,
+    completed: Boolean,
+) {
+    val controller = rememberNavController()
+    val current by controller.currentBackStackEntryAsState()
+    val destination = current?.destination
+    val initial = remember { if (completed) Login else Welcome }
+    val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
+
+    fun storeCompletion(value: Boolean) {
+        if (saving || (value && !library.requiredAvailable)) return
+        saving = true
+        scope.launch {
+            try {
+                preference.setCompleted(value)
+                saveFailed = false
+            } catch (_: IOException) {
+                saveFailed = true
+            } finally {
+                saving = false
+            }
+        }
+    }
+
+    LaunchedEffect(completed, destination) {
+        if (completed && destination?.hasRoute<Welcome>() == true) {
+            controller.replaceEntry(Login)
+        } else if (!completed && (destination?.hasRoute<Login>() == true || destination?.hasRoute<DashboardPreview>() == true)) {
+            controller.replaceEntry(Welcome)
+        }
+    }
+
+    val openPolicy: (PolicyId) -> Unit = { id ->
+        if (controller.currentDestination?.hasRoute<ReadPolicy>() != true) controller.navigate(ReadPolicy(id))
+    }
+    Column(modifier.fillMaxSize()) {
+        if (saveFailed) {
+            Text(
+                stringResource(R.string.preference_save_error),
+                Modifier.padding(DesignTokens.gap),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        NavHost(navController = controller, startDestination = initial, modifier = Modifier.weight(1f)) {
+            composable<Welcome> {
+                if (!completed) WelcomeScreen(library.requiredAvailable, saving, openPolicy) { storeCompletion(true) }
+            }
+            composable<Login> {
+                if (completed) {
+                    LoginPreview(library.requiredAvailable, openPolicy) {
+                        if (controller.currentDestination?.hasRoute<Login>() == true) {
+                            controller.navigate(DashboardPreview) { launchSingleTop = true }
+                        }
+                    }
+                }
+            }
+            composable<ReadPolicy> { entry ->
+                LegalViewer(entry.toRoute<ReadPolicy>().id, library) { controller.popBackStack() }
+            }
+            composable<DashboardPreview> {
+                if (completed && library.requiredAvailable) {
+                    PreviewNavigation(Modifier, configuration, resetWelcome = { storeCompletion(false) })
+                }
+            }
+        }
+    }
+}
+
+private fun NavController.replaceEntry(route: Any) {
+    navigate(route) {
+        popUpTo(graph.id) { inclusive = true }
+        launchSingleTop = true
+    }
+}

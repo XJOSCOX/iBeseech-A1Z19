@@ -1,0 +1,47 @@
+# Android Entry Experience
+
+D137 inserts P3-T021A before the Founder Center foundation. D138 makes Welcome a one-time installation-level introduction. The entry graph, policy viewer and existing dashboard remain in the Development source set and the same Android application module. The Development app ID, debug signing, canonical HTTPS origin and disabled backup controls are retained.
+
+| State or action | Development behavior |
+|---|---|
+| First launch or completion cleared | Welcome opens with the age notice, language selector, all three drafts and two unchecked controls. Terms agreement and Privacy acknowledgment plus three verified policies enable Continue. Cookies are informational. |
+| Continue | Writes only the app-private `development_welcome_completed` Boolean in the existing Preferences DataStore. Login replaces Welcome. |
+| Fresh launch after completion | Opens Login. Activity or Android saved-task recreation can restore the current preview route. No route creates a session. |
+| Read policy | Welcome and Login open the shared viewer by typed policy ID. Back returns to the previous route with its in-progress selections intact. |
+| Open Development preview | A separate action on Login opens the existing dashboard at Discover. Tabs retain their individual stacks. Native Back at the Discover root returns to Login. |
+| Development tools reset | Removes only the welcome Boolean and clears the entry stack to Welcome. Language and appearance preferences remain independently persisted. |
+| Ordinary draft updates | Draft versions and byte integrity are tracked in packaging. Updates do not replay Welcome or create a legal consent record. |
+| App update or restart | Completion remains installed app data. Uninstall or clearing app data removes the store. The protected backup and extraction configuration remains unchanged. |
+
+Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three permanent local links open the shared viewer. This acknowledgment does not grant general processing permission or optional cookie consent. Disabled email and password fields accept no input and the disabled sign-in action performs no work. The explicit dashboard preview is not an authenticated identity or a P4 admission path. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
+
+## Future P4 routing
+
+When the introduction is incomplete, open Welcome. Once completed, open Login if there is no valid session. Show a neutral loading state while restoring a session. A valid eligible session can route to the appropriate authenticated destination after onboarding, phone confirmation, verification, account restrictions and other access checks. If refresh fails after expiry or the user signs out, route to Login and preserve the installation welcome flag. Mandatory policy changes may require a dedicated agreement screen backed by enforceable server records. D129 still governs the initial restricted Development password phase, then verified OTP, then Google, and passwordless Production.
+
+## Validation on 2026-11-29
+
+| Check | Result |
+|---|---|
+| Android build and JVM | `gradlew.bat :app:assembleDevelopmentDebug :app:testDevelopmentDebugUnitTest :app:lintDevelopmentDebug :app:assembleDevelopmentDebugAndroidTest ktlintCheck --console=plain` exited 0. 62 JVM tests passed, including all 56 prior cases plus six legal parser, integrity and preference cases. Compose previews and both APKs compiled. |
+| Instrumentation | On the authorized API 36 emulator, both APK updates exited 0. `adb shell am instrument -w -r com.ibeseech.app.dev.test/androidx.test.runner.AndroidJUnitRunner` returned exit 0. 17 cases passed, with zero failures or skips. All 12 prior cases were retained and five were added. |
+| Launch and update | An SDK-driven check observed Welcome, completed the two controls, opened the dashboard preview, and confirmed a fresh app launch reopened Login. An in-place update from the preceding P3-T021A build to the final APK preserved completion and opened Login. The Development reset then restored Welcome on the emulator without clearing app data. |
+| Legal packaging | `:app:generateDevelopmentPolicyAssets` and `:app:checkDevelopmentDebugAarMetadata` exited 0. APK ZIP inspection matched all three source hashes and the index. The internal guide was absent. |
+| Localization and Lint | 123 resource keys across eight locales, with key and placeholder parity. The qualifier-specific policy documents are English only. Lint returned zero errors and the same 15 target, SDK and dependency advisories. A new enum preservation finding was corrected with a route keep annotation. ktlint passed. |
+| Backend, security and repository | `npm.cmd test` exited 0 with 66 passing regressions. Signature, merged manifest, HTTPS origin, variant tasks, credential-pattern and source-to-APK checks passed. No authentication client, session keys, consent backend or new permissions were added. |
+
+## Development APK and owner review
+
+The APK is `apps/android/app/build/outputs/apk/development/debug/app-development-debug.apk`.
+
+| Size in bytes | SHA-256 |
+|---:|---|
+| 34530342 | `1c52414e25237bdcbd24ee07302d40d4cba0fb8f849e953eb1ff936d5cff94a4` |
+
+1. Open the existing `apps/android` project in Android Studio, sync with JBR 21, select `developmentDebug` and run it to update **iBeseech Dev** in place.
+2. On Welcome, open each policy. Check headings and paragraphs, scroll the Cookie Policy table horizontally, and return without scrolling to the end. Verify an English draft is labeled when using a different app language.
+3. Confirm Continue is disabled with zero or one selection. Select both controls and verify Login opens. Check all three links from Login and verify the form and Sign in action are disabled.
+4. Choose **Open Development preview**. Verify all five tabs, Back, and the existing tools and connectivity controls. Verify appearance and language stay independent. Try the viewer in Light and Dark.
+5. Fully close and relaunch. Verify Login opens. From the dashboard, open Development tools and choose **Reset welcome preview**. Verify Welcome returns with both controls unchecked and with your previous appearance and language choices retained.
+
+Independent repository review, owner physical-phone evidence, qualified legal and linguistic review and final branding remain pending. P4 owns actual authentication, eligibility, enforceable acceptance and policy renewal.

@@ -1,0 +1,24 @@
+<resources>
+    <string name="entry_welcome_title">Bienvenue sur iBeseech</string>
+    <string name="entry_welcome_description">Avant de continuer, consultez les politiques qui expliquent le fonctionnement d’iBeseech et le traitement de vos informations.</string>
+    <string name="entry_age">Réservé aux personnes de 18 ans et plus.</string>
+    <string name="entry_terms">Conditions d’utilisation</string>
+    <string name="entry_privacy">Politique de confidentialité</string>
+    <string name="entry_cookies">Politique relative aux cookies</string>
+    <string name="entry_agree_terms">J’accepte les Conditions d’utilisation.</string>
+    <string name="entry_acknowledge_privacy">Je reconnais avoir pris connaissance de la Politique de confidentialité.</string>
+    <string name="entry_continue">Continuer</string>
+    <string name="entry_documents_unavailable">Une politique requise est indisponible. Réessayez après avoir mis l’application à jour.</string>
+    <string name="entry_login_title">Se connecter à iBeseech</string>
+    <string name="entry_login_preview_notice">La connexion est actuellement indisponible. Les champs ci-dessous servent uniquement à l’aperçu.</string>
+    <string name="entry_email">Adresse e-mail</string>
+    <string name="entry_password">Mot de passe</string>
+    <string name="entry_sign_in">Se connecter</string>
+    <string name="entry_login_policy_notice">En continuant, vous acceptez nos Conditions d’utilisation et reconnaissez avoir pris connaissance de notre Politique de confidentialité et de notre Politique relative aux cookies.</string>
+    <string name="entry_open_preview">Ouvrir l’aperçu de développement</string>
+    <string name="entry_back">Retour</string>
+    <string name="entry_draft_version">Version provisoire %1$s</string>
+    <string name="entry_document_language">Langue du document : %1$s</string>
+    <string name="entry_document_fallback">Ce projet de document est disponible en %1$s.</string>
+    <string name="entry_reset">Réinitialiser l’aperçu de bienvenue</string>
+</resources>

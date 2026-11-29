@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 
-private val Context.foundationDataStore by preferencesDataStore(
+internal val Context.foundationDataStore by preferencesDataStore(
     name = "foundation_display",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )

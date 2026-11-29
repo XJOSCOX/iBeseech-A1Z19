@@ -67,3 +67,5 @@ Android networking lives in `core/network`, with the health repository in `data/
 The typed Android failure and message mapping lives in `core/error`. The common locale resources contain error copy and the Development source set owns connectivity labels. [Error handling](ANDROID_ERROR_HANDLING.md).
 
 The Development source set owns typed navigation in `navigation/`, reusable non-interactive destination UI in `feature/preview/` and the existing separate tools screen. [Android navigation](ANDROID_NAVIGATION.md).
+
+The entry and native legal viewer live under the Development `feature/entry/` package. The three authoritative policy files remain under `docs/legal/`; generated Android assets remain in build output. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).

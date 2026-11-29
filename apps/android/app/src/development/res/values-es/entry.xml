@@ -1,0 +1,24 @@
+<resources>
+    <string name="entry_welcome_title">Te damos la bienvenida a iBeseech</string>
+    <string name="entry_welcome_description">Antes de continuar, revisa las políticas que explican cómo funciona iBeseech y cómo se trata tu información.</string>
+    <string name="entry_age">Solo para mayores de 18 años.</string>
+    <string name="entry_terms">Condiciones de servicio</string>
+    <string name="entry_privacy">Política de privacidad</string>
+    <string name="entry_cookies">Política de cookies</string>
+    <string name="entry_agree_terms">Acepto las Condiciones de servicio.</string>
+    <string name="entry_acknowledge_privacy">Reconozco haber leído la Política de privacidad.</string>
+    <string name="entry_continue">Continuar</string>
+    <string name="entry_documents_unavailable">Una política obligatoria no está disponible. Actualiza la aplicación y vuelve a intentarlo.</string>
+    <string name="entry_login_title">Inicia sesión en iBeseech</string>
+    <string name="entry_login_preview_notice">El inicio de sesión no está disponible por ahora. Los campos siguientes son solo una vista previa.</string>
+    <string name="entry_email">Correo electrónico</string>
+    <string name="entry_password">Contraseña</string>
+    <string name="entry_sign_in">Iniciar sesión</string>
+    <string name="entry_login_policy_notice">Al continuar, aceptas nuestras Condiciones de servicio y reconoces haber leído nuestra Política de privacidad y nuestra Política de cookies.</string>
+    <string name="entry_open_preview">Abrir vista previa de desarrollo</string>
+    <string name="entry_back">Atrás</string>
+    <string name="entry_draft_version">Versión provisional %1$s</string>
+    <string name="entry_document_language">Idioma del documento: %1$s</string>
+    <string name="entry_document_fallback">Este borrador está disponible en %1$s.</string>
+    <string name="entry_reset">Restablecer la vista previa de bienvenida</string>
+</resources>
