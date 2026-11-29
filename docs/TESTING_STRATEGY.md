@@ -1,5 +1,7 @@
 # Testing Strategy
 
+For approved implementation phases, cover the five-role set, Member grant denial, multiple packages across staff roles, protected authority and duration limits, conflicts and independent appeals, staff MFA and recent authentication, expiry and immediate revocation, separate identities and tamper-resistant audit records. Verify that grant changes cannot widen private conversation access or confer a dating advantage. See [D025](DECISION_REGISTER.md).
+
 Status: Planning baseline v1.0 — proposals require owner approval.
 
 Local unit, integration, API contract, database migration, end-to-end and native UI tests are planned for approved implementation phases. Cover P0.3 approved tier quotas/capacities and time-zone resets, permission/consent boundaries, adult/photo verification gates, privacy modes, billing replay and downgrade preservation, 5,000-character/15-minute/24-hour messaging rules, blocks, media safety, accessibility and deletion. Test all three Hot Match weekend sessions, introduction acceptance, skip/reentry, one success per session, 120-second reconnect, five-minute plus 60-second inactivity, simultaneous votes and match/skip/block/exit races, cancellation and daylight-saving. Use synthetic data; never commit real profiles or secrets. Record commands, results, skipped tests and known issues. Define load targets before beta. Independent security/privacy review and restore drill before launch. No application tests have run in P0.

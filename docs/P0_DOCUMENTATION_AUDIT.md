@@ -71,7 +71,9 @@ Friday participation could create short queue, matching, chat and notification s
 
 The register is the source of confirmed decisions. This audit originally changed no register entry; subsequent owner instructions confirmed D013 and then D008/D018 and reaffirmed D001–D004, now recorded in [DECISION_REGISTER.md](DECISION_REGISTER.md). The companion brief lists remaining owner choices without preselecting unresolved policy. Record approver, date, rationale and superseded decision for later changes, then update affected specifications and phase gates. P0 remains unapproved until the owner explicitly approves its scope and outputs. No P1–P33 implementation is authorized by this audit.
 
-## P0.3 reconciliation status (current)
+## P0.3 reconciliation and later governance status
+
+Later governance update for B11: D025 resolves the platform-role structure and protected enforcement limits. Detailed permissions, eligibility, conflicting grants, delegation scopes, emergency access, evidence handling and workflows remain open. The ten entries described in the historical B11 finding included nine staff roles plus Member. See the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).
 
 The owner-approved P0.3 baseline supersedes the historical proposal descriptions above. The authoritative approved details are in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md); this section keeps the original findings visible while updating their status.
 

@@ -1,5 +1,7 @@
 # Trust And Safety
 
+Enforcement follows [D025](DECISION_REGISTER.md). Only the Founder can issue permanent bans. Administrators may apply temporary suspensions and feature restrictions for up to 90 days. Moderators need explicit delegation for those actions and are limited to seven days. Reviewers perform assigned work. A functional access package alone grants no enforcement authority. Independent appeals, conflict checks and separation of duties are required. Appeals procedures and emergency access workflows remain open.
+
 Status: P0.3 safety policy owner-approved; provider, staffing and procedures remain open.
 
 Minimum age 18. Level 1 contact verification requires email and phone at registration; Level 2 photo verification uses live selfie, comparison and liveness; Level 3 government ID verification is optional unless needed for age assurance, fraud prevention or law. Adult eligibility and Level 2 verification are required before discovery, likes, matching, messaging and dating events. Verification and essential safety are free. Badges must state what was checked without implying criminal background clearance or guaranteed safety.

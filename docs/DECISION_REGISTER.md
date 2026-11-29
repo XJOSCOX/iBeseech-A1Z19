@@ -28,8 +28,13 @@ Status: Planning baseline v1.0 — P0.1–P0.3 owner confirmations recorded 2026
 | D022 | Privacy, adult eligibility, verification and safety rules in P0.3 record | Confirmed |
 | D023 | Hot Match only at launch; named future programs disabled until approved phases | Confirmed |
 | D024 | Entitlement lifecycle and founder configuration boundaries in P0.3 record | Confirmed policy; provider details open |
+| D025 | Exactly five primary platform roles, independently assignable access packages and individual permissions, protected enforcement authority and Founder Center controls | Owner-approved. Supersedes the previous role proposal. |
 
 Record approver, date, rationale and superseded decision for each change.
+
+## Revised governance confirmation
+
+The owner approved D025 on 2026-11-29 to separate operational access from primary platform roles while preserving protected governance and product commitments. It supersedes the previously proposed nine staff roles plus Member documented in the historical audit. The five roles, initial packages, protected enforcement limits and Founder Center requirements are recorded in [P0_GOVERNANCE_APPROVAL_RECORD.md](P0_GOVERNANCE_APPROVAL_RECORD.md). Exact permissions, eligibility criteria, conflicting combinations, delegation scopes, emergency access and operational workflows remain open.
 
 ## P0.1 confirmation record
 

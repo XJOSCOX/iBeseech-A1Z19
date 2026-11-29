@@ -1,5 +1,13 @@
 # Progress Register
 
+## Governance update
+
+The owner approved D025 on 2026-11-29. The five-role and functional access architecture supersedes the previous role proposal. Detailed permissions, access eligibility, conflicts, delegation scopes, emergency access and workflows remain open. See the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md). Overall P0 and implementation phase approvals remain pending.
+
 Status: Planning baseline v1.0 — proposals require owner approval.
 
-Current state: planning documentation only; no implementation or application tests performed. P0 overall is not approved. P0.1 brand/domain and P0.2 membership pricing decisions were owner-confirmed 2026-11-29. P0.3.1–P0.3.8 product policy was owner-approved 2026-11-29 and is recorded in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md). P0.3.9 documentation reconciliation is complete after consistency checks recorded in [P0_MEMBERSHIP_RECONCILIATION_REPORT.md](P0_MEMBERSHIP_RECONCILIATION_REPORT.md); this does not approve P0 overall. Domain registration evidence has not been independently checked. Trademark clearance, legal entity, slogan and visual identity are outstanding. Regional pricing, tax, refund/cancellation/renewal/payment policies and technical, legal, retention, provider, administrative-authority and launch-market specifications remain open. P0.4–P0.8 are not approved; P1–P33 remain planned. For each phase record scope, approved decisions, files changed, local test commands/results, commit SHA, blockers, risks, activation state and owner approval.
+## Planning status
+
+P0 overall awaits approval. The owner confirmed P0.1 identity and P0.2 pricing on 2026-11-29. P0.3.1–P0.3.8 are owner-approved and P0.3.9 documentation reconciliation is complete. See the [membership approval record](P0_MEMBERSHIP_APPROVAL_RECORD.md) and [reconciliation report](P0_MEMBERSHIP_RECONCILIATION_REPORT.md).
+
+P0.5 includes the approved D025 governance decision and has detailed specification work remaining. P0.4 and P0.6–P0.8 await approval. P1–P33 remain planned. Domain registration evidence, trademark clearance, legal entity, slogan, visual identity, regional and payment policies, technical design, retention, provider selection and launch markets remain open. For each phase record scope, decisions, changed files, local checks, commit SHA, blockers, risks, activation status and owner approval. This update consists of planning documentation and local consistency checks.

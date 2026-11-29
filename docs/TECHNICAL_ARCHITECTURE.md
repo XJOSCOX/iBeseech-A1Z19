@@ -1,5 +1,7 @@
 # Technical Architecture
 
+The server enforces the approved [staff authorization architecture](P0_GOVERNANCE_APPROVAL_RECORD.md) separately from membership entitlements. Package and individual grants remain subject to protected role boundaries, scope, expiry and immediate revocation. Technology and implementation decisions remain for P2.
+
 Status: Planning baseline v1.0 — proposals require owner approval.
 
 Proposed modular monolith: NestJS/Fastify API, PostgreSQL/PostGIS, Prisma, Supabase Auth/hosting, Redis/BullMQ, WebSockets, Cloudflare R2, Next.js web/admin/site, Kotlin Compose Android, SwiftUI iOS, FCM/APNs, OpenAPI, Docker, OpenTelemetry. Apple/Google billing and Stripe where permitted. Independent repository, credentials and environments. Server owns permissions and entitlements. Start small; introduce infrastructure only when justified. Validate vendor costs, authentication and deployment choices in P2.

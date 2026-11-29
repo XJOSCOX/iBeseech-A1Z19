@@ -20,7 +20,7 @@ Status: Remaining owner decisions after P0.3 product approval, 2026-11-29. This 
 | O07 / D011 | Approve architecture evaluation, vendor and data-residency choices, deployment topology, costs and portability before infrastructure. | P2 / P3 |
 | O08 / D020 | Approve payment channels, regional taxes, refunds, cancellation, renewal, provider grace periods, chargebacks, entitlement revocation, and financial sensitivity/runway. No payment activation follows from P0.3. | P0.4 / P19 / launch |
 | O09 | Approve data inventory, purposes/consent, verification/translation/contact-matching vendors, retention/deletion and evidence exceptions, backup windows and export workflows. | P2 / before real data |
-| O10 | Approve staff role/action matrix, independent appeals, high-impact human review criteria, evidence access, incident escalation, staffing and report response targets. | P2 / before pilot |
+| O10 / D025 | Specify granular permissions, access eligibility, conflicting combinations, delegation scopes, emergency access, and assignment, revocation and audit workflows. Define independent appeals procedures, high-impact human review criteria, evidence access, incident escalation, staffing and report response targets within the approved five-role authority limits. | P2 / before pilot |
 | O11 | Approve acceptance tests, capacity/SLO and regional Hot Match liquidity targets, restore drill, accessibility, security/privacy review and rollback/launch gates. | P2 / P26–P28 |
 
 ## Approval record rule

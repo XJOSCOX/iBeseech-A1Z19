@@ -1,5 +1,7 @@
 # Privacy Architecture
 
+Under [D025](DECISION_REGISTER.md), staff use separate privileged identities for administrative work and ordinary Member accounts for personal dating. Staff access provides no dating advantage. Private conversation access requires evidence-scoped authorization and a tamper-resistant audit record.
+
 Status: P0.3 privacy principles owner-approved; retention and workflows remain open.
 
 All privacy protections are free. Support Standard, Incognito, Verified only, Matches only, Event only and Paused visibility. Verified-only protection can combine with other modes. Member controls cover online/last-active status, approximate distance/city, occupation/education, optional information, membership badges, incoming first impressions/photos, read receipts, contact blocking, verified-only communication, connected devices/sessions, export, deactivation and deletion.

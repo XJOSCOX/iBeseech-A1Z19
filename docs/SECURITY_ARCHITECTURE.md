@@ -1,5 +1,13 @@
 # Security Architecture
 
+## Approved staff authorization
+
+Enforce [D025](DECISION_REGISTER.md) on the server. Treat primary role, access packages, individual permissions, membership entitlements, verification status and account status as separate inputs. Check protected role boundaries and applicable grants, scope, expiry, account status and conflicts before privileged actions. Deny privileged access to Member accounts. Enforce Founder-only permanent bans, the Administrator 90-day limit and the explicitly delegated Moderator seven-day limit regardless of package contents.
+
+Use separate privileged and personal dating identities. Require staff MFA, recent authentication for sensitive actions, least privilege, automatic expiry of temporary delegation and immediate revocation of effective access. Require independent appeals and separation of duties. Private conversations require evidence-scoped authorization. Record privileged actions and grant changes in tamper-resistant audit records. Exact controls for conflicts, emergency access, retention and operational response remain for detailed design.
+
+## Baseline security design
+
 Status: Planning baseline v1.0 — proposals require owner approval.
 
 Threat model: account takeover, scraping, stalking, impersonation, underage access, payment fraud, staff abuse, message leakage and event races. TLS, secure session rotation/revocation, MFA for staff, secrets management, input validation, rate limits, upload scanning, least privilege, dependency checks, audit trails and encrypted storage. No sensitive logs. Test cross-account access, revoked sessions, replay, webhook signatures and backup restoration. Incident response and security release gate required.

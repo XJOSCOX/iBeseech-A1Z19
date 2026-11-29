@@ -1,5 +1,7 @@
 # P0.3 Membership Reconciliation Report
 
+This report preserves the P0.3 snapshot. For the later decision on platform roles, enforcement limits and functional access, see the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).
+
 Status: Documentation reconciliation complete, 2026-11-29. P0.3.1–P0.3.8 are owner-approved product decisions; P0.3.9 documents the completed reconciliation. P0 overall and every application phase remain unapproved. No application code, dependency installation, infrastructure, payment activation or real-user activity was performed.
 
 ## Source and authority
