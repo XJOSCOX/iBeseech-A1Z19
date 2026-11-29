@@ -1,5 +1,7 @@
 # Development Workflow
 
+From P3, subdivide approved vertical features into individually authorized tasks. One implementation task may be active. The implementation push stops for independent review and the acceptance status push stops for next-task authorization. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task register](Tasks/TASK_REGISTER.md).
+
 D054 and D062 approve the workflow and Codex operating rules. Phase scope requires owner approval. Work stays within that scope through local evidence, commit, push, independent review and acceptance. [Acceptance framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
 
 ## P0.8.1 — Development methodology

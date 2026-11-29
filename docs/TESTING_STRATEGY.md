@@ -1,5 +1,7 @@
 # Testing Strategy
 
+From P3, record applicable local, integration, regression, emulator/device and manual results in the individual task record. Failed required checks keep the task In Progress. Record reasons for inapplicable checks, independent review and explicit owner acceptance. [Task template](Tasks/TASK_TEMPLATE.md) · [Task workflow](Tasks/TASK_WORKFLOW.md).
+
 D060 requires applicable local tests before every implementation commit, actual commands and complete outcomes, migration validation and recovery evidence. GitHub Actions supplement local tests. Destructive production migrations need separate authorization. [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
 
 Plan coverage for legal-first sign-in, OTP expiry/resend/attempt/replay and enumeration, Google routing, linking and final-method recovery, independent phone and registration controls, restricted access, saved onboarding, verification, location fallback and tier or regional bypass, five tabs, public indexing, notification consent and isolation. P2 owns detailed acceptance cases and contracts. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Launch Feature Scope](LAUNCH_FEATURE_SCOPE.md).

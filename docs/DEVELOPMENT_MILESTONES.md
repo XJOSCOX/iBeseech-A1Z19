@@ -1,5 +1,7 @@
 # Development Milestones
 
+P0 planning is Complete. Milestones retain separate phase, task and activation approvals. Individual task acceptance is required from P3. [Task workflow](Tasks/TASK_WORKFLOW.md).
+
 D058 defines evidence milestones for the approved roadmap. See the [dependency matrix](PHASE_DEPENDENCY_MATRIX.md) for predecessor phases and the [release gates](RELEASE_GATE_SPECIFICATION.md) for activation.
 
 ## P0.8.5 — Development milestones

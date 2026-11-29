@@ -1,5 +1,7 @@
 # Documentation Authority Policy
 
+D071–D080 record final P0 acceptance and the task methodology. A deferral preserves the unresolved decision and gates. Phase and feature approvals do not grant individual task authorization. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Task workflow](Tasks/TASK_WORKFLOW.md).
+
 D066 establishes the following order of authority.
 
 1. Protected platform commitments.

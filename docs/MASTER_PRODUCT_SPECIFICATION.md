@@ -1,6 +1,8 @@
 # Master Product Specification
 
-This summary consolidates the owner-approved baseline through P0.8. The Decision Register and protected rules govern changes. Follow each linked detailed specification for operational rules and the outstanding register for unresolved decisions. P0.10 and implementation approvals remain pending. [Authority policy](DOCUMENTATION_AUTHORITY_POLICY.md) · [Decision Register](DECISION_REGISTER.md) · [Rules Register](RULES_REGISTER.md).
+The owner accepted this baseline under D071. P0 is Complete. The [Final baseline](P0_FINAL_BASELINE.md) records the accepted scope and the [Deferral register](P0_DEFERRAL_REGISTER.md) preserves 55 open decisions and their gates.
+
+This summary consolidates the owner-approved baseline through P0.8. The Decision Register and protected rules govern changes. Follow each linked detailed specification for operational rules and the outstanding register for unresolved decisions. P0.10 is Complete. Subsequent phase, task and activation approvals remain pending. [Authority policy](DOCUMENTATION_AUTHORITY_POLICY.md) · [Decision Register](DECISION_REGISTER.md) · [Rules Register](RULES_REGISTER.md).
 
 | Area | Approved baseline | Detailed authority |
 |---|---|---|

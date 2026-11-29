@@ -1,6 +1,6 @@
 # iBeseech
 
-Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0.10 awaits owner approval.
+Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0 planning and P0.10 are Complete. P1–P33 remain Planned and separately gated. Read the [final approval](docs/P0_FINAL_APPROVAL_RECORD.md), [deferral register](docs/P0_DEFERRAL_REGISTER.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md).
 
 Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni LLC is the intended operating company. Corporate diligence, trademark clearance, slogan approval and visual identity remain outstanding. All target markets remain Disabled pending individual approval.
 
@@ -90,3 +90,16 @@ Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni 
 - [ TECHNICAL_ARCHITECTURE ](docs/TECHNICAL_ARCHITECTURE.md)
 - [ TESTING_STRATEGY ](docs/TESTING_STRATEGY.md)
 - [ TRUST_AND_SAFETY ](docs/TRUST_AND_SAFETY.md)
+
+## Final P0 and task records
+
+- [P0_FINAL_APPROVAL_RECORD](docs/P0_FINAL_APPROVAL_RECORD.md)
+- [P0_FINAL_BASELINE](docs/P0_FINAL_BASELINE.md)
+- [P0_DEFERRAL_REGISTER](docs/P0_DEFERRAL_REGISTER.md)
+- [P0_FINAL_RECONCILIATION_REPORT](docs/P0_FINAL_RECONCILIATION_REPORT.md)
+- [Tasks/TASK_REGISTER](docs/Tasks/TASK_REGISTER.md)
+- [Tasks/TASK_TEMPLATE](docs/Tasks/TASK_TEMPLATE.md)
+- [Tasks/TASK_WORKFLOW](docs/Tasks/TASK_WORKFLOW.md)
+- [Tasks/Backlog/README](docs/Tasks/Backlog/README.md)
+- [Tasks/In Progress/README](docs/Tasks/In%20Progress/README.md)
+- [Tasks/Completed/README](docs/Tasks/Completed/README.md)

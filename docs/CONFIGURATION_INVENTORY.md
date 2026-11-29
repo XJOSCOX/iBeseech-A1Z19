@@ -1,5 +1,7 @@
 # Configuration Inventory
 
+Final planning acceptance preserves protected rules, approved defaults and pending configuration ranges. D080 requires financial review and explicit owner approval before paid services. [Deferral register](P0_DEFERRAL_REGISTER.md) · [Financial authorization](RELEASE_GATE_SPECIFICATION.md#p01010--financial-authorization).
+
 D068 consolidates defaults and proposed configuration ownership. Existing owner approvals govern defaults. Unknown, proposed and pending values are not selectable production ranges. CFG identifiers group related settings that share a validation and release policy. Protected values can change only through formal owner approval and reconciliation. [Rules Register](RULES_REGISTER.md).
 
 ## Control profiles
@@ -106,4 +108,4 @@ G = Governed business. O = Operational. I = Infrastructure. A stated approved ca
 
 ## Protected rules
 
-RUL-001–RUL-049 are protected and excluded from ordinary configuration. The Rules Register remains authoritative. Protected defaults shown above are constraints for validation and policy modeling, not authorization to edit them. [Protected rule definitions](RULES_REGISTER.md) · [Outstanding ranges and approval workflows](OUTSTANDING_DECISION_REGISTER.md).
+RUL-001–RUL-054 are protected and excluded from ordinary configuration. The Rules Register remains authoritative. Protected defaults shown above are constraints for validation and policy modeling, not authorization to edit them. [Protected rule definitions](RULES_REGISTER.md) · [Outstanding ranges and approval workflows](OUTSTANDING_DECISION_REGISTER.md).

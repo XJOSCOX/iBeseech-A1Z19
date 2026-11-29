@@ -1,8 +1,10 @@
 # P0 Final Readiness Assessment
 
-**Recommendation: Ready for P0.10 with explicitly identified deferrals.**
+**Historical P0.9 recommendation: Ready for P0.10 with explicitly identified deferrals.**
 
-The baseline and audit package are suitable for an owner decision. Final P0 completion remains blocked by explicit owner disposition of OD-056, including the proposed deferrals and their boundaries. P1 research still requires separate authorization after P0.10. Implementation, providers, infrastructure and real-user activity retain their own gates. [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md) · [Release gates](RELEASE_GATE_SPECIFICATION.md).
+P0.10 owner acceptance is recorded in the [final approval record](P0_FINAL_APPROVAL_RECORD.md). The owner approved the deferral boundaries below. The [deferral register](P0_DEFERRAL_REGISTER.md) tracks 55 open decisions and their evidence requirements. OD-056 alone is resolved.
+
+At P0.9 final P0 completion depended on explicit owner disposition of OD-056 and the proposed deferrals. That planning gate is complete. P1 research still requires separate authorization. Implementation, providers, infrastructure and real-user activity retain their own gates. [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md) · [Release gates](RELEASE_GATE_SPECIFICATION.md).
 
 ## P0.1 and P0.2
 
@@ -11,7 +13,7 @@ The baseline and audit package are suitable for an owner decision. Final P0 comp
 | P0.1 identity | iBeseech, ibeseech.com and owner-confirmed purchase. GoXavni LLC is the later approved intended company. | Final logo, typography, colors, slogan, trademark clearance, registrar evidence and corporate/IP diligence. | Confirm scope and accountable owners. Defer visual decisions to P2 before branded production assets. Defer verification to P15 before public/contractual use requiring clearance. P1 can use the planning name internally. |
 | P0.2 pricing | Free $0, Gold $5.99 USD/month, Platinum $9.99 USD/month, monthly-only, protected base ceiling and no ads. | Robust viability scenarios, runway, regional pricing, conversion, tax, cancellation, refund, renewal, provider and payment policy. Illustrative arithmetic does not establish viability. | Allow market research under the protected baseline. Require an owner funding decision before commitments or spend, and financial and legal evidence before live offers, collection or release. |
 
-## Proposed deferrals and acceptance boundaries
+## Original proposed deferrals and acceptance boundaries
 
 The register gives row-level scope, evidence, phase and implementation/testing/activation flags. The groups below cover all OD entries. Deferrals are recommendations for P0.10, not new approvals. Earlier approval remains required if work would cross the listed boundary.
 

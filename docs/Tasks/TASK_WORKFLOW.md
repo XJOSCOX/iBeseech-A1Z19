@@ -1,0 +1,181 @@
+# Task Workflow
+
+D073–D079 supplement vertical phase development from P3. This workflow applies only when the owner separately authorizes the implementation phase, feature where required, and individual task. Keep one task active across all implementation work. Review and owner acceptance are separate.
+
+## P0.10.3 — Mandatory task-driven development
+
+Adopt task-driven development beginning with P3.
+
+Development hierarchy:
+
+1. Phase.
+2. Feature.
+3. Individual task.
+4. Acceptance criteria.
+5. Test evidence.
+6. Owner acceptance.
+
+Break each approved feature into small, independently testable tasks.
+
+Complex features must be divided into multiple manageable tasks.
+
+Do not attempt to complete an entire complex feature or development phase in one implementation session.
+
+Only one implementation task may be active at a time.
+
+Every task requires explicit owner authorization before implementation.
+
+Approval of a phase or feature does not automatically authorize every task within it.
+
+Do not automatically proceed to subsequent tasks.
+
+Prioritize correctness, maintainability, security, privacy and reliability over implementation speed.
+
+## P0.10.4 — Task directory structure
+
+Establish the following documentation structure:
+
+- docs/Tasks/
+- docs/Tasks/Backlog/
+- docs/Tasks/In Progress/
+- docs/Tasks/Completed/
+- docs/Tasks/TASK_REGISTER.md
+- docs/Tasks/TASK_TEMPLATE.md
+- docs/Tasks/TASK_WORKFLOW.md
+
+Use README.md placeholder files where necessary to preserve empty directories in Git.
+
+### Backlog
+
+Contains ordered planned tasks awaiting authorization or execution.
+
+### In Progress
+
+Contains the single currently authorized implementation task.
+
+Tasks undergoing implementation, testing, correction, independent review or owner acceptance remain in this directory.
+
+### Completed
+
+Contains tasks that have satisfied all applicable acceptance requirements and received explicit owner acceptance.
+
+Do not move a task to Completed merely because implementation or automated testing has finished.
+
+### Task identifiers
+
+Use stable identifiers in the following format:
+
+- P3-T001
+- P3-T002
+- P4-T001
+- P4-T002
+
+Never reuse task identifiers.
+
+Preserve task identifiers when moving or reopening task documents.
+
+Maintain an ordered task plan for each feature.
+
+Do not create speculative implementation tasks for unapproved phases.
+
+The initial task register remains empty of active implementation tasks until the applicable implementation phase is authorized.
+
+## P0.10.6 — Mandatory task lifecycle
+
+Establish the following lifecycle:
+
+1. Define the individual task.
+2. Document scope, dependencies and acceptance criteria.
+3. Obtain explicit owner authorization.
+4. Move the task document from Backlog to In Progress.
+5. Implement only the authorized scope.
+6. Execute applicable local automated tests.
+7. Execute applicable integration and regression tests.
+8. Perform applicable emulator or physical-device testing.
+9. Record actual results and unresolved issues.
+10. Commit and push the implementation and task evidence to main.
+11. Stop and await independent review.
+12. Address review findings when authorized.
+13. Perform required owner manual testing.
+14. Obtain explicit owner acceptance.
+15. Update the task record.
+16. Move the accepted task document to Completed.
+17. Commit and push the completion status update.
+18. Stop and await authorization for the next task.
+
+Implementation and completion-status commits must be traceable.
+
+Never move a task to Completed before explicit owner acceptance.
+
+If testing fails, keep the task in In Progress.
+
+If review identifies a defect, keep the task in In Progress until the defect is resolved and retested.
+
+Do not start another implementation task while the current task remains active.
+
+### Task statuses
+
+Support:
+
+- Planned.
+- Approved.
+- In Progress.
+- Testing.
+- Blocked.
+- Awaiting Review.
+- Awaiting Acceptance.
+- Completed.
+
+Folder placement and task status must remain consistent.
+
+Blocked tasks must document the blocking issue and required resolution.
+
+Do not silently abandon blocked tasks or begin unrelated implementation.
+
+## P0.10.7 — Definition of completed
+
+A task is complete only when:
+
+- Approved implementation scope is satisfied.
+- Acceptance criteria are satisfied.
+- Applicable local tests pass.
+- Applicable manual testing is completed.
+- Affected functionality is regression-tested.
+- Relevant security and privacy requirements are checked.
+- Known issues and remaining risks are documented.
+- Implementation is committed and pushed to GitHub.
+- Independent review is completed.
+- Explicit owner acceptance is recorded.
+
+Any nonapplicable testing requirement must be identified and justified.
+
+Failed or missing required tests prevent completion.
+
+A feature is complete only after all required tasks and feature-level integration tests are accepted.
+
+A phase is complete only after all required features, tasks, phase-level tests and acceptance gates are satisfied.
+
+Implementation completion does not authorize production activation.
+
+### Reopening completed tasks
+
+If a defect is discovered after completion:
+
+- Preserve the original acceptance and implementation history.
+- Reopen the original task or create an explicitly linked corrective task.
+- Obtain authorization before corrective implementation.
+- Record the defect and affected requirements.
+- Repeat applicable testing and acceptance.
+- Preserve the original task identifier and historical evidence.
+
+## Status and folder consistency
+
+| Folder | Status | Entry or exit rule |
+|---|---|---|
+| [Backlog](Backlog/README.md) | Planned or Approved | Preserve ordered tasks for approved phases. Start only after explicit task authorization and after the active slot is free. |
+| [In Progress](In%20Progress/README.md) | In Progress, Testing, Blocked, Awaiting Review, Awaiting Acceptance | This is the one active slot. Corrections, retesting, independent review and pending owner acceptance keep the task here. Blocked tasks retain the slot. |
+| [Completed](Completed/README.md) | Completed | Requires passing applicable validation, independent review, explicit owner acceptance and the committed status update. |
+
+Update the [central task register](TASK_REGISTER.md) at each transition. At the implementation push, stop for independent review. If a defect needs corrective work, obtain authorization before implementing, record retests and continue waiting for owner acceptance. After acceptance, move and commit the task record and stop for the next authorization. Preserve a completed record as historical if a new corrective task is linked. Reopening the original retains its ID and previous acceptance evidence.
+
+Use the [template](TASK_TEMPLATE.md), [vertical development workflow](../DEVELOPMENT_WORKFLOW.md) and [phase acceptance framework](../PHASE_ACCEPTANCE_FRAMEWORK.md).

@@ -29,3 +29,38 @@ Do not begin subsequent phases without owner approval.
 Do not use GitHub Actions as a substitute for local testing.
 
 Apply local testing, migration recovery evidence and independent review as appropriate. Report review or acceptance that is still pending. Production activation, infrastructure provisioning, real-user data, verification and payments require their separate approvals. Use the [workflow](docs/DEVELOPMENT_WORKFLOW.md), [acceptance framework](docs/PHASE_ACCEPTANCE_FRAMEWORK.md) and [release gates](docs/RELEASE_GATE_SPECIFICATION.md).
+
+## P0.10.9 — Permanent Codex operating instructions
+
+Update AGENTS.md to establish the following mandatory rules:
+
+- Read authoritative documentation before beginning work.
+- Follow the documentation authority hierarchy.
+- Work only within the currently approved task.
+- Maintain one active implementation task at a time.
+- Never automatically begin the next task.
+- Never silently expand task scope.
+- Never introduce unrelated changes.
+- Never silently change approved business rules.
+- Never bypass protected platform commitments.
+- Treat implementation as production-quality from the beginning.
+- Use authorized test accounts and synthetic data.
+- Perform relevant testing locally.
+- Do not use GitHub Actions as a substitute for local testing.
+- Record actual test commands and results.
+- Never claim unexecuted tests passed.
+- Never commit credentials, secrets or private personal information.
+- Commit only intended changes.
+- Commit directly to main.
+- Push after successful local validation.
+- Report the full commit SHA.
+- Report changed files, test results, blockers and risks.
+- Keep task documents in In Progress until explicit owner acceptance.
+- Move accepted tasks to Completed only after all required evidence is recorded.
+- Stop at the approved task boundary.
+
+Preserve all previously approved phase-level operating instructions.
+
+The task-driven methodology supplements and strengthens the existing vertical development methodology.
+
+Use the [task register](docs/Tasks/TASK_REGISTER.md), [task template](docs/Tasks/TASK_TEMPLATE.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md). Final P0 approval does not authorize P1, an implementation task, paid infrastructure or real-user activation.

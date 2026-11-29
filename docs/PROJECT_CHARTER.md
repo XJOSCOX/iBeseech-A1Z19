@@ -8,7 +8,7 @@ P0.5 approves the intended operation of iBeseech through GoXavni LLC under the i
 
 D026 records approved dating program policy and event governance. For regional timing and daylight-saving rules, see the [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
 
-Status: P0.1–P0.5 owner decisions recorded; P0 overall remains unapproved.
+Status: P0 planning is Complete under D071. Later phases, implementation tasks and production activation require separate approval. [Final approval record](P0_FINAL_APPROVAL_RECORD.md).
 
 ## Mission
 You shouldn't have to pay a fortune to find the love of your life.

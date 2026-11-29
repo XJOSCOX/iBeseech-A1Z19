@@ -1,6 +1,6 @@
 # Outstanding Decision Register
 
-All entries are **Open** as of the P0.9 review on 2026-11-29. The history column records consolidation, not acceptance. Prior report evidence and earlier owner decisions remain linked. Append dated approvals, deferrals, rationale and superseded IDs. D063–D070 approve consolidation artifacts and do not resolve these decisions.
+OD-001–OD-055 remain **Open** with owner-approved deferral boundaries under D072. Their history preserves the P0.9 entries. OD-056 alone is Resolved by final owner planning acceptance. Add dated approvals, evidence and rationale as remaining items are resolved. [Deferral register](P0_DEFERRAL_REGISTER.md) · [Final approval](P0_FINAL_APPROVAL_RECORD.md).
 
 Blocking flags in **I / T / A** mean implementation of the affected scope, applicable real-user testing and applicable production activation. **Y** blocks at that boundary. **C** blocks only for the feature, data type, market or gate that depends on it. **N** does not independently block that boundary. A flag grants no authorization.
 
@@ -61,7 +61,7 @@ Blocking flags in **I / T / A** mean implementation of the affected scope, appli
 | OD-053 | Access / High | **Rights during restrictions and outages**. Choose secure alternate channels for reporting, appeals, cancellation, export and deletion when normal market access or provider delivery is unavailable. | [market activation specification](MARKET_ACTIVATION_SPECIFICATION.md), [moderation enforcement specification](MODERATION_ENFORCEMENT_SPECIFICATION.md). D030,D037,D040 | P2/P15/P26. OD-005, OD-045, OD-048 | Operational/legal approval and proof of protected access | C / Y / Y | Open. Consolidated P0.9 from linked sources. |
 | OD-054 | Android / High | **Client release contracts and store readiness**. Finalize Android architecture, device matrix, app update behavior, branding and distribution; iOS/web remain separately planned. | [android application specification](ANDROID_APPLICATION_SPECIFICATION.md), [client platform strategy](CLIENT_PLATFORM_STRATEGY.md), [launch feature scope](LAUNCH_FEATURE_SCOPE.md). D043,D047,D052,D058 | P2/P20/P28. Applicable predecessor, D061 gate and scoped design approval | Reviewed version, compatibility and store/legal evidence | C / Y / Y | Open. Consolidated P0.9 from linked sources. |
 | OD-055 | Future / Medium | **Deferred client and feature approvals**. Resolve future iOS/web contracts, individual program gates, expansion, recommendations and voice/video evaluation only as separately approved. | [future dating programs](FUTURE_DATING_PROGRAMS.md), [phase dependency matrix](PHASE_DEPENDENCY_MATRIX.md). D023,D026,D043,D055 | P21/P22/P29–P33. Applicable predecessor, D061 gate and scoped design approval | Future phase approvals, safety and market evidence | C / N / N | Open. Consolidated P0.9 from linked sources. |
-| OD-056 | Approval / Critical | **Final baseline disposition**. Review P0.9 evidence, approve or amend phase-bound deferrals, and record explicit final P0 decision before P1 can proceed. | [development roadmap](DEVELOPMENT_ROADMAP.md), [p0 final readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md). D055,D056,D061,D070 | P0.10. Applicable predecessor, D061 gate and scoped design approval | Documented owner acceptance of P0 scope and deferrals | Y / Y / Y | Open. Consolidated P0.9 from linked sources. |
+| OD-056 | Approval / Critical | **Final baseline disposition**. Owner accepted complete P0 planning and documented deferrals. | [Development Roadmap](DEVELOPMENT_ROADMAP.md), [Final Approval Record](P0_FINAL_APPROVAL_RECORD.md). D055,D056,D061,D070,D071,D072 | P0.10. Documentation reconciliation and local validation completed | Explicit owner acceptance recorded, subsequent phase approvals separate | N / N / N | Resolved on 2026-11-29 by D071–D072. P0.9 left this open until final acceptance. |
 
 ## Category and phase rollup
 
@@ -95,6 +95,6 @@ Blocking flags in **I / T / A** mean implementation of the affected scope, appli
 | Access | 1 | P2/P15/P26 | OD-053 |
 | Android | 1 | P2/P20/P28 | OD-054 |
 | Future | 1 | P21/P22/P29–P33 | OD-055 |
-| Approval | 1 | P0.10 | OD-056 |
+| Approval | 0 | P0.10 | OD-056 resolved |
 
 Historical crosswalk: O01 → OD-039–040, O02 → OD-017–020 and OD-036–037, O03–O04 → OD-029–034, O05 → OD-014, OD-035 and OD-049–050, O06 → OD-001–003 and OD-045, O07 → OD-005–007, O08 → OD-038–041, O09 → OD-018–019, OD-042–044 and OD-053, O10 → OD-014 and OD-025–028 plus OD-046, O11 → OD-046–050, O12 → OD-004. The historical audit and all phase reconciliation reports retain their details. [Readiness and deferral criteria](P0_FINAL_READINESS_ASSESSMENT.md).

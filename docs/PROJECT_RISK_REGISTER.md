@@ -1,5 +1,7 @@
 # Project Risk Register
 
+The owner approved deferral boundaries. Residual-risk acceptance remains separate and the mitigations remain proposals. Use the [Deferral register](P0_DEFERRAL_REGISTER.md) for evidence dependencies and phases.
+
 These are qualitative planning assessments under D069. Likelihood is an estimate without production evidence. Proposed mitigations and monitoring are not operational. Each risk is Open and awaits assigned-phase review. The owner accepts residual exposure only with applicable review evidence and separate activation approval.
 
 | Risk ID | Severity / estimated likelihood | Risk and potential impact | Source | Responsible phase | Proposed mitigation | Dependencies | Planned monitoring | Residual risk | Acceptance authority / status |

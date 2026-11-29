@@ -1,5 +1,7 @@
 # Release Gate Specification
 
+Final P0 acceptance is a planning decision. All markets and real-user operations remain Disabled. Phase and task acceptance do not approve production activation or financial commitments. D080 governs paid-provider approval below. [Final approval](P0_FINAL_APPROVAL_RECORD.md).
+
 Use the [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) and [Project Risk Register](PROJECT_RISK_REGISTER.md) to identify evidence required for each approval. The P0.10 readiness recommendation concerns review of planning and proposed deferrals. Real-user testing and production activation retain the applicable gate evidence and owner approvals.
 
 D061 keeps implementation and activation separate. Readiness evidence and activation approval apply by capability, environment and market as applicable. Prior safety, privacy, verification, legal and market safeguards remain authoritative.
@@ -57,3 +59,29 @@ No real-user dating before applicable safety requirements are operational.
 | P28 | Android production readiness, P26/P27 evidence, verified release gates, approved market activation and explicit owner activation approval. P21 and P22 are post-launch. |
 
 Exact thresholds, acceptance criteria, provider selection and legal clearance remain open. Sandbox billing, synthetic verification and test events confer no activation. [Market activation](MARKET_ACTIVATION_SPECIFICATION.md) · [Launch scope](LAUNCH_FEATURE_SCOPE.md).
+
+## P0.10.10 — Financial authorization
+
+Before provisioning or activating a paid service, document:
+
+- Service purpose.
+- Provider.
+- Required capabilities.
+- Free-tier limitations.
+- Estimated monthly cost.
+- Expected usage.
+- Potential usage-based charges.
+- Security and privacy implications.
+- Available alternatives.
+- Migration or cancellation considerations.
+- Required owner authorization.
+
+Do not activate paid infrastructure, verification services, SMS services, email services or other paid providers without explicit owner approval.
+
+Do not make financial commitments on behalf of the owner.
+
+Do not activate real payment collection.
+
+Preserve protected membership pricing.
+
+Financial viability, operating costs and funding decisions remain subject to their applicable approval boundaries.

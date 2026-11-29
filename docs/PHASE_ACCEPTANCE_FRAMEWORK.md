@@ -1,5 +1,7 @@
 # Phase Acceptance Framework
 
+From P3, accept required tasks before accepting their feature, then accept required features, phase tests and gates before closing the phase. Each task needs local evidence, independent review and recorded owner acceptance. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task template](Tasks/TASK_TEMPLATE.md).
+
 Use the [Requirements Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md) for planned verification and the [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) for unapproved criteria and blocking evidence. P0.9 audit evidence applies to documentation. Application implementation, tests and activation require separate records.
 
 Use this framework to document each phase under D054, D060, D061 and D062. P2 and applicable later approvals define measurable acceptance criteria, owners, test protocols and operational thresholds.

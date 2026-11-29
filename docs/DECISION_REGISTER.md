@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.9 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -74,6 +74,16 @@ Status: Planning baseline v1.0 — P0.1–P0.9 owner confirmations recorded 2026
 | D068 | [Configuration classification, defaults and approval boundaries](CONFIGURATION_INVENTORY.md) | P0.9.6 owner-approved planning work. Outstanding decisions retain separate approval. |
 | D069 | [Planning risk inventory and acceptance ownership](PROJECT_RISK_REGISTER.md) | P0.9.7 owner-approved planning work. Outstanding decisions retain separate approval. |
 | D070 | [Final P0 readiness assessment and proposed deferrals](P0_FINAL_READINESS_ASSESSMENT.md) | P0.9.8 owner-approved planning work. Outstanding decisions retain separate approval. |
+| D071 | [Final product baseline](P0_FINAL_BASELINE.md) | P0.10.1 owner-approved. |
+| D072 | [Outstanding-decision deferrals](P0_DEFERRAL_REGISTER.md) | P0.10.2 owner-approved. |
+| D073 | [Mandatory task-driven development](Tasks/TASK_WORKFLOW.md) | P0.10.3 owner-approved. |
+| D074 | [Task directory and stable identifiers](Tasks/TASK_WORKFLOW.md) | P0.10.4 owner-approved. |
+| D075 | [Individual task documentation](Tasks/TASK_TEMPLATE.md) | P0.10.5 owner-approved. |
+| D076 | [Mandatory task lifecycle](Tasks/TASK_WORKFLOW.md) | P0.10.6 owner-approved. |
+| D077 | [Definition of completed and reopening](Tasks/TASK_WORKFLOW.md) | P0.10.7 owner-approved. |
+| D078 | [Central task register](Tasks/TASK_REGISTER.md) | P0.10.8 owner-approved. |
+| D079 | [Permanent Codex instructions](../AGENTS.md) | P0.10.9 owner-approved. |
+| D080 | [Financial authorization](RELEASE_GATE_SPECIFICATION.md) | P0.10.10 owner-approved. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -132,4 +142,8 @@ The owner approved D054–D062 on 2026-11-29. The roadmap retains P0–P33 and s
 
 ## P0.9 confirmation record
 
-The owner approved P0.9.1–P0.9.8 on 2026-11-29 under D063–D070. P0.9 preserves prior product decisions and records consolidated authority, audit evidence and proposed deferrals. P0.9.9 tracks completed local validation. P0.10 is pending. Do not treat a published register, risk estimate or recommended deferral as owner resolution of an open item. [Consolidation report](P0_DOCUMENTATION_CONSOLIDATION_REPORT.md) · [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) · [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).
+The owner approved P0.9.1–P0.9.8 on 2026-11-29 under D063–D070. P0.9 preserves prior product decisions and records consolidated authority, audit evidence and proposed deferrals. P0.9.9 tracks completed local validation. P0.10 was pending at the P0.9 snapshot. See the P0.10 confirmation below for final acceptance. Do not treat a published register, risk estimate or recommended deferral as owner resolution of an open item. [Consolidation report](P0_DOCUMENTATION_CONSOLIDATION_REPORT.md) · [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) · [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).
+
+## P0.10 confirmation record
+
+On 2026-11-29 the owner accepted the complete P0 baseline and proposed deferrals and approved mandatory task-driven development under D071–D080. OD-056 closes following documentation validation. OD-001–OD-055 remain Open with their gates intact. D073–D079 require explicit authorization for each implementation task from P3, one active task and separate independent review and owner acceptance. D080 requires explicit owner financial approval. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Deferral register](P0_DEFERRAL_REGISTER.md).
