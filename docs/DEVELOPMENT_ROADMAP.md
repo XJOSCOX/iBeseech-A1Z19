@@ -1,6 +1,8 @@
 # Development Roadmap
 
-The owner approved the P0.8 roadmap and workflow under D054–D062. P0.8.10 records documentation reconciliation. P0.9 consolidation and P0.10 final P0 approval remain open. P1–P33 are Planned for implementation. See the [phase matrix](PHASE_DEPENDENCY_MATRIX.md), [milestones](DEVELOPMENT_MILESTONES.md), [workflow](DEVELOPMENT_WORKFLOW.md) and [release gates](RELEASE_GATE_SPECIFICATION.md).
+P0.9.1–P0.9.8 were owner-approved under D063–D070. P0.9.9 tracks locally verified consolidation. P0.10 final owner approval and authorization for P1 remain pending. [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).
+
+The owner approved the P0.8 roadmap and workflow under D054–D062. P0.8.10 records documentation reconciliation. P0.9 consolidation is recorded in the [consolidation report](P0_DOCUMENTATION_CONSOLIDATION_REPORT.md). P0.10 final P0 approval remains open. P1–P33 are Planned for implementation. See the [phase matrix](PHASE_DEPENDENCY_MATRIX.md), [milestones](DEVELOPMENT_MILESTONES.md), [workflow](DEVELOPMENT_WORKFLOW.md) and [release gates](RELEASE_GATE_SPECIFICATION.md).
 
 ## P0.8.2 — Revised development roadmap
 

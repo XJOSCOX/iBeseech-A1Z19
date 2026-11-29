@@ -1,5 +1,7 @@
 # Project Charter
 
+The current approved product baseline is indexed in the [Master Product Specification](MASTER_PRODUCT_SPECIFICATION.md). P0.9 records a readiness recommendation, while final P0 approval and release decisions remain with the owner. [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).
+
 One shared backend supports Android-first independent launch. The public website and separate Founder Center progress alongside backend work. Native iOS follows Android, then member web dating. GoXavni LLC remains the intended operator and rollout gates apply. [Client Platform Strategy](CLIENT_PLATFORM_STRATEGY.md).
 
 P0.5 approves the intended operation of iBeseech through GoXavni LLC under the iBeseech brand, with separate product accounting. Entity status, jurisdiction and rights diligence remain pending. Approved target markets require individual activation approval. [Legal Entity Strategy](LEGAL_ENTITY_STRATEGY.md) · [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).

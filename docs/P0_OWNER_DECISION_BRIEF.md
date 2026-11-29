@@ -1,5 +1,7 @@
 # P0 Owner Decision Brief
 
+This brief is historical and preserves the O-series source entries. The [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) is the live register and records their current ownership and crosswalk. Use the [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md) for proposed deferrals before P0.10.
+
 P0.8 approves the independent Android roadmap, local testing and gated activation. Technical contracts, release thresholds, provider and legal decisions remain open. See the [P0.8 reconciliation report](P0_ROADMAP_RECONCILIATION_REPORT.md).
 
 D043–D053 settle Android-first scope, member sign-in, onboarding and initial client boundaries. Open choices include providers, linking, contact confirmation orchestration, location and retention policy, minimum photo count, branding and acceptance criteria. See the [P0.7 reconciliation report](P0_APPLICATION_RECONCILIATION_REPORT.md).

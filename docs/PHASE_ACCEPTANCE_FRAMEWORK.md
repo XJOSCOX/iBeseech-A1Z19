@@ -1,5 +1,7 @@
 # Phase Acceptance Framework
 
+Use the [Requirements Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md) for planned verification and the [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) for unapproved criteria and blocking evidence. P0.9 audit evidence applies to documentation. Application implementation, tests and activation require separate records.
+
 Use this framework to document each phase under D054, D060, D061 and D062. P2 and applicable later approvals define measurable acceptance criteria, owners, test protocols and operational thresholds.
 
 ## P0.8.7 — Local testing strategy

@@ -1,6 +1,6 @@
 # iBeseech
 
-Planning documentation v1.0. Start with docs/PROJECT_CHARTER.md, DECISION_REGISTER.md and DEVELOPMENT_ROADMAP.md. No application code included.
+Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0.10 awaits owner approval.
 
 Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni LLC is the intended operating company. Corporate diligence, trademark clearance, slogan approval and visual identity remain outstanding. All target markets remain Disabled pending individual approval.
 
@@ -53,6 +53,15 @@ Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni 
 - [ PHASE_ACCEPTANCE_FRAMEWORK ](docs/PHASE_ACCEPTANCE_FRAMEWORK.md)
 - [ P0_ROADMAP_APPROVAL_RECORD ](docs/P0_ROADMAP_APPROVAL_RECORD.md)
 - [ P0_ROADMAP_RECONCILIATION_REPORT ](docs/P0_ROADMAP_RECONCILIATION_REPORT.md)
+- [ MASTER_PRODUCT_SPECIFICATION ](docs/MASTER_PRODUCT_SPECIFICATION.md)
+- [ DOCUMENTATION_INDEX ](docs/DOCUMENTATION_INDEX.md)
+- [ DOCUMENTATION_AUTHORITY_POLICY ](docs/DOCUMENTATION_AUTHORITY_POLICY.md)
+- [ OUTSTANDING_DECISION_REGISTER ](docs/OUTSTANDING_DECISION_REGISTER.md)
+- [ REQUIREMENTS_TRACEABILITY_MATRIX ](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md)
+- [ CONFIGURATION_INVENTORY ](docs/CONFIGURATION_INVENTORY.md)
+- [ PROJECT_RISK_REGISTER ](docs/PROJECT_RISK_REGISTER.md)
+- [ P0_FINAL_READINESS_ASSESSMENT ](docs/P0_FINAL_READINESS_ASSESSMENT.md)
+- [ P0_DOCUMENTATION_CONSOLIDATION_REPORT ](docs/P0_DOCUMENTATION_CONSOLIDATION_REPORT.md)
 - [ P0_GOVERNANCE_APPROVAL_RECORD ](docs/P0_GOVERNANCE_APPROVAL_RECORD.md)
 - [ P0_MEMBERSHIP_APPROVAL_RECORD ](docs/P0_MEMBERSHIP_APPROVAL_RECORD.md)
 - [ P0_MEMBERSHIP_RECONCILIATION_REPORT ](docs/P0_MEMBERSHIP_RECONCILIATION_REPORT.md)

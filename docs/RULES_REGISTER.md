@@ -89,3 +89,12 @@ RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified.
 | RUL-043 | Validate locally and record actual commands, outcomes, skips and risks. GitHub Actions supplement local tests. Destructive production migrations require separate authorization. | D060, D062 |
 | RUL-044 | Track implementation and activation separately. Apply applicable operational safety, privacy, legal, market and explicit activation approvals before real-user activity. | D061 |
 | RUL-045 | Preserve protected rules, limit work to the approved phase, commit intended changes to main, push after local validation and report evidence and full SHA. | D062 |
+
+## Stable consolidation rules
+
+| Rule ID | Protected operating commitment | Decision |
+|---|---|---|
+| RUL-046 | Enforce the approved documentation hierarchy. Protected changes require formal owner approval. Preserve competing source references and escalate unresolved active conflicts. | D066 |
+| RUL-047 | Preserve dated decision and audit evidence and keep actionable unresolved decisions linked to their sources and gates. Consolidation does not close a decision. | D063,D065 |
+| RUL-048 | Separate proposed acceptance criteria, configuration ranges and risk mitigations from observed implementation evidence and approval. | D067–D069 |
+| RUL-049 | Keep P0.10 final owner approval and subsequent phase authorization separate from P0.9 readiness recommendations. | D070 |

@@ -1,5 +1,7 @@
 # Phase Dependency Matrix
 
+P0.9 leaves P0–P33 and the hard-predecessor graph intact. Use the [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) for phase-specific blockers, including OD-014 for privileged P4 settings before P5 safeguards and OD-035 for P7 ranking before P16. [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).
+
 D056 preserves P0–P33. Hard predecessor means completion and acceptance before dependent phase execution, with transitive dependencies inherited. Every phase also requires its own approved scope. The edges below translate the approved stages and milestones into planning dependencies. They do not authorize work or add product features. P2 and later phase approvals determine exact implementation contracts. [Roadmap](DEVELOPMENT_ROADMAP.md).
 
 ## Scope, dependencies and acceptance

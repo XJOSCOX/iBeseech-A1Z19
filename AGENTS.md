@@ -2,6 +2,8 @@
 
 Read README.md and the authoritative project documentation in docs before work. The Decision Register, Rules Register, Development Roadmap, Phase Dependency Matrix and Progress Register describe current approvals, constraints and status. Preserve confirmed decisions and escalate unresolved policy contradictions to the owner.
 
+Apply the [documentation authority hierarchy](docs/DOCUMENTATION_AUTHORITY_POLICY.md): protected commitments, latest explicitly approved owner decisions, authoritative detailed specifications, approved roadmap, technical proposals, then historical and superseded material. Read the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md) and use the [documentation index](docs/DOCUMENTATION_INDEX.md) to find source authority. When active approved requirements conflict, preserve both references, add or identify the [outstanding decision](docs/OUTSTANDING_DECISION_REGISTER.md), and request owner resolution before relying on either interpretation.
+
 Require Codex to:
 
 - Read authoritative project documentation before work.

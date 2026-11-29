@@ -1,5 +1,7 @@
 # Feature Inventory
 
+Use the [Master Product Specification](MASTER_PRODUCT_SPECIFICATION.md) and [Requirements Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md) for approved scope and phase ownership. Detailed specifications govern feature behavior and release gates govern activation.
+
 Plan Android and relevant Founder Center work as part of each applicable feature slice. Server-side entitlements begin during foundation development, ahead of P19 billing and sandbox subscription work. Feature acceptance and activation must be tracked independently. [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md) · [Release Gates](RELEASE_GATE_SPECIFICATION.md).
 
 P0.7 records Android-first launch scope, followed by iOS and later member web dating. It includes the separate Founder Center and public website plus passwordless authentication, legal acceptance and resumable verified onboarding. Future clients and excluded features have independent gates. [Launch Feature Scope](LAUNCH_FEATURE_SCOPE.md).

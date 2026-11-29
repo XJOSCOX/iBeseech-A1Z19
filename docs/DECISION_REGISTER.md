@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.8 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.9 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -66,6 +66,14 @@ Status: Planning baseline v1.0 — P0.1–P0.8 owner confirmations recorded 2026
 | D060 | [Local testing and migration evidence](PHASE_ACCEPTANCE_FRAMEWORK.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
 | D061 | [Independent implementation and activation status and gates](RELEASE_GATE_SPECIFICATION.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
 | D062 | [Persistent Codex operating rules](DEVELOPMENT_WORKFLOW.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D063 | [Complete documentation audit and preserved findings](P0_DOCUMENTATION_CONSOLIDATION_REPORT.md) | P0.9.1 owner-approved planning work. Outstanding decisions retain separate approval. |
+| D064 | [Master product baseline with detailed source references](MASTER_PRODUCT_SPECIFICATION.md) | P0.9.2 owner-approved planning work. Outstanding decisions retain separate approval. |
+| D065 | [Central outstanding-decision register with phase and gate ownership](OUTSTANDING_DECISION_REGISTER.md) | P0.9.3 owner-approved planning work. Outstanding decisions retain separate approval. |
+| D066 | [Documentation authority hierarchy and indexed inventory](DOCUMENTATION_AUTHORITY_POLICY.md) | P0.9.4 owner-approved planning work. Outstanding decisions retain separate approval. |
+| D067 | [Requirements traceability and planned evidence](REQUIREMENTS_TRACEABILITY_MATRIX.md) | P0.9.5 owner-approved planning work. Outstanding decisions retain separate approval. |
+| D068 | [Configuration classification, defaults and approval boundaries](CONFIGURATION_INVENTORY.md) | P0.9.6 owner-approved planning work. Outstanding decisions retain separate approval. |
+| D069 | [Planning risk inventory and acceptance ownership](PROJECT_RISK_REGISTER.md) | P0.9.7 owner-approved planning work. Outstanding decisions retain separate approval. |
+| D070 | [Final P0 readiness assessment and proposed deferrals](P0_FINAL_READINESS_ASSESSMENT.md) | P0.9.8 owner-approved planning work. Outstanding decisions retain separate approval. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -121,3 +129,7 @@ The owner approved D043–D053 on 2026-11-29. D043 and D052 settle the prior cli
 ## P0.8 confirmation record
 
 The owner approved D054–D062 on 2026-11-29. The roadmap retains P0–P33 and supersedes numerical ordering assumptions. P3 starts Android and Founder Center, P4 delivers Android authentication and P20 integrates Android work. P21 and P22 follow P28. D057 recommends candidates for P2 and does not resolve D011 technology selection. Prior P0.1–P0.7 business, safety, market and application decisions carry forward. [Roadmap approval record](P0_ROADMAP_APPROVAL_RECORD.md).
+
+## P0.9 confirmation record
+
+The owner approved P0.9.1–P0.9.8 on 2026-11-29 under D063–D070. P0.9 preserves prior product decisions and records consolidated authority, audit evidence and proposed deferrals. P0.9.9 tracks completed local validation. P0.10 is pending. Do not treat a published register, risk estimate or recommended deferral as owner resolution of an open item. [Consolidation report](P0_DOCUMENTATION_CONSOLIDATION_REPORT.md) · [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) · [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).

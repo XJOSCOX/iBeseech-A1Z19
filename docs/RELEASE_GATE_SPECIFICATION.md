@@ -1,5 +1,7 @@
 # Release Gate Specification
 
+Use the [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) and [Project Risk Register](PROJECT_RISK_REGISTER.md) to identify evidence required for each approval. The P0.10 readiness recommendation concerns review of planning and proposed deferrals. Real-user testing and production activation retain the applicable gate evidence and owner approvals.
+
 D061 keeps implementation and activation separate. Readiness evidence and activation approval apply by capability, environment and market as applicable. Prior safety, privacy, verification, legal and market safeguards remain authoritative.
 
 ## P0.8.8 — Implementation and activation lifecycle

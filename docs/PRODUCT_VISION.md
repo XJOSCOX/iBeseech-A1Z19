@@ -1,5 +1,7 @@
 # Product Vision
 
+Use the [Master Product Specification](MASTER_PRODUCT_SPECIFICATION.md) for the consolidated owner-approved baseline and the detailed specifications for behavior in each domain.
+
 Android is the first member application, supported by a public information site and a separate Founder Center. Foreground location supports nearby discovery while preserving privacy, member preferences and tier entitlements. [Client Platform Strategy](CLIENT_PLATFORM_STRATEGY.md) · [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
 
 iBeseech serves eligible adults across approved target markets as each market clears readiness gates. Inclusive platform eligibility is separate from voluntary personal preferences. No fabricated members or engagement and no misleading compatibility or relationship guarantees. [Audience Specification](AUDIENCE_SPECIFICATION.md).

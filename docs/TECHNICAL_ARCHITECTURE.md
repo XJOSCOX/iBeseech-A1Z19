@@ -12,7 +12,7 @@ The server enforces the approved [staff authorization architecture](P0_GOVERNANC
 
 Status: Planning baseline v1.0 — proposals require owner approval.
 
-Proposed modular monolith: NestJS/Fastify API, PostgreSQL/PostGIS, Prisma, Supabase Auth/hosting, Redis/BullMQ, WebSockets, Cloudflare R2, Next.js web/admin/site, Kotlin Compose Android, SwiftUI iOS, FCM/APNs, OpenAPI, Docker, OpenTelemetry. Apple/Google billing and Stripe where permitted. Independent repository, credentials and environments. Server owns permissions and entitlements. Start small; introduce infrastructure only when justified. Validate vendor costs, authentication and deployment choices in P2.
+D057 below is the current recommended stack for P2 evaluation. Supabase is a database hosting recommendation and an authentication candidate. Backend hosting and service topology remain open. Apple/Google billing and Stripe are separate candidates where permitted and require their own review. Independent environments and server-owned permissions and entitlements still apply.
 
 ## P0.8.4 — Technical architecture direction
 
