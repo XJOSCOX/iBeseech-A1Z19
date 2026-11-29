@@ -1,6 +1,6 @@
 # Hosted Backend Deployment
 
-P3-T012 is Awaiting Review. Under D124 the owner approved commit `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` and manually created and deployed the service, initially verified at its [Render hostname](https://ibeseech-api-dev.onrender.com). The canonical Development API is now [api-dev.ibeseech.com](https://api-dev.ibeseech.com) under D125. Independent repository review and explicit task acceptance remain pending. [Task record](Tasks/In%20Progress/P3-T012.md)
+P3-T012 is Completed under D126. Under D124 the owner approved commit `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` and manually created and deployed the service, initially verified at its [Render hostname](https://ibeseech-api-dev.onrender.com). The canonical Development API is now [api-dev.ibeseech.com](https://api-dev.ibeseech.com) under D125. The owner explicitly accepted the hosted work after scoped independent repository review. [Task record](Tasks/Completed/P3-T012.md)
 
 ## Hosted evidence — 2026-11-29
 
@@ -53,4 +53,4 @@ If the service must be stopped, use Render's suspension control in the Dashboard
 
 ## Review and remaining evidence
 
-Independent repository review and explicit acceptance of P3-T011 and P3-T012 remain pending. The owner confirmed dashboard settings and the deployment revision through the supplied evidence. Independent checks were limited to the public HTTPS surface. D097, D098, D109 and D118 remain in force. This documentation commit uses Render's skip marker as a safeguard alongside the owner-confirmed Auto-Deploy Off setting. [Render skip directive](https://render.com/docs/deploys#skipping-an-auto-deploy)
+Both tasks were accepted under D126. The owner confirmed dashboard settings and the deployment revision through the supplied evidence. Independent checks were limited to the public HTTPS surface. D097, D098, D109 and D118 remain in force. This documentation commit uses Render's skip marker as a safeguard alongside the owner-confirmed Auto-Deploy Off setting. [Render skip directive](https://render.com/docs/deploys#skipping-an-auto-deploy)
