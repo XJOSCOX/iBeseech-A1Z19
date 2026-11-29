@@ -9,12 +9,12 @@
     <string name="entry_acknowledge_privacy">I acknowledge the Privacy Policy.</string>
     <string name="entry_continue">Continue</string>
     <string name="entry_documents_unavailable">A required policy is unavailable. Please try again after updating the app.</string>
-    <string name="entry_login_title">Sign in to iBeseech</string>
-    <string name="entry_login_preview_notice">Sign-in is currently unavailable. The fields below are for preview only.</string>
+    <string name="entry_login_title">Your next chapter starts here.</string>
+    <string name="entry_login_intro">New connections. Meaningful moments. Endless possibilities.</string>
     <string name="entry_email">Email address</string>
     <string name="entry_password">Password</string>
     <string name="entry_sign_in">Sign in</string>
-    <string name="entry_login_policy_notice">By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.</string>
+    <string name="entry_login_policy_notice">By continuing, you agree to our <annotation policy="terms-of-service">Terms of Service</annotation> and acknowledge our <annotation policy="privacy-policy">Privacy Policy</annotation> and <annotation policy="cookie-policy">Cookie Policy</annotation>.</string>
     <string name="entry_open_preview">Open Development preview</string>
     <string name="entry_back">Back</string>
     <string name="entry_draft_version">Draft version %1$s</string>

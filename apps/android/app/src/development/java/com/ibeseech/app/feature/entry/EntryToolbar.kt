@@ -1,0 +1,167 @@
+package com.ibeseech.app.feature.entry
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import com.ibeseech.app.AppearancePicker
+import com.ibeseech.app.LocalLanguageControls
+import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationTextButton
+import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import com.ibeseech.app.core.localization.AppLanguage
+import com.ibeseech.app.labelResource
+import java.util.Locale
+
+internal val entryToolbarHeight = 64.dp
+private val iconSize = 18.dp
+private val controlRise = 3.dp
+
+@Composable
+internal fun EntryToolbar() {
+    var showAppearance by rememberSaveable { mutableStateOf(false) }
+
+    Row(
+        Modifier.fillMaxWidth().height(entryToolbarHeight).padding(horizontal = DesignTokens.compact),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            Modifier.weight(1f).height(DesignTokens.touchTarget),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                stringResource(R.string.app_name),
+                Modifier.offset(y = -controlRise),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        EntryLanguage()
+        EntryToolbarControl(stringResource(R.string.appearance_title), { showAppearance = true }) {
+            Icon(painterResource(R.drawable.entry_appearance), null, Modifier.size(iconSize))
+        }
+    }
+    if (showAppearance) {
+        Dialog(onDismissRequest = { showAppearance = false }) {
+            Surface(shape = MaterialTheme.shapes.large) {
+                Column(Modifier.padding(DesignTokens.gap)) {
+                    AppearancePicker()
+                    FoundationTextButton(stringResource(R.string.foundation_close), { showAppearance = false })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EntryToolbarControl(
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    outlined: Boolean = false,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .sizeIn(minWidth = DesignTokens.touchTarget, minHeight = DesignTokens.touchTarget)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier.offset(y = -controlRise),
+            shape = entryControlShape,
+            color = if (outlined) colors.surface else androidx.compose.ui.graphics.Color.Transparent,
+            contentColor = colors.onSurfaceVariant,
+            border = if (outlined) BorderStroke(DesignTokens.borderWidth, colors.outlineVariant) else null,
+        ) {
+            Row(
+                Modifier
+                    .heightIn(min = if (outlined) 24.dp else 0.dp)
+                    .padding(horizontal = if (outlined) 4.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                content = content,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EntryLanguage() {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val controls = LocalLanguageControls.current
+    val language = controls?.language ?: AppLanguage.SYSTEM
+    val code = LocalConfiguration.current.locales[0]?.language ?: "en"
+    val description = stringResource(R.string.language_title)
+
+    Box {
+        EntryToolbarControl(
+            description,
+            { expanded = true },
+            modifier = Modifier.testTag("entry-language"),
+            outlined = true,
+        ) {
+            Text(code.uppercase(Locale.ROOT), style = MaterialTheme.typography.labelMedium)
+            Icon(painterResource(R.drawable.entry_chevron_down), null, Modifier.size(12.dp))
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.widthIn(min = 184.dp),
+            offset = DpOffset(0.dp, (-11).dp),
+        ) {
+            AppLanguage.entries.forEach { option ->
+                val active = language == option
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.labelResource())) },
+                    modifier =
+                        Modifier
+                            .semantics { selected = active }
+                            .then(if (active) Modifier.background(MaterialTheme.colorScheme.primaryContainer) else Modifier),
+                    onClick = {
+                        expanded = false
+                        controls?.select?.invoke(option)
+                    },
+                )
+            }
+        }
+    }
+}

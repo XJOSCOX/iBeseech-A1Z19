@@ -1,5 +1,7 @@
 package com.ibeseech.app.feature.entry
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -24,6 +26,14 @@ private val interfaceFont =
         Font(R.font.nunito_variable, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
     )
 private val defaultType = Typography()
+internal val entryControlShape = RoundedCornerShape(4.dp)
+internal val entryShapes =
+    Shapes(
+        extraSmall = entryControlShape,
+        small = RoundedCornerShape(10.dp),
+        medium = RoundedCornerShape(12.dp),
+        large = RoundedCornerShape(18.dp),
+    )
 
 internal val entryTypography =
     defaultType.copy(

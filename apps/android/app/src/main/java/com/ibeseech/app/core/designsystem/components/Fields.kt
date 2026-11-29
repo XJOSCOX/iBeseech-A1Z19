@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -29,8 +30,9 @@ internal fun FoundationTextField(
     label: String,
     enabled: Boolean = true,
     error: String? = null,
+    shape: Shape = MaterialTheme.shapes.medium,
 ) {
-    FoundationField(value, onChange, label, enabled, error)
+    FoundationField(value, onChange, label, enabled, error, shape)
 }
 
 @Composable
@@ -40,6 +42,7 @@ internal fun FoundationPasswordField(
     label: String,
     enabled: Boolean = true,
     error: String? = null,
+    shape: Shape = MaterialTheme.shapes.medium,
 ) {
     var visible by remember { mutableStateOf(false) }
     FoundationField(
@@ -48,6 +51,7 @@ internal fun FoundationPasswordField(
         label,
         enabled,
         error,
+        shape,
         transformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         action = {
@@ -68,6 +72,7 @@ private fun FoundationField(
     label: String,
     enabled: Boolean,
     error: String?,
+    shape: Shape,
     transformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     action: (@Composable () -> Unit)? = null,
@@ -84,7 +89,7 @@ private fun FoundationField(
         keyboardOptions = keyboardOptions,
         visualTransformation = transformation,
         singleLine = true,
-        shape = MaterialTheme.shapes.medium,
+        shape = shape,
         modifier = Modifier.fillMaxWidth().sizeIn(minHeight = DesignTokens.touchTarget),
         colors =
             OutlinedTextFieldDefaults.colors(

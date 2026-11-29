@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.stringResource
 import com.ibeseech.app.R
@@ -25,10 +26,12 @@ internal fun PrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
+    shape: Shape = ButtonDefaults.shape,
 ) {
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
+        shape = shape,
         modifier = modifier.sizeIn(minHeight = DesignTokens.touchTarget),
         colors =
             ButtonDefaults.buttonColors(

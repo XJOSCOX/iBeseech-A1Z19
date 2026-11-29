@@ -9,12 +9,12 @@
     <string name="entry_acknowledge_privacy">Ich habe die Datenschutzerklärung zur Kenntnis genommen.</string>
     <string name="entry_continue">Weiter</string>
     <string name="entry_documents_unavailable">Eine erforderliche Richtlinie ist nicht verfügbar. Aktualisiere die App und versuche es erneut.</string>
-    <string name="entry_login_title">Bei iBeseech anmelden</string>
-    <string name="entry_login_preview_notice">Die Anmeldung ist derzeit nicht verfügbar. Die folgenden Felder dienen nur der Vorschau.</string>
+    <string name="entry_login_title">Dein nächstes Kapitel beginnt hier.</string>
+    <string name="entry_login_intro">Neue Begegnungen. Momente, die zählen. Unendliche Möglichkeiten.</string>
     <string name="entry_email">E-Mail-Adresse</string>
     <string name="entry_password">Passwort</string>
     <string name="entry_sign_in">Anmelden</string>
-    <string name="entry_login_policy_notice">Wenn du fortfährst, stimmst du unseren Nutzungsbedingungen zu und bestätigst, dass du unsere Datenschutzerklärung und Cookie-Richtlinie zur Kenntnis genommen hast.</string>
+    <string name="entry_login_policy_notice">Wenn du fortfährst, stimmst du unseren <annotation policy="terms-of-service">Nutzungsbedingungen</annotation> zu und bestätigst, dass du unsere <annotation policy="privacy-policy">Datenschutzerklärung</annotation> und <annotation policy="cookie-policy">Cookie-Richtlinie</annotation> zur Kenntnis genommen hast.</string>
     <string name="entry_open_preview">Entwicklungsvorschau öffnen</string>
     <string name="entry_back">Zurück</string>
     <string name="entry_draft_version">Entwurfsversion %1$s</string>

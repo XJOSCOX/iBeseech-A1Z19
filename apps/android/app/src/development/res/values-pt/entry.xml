@@ -9,12 +9,12 @@
     <string name="entry_acknowledge_privacy">Declaro ter tomado conhecimento da Política de Privacidade.</string>
     <string name="entry_continue">Continuar</string>
     <string name="entry_documents_unavailable">Uma política obrigatória está indisponível. Atualize a aplicação e tente novamente.</string>
-    <string name="entry_login_title">Inicie sessão no iBeseech</string>
-    <string name="entry_login_preview_notice">O início de sessão está indisponível. Os campos abaixo servem apenas para pré-visualização.</string>
+    <string name="entry_login_title">O seu próximo capítulo começa aqui.</string>
+    <string name="entry_login_intro">Novas ligações. Momentos que importam. Possibilidades sem fim.</string>
     <string name="entry_email">Endereço de e-mail</string>
     <string name="entry_password">Palavra-passe</string>
     <string name="entry_sign_in">Iniciar sessão</string>
-    <string name="entry_login_policy_notice">Ao continuar, aceita os nossos Termos de Serviço e declara ter tomado conhecimento da nossa Política de Privacidade e da nossa Política de Cookies.</string>
+    <string name="entry_login_policy_notice">Ao continuar, aceita os nossos <annotation policy="terms-of-service">Termos de Serviço</annotation> e declara ter tomado conhecimento da nossa <annotation policy="privacy-policy">Política de Privacidade</annotation> e da nossa <annotation policy="cookie-policy">Política de Cookies</annotation>.</string>
     <string name="entry_open_preview">Abrir pré-visualização de desenvolvimento</string>
     <string name="entry_back">Voltar</string>
     <string name="entry_draft_version">Versão provisória %1$s</string>

@@ -9,12 +9,12 @@
     <string name="entry_acknowledge_privacy">Je reconnais avoir pris connaissance de la Politique de confidentialité.</string>
     <string name="entry_continue">Continuer</string>
     <string name="entry_documents_unavailable">Une politique requise est indisponible. Réessayez après avoir mis l’application à jour.</string>
-    <string name="entry_login_title">Se connecter à iBeseech</string>
-    <string name="entry_login_preview_notice">La connexion est actuellement indisponible. Les champs ci-dessous servent uniquement à l’aperçu.</string>
+    <string name="entry_login_title">Votre prochain chapitre commence ici.</string>
+    <string name="entry_login_intro">De nouvelles rencontres. Des moments qui comptent. Des possibilités infinies.</string>
     <string name="entry_email">Adresse e-mail</string>
     <string name="entry_password">Mot de passe</string>
     <string name="entry_sign_in">Se connecter</string>
-    <string name="entry_login_policy_notice">En continuant, vous acceptez nos Conditions d’utilisation et reconnaissez avoir pris connaissance de notre Politique de confidentialité et de notre Politique relative aux cookies.</string>
+    <string name="entry_login_policy_notice">En continuant, vous acceptez nos <annotation policy="terms-of-service">Conditions d’utilisation</annotation> et reconnaissez avoir pris connaissance de notre <annotation policy="privacy-policy">Politique de confidentialité</annotation> et de notre <annotation policy="cookie-policy">Politique relative aux cookies</annotation>.</string>
     <string name="entry_open_preview">Ouvrir l’aperçu de développement</string>
     <string name="entry_back">Retour</string>
     <string name="entry_draft_version">Version provisoire %1$s</string>

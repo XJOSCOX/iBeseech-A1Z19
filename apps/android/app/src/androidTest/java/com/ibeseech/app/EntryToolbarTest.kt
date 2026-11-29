@@ -38,6 +38,8 @@ class EntryToolbarTest {
                 }
             }
         }
+        compose.onNodeWithText("Your next chapter starts here.").assertExists()
+        compose.onNodeWithText("New connections. Meaningful moments. Endless possibilities.").assertExists()
         compose.onNodeWithTag("entry-language").performClick()
         compose.onNodeWithText("Français").performClick()
         compose.onNodeWithContentDescription("Appearance").performClick()

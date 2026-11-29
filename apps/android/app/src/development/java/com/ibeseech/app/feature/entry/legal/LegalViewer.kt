@@ -43,6 +43,7 @@ internal fun LegalViewer(
         }
         Text(
             stringResource(R.string.entry_draft_version, policy.version),
+            modifier = Modifier.testTag("legal-document-" + id.identifier),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )

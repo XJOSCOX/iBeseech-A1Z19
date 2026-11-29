@@ -9,12 +9,12 @@
     <string name="entry_acknowledge_privacy">Ik heb kennisgenomen van het Privacybeleid.</string>
     <string name="entry_continue">Doorgaan</string>
     <string name="entry_documents_unavailable">Een verplicht document is niet beschikbaar. Werk de app bij en probeer het opnieuw.</string>
-    <string name="entry_login_title">Inloggen bij iBeseech</string>
-    <string name="entry_login_preview_notice">Inloggen is momenteel niet mogelijk. De velden hieronder zijn alleen een voorbeeld.</string>
+    <string name="entry_login_title">Je volgende hoofdstuk begint hier.</string>
+    <string name="entry_login_intro">Nieuwe ontmoetingen. Momenten die ertoe doen. Eindeloze mogelijkheden.</string>
     <string name="entry_email">E-mailadres</string>
     <string name="entry_password">Wachtwoord</string>
     <string name="entry_sign_in">Inloggen</string>
-    <string name="entry_login_policy_notice">Door verder te gaan, ga je akkoord met onze Gebruiksvoorwaarden en bevestig je dat je kennis hebt genomen van ons Privacybeleid en Cookiebeleid.</string>
+    <string name="entry_login_policy_notice">Door verder te gaan, ga je akkoord met onze <annotation policy="terms-of-service">Gebruiksvoorwaarden</annotation> en bevestig je dat je kennis hebt genomen van ons <annotation policy="privacy-policy">Privacybeleid</annotation> en <annotation policy="cookie-policy">Cookiebeleid</annotation>.</string>
     <string name="entry_open_preview">Ontwikkelvoorbeeld openen</string>
     <string name="entry_back">Terug</string>
     <string name="entry_draft_version">Conceptversie %1$s</string>

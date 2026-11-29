@@ -3,8 +3,12 @@ package com.ibeseech.app
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performFirstLinkClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.test.espresso.Espresso.pressBack
 import com.ibeseech.app.core.preferences.FoundationPreferences
 import com.ibeseech.app.feature.entry.WelcomePreference
@@ -58,8 +62,11 @@ class EntryExperienceTest {
         completeWelcome()
         compose.onNodeWithTag("entry-sign-in").assertIsNotEnabled()
         for (id in PolicyId.entries) {
-            compose.clickEntry("entry-policy-" + id.identifier)
-            compose.onNodeWithTag("legal-viewer").assertExists()
+            compose.onNodeWithTag("entry-policy-" + id.identifier).assertDoesNotExist()
+            val notice = compose.onNodeWithTag("login-policy-notice")
+            if (!notice.isDisplayed()) notice.performScrollTo()
+            notice.performFirstLinkClick { (it.item as? LinkAnnotation.Clickable)?.tag == id.identifier }
+            compose.onNodeWithTag("legal-document-" + id.identifier).assertExists()
             if (id == PolicyId.COOKIES) compose.onNodeWithTag("legal-table").assertExists()
             compose.clickEntry("entry-back")
             compose.onNodeWithTag("entry-login").assertExists()

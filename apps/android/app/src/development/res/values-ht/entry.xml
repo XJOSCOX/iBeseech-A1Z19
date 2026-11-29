@@ -9,12 +9,12 @@
     <string name="entry_acknowledge_privacy">Mwen rekonèt mwen pran konesans de Règleman sou vi prive a.</string>
     <string name="entry_continue">Kontinye</string>
     <string name="entry_documents_unavailable">Gen yon règleman obligatwa ki pa disponib. Mete aplikasyon an ajou epi eseye ankò.</string>
-    <string name="entry_login_title">Konekte sou iBeseech</string>
-    <string name="entry_login_preview_notice">Koneksyon an pa disponib pou kounye a. Chan ki anba yo la sèlman pou montre kijan sa ap parèt.</string>
+    <string name="entry_login_title">Pwochen chapit ou a kòmanse isit la.</string>
+    <string name="entry_login_intro">Nouvo rankont. Moman ki gen sans. Posiblite san limit.</string>
     <string name="entry_email">Adrès imèl</string>
     <string name="entry_password">Modpas</string>
     <string name="entry_sign_in">Konekte</string>
-    <string name="entry_login_policy_notice">Lè w kontinye, ou dakò ak Kondisyon itilizasyon nou yo epi ou rekonèt ou pran konesans de Règleman sou vi prive nou an ak Règleman sou bonbon nou an.</string>
+    <string name="entry_login_policy_notice">Lè w kontinye, ou dakò ak <annotation policy="terms-of-service">Kondisyon itilizasyon</annotation> nou yo epi ou rekonèt ou pran konesans de <annotation policy="privacy-policy">Règleman sou vi prive</annotation> nou an ak <annotation policy="cookie-policy">Règleman sou bonbon</annotation> nou an.</string>
     <string name="entry_open_preview">Louvri apèsi devlopman an</string>
     <string name="entry_back">Tounen</string>
     <string name="entry_draft_version">Vèsyon bouyon %1$s</string>
