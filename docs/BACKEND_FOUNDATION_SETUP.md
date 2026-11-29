@@ -43,3 +43,11 @@ Run from the repository root. The Windows workspace checks can use `npm --script
 | `npm run typecheck`, `npm test` | Run the applicable checks across the configuration, database and API workspaces. |
 
 The approved local sample uses `PORT=3100` and listens at `http://127.0.0.1:3100`. Process-supplied ports retain precedence, including future authorized Render configuration. An unmapped path returns HTTP 404 by design. P3-T007 requires a verified database connection at startup. [P3-T010 health and readiness](BACKEND_HEALTH_ENDPOINTS.md) runs on the same loopback listener. [Database integration](BACKEND_DATABASE_INTEGRATION.md) · [Accepted transport foundation](Tasks/Completed/P3-T006.md).
+
+### PowerShell terminal output
+
+Start the API with the same `npm run dev --workspace @ibeseech/api` command. The root `.npmrc` sets `progress=false` and `color=false` alongside `engine-strict=true` and `save-exact=true`. This turns off npm's spinner and colors while retaining normal build messages and diagnostics.
+
+Prisma initializes its own terminal styling. The database workspace runs the installed Prisma generator with color disabled in that process. The base TypeScript configuration uses plain diagnostics. Build failures still return their normal nonzero status, and application events remain structured JSON.
+
+The original spinner and Prisma styling were both reproduced under Git Bash and Command Prompt when run from interactive PowerShell. npm continues to use the configured script shell. A Windows terminal may still use its own cursor and title controls to render the session. [Terminal correction evidence](Tasks/In%20Progress/P3-T010.md#terminal-output-correction)

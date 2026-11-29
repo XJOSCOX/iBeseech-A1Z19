@@ -13,12 +13,12 @@
     }
   },
   "scripts": {
-    "build": "prisma generate && tsc --project tsconfig.json",
-    "typecheck": "prisma generate && tsc --project tsconfig.json --noEmit",
+    "build": "node scripts/generate-client.mjs && tsc --project tsconfig.json",
+    "typecheck": "node scripts/generate-client.mjs && tsc --project tsconfig.json --noEmit",
     "test": "npm run build && node --test tests/*.test.mjs",
     "prisma:version": "prisma version",
     "prisma:validate": "prisma validate",
-    "prisma:generate": "prisma generate",
+    "prisma:generate": "node scripts/generate-client.mjs",
     "inspect:development": "npm run build && node dist/src/inspect-development.js"
   },
   "dependencies": {

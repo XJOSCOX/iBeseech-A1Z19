@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
+    "pretty": false,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "forceConsistentCasingInFileNames": true,
