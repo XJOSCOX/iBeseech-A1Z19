@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 is Authorized and In Progress under D099. Only P3-T001 is authorized under D100. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -102,6 +102,8 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D096 | Approve restricted hosted Development and physical Android testing | Owner-approved on 2026-11-29. Local implementation and tests preserved. Dedicated Render/Supabase synthetic Development only after individual authorization, reviewed SHA deployment, isolated variants, device evidence and explicit acceptance. Staging, Production and spending remain separately gated. |
 | D097 | Approve production-like restricted Development workflow | Owner-approved on 2026-11-29. Primary Render/Supabase Development restricted to two named-by-role test accounts. Local automated tests, actual scoped integrations and reviewed deployment. Supersedes routine local database and simulation requirements. Retains all task, hosted service and procurement gates. |
 | D098 | Approve global registration capacity controls | Owner-approved on 2026-11-29. Environment ceiling via LIMIT_USER, bounded Founder Center operation, PostgreSQL atomic enforcement, new-registration fail-closed behavior and existing-account continuity. Initial 10000 value, counting policy and advisory defaults remain proposals. |
+| D099 | Authorize P3 Application Foundation | Owner-authorized on 2026-11-29. Phase is in progress with only P3-T001 individually authorized. Subsequent tasks, provisioning and activation retain separate gates. |
+| D100 | Individually authorize P3-T001 local toolchain validation | Owner-authorized on 2026-11-29. Read-only host inspection, compatibility assessment, documentation, local checks and Git push. Excludes installation, application code, schema changes, provisioning and spending. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -189,3 +191,7 @@ D096 supersedes the D094 local-only foundation boundary solely for separately au
 ## Development workflow and registration capacity amendment
 
 D097 supersedes routine local database and synthetic-only manual-interaction requirements from D094/D096 without changing D093 acceptance, D095 responsibilities or authorized deployment review. D098 governs new membership admission across markets and identity paths. OD-057 and OD-058 track the pending defaults and counting/alert decisions. [Development workflow](DEVELOPMENT_WORKFLOW.md) · [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+
+## P3 authorization and first task
+
+P3 is Authorized and In Progress under D099. Only P3-T001 is authorized under D100. P4–P33 remain Planned. [P3-T001](Tasks/In%20Progress/P3-T001.md) remains in the sole active slot awaiting independent review and explicit owner acceptance. D097–D098, all 56 outstanding decisions, the three audit findings and all market gates carry forward. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).

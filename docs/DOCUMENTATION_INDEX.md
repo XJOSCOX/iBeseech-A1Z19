@@ -1,6 +1,6 @@
 # Documentation Index
 
-P0.9 covered 88 Markdown documents after consolidation. This index covers **144 Markdown documents**, including eleven P1 additions, 23 initial P2 additions, ten P2.19 additions and the final P2 approval record. Authority applies to individual claims. A proposal in a detailed specification stays proposed, and current approvals supersede earlier contradictory statements. Implementation and activation statuses remain separate. [Authority policy](DOCUMENTATION_AUTHORITY_POLICY.md).
+P0.9 covered 88 Markdown documents after consolidation. This index covers **146 Markdown documents**, including eleven P1 additions, 23 initial P2 additions, ten P2.19 additions and the final P2 approval record. Authority applies to individual claims. A proposal in a detailed specification stays proposed, and current approvals supersede earlier contradictory statements. Implementation and activation statuses remain separate. [Authority policy](DOCUMENTATION_AUTHORITY_POLICY.md).
 
 | Repository path | Purpose | Authority | Phases | Status and history | Dependencies |
 |---|---|---|---|---|---|
@@ -148,3 +148,5 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **144 
 | [docs/WEB_CODING_STANDARDS.md](WEB_CODING_STANDARDS.md) | Web Coding Standards | Mandatory engineering standard or proposed tooling/layout detail | P2.19 / P3–P33 | D092 accepted under D093. Applicable tooling validation pending. | [P2 reconciliation](P2_RECONCILIATION_REPORT.md) |
 | [docs/P2_FINAL_APPROVAL_RECORD.md](P2_FINAL_APPROVAL_RECORD.md) | Final P2 architecture and standards acceptance | Approved owner decision record | P2 | Complete and Owner-Accepted | [Decision register](DECISION_REGISTER.md), [engineering standards](ENGINEERING_STANDARDS.md) |
 | [docs/REGISTRATION_CAPACITY_SPECIFICATION.md](REGISTRATION_CAPACITY_SPECIFICATION.md) | Global account admission and Founder Center capacity | Approved D098 boundaries with proposed defaults/counting/thresholds | P4/P5/P11 | Requirement accepted. Implementation and application of proposed settings pending. | [Decision register](DECISION_REGISTER.md), [configuration inventory](CONFIGURATION_INVENTORY.md) |
+| [docs/LOCAL_DEVELOPMENT_TOOLCHAIN.md](LOCAL_DEVELOPMENT_TOOLCHAIN.md) | Local host inspection and official compatibility evidence | Local validation and proposed dependency versions | P3-T001 | Awaiting Review | [Technology stack](TECHNOLOGY_STACK.md), [task](Tasks/In%20Progress/P3-T001.md) |
+| [docs/Tasks/In Progress/P3-T001.md](Tasks/In%20Progress/P3-T001.md) | Sole authorized P3 toolchain validation task | Authorized task evidence | P3-T001 | Awaiting Review in In Progress | [Task register](Tasks/TASK_REGISTER.md), [toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md) |

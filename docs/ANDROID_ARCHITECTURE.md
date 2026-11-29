@@ -1,5 +1,7 @@
 # Android Architecture
 
+P3-T001 confirms Android Studio Rabbit 2 2026.2.2 Patch 3, platform API 36 and Build Tools 36.0.0, SDK ADB and usable WHPX. See the [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md) for the proposed documented AGP 9.3.1/Gradle 9.5.0/Kotlin 2.4.21 overlap, JBR 21 build JVM and remaining Detekt and device evidence. API 29 remains proposed.
+
 D092 adds [Android coding standards](ANDROID_CODING_STANDARDS.md) and [centralized design tokens](DESIGN_TOKEN_SPECIFICATION.md). The proposed Kotlin and Gradle intersection, including analysis tooling, remains subject to local compatibility evidence.
 
 Native Android first and independently releasable. Preserve Discover, Likes, Events, Chats and Profile. Present legal-first authentication and onboarding before the eligible member destinations. Use separate navigation graphs for sign-in, onboarding, eligible dating and protected account/safety paths. Deep links are untrusted and re-check session, consent and current eligibility. Material 3 components use independent iBeseech design tokens and scalable system fonts. Final identity remains pending.

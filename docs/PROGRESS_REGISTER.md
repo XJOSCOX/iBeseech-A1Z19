@@ -1,8 +1,10 @@
 # Progress Register
 
-**D097 production-like Development and D098 registration capacity are owner-approved requirements.** P2 remains Complete and Owner-Accepted. P3–P33 remain Planned, the task register stays empty and all twelve markets remain Disabled. The 54 previously open decisions and AUD-001, AUD-002 and AUD-003 remain open. OD-057 and OD-058 add two proposals for owner review. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+**P3 is Authorized and In Progress under D099. Only P3-T001 is authorized under D100. P4–P33 remain Planned.** [P3-T001](Tasks/In%20Progress/P3-T001.md) is Awaiting Review. Read-only local inspection and official compatibility assessment are documented in the [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md). No project code, dependency installs, provisioning or runtime tests occurred. Twelve markets remain Disabled, all 56 open decisions and AUD-001/002/003 carry forward, and no later task is registered.
 
-**D096 restricted Development amendment is owner-approved.** P2 remains Complete and Owner-Accepted. P3–P33 remain Planned. The task register is empty, all twelve markets remain Disabled, and no services have been provisioned. Local automated tests remain required. [Final P2 approval and deployment amendment](P2_FINAL_APPROVAL_RECORD.md#d096-development-deployment-amendment).
+**D097 production-like Development and D098 registration capacity are owner-approved requirements.** P2 remains Complete and Owner-Accepted. At the D097/D098 amendment P3–P33 were Planned and the task register was empty. All twelve markets remain Disabled. The 54 previously open decisions and AUD-001, AUD-002 and AUD-003 remain open. OD-057 and OD-058 add two proposals for owner review. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+
+**D096 restricted Development amendment is owner-approved.** P2 remains Complete and Owner-Accepted. P3–P33 remain Planned. At the D096 amendment the task register was empty. All twelve markets remain Disabled and no services have been provisioned. Local automated tests remain required. [Final P2 approval and deployment amendment](P2_FINAL_APPROVAL_RECORD.md#d096-development-deployment-amendment).
 
 **P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated.** D094 approves local-first foundation and toolchain boundaries, and D095 approves delivery and review responsibilities. AUD-001, AUD-002 and AUD-003 remain open, and all 54 outstanding decisions retain their approved boundaries. The task register remains empty and all twelve markets and real-user operations remain Disabled. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md).
 
@@ -10,7 +12,7 @@
 
 P0.10 reconciled. P3–P33 are Planned, all target markets and real-user operations remain Disabled, and the task register has zero active or accepted implementation tasks. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Deferral register](P0_DEFERRAL_REGISTER.md) · [Task register](Tasks/TASK_REGISTER.md).
 
-Track implementation and activation separately using D061. P3–P33 remain Planned for implementation. Target markets and real-user operations remain Disabled pending separate approval. Report phase test evidence and independent review and acceptance. [Release Gates](RELEASE_GATE_SPECIFICATION.md) · [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
+Track implementation and activation separately using D061. P3 is in progress for T001 only. P4–P33 remain Planned. Target markets and real-user operations remain Disabled pending separate approval. Report phase test evidence and independent review and acceptance. [Release Gates](RELEASE_GATE_SPECIFICATION.md) · [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
 
 ## Governance update
 

@@ -1,5 +1,7 @@
 # Technology Stack
 
+P3-T001 records installed host tools and dated upstream version candidates in [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md). No project dependencies are pinned or installed. The Android candidate with the broadest documented overlap uses AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.21, JBR 21 for Gradle and an API 36 build. The earlier AGP 9.5 option requires proof with the Kotlin stack. Detekt stays unselected.
+
 P2.19 evaluates development quality tooling separately from runtime technologies. Pin supported versions only after local compatibility evidence. See [engineering standards](ENGINEERING_STANDARDS.md#tooling-evaluation-and-local-checks).
 
 Desk snapshot 2026-11-29. D085 and D086 approve direction. Published compatibility is separate from a runnable combination, production readiness and a purchase. Exact patches are rechecked and pinned in the first authorized implementation task. Apply upstream security patches, reproducible lockfiles, compatibility tests before upgrades, and a maintained exit path. Managed products are commercial terms, while library licenses below are primary project licenses; review resolved transitive artifacts and obligations before distribution. Geographically place durable data, compute, object storage and Redis only after data transfer and locality review. [Dated sources](P2_SOURCE_REGISTER.md).
