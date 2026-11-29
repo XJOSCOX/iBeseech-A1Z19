@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is the sole active task under D114 and is Awaiting Review. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. No implementation task is active. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -8,13 +8,13 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 1 |
+| Active tasks | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
-| Completed tasks | 6 |
+| Completed tasks | 7 |
 
-Completion percentage: **85.7%** (six accepted completions out of seven registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Completion percentage: **100%** (seven accepted completions out of seven registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -26,6 +26,6 @@ Completion percentage: **85.7%** (six accepted completions out of seven register
 | P3 | Application Foundation / hosted Development database | P3-T004 | Supabase Development Project Creation | 4 | P3-T001–P3-T003 Completed. D088/D096/D097/D098/D106 | Completed | [Task](Completed/P3-T004.md) | D108, 2026-11-29 | [Evidence 73b22f2](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/73b22f2cb98b5e396fd5449378f67fd8502c8289) | Local checks and screenshot evidence recorded. | Reviewed with security follow-up | Explicit conditional, D109 | 2026-11-29 | RISK-025 remains open. Database privilege and RLS verification carry forward. |
 | P3 | Application Foundation / database and migrations | P3-T005 | Prisma and Database Migration Foundation | 5 | P3-T001–P3-T004 Completed. D088/D092/D097/D106/D109 | Completed | [Task](Completed/P3-T005.md) | D110, 2026-11-29 | [Implementation 1213abc](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/1213abc17bed408d81d8d610d155244812a28a25) | CLI, 24 tests, read-only database and advisory checks accepted. | Accepted within reviewed scope | Explicit, D111 | 2026-11-29 | P3-T005A gates schema and hosted backend database access. |
 | P3 | Application Foundation / database security | P3-T005A | Database Security Foundation | 5A | P3-T005 Completed. D092/D097/D106/D109/D111 | Completed | [Task](Completed/P3-T005A.md) | D112, 2026-11-29 | [Implementation fd0db9e](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/fd0db9e0264f5e14c8fcbf6340b5f971b4615fdb) | 25 local tests and 16 hosted fixture checks accepted. | Accepted within reviewed scope | Explicit, D113 | 2026-11-29 | Provider-internal TLS, member-specific RLS and RISK-025 carry forward. |
-| P3 | Application Foundation / backend bootstrap | P3-T006 | NestJS and Fastify Foundation | 6 | P3-T005A Completed. D085/D088/D092/D097/D106/D109 | Awaiting Review | [Task](In%20Progress/P3-T006.md) | D114, 2026-11-29 | Git history of [task evidence](In%20Progress/P3-T006.md) | Local build, HTTP, shutdown, regression and advisory checks passed. | Pending | Pending | — | Independent review and explicit owner acceptance. |
+| P3 | Application Foundation / backend bootstrap | P3-T006 | NestJS and Fastify Foundation | 6 | P3-T005A Completed. D085/D088/D092/D097/D106/D109 | Completed | [Task](Completed/P3-T006.md) | D114, 2026-11-29 | [Implementation bf0438f](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/bf0438f01ec5604d89f722f1d008e34d40d208b0) | 35 automated tests and owner manual startup, HTTP and shutdown accepted. | Accepted within reviewed scope | Explicit, D115 | 2026-11-29 | Database integration and hosted deployment carry forward. |
 
 Update this register whenever a task changes status and preserve IDs when moving or reopening documents. The folder contents reflect actual authorization and acceptance. [Backlog](Backlog/README.md) · [In Progress](In%20Progress/README.md) · [Completed](Completed/README.md).

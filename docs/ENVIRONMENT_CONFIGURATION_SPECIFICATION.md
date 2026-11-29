@@ -15,7 +15,7 @@ Inventory conventions applying to every row: **R** required for enabled componen
 | Proposed variable | Purpose and type | Requirement / default | Sensitivity / scope | Validation, runtime and rotation | Founder Center mapping / protected dependency |
 |---|---|---|---|---|---|
 | APP_NAME, LOG_LEVEL | Approved app name and logging level | A / iBeseech explicitly required, O / info | Name public, level internal | Approved name only; severity enum; invalid core settings fatal | None / D001 and safe logging |
-| PORT | Listener port | A / none | Internal | Decimal 1–65535, no coercion beyond integer parsing | None / deployment |
+| PORT | Listener port | A / local sample 3100 | Internal | Decimal 1–65535, no coercion beyond integer parsing | None / deployment |
 | APP_ENV | Deployment enum | A / none | Internal L/D/S/P | Exact enum. Actual issuer allowlist and cross-environment endpoint verification remain required | None / isolation |
 | DATABASE_URL | App pool DSN | R / none | Secret | TLS for hosted, restricted principal, pool cap | None / durable authority |
 | DIRECT_DATABASE_URL | Migration DSN | R for migration runner only / none | Secret | Direct or session mode, dedicated role, absent on web | None / migration gate |
@@ -74,3 +74,5 @@ P3-T005 uses those two existing URL variables. Runtime uses the PostgreSQL adapt
 P3-T005A keeps `DATABASE_URL` and `DIRECT_DATABASE_URL` separate. The hosted workspace requires the dedicated runtime and migration usernames respectively, without emitting either URL or adding a redundant variable. [Private credential handoff](DATABASE_SECURITY_SETUP.md#credential-handoff).
 
 P3-T006 narrows the API input to `APP_NAME`, `APP_ENV`, `PORT` and `LOG_LEVEL`, with the centralized server parser still authoritative. Explicit process inputs take precedence. Repository-root file fallback is local startup only when no profile or the local profile was explicitly injected. An explicitly provided hosted profile reads process settings only. [API precedence](BACKEND_FOUNDATION_SETUP.md#configuration-and-bootstrap).
+
+D115 sets the local sample to `PORT=3100`. Runtime port selection remains environment-driven. An explicit process port, including future Render injection, takes precedence over file values.

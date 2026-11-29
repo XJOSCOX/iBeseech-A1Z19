@@ -41,4 +41,4 @@ Run from the repository root. The Windows workspace checks can use `npm --script
 | `npm test --workspace @ibeseech/api` | Build and run the API tests. |
 | `npm run typecheck`, `npm test` | Run the applicable checks across the configuration, database and API workspaces. |
 
-Use the configured loopback address and port for local checks. An unmapped path returns HTTP 404 by design. The foundation contains no external provider integrations or database client. P3-T007 owns database integration and P3-T010 owns production health and readiness endpoints. [Task evidence](Tasks/In%20Progress/P3-T006.md).
+The approved local sample uses `PORT=3100` and listens at `http://127.0.0.1:3100`. Process-supplied ports retain precedence, including future authorized Render configuration. An unmapped path returns HTTP 404 by design. The foundation contains no external provider integrations or database client. P3-T007 owns database integration and P3-T010 owns production health and readiness endpoints. [Task evidence](Tasks/Completed/P3-T006.md).

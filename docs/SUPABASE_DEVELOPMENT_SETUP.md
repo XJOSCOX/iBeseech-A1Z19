@@ -25,7 +25,7 @@ From the project root, run `git check-ignore -v -- .env` and confirm it reports 
 |---|---|
 | `APP_NAME` | `iBeseech` |
 | `APP_ENV` | `development` for the hosted Development profile |
-| `PORT` | `3000` as the local example listener |
+| `PORT` | `3100` as the local example listener |
 | `LOG_LEVEL` | `info` |
 | `DATABASE_URL` | **Connect → Session pooler** is the recommended initial runtime candidate for Windows and a future persistent Render backend. |
 | `DIRECT_DATABASE_URL` | **Connect → Direct connection** if reachable. Use **Session pooler** for the migration candidate if the network is IPv4-only. |
