@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { fork, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import process from 'node:process';
+import test from 'node:test';
+import { fileURLToPath, URL } from 'node:url';
+import { startApi } from '../dist/bootstrap.js';
+import { readApiConfiguration } from '../dist/config/api-configuration.js';
+
+const entry = fileURLToPath(new URL('../dist/main.js', import.meta.url));
+const lifecycleBridge = `data:text/javascript,${encodeURIComponent(`
+  import process from 'node:process';
+  process.once('message', () => {
+    process.emit('SIGTERM');
+    process.disconnect();
+  });
+`)}`;
+
+function environment(port) {
+  return {
+    SystemRoot: process.env.SystemRoot,
+    APP_NAME: 'iBeseech',
+    APP_ENV: 'development',
+    PORT: String(port),
+    LOG_LEVEL: 'info',
+  };
+}
+
+async function reserveLoopbackPort(port = 0) {
+  const server = createServer();
+  server.listen(port, '127.0.0.1');
+  await once(server, 'listening');
+  return server;
+}
+
+async function release(server) {
+  const closed = once(server, 'close');
+  server.close();
+  await closed;
+}
+
+function expectStartupFailure(env) {
+  const result = spawnSync(process.execPath, [entry], {
+    cwd: tmpdir(),
+    env,
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(
+    result.stderr,
+    /^API startup failed\. Check application configuration and the loopback port\.\r?\n$/,
+  );
+}
+
+test('compiled entrypoint safely rejects invalid process configuration', () => {
+  expectStartupFailure({ ...environment(3000), APP_NAME: undefined });
+  expectStartupFailure({
+    ...environment(3000),
+    APP_ENV: 'invalid-environment-fixture',
+  });
+  expectStartupFailure({
+    ...environment(3000),
+    PORT: 'private-invalid-port-fixture',
+  });
+});
+
+test('compiled entrypoint exits cleanly on an occupied loopback port', async (t) => {
+  const blocker = await reserveLoopbackPort();
+  t.after(() => release(blocker));
+  expectStartupFailure(environment(blocker.address().port));
+  assert.equal(blocker.listening, true);
+});
+
+test('the configured application binds only to the IPv4 loopback interface', async () => {
+  const reservation = await reserveLoopbackPort();
+  const { port } = reservation.address();
+  await release(reservation);
+  const app = await startApi(readApiConfiguration(environment(port)));
+  const server = app.getHttpServer();
+  try {
+    assert.deepEqual(server.address(), {
+      address: '127.0.0.1',
+      family: 'IPv4',
+      port,
+    });
+  } finally {
+    await app.close();
+  }
+  assert.equal(server.listening, false);
+});
+
+test('compiled API listens on a real socket, responds safely and shuts down gracefully', async (t) => {
+  const reservation = await reserveLoopbackPort();
+  const { port } = reservation.address();
+  await release(reservation);
+
+  // Test-only IPC delivers the signal event consistently on Windows.
+  const child = fork(entry, [], {
+    cwd: tmpdir(),
+    env: environment(port),
+    execArgv: ['--import', lifecycleBridge],
+    silent: true,
+  });
+  t.after(() => {
+    if (child.exitCode === null && child.signalCode === null) child.kill();
+  });
+  const finished = once(child, 'close', {
+    signal: globalThis.AbortSignal.timeout(12_000),
+  });
+  // Preserve the original result and prevent a detached rejection on failure.
+  void finished.catch(() => undefined);
+  let stderr = '';
+  child.stderr.setEncoding('utf8').on('data', (chunk) => {
+    stderr += chunk;
+  });
+  const [out] = await once(child.stdout, 'data', {
+    signal: globalThis.AbortSignal.timeout(8_000),
+  });
+  assert.match(String(out), /API foundation listening on loopback/);
+
+  const response = await globalThis.fetch(
+    `http://127.0.0.1:${port}/unregistered?probe=private-request-fixture`,
+    {
+      signal: globalThis.AbortSignal.timeout(4_000),
+    },
+  );
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), {
+    statusCode: 404,
+    message: 'Not Found',
+  });
+  child.send('shutdown');
+  assert.deepEqual(await finished, [0, null]);
+  assert.equal(stderr, '');
+  const samePort = await reserveLoopbackPort(port);
+  await release(samePort);
+});

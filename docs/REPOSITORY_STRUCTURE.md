@@ -40,10 +40,14 @@ Use Node.js 24.22.3 and npm 11.19.1. Run `npm ci --ignore-scripts` for this vers
 | `npm run format` | Prettier write for supported repository code/config. Existing Markdown and the generated lockfile are excluded. |
 | `npm run format:check` | Same formatting scope in read-only check mode. |
 
-Root `npm run typecheck` and `npm test` now exercise only the configuration workspace. The test command builds that package and runs Node’s test runner against it. Application build and test orchestration remains deferred. Temporary validation proved both NodeNext and Bundler inheritance, without adding an application config. See the [P3-T002](Tasks/Completed/P3-T002.md) evidence.
+P3-T002 established the root validation mechanism. Configuration and database checks were added in the subsequent foundation tasks. P3-T006 integrates the API into the same typecheck and test commands. Temporary validation proved both NodeNext and Bundler inheritance, without adding an application config. See the [P3-T002](Tasks/Completed/P3-T002.md) evidence.
 
 The configuration package exposes distinct `@ibeseech/configuration/client` and Node-only `@ibeseech/configuration/server` entries. Consumer apps own environment loading and validation at startup. No wildcard re-export of server modules is allowed. Scoped database and provider accessors belong in explicitly authorized server entry points. [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#p3-t003-implemented-contract).
 
 ## Implemented database workspace
 
 P3-T005 adds private `@ibeseech/database` at `database/`. It owns `prisma7.config.ts`, `prisma/schema.prisma`, `migrations/`, `src/`, `tests/` and ignored generated output. Root workspace privacy checks cover it through the new workspace entry. No application models, seed directory or second migration history exist. [Database setup](PRISMA_DATABASE_SETUP.md#workspace-and-versions).
+
+## Implemented backend workspace
+
+`apps/api/` contains the private `@ibeseech/api` package with source under `src/`, compiled files under ignored `dist/`, and Node tests under `tests/`. The API build first builds the configuration workspace and uses the shared strict TypeScript baseline. The API has no domain modules yet. [Workspace and commands](BACKEND_FOUNDATION_SETUP.md#workspace-and-dependencies).

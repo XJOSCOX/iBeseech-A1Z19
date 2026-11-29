@@ -1,0 +1,26 @@
+{
+  "name": "@ibeseech/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix ../.. run build --workspace @ibeseech/configuration && tsc --project tsconfig.json",
+    "dev": "npm run build && npm start",
+    "start": "node dist/main.js",
+    "typecheck": "npm --prefix ../.. run build --workspace @ibeseech/configuration && tsc --project tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@ibeseech/configuration": "0.0.0",
+    "@nestjs/common": "11.2.12",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/platform-fastify": "11.2.12",
+    "fastify": "5.12.8",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "11.2.12",
+    "@types/node": "24.19.4"
+  }
+}

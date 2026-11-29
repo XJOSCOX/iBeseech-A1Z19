@@ -27,10 +27,11 @@
   ],
   "scripts": {
     "lint": "node scripts/check-workspaces.mjs && eslint .",
+    "build:api": "npm run build --workspace @ibeseech/api",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run build --workspace @ibeseech/configuration && npm run typecheck --workspace @ibeseech/database",
-    "test": "npm test --workspace @ibeseech/configuration && npm test --workspace @ibeseech/database"
+    "typecheck": "npm run typecheck --workspace @ibeseech/api && npm run typecheck --workspace @ibeseech/database",
+    "test": "npm test --workspace @ibeseech/configuration && npm test --workspace @ibeseech/database && npm test --workspace @ibeseech/api"
   },
   "overrides": {
     "effect": "3.22.1"

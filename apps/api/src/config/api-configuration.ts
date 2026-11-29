@@ -1,0 +1,69 @@
+import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
+import { parseEnv } from 'node:util';
+import {
+  parseServerConfiguration,
+  type EnvironmentInput,
+} from '@ibeseech/configuration/server';
+
+export type ApiConfiguration = Readonly<
+  Extract<
+    ReturnType<typeof parseServerConfiguration>,
+    { status: 'ready' }
+  >['application']
+>;
+
+export const API_CONFIGURATION = Symbol('API_CONFIGURATION');
+
+function applicationFields(input: EnvironmentInput): EnvironmentInput {
+  return {
+    APP_NAME: input.APP_NAME,
+    APP_ENV: input.APP_ENV,
+    PORT: input.PORT,
+    LOG_LEVEL: input.LOG_LEVEL,
+  };
+}
+
+export function loadApiEnvironment(
+  provided: EnvironmentInput,
+  localFile = new URL('../../../../.env', import.meta.url),
+): EnvironmentInput {
+  const processFields = applicationFields(provided);
+  if (provided.APP_ENV !== undefined && provided.APP_ENV !== 'local') {
+    return processFields;
+  }
+  if (Object.values(processFields).every((value) => value !== undefined)) {
+    return processFields;
+  }
+  let local: EnvironmentInput | undefined;
+  try {
+    local = applicationFields(parseEnv(readFileSync(localFile, 'utf8')));
+  } catch (error) {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'ENOENT'
+    ) {
+      return processFields;
+    }
+  }
+  // Filesystem and parser details stay outside the startup diagnostic.
+  if (!local) throw new Error('API environment file could not be loaded.');
+  return {
+    APP_NAME: processFields.APP_NAME ?? local.APP_NAME,
+    APP_ENV: processFields.APP_ENV ?? local.APP_ENV,
+    PORT: processFields.PORT ?? local.PORT,
+    LOG_LEVEL: processFields.LOG_LEVEL ?? local.LOG_LEVEL,
+  };
+}
+
+export function readApiConfiguration(
+  input: EnvironmentInput,
+): ApiConfiguration {
+  const result = parseServerConfiguration(applicationFields(input));
+  if (result.status !== 'ready') {
+    throw new Error('API application configuration is invalid.');
+  }
+  return Object.freeze(result.application);
+}

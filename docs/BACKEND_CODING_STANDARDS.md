@@ -13,3 +13,5 @@ Maintain the NestJS/Fastify modular monolith. A module owns its domain, write mo
 | Configuration and infrastructure | Parse per-process settings at the composition boundary. Keep secrets and infrastructure clients private. Specialized runtime dependencies flow into services by explicit interfaces. |
 
 Use strict types, server-owned authorization and safe dependency outage handling. Enforce transactions through owning module services and integrate cross-module effects with approved transactions or events. [API architecture](API_ARCHITECTURE.md) · [Database operations](DATABASE_OPERATION_STANDARDS.md) · [Logging](LOGGING_OBSERVABILITY_SPECIFICATION.md).
+
+P3-T006 puts process environment loading and signal registration at the entry point, Fastify and Nest construction in the bootstrap module, and validated application settings behind a single DI provider. The API binds to loopback pending authorized hosting. [Backend setup](BACKEND_FOUNDATION_SETUP.md).
