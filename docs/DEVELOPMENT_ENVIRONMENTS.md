@@ -6,6 +6,8 @@ D088 requires the [environment configuration specification](ENVIRONMENT_CONFIGUR
 
 P3 establishes the approved development foundation after P2 design and phase authorization. Authorized Development tasks use actual application interactions with the two approved accounts and non-sensitive test content. Local synthetic fixtures support applicable automation. Treat infrastructure provisioning, real-user data and production activation as separate approved actions. [Release Gates](RELEASE_GATE_SPECIFICATION.md).
 
+D125 sets `https://api-dev.ibeseech.com` as the canonical Development API. Keep `https://ibeseech-api-dev.onrender.com` for manual troubleshooting. Reserve `api.ibeseech.com` for future Production. Future Android builds use a centralized validated endpoint for each variant. [Android environment variants](ANDROID_ARCHITECTURE.md#environment-build-variants).
+
 D053 approves four isolated environment boundaries. D097 defines the restricted Development account and functionality rules. Environment-specific provisioning and technical contracts remain open.
 
 ## P0.7.11 — Development environments and feature activation

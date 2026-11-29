@@ -1,5 +1,7 @@
 # Progress Register
 
+**D125 records the canonical Development API domain.** Independent HTTPS checks passed at [api-dev.ibeseech.com](https://api-dev.ibeseech.com). The Render-assigned hostname remains a troubleshooting fallback. P3-T011 and P3-T012 remain Awaiting Review, and Android implementation awaits separate authorization. [Custom domain evidence](HOSTED_BACKEND_DEPLOYMENT.md#custom-domain-evidence--2026-11-29).
+
 **P3-T011 and P3-T012 are Awaiting Review.** Under D124 the owner approved and deployed `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1`. Independent HTTPS checks verified three healthy endpoints, the standardized root 404 and representative unavailable routes. The owner confirmed Android readiness over Wi-Fi and mobile data and confirmed Auto-Deploy Off. Independent repository review and explicit task acceptance remain pending. [Hosted evidence](HOSTED_BACKEND_DEPLOYMENT.md#hosted-evidence--2026-11-29).
 
 **P3-T011 preparation evidence before D124.** The repository candidate includes guarded Render binding, explicit CA trust and an exact-SHA build gate. All 66 tests passed on Windows and Ubuntu under WSL. The guarded Render build passed in WSL. Read-only Supabase validation used a local loopback fixture. Eleven prior tasks are Completed. This checkpoint preceded the exact deployment approval and owner provisioning. [Render configuration](RENDER_DEVELOPMENT_SETUP.md) · [Deployment gate](HOSTED_BACKEND_DEPLOYMENT.md).

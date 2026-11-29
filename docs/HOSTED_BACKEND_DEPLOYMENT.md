@@ -1,6 +1,6 @@
 # Hosted Backend Deployment
 
-P3-T012 is Awaiting Review. Under D124 the owner approved commit `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` and manually created and deployed the service at [ibeseech-api-dev.onrender.com](https://ibeseech-api-dev.onrender.com). Independent repository review and explicit task acceptance remain pending. [Task record](Tasks/In%20Progress/P3-T012.md)
+P3-T012 is Awaiting Review. Under D124 the owner approved commit `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` and manually created and deployed the service, initially verified at its [Render hostname](https://ibeseech-api-dev.onrender.com). The canonical Development API is now [api-dev.ibeseech.com](https://api-dev.ibeseech.com) under D125. Independent repository review and explicit task acceptance remain pending. [Task record](Tasks/In%20Progress/P3-T012.md)
 
 ## Hosted evidence — 2026-11-29
 
@@ -21,6 +21,21 @@ The three health bodies were exactly `{"status":"alive"}`, `{"status":"alive"}` 
 
 The owner confirmed [readiness](https://ibeseech-api-dev.onrender.com/health/ready) worked in the Android browser on Wi-Fi and on mobile data with Wi-Fi off. Independent HTTPS verification covered the Render edge. Supplied startup logs and readiness are evidence that the deployed application completed its guarded database connection path. Provider-internal TLS and RISK-025 remain open.
 
+## Custom domain evidence — 2026-11-29
+
+The owner configured [api-dev.ibeseech.com](https://api-dev.ibeseech.com) and reported Render dashboard verification of the custom domain, CNAME and issued HTTPS certificate. The original [Render hostname](https://ibeseech-api-dev.onrender.com) remains enabled for troubleshooting only. Under D125 the custom domain is the canonical Development API base URL for future Android configuration. `api.ibeseech.com` is reserved for separately authorized Production use.
+
+Independent unauthenticated Node HTTPS GET requests used certificate-chain verification and explicit hostname matching. All seven connections negotiated TLS 1.3. The observed certificate's SAN contained `DNS:api-dev.ibeseech.com` and its validity ended on `2027-02-27T20:08:11.000Z`. The checks reached the custom hostname directly without following redirects.
+
+| Request | HTTP status | Response | `X-Request-Id` | Cache behavior |
+|---|---:|---|---|---|
+| `GET /health` | 200 | `alive` | `a7348c71-f992-4b5d-8d27-8da089f0a7fa` | `no-store` |
+| `GET /health/live` | 200 | `alive` | `7a0e7fc3-08dd-4a02-9502-d1db2a325e96` | `no-store` |
+| `GET /health/ready` | 200 | `ready` | `83b355da-7a37-4677-b1e7-6c2e3d1eb7f9` | `no-store` |
+| `GET /` | 404 | `RESOURCE_NOT_FOUND` | `99aebbeb-8eeb-4dbd-8c52-e1c41ed01a68` | No `no-store` header observed |
+
+All seven requests ignored a synthetic client request ID and returned distinct server-generated UUIDs. The root and representative auth, registration and administration GET requests returned standardized JSON 404s with matching body and header request IDs. All responses carried `X-Robots-Tag: noindex, nofollow` and omitted CORS allow-origin and Set-Cookie headers. These checks cover the public edge. Provider-internal TLS and RISK-025 remain open. Earlier Android browser checks used the Render hostname. Android application connectivity to the custom domain remains future work.
+
 ## Exact-commit approval and execution
 
 1. Review the pushed P3-T011 candidate and its local evidence. Record independent repository review and explicit owner approval for the full commit SHA before service creation.
@@ -28,7 +43,7 @@ The owner confirmed [readiness](https://ibeseech-api-dev.onrender.com/health/rea
 3. The owner performs Render and GitHub authentication and supplies the values and CA through the Dashboard. Use the authorized Free configuration and disable Auto-Deploy. Service creation triggers the initial deploy. Review the recorded revision in Deploys before accepting any evidence. [Render setup](RENDER_DEVELOPMENT_SETUP.md) · [Render deployment behavior](https://render.com/docs/deploys)
 4. In Deploys, record the exact deployed SHA and build outcome. In Logs, check the pinned runtime output, verified database connection event, listener startup and safe diagnostics. Keep private settings, project credentials and any provider authentication data out of screenshots and chat.
 5. Record the actual HTTPS hostname assigned by Render. Verify `GET /health` and `GET /health/live` return 200 and alive, `GET /health/ready` returns 200 and ready and `GET /` returns the standardized 404. Check request IDs, no-store on health responses and safe bodies. Product and staff paths must have no handler. The new origin remains subject to the existing activation gates.
-6. Give the owner the actual HTTPS health URL and record separate Android browser checks on Wi-Fi and mobile data. The Windows development computer should be unnecessary. Android application work remains separately gated.
+6. Give the owner the canonical Development HTTPS health URL and record separate Android browser checks on Wi-Fi and mobile data. The Windows development computer should be unnecessary. Android application work remains separately gated.
 
 ## Recovery
 

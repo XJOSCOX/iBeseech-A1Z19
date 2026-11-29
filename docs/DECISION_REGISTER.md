@@ -128,6 +128,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D122 | Accept and complete P3-T010 health and readiness foundation | Explicit owner acceptance on 2026-11-29 after accepted scoped independent review of the health implementation and terminal correction and manual verification of all three health endpoints. Preserve the 61-test evidence and open provider-internal TLS and RISK-025. |
 | D123 | Authorize the P3-T011 and P3-T012 Development hosting group | Owner-authorized on 2026-11-29. Prepare and validate restricted Render configuration first. Service creation and hosted deployment retain separate gates, with independent review and explicit owner approval of the exact deployable commit before any first deploy. |
 | D124 | Approve the exact P3-T012 Development deployment revision | Owner explicitly approved 1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1 and recorded manual provisioning and deployment on 2026-11-29. The runtime environment is Development and the Render project environment label remains Production. Auto-Deploy Off is owner-confirmed. P3-T011 and P3-T012 remain Awaiting Review. |
+| D125 | Designate the canonical Development API domain | Owner-approved 2026-11-29. Use https://api-dev.ibeseech.com in future centralized Android Development variant configuration. Retain the Render hostname for troubleshooting only and reserve api.ibeseech.com for future Production. P3-T011 and P3-T012 remain Awaiting Review. |
 
 Record approver, date, rationale and superseded decision for each change.
 

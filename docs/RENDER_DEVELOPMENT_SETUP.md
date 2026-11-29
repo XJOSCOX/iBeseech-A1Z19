@@ -1,6 +1,6 @@
 # Render Development Setup
 
-P3-T011 prepared the repository under D123. Under D124 the owner approved the exact revision and manually created and deployed the service at [ibeseech-api-dev.onrender.com](https://ibeseech-api-dev.onrender.com). The owner confirmed Free, Oregon, `main`, `/health/ready`, and Auto-Deploy Off. The Render project environment label remains Production and the application runtime is Development. [Hosted evidence and recovery](HOSTED_BACKEND_DEPLOYMENT.md).
+P3-T011 prepared the repository under D123. Under D124 the owner approved the exact revision and manually created and deployed the service. D125 records the [canonical Development API](https://api-dev.ibeseech.com). The owner confirmed Free, Oregon, `main`, `/health/ready`, and Auto-Deploy Off. The Render project environment label remains Production and the application runtime is Development. [Hosted evidence and recovery](HOSTED_BACKEND_DEPLOYMENT.md).
 
 ## Dashboard configuration for the approved deployment
 
@@ -14,7 +14,8 @@ P3-T011 prepared the repository under D123. Under D124 the owner approved the ex
 | Auto-Deploy | Off. Verify before any subsequent push. |
 | Build | Use the exact command below |
 | Start | `npm start --workspace @ibeseech/api` |
-| HTTPS | `https://ibeseech-api-dev.onrender.com` |
+| Canonical Development HTTPS | `https://api-dev.ibeseech.com` |
+| Troubleshooting fallback | `https://ibeseech-api-dev.onrender.com` remains enabled |
 
 The approved revision must be the checked `main` tip when creating the service. The build starts by checking Render's commit against the independently reviewed, owner-approved SHA. The check lives in the Dashboard build command so a different repository revision cannot replace it.
 
@@ -39,6 +40,10 @@ The pinned package and lockfile require Node 24.22.3 and npm 11.19.1. The build 
 | `NODE_EXTRA_CA_CERTS` | `/etc/secrets/supabase-ca.pem` |
 
 Once the deployment gate is satisfied, the owner adds a Render Secret File named `supabase-ca.pem` containing the existing Supabase project CA from the ignored local setup. The CA is public trust material. Render mounts it at the absolute path before startup. Enter only the runtime database URL through the provider Dashboard. Migration and bootstrap credentials, Supabase provider keys and the full local environment file stay outside this service. No registration capacity value is approved or needed. [Render environment and secret files](https://render.com/docs/configure-environment-variables) · [Supabase Development setup](SUPABASE_DEVELOPMENT_SETUP.md)
+
+## Custom domain
+
+The owner configured `api-dev.ibeseech.com` and reported that Render dashboard screenshots showed domain and CNAME verification, issuance of the HTTPS certificate and the enabled Render hostname. Use the custom domain in future Development variant configuration. Use the Render hostname only for manual troubleshooting. Reserve `api.ibeseech.com` for future Production. [Independent HTTPS evidence](HOSTED_BACKEND_DEPLOYMENT.md#custom-domain-evidence--2026-11-29).
 
 ## Listener and database boundaries
 
