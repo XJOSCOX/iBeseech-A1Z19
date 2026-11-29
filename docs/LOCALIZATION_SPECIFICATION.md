@@ -1,5 +1,7 @@
 # Localization Specification
 
+Apply the eight approved application languages to the Android-first client, including pre-authentication documents and acknowledgment, onboarding, verification, notifications and restricted access. Record both document version and language. Keep language independent of dating location. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md).
+
 D028 and D033 establish initial application language coverage and cultural formatting. Language, dating location and market activation are separate controls.
 
 ## P0.5.2 — Supported languages

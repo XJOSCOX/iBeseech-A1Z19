@@ -1,5 +1,7 @@
 # Permission Catalog
 
+D051 adds candidate authentication and location configuration capabilities below. Existing staff role limits, scope, independent review, MFA and audit obligations govern these controls. No additional role or initial access package is created. [Founder Center Specification](FOUNDER_CENTER_SPECIFICATION.md).
+
 D035 approves a catalog of registered staff capabilities. The stable IDs below form a planning inventory. Their candidate role eligibility, scope checks, delegation and approval mappings require review before implementation. Entries do not grant rights by themselves. D025 and D036 role limits apply to every assignment, including custom packages. Member accounts are ineligible for all entries.
 
 ## Requirements
@@ -20,6 +22,9 @@ D035 approves a catalog of registered staff capabilities. The stable IDs below f
 | staff.package.draft | Staff Management | Create duplicate modify disable or archive package drafts | F | global | H | N | C | publish |
 | staff.package.publish | Staff Management | Review impact and publish an authorized package version | F | global | H | N | C | publish |
 | staff.effective.view | Staff Management | Preview effective access and view grant history | FAMR | authorized staff population | S | Y | R | scope |
+| auth.policy.draft | Authentication configuration | Draft scoped sign-in, contact confirmation and registration settings | FAMR | authorized policy and market | H | Y | C | publish |
+| auth.policy.publish | Authentication configuration | Authorize versioned settings with protected gates and lockout review | F | authorized policy and market | H | N | C | publish |
+| location.policy.draft | Authentication and location configuration | Draft approved location update and discovery distance settings | FAMR | authorized region or operational policy | H | Y | C | publish |
 | moderation.case.review | Moderation / Safety Reviewer | Review assigned safety or moderation case | FAMR | assigned case | S | Y | E | case |
 | moderation.notice.issue | Moderation | Issue an educational notice or formal warning | AM | authorized case | S | Y | C | case |
 | moderation.content.remove | Moderation / Content Reviewer | Remove violating content under protected role authority | AM | authorized case | H | Y | C | case |

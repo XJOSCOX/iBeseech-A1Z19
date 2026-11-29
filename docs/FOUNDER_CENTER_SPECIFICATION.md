@@ -106,3 +106,55 @@ Preserve:
 Confirmed subscription prices and the standing Hot Match schedule require formal owner-approved changes.
 
 Infrastructure credentials, encryption keys, payment secrets, OAuth secrets, storage credentials, signing keys and deployment secrets remain outside the Founder Center.
+
+## P0.7.9 — Founder Center and staff administration
+
+Establish a separate secured web administration application.
+
+Proposed subdomain: admin.ibeseech.com, subject to infrastructure approval.
+
+Do not include staff administration inside the ordinary Android dating application at launch.
+
+Preserve exactly five platform roles and 15 initial functional access packages.
+
+Display only authorized administrative modules and actions.
+
+Include all approved P0.6 administration modules plus authentication configuration.
+
+### Authentication configuration
+
+Founder Center must support independently controlled:
+
+- Email sign-in availability.
+- Google sign-in availability.
+- Phone sign-in availability.
+- Email confirmation requirements.
+- Phone confirmation requirements.
+- Automatic new-account registration.
+- Public registration.
+- Invitation-only registration.
+- Authorized test-account access.
+- Regional registration availability.
+- Member MFA settings within approved policy.
+- Staff authentication policies within protected requirements.
+- Approved location update policies.
+- Approved discovery distance limits.
+
+Development defaults:
+
+- Email sign-in enabled.
+- Google sign-in enabled.
+- Phone sign-in disabled.
+- Email confirmation enabled.
+- Phone confirmation disabled or deferred for authorized test accounts.
+- Public registration disabled.
+- Authorized test accounts enabled.
+- Staff MFA mandatory.
+
+Backend authorization must enforce every setting.
+
+Hiding a client button is not sufficient enforcement.
+
+Prevent authentication configuration changes from unintentionally locking existing members out of their accounts.
+
+OAuth secrets, SMS credentials, email provider credentials, signing keys and infrastructure secrets remain outside Founder Center.

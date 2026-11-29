@@ -1,5 +1,7 @@
 # Hot Match Specification
 
+Android Events exposes approved event flows. Keep event region distinct from physical, ordinary dating and selected discovery locations. Registration and Level 1 verification gates still apply. Synthetic testing uses isolated environments. D026 schedule, reminder, queue and consent policies carry forward. [Onboarding Specification](ONBOARDING_SPECIFICATION.md) · [Development Environments](DEVELOPMENT_ENVIRONMENTS.md).
+
 The existing photo-verified eligibility requirement uses mandatory free Level 1 Photo Verified. Level 2 Identity Verified is optional by default and is not a general Hot Match prerequisite. No new public screening badge, paid screening priority or schedule change. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
 
 Market readiness and regional event activation are separate prerequisites. The approved weekend schedule, local-time rules, eligibility, queue and consent policies below carry forward. Cross-region eligibility and session identity remain open. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md).

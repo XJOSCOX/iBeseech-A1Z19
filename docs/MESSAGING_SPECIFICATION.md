@@ -1,5 +1,7 @@
 # Messaging Specification
 
+Android Chats contains mutual matches, regular chats, search and archive. Temporary Hot Match chats remain under Events and retain D026 messaging rules. Authenticated, eligible accounts must satisfy mandatory Level 1 before ordinary dating communication. Preserve applicable restricted-account access and privacy-safe notifications. [Navigation](APPLICATION_NAVIGATION.md) · [Notification Specification](NOTIFICATION_SPECIFICATION.md).
+
 Communication requires the approved dating eligibility checks, including mandatory Level 1 Photo Verified. Free controls can restrict communication to Identity Verified members. Level 2 is otherwise optional by default. Staff access to private messages remains case-scoped and audited. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
 
 Market settings independently control messaging availability. Localize the interface. Platinum automatic translation still requires provider, privacy and financial validation. D026 temporary chat and regular messaging entitlements retain their distinct rules. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).

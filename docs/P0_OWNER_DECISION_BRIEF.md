@@ -1,5 +1,7 @@
 # P0 Owner Decision Brief
 
+D043–D053 settle Android-first scope, member sign-in, onboarding and initial client boundaries. Open choices include providers, linking, contact confirmation orchestration, location and retention policy, minimum photo count, branding and acceptance criteria. See the [P0.7 reconciliation report](P0_APPLICATION_RECONCILIATION_REPORT.md).
+
 D035–D042 approve governance, verification and safety product policies. Remaining issues include detailed enforcement and permission design, provider and legal gates, independent appeal finalization, evidence retention and succession. P0.4 and P0.5 findings remain open as previously recorded. See the [P0.6 reconciliation report](P0_GOVERNANCE_RECONCILIATION_REPORT.md).
 
 P0.5 approves target markets, eight initial languages and GoXavni LLC as intended operator. Open items include rollout geography and readiness approval, corporate verification, jurisdiction-specific review and operating thresholds. [P0.5 reconciliation](P0_MARKET_RECONCILIATION_REPORT.md).
@@ -22,7 +24,7 @@ Status: Remaining owner decisions after P0.3 product approval, 2026-11-29. This 
 |---|---|---|
 | O02 / D019, D021–D024 | The tier allocations, messaging, visibility, safety, Hot Match and entitlement product rules are approved. Specify abuse thresholds, priority-like mechanics, boost duration, compatibility scoring, contact matching, age/photo assurance workflow, verified-only mode combination, and enforcement acceptance criteria without changing the approved policy. | P2 / dependent phases |
 | O03–O04 / D014 | Specify Hot Match authoritative states, transaction ordering, retry/idempotency, regional time-zone assignment, implementation of approved daylight-saving rules, queue fairness validation, cancellation/recovery, unmatched-chat evidence retention and participant access. The approved weekend schedule, consent, exit, reentry and timeout rules are fixed. | P2 / P17–P18 |
-| O05 | Reconcile roadmap dependencies so adult/photo verification, safety, privacy, legal controls and operations precede real-user dating; define synthetic-only early phases and Android/iOS/web release order. | P0.8 / P2 |
+| O05 | Reconcile roadmap dependencies so adult/photo verification, safety, privacy, legal controls and operations precede real-user dating; define synthetic-only early phases and reconcile delivery dependencies with the approved Android-first release order. | P0.8 / P2 |
 | O07 / D011 | Approve architecture evaluation, vendor and data-residency choices, deployment topology, costs and portability before infrastructure. | P2 / P3 |
 | O08 / D020 | Approve payment channels, regional taxes, refunds, cancellation, renewal, provider grace periods, chargebacks, entitlement revocation, and financial sensitivity/runway. No payment activation follows from P0.3. | P0.5 / P19 / launch |
 | O09 | Approve data inventory, purposes/consent, verification/translation/contact-matching vendors, retention/deletion and evidence exceptions, backup windows and export workflows. | P2 / before real data |

@@ -1,5 +1,7 @@
 # Security Architecture
 
+Three primary ordinary member sign-in methods use email OTP, Google or phone SMS OTP. Keep passkeys and MFA in the approved account-security layer. Require server-side OTP validation, replay and enumeration defenses, rate limits, verified linking, secure sessions and backend registration gates. Staff authentication stays separate under D042. Isolate environment credentials and data. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Development Environments](DEVELOPMENT_ENVIRONMENTS.md).
+
 Enforce deny-by-default server authorization with six independent inputs. D042 requires staff MFA without SMS-only authentication, five-minute recent authentication for sensitive operations, 15-minute inactivity timeout, eight-hour maximum session, immediate revocation and separate staff identities. Emergency access is preauthorized, scoped, audited and initially capped at 60 minutes. [Staff Security Specification](STAFF_SECURITY_SPECIFICATION.md).
 
 Enforce market eligibility and approval on the server. Validate and version configuration and preserve tamper-resistant audit records. A market change cannot bypass safety, membership, legal or event restrictions. Retain protected account and safety actions under restricted states with appropriate authorization. Detailed enforcement and access assignments remain open. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).

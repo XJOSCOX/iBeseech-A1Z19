@@ -1,0 +1,32 @@
+# Public Website Specification
+
+D050 approves a public informational website at ibeseech.com. Provider, hosting, SEO implementation and regional waitlist activation remain subject to separate decisions.
+
+## P0.7.8 — Public website
+
+Official domain: ibeseech.com.
+
+Initial website scope:
+
+- Homepage.
+- About iBeseech.
+- Membership comparison.
+- Dating programs.
+- Hot Match information.
+- Safety Center.
+- Help Center.
+- Frequently asked questions.
+- Terms of Service.
+- Privacy Policy.
+- Cookie Policy.
+- Community Guidelines.
+- Contact support.
+- Android download when released.
+- iOS download when released.
+- Regional waitlist when separately authorized.
+
+Member web dating comes later.
+
+Prevent public indexing of private member profiles, photographs, conversations and other restricted information.
+
+Preserve the permanent advertisement-free policy.

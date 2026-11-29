@@ -1,5 +1,7 @@
 # Targeted Safety Screening Specification
 
+D052 includes targeted screening in launch scope subject to legal and provider readiness. D053 disables live criminal-record screening and real biometric processing in development. D039 screening remains internal, with lawful criteria and evidence processes separate from authentication and public verification. [Launch Feature Scope](LAUNCH_FEATURE_SCOPE.md) · [Development Environments](DEVELOPMENT_ENVIRONMENTS.md).
+
 D039 approves the targeted screening framework and review workflow for planning. Listed offense categories remain proposals subject to lawful criteria, reliable sources and identity confirmation. No provider, source or jurisdiction has activation clearance.
 
 ## Targeted safety screening

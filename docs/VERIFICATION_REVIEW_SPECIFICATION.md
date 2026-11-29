@@ -1,5 +1,7 @@
 # Verification and Independent Review Specification
 
+D045 places mandatory Level 1 photo and video verification and optional-by-default Level 2 in resumable onboarding. Account authentication and contact confirmations remain separate. Under D044, production email and phone confirmation apply at their approved gates and authorized development test accounts may defer phone confirmation. No ordinary dating access or publication of incomplete or ineligible profiles. Accessibility alternatives remain subject to approval. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
+
 D038 supersedes the earlier three-level description. Email and phone confirmation remain required registration security checks. Photo Verified is public Level 1. Identity Verified is public Level 2. Targeted screening is internal and governed separately. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
 
 ## P0.6.4 — Verification and independent review

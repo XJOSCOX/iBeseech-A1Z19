@@ -1,5 +1,7 @@
 # Functional Access Specification
 
+D051 applies the existing five-role and 15-package model to Founder Center authentication settings. Any new capability follows the registered, authorized package model with backend enforcement. Staff tools remain separate from member dating. [Founder Center Specification](FOUNDER_CENTER_SPECIFICATION.md).
+
 D035 extends D025 with custom packages and adds Safety Screening Reviewer to the prior 14-package baseline. The five roles and protected role limits carry forward. The catalog defines a planning inventory for registered capabilities. [Permission Catalog](PERMISSION_CATALOG.md).
 
 ## P0.6.1 — Platform roles and granular permissions

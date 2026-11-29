@@ -1,5 +1,7 @@
 # Trust And Safety
 
+Authentication does not substitute for adult eligibility and Level 1 verification. Onboarding blocks ineligible or incomplete profiles and preserves verification correction and appeals. Restrictions and bans preserve approved protected access. No development real-user dating or biometric processing. [Onboarding Specification](ONBOARDING_SPECIFICATION.md) · [Development Environments](DEVELOPMENT_ENVIRONMENTS.md).
+
 D037 approves six enforcement levels and human review for high-impact final decisions. D038–D040 require independent designated reviews and free appeals, and govern internal targeted screening subject to legal approval. Maintain access to protected actions during applicable restrictions and bans. [Moderation and enforcement](MODERATION_ENFORCEMENT_SPECIFICATION.md) · [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md) · [Appeals Specification](APPEALS_SPECIFICATION.md).
 
 Apply the approved 18+ audience policy with no platform-imposed maximum age and required photo verification before dating. Prohibit commercial sexual solicitation, financial exploitation, trafficking, coercion, fraudulent recruitment, minor participation, harassment and impersonation. Maintain reporting and appeals during market restrictions and validate regional support readiness before launch. [Audience Specification](AUDIENCE_SPECIFICATION.md) · [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).

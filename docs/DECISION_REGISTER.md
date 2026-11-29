@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.6 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.7 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -14,7 +14,7 @@ Status: Planning baseline v1.0 — P0.1–P0.6 owner confirmations recorded 2026
 | D008 | Monthly prices: Free $0, Gold $5.99/month, Platinum $9.99/month | Confirmed |
 | D009 | 18+ only; free essential safety, privacy and authorized text chat | Confirmed |
 | D010 | Historical open scope for launch markets, languages and legal entity | Target, language and intended-operator choices resolved by D027, D028 and D031. Activation and diligence remain open. |
-| D011 | Technology stack and client order | Proposed |
+| D011 | Proposed technology stack and historical client-order proposal | D043 approves client sequencing. Technology selection remains proposed for P2. |
 | D012 | No voice messages at launch; no virtual currency or individually purchased benefits at launch | Confirmed |
 | D013 | Official domain: ibeseech.com; purchased, as confirmed by owner | Confirmed |
 | D014 | Hot Match schedule and participation policy in P0.3 record; P2 technical transitions and retention remain open | Confirmed product policy |
@@ -46,6 +46,17 @@ Status: Planning baseline v1.0 — P0.1–P0.6 owner confirmations recorded 2026
 | D040 | Free independent appeals, operating targets and audit accountability | Owner-approved policy. Technical and legal gates apply. |
 | D041 | Founder Center modules, rule categories and versioned configuration | Owner-approved policy. Technical and legal gates apply. |
 | D042 | Staff authentication, session controls, emergency access and continuity | Owner-approved policy. Technical and legal gates apply. |
+| D043 | [Shared backend and Android-first client sequencing](CLIENT_PLATFORM_STRATEGY.md) | Owner-approved product policy. Implementation remains open. |
+| D044 | [Legal-first passwordless authentication, account routing and linking](AUTHENTICATION_SPECIFICATION.md) | Owner-approved product policy. Implementation remains open. |
+| D045 | [Onboarding, verification gates and foreground dating location](ONBOARDING_SPECIFICATION.md) | Owner-approved product policy. Implementation remains open. |
+| D046 | [Five primary Android navigation tabs](APPLICATION_NAVIGATION.md) | Owner-approved product policy. Implementation remains open. |
+| D047 | [Android application screen inventory](ANDROID_APPLICATION_SPECIFICATION.md) | Owner-approved product policy. Implementation remains open. |
+| D048 | [Themes, accessibility and design system scope](DESIGN_SYSTEM.md) | Owner-approved product policy. Implementation remains open. |
+| D049 | [Notification channels, preferences and privacy](NOTIFICATION_SPECIFICATION.md) | Owner-approved product policy. Implementation remains open. |
+| D050 | [Public website and indexing boundaries](PUBLIC_WEBSITE_SPECIFICATION.md) | Owner-approved product policy. Implementation remains open. |
+| D051 | [Separate Founder Center and server-side authentication controls](FOUNDER_CENTER_SPECIFICATION.md) | Owner-approved product policy. Implementation remains open. |
+| D052 | [Independent Android launch scope and exclusions](LAUNCH_FEATURE_SCOPE.md) | Owner-approved product policy. Implementation remains open. |
+| D053 | [Four isolated environments and gated synthetic development defaults](DEVELOPMENT_ENVIRONMENTS.md) | Owner-approved product policy. Implementation remains open. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -93,3 +104,7 @@ The owner approved D027–D034 on 2026-11-29 to govern regional expansion, inclu
 ## P0.6 confirmation record
 
 The owner approved D035–D042 on 2026-11-29. D035 extends D025's initial 14-package list with Safety Screening Reviewer and preserves the five roles. D038 supersedes earlier verification numbering under the P0.3 baseline. Email and phone confirmation retain their registration function. D039 approves the framework for internal screening, with proposed disqualifying categories, criteria and sources subject to legal and operational review. D025's protected authority, all P0.4 event policy and all P0.5 market activation gates still apply. See the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).
+
+## P0.7 confirmation record
+
+The owner approved D043–D053 on 2026-11-29. D043 and D052 settle the prior client order and independent Android launch question under D011. D044, D045 and D051 clarify authentication, contact confirmation and location without changing D038's two public verification levels. The phone-confirmation deferral is limited to authorized development test accounts. D046 supersedes the proposed separate Matches tab. D026 event policy, D027–D034 market gates and D025/D035–D042 governance still apply. See the [application approval record](P0_APPLICATION_APPROVAL_RECORD.md).

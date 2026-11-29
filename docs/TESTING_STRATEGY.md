@@ -1,5 +1,7 @@
 # Testing Strategy
 
+Plan coverage for legal-first sign-in, OTP expiry/resend/attempt/replay and enumeration, Google routing, linking and final-method recovery, independent phone and registration controls, restricted access, saved onboarding, verification, location fallback and tier or regional bypass, five tabs, public indexing, notification consent and isolation. P2 owns detailed acceptance cases and contracts. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Launch Feature Scope](LAUNCH_FEATURE_SCOPE.md).
+
 Plan tests for five roles and 15 packages, custom registered capabilities, authority and repeated-extension limits, two public verification levels, required live photo/video, private screening and unavailable outcomes, independent reviews and appeals, protected restricted-account access, staff session limits and emergency expiry, audit and configuration rollback. Exact acceptance criteria remain open. [Governance approval](P0_GOVERNANCE_APPROVAL_RECORD.md).
 
 Later acceptance planning must cover independent market gates, scoped feature switches, geographic precedence, language fallback and independent selection, supported locales, approved legal versions, suspended-market rights, referral abuse and safeguards against eligibility bypass. Regression coverage must preserve D025 roles and D026 schedules, consent and future activation gates. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).

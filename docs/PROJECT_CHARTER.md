@@ -1,5 +1,7 @@
 # Project Charter
 
+One shared backend supports Android-first independent launch. The public website and separate Founder Center progress alongside backend work. Native iOS follows Android, then member web dating. GoXavni LLC remains the intended operator and rollout gates apply. [Client Platform Strategy](CLIENT_PLATFORM_STRATEGY.md).
+
 P0.5 approves the intended operation of iBeseech through GoXavni LLC under the iBeseech brand, with separate product accounting. Entity status, jurisdiction and rights diligence remain pending. Approved target markets require individual activation approval. [Legal Entity Strategy](LEGAL_ENTITY_STRATEGY.md) · [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).
 
 D026 records approved dating program policy and event governance. For regional timing and daylight-saving rules, see the [Hot Match specification](HOT_MATCH_SPECIFICATION.md).

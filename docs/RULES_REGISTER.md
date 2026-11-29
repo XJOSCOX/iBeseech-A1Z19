@@ -63,3 +63,18 @@ Use existing role and access controls in D025. Market configuration cannot overr
 | RUL-029 | Preserve appropriate restriction details, appeals, safety reporting, cancellation, export, deletion and support during enforcement. | D030, D037, D040 |
 
 RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified. Protect the standing Hot Match schedule and confirmed pricing from ordinary configuration changes.
+
+## Stable protected application rules
+
+| Rule ID | Protected commitment | Decision |
+|---|---|---|
+| RUL-030 | Android can launch independently of iOS and member web dating. All clients apply shared server authority. | D043, D052 |
+| RUL-031 | The three primary member methods are passwordless email OTP, Google and phone SMS OTP. Keep passkeys, MFA and recovery in their separate security roles. | D044 |
+| RUL-032 | Provide legal documents before authentication, record versioned acknowledgment after successful authentication, and distinguish required agreement, privacy acknowledgment and optional cookie consent. | D044 |
+| RUL-033 | Create a new account only after successful authentication and eligibility and registration checks. Keep existing sign-in independent of new registration. Require ownership proof for linking. | D044, D051 |
+| RUL-034 | Configure phone sign-in separately from phone confirmation. Production email and phone confirmation requirements apply at their approved gates. Phone confirmation deferral applies only to authorized development test accounts. | D044, D051, D053 |
+| RUL-035 | Prevent incomplete profile publication and dating access without eligibility and mandatory Level 1 verification. Preserve Level 2 optionality and protected access on restricted accounts. | D038, D044–D045 |
+| RUL-036 | Use foreground location with manual fallback. Protect precise location, separate physical and selected locations, enforce tier and regional boundaries, and prohibit background and continuous tracking. | D045 |
+| RUL-037 | Use a separate secured Founder Center and enforce settings and staff permissions on the server. Keep credentials outside administrative interfaces. | D025, D042, D051 |
+| RUL-038 | Isolate four environments. Limit development activity to authorized accounts and synthetic or sandbox scenarios. Synthetic accounts cannot appear as genuine production members. | D053 |
+| RUL-039 | Separate promotional consent from essential communications, protect lock-screen privacy and keep private dating data outside the publicly indexed site. | D049–D050 |

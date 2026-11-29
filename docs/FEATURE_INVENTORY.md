@@ -1,5 +1,7 @@
 # Feature Inventory
 
+P0.7 records Android-first launch scope, followed by iOS and later member web dating. It includes the separate Founder Center and public website plus passwordless authentication, legal acceptance and resumable verified onboarding. Future clients and excluded features have independent gates. [Launch Feature Scope](LAUNCH_FEATURE_SCOPE.md).
+
 P0.6 adds 15-package functional access, permission catalog, two public verification levels, internal targeted screening, free independent appeals, staff security and audit operations. Screening eligibility and providers require separate review and approval. [Governance approval](P0_GOVERNANCE_APPROVAL_RECORD.md).
 
 P0.5 planning requirements include market configuration, regional readiness records, initial localization, regional growth and private referral tracking. Market activation, actual language support coverage, referral rewards and future program activation each have separate gates. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Growth Strategy](GROWTH_STRATEGY.md).

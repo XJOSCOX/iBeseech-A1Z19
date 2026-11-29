@@ -1,5 +1,7 @@
 # Matching Specification
 
+D045 adds geographic proximity alongside compatibility and reciprocal mandatory preferences. Protect precise coordinates and preserve the D026 event pairing rules. Selected discovery location does not establish physical or event eligibility. [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
+
 Check adult eligibility and Level 1 Photo Verified before dating matches and honor any free Identity Verified preference. Identity Verified status is optional by default and does not create paid matchmaking priority. Preserve D026 event pairing rules and consent. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
 
 Preserve reciprocal mandatory preferences and separate platform eligibility from personal dating preferences. Prohibit fabricated members or engagement and misleading compatibility or relationship guarantees. P0.5 adds market eligibility without changing Hot Match scoring or consent. [Audience Specification](AUDIENCE_SPECIFICATION.md).
