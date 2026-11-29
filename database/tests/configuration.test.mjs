@@ -5,8 +5,11 @@ import { databaseUrl, poolOptions } from '../dist/src/configuration.js';
 import { openDatabaseClient } from '../dist/src/index.js';
 
 const settings = { APP_NAME: 'iBeseech', APP_ENV: 'development', PORT: '3000' };
-const session =
-  'postgresql://session.example.invalid:5432/postgres?sslmode=require';
+const sessionEndpoint = new URL(
+  'postgresql://session.example.invalid:5432/postgres?sslmode=require',
+);
+sessionEndpoint.username = 'ibeseech_runtime';
+const session = sessionEndpoint.href;
 const transaction =
   'postgresql://fixture.pooler.supabase.com:6543/postgres?sslmode=require';
 
@@ -72,4 +75,17 @@ test('owns cleanup once and redacts connection errors', async () => {
     { message: 'Database client initialization failed.' },
   );
   assert.equal(closes, 2);
+});
+
+test('rejects bootstrap and migration accounts in hosted runtime configuration', async () => {
+  for (const role of ['postgres', 'ibeseech_migrator']) {
+    const url = new URL(session);
+    url.username = role;
+    await assert.rejects(
+      openDatabaseClient({ ...settings, DATABASE_URL: url.href }, () => {
+        assert.fail('The runtime client must not be constructed.');
+      }),
+      /dedicated application database role/,
+    );
+  }
 });

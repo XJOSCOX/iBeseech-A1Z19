@@ -32,7 +32,7 @@ When the restricted runtime credential is authorized, copy the **Session pooler*
 
 ## Privileges and RLS
 
-Both configured connection paths authenticated as the bootstrap role. It was a database owner authority with `BYPASSRLS`, role and database creation rights, and no per-role connection limit. Keep it out of application runtime. Before application schema work, separately authorize a corrective task to remove broad automatic public-schema table grants at the applicable owning roles and create a dedicated runtime principal without ownership, `BYPASSRLS`, role creation or DDL. Use an independent migration principal with only the scoped authority required to migrate the application schema.
+Both configured connection paths authenticated as the bootstrap role. It was a database owner authority with `BYPASSRLS`, role and database creation rights, and no per-role connection limit. Keep it out of application runtime. P3-T005A addressed application access by using a dedicated namespace with independent roles and restrictive defaults. It preserved the provider-managed public-schema grants and verified that the application roles cannot access provider data. See the [security setup](DATABASE_SECURITY_SETUP.md).
 
 The catalog showed public-schema USAGE and no CREATE for `anon`, `authenticated` and `service_role`. `service_role` bypasses RLS. Public-schema default table ACL entries for the bootstrap role and at least one other owner grant all three named roles SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER and MAINTAIN. No public tables, public policies or migration history existed. One enabled DDL event trigger matched an RLS-related catalog name. That is configuration evidence. Verify actual policy enforcement and access denials with synthetic tables in an authorized isolated test after grant correction. Current Data API exposure remains disabled as recorded in P3-T004. [Supabase API grants and RLS](https://supabase.com/docs/guides/api/securing-your-api).
 
@@ -58,3 +58,5 @@ Keep migration SQL in one version-controlled history. Prohibit `migrate reset`, 
 ## Evidence and acceptance
 
 The first dependency audit identified a high-severity advisory inherited from Effect 3.20.0. The root override pins patched 3.22.1 and the final audit reported zero vulnerabilities. Reassess the override when upgrading Prisma. P3-T005 was accepted under D111. P3-T005A is required before application schema creation or hosted backend database access. RISK-025 remains open. [Advisory](https://github.com/advisories/GHSA-7589-6fvf-x4pw) · [Task evidence](Tasks/Completed/P3-T005.md).
+
+P3-T005A selects the dedicated `ibeseech` schema for application data and the eventual migration history. Hosted runtime enforces the independent runtime username and the session pooler. Hosted migration status enforces the migration username. The bootstrap login is maintenance-only. [Current security setup and evidence](DATABASE_SECURITY_SETUP.md).

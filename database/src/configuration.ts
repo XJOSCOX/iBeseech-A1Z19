@@ -6,6 +6,21 @@ import {
 import type { PoolConfig } from 'pg';
 
 export type DatabasePurpose = 'runtime' | 'migration';
+export const applicationSchema = 'ibeseech';
+
+export function assertHostedRole(url: URL, purpose: DatabasePurpose): void {
+  const required =
+    purpose === 'runtime' ? 'ibeseech_runtime' : 'ibeseech_migrator';
+  const role = decodeURIComponent(url.username);
+  const sharedPooler = url.hostname.endsWith('.pooler.supabase.com');
+  if (
+    sharedPooler
+      ? !new RegExp(`^${required}\\.[a-z0-9]+$`).test(role)
+      : role !== required
+  ) {
+    throw new Error('A dedicated application database role is required.');
+  }
+}
 
 export function databaseUrl(
   input: EnvironmentInput,

@@ -21,3 +21,5 @@ P4 must not create an accessible privileged mutation route before P5 authorizati
 ## Permanent credential handling
 
 D109 applies to all phases. The owner performs external provider authentication manually. Codex must never inspect, retrieve, capture, print or expose credential-bearing browser authentication redirects, authentication URL fragments, OAuth access or refresh tokens, browser session cookies, credential-bearing browser storage, passwords, database credentials or provider secret keys. Authorized integrations may read application credentials programmatically from approved environment configuration. Never display or record the values. Use redacted validation and non-sensitive provider evidence.
+
+Application database roles must stay independent and restricted to the `ibeseech` boundary. The server derives transaction-local identity from authenticated authority, and absent context denies row access. Externally supplied identifiers never establish database identity. [Database RLS design and verification](DATABASE_SECURITY_SETUP.md#rls-design).

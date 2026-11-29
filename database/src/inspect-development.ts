@@ -216,13 +216,9 @@ try {
   }
   const runtimeOk = await inspect(runtime, 'runtime');
   const migrationOk = await inspect(migration, 'migration');
-  // Use the session endpoint as a diagnostic candidate without changing .env.
-  const prismaOk =
-    migrationOk &&
-    (await inspectPrismaSession({
-      ...input,
-      DATABASE_URL: migration.href,
-    }));
+  // Test the configured runtime identity. The migration credential must never
+  // be substituted into the runtime path.
+  const prismaOk = migrationOk && (await inspectPrismaSession(input));
   if (!runtimeOk || !migrationOk || !prismaOk) process.exitCode = 1;
 } catch {
   console.error(

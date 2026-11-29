@@ -2,6 +2,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import type { EnvironmentInput } from '@ibeseech/configuration/server';
 import { PrismaClient } from '../generated/client/client.js';
 import {
+  applicationSchema,
+  assertHostedRole,
   databaseUrl,
   poolOptions,
   usesTransactionPooler,
@@ -17,7 +19,10 @@ export async function openDatabaseClient(
       'The Prisma runtime requires a session or direct endpoint.',
     );
   }
-  const adapter = new PrismaPg(poolOptions(url));
+  if (input.APP_ENV !== 'local') {
+    assertHostedRole(url, 'runtime');
+  }
+  const adapter = new PrismaPg(poolOptions(url), { schema: applicationSchema });
   let client: PrismaClient | undefined;
   try {
     client = createClient(adapter);

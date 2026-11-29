@@ -1,6 +1,11 @@
 import process from 'node:process';
 import { defineConfig } from 'prisma/config';
-import { databaseUrl, usesTransactionPooler } from './src/configuration.js';
+import {
+  applicationSchema,
+  assertHostedRole,
+  databaseUrl,
+  usesTransactionPooler,
+} from './src/configuration.js';
 
 // Offline commands need no environment file. Only migration status can obtain
 // a database target from this foundation config.
@@ -14,8 +19,10 @@ function migrationUrl(): string | undefined {
     );
   }
   if (process.env.APP_ENV !== 'local') {
+    assertHostedRole(url, 'migration');
     url.searchParams.set('sslaccept', 'strict');
   }
+  url.searchParams.set('schema', applicationSchema);
   return url.href;
 }
 

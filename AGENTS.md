@@ -96,3 +96,7 @@ D106 permits closing one task and starting the next in the same prompt only when
 ## Permanent credential handling
 
 D109 establishes this rule. The owner performs external provider authentication manually. Codex must never inspect, retrieve, capture, print or expose credential-bearing browser authentication redirects, authentication URL fragments, OAuth access or refresh tokens, browser session cookies, credential-bearing browser storage, passwords, database credentials or provider secret keys. Authorized integrations may read application credentials programmatically from approved environment configuration. Never display or record the values. Use redacted validation and non-sensitive provider evidence.
+
+## Database runtime and migration boundary
+
+Use the dedicated application schema and distinct runtime and migration roles for hosted database access. Reserve the bootstrap account for authorized maintenance. Do not put the bootstrap credential into runtime configuration or deployment. Keep the Data API disabled until separately authorized. Require reviewed migration artifacts and explicit role privileges, with forced RLS where required by the approved policy. See the [database security setup](docs/DATABASE_SECURITY_SETUP.md).
