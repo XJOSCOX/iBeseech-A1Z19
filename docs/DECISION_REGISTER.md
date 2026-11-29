@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.3 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.4 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -29,6 +29,7 @@ Status: Planning baseline v1.0 — P0.1–P0.3 owner confirmations recorded 2026
 | D023 | Hot Match only at launch; named future programs disabled until approved phases | Confirmed |
 | D024 | Entitlement lifecycle and founder configuration boundaries in P0.3 record | Confirmed policy; provider details open |
 | D025 | Exactly five primary platform roles, independently assignable access packages and individual permissions, protected enforcement authority and Founder Center controls | Owner-approved. Supersedes the previous role proposal. |
+| D026 | P0.4.1–P0.4.9 dating program policies, event governance, reusable engine requirements and future concepts | Owner-approved product policy and concept record. Implementation and future activation decisions remain open. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -64,3 +65,7 @@ Historical proposals, never owner-approved: former D008 read “Gold $4.99; bill
 | D009, D012, D019, D021–D024 | Owner, 2026-11-29 | Approved the P0.3 product, safety, program, entitlement and founder policy in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md). | Supersedes conflicting prior proposals. |
 
 Historical P0.3 proposals, never approved: Free likes/day 30 (now 50); Platinum Super Likes/week 5 (now 7); Gold/Platinum first impressions/week 3/7 (now 5/10). Former D005 said “Friday Hot Match”; the owner expanded the schedule while preserving voluntary participation and automatic exit on mutual match. Retention, provider selection, regional/tax/payment policies, technical transitions and launch markets remain open. D011, D015–D017 and D020 remain unchanged.
+
+## P0.4 confirmation record
+
+The owner approved D026 on 2026-11-29 to specify Hot Match behavior, reusable program boundaries and event operations before technical design. D026 refines D005 and D014 with local-clock scheduling, approved defaults, consent, temporary messaging and recovery policy. It preserves D023's launch gate and D025's staff authority. Fixed elapsed-hour assumptions and any implied temporary photo/GIF access are superseded by the P0.4 product specification. See the [approval record](P0_DATING_PROGRAM_APPROVAL_RECORD.md).

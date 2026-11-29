@@ -1,5 +1,7 @@
 # Product Requirements
 
+D026 adds approved event discovery, reservations, reminders, history and Hot Match behavior. Temporary chats follow event-specific features. Hot Match is the sole launch program. Future concepts require independent approval, implementation, testing and activation clearance. [Events section](EVENTS_SECTION_SPECIFICATION.md) · [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
+
 Status: P0.3 product policy owner-approved; technical acceptance criteria and implementation phases remain open.
 
 ## Functional

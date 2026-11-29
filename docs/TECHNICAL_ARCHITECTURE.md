@@ -1,5 +1,7 @@
 # Technical Architecture
 
+D026 defines reusable product policies and server-authoritative timing, state and recovery outcomes. P2 must specify technical architecture, transaction boundaries, retries, monitoring and capacity. [Dating Program Engine](DATING_PROGRAM_ENGINE_SPECIFICATION.md).
+
 The server enforces the approved [staff authorization architecture](P0_GOVERNANCE_APPROVAL_RECORD.md) separately from membership entitlements. Package and individual grants remain subject to protected role boundaries, scope, expiry and immediate revocation. Technology and implementation decisions remain for P2.
 
 Status: Planning baseline v1.0 — proposals require owner approval.

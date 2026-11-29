@@ -1,5 +1,7 @@
 # P0.3 Membership and Product Approval Record
 
+This preserves the P0.3 approval snapshot. D026 refines the earlier Hot Match policy, including local-clock scheduling and temporary chat features. [Current event approval record](P0_DATING_PROGRAM_APPROVAL_RECORD.md).
+
 Status: Owner-approved product policy, 2026-11-29. This record is authoritative for P0.3 decisions. It does not approve P0 overall, application work, payments, infrastructure or real-user activation. Implementation details listed as open require later approval.
 
 ## P0.3.1 Membership and pricing — owner-approved

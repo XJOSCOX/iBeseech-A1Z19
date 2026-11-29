@@ -1,5 +1,7 @@
 # Membership Matrix
 
+The messaging feature row describes regular messaging. Temporary Hot Match chat excludes GIFs, photos and voice/video features. Hot Match discovery, reservations and participation are free on all tiers. Introductions and successful event matches consume no allowances. Recipient consent gates Gold/Platinum read receipts and privacy and cost validation gates Platinum translation. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
+
 Status: P0.3 owner-approved product allocations, 2026-11-29. Operational and implementation details remain open. See [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md). Unlimited benefits are subject to abuse-prevention limits.
 
 | Feature | Free | Gold | Platinum |

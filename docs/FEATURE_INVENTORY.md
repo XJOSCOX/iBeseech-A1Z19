@@ -1,5 +1,7 @@
 # Feature Inventory
 
+D026 approves event discovery, reservations, reminders, personal history and Hot Match participation, plus Event Center planning. Future concepts stay disabled until independently approved, implemented, tested and cleared. [Future dating programs](FUTURE_DATING_PROGRAMS.md).
+
 Status: P0.3 product scope owner-approved; supporting feature phases and activation remain unapproved.
 
 Owner-approved P0.3 launch product scope: three memberships and the allocations in [MEMBERSHIP_MATRIX.md](MEMBERSHIP_MATRIX.md); adult and photo verification before dating activity; profiles, preferences, discovery, likes, matches, authorized text chat, free safety/privacy and Hot Match. Hot Match is the only interactive dating program authorized at initial launch. Proposed supporting launch work still needs phase approval: notifications, accessible themes, public/help/legal surfaces and administrative operations. Future disabled programs: Blind Chemistry, Speed Connect, Perfect Match, Double Date and Shared Passions for all tiers; Love Without Borders for Gold/Platinum. No extra participation charge or paid matchmaking priority. Exclude voice messages/calls, video calls, live streaming, group chats, screen sharing, virtual gifts and disappearing messages from launch. Additional international markets remain deferred. Track each feature with ID, owner, phase, tier, approval status, dependencies, test evidence and activation flag. No feature is implemented yet.

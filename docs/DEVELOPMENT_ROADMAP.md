@@ -44,4 +44,18 @@ Every phase requires owner-approved scope, local tests, security/privacy checks,
 ## P0 subphases
 
 The owner approved the revised role and access architecture under D025. P2 must specify granular permissions, eligibility, conflicts, delegations, emergency access and workflows before dependent authorization, moderation and Founder Center work in P5, P14 and P15. See the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).
-P0.1 identity/domain; P0.2 charter and membership pricing; P0.3 membership, product features and dating programs consolidation; P0.4 markets/languages and remaining regional/tax/payment policy; P0.5 governance; P0.6 scope; P0.7 documentation; P0.8 overall owner approval. P0.3.1–P0.3.8 are owner-approved product decisions; P0.3.9 is documentation reconciliation, complete only after verification. No P1–P33 implementation is approved by these decisions. P2 must define verification provider, retention, privacy, event state transitions, daylight-saving, payment and entitlement architecture before dependent builds. Safety/privacy/legal controls must operate before any real-user dating activity. Documentation creation does not constitute P0 approval.
+| Phase | Scope |
+|---|---|
+| P0.0 | Documentation audit |
+| P0.1 | Brand and identity |
+| P0.2 | Business model and pricing |
+| P0.3 | Membership feature matrix |
+| P0.4 | Detailed dating program specification |
+| P0.5 | Markets and audience |
+| P0.6 | Governance and administration |
+| P0.7 | Application scope |
+| P0.8 | Roadmap reconciliation |
+| P0.9 | Documentation consolidation |
+| P0.10 | Final P0 approval |
+
+P0.3 approvals and its reconciliation are recorded in the Progress Register. P0.4.1–P0.4.9 are owner-approved. P0.4.10 tracks local documentation reconciliation. D025 belongs to P0.6. Regional pricing, tax and payment decisions remain open. P2 must define event state transitions, transaction and daylight-saving implementation, verification/provider choices, retention, privacy, payments and entitlement architecture before dependent builds. Real-user dating requires operational safety, privacy and legal controls. P1–P33 remain planned and P0.10 awaits owner approval.

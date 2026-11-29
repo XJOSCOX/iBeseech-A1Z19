@@ -1,5 +1,7 @@
 # P0 Governance Approval Record
 
+D025 belongs to P0.6 Governance and administration in the revised roadmap. D026 applies it to Event Center operations through the Event Manager functional package. [Administration Specification](ADMINISTRATION_SPECIFICATION.md).
+
 The owner approved the revised platform roles and functional access architecture on 2026-11-29. [D025](DECISION_REGISTER.md) supersedes the previous role proposal. The earlier specification listed nine staff roles plus Member, which the historical audit counted as ten entries. Operational responsibilities now use access packages. Overall P0 approval remains open.
 
 ## Platform roles and access

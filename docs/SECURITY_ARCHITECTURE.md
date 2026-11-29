@@ -1,5 +1,7 @@
 # Security Architecture
 
+Use server-authoritative deadlines and cross-device participation state. Protect limits against region, VPN and clock manipulation. Safely suspend or terminate when essential safety, reporting, blocking, eligibility or authorization fails. Sensitive event interventions require recent authentication, justification, confirmation and tamper-resistant audit. [Event Center](ADMINISTRATION_SPECIFICATION.md).
+
 ## Approved staff authorization
 
 Enforce [D025](DECISION_REGISTER.md) on the server. Treat primary role, access packages, individual permissions, membership entitlements, verification status and account status as separate inputs. Check protected role boundaries and applicable grants, scope, expiry, account status and conflicts before privileged actions. Deny privileged access to Member accounts. Enforce Founder-only permanent bans, the Administrator 90-day limit and the explicitly delegated Moderator seven-day limit regardless of package contents.

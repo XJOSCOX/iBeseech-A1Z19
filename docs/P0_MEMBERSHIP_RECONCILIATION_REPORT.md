@@ -1,5 +1,7 @@
 # P0.3 Membership Reconciliation Report
 
+This preserves the P0.3 snapshot. For current event requirements and the approved daylight-saving policy, see the [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md).
+
 This report preserves the P0.3 snapshot. For the later decision on platform roles, enforcement limits and functional access, see the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).
 
 Status: Documentation reconciliation complete, 2026-11-29. P0.3.1–P0.3.8 are owner-approved product decisions; P0.3.9 documents the completed reconciliation. P0 overall and every application phase remain unapproved. No application code, dependency installation, infrastructure, payment activation or real-user activity was performed.

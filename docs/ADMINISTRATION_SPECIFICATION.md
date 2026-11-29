@@ -19,3 +19,93 @@ Require staff MFA, recent authentication for sensitive actions, least privilege,
 Modules cover member management, verification, moderation, appeals, events, entitlements, billing, flags, rules, matching, notifications, localization, legal, analytics, support, audit and health. Exact permissions, access eligibility, conflicting combinations, delegation scopes, emergency access and operational workflows remain for detailed specification. See the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).
 
 Founder configuration may be authorized, versioned, validated and audited for feature allocations/limits, resets, boosts, promotional access, activation, event schedules/capacity/windows, monitoring, cancellation and announcements. It cannot override three tiers, Free, monthly-only billing, $9.99 ceiling, no ads, free safety/privacy/authorized messaging/Hot Match, no paid event priority, mutual consent, voluntary exit, adult eligibility, blocking, authorization or audit integrity. Changing confirmed USD prices or weekend session policy requires a new owner decision; regional prices/payment policies remain open. Respect existing subscription commitments. Keep infrastructure secrets outside the panel. Define approval flow, rollback, access expiry and staff coverage before launch.
+
+## P0.4.8 — Event administration and monitoring
+
+Use the approved five-platform-role architecture and independently assignable Event Manager functional access.
+
+Do not create an Event Manager platform role.
+
+Event Center modules:
+
+- Overview.
+- Live Operations.
+- Event Calendar.
+- Regional Management.
+- Reservations.
+- Matchmaking Monitor.
+- Program Management.
+- Incident Management.
+- Announcements.
+- Analytics.
+- Event History.
+- Audit History.
+- Configuration.
+
+Support individually assignable permissions for monitoring, event drafts, authorized publication, reservations, capacity, regional sessions, pausing, resuming, cancellation, authorized rescheduling, incidents, announcements, analytics and report exports.
+
+Separate regional, multi-region and global authority.
+
+Sensitive interventions require recent authentication, operational justification, confirmation and tamper-resistant audit records.
+
+Founder configuration supports authorized:
+
+- Regional activation.
+- Capacity.
+- Schedule generation horizon.
+- Reservation windows.
+- Introduction acceptance duration.
+- Reconnection duration.
+- Inactivity thresholds.
+- Pairing cutoff.
+- Compatibility weights.
+- Abuse cooldowns.
+- Privacy-protected statistics.
+
+Approved defaults remain authoritative until configuration ranges and change policies are approved.
+
+Configuration must be validated, versioned and audited.
+
+Protected commitments cannot be overridden through ordinary configuration:
+
+- Permanent approved weekend schedule.
+- One successful match per Hot Match session.
+- Free Hot Match participation.
+- No paid matchmaking priority.
+- Mutual consent.
+- Mandatory safety and privacy safeguards.
+
+Monitor:
+
+- Active and waiting participants.
+- Average, median and 95th-percentile waiting time.
+- Introduction acceptance.
+- Conversation initiation.
+- Mutual match rates.
+- Conversation duration.
+- Queue abandonment.
+- Disconnection and reconnection rates.
+- Aggregated safety reports.
+- Matchmaking errors.
+- Regional capacity.
+
+Support operational alerts for congestion, low availability, degradation, connection failures, capacity, safety incidents, scheduling failures, suspicious activity, notification failures and recovery failures.
+
+Generate post-session operational reports containing aggregate performance, incidents, recovery outcomes, safety statistics and administrative interventions.
+
+No private messages, confidential match selections or unnecessary personal information in operational reports.
+
+Prohibit:
+
+- Manual individual pairing.
+- Individual matchmaking priority.
+- Artificial participants.
+- Forced acceptance or matches.
+- Unauthorized private conversation access.
+- Blocking overrides.
+- Administrative dating advantages.
+- Audit history alteration.
+
+Exact permissions, configuration ranges, alert thresholds and retention remain pending.
+
+Event Manager is the D025 functional access package. Exact individual permissions and scopes remain open. The five platform roles, protected enforcement authority, independent review, staff MFA and separation of identities apply to every Event Center operation.

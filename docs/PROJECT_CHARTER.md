@@ -1,6 +1,8 @@
 # Project Charter
 
-Status: P0.1–P0.3 owner decisions recorded; P0 overall remains unapproved.
+D026 records approved dating program policy and event governance. For regional timing and daylight-saving rules, see the [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
+
+Status: P0.1–P0.4 owner decisions recorded; P0 overall remains unapproved.
 
 ## Mission
 You shouldn't have to pay a fortune to find the love of your life.

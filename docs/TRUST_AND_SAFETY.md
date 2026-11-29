@@ -1,5 +1,7 @@
 # Trust And Safety
 
+Require an eligible dating profile, adult eligibility, photo verification, regional eligibility and good standing before entry. Report and Block immediately end the interaction. Event history supports reporting recently ended interactions under authorized evidence workflows. Essential safety failures require safe suspension or termination. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
+
 Enforcement follows [D025](DECISION_REGISTER.md). Only the Founder can issue permanent bans. Administrators may apply temporary suspensions and feature restrictions for up to 90 days. Moderators need explicit delegation for those actions and are limited to seven days. Reviewers perform assigned work. A functional access package alone grants no enforcement authority. Independent appeals, conflict checks and separation of duties are required. Appeals procedures and emergency access workflows remain open.
 
 Status: P0.3 safety policy owner-approved; provider, staffing and procedures remain open.

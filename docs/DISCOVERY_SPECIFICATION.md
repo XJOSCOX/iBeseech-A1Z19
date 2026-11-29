@@ -1,5 +1,7 @@
 # Discovery Specification
 
+Normal discovery location and event region are separate. Eligible travelers and authorized cross-region pairing preserve reciprocal mandatory preferences and existing discovery entitlements. Region, VPN or device-clock changes cannot bypass session limits. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
+
 Status: P0.3 product requirements owner-approved; P2 implementation details remain open.
 
 Swipe and browse, photo/prompt likes, local discovery and compatibility are available to all tiers. Worldwide discovery and changing discovery location are Gold/Platinum; multiple discovery locations are Platinum. Daily likes: Free 50, Gold/Platinum unlimited subject to abuse limits. Daily rewinds: Free 3, Gold/Platinum unlimited subject to abuse limits. Daily curated recommendations: 5/10/20; weekly Super Likes: 1/3/7; weekly first impressions: 1/5/10; monthly boosts: 0/2/4 for Free/Gold/Platinum. Platinum alone gets priority likes and advanced compatibility insights. Free can receive likes and form mutual matches without viewing the incoming-likes list; all can view outgoing likes. No paid priority in Hot Match.

@@ -1,5 +1,7 @@
 # P0 Documentation Audit
 
+P0.4 updates B04 and related findings. Earlier phase labels remain part of this historical snapshot. See the [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md) for current resolution and open design questions.
+
 Status: Historical P0 review, 2026-11-29, with P0.1/P0.2 updates. The findings below preserve the pre-P0.3 audit snapshot. For current resolution status, use the P0.3 reconciliation section at the end and [P0_MEMBERSHIP_RECONCILIATION_REPORT.md](P0_MEMBERSHIP_RECONCILIATION_REPORT.md). This audit approves no implementation phase.
 
 ## Scope and method

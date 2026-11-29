@@ -1,5 +1,7 @@
 # Testing Strategy
 
+P2 acceptance planning covers DST gaps and overlaps, regional and cross-device limits, independent reminders, queue fairness and aggregate suppression, 60-second introduction expiry, temporary messaging limits, notices and cutoff, consent and safety races, post-commit notification failure, restart recovery, Event Manager scopes and future activation gates. Detailed cases and thresholds remain open. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
+
 For approved implementation phases, cover the five-role set, Member grant denial, multiple packages across staff roles, protected authority and duration limits, conflicts and independent appeals, staff MFA and recent authentication, expiry and immediate revocation, separate identities and tamper-resistant audit records. Verify that grant changes cannot widen private conversation access or confer a dating advantage. See [D025](DECISION_REGISTER.md).
 
 Status: Planning baseline v1.0 — proposals require owner approval.
