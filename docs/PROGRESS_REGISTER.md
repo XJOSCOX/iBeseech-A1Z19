@@ -1,5 +1,7 @@
 # Progress Register
 
+**D118 approves permanent risk-based task grouping.** One expressly authorized low-risk group may occupy the active slot, with individual review and owner acceptance retained. [Task workflow](Tasks/TASK_WORKFLOW.md#risk-based-grouping).
+
 **P3-T007 is Completed under D117. Eight tasks are Completed and zero are active.** The compiled API verified the restricted runtime login and schema on the dedicated Supabase Development project over verified client-to-pooler TLS before opening HTTP on loopback port 3100. Both shutdown event checks released the pool and port. All 45 automated tests passed and npm audit reported zero known vulnerabilities. The independent repository-level review was Accepted within scope. The owner confirmed the local JSON 404 and explicitly accepted the task on 2026-11-29. [Task evidence](Tasks/Completed/P3-T007.md) · [Integration and manual testing](BACKEND_DATABASE_INTEGRATION.md).
 
 **P3-T006 is Completed under D115. Seven tasks were Completed and zero were active at closure.** The owner accepted the compiled Fastify API foundation after independent repository-level review, manual startup, the expected JSON 404 on loopback port 3100 and successful manual shutdown. The local environment sample now uses 3100. [Accepted task](Tasks/Completed/P3-T006.md#final-acceptance).
@@ -32,7 +34,7 @@
 
 **P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated.** D094 approves local-first foundation and toolchain boundaries, and D095 approves delivery and review responsibilities. AUD-001, AUD-002 and AUD-003 remain open, and all 54 outstanding decisions retain their approved boundaries. The task register remains empty and all twelve markets and real-user operations remain Disabled. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md).
 
-**P1 is Complete and owner-accepted as of 2026-11-29.** D083 accepts the research and all 90 dispositions. D084 approves REC-076, and D082 remains in force. OD-004 is Resolved. All 54 other open decisions retain their deferrals. P3–P33 remain Planned, all 12 markets and real-user operations remain Disabled, and the implementation task register is empty. The one-active-task workflow remains mandatory. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md).
+**P1 is Complete and owner-accepted as of 2026-11-29.** D083 accepts the research and all 90 dispositions. D084 approves REC-076, and D082 remains in force. OD-004 is Resolved. All 54 other open decisions retain their deferrals. P3–P33 remain Planned, all 12 markets and real-user operations remain Disabled, and the implementation task register is empty. At P1 closure the one-active-task workflow applied. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md).
 
 P0.10 reconciled. P3–P33 are Planned, all target markets and real-user operations remain Disabled, and the task register has zero active or accepted implementation tasks. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Deferral register](P0_DEFERRAL_REGISTER.md) · [Task register](Tasks/TASK_REGISTER.md).
 

@@ -9,6 +9,7 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 | Planned tasks | 0 |
 | Approved tasks | 0 |
 | Active tasks | 0 |
+| Active task groups | 0 |
 | Blocked tasks | 0 |
 | Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
@@ -28,5 +29,7 @@ Completion percentage: **100%** (eight accepted completions out of eight registe
 | P3 | Application Foundation / database security | P3-T005A | Database Security Foundation | 5A | P3-T005 Completed. D092/D097/D106/D109/D111 | Completed | [Task](Completed/P3-T005A.md) | D112, 2026-11-29 | [Implementation fd0db9e](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/fd0db9e0264f5e14c8fcbf6340b5f971b4615fdb) | 25 local tests and 16 hosted fixture checks accepted. | Accepted within reviewed scope | Explicit, D113 | 2026-11-29 | Provider-internal TLS, member-specific RLS and RISK-025 carry forward. |
 | P3 | Application Foundation / backend bootstrap | P3-T006 | NestJS and Fastify Foundation | 6 | P3-T005A Completed. D085/D088/D092/D097/D106/D109 | Completed | [Task](Completed/P3-T006.md) | D114, 2026-11-29 | [Implementation bf0438f](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/bf0438f01ec5604d89f722f1d008e34d40d208b0) | 35 automated tests and owner manual startup, HTTP and shutdown accepted. | Accepted within reviewed scope | Explicit, D115 | 2026-11-29 | Database integration and hosted deployment carry forward. |
 | P3 | Application Foundation / backend database | P3-T007 | Backend Database Connectivity | 7 | P3-T005A and P3-T006 Completed. D088/D092/D097/D106/D109 | Completed | [Task](Completed/P3-T007.md) | D116, 2026-11-29 | [Implementation d03350f](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/d03350f790d0fd7a872991d0fe1da36670f48b28) | 45 tests and live read-only verification passed. Owner confirmed HTTP 404. | Accepted within reviewed scope | Explicit, D117 | 2026-11-29 | Provider-internal TLS and RISK-025 remain open. |
+
+D118 permits one explicitly authorized group with separate task rows and evidence. No group is registered.
 
 Update this register whenever a task changes status and preserve IDs when moving or reopening documents. The folder contents reflect actual authorization and acceptance. [Backlog](Backlog/README.md) · [In Progress](In%20Progress/README.md) · [Completed](Completed/README.md).

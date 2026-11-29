@@ -104,7 +104,7 @@ RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified.
 | Rule ID | Protected operating commitment | Decision |
 |---|---|---|
 | RUL-050 | Final P0 planning acceptance closes only OD-056 and preserves prior approvals, 55 open deferrals and separate phase and activation gates. | D071–D072 |
-| RUL-051 | From P3, split approved features into independently testable tasks. Keep one active implementation task, require explicit owner authorization for each and stop before starting another. | D073–D074,D079 |
+| RUL-051 | From P3, split approved features into independently testable tasks. Keep one active implementation task or explicitly authorized risk-based group. Each task retains explicit authorization, scope, validation, independent review and acceptance. Stop dependent work on prerequisite failure and obtain explicit approval for further work. | D073–D074,D079,D118 |
 | RUL-052 | Use stable task IDs, consistent folders and actual evidence. Keep tasks active through failures, corrections, independent review and pending acceptance. Preserve identity and evidence when reopening. | D074–D078 |
 | RUL-053 | Require applicable local and manual tests, regression and safeguard checks, implementation push, independent review and explicit owner acceptance before Completed. Commit and push the acceptance status separately. | D075–D079 |
 | RUL-054 | Document the purpose, usage and cost, limits, security/privacy and alternatives of paid services. Obtain explicit owner approval before paid commitments or activation. No real payment collection follows from final planning approval. | D080 |

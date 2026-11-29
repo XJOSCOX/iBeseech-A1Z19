@@ -4,7 +4,7 @@ D097 retains a separately authorized [reviewed Development deployment and phone-
 
 ChatGPT owns task planning, acceptance criteria and independent repository-level review. Codex owns authorized implementation, local testing, documentation, commits and pushes. The owner individually authorizes tasks, performs applicable manual testing and grants final acceptance. Repository-level review does not substitute for required qualified independent security, legal or compliance audits. The [final P2 approval](../P2_FINAL_APPROVAL_RECORD.md) records D095.
 
-D073–D079 supplement vertical phase development from P3. This workflow applies only when the owner separately authorizes the implementation phase, feature where required, and individual task. Keep one task active across all implementation work. Review and owner acceptance are separate.
+D073–D079 supplement vertical phase development from P3. This workflow applies only when the owner separately authorizes the implementation phase, feature where required, and individual task. D118 allows one active task or one explicitly authorized active group. Review and owner acceptance are separate.
 
 ## P0.10.3 — Mandatory task-driven development
 
@@ -25,7 +25,7 @@ Complex features must be divided into multiple manageable tasks.
 
 Do not attempt to complete an entire complex feature or development phase in one implementation session.
 
-Only one implementation task may be active at a time.
+Keep at most one active task or explicitly authorized active group.
 
 Every task requires explicit owner authorization before implementation.
 
@@ -55,7 +55,7 @@ Contains ordered planned tasks awaiting authorization or execution.
 
 ### In Progress
 
-Contains the single currently authorized implementation task.
+Contains the individual files for the active task or authorized group.
 
 Tasks undergoing implementation, testing, correction, independent review or owner acceptance remain in this directory.
 
@@ -115,7 +115,7 @@ If testing fails, keep the task in In Progress.
 
 If review identifies a defect, keep the task in In Progress until the defect is resolved and retested.
 
-Do not start another implementation task while the current task remains active.
+Proceed to a dependent task in the active group only after the prerequisite has passing required local evidence. Stop pending dependent work if the prerequisite fails.
 
 ### Task statuses
 
@@ -177,7 +177,7 @@ If a defect is discovered after completion:
 | Folder | Status | Entry or exit rule |
 |---|---|---|
 | [Backlog](Backlog/README.md) | Planned or Approved | Preserve ordered tasks for approved phases. Start only after explicit task authorization and after the active slot is free. |
-| [In Progress](In%20Progress/README.md) | In Progress, Testing, Blocked, Awaiting Review, Awaiting Acceptance | This is the one active slot. Corrections, retesting, independent review and pending owner acceptance keep the task here. Blocked tasks retain the slot. |
+| [In Progress](In%20Progress/README.md) | In Progress, Testing, Blocked, Awaiting Review, Awaiting Acceptance | This holds the active task or group. Corrections, retesting, independent review and pending owner acceptance keep the task here. Blocked tasks retain the slot. |
 | [Completed](Completed/README.md) | Completed | Requires passing applicable validation, independent review, explicit owner acceptance and the committed status update. |
 
 Update the [central task register](TASK_REGISTER.md) at each transition. At the implementation push, stop for independent review. If a defect needs corrective work, obtain authorization before implementing, record retests and continue waiting for owner acceptance. After acceptance, move, validate, commit and push the task record and stop for the next authorization unless the explicit combined-transition rule applies. Preserve a completed record as historical if a new corrective task is linked. Reopening the original retains its ID and previous acceptance evidence.
@@ -186,7 +186,7 @@ Use the [template](TASK_TEMPLATE.md), [vertical development workflow](../DEVELOP
 
 ## Explicitly authorized combined transitions
 
-D106 permits closure of a prior task and implementation of the next task in one prompt only when the owner explicitly accepts the former and individually authorizes the latter. Review and acceptance evidence are still required.
+D106 and D118 permit closure of accepted work and implementation of the next explicitly authorized task or group in one prompt. Review and acceptance evidence remain individual.
 
 1. Record independent review of the previous task.
 2. Record explicit owner acceptance.
@@ -195,9 +195,15 @@ D106 permits closure of a prior task and implementation of the next task in one 
 5. Validate closure locally.
 6. Commit and push the closure.
 7. Verify zero active tasks.
-8. Register the next individually authorized task.
-9. Implement and validate only that task.
-10. Commit and push its implementation evidence separately from closure.
+8. Register the next explicitly authorized task or the named group and its separate records.
+9. Implement and validate only the authorized scope in dependency order. Record prerequisite evidence before dependent work.
+10. Commit and push identifiable individual implementation evidence separately from closure.
 11. Stop and await independent review and owner acceptance.
 
 If closure fails, stop before registering or implementing the next task. Use separate prompts for corrections, additional requirements, unresolved blockers or missing acceptance evidence. Never infer task authorization from acceptance of the previous task.
+
+## Risk-based grouping
+
+Group only closely related, bounded, low-risk changes that can reasonably be reviewed together. Record the exact task IDs, risk rationale, order and any prerequisite stop conditions. Each task retains its own scope, exclusions, acceptance criteria, validation evidence, independent review and explicit owner acceptance. After implementation, keep each submitted task in In Progress as Awaiting Review until review and acceptance advance its own status. No unrelated task may run concurrently. Subsequent tasks and changes to group membership require explicit owner authorization.
+
+Individually gate database privilege changes, destructive migrations, authentication and authorization, identity or biometric verification, safety screening, payments, moderation enforcement, sensitive-data processing, production activation and financial commitments. An explicitly authorized infrastructure group may cover provisioning and deployment. Preserve separate provisioning, exact-commit review and deployment authorization gates.

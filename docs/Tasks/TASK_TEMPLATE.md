@@ -20,6 +20,7 @@ Create a standard task template containing:
 - Related owner decisions.
 - Related protected rules.
 - Owner authorization.
+- Authorized group reference, dependency order and risk classification, when applicable.
 
 ### Objective and scope
 
@@ -81,7 +82,7 @@ Create a standard task template containing:
 - Applicable manual testing completed.
 - Regression checks completed.
 - Independent review completed.
-- Explicit owner acceptance received.
+- Explicit owner acceptance received for this task, including when reviewed within a group.
 - Completion date.
 - Completion status commit reference.
 

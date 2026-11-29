@@ -37,7 +37,7 @@ Update AGENTS.md to establish the following mandatory rules:
 - Read authoritative documentation before beginning work.
 - Follow the documentation authority hierarchy.
 - Work only within the currently approved task.
-- Maintain one active implementation task at a time.
+- Keep one owner-authorized active task or one explicitly authorized active group under D118. Execute grouped tasks in dependency order and stop dependent work if a prerequisite fails.
 - Never automatically begin the next task.
 - Never silently expand task scope.
 - Never introduce unrelated changes.
@@ -77,7 +77,7 @@ Apply D092 and the [engineering standards](docs/ENGINEERING_STANDARDS.md), [repo
 
 Follow the [final P2 approval](docs/P2_FINAL_APPROVAL_RECORD.md). Local development and local automated testing come first. Use PostgreSQL and PostGIS through the D097 Development boundary and optional support infrastructure only when required and authorized. Use non-sensitive test content and a restricted local Founder Center shell with no privileged administrative mutations or live authentication integration in P3. Public registration, real-user operations, real biometric processing, real targeted safety screening and live payments remain disabled. Hosted infrastructure requires separate authorization. Paid services require separate financial approval. A hosted Supabase development project requires an individually authorized task. Preserve one authoritative migration history. Demonstrate compatibility in separately authorized foundation tasks before selecting exact stable supported versions. Validate Node.js and npm, TypeScript, NestJS and Fastify, PostgreSQL and PostGIS, Prisma and the physical schema and migration paths, Android SDK, Kotlin, Android Gradle Plugin, Gradle, JDK, Jetpack Compose, ktlint, Detekt, ESLint, Prettier and applicable testing and security tools. Prerelease dependencies require explicit approval. D101 approves Android Lint and ktlint as the temporary alternative subject to successful integration validation. Detekt is deferred until stable compatibility is demonstrated. Keep compatibility decisions open until evidence exists.
 
-ChatGPT owns task planning, acceptance criteria and independent repository-level review. Codex owns authorized implementation, local testing, documentation, commits and pushes. The owner individually authorizes tasks, performs applicable manual testing and grants final acceptance. Repository-level review does not substitute for required qualified independent security, legal or compliance audits. Keep one active implementation task and record all applicable evidence, independent review and explicit owner acceptance before completion.
+ChatGPT owns task planning, acceptance criteria and independent repository-level review. Codex owns authorized implementation, local testing, documentation, commits and pushes. The owner individually authorizes tasks, performs applicable manual testing and grants final acceptance. Repository-level review does not substitute for required qualified independent security, legal or compliance audits. Keep one active task or group and record all applicable evidence, independent review and explicit owner acceptance before completion.
 
 ## Restricted hosted Development and device testing
 
@@ -91,7 +91,11 @@ Under D098, enforce PostgreSQL atomic new-registration admission at the lower co
 
 ## Explicit combined task transitions
 
-D106 permits closing one task and starting the next in the same prompt only when the owner explicitly accepts the prior task and individually authorizes the new task. Close, validate, commit and push the prior task, then verify zero active tasks before registering the next one. If closure fails, stop. Use separate prompts for corrections, additional requirements, unresolved blockers or missing acceptance evidence. Acceptance alone never authorizes another task. Commit and push the new task evidence separately, then stop for independent review and explicit acceptance. [Combined-task workflow](docs/Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions).
+D106 and D118 allow closing accepted work and starting the next explicitly authorized task or group in one prompt. Record, validate, commit and push closure, then verify zero active tasks before registration. Stop if closure or a prerequisite fails. Acceptance never authorizes later work. Commit and push the new task evidence separately, then stop for independent review and explicit acceptance. [Combined-task workflow](docs/Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions).
+
+## Risk-based task grouping
+
+D118 permits grouping closely related, bounded, low-risk tasks. Keep separate task IDs, documents, scopes, exclusions, acceptance criteria, evidence, reviews and owner acceptances. High-risk operations remain individually gated. No unrelated work or expansion of the group without explicit owner authorization. [Risk classification and gates](docs/Tasks/TASK_WORKFLOW.md#risk-based-grouping).
 
 ## Permanent credential handling
 
