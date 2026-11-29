@@ -25,8 +25,7 @@ Development defaults during authorized implementation phases:
 
 Enabled or permitted:
 
-- Email authentication.
-- Google authentication.
+- Email authentication only in the separately authorized D129 sequence. Google follows successful email validation.
 - The two initially authorized Development member test accounts, the owner and testing partner.
 - Synthetic dating profiles.
 - Sandbox payment testing.

@@ -132,6 +132,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D126 | Accept and complete P3-T011 and P3-T012 | Owner explicitly accepted both on 2026-11-29 after scoped independent repository review. D124–D125, local and hosted evidence, provider-internal TLS uncertainty and RISK-025 carry forward. |
 | D127 | Authorize the native Android foundation and environment configuration group | Owner-authorized 2026-11-29. Adopt the existing owner-created project. Validate P3-T013 before implementing P3-T014. Only Local and Development debug variants are authorized. Android networking, additional features and later tasks remain separately gated. |
 | D128 | Accept and complete P3-T013 and P3-T014 | Owner explicitly accepted both on 2026-11-29 after scoped independent repository review and modified Development app installation and launch on a physical phone. Existing variant, toolchain and regression evidence is preserved. Native API connectivity remains untested. |
+| D129 | Approve a temporary two-account Development password stage for future P4 | Owner-approved 2026-11-29. Use Supabase-managed email/password initially, then verified email OTP, then Google. Production remains passwordless and provider enforcement is mandatory. The rule authorizes documentation only at this checkpoint. |
 
 Record approver, date, rationale and superseded decision for each change.
 

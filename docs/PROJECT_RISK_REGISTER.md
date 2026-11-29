@@ -50,3 +50,5 @@ P3-T005A was accepted under D113 and kept provider-managed catalog ownership and
 ### Restricted Development hosting preparation
 
 P3-T011 addresses the overlap and unintended-release cases relevant to RISK-016, RISK-019 and RISK-024 with guarded binding, an exact-SHA build check and a four-connection budget across runtime processes. Render Free cold starts, shared quotas, provider restarts and actual deployed recovery remain unverified. RISK-025 and provider-internal TLS uncertainty remain open. [Deployment limits](RENDER_DEVELOPMENT_SETUP.md#free-service-limitations) · [Recovery](HOSTED_BACKEND_DEPLOYMENT.md#recovery).
+
+D129 adds a P4 verification gate to RISK-014 and RISK-023. The two-identity Development password stage must not allow unapproved direct provider access or persistence of password grants after the transition to verified OTP. Production password grants must fail even under misconfiguration. Require provider evidence and session revocation tests before activation. RISK-025 remains open. [Authentication sequence](AUTHENTICATION_SPECIFICATION.md#d129--restricted-development-authentication-sequence).

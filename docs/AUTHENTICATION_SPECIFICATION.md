@@ -14,18 +14,11 @@ Support exactly three ordinary member sign-in methods:
 - Google sign-in.
 - Phone number SMS OTP.
 
-Do not require traditional member passwords.
+Production remains passwordless. D129 approves a temporary exception for the two authorized Development test identities only.
 
 Preserve separately approved passkey, MFA and account security capabilities without introducing additional primary registration methods.
 
-Development defaults:
-
-- Email OTP sign-in enabled.
-- Google sign-in enabled.
-- Phone OTP sign-in disabled.
-- Phone confirmation disabled or deferred for authorized test accounts.
-- Public registration disabled.
-- Authorized test accounts permitted during approved implementation phases.
+The initial Development sequence and its separate provider validation are governed by D129.
 
 Future production:
 
@@ -38,6 +31,26 @@ Future production:
 - Member MFA optional.
 
 Phone sign-in and phone confirmation must be independently configurable.
+
+## D129 — Restricted Development authentication sequence
+
+Future authorized P4 work starts with Supabase Auth email and password for the owner and one authorized testing partner. Public registration, Google sign-in, phone sign-in and phone confirmation remain disabled. Initially use no custom SMTP. Email ownership confirmation may be deferred for these two identities only. Supabase Auth manages passwords. The application must not store passwords.
+
+The following flags are a future configuration example. The two email method controls are independent proposals whose implementation and provider settings require P4 authorization.
+
+```dotenv
+AUTH_EMAIL_AVAILABLE=true
+AUTH_PASSWORD_SIGNIN_AVAILABLE=true
+AUTH_OTP_SIGNIN_AVAILABLE=false
+AUTH_GOOGLE_AVAILABLE=false
+AUTH_PHONE_AVAILABLE=false
+PHONE_CONFIRMATION_AVAILABLE=false
+PUBLIC_REGISTRATION_ALLOWED=false
+```
+
+After authorized registration, sign-in, session restoration, token refresh, sign-out and account lifecycle tests pass, introduce six-digit email OTP with required email ownership verification and configure custom SMTP when needed. Validate the approved ten-minute expiration, 60-second resend cooldown, five-attempt cap and code replacement. Preserve existing application account identities and data. Remove or disable password access and revoke affected sessions as appropriate. Introduce Google only after email authentication is validated, with secure linking and duplicate-account prevention.
+
+Production remains passwordless regardless of configuration values. Validate Supabase's actual enforcement capabilities under OD-008 before selecting a mechanism. Both the backend and provider must enforce the authorized identities, authentication-method restrictions and D098 admission. Validate that direct Supabase requests cannot bypass these controls. Hiding a control or removing an application endpoint is insufficient to disable the provider grant. Stop before activation if provider-level enforcement cannot be established. Founder Center settings cannot override these boundaries.
 
 ### Initial application screens
 

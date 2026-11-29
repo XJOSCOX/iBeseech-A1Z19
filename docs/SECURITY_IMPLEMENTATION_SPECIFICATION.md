@@ -27,3 +27,5 @@ Application database roles must stay independent and restricted to the `ibeseech
 P3-T008 and P3-T009 use server-generated correlation, fixed response codes and an allowlisted structured diagnostic projection. Request targets, headers, exception details and credential-bearing objects stay outside both contracts. [Error handling](BACKEND_ERROR_HANDLING.md) · [Structured logging](BACKEND_STRUCTURED_LOGGING.md).
 
 P3-T010 health endpoints are limited to loopback. They return minimal process or readiness status and safe errors, with server request correlation and no-store headers. Readiness uses the existing restricted PostgreSQL client and does not query user data. [Health security boundary](BACKEND_HEALTH_ENDPOINTS.md)
+
+D129 requires provider and backend enforcement for the future restricted Development password phase. Test direct Supabase grants and admission boundaries and verify Production passwords fail even when environment flags request them. No Founder Center override can permit this. [Authentication requirements](AUTHENTICATION_SPECIFICATION.md#d129--restricted-development-authentication-sequence).

@@ -1,5 +1,7 @@
 # Progress Register
 
+**D129 records the restricted future P4 authentication sequence.** The two authorized Development identities may test email/password before verified OTP and then Google. Provider-level restrictions and Production password denial require proof before activation. P3 runtime settings are unchanged. [Authentication sequence](AUTHENTICATION_SPECIFICATION.md#d129--restricted-development-authentication-sequence).
+
 **P3-T013 and P3-T014 are Completed under D128.** Fifteen tasks were completed and zero were active at closure. The owner accepted the scoped review and confirmed the modified Development build installed and launched on a physical phone. Native API connectivity and instrumentation execution remain pending. [Android environment evidence](ANDROID_ENVIRONMENT_CONFIGURATION.md).
 
 **P3-T013 and P3-T014 implementation evidence under D127.** The existing Android project has two verified debug variants and the canonical Development HTTPS origin is centralized. Both APKs built, six JVM tests passed, and Android Lint and ktlint passed. The 66 backend regressions passed. Independent review and owner phone launch and acceptance were pending at that checkpoint. [Android variants and APK evidence](ANDROID_ENVIRONMENT_CONFIGURATION.md).
