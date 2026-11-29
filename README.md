@@ -1,6 +1,6 @@
 # iBeseech
 
-Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0 planning and P0.10 are Complete. P1 research is complete and awaits independent review and explicit owner acceptance. P2–P33 remain Planned and separately gated. Read the [final approval](docs/P0_FINAL_APPROVAL_RECORD.md), [deferral register](docs/P0_DEFERRAL_REGISTER.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md).
+Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0 planning and P0.10 are Complete. P1 is Complete and owner-accepted. P2–P33 remain Planned and separately gated. Read the [P1 final approval](docs/P1_FINAL_APPROVAL_RECORD.md), [P0 final approval](docs/P0_FINAL_APPROVAL_RECORD.md), [deferral register](docs/P0_DEFERRAL_REGISTER.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md).
 
 Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni LLC is the intended operating company. Corporate diligence, trademark clearance, slogan approval and visual identity remain outstanding. All target markets remain Disabled pending individual approval.
 
@@ -116,3 +116,4 @@ Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni 
 - [feature adoption register](docs/FEATURE_ADOPTION_REGISTER.md)
 - [p1 research source register](docs/P1_RESEARCH_SOURCE_REGISTER.md)
 - [p1 research report](docs/P1_RESEARCH_REPORT.md)
+- [P1 final approval record](docs/P1_FINAL_APPROVAL_RECORD.md)

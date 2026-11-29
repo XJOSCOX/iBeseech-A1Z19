@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. At final P0 acceptance, **no implementation phase or individual task is authorized or active**. P1–P33 remain Planned. The task workflow begins with P3 after separate approval. There are no speculative task rows. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. Following final P1 acceptance, **no implementation phase or individual task is authorized or active**. P2–P33 remain Planned. The task workflow begins with P3 after separate approval. There are no speculative task rows. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 

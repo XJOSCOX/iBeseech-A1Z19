@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 research awaits independent review and owner acceptance. P2–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -84,8 +84,10 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D078 | [Central task register](Tasks/TASK_REGISTER.md) | P0.10.8 owner-approved. |
 | D079 | [Permanent Codex instructions](../AGENTS.md) | P0.10.9 owner-approved. |
 | D080 | [Financial authorization](RELEASE_GATE_SPECIFICATION.md) | P0.10.10 owner-approved. |
-| D081 | Approve P1.1–P1.10 scope and ten named competitors | Scope owner-approved. Research completed, awaiting independent review and explicit owner acceptance under OD-004. |
+| D081 | Approve P1.1–P1.10 scope and ten named competitors | Scope owner-approved. The later acceptance of the research and dispositions is recorded under D083. |
 | D082 | Real-time functionality across applicable member and authorized staff surfaces | Owner-approved requirement. Existing privacy, authorization and entitlement controls apply. P2 architecture and provider remain open. |
+| D083 | Accept completed P1 competitive research and all 90 feature adoption dispositions | Owner-approved on 2026-11-29. P1 Complete and OD-004 Resolved. Improve entries are design directions subject to detailed specification and applicable implementation approval. |
+| D084 | Adopt REC-076 regional availability readiness checklist | Owner-approved on 2026-11-29. Measurable criteria and separate owner approval per market remain pending. All 12 markets remain Disabled. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -152,4 +154,4 @@ On 2026-11-29 the owner accepted the complete P0 baseline and proposed deferrals
 
 ## P1 confirmation record
 
-On 2026-11-29 the owner approved the P1 research scope and expressly required real-time member and authorized staff updates. D081 is scope approval, not acceptance of the research outcome. D082 preserves privacy, authorization, entitlements, consent and launch exclusions. [Research report](P1_RESEARCH_REPORT.md) · [Real-time requirements](REALTIME_FEATURE_RESEARCH.md).
+On 2026-11-29 the owner approved the P1 research scope (D081), required real-time updates (D082), accepted the findings and recommendation dispositions (D083), and approved REC-076 (D084). D082 retains privacy, authorization, entitlements, consent and launch exclusions. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md) · [Real-time requirements](REALTIME_FEATURE_RESEARCH.md).

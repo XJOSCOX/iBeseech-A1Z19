@@ -1,10 +1,10 @@
 # Development Roadmap
 
-P1 research scope was approved under D081. Deliverables are completed and await independent review and explicit owner acceptance under OD-004. P2 has not started. [Research report](P1_RESEARCH_REPORT.md).
+P1 competitive research is Complete and owner-accepted under D083–D084. OD-004 is Resolved. P2 has not started and remains Planned. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md).
 
 P0.10 and P0 are Complete after final owner acceptance and local reconciliation. P2–P33 remain Planned and separately gated. From P3, D073–D079 require individually authorized tasks with test evidence and owner acceptance. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Task workflow](Tasks/TASK_WORKFLOW.md).
 
-P0.9.1–P0.9.8 were owner-approved under D063–D070. P0.9.9 tracks locally verified consolidation. P0.10 final owner approval is recorded. P1 research scope was approved under D081. Final research acceptance remains pending. [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).
+P0.9.1–P0.9.8 were owner-approved under D063–D070. P0.9.9 tracks locally verified consolidation. P0.10 final owner approval is recorded. D081 approved P1 scope and D083–D084 record final acceptance. [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).
 
 The owner approved the P0.8 roadmap and workflow under D054–D062. P0.8.10 records documentation reconciliation. P0.9 consolidation is recorded in the [consolidation report](P0_DOCUMENTATION_CONSOLIDATION_REPORT.md). P0.10 final P0 approval is recorded. P2–P33 are Planned and separately gated. See the [phase matrix](PHASE_DEPENDENCY_MATRIX.md), [milestones](DEVELOPMENT_MILESTONES.md), [workflow](DEVELOPMENT_WORKFLOW.md) and [release gates](RELEASE_GATE_SPECIFICATION.md).
 
@@ -17,7 +17,7 @@ Execution order follows approved dependencies rather than numerical order alone.
 ### Stage A — Planning and architecture
 
 - P0: Product vision, governance and business model.
-- P1: Competitive research and feature analysis.
+- P1: Competitive research and feature analysis. Complete and owner-accepted.
 - P2: Technical architecture, UI/UX and implementation specifications.
 
 ### Stage B — Application foundation

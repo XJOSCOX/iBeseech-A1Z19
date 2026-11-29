@@ -1,6 +1,6 @@
 # P1 Competitive Research Report
 
-**Research completed, awaiting independent review and explicit owner acceptance.** The owner approved P1.1–P1.10 research scope under D081. D082 records the owner's real-time requirement. Evidence cutoff 2026-11-29. P2 is Planned and requires separate authorization. OD-004 remains Open for acceptance and recommendation decisions. This report is documentation only.
+**P1 is Complete and owner-accepted.** The owner approved scope under D081, real-time functionality under D082 and the research and all 90 dispositions under D083–D084. Evidence cutoff and acceptance date are 2026-11-29. OD-004 is Resolved. P2 remains Planned and separately gated. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md).
 
 ## Scope and deliverables
 
@@ -15,7 +15,7 @@ All ten named competitors reviewed: Tinder, Bumble, Hinge, Badoo, OkCupid, Faceb
 | [Real-time research](REALTIME_FEATURE_RESEARCH.md) | 19 dimensions, owner-approved scope and candidate validation for P2. |
 | [Safety](COMPETITIVE_SAFETY_RESEARCH.md) | Public process versus actual coverage, screening and claim limits. |
 | [Market opportunities](MARKET_OPPORTUNITY_ANALYSIS.md) | Complaint evidence, qualitative limitations and competitive differentiation. |
-| [Adoption register](FEATURE_ADOPTION_REGISTER.md) | 90 entries, 49 Already approved, 1 Adopt, 21 Improve, 8 Defer, 5 Reject and 6 Investigate. Except D082, the study introduces no product requirement. |
+| [Adoption register](FEATURE_ADOPTION_REGISTER.md) | 90 entries, 49 Already approved, 1 Adopt, 21 Improve, 8 Defer, 5 Reject and 6 Investigate. D082 remains approved. REC-076 adds the regional readiness checklist under D084. Improve entries require detailed specification and applicable implementation approval. |
 
 ## Findings and implications
 
@@ -37,10 +37,10 @@ All ten named competitors reviewed: Tinder, Bumble, Hinge, Badoo, OkCupid, Faceb
 | Clients | Kotlin and Jetpack Compose Android | Accessibility, localization, reconnect/device tests, Android-first independent release readiness and operational support. |
 | External providers | Email OTP, future SMS, verification/age assurance, targeted safety screening and push | Review legitimate use and law, consent, coverage, outage handling, accessibility, pricing/overage, support, data residency and vendor migration. |
 
-The approved roadmap still governs P2 and later work. No vendor is selected, provisioned or purchased. OD-004 awaits independent review and explicit owner acceptance. Other decisions and deferrals are preserved, including OD-005–OD-014, OD-019–OD-024, OD-034–OD-036, OD-041–OD-043 and OD-046–OD-050. Phase and financial authorization remain separate.
+The approved roadmap still governs P2 and later work. No vendor is selected, provisioned or purchased. OD-004 was resolved by owner acceptance. Other decisions and deferrals are preserved, including OD-005–OD-014, OD-019–OD-024, OD-034–OD-036, OD-041–OD-043 and OD-046–OD-050. Phase and financial authorization remain separate.
 
 ## Evidence limits and local validation
 
 Public pages and storefronts only. No account setup, purchases, in-app regression, region simulation, live event join or identity collection. Country-by-feature coverage, full onboarding and accessibility behavior, actual checkout and refunds, private architecture, activity accuracy and screening outcomes remain limited or unknown. Public reviews have no sampling frame; no competitor frequency estimated. IN04 and PX01 are indexed-only after direct fetch restrictions.
 
-Local checks verified all 108 indexed Markdown files and their internal links and anchors, ten competitors in the dossiers and specialist comparisons, 129 unique source IDs and URLs, 74 feature rows and 90 adoption entries. Selected labeled US and Canadian prices were cross-checked against the retrieved storefront extracts. The 34-phase dependency graph and earlier decision rows were preserved, with only OD-004's review status note updated. D082 is the sole addition to approved product requirements. No application tests ran. The task register remains empty and markets and real-user operations remain Disabled.
+At the research milestone, local checks verified all 108 indexed Markdown files and their internal links and anchors, ten competitors in the dossiers and specialist comparisons, 129 unique source IDs and URLs, 74 feature rows and 90 adoption entries. Selected labeled US and Canadian prices were cross-checked against the retrieved storefront extracts. The 34-phase dependency graph and earlier decision rows were preserved, with only OD-004's review status note updated. The later acceptance of REC-076 and retention of D082 are recorded under D084 and D082 respectively. No application tests ran. The task register remains empty and markets and real-user operations remain Disabled.

@@ -46,6 +46,24 @@ Prevent market changes from bypassing safety, eligibility, membership or legal r
 
 Exact geographic boundaries, regional inheritance rules, travel eligibility and technical enforcement remain pending specification.
 
+## D084 — Regional availability readiness checklist
+
+The owner approved REC-076 under D084. Document an assessment for each market covering all of the following before activation.
+
+- Legal clearance.
+- Privacy compliance.
+- Language and localization readiness.
+- Verification coverage.
+- Applicable safety screening.
+- Payment readiness.
+- Moderation staffing.
+- Customer support.
+- Infrastructure capacity.
+- Incident response.
+- Owner activation approval.
+
+Detailed measurable readiness criteria remain pending. All twelve target markets remain Disabled. Owner approval is required for each activation. Record assessment evidence and approval through the existing market readiness and release gates. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md).
+
 ## Approval boundary
 
 Record market readiness and its evidence in the [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md) and the [growth readiness gates](GROWTH_STRATEGY.md). A configuration change alone cannot authorize activation. Use the D025 five-role architecture for staff access. The Founder Center manages authorized settings through scoped granular permissions and functional packages. Exact publication and approval rights, boundary precedence and enforcement remain open. [Administration Specification](ADMINISTRATION_SPECIFICATION.md).
