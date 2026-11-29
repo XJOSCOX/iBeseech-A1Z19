@@ -22,3 +22,5 @@ D132 supersedes the Local variant described in the [accepted P3-T014 record](Tas
 The Development APK, JVM suite, instrumentation APK, Android Lint and ktlint completed with Gradle exit 0. All 13 unique shared JVM cases ran once and passed. No Local-only test method was removed. The identity test dropped its Local branch and the environment tests now reject retired and unavailable variants. The historical 26 executions counted the same 13 cases on two variants. Lint returned zero errors and eight advisories.
 
 The Gradle task list exposed only Development debug for application assembly. APK inspection confirmed the Development label and ID, API 29/36/36, disabled cleartext and absence of a Local network security exception. Instrumentation compiled and was not run.
+
+D134 confirms the owner updated the existing Development installation and verified the fixed-origin connectivity showcase on the physical phone. See [T019 final acceptance](Tasks/Completed/P3-T019.md#final-acceptance).

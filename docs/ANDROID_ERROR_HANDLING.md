@@ -49,7 +49,7 @@ The Development showcase presents one localized status or error announcement inl
 | APK inspection | Verified APK signature, unchanged Development identity, SDK 29/36/36, all supported locale tables, fixed Development HTTPS origin and absence of Local, fallback or reserved Production origins, test server classes and recognized credentials. The local APK is ignored by Git. |
 | Docs and repository | Checked internal links and anchors, unique decision identifiers, two Awaiting Review rows within one D133 group, 56 outstanding decisions, 12 Disabled markets and staged credential patterns. |
 
-The first complete Android run found that the redirect fixture reused a repository after a terminal HTTP result. Separate fixture instances now verify each redirect independently. The final JVM run passed all cases. The merged Development manifest also revealed inherited exported debug tooling activities. Both were made non-exported. Launch from Android Studio and instrumentation execution still need device evidence.
+The first complete Android run found that the redirect fixture reused a repository after a terminal HTTP result. Separate fixture instances now verify each redirect independently. The final JVM run passed all cases. The merged Development manifest also revealed inherited exported debug tooling activities. Both were made non-exported. The owner confirmed the physical phone update under D134. Automated instrumentation execution still needs device evidence.
 
 ## Development APK and owner validation
 
@@ -65,4 +65,4 @@ Path from the repository root: `apps/android/app/build/outputs/apk/development/d
 4. Turn both Wi-Fi and mobile data off. Run a fresh check and verify the localized no-network message. Restore connectivity and tap **Retry**. Confirm the service recovers.
 5. Repeat representative checks in Light and Dark and change languages. Verify accessible wrapping and that appearance and language remain independent.
 
-Owner phone validation, independent repository review, device instrumentation and qualified translation review remain pending. [Workflow](Tasks/TASK_WORKFLOW.md).
+Under D134 the owner accepted the successful manual phone checks and scoped repository review. Automated device instrumentation and qualified translation review remain pending. [Workflow](Tasks/TASK_WORKFLOW.md).
