@@ -1,0 +1,5 @@
+# Database Design
+
+Status: Planning baseline v1.0 — proposals require owner approval.
+
+Conceptual entities: accounts, profiles, photos, prompts, preferences and saved configurations, verification levels/cases, blocks, likes, passes/skips, matches, conversations/messages/pins, reports/restrictions/appeals, regional event sessions, reservations, participants, introductions, pair sessions, private match votes, plans/entitlements/usage counters, subscriptions/payment events, staff roles, audit events, consent and policy versions. Approved invariants include unique unordered normal match pair; one active event pair and one successful match per member per session; same-session skipped-pair exclusion; no reentry after success; idempotent billing/message/event writes; atomic match/skip/block/exit and usage transitions. Separate sensitive identity evidence. Foreign keys, least privilege/RLS where applicable, migration and rollback tests remain design goals. Final schema, provider integration, retention and deletion remain P2 decisions.

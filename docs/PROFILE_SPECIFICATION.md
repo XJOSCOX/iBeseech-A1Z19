@@ -1,0 +1,5 @@
+# Profile Specification
+
+Status: P0.3 product requirements owner-approved; data model and implementation remain for P2.
+
+Require email and phone verification at registration; adult eligibility and photo verification before dating activity. All tiers receive nine photos, five prompts, biography, interests/hobbies, personality questionnaire, relationship intentions/structure, lifestyle information, education/occupation, languages, profile preview, completion indicator, smart photo ordering and individual optional-field visibility controls. Other optional fields may include gender, family plans, children, height, religion and pets. Separate self-description from partner preferences. Gold has basic profile performance insights; Platinum advanced insights. Gold/Platinum badges are optional and hidden unless the member chooses display. Do not expose full birth date, precise coordinates, home/work address or membership status without permission. Strip photo metadata, validate uploads and moderate images. Test field visibility across discovery, events and matches; specify collection and retention at P2.

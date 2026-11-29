@@ -1,0 +1,28 @@
+# P0 Owner Decision Brief
+
+Status: Remaining owner decisions after P0.3 product approval, 2026-11-29. This brief does not reopen or change the approved baseline in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md) or [DECISION_REGISTER.md](DECISION_REGISTER.md). P0 overall remains unapproved.
+
+## P0 decisions still open
+
+| ID | Decision required | Gate |
+|---|---|---|
+| O01 / D020 | Select launch regions, local-currency pricing, interpretation of the $9.99 ceiling with taxes, and any regional price approval process. Confirmed USD prices and monthly-only billing remain protected. | P0.4 / P19 |
+| O06 / D010, D015–D017 | Choose legal entity, launch markets/languages, trademark clearance process, public slogan and visual identity. `ibeseech.com` purchase is owner-confirmed; registrar evidence is a diligence item. | P0 / P2 |
+| O12 | Approve research source/adoption criteria for P1 competitors and markets. Historical displayed competitor prices are unverified. | P1 |
+
+## Product implementation decisions still open
+
+| ID | Decision required | Gate |
+|---|---|---|
+| O02 / D019, D021–D024 | The tier allocations, messaging, visibility, safety, Hot Match and entitlement product rules are approved. Specify abuse thresholds, priority-like mechanics, boost duration, compatibility scoring, contact matching, age/photo assurance workflow, verified-only mode combination, and enforcement acceptance criteria without changing the approved policy. | P2 / dependent phases |
+| O03–O04 / D014 | Specify Hot Match authoritative states, transaction ordering, retry/idempotency, regional time-zone assignment, daylight-saving treatment, queue fairness, cancellation/recovery, unmatched-chat evidence retention and participant access. The approved weekend schedule, consent, exit, reentry and timeout rules are fixed. | P2 / P17–P18 |
+| O05 | Reconcile roadmap dependencies so adult/photo verification, safety, privacy, legal controls and operations precede real-user dating; define synthetic-only early phases and Android/iOS/web release order. | P0.8 / P2 |
+| O07 / D011 | Approve architecture evaluation, vendor and data-residency choices, deployment topology, costs and portability before infrastructure. | P2 / P3 |
+| O08 / D020 | Approve payment channels, regional taxes, refunds, cancellation, renewal, provider grace periods, chargebacks, entitlement revocation, and financial sensitivity/runway. No payment activation follows from P0.3. | P0.4 / P19 / launch |
+| O09 | Approve data inventory, purposes/consent, verification/translation/contact-matching vendors, retention/deletion and evidence exceptions, backup windows and export workflows. | P2 / before real data |
+| O10 | Approve staff role/action matrix, independent appeals, high-impact human review criteria, evidence access, incident escalation, staffing and report response targets. | P2 / before pilot |
+| O11 | Approve acceptance tests, capacity/SLO and regional Hot Match liquidity targets, restore drill, accessibility, security/privacy review and rollback/launch gates. | P2 / P26–P28 |
+
+## Approval record rule
+
+For each later decision record selected policy, approver, date, rationale, affected documents, phase gate and superseded decision. The owner-approved P0.3.1–P0.3.8 baseline is fixed unless the owner explicitly changes it. Technical, financial, payment, legal, retention, verification-provider, administrative-authority and launch-market specifications remain open. P0.3.9 is documentation reconciliation, not application approval.

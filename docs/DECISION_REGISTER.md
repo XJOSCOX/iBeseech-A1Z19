@@ -1,0 +1,61 @@
+# Decision Register
+
+Status: Planning baseline v1.0 — P0.1–P0.3 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+
+| ID | Decision | Status |
+|---|---|---|
+| D001 | Official brand name: iBeseech | Confirmed |
+| D002 | Exactly three membership tiers: Free, Gold and Platinum | Confirmed |
+| D003 | Maximum monthly membership price: $9.99 | Confirmed |
+| D004 | Permanent advertisement-free policy across all membership tiers | Confirmed |
+| D005 | Hot Match Friday, Saturday and Sunday regional sessions; voluntary entry/exit | Confirmed |
+| D006 | Mutual match automatically exits both | Confirmed |
+| D007 | No voice/video calls at launch | Confirmed |
+| D008 | Monthly prices: Free $0, Gold $5.99/month, Platinum $9.99/month | Confirmed |
+| D009 | 18+ only; free essential safety, privacy and authorized text chat | Confirmed |
+| D010 | Launch markets, languages, legal entity | Open |
+| D011 | Technology stack and client order | Proposed |
+| D012 | No voice messages at launch; no virtual currency or individually purchased benefits at launch | Confirmed |
+| D013 | Official domain: ibeseech.com; purchased, as confirmed by owner | Confirmed |
+| D014 | Hot Match schedule and participation policy in P0.3 record; P2 technical transitions and retention remain open | Confirmed product policy |
+| D015 | Trademark clearance | Open |
+| D016 | Slogan approval | Open |
+| D017 | Visual identity approval | Open |
+| D018 | Monthly billing is the only authorized subscription period; no weekly, quarterly, six-month or annual subscriptions | Confirmed |
+| D019 | Membership allocations, usage limits and resets in P0.3 record | Confirmed |
+| D020 | Regional pricing, tax treatment, refunds, cancellation, renewal and payment-processing policies | Open |
+| D021 | Profiles, preferences and messaging rules in P0.3 record | Confirmed |
+| D022 | Privacy, adult eligibility, verification and safety rules in P0.3 record | Confirmed |
+| D023 | Hot Match only at launch; named future programs disabled until approved phases | Confirmed |
+| D024 | Entitlement lifecycle and founder configuration boundaries in P0.3 record | Confirmed policy; provider details open |
+
+Record approver, date, rationale and superseded decision for each change.
+
+## P0.1 confirmation record
+
+| IDs | Approver and date | Rationale / basis | Superseded decision |
+|---|---|---|---|
+| D001–D004 | Owner, 2026-11-29 | Owner explicitly reaffirmed the brand, tier names, monthly ceiling and permanent no-ads policy for P0.1. | None; prior confirmations retained. |
+| D013 | Owner, 2026-11-29 | Owner confirmed `ibeseech.com` as the official domain and stated it was purchased. This records owner confirmation, not independent registrar or trademark verification. | Prior combined open D013 split; trademark clearance remains open as D015. |
+
+D010 remains open for launch markets, languages and legal entity. D016 and D017 remain open; the mission line in the charter is not an approved slogan, and no visual identity has been approved. D006–D007 remain confirmed without change. P0.3 later superseded D005's Friday-only scope as recorded below.
+
+## P0.2 confirmation record
+
+| IDs | Approver and date | Rationale / basis | Superseded decision |
+|---|---|---|---|
+| D002–D004 | Owner, 2026-11-29 | Owner reaffirmed exactly three tiers, the $9.99 maximum monthly price and the permanent no-advertising policy across every tier. | None; prior confirmations retained. |
+| D008 | Owner, 2026-11-29 | Owner set Free $0, Gold $5.99/month and Platinum $9.99/month. | Supersedes the unapproved Gold $4.99/month proposal in former D008. |
+| D018 | Owner, 2026-11-29 | Owner authorized monthly billing only and explicitly rejected weekly, quarterly, six-month and annual subscriptions. | Supersedes the unapproved billing-period proposals previously grouped in D008 and the Membership Matrix. |
+
+Historical proposals, never owner-approved: former D008 read “Gold $4.99; billing periods and limits.” The former proposed price table was Gold/Platinum weekly $0.99/$1.99, monthly $4.99/$9.99, quarterly $12.99/$24.99, six months $22.99/$44.99, and annual $39.99/$79.99. Those prices and periods are retired and must not appear as active offers. Feature limits from former D008 were proposed under D019 until P0.3 approval. Regional pricing, taxes, refunds, cancellation, renewal and payment processing remain open under D020.
+
+## P0.3 confirmation record
+
+| IDs | Approver and date | Basis | Superseded proposal or decision |
+|---|---|---|---|
+| D002–D004, D008, D018 | Owner, 2026-11-29 | Reaffirmed three tiers, monthly prices/period, $9.99 ceiling and permanent absence of ads. | No change to confirmed pricing commitments. |
+| D005, D014 | Owner, 2026-11-29 | Approved three regional weekend Hot Match sessions and detailed participation policy. | Supersedes D005's Friday-only scope and the unapproved Friday-only schedule. D006 mutual exit remains. |
+| D009, D012, D019, D021–D024 | Owner, 2026-11-29 | Approved the P0.3 product, safety, program, entitlement and founder policy in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md). | Supersedes conflicting prior proposals. |
+
+Historical P0.3 proposals, never approved: Free likes/day 30 (now 50); Platinum Super Likes/week 5 (now 7); Gold/Platinum first impressions/week 3/7 (now 5/10). Former D005 said “Friday Hot Match”; the owner expanded the schedule while preserving voluntary participation and automatic exit on mutual match. Retention, provider selection, regional/tax/payment policies, technical transitions and launch markets remain open. D011, D015–D017 and D020 remain unchanged.

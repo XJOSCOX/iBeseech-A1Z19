@@ -1,0 +1,7 @@
+# Rules Register
+
+Status: P0.3 protected product policy owner-approved; administrative implementation and open payment policy remain for later phases.
+
+Protected owner commitments: exactly Free, Gold and Platinum; Free $0, Gold $5.99/month and Platinum $9.99/month; monthly-only subscriptions; $9.99 maximum monthly membership price; permanently no ads; no virtual currency or individually purchased launch benefits; free safety, privacy, authorized match messaging and Hot Match; no paid Hot Match priority; mutual match consent and automatic exit of both; voluntary event exit; adult eligibility and photo verification before dating activity; blocking, authorization, mandatory-preference and administrative-audit integrity. Privacy protections in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md) are not tier-gated. No unauthorized chat access or membership disclosure.
+
+Founder-configurable within approved bounds: feature allocations/limits, resets, boost duration, promotional access, feature flags, event schedule/time zone/duration/capacity/registration, inactivity/reconnection, monitoring, cancellation and announcements. All changes require authorization, validation, versioning, audit and rollback; pricing changes to confirmed USD amounts or the approved weekend schedule need a new owner decision. Existing subscription commitments must be respected. Regional pricing, tax treatment, refunds, cancellation, renewal and payment-processing policy await approval. Secrets stay outside the Founder panel; staff use MFA and least privilege.
