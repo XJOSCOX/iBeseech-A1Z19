@@ -1,5 +1,6 @@
 package com.ibeseech.app.core.network.model
 
+import com.ibeseech.app.core.error.AppFailure
 import kotlinx.serialization.Serializable
 
 internal enum class HealthEndpoint {
@@ -25,6 +26,7 @@ internal enum class DiagnosticCategory {
     CONNECTION,
     TIMEOUT,
     PAYLOAD,
+    INTERNAL,
 }
 
 internal data class RequestDiagnostic(
@@ -42,16 +44,10 @@ internal data class HealthSnapshot(
     val ready: Boolean? = null,
     val diagnostic: RequestDiagnostic? = null,
     val retryAtNanos: Long? = null,
+    val failure: AppFailure? = null,
 )
 
 @Serializable
 internal data class HealthPayload(
     val status: String,
-)
-
-@Serializable
-internal data class NotReadyPayload(
-    val statusCode: Int,
-    val code: String,
-    val messageKey: String,
 )

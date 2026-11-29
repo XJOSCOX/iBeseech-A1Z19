@@ -1,0 +1,26 @@
+<resources>
+    <string name="error_invalid_request">Ongeldig verzoek.</string>
+    <string name="error_validation_failed">Sommige gegevens zijn ongeldig.</string>
+    <string name="error_authentication_required">Meld je aan om verder te gaan.</string>
+    <string name="error_forbidden_operation">Je hebt hiervoor geen toestemming.</string>
+    <string name="error_resource_not_found">Het gevraagde onderdeel is niet beschikbaar.</string>
+    <string name="error_conflict">Het verzoek is in strijd met de huidige toestand.</string>
+    <string name="error_constraint_conflict">Het verzoek is in strijd met bestaande gegevens.</string>
+    <string name="error_transaction_conflict">Een andere wijziging verhinderde de voltooiing van het verzoek.</string>
+    <string name="error_payload_too_large">Het verzoek is te groot.</string>
+    <string name="error_uri_too_long">Het adres van het verzoek is te lang.</string>
+    <string name="error_unsupported_media_type">Dit type inhoud wordt niet ondersteund.</string>
+    <string name="error_rate_limit_exceeded">Te veel verzoeken. Probeer het later opnieuw.</string>
+    <string name="error_internal_server_error">De server kon het verzoek niet voltooien.</string>
+    <string name="error_service_unavailable">De service is tijdelijk niet beschikbaar.</string>
+    <string name="error_dependency_unavailable">Een vereiste service is tijdelijk niet beschikbaar.</string>
+    <string name="error_dependency_timeout">Een vereiste service deed er te lang over om te reageren.</string>
+    <string name="error_offline">Er is geen netwerk beschikbaar.</string>
+    <string name="error_connection">Verbinding met de service mislukt.</string>
+    <string name="error_dns">Het serveradres kon niet worden gevonden.</string>
+    <string name="error_tls">De beveiligde verbinding kon niet worden geverifieerd.</string>
+    <string name="error_timeout">De aanvraag duurde te lang.</string>
+    <string name="error_unexpected_response">De server gaf een onverwacht antwoord.</string>
+    <string name="error_unknown">Er ging iets mis. Probeer het opnieuw.</string>
+    <string name="error_session_expired">Je sessie is beëindigd. Meld je opnieuw aan.</string>
+</resources>

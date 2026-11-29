@@ -23,4 +23,5 @@
     <string name="connection_wait">Patientez avant de réessayer.</string>
     <string name="connection_check">Vérifier la connexion</string>
     <string name="connection_retry">Réessayer</string>
+    <string name="connection_server">Serveur joignable : %1$s</string>
 </resources>

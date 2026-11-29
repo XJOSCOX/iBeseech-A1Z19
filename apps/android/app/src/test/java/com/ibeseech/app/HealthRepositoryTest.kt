@@ -155,9 +155,9 @@ class HealthRepositoryTest {
     @Test
     fun neverFollowsRedirects() =
         runBlocking {
-            val repo = repository()
             for (target in listOf("https://elsewhere.example.invalid/health", "/health/live", "http://health.example.invalid/health")) {
                 server.enqueue(MockResponse().setResponseCode(302).addHeader("Location", target))
+                val repo = repository()
                 repo.check()
                 assertEquals(
                     302,

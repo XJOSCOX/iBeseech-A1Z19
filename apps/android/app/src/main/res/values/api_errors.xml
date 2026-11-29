@@ -1,0 +1,26 @@
+<resources>
+    <string name="error_invalid_request">Invalid request.</string>
+    <string name="error_validation_failed">Some information is invalid.</string>
+    <string name="error_authentication_required">Sign in to continue.</string>
+    <string name="error_forbidden_operation">You don’t have permission to do that.</string>
+    <string name="error_resource_not_found">The requested item is unavailable.</string>
+    <string name="error_conflict">The request conflicts with the current state.</string>
+    <string name="error_constraint_conflict">The request conflicts with existing information.</string>
+    <string name="error_transaction_conflict">Another change prevented the request from completing.</string>
+    <string name="error_payload_too_large">The request is too large.</string>
+    <string name="error_uri_too_long">The request address is too long.</string>
+    <string name="error_unsupported_media_type">This content type is unsupported.</string>
+    <string name="error_rate_limit_exceeded">Too many requests. Try again later.</string>
+    <string name="error_internal_server_error">The server could not complete the request.</string>
+    <string name="error_service_unavailable">The service is temporarily unavailable.</string>
+    <string name="error_dependency_unavailable">A required service is temporarily unavailable.</string>
+    <string name="error_dependency_timeout">A required service took too long to respond.</string>
+    <string name="error_offline">No network is available.</string>
+    <string name="error_connection">Could not connect to the service.</string>
+    <string name="error_dns">Could not find the server address.</string>
+    <string name="error_tls">Could not verify a secure connection.</string>
+    <string name="error_timeout">The request timed out.</string>
+    <string name="error_unexpected_response">The server returned an unexpected response.</string>
+    <string name="error_unknown">Something went wrong. Try again.</string>
+    <string name="error_session_expired">Your session has ended. Sign in again.</string>
+</resources>

@@ -1,17 +1,21 @@
 package com.ibeseech.app.data.repository
 
+import com.ibeseech.app.core.error.AppFailure
+import com.ibeseech.app.core.error.BackendErrorCode
+import com.ibeseech.app.core.error.BackendErrors
+import com.ibeseech.app.core.error.TransportFailure
+import com.ibeseech.app.core.error.classifyFailure
+import com.ibeseech.app.core.error.healthRetryAllowed
 import com.ibeseech.app.core.network.api.HealthApi
-import com.ibeseech.app.core.network.client.UnexpectedPayload
-import com.ibeseech.app.core.network.diagnostics.retryAfterSeconds
 import com.ibeseech.app.core.network.diagnostics.safeRequestId
 import com.ibeseech.app.core.network.model.DiagnosticCategory
 import com.ibeseech.app.core.network.model.HealthEndpoint
 import com.ibeseech.app.core.network.model.HealthPayload
 import com.ibeseech.app.core.network.model.HealthSnapshot
 import com.ibeseech.app.core.network.model.HealthState
-import com.ibeseech.app.core.network.model.NotReadyPayload
 import com.ibeseech.app.core.network.model.RequestDiagnostic
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -19,13 +23,13 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import okhttp3.ResponseBody
 import retrofit2.Response
-import java.io.IOException
-import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.coroutineContext
 
 internal class HealthRepository(
     private val api: HealthApi,
     private val nanoTime: () -> Long = System::nanoTime,
+    private val hasNetwork: () -> Boolean = { true },
 ) {
     private val mutableState = MutableStateFlow(HealthSnapshot())
     val state = mutableState.asStateFlow()
@@ -36,10 +40,15 @@ internal class HealthRepository(
         if (!inFlight.tryLock()) return
         try {
             val previous = state.value
-            if (previous.retryAtNanos?.let { it - nanoTime() > 0 } == true) return
+            if (previous.retryAtNanos?.let { it - nanoTime() > 0 } == true ||
+                previous.failure?.healthRetryAllowed() == false
+            ) {
+                return
+            }
             mutableState.value = HealthSnapshot(state = HealthState.CONNECTING)
             for (endpoint in HealthEndpoint.entries) {
                 val result = probe(endpoint, state.value)
+                coroutineContext.ensureActive()
                 mutableState.value = result
                 if (result.state != HealthState.CONNECTING) break
             }
@@ -64,12 +73,25 @@ internal class HealthRepository(
                     HealthEndpoint.READINESS -> api.ready()
                 }
             interpret(endpoint, response, snapshot, started)
-        } catch (_: InterruptedIOException) {
-            failure(endpoint, snapshot, started, HealthState.TIMED_OUT, DiagnosticCategory.TIMEOUT)
-        } catch (_: UnexpectedPayload) {
-            failure(endpoint, snapshot, started, HealthState.UNEXPECTED_RESPONSE, DiagnosticCategory.PAYLOAD)
-        } catch (_: IOException) {
-            failure(endpoint, snapshot, started, HealthState.CONNECTION_FAILED, DiagnosticCategory.CONNECTION)
+        } catch (error: Exception) {
+            val failure = classifyFailure(error, hasNetwork)
+            val state =
+                when (failure) {
+                    AppFailure.Transport(TransportFailure.TIMEOUT) -> HealthState.TIMED_OUT
+                    is AppFailure.Transport -> HealthState.CONNECTION_FAILED
+                    else -> HealthState.UNEXPECTED_RESPONSE
+                }
+            val category =
+                when (state) {
+                    HealthState.TIMED_OUT -> DiagnosticCategory.TIMEOUT
+                    HealthState.CONNECTION_FAILED -> DiagnosticCategory.CONNECTION
+                    else -> if (failure == AppFailure.Serialization) DiagnosticCategory.PAYLOAD else DiagnosticCategory.INTERNAL
+                }
+            snapshot.copy(
+                state = state,
+                failure = failure,
+                diagnostic = RequestDiagnostic(endpoint, null, elapsed(started), null, category),
+            )
         }
     }
 
@@ -80,61 +102,62 @@ internal class HealthRepository(
         started: Long,
     ): HealthSnapshot {
         val status = response.code()
-        val responseBody = response.body() ?: response.errorBody()
-        val value = responseBody?.use { if (it.contentType()?.subtype == "json") it.string() else null }
-        val expected = if (endpoint == HealthEndpoint.READINESS) "ready" else "alive"
-        val ok = status == 200 && decode<HealthPayload>(value)?.status == expected
-        val notReady =
-            status == 503 && endpoint == HealthEndpoint.READINESS &&
-                decode<NotReadyPayload>(value) == NotReadyPayload(503, "SERVICE_UNAVAILABLE", "service_unavailable")
-        val category =
-            when {
-                ok -> DiagnosticCategory.SUCCESS
-                notReady -> DiagnosticCategory.NOT_READY
-                status == 200 -> DiagnosticCategory.PAYLOAD
-                else -> DiagnosticCategory.HTTP
+        val body =
+            (response.body() ?: response.errorBody())?.use { source ->
+                if (source.contentType()?.subtype == "json") source.string() else null
             }
-        val delaySeconds =
-            if (status == 429 || status == 503) retryAfterSeconds(response.headers()["Retry-After"]) else null
+        val requestId = response.headers()["X-Request-Id"]
+        if (status != 200) {
+            val error = BackendErrors.interpret(status, body, requestId, response.headers()["Retry-After"])
+            val notReady =
+                endpoint == HealthEndpoint.READINESS &&
+                    (error.failure as? AppFailure.Backend)?.code == BackendErrorCode.SERVICE_UNAVAILABLE
+            return snapshot.copy(
+                state = if (notReady) HealthState.NOT_READY else HealthState.UNEXPECTED_RESPONSE,
+                reachable = true,
+                ready = if (notReady) false else snapshot.ready,
+                diagnostic =
+                    RequestDiagnostic(
+                        endpoint,
+                        status,
+                        elapsed(started),
+                        error.requestId,
+                        if (notReady) DiagnosticCategory.NOT_READY else DiagnosticCategory.HTTP,
+                    ),
+                failure = error.failure,
+                retryAtNanos = error.retrySeconds?.let { nanoTime() + TimeUnit.SECONDS.toNanos(it) },
+            )
+        }
+        val expected = if (endpoint == HealthEndpoint.READINESS) "ready" else "alive"
+        val valid = parseStatus(body) == expected
         return snapshot.copy(
             state =
                 when {
-                    notReady -> HealthState.NOT_READY
-                    !ok -> HealthState.UNEXPECTED_RESPONSE
+                    !valid -> HealthState.UNEXPECTED_RESPONSE
                     endpoint == HealthEndpoint.READINESS -> HealthState.AVAILABLE
                     else -> HealthState.CONNECTING
                 },
             reachable = true,
-            live = if (endpoint == HealthEndpoint.LIVENESS && ok) true else snapshot.live,
-            ready = if (endpoint == HealthEndpoint.READINESS && (ok || notReady)) ok else snapshot.ready,
+            live = if (endpoint == HealthEndpoint.LIVENESS && valid) true else snapshot.live,
+            ready = if (endpoint == HealthEndpoint.READINESS && valid) true else snapshot.ready,
             diagnostic =
                 RequestDiagnostic(
                     endpoint,
                     status,
-                    TimeUnit.NANOSECONDS.toMillis(nanoTime() - started),
-                    safeRequestId(response.headers()["X-Request-Id"]),
-                    category,
+                    elapsed(started),
+                    safeRequestId(requestId),
+                    if (valid) DiagnosticCategory.SUCCESS else DiagnosticCategory.PAYLOAD,
                 ),
-            retryAtNanos = delaySeconds?.let { nanoTime() + TimeUnit.SECONDS.toNanos(it) },
+            failure = if (valid) null else AppFailure.Serialization,
         )
     }
 
-    private inline fun <reified T> decode(value: String?): T? =
+    private fun parseStatus(value: String?): String? =
         try {
-            value?.let { json.decodeFromString<T>(it) }
+            value?.let { json.decodeFromString<HealthPayload>(it).status }
         } catch (_: SerializationException) {
             null
         }
 
-    private fun failure(
-        endpoint: HealthEndpoint,
-        snapshot: HealthSnapshot,
-        started: Long,
-        state: HealthState,
-        category: DiagnosticCategory,
-    ): HealthSnapshot =
-        snapshot.copy(
-            state = state,
-            diagnostic = RequestDiagnostic(endpoint, null, TimeUnit.NANOSECONDS.toMillis(nanoTime() - started), null, category),
-        )
+    private fun elapsed(started: Long): Long = TimeUnit.NANOSECONDS.toMillis(nanoTime() - started)
 }

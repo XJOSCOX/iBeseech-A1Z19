@@ -36,3 +36,5 @@ P3-T014 documented the original two debug variants. D132 removes Local Android a
 The D130 Android group supplies a provisional Material 3 system, app-local display preferences and eight packaged locales. [Design system](ANDROID_DESIGN_SYSTEM.md) · [Theme management](ANDROID_THEME_MANAGEMENT.md) · [Localization](ANDROID_LOCALIZATION.md).
 
 P3-T018 implements the fixed-origin typed health client and a Development connectivity showcase. [Android networking](ANDROID_NETWORKING.md).
+
+P3-T019 validates backend HTTP error envelopes and uses the Android string catalog for safe errors. [Error handling](ANDROID_ERROR_HANDLING.md).

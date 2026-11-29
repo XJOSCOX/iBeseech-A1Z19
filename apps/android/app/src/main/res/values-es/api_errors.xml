@@ -1,0 +1,26 @@
+<resources>
+    <string name="error_invalid_request">Solicitud no válida.</string>
+    <string name="error_validation_failed">Hay datos que no son válidos.</string>
+    <string name="error_authentication_required">Inicia sesión para continuar.</string>
+    <string name="error_forbidden_operation">No tienes permiso para hacerlo.</string>
+    <string name="error_resource_not_found">El elemento solicitado no está disponible.</string>
+    <string name="error_conflict">La solicitud entra en conflicto con el estado actual.</string>
+    <string name="error_constraint_conflict">La solicitud entra en conflicto con los datos existentes.</string>
+    <string name="error_transaction_conflict">Otro cambio impidió completar la solicitud.</string>
+    <string name="error_payload_too_large">La solicitud es demasiado grande.</string>
+    <string name="error_uri_too_long">La dirección de la solicitud es demasiado larga.</string>
+    <string name="error_unsupported_media_type">Este tipo de contenido no es compatible.</string>
+    <string name="error_rate_limit_exceeded">Demasiadas solicitudes. Inténtalo más tarde.</string>
+    <string name="error_internal_server_error">El servidor no pudo completar la solicitud.</string>
+    <string name="error_service_unavailable">El servicio no está disponible temporalmente.</string>
+    <string name="error_dependency_unavailable">Un servicio necesario no está disponible temporalmente.</string>
+    <string name="error_dependency_timeout">Un servicio necesario tardó demasiado en responder.</string>
+    <string name="error_offline">No hay ninguna red disponible.</string>
+    <string name="error_connection">No se pudo conectar con el servicio.</string>
+    <string name="error_dns">No se pudo encontrar la dirección del servidor.</string>
+    <string name="error_tls">No se pudo verificar la conexión segura.</string>
+    <string name="error_timeout">Se agotó el tiempo de espera de la solicitud.</string>
+    <string name="error_unexpected_response">El servidor devolvió una respuesta inesperada.</string>
+    <string name="error_unknown">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="error_session_expired">Tu sesión ha terminado. Vuelve a iniciar sesión.</string>
+</resources>

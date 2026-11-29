@@ -1,0 +1,26 @@
+<resources>
+    <string name="error_invalid_request">Requête non valide.</string>
+    <string name="error_validation_failed">Certaines informations sont non valides.</string>
+    <string name="error_authentication_required">Connectez-vous pour continuer.</string>
+    <string name="error_forbidden_operation">Vous n’avez pas l’autorisation nécessaire.</string>
+    <string name="error_resource_not_found">L’élément demandé est indisponible.</string>
+    <string name="error_conflict">La requête est incompatible avec l’état actuel.</string>
+    <string name="error_constraint_conflict">La requête est incompatible avec les informations existantes.</string>
+    <string name="error_transaction_conflict">Une autre modification a empêché de traiter la requête.</string>
+    <string name="error_payload_too_large">La requête est trop volumineuse.</string>
+    <string name="error_uri_too_long">L’adresse de la requête est trop longue.</string>
+    <string name="error_unsupported_media_type">Ce type de contenu n’est pas pris en charge.</string>
+    <string name="error_rate_limit_exceeded">Trop de requêtes. Réessayez plus tard.</string>
+    <string name="error_internal_server_error">Le serveur n’a pas pu traiter la requête.</string>
+    <string name="error_service_unavailable">Le service est temporairement indisponible.</string>
+    <string name="error_dependency_unavailable">Un service nécessaire est temporairement indisponible.</string>
+    <string name="error_dependency_timeout">Un service nécessaire a mis trop de temps à répondre.</string>
+    <string name="error_offline">Aucun réseau n’est disponible.</string>
+    <string name="error_connection">La connexion au service a échoué.</string>
+    <string name="error_dns">Impossible de trouver l’adresse du serveur.</string>
+    <string name="error_tls">Impossible de vérifier la connexion sécurisée.</string>
+    <string name="error_timeout">Le délai de la requête a expiré.</string>
+    <string name="error_unexpected_response">Le serveur a renvoyé une réponse inattendue.</string>
+    <string name="error_unknown">Une erreur est survenue. Réessayez.</string>
+    <string name="error_session_expired">Votre session est terminée. Reconnectez-vous.</string>
+</resources>

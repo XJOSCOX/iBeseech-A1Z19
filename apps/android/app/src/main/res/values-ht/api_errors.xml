@@ -1,0 +1,26 @@
+<resources>
+    <string name="error_invalid_request">Demann nan pa valab.</string>
+    <string name="error_validation_failed">Gen enfòmasyon ki pa valab.</string>
+    <string name="error_authentication_required">Konekte pou w kontinye.</string>
+    <string name="error_forbidden_operation">Ou pa gen pèmisyon pou fè sa.</string>
+    <string name="error_resource_not_found">Sa ou mande a pa disponib.</string>
+    <string name="error_conflict">Demann nan pa mache ak sitiyasyon aktyèl la.</string>
+    <string name="error_constraint_conflict">Demann nan pa mache ak enfòmasyon ki la deja.</string>
+    <string name="error_transaction_conflict">Yon lòt chanjman anpeche demann nan fini.</string>
+    <string name="error_payload_too_large">Demann nan twò gwo.</string>
+    <string name="error_uri_too_long">Adrès demann nan twò long.</string>
+    <string name="error_unsupported_media_type">Kalite kontni sa a pa sipòte.</string>
+    <string name="error_rate_limit_exceeded">Gen twòp demann. Eseye ankò pita.</string>
+    <string name="error_internal_server_error">Sèvè a pa t ka fini demann nan.</string>
+    <string name="error_service_unavailable">Sèvis la pa disponib pou kounye a.</string>
+    <string name="error_dependency_unavailable">Yon sèvis ki nesesè pa disponib pou kounye a.</string>
+    <string name="error_dependency_timeout">Yon sèvis ki nesesè pran twòp tan pou l reponn.</string>
+    <string name="error_offline">Pa gen rezo ki disponib.</string>
+    <string name="error_connection">Nou pa t ka konekte ak sèvis la.</string>
+    <string name="error_dns">Nou pa t ka jwenn adrès sèvè a.</string>
+    <string name="error_tls">Nou pa t ka verifye si koneksyon an an sekirite.</string>
+    <string name="error_timeout">Tan pou demann nan fini.</string>
+    <string name="error_unexpected_response">Sèvè a bay yon repons nou pa t atann.</string>
+    <string name="error_unknown">Gen yon pwoblèm. Eseye ankò.</string>
+    <string name="error_session_expired">Sesyon w nan fini. Konekte ankò.</string>
+</resources>

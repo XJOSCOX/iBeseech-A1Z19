@@ -183,5 +183,6 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 | [docs/ANDROID_THEME_MANAGEMENT.md](ANDROID_THEME_MANAGEMENT.md) | Android appearance | Material 3 appearance and persistence | P3-T016 | Completed | [Design system](ANDROID_DESIGN_SYSTEM.md) |
 | [docs/ANDROID_LOCALIZATION.md](ANDROID_LOCALIZATION.md) | Android localization | Locale selection, translations, APK and validation | P3-T017 | Completed | [Task](Tasks/Completed/P3-T017.md) |
 | [docs/Tasks/In Progress/P3-T018.md](Tasks/In%20Progress/P3-T018.md) | Android Networking Foundation | Individual scope and evidence | P3-T018 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
-| [docs/Tasks/In Progress/P3-T019.md](Tasks/In%20Progress/P3-T019.md) | Android Error Handling | Individual scope and evidence | P3-T019 | In Progress | [Task register](Tasks/TASK_REGISTER.md) |
+| [docs/Tasks/In Progress/P3-T019.md](Tasks/In%20Progress/P3-T019.md) | Android Error Handling | Individual scope and evidence | P3-T019 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
 | [docs/ANDROID_NETWORKING.md](ANDROID_NETWORKING.md) | Android networking | HTTPS client, health repository and validation | P3-T018 | Awaiting Review | [Environment](ANDROID_ENVIRONMENT_CONFIGURATION.md) |
+| [docs/ANDROID_ERROR_HANDLING.md](ANDROID_ERROR_HANDLING.md) | Android error handling | Backend mappings, localized errors, test and APK evidence | P3-T019 | Awaiting Review | [Networking](ANDROID_NETWORKING.md) |

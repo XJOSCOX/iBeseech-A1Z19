@@ -6,9 +6,9 @@ All currently implemented app copy and accessibility descriptions use Android re
 
 `core/localization` resolves the effective locale and provides a localized Android resources and configuration scope to Compose. Switching language updates visible text without recreating the Activity or resetting Compose state. The app-private `foundation_display` DataStore stores the `language` and `appearance` keys independently. The application supports this path from API 29. No platform-level locale preference is written. Language splitting is disabled in the Android bundle configuration so variants with language selection can always resolve their packaged resources. Only debug APKs are enabled. [Appearance persistence](ANDROID_THEME_MANAGEMENT.md).
 
-## Future backend errors
+## Backend errors
 
-P3-T018 and P3-T019 will consume the existing backend `code` and `messageKey` contract. Select a localized Android resource with an explicit mapping from known stable codes and verify the expected message key. Use locally approved typed formatting arguments where the contract allows them. Use a generic resource for absent or unknown combinations. Raw server messages and untranslated keys are unsuitable for display. Preserve safe request correlation identifiers for diagnostics. [Backend error envelope](BACKEND_ERROR_HANDLING.md).
+P3-T019 consumes the existing backend `code` and `messageKey` contract. Select a localized Android resource with an explicit mapping from known stable codes and verify the expected message key. Use locally approved typed formatting arguments where the contract allows them. Use a generic resource for absent or unknown combinations. Raw server messages and untranslated keys are unsuitable for display. Preserve safe request correlation identifiers for diagnostics. [Backend error envelope](BACKEND_ERROR_HANDLING.md) · [Implemented Android error handling](ANDROID_ERROR_HANDLING.md).
 
 ## Local evidence on 2026-11-29
 

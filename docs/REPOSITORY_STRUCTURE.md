@@ -63,3 +63,5 @@ P3-T014 places the typed Android environment projection in `app/src/main/java/co
 The [Android design system](ANDROID_DESIGN_SYSTEM.md) centralizes Material 3 palettes, tokens and reusable components. The showcase is compiled from the Development source set. Local has a neutral shell.
 
 Android networking lives in `core/network`, with the health repository in `data/repository` and its diagnostic UI under the Development source set. [Android networking](ANDROID_NETWORKING.md).
+
+The typed Android failure and message mapping lives in `core/error`. The common locale resources contain error copy and the Development source set owns connectivity labels. [Error handling](ANDROID_ERROR_HANDLING.md).

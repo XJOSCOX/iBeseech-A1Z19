@@ -1,0 +1,26 @@
+<resources>
+    <string name="error_invalid_request">Pedido inválido.</string>
+    <string name="error_validation_failed">Alguns dados são inválidos.</string>
+    <string name="error_authentication_required">Inicie sessão para continuar.</string>
+    <string name="error_forbidden_operation">Não tem permissão para fazer isso.</string>
+    <string name="error_resource_not_found">O elemento pedido não está disponível.</string>
+    <string name="error_conflict">O pedido entra em conflito com o estado atual.</string>
+    <string name="error_constraint_conflict">O pedido entra em conflito com os dados existentes.</string>
+    <string name="error_transaction_conflict">Outra alteração impediu a conclusão do pedido.</string>
+    <string name="error_payload_too_large">O pedido é demasiado grande.</string>
+    <string name="error_uri_too_long">O endereço do pedido é demasiado longo.</string>
+    <string name="error_unsupported_media_type">Este tipo de conteúdo não é suportado.</string>
+    <string name="error_rate_limit_exceeded">Demasiados pedidos. Tente novamente mais tarde.</string>
+    <string name="error_internal_server_error">O servidor não conseguiu concluir o pedido.</string>
+    <string name="error_service_unavailable">O serviço está temporariamente indisponível.</string>
+    <string name="error_dependency_unavailable">Um serviço necessário está temporariamente indisponível.</string>
+    <string name="error_dependency_timeout">Um serviço necessário demorou demasiado a responder.</string>
+    <string name="error_offline">Não há rede disponível.</string>
+    <string name="error_connection">Não foi possível estabelecer ligação ao serviço.</string>
+    <string name="error_dns">Não foi possível encontrar o endereço do servidor.</string>
+    <string name="error_tls">Não foi possível verificar a ligação segura.</string>
+    <string name="error_timeout">O pedido excedeu o tempo limite.</string>
+    <string name="error_unexpected_response">O servidor devolveu uma resposta inesperada.</string>
+    <string name="error_unknown">Ocorreu um erro. Tente novamente.</string>
+    <string name="error_session_expired">A sua sessão terminou. Inicie sessão novamente.</string>
+</resources>

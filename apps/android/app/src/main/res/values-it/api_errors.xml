@@ -1,0 +1,26 @@
+<resources>
+    <string name="error_invalid_request">Richiesta non valida.</string>
+    <string name="error_validation_failed">Alcuni dati non sono validi.</string>
+    <string name="error_authentication_required">Accedi per continuare.</string>
+    <string name="error_forbidden_operation">Non hai l’autorizzazione necessaria.</string>
+    <string name="error_resource_not_found">L’elemento richiesto non è disponibile.</string>
+    <string name="error_conflict">La richiesta è in conflitto con lo stato attuale.</string>
+    <string name="error_constraint_conflict">La richiesta è in conflitto con i dati esistenti.</string>
+    <string name="error_transaction_conflict">Un’altra modifica ha impedito di completare la richiesta.</string>
+    <string name="error_payload_too_large">La richiesta è troppo grande.</string>
+    <string name="error_uri_too_long">L’indirizzo della richiesta è troppo lungo.</string>
+    <string name="error_unsupported_media_type">Questo tipo di contenuto non è supportato.</string>
+    <string name="error_rate_limit_exceeded">Troppe richieste. Riprova più tardi.</string>
+    <string name="error_internal_server_error">Il server non ha potuto completare la richiesta.</string>
+    <string name="error_service_unavailable">Il servizio non è temporaneamente disponibile.</string>
+    <string name="error_dependency_unavailable">Un servizio necessario non è temporaneamente disponibile.</string>
+    <string name="error_dependency_timeout">Un servizio necessario ha impiegato troppo tempo a rispondere.</string>
+    <string name="error_offline">Nessuna rete disponibile.</string>
+    <string name="error_connection">Impossibile connettersi al servizio.</string>
+    <string name="error_dns">Impossibile trovare l’indirizzo del server.</string>
+    <string name="error_tls">Impossibile verificare la connessione sicura.</string>
+    <string name="error_timeout">Tempo di attesa della richiesta scaduto.</string>
+    <string name="error_unexpected_response">Il server ha restituito una risposta imprevista.</string>
+    <string name="error_unknown">Si è verificato un errore. Riprova.</string>
+    <string name="error_session_expired">La sessione è terminata. Accedi di nuovo.</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="error_invalid_request">Ungültige Anfrage.</string>
+    <string name="error_validation_failed">Einige Angaben sind ungültig.</string>
+    <string name="error_authentication_required">Melde dich an, um fortzufahren.</string>
+    <string name="error_forbidden_operation">Du hast dafür keine Berechtigung.</string>
+    <string name="error_resource_not_found">Das angeforderte Element ist nicht verfügbar.</string>
+    <string name="error_conflict">Die Anfrage steht im Konflikt mit dem aktuellen Zustand.</string>
+    <string name="error_constraint_conflict">Die Anfrage steht im Konflikt mit vorhandenen Daten.</string>
+    <string name="error_transaction_conflict">Eine andere Änderung hat den Abschluss der Anfrage verhindert.</string>
+    <string name="error_payload_too_large">Die Anfrage ist zu groß.</string>
+    <string name="error_uri_too_long">Die Anfrageadresse ist zu lang.</string>
+    <string name="error_unsupported_media_type">Dieser Inhaltstyp wird nicht unterstützt.</string>
+    <string name="error_rate_limit_exceeded">Zu viele Anfragen. Versuche es später erneut.</string>
+    <string name="error_internal_server_error">Der Server konnte die Anfrage nicht abschließen.</string>
+    <string name="error_service_unavailable">Der Dienst ist vorübergehend nicht verfügbar.</string>
+    <string name="error_dependency_unavailable">Ein erforderlicher Dienst ist vorübergehend nicht verfügbar.</string>
+    <string name="error_dependency_timeout">Ein erforderlicher Dienst hat zu lange für die Antwort gebraucht.</string>
+    <string name="error_offline">Es ist kein Netzwerk verfügbar.</string>
+    <string name="error_connection">Die Verbindung zum Dienst ist fehlgeschlagen.</string>
+    <string name="error_dns">Die Serveradresse wurde nicht gefunden.</string>
+    <string name="error_tls">Die sichere Verbindung konnte nicht überprüft werden.</string>
+    <string name="error_timeout">Das Zeitlimit der Anfrage wurde überschritten.</string>
+    <string name="error_unexpected_response">Der Server hat eine unerwartete Antwort gesendet.</string>
+    <string name="error_unknown">Etwas ist schiefgelaufen. Versuche es erneut.</string>
+    <string name="error_session_expired">Deine Sitzung ist beendet. Melde dich erneut an.</string>
+</resources>

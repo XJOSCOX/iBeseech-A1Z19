@@ -23,4 +23,5 @@
     <string name="connection_wait">Warte, bevor du es erneut versuchst.</string>
     <string name="connection_check">Verbindung prüfen</string>
     <string name="connection_retry">Erneut versuchen</string>
+    <string name="connection_server">Server erreichbar: %1$s</string>
 </resources>

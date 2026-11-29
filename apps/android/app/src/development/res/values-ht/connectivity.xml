@@ -23,4 +23,5 @@
     <string name="connection_wait">Tann anvan w eseye ankò.</string>
     <string name="connection_check">Verifye koneksyon an</string>
     <string name="connection_retry">Eseye ankò</string>
+    <string name="connection_server">Sèvè a disponib sou rezo a: %1$s</string>
 </resources>
