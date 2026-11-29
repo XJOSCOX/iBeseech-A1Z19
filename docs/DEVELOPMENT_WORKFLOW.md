@@ -1,5 +1,7 @@
 # Development Workflow
 
+D095 assigns responsibilities. ChatGPT owns task planning, acceptance criteria and independent repository-level review. Codex owns authorized implementation, local testing, documentation, commits and pushes. The owner individually authorizes tasks, performs applicable manual testing and grants final acceptance. Repository-level review does not substitute for required qualified independent security, legal or compliance audits. Preserve one active task and the evidence and acceptance gate. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
+
 From P3, D092 requires the [engineering standards](ENGINEERING_STANDARDS.md) and [code review checklist](CODE_REVIEW_CHECKLIST.md) in every authorized implementation task. Applicable local tests, independent review and explicit owner acceptance govern completion, beyond a successful build.
 
 From P3, subdivide approved vertical features into individually authorized tasks. One implementation task may be active. The implementation push stops for independent review and the acceptance status push stops for next-task authorization. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task register](Tasks/TASK_REGISTER.md).

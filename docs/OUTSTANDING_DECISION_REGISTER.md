@@ -1,6 +1,6 @@
 # Outstanding Decision Register
 
-P2 reviewed all 54 open items without closing any. D085–D091 document approved direction. OD-035's P7/P16 architectural dependency is addressed while scoring and acceptance remain pending. AUD-001/002/003 and all previous gates remain in force. [P2 owner decision brief](P2_OWNER_DECISION_BRIEF.md).
+Final P2 acceptance preserves all 54 open items and all original flags. D093 accepts design direction. D094 and D095 do not supply runtime validation, outstanding audit evidence or a release approval. OD-035's P7/P16 architectural dependency is addressed while scoring and acceptance remain pending. AUD-001, AUD-002 and AUD-003 and all previous gates remain in force. [P2 owner decision brief](P2_OWNER_DECISION_BRIEF.md) · [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
 
 Of the original 56 decisions, **54 remain Open**. OD-004 is Resolved by final P1 acceptance and OD-056 was Resolved by final P0 acceptance. All other items retain their owner-approved deferral boundaries under D072. Add dated approvals, evidence and rationale as remaining items are resolved. [Deferral register](P0_DEFERRAL_REGISTER.md) · [P0 final approval](P0_FINAL_APPROVAL_RECORD.md) · [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md).
 

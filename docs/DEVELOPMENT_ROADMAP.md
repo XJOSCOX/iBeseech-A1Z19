@@ -1,6 +1,6 @@
 # Development Roadmap
 
-P1 competitive research is Complete and owner-accepted under D083–D084. OD-004 is Resolved. P2 architecture direction is owner-approved under D085–D091. P2.19 adds mandatory engineering standards under D092. Documentation awaits independent review and explicit final owner acceptance. P3–P33 remain Planned and separately gated. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md).
+P1 competitive research is Complete and owner-accepted under D083–D084. OD-004 is Resolved. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md). [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md).
 
 P0.10 and P0 are Complete after final owner acceptance and local reconciliation. P3–P33 remain Planned and separately gated. From P3, D073–D079 require individually authorized tasks with test evidence and owner acceptance. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Task workflow](Tasks/TASK_WORKFLOW.md).
 
@@ -18,11 +18,11 @@ Execution order follows approved dependencies rather than numerical order alone.
 
 - P0: Product vision, governance and business model.
 - P1: Competitive research and feature analysis. Complete and owner-accepted.
-- P2: Technical architecture, UI/UX and implementation specifications, including the [P2.19 engineering standards](ENGINEERING_STANDARDS.md). Final acceptance pending.
+- P2: Technical architecture, UI/UX and implementation specifications, including the [P2.19 engineering standards](ENGINEERING_STANDARDS.md). Complete and Owner-Accepted under D093.
 
 ### Stage B — Application foundation
 
-- P3: Repository, environments, database foundation, backend shell, Android shell and administration shell.
+- P3: Local-first repository, environments, database foundation, backend shell, Android shell and restricted local administration shell under D094. Separate P3 and task authorization remain pending.
 - P4: Authentication and account lifecycle, including functional Android authentication.
 - P5: Five-role authorization, functional access packages and secured Founder Center foundation.
 - P6: Onboarding, profiles, preferences, photographs and privacy.

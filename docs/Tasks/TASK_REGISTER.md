@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. During P2 architecture review, **no implementation phase or individual task is authorized or active**. P3–P33 remain Planned. P2 awaits independent review and explicit final owner acceptance. The task workflow begins with P3 after separate approval. There are no speculative task rows. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. Following final P2 acceptance, **no implementation phase or individual task is authorized or active**. P3–P33 remain Planned. P2.1–P2.19 are Complete and Owner-Accepted. The task workflow begins with P3 after separate approval. There are no speculative task rows. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 

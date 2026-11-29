@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2 architecture direction is owner-approved under D085–D091. D092 records the mandatory P2.19 engineering standards extension. Documentation awaits independent review and explicit final owner acceptance. P3–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -95,7 +95,10 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D089 | Approve D082 real-time architecture direction | Owner-approved. Backend-controlled authenticated WebSockets, durable outbox and authorized projections. Presence timing defaults remain proposed. |
 | D090 | Approve independent P7 discovery architecture and reusable event technical direction | Owner-approved. P7 independent of P16. PostgreSQL authoritative for Hot Match. Ranking weights, event edge-case policies and evidence pending. |
 | D091 | Preserve security findings, controlled delivery and acceptance boundary | Owner-approved. P4/P5 privileged changes gated. AUD-001/002/003 remain open, as do financial, activation and task gates. |
-| D092 | Establish mandatory P2.19 engineering standards and proposed repository architecture | Owner-directed extension. Required for future implementation tasks. Exact layout and compatible tooling remain subject to validation. P2 final acceptance and separate P3/task authorization remain pending. |
+| D092 | Establish mandatory P2.19 engineering standards and proposed repository architecture | Owner-directed extension. Required for future implementation tasks. Exact layout and compatible tooling remain subject to validation. Final acceptance is recorded under D093. Separate P3/task authorization remains pending. |
+| D093 | Accept P2.1–P2.19 architecture and engineering standards | Owner-accepted on 2026-11-29. D085–D092 carry forward. Provider conditions, toolchain evidence, outstanding decisions and audit findings remain open as applicable. |
+| D094 | Approve local-first foundation and evidence-based dependency selection | Owner-approved. Local synthetic foundation, no live authentication or privileged mutations in P3, hosted and financial approvals separate, stable supported versions demonstrated in authorized work. |
+| D095 | Establish development, review and acceptance responsibilities | Owner-approved. ChatGPT plans and reviews at repository level, Codex implements authorized work and supplies local evidence, and owner authorizes tasks, performs applicable manual testing and accepts work. Qualified independent audits retain separate gates. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -166,8 +169,12 @@ On 2026-11-29 the owner approved the P1 research scope (D081), required real-tim
 
 ## P2 confirmation record
 
-P2 architecture direction is owner-approved under D085–D091. Documentation awaits independent review and explicit final owner acceptance. P3–P33 remain Planned and separately gated. D085–D091 record the owner-approved design direction dated 2026-11-29. Preserve D082, D084, historical decisions and all original deferrals. [P2 architecture approval record](P2_ARCHITECTURE_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md).
+D085–D091 recorded the owner-approved design direction dated 2026-11-29. Preserve D082, D084, historical decisions and all original deferrals. [P2 architecture approval record](P2_ARCHITECTURE_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md).
 
 ## P2.19 confirmation record
 
 The owner directed the engineering standards extension in D092. Existing protected rules, phase gates and deferrals remain in force. The layout and tooling choices are proposals pending verification. [Engineering standards](ENGINEERING_STANDARDS.md) · [Repository structure](REPOSITORY_STRUCTURE.md) · [Code review checklist](CODE_REVIEW_CHECKLIST.md).
+
+## Final P2 confirmation record
+
+P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. D094 records the approved local-first foundation and dependency evidence boundaries. D095 records development and review responsibilities. AUD-001, AUD-002 and AUD-003 remain open, and all 54 outstanding decisions retain their approved boundaries. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).

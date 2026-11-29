@@ -1,5 +1,7 @@
 # Development Environments
 
+D094 approves the local-first foundation. Local development and local automated testing come first. Use local PostgreSQL and PostGIS and local Redis-compatible infrastructure when required. Use synthetic data only and a restricted local Founder Center shell with no privileged administrative mutations or live authentication integration in P3. Public registration, real-user operations, real biometric processing, real targeted safety screening and live payments remain disabled. Hosted infrastructure requires separate authorization. Paid services require separate financial approval. A hosted Supabase development project requires an individually authorized task. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
+
 D088 requires the [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md) and dual-layer activation. Local first, with separately approved remote need and procurement. Keep independent iBeseech data, credentials and identity projects.
 
 P3 establishes the approved development foundation after P2 design and phase authorization. Earlier dating functionality runs with authorized test accounts and synthetic data only. Treat infrastructure provisioning, real-user data and production activation as separate approved actions. [Release Gates](RELEASE_GATE_SPECIFICATION.md).

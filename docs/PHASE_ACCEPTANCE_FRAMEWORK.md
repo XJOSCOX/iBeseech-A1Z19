@@ -1,6 +1,6 @@
 # Phase Acceptance Framework
 
-P2 [readiness assessment](P2_READINESS_ASSESSMENT.md) and [technical acceptance specification](TECHNICAL_ACCEPTANCE_SPECIFICATION.md) provide the current design evidence and planned tests. P3 and the first task remain separately authorized only after independent review and final P2 acceptance.
+P2 [readiness assessment](P2_READINESS_ASSESSMENT.md) and [technical acceptance specification](TECHNICAL_ACCEPTANCE_SPECIFICATION.md) provide the current design evidence and planned tests. Final P2 acceptance is recorded under D093. P3 and its first implementation task still require separate owner authorization.
 
 From P3, accept required tasks before accepting their feature, then accept required features, phase tests and gates before closing the phase. Each task needs local evidence, independent review and recorded owner acceptance. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task template](Tasks/TASK_TEMPLATE.md).
 

@@ -1,17 +1,17 @@
 # P2 Final Owner Decision Brief
 
-P2 direction is approved under D085–D091, with mandatory P2.19 engineering standards recorded under D092. The implementation path is conditional on recorded independent review and explicit final owner acceptance. After those, authorize P3 and the first task separately. To limit dependencies, consider first-task scope that uses isolated local synthetic data, locally testable Android/backend/administrative shells, no staff mutations, no live authentication and no hosted services.
+P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. D093 accepts D085–D092. D094 approves the local-first foundation with synthetic data, no staff mutations and no live authentication integration in P3. D095 assigns delivery, independent repository-level review and acceptance responsibilities. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
 
-## Decisions needed before P3 foundation work
+## Remaining authorizations and validation for the foundation
 
 | Confirmation | Relevant decisions |
 |---|---|
-| Accept the documented foundation topology and select a supported local toolchain, exact compatible PostgreSQL/PostGIS, Node/Prisma, Android build intersection and local migration/connectivity/recovery evidence. If scope includes an unresolved integration, require its compatibility proof or approve a synthetic adapter-only boundary first. | OD-005–007, OD-054 |
-| Confirm the proposed monorepo boundaries, one migration history and local evidence baseline. Review exact Prisma schema/migration placement and compatible runtime, formatting, lint, validation and scan versions. The chosen toolchain needs compatibility evidence before dependent setup. | D092, OD-005–007, OD-049, OD-054 |
-| If no supported Detekt integration fits the selected Kotlin/AGP/Gradle/JDK set, approve a temporary static-analysis alternative or an explicitly reviewed toolchain change. Evaluate prerelease use separately. Keep ordinary format, compile, security and review checks applicable. | D092, OD-049, OD-054 |
-| Assign independent reviewer(s), acceptance evidence and proposed local test bounds, and record final acceptance of P2. Approve P3 scope and its first individually authorized task separately. | OD-049, D061, D073–D079 |
-| Confirm the P3 staff shell has no privileged mutation routes and no exposure to public-origin staff credentials. Accept restricted local shell scope pending gateway assurance. If desired P3 work introduces real privileged hosted access, first resolve isolation, direct-origin routing and operational controls or approve an alternative architecture. | OD-014, OD-027–028, D087, D091 |
-| If any paid or hosted service is required, provide separate purpose, limits, usage, cost, risks and alternatives, plus explicit financial and provisioning approval. Current recommendation is local-only. | OD-007, OD-041, D080 |
+| Use the accepted foundation topology and demonstrate a supported local toolchain, exact compatible PostgreSQL/PostGIS, Node/Prisma, Android build intersection and local migration/connectivity/recovery evidence. If scope includes an unresolved integration, require its compatibility proof or approve a synthetic adapter-only boundary first. | OD-005–007, OD-054 |
+| Preserve the accepted monorepo boundaries, one migration history and local evidence baseline. Validate exact Prisma schema/migration placement and compatible runtime, formatting, lint, validation and scan versions. The chosen toolchain needs compatibility evidence before dependent setup. | D092, OD-005–007, OD-049, OD-054 |
+| If no supported Detekt integration fits the selected Kotlin/AGP/Gradle/JDK set, propose Android Lint and ktlint as a temporary alternative and obtain explicit owner approval before using it. Prerelease dependencies require explicit approval. Keep ordinary format, compile, security and review checks applicable. | D092, OD-049, OD-054 |
+| Authorize P3 scope and its first task separately. Record applicable acceptance bounds and independent review evidence for the authorized work. | OD-049, D061, D073–D079 |
+| Preserve the restricted local P3 staff shell with no privileged mutation routes. Privileged hosted administrative access remains prohibited until independent validation of gateway isolation, direct-origin routing and operational controls. | OD-014, OD-027–028, D087, D091 |
+| If any paid or hosted service is required, provide separate purpose, limits, usage, cost, risks and alternatives, plus explicit financial and provisioning approval. D094 approves the local-first foundation. Hosted development infrastructure requires a separately authorized task. | OD-007, OD-041, D080 |
 
 ## Architecture reconciliation and proposed review outcomes
 

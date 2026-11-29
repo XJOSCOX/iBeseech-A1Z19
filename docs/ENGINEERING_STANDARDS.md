@@ -1,6 +1,6 @@
 # Engineering Standards
 
-D092 makes P2.19 mandatory for future implementation tasks. The extension defines quality requirements while P2 awaits independent review and final owner acceptance. P3–P33 remain Planned. Proposed tool versions and physical placement need compatibility proof during separately authorized work.
+D092 makes P2.19 mandatory for future implementation tasks. P2.19 is Complete and Owner-Accepted under D093. P3–P33 remain Planned. Proposed tool versions and physical placement need compatibility proof during separately authorized work.
 
 ## Design and code quality
 
@@ -21,7 +21,7 @@ Use typed, validated configuration at startup and on operational publication. D0
 
 ## Tooling evaluation and local checks
 
-Source review 2026-11-29. The version lines below are candidate references. Select exact supported versions, licenses and lock strategy after compatibility checks. No installation or execution of application tooling occurred in P2.19.
+Source review 2026-11-29. The version lines below are candidate references. Select exact stable supported versions, licenses and lock strategy only after demonstrated compatibility in separately authorized work. Prerelease dependencies require explicit approval. No installation or execution of application tooling occurred in P2.19.
 
 | Tool | Candidate and validation |
 |---|---|
@@ -29,7 +29,7 @@ Source review 2026-11-29. The version lines below are candidate references. Sele
 | Prettier | Stable 3.x line. Verify TypeScript, JSON, Markdown and agreed generated-file exclusions. Use a single checked-in format policy for the applicable workspace. [Upstream releases](https://prettier.io/blog/) |
 | TypeScript | Strict compilation against the selected supported compiler and pinned Node version. Check the API, public site, staff app, and shared packages independently. Validate project references and server/browser exports. [Compiler options](https://www.typescriptlang.org/tsconfig/#strict) |
 | ktlint | Stable 1.x candidate, with 1.8.0 in release history. Verify Kotlin syntax support, rules and reproducible integration with the selected Gradle wrapper. [Releases](https://github.com/ktlint/ktlint/releases) |
-| Detekt | Conditional. The published 1.23.8 and 2.0 alpha compatibility rows do not demonstrate the full proposed Kotlin 2.4.21, AGP 9.5, Gradle 9.6 and JDK 17 combination. Keep Detekt integration unselected until the supported intersection is demonstrated. Request explicit approval before using a prerelease, switching the Android baseline or accepting a temporary lint/static-analysis alternative. [Compatibility matrix](https://detekt.dev/docs/introduction/compatibility/) |
+| Detekt | Conditional. The published 1.23.8 and 2.0 alpha compatibility rows do not demonstrate the full proposed Kotlin 2.4.21, AGP 9.5, Gradle 9.6 and JDK 17 combination. Keep Detekt integration unselected until the supported intersection is demonstrated. If compatibility cannot be demonstrated, propose Android Lint and ktlint as a temporary alternative and obtain owner approval before adopting it. An Android baseline change or prerelease use requires separate approval. [Compatibility matrix](https://detekt.dev/docs/introduction/compatibility/) |
 | Gradle version catalog and locking | Use the selected wrapper and an Android-owned catalog for declared inputs. Validate Gradle dependency locking and reproducibility across variant configurations. Use resolved Gradle lockfiles in addition to the version catalog. [Catalogs](https://docs.gradle.org/current/userguide/version_catalogs.html) · [Locking](https://docs.gradle.org/current/userguide/dependency_locking.html) |
 | Node workspaces and lockfile | Propose npm workspaces with one root lockfile for apps/api, apps/admin, apps/website and TypeScript packages. Confirm workspace boundaries and immutable installs with the chosen Node/npm pair. Android uses its own Gradle tooling. [npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces/) |
 | Prisma validation | Use the same Prisma major, config and schema for generation, validation and migration checks. Prove project path resolution on supported local operating systems and spatial SQL against the selected database. [Prisma config](https://docs.prisma.io/docs/orm/reference/prisma-config-reference) |

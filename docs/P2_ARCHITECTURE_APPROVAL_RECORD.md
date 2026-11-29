@@ -1,6 +1,6 @@
 # P2 Architecture Approval Record
 
-**Owner-approved architecture direction, 2026-11-29. P2 documentation prepared for independent review and explicit final owner acceptance.** Approval covers design direction and specification work. P3–P33 remain Planned. The implementation task register remains empty and all twelve target markets remain Disabled.
+**P2.1–P2.19 are Complete and Owner-Accepted on 2026-11-29.** D093 accepts D085–D092. D094 and D095 specify foundation and review boundaries. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md) records the scope and evidence limits. P3–P33 remain Planned. The implementation task register remains empty and all twelve target markets remain Disabled.
 
 | Decision | Approved direction | Authority |
 |---|---|---|
