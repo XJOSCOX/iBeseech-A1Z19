@@ -1,6 +1,6 @@
 # Render Development Setup
 
-P3-T011 prepares the repository under D123. The owner provisions the service after independent review and explicit approval of the exact candidate commit. Render's web-service creation action starts the first build and deploy. Stop before that action while the approval gate is open. [Render web services](https://render.com/docs/web-services) · [Deployment checkpoint and recovery](HOSTED_BACKEND_DEPLOYMENT.md)
+P3-T011 prepared the repository under D123. Under D124 the owner approved the exact revision and manually created and deployed the service at [ibeseech-api-dev.onrender.com](https://ibeseech-api-dev.onrender.com). The owner confirmed Free, Oregon, `main`, `/health/ready`, and Auto-Deploy Off. The Render project environment label remains Production and the application runtime is Development. [Hosted evidence and recovery](HOSTED_BACKEND_DEPLOYMENT.md).
 
 ## Dashboard configuration for the approved deployment
 
@@ -14,7 +14,7 @@ P3-T011 prepares the repository under D123. The owner provisions the service aft
 | Auto-Deploy | Off. Verify before any subsequent push. |
 | Build | Use the exact command below |
 | Start | `npm start --workspace @ibeseech/api` |
-| HTTPS | Render-assigned hostname, recorded only after provisioning |
+| HTTPS | `https://ibeseech-api-dev.onrender.com` |
 
 The approved revision must be the checked `main` tip when creating the service. The build starts by checking Render's commit against the independently reviewed, owner-approved SHA. The check lives in the Dashboard build command so a different repository revision cannot replace it.
 
@@ -22,7 +22,7 @@ The approved revision must be the checked `main` tip when creating the service. 
 test -n "${APPROVED_DEPLOY_SHA:-}" && test "${RENDER_GIT_COMMIT:-}" = "$APPROVED_DEPLOY_SHA" || { echo 'Deploy revision is not approved.' >&2; exit 1; }; node --version && npm --version && npm ci --include=dev && npm run build:api
 ```
 
-The pinned package and lockfile require Node 24.22.3 and npm 11.19.1. The build installs development tools from the root lockfile and builds configuration, generates Prisma, builds the database workspace, then compiles the API. The start command uses compiled JavaScript. Prisma generation performs no migration. The exact build ran successfully in WSL Ubuntu 24.04 against the checksum-verified official Linux distribution. Render's exact runtime selection remains subject to first-build verification. [Render Node version selection](https://render.com/docs/node-version) · [Node 24.22.3 release](https://nodejs.org/en/blog/release/v24.22.3) · [Task evidence](Tasks/In%20Progress/P3-T011.md#local-validation--2026-11-29)
+The pinned package and lockfile require Node 24.22.3 and npm 11.19.1. The build installs development tools from the root lockfile and builds configuration, generates Prisma, builds the database workspace, then compiles the API. The start command uses compiled JavaScript. Prisma generation performs no migration. The exact build ran successfully in WSL Ubuntu 24.04 against the checksum-verified official Linux distribution. The supplied first-deploy logs showed the same pinned versions and successful compilation and startup. [Render Node version selection](https://render.com/docs/node-version) · [Node 24.22.3 release](https://nodejs.org/en/blog/release/v24.22.3) · [Task evidence](Tasks/In%20Progress/P3-T011.md#local-validation--2026-11-29)
 
 ## Settings and certificate
 

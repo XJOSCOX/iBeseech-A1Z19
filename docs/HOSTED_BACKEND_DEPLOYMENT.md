@@ -1,6 +1,25 @@
 # Hosted Backend Deployment
 
-P3-T012 is blocked at the exact-commit deployment approval gate. The deployed SHA, actual HTTPS URL, provider build results and owner phone evidence are pending. This runbook describes the later authorized execution. [Task record](Tasks/In%20Progress/P3-T012.md)
+P3-T012 is Awaiting Review. Under D124 the owner approved commit `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` and manually created and deployed the service at [ibeseech-api-dev.onrender.com](https://ibeseech-api-dev.onrender.com). Independent repository review and explicit task acceptance remain pending. [Task record](Tasks/In%20Progress/P3-T012.md)
+
+## Hosted evidence — 2026-11-29
+
+The supplied Render log results showed exact commit checkout, Node.js 24.22.3, npm 11.19.1, successful dependency installation with zero reported vulnerabilities, Prisma Client 7.10.1 generation, successful compilation, Development runtime, successful database initialization and connection, listener startup and a live service.
+
+The owner confirmed Render Free, Oregon, branch `main`, health check path `/health/ready`, and Auto-Deploy Off. The Render project environment label remains **Production** because the owner could not change it during provisioning. The application runs with `APP_ENV=development` according to the supplied logs. D097 continues to govern this restricted Development deployment.
+
+Codex made unauthenticated HTTPS GET requests with Node's default certificate and hostname verification and no redirect following. The table shows response status fields or error codes.
+
+| Request | HTTP status | Response | `X-Request-Id` | Cache behavior |
+|---|---:|---|---|---|
+| `GET /health` | 200 | `alive` | `5baf4792-467a-4ccb-bbe6-885dd7b3486c` | `no-store` |
+| `GET /health/live` | 200 | `alive` | `cc2a0e64-58c3-471f-a1fc-e51d1ee2726e` | `no-store` |
+| `GET /health/ready` | 200 | `ready` | `348a4840-f98b-42f3-bef9-1860c802398b` | `no-store` |
+| `GET /` | 404 | `RESOURCE_NOT_FOUND` | `5a0638b2-6989-4858-8198-88b5366a2584` | No `no-store` header observed |
+
+The three health bodies were exactly `{"status":"alive"}`, `{"status":"alive"}` and `{"status":"ready"}` respectively. The root returned the standardized JSON 404 with a body `requestId` matching its response header. Seven requests returned distinct server-generated UUIDs and ignored a synthetic client request ID. All returned `X-Robots-Tag: noindex, nofollow` and omitted CORS allow-origin and Set-Cookie headers even with an Origin header. Representative GET requests to `/api/v1/auth/session`, `/api/v1/register` and `/api/v1/admin` returned standardized 404s with matching body and header IDs.
+
+The owner confirmed [readiness](https://ibeseech-api-dev.onrender.com/health/ready) worked in the Android browser on Wi-Fi and on mobile data with Wi-Fi off. Independent HTTPS verification covered the Render edge. Supplied startup logs and readiness are evidence that the deployed application completed its guarded database connection path. Provider-internal TLS and RISK-025 remain open.
 
 ## Exact-commit approval and execution
 
@@ -17,6 +36,6 @@ Save the safe diagnostic event name, reviewed SHA and provider deploy status. Wh
 
 If the service must be stopped, use Render's suspension control in the Dashboard. For an existing successful compatible deploy, either roll back to that independently reviewed artifact or deploy its exact approved SHA using the provider's specific-commit control. Review the prior deploy's effective configuration before rollback because Render can reuse it. On an unsuccessful first deployment, there is no prior hosted artifact to restore. Leave exposure stopped and document the failure before attempting another approved revision. Keep Auto-Deploy off and leave the database untouched. [Render Dashboard](https://render.com/docs/render-dashboard) · [Render rollbacks](https://render.com/docs/rollbacks) · [Deployment troubleshooting](https://render.com/docs/troubleshooting-deploys)
 
-## Evidence still required
+## Review and remaining evidence
 
-Record actual provider configuration and deployed revision, hosted TLS and readiness, redacted endpoint and log evidence, dashboard confirmation and owner phone results in separate entries. The initial scope uses only the restricted Development database and approved health surface. Provider-internal TLS and RISK-025 remain open.
+Independent repository review and explicit acceptance of P3-T011 and P3-T012 remain pending. The owner confirmed dashboard settings and the deployment revision through the supplied evidence. Independent checks were limited to the public HTTPS surface. D097, D098, D109 and D118 remain in force. This documentation commit uses Render's skip marker as a safeguard alongside the owner-confirmed Auto-Deploy Off setting. [Render skip directive](https://render.com/docs/deploys#skipping-an-auto-deploy)

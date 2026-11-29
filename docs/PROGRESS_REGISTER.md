@@ -1,6 +1,8 @@
 # Progress Register
 
-**P3-T011 is Awaiting Review and P3-T012 is Blocked under D123.** The repository candidate includes guarded Render binding, explicit CA trust and an exact-SHA build gate. All 66 tests passed on Windows and Ubuntu under WSL. The guarded Render build passed in WSL. Read-only Supabase validation used a local loopback fixture. Eleven prior tasks are Completed. Independent review and owner approval of the exact deployable SHA remain prerequisites for the owner’s service creation. [Render configuration](RENDER_DEVELOPMENT_SETUP.md) · [Deployment gate](HOSTED_BACKEND_DEPLOYMENT.md).
+**P3-T011 and P3-T012 are Awaiting Review.** Under D124 the owner approved and deployed `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1`. Independent HTTPS checks verified three healthy endpoints, the standardized root 404 and representative unavailable routes. The owner confirmed Android readiness over Wi-Fi and mobile data and confirmed Auto-Deploy Off. Independent repository review and explicit task acceptance remain pending. [Hosted evidence](HOSTED_BACKEND_DEPLOYMENT.md#hosted-evidence--2026-11-29).
+
+**P3-T011 preparation evidence before D124.** The repository candidate includes guarded Render binding, explicit CA trust and an exact-SHA build gate. All 66 tests passed on Windows and Ubuntu under WSL. The guarded Render build passed in WSL. Read-only Supabase validation used a local loopback fixture. Eleven prior tasks are Completed. This checkpoint preceded the exact deployment approval and owner provisioning. [Render configuration](RENDER_DEVELOPMENT_SETUP.md) · [Deployment gate](HOSTED_BACKEND_DEPLOYMENT.md).
 
 **P3-T010 is Completed under D122. Eleven tasks are Completed and zero are active.** The owner confirmed both liveness paths returned alive and readiness returned ready. Independent review accepted the health and terminal correction commits within scope. [Final acceptance](Tasks/Completed/P3-T010.md#final-acceptance).
 

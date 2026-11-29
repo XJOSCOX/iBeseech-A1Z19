@@ -10,8 +10,8 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 | Approved tasks | 0 |
 | Active tasks | 2 |
 | Active task groups | 1 |
-| Blocked tasks | 1 |
-| Tasks awaiting review | 1 |
+| Blocked tasks | 0 |
+| Tasks awaiting review | 2 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 11 |
 
@@ -32,8 +32,8 @@ Completion percentage: **84.6%** (eleven accepted completions out of thirteen re
 | P3 | Application Foundation / API diagnostics | P3-T008 | Centralized Error Handling | 8 | P3-T007 Completed. D118/D119 | Completed | [Task](Completed/P3-T008.md) | D119, 2026-11-29 | [Implementation cf83878](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/cf83878c4c3a2b4a05979beb749eaabc45773a50) | 50 prerequisite tests passed. Combined live verification passed. | Accepted within reviewed scope | Explicit, D120 | 2026-11-29 | Provider-internal TLS and RISK-025 remain open. |
 | P3 | Application Foundation / API diagnostics | P3-T009 | Structured Logging | 9 | P3-T008 passing prerequisite evidence. D118/D119 | Completed | [Task](Completed/P3-T009.md) | D119, 2026-11-29 | [Implementation a0e31a2](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/a0e31a2b506a08bb4a1a61a50f0ae4a47d28d0fb) | 55 combined tests passed. Live correlation and cleanup verified. | Accepted within reviewed scope | Explicit, D120 | 2026-11-29 | Provider-internal TLS and RISK-025 remain open. |
 | P3 | Application Foundation / API health | P3-T010 | Health and Readiness Endpoints | 10 | P3-T008 and P3-T009 Completed. D120/D121 | Completed | [Task](Completed/P3-T010.md) | D121, 2026-11-29 | [Implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/f618941a548b10e84d3dc5ae0401408f65431fc5) · [Terminal correction](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/bf445f41b1b76d09b5e5327e3c99c7642b5bec6b) | 61 tests and live readiness checks passed. Owner confirmed three endpoint responses. | Accepted within reviewed scope | Explicit, D122 | 2026-11-29 | Provider-internal TLS and RISK-025 remain open. |
-| P3 | Application Foundation / hosted Development | P3-T011 | Render Service Foundation | 11 | P3-T010 Completed. D097/D118/D123 | Awaiting Review | [Task](In%20Progress/P3-T011.md) | D123, 2026-11-29 | Repository candidate and evidence in this revision | 66 tests passed on both Windows and Linux. Restricted read-only verification passed. | Pending | Pending | — | Independent review and exact SHA deployment approval pending. |
-| P3 | Application Foundation / hosted Development | P3-T012 | Hosted Backend Deployment | 12 | P3-T011 evidence, independent review and explicit exact-commit deployment approval | Blocked | [Task](In%20Progress/P3-T012.md) | D123 scope only; deployment gated | Pending | Pending | Pending | Pending | — | Awaiting explicit authorization for exact reviewed SHA before owner provisioning or deployment. |
+| P3 | Application Foundation / hosted Development | P3-T011 | Render Service Foundation | 11 | P3-T010 Completed. D097/D118/D123 | Awaiting Review | [Task](In%20Progress/P3-T011.md) | D123, 2026-11-29 | [Repository preparation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1) | 66 tests passed on both Windows and Linux. Restricted read-only verification passed. | Pending | Pending | — | Independent review and explicit task acceptance pending. |
+| P3 | Application Foundation / hosted Development | P3-T012 | Hosted Backend Deployment | 12 | P3-T011 evidence, independent review and explicit exact-commit deployment approval | Awaiting Review | [Task](In%20Progress/P3-T012.md) | D124 exact-commit approval | [Deployed revision](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1) | Hosted HTTPS checks passed. Owner confirmed dashboard and Android Wi-Fi and mobile data checks. | Pending | Pending | — | Independent review and explicit task acceptance pending. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 
