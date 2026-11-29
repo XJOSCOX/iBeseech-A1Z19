@@ -172,3 +172,6 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 | [docs/HOSTED_BACKEND_DEPLOYMENT.md](HOSTED_BACKEND_DEPLOYMENT.md) | Exact deployment approval and runbook | Hosted deployment evidence and recovery | P3-T012 | Completed | [Task](Tasks/Completed/P3-T012.md) |
 | [docs/Tasks/Completed/P3-T011.md](Tasks/Completed/P3-T011.md) | Render Service Foundation | Scope and implementation evidence | P3-T011 | Completed | [Setup](RENDER_DEVELOPMENT_SETUP.md) |
 | [docs/Tasks/Completed/P3-T012.md](Tasks/Completed/P3-T012.md) | Hosted Backend Deployment | Deployment evidence and pending acceptance | P3-T012 | Completed | [Runbook](HOSTED_BACKEND_DEPLOYMENT.md) |
+| [docs/ANDROID_FOUNDATION_SETUP.md](ANDROID_FOUNDATION_SETUP.md) | Native Android foundation | Toolchain, repository layout, security and validation | P3-T013 | Awaiting Review | [Task](Tasks/In%20Progress/P3-T013.md) |
+| [docs/Tasks/In Progress/P3-T013.md](Tasks/In%20Progress/P3-T013.md) | Native Android Foundation | Individual scope and evidence | P3-T013 | Awaiting Review | [Setup](ANDROID_FOUNDATION_SETUP.md) |
+| [docs/Tasks/In Progress/P3-T014.md](Tasks/In%20Progress/P3-T014.md) | Android Environment Configuration | Individual scope and evidence | P3-T014 | In Progress | [Task register](Tasks/TASK_REGISTER.md) |

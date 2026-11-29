@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. No implementation task is active. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 form the sole active group under D127. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -8,14 +8,14 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 0 |
-| Active task groups | 0 |
+| Active tasks | 2 |
+| Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 13 |
 
-Completion percentage: **100%** (thirteen accepted completions out of thirteen registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Completion percentage: **86.7%** (thirteen accepted completions out of fifteen registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -34,6 +34,8 @@ Completion percentage: **100%** (thirteen accepted completions out of thirteen r
 | P3 | Application Foundation / API health | P3-T010 | Health and Readiness Endpoints | 10 | P3-T008 and P3-T009 Completed. D120/D121 | Completed | [Task](Completed/P3-T010.md) | D121, 2026-11-29 | [Implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/f618941a548b10e84d3dc5ae0401408f65431fc5) · [Terminal correction](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/bf445f41b1b76d09b5e5327e3c99c7642b5bec6b) | 61 tests and live readiness checks passed. Owner confirmed three endpoint responses. | Accepted within reviewed scope | Explicit, D122 | 2026-11-29 | Provider-internal TLS and RISK-025 remain open. |
 | P3 | Application Foundation / hosted Development | P3-T011 | Render Service Foundation | 11 | P3-T010 Completed. D097/D118/D123 | Completed | [Task](Completed/P3-T011.md) | D123, 2026-11-29 | [Repository preparation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1) | 66 tests passed on both Windows and Linux. Restricted read-only verification passed. | Accepted within reviewed scope | Explicit, D126 | 2026-11-29 | Provider-internal TLS, RISK-025 and native Android connectivity carry forward. |
 | P3 | Application Foundation / hosted Development | P3-T012 | Hosted Backend Deployment | 12 | P3-T011 evidence, independent review and explicit exact-commit deployment approval | Completed | [Task](Completed/P3-T012.md) | D124 exact-commit approval | [Deployed revision](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1) | Hosted HTTPS checks passed. Owner confirmed dashboard and Android Wi-Fi and mobile data checks. | Accepted within reviewed scope | Explicit, D126 | 2026-11-29 | Provider-internal TLS, RISK-025 and native Android connectivity carry forward. |
+| P3 | Application Foundation / Android | P3-T013 | Native Android Foundation | 13 | P3-T011 and P3-T012 Completed. D101/D126/D127 | Awaiting Review | [Task](In%20Progress/P3-T013.md) | D127, 2026-11-29 | Foundation in this revision | Android build, unit test, Lint, ktlint and APK inspection passed | Pending | Pending | — | Individual review and owner testing/acceptance pending. |
+| P3 | Application Foundation / Android | P3-T014 | Android Environment Configuration | 14 | P3-T013 prerequisite checks. D125/D127 | In Progress | [Task](In%20Progress/P3-T014.md) | D127, 2026-11-29 | Pending | Pending | Pending | Pending | — | P3-T013 prerequisite validation passed. Implementation pending. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

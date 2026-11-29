@@ -18,6 +18,7 @@
 *.gradle text eol=lf
 *.cmd text eol=crlf
 *.bat text eol=crlf
+apps/android/gradlew text eol=lf
 
 .editorconfig text eol=lf
 .gitattributes text eol=lf

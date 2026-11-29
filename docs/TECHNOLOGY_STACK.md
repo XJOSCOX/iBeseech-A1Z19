@@ -43,3 +43,5 @@ No incompatibility has triggered a substitution. Critical validations are Prisma
 ## Verified backend database integration
 
 P3-T007 verifies Node.js 24.22.3 with NestJS 11.2.12, Fastify 5.12.8, Prisma and the PostgreSQL adapter 7.10.1, and pg 8.23.1 against the restricted Supabase Development session pooler. Existing version pins are preserved. [Live verification](BACKEND_DATABASE_INTEGRATION.md#verification-and-limits).
+
+P3-T013 uses Gradle 9.6.0, AGP 9.5.3, Kotlin and Compose compiler plugin 2.2.10, Compose BOM 2026.02.01 and JBR 21. SDK 29/36/36 and the existing Android Lint plus ktlint direction apply. [Android setup](ANDROID_FOUNDATION_SETUP.md).
