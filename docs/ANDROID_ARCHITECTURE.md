@@ -21,7 +21,7 @@ D096 defines these target variants. Validate exact Gradle product flavors, build
 | Variant | Intended environment and build boundary |
 |---|---|
 | `localDebug` | Local backend and local WebSocket endpoint. Android emulator test path. Only explicitly necessary debug destinations may have cleartext exceptions. |
-| `developmentDebug` | Restricted Render Development HTTPS/WSS. Separate development application ID suffix, visible development label or indicator, and isolated local app data. Installable on the owner's phone for authorized synthetic smoke tests over Wi-Fi and mobile data. |
+| `developmentDebug` | Restricted Render Development HTTPS/WSS. Separate development application ID suffix, visible development label or indicator, and isolated local app data. Installable on the authorized owner and testing partner devices for actual scoped interactions with non-sensitive test content. Verify Wi-Fi and mobile data as applicable. |
 | `stagingDebug` | Separate restricted Staging HTTPS/WSS only after Staging authorization. Until then unavailable. |
 | `productionRelease` | Approved Production HTTPS/WSS only, separately gated. Production credentials remain server-side. |
 

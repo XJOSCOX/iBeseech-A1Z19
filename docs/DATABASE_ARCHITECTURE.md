@@ -1,8 +1,10 @@
 # Database Architecture
 
+D097 uses hosted Supabase as the primary Development database. Use reviewed Prisma migrations and approved version-controlled SQL in one history. Avoid routine permanent duplicate databases. Destructive changes, resets and data deletion require explicit authorization. Use temporary isolated tests for destructive migrations or concurrency that cannot safely be tested against shared Development.
+
 D092 defines [transaction, UPSERT and idempotency standards](DATABASE_OPERATION_STANDARDS.md). The [proposed repository layout](REPOSITORY_STRUCTURE.md) retains a single authoritative migration history.
 
-PostgreSQL is authoritative. Logical modules own writes and transactional contracts. Use separate per-environment projects, users, backups, buckets, migration state and authentication identity namespaces. No shared AyiNou or other GoXavni records. Redis carries only disposable projections and job coordination. No schema or migrations have been executed.
+PostgreSQL is authoritative. Logical modules own writes and transactional contracts. For environments that are provisioned, keep projects, users, backups, buckets, migration state and authentication identity namespaces separate. No shared AyiNou or other GoXavni records. Redis carries only disposable projections and job coordination. No schema or migrations have been executed.
 
 All rows below have a server-generated UUID primary key, created timestamp and required columns as shown. FK columns point to the named entity's UUID and enforce referential integrity. Mutable rows also use updated timestamp and monotonic version. Nullable fields are listed separately. Index every FK used for joins/delete checks unless covered by another index. Each row uses the listed uniqueness and secondary indexes. Prefer restricted deletes and explicit purpose-specific anonymization instead of broad cascades. Cross-module writes happen in the listed owning transaction or by durable outbox and idempotent consumers.
 
@@ -81,6 +83,11 @@ All rows below have a server-generated UUID primary key, created timestamp and r
 | Outbox | delivery | eventType, schemaVersion, aggregateId, revision, state, payloadRef | nextAttemptAt, dispatchedAt | unique event ID and stream/revision/type; claim index | publisher service only | E | same transaction as change |
 | MediaObject | media | ownerId→Account, class, storageRef, contentDigest, state | caseId→Case, expiresAt | unique storage reference and allowed class | owner, authorized viewer or scoped evidence | S | quarantine promotion and idempotent deletion |
 | LegalHold | trust | caseId→Case, scopedReference, authority, imposedAt | releasedAt | active scope index and immutable authority trail | legal/scoped security | F | versioned hold and release audit |
+| RegistrationAdmission | identity/configuration | environment, revision, current count or authoritative count basis | reconciliation reference, registered projection timestamp | singleton per environment; approved bounded revisions | identity admission owner / scoped staff read | A | serialize count, config publication, registration and qualifying deletion |
+
+## Global registration capacity
+
+PostgreSQL owns admission and member-account state. D098 uses one serialization point for capacity publication, new registrations and count releases. Commit unique identity and account, approved gate evidence, idempotency result and capacity together. Redis and clients cannot grant admission. A lowered limit does not mutate members. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
 
 ## Migration and database access
 

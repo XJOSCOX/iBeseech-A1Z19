@@ -1,5 +1,7 @@
 # Error Handling Specification
 
+D098 defines localized, stable `REGISTRATION_CAPACITY_REACHED` for a properly scoped eligible new-account attempt denied by capacity. Preserve generic public authentication behavior, existing-member continuity and no exposure of infrastructure or member counts. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+
 Use centralized NestJS exception filters and normalized domain failures across REST, WebSocket requests and jobs. Provider/driver exceptions are mapped at the adapter boundary and retain sanitized context for diagnostics. Unexpected errors become stable generic responses. Do not swallow exceptions. Handle expected cancellation distinctly and propagate failure when recovery fails. Never return stack traces, raw SQL, database/provider credentials, authentication tokens or internal security details.
 
 ## REST error envelope

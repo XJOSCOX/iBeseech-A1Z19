@@ -1,6 +1,6 @@
 # Task Workflow
 
-D096 adds a separately authorized [reviewed Development deployment and phone-testing path](../DEVELOPMENT_WORKFLOW.md#reviewed-development-deployment-and-phone-testing) after the required local tests and independent repository-level review. Record deployed SHA and applicable Android version. Await applicable device evidence and explicit owner acceptance before completion.
+D097 retains a separately authorized [reviewed Development deployment and phone-testing path](../DEVELOPMENT_WORKFLOW.md#reviewed-development-deployment-and-phone-testing) after the required local tests and independent repository-level review. Record deployed SHA and applicable Android version. Await applicable owner and testing partner device evidence and explicit owner acceptance before completion.
 
 ChatGPT owns task planning, acceptance criteria and independent repository-level review. Codex owns authorized implementation, local testing, documentation, commits and pushes. The owner individually authorizes tasks, performs applicable manual testing and grants final acceptance. Repository-level review does not substitute for required qualified independent security, legal or compliance audits. The [final P2 approval](../P2_FINAL_APPROVAL_RECORD.md) records D095.
 

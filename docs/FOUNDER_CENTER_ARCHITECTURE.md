@@ -15,3 +15,7 @@ Evaluate effect as protected role boundary, registered permission grants, packag
 | Configuration | Versioned proposals, reviews and operational toggles within protected/environment boundaries. P4 auth controls read-only/unavailable as required. No private path or secret visibility. |
 
 Exact role/capability mappings, conflicts, delegation publication rights, session revocation authorization scopes, emergency and succession procedures remain OD-027/028/048. [Functional access](FUNCTIONAL_ACCESS_SPECIFICATION.md) · [Environment configuration](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md).
+
+## Registration capacity management
+
+D098 assigns operational capacity publication to the applicable P5 Founder Center configuration task. Display the read-only environment maximum, operational/effective capacity, registered members, remaining slots, utilization, registration availability and reached state, revision history and last authorized modification. Require Founder or explicit authorized staff scope, validated integer/environment ceiling and audited before/after revision. The environment maximum cannot be edited here. Govern advisory recipients and thresholds separately as proposed OD-058. AUD-001 bars privileged P4 mutations until tested P5 controls exist, and D087 continues to gate hosted privileged access. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).

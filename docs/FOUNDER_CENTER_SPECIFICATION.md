@@ -1,5 +1,7 @@
 # Founder Center Specification
 
+D098 adds the authorized operational registration capacity section under P5. The environment maximum is read-only. The two-account Development restriction and D087/AUD-001 gates remain enforced. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+
 D041 approves the module inventory and governance of configurable rules. D025 and D035–D042 set authority boundaries. See the [permission catalog](PERMISSION_CATALOG.md) and [staff security](STAFF_SECURITY_SPECIFICATION.md).
 
 ## P0.6.6 — Founder Center and configurable rules

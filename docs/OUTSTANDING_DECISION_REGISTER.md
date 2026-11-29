@@ -1,8 +1,8 @@
 # Outstanding Decision Register
 
-Final P2 acceptance preserves all 54 open items and all original flags. D093 accepts design direction. D094–D096 do not supply runtime validation, outstanding audit evidence, provisioning authorization or a release approval. D096 approves the restricted Development direction only. OD-005–007 and OD-054 retain compatibility, isolated deployment and device evidence requirements. OD-035's P7/P16 architectural dependency is addressed while scoring and acceptance remain pending. AUD-001, AUD-002 and AUD-003 and all previous gates remain in force. [P2 owner decision brief](P2_OWNER_DECISION_BRIEF.md) · [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
+D097–D098 retain all 54 previously open items and their original flags. Two new registration policy items bring the open total to **56**. D093 accepts design direction. D094–D096 do not supply runtime validation, outstanding audit evidence, provisioning authorization or a release approval. D096 approves the restricted Development direction only. OD-005–007 and OD-054 retain compatibility, isolated deployment and device evidence requirements. OD-035's P7/P16 architectural dependency is addressed while scoring and acceptance remain pending. AUD-001, AUD-002 and AUD-003 and all previous gates remain in force. [P2 owner decision brief](P2_OWNER_DECISION_BRIEF.md) · [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
 
-Of the original 56 decisions, **54 remain Open**. OD-004 is Resolved by final P1 acceptance and OD-056 was Resolved by final P0 acceptance. All other items retain their owner-approved deferral boundaries under D072. Add dated approvals, evidence and rationale as remaining items are resolved. [Deferral register](P0_DEFERRAL_REGISTER.md) · [P0 final approval](P0_FINAL_APPROVAL_RECORD.md) · [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md).
+Of the original 56 decisions, **54 remain Open**. OD-004 is Resolved by final P1 acceptance and OD-056 was Resolved by final P0 acceptance. The other original items retain their owner-approved deferral boundaries under D072. OD-057 and OD-058 are new items. Add dated approvals, evidence and rationale as remaining items are resolved. [Deferral register](P0_DEFERRAL_REGISTER.md) · [P0 final approval](P0_FINAL_APPROVAL_RECORD.md) · [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md).
 
 Blocking flags in **I / T / A** mean implementation of the affected scope, applicable real-user testing and applicable production activation. **Y** blocks at that boundary. **C** blocks only for the feature, data type, market or gate that depends on it. **N** does not independently block that boundary. A flag grants no authorization.
 
@@ -64,6 +64,8 @@ Blocking flags in **I / T / A** mean implementation of the affected scope, appli
 | OD-054 | Android / High | **Client release contracts and store readiness**. Finalize Android architecture, device matrix, app update behavior, branding and distribution; iOS/web remain separately planned. | [android application specification](ANDROID_APPLICATION_SPECIFICATION.md), [client platform strategy](CLIENT_PLATFORM_STRATEGY.md), [launch feature scope](LAUNCH_FEATURE_SCOPE.md). D043,D047,D052,D058 | P2/P20/P28. Applicable predecessor, D061 gate and scoped design approval | Reviewed version, compatibility and store/legal evidence | C / Y / Y | Open. Consolidated P0.9 from linked sources. |
 | OD-055 | Future / Medium | **Deferred client and feature approvals**. Resolve future iOS/web contracts, individual program gates, expansion, recommendations and voice/video evaluation only as separately approved. | [future dating programs](FUTURE_DATING_PROGRAMS.md), [phase dependency matrix](PHASE_DEPENDENCY_MATRIX.md). D023,D026,D043,D055 | P21/P22/P29–P33. Applicable predecessor, D061 gate and scoped design approval | Future phase approvals, safety and market evidence | C / N / N | Open. Consolidated P0.9 from linked sources. |
 | OD-056 | Approval / Critical | **Final baseline disposition**. Owner accepted complete P0 planning and documented deferrals. | [Development Roadmap](DEVELOPMENT_ROADMAP.md), [Final Approval Record](P0_FINAL_APPROVAL_RECORD.md). D055,D056,D061,D070,D071,D072 | P0.10. Documentation reconciliation and local validation completed | Explicit owner acceptance recorded, subsequent phase approvals separate | N / N / N | Resolved on 2026-11-29 by D071–D072. P0.9 left this open until final acceptance. |
+| OD-057 | Authentication / High | **Registration capacity defaults and count policy**. Review proposed initial 10000, permitted range/zero behavior, which member states count, release after completed permanent deletion, bootstrap and provider reconciliation. | [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md). D098 | P4/P5. OD-008, OD-013, OD-042, OD-048 | Explicit owner confirmation of counting/default semantics and tested atomic admission/reconciliation before dependent enablement | Y / C / Y | Open. D098 approves the requirement. Proposed defaults and validation remain pending. |
+| OD-058 | Configuration / Medium | **Registration capacity advisory notifications**. Review thresholds 75%, 90%, 95%, 100%, recipients, channels and rearm/deduplication policy. | [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md). D098 | P5/P11. OD-048, OD-051, OD-057 | Owner-approved thresholds and safe threshold-crossing evidence | C / C / C | Open. Advisory defaults pending. Applies only to the alert functionality. |
 
 ## Category and phase rollup
 
@@ -73,7 +75,7 @@ Blocking flags in **I / T / A** mean implementation of the affected scope, appli
 | Corporate/IP | 2 | P0.10/P15, P15/P19 | OD-002, OD-003 |
 | Research | 0 | P1 | OD-004 resolved |
 | Architecture | 3 | P2, P2/P3 | OD-005, OD-006, OD-007 |
-| Authentication | 6 | P2/P4 | OD-008, OD-009, OD-010, OD-011, OD-012, OD-013 |
+| Authentication | 7 | P2/P4–P5 | OD-008, OD-009, OD-010, OD-011, OD-012, OD-013, OD-057 |
 | Governance | 3 | P2/P4/P5, P2/P5, P2/P5/P15 | OD-014, OD-027, OD-028 |
 | Location | 2 | P2/P6/P7, P2/P7/P17 | OD-015, OD-016 |
 | Profile | 2 | P2/P6 | OD-017, OD-018 |
@@ -89,7 +91,7 @@ Blocking flags in **I / T / A** mean implementation of the affected scope, appli
 | Messaging | 1 | P2/P10 | OD-044 |
 | Markets/legal | 1 | P15/P26/P30 | OD-045 |
 | Operations | 2 | P11/P15/P26, P2/P25/P27 | OD-046, OD-047 |
-| Configuration | 1 | P2/P5/P15 | OD-048 |
+| Configuration | 2 | P2/P5/P11/P15 | OD-048, OD-058 |
 | Acceptance | 1 | P2/P24 | OD-049 |
 | Release | 1 | P26/P27/P28 | OD-050 |
 | Communications | 1 | P2/P11/P23 | OD-051 |

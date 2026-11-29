@@ -4,7 +4,7 @@ D085 defines one modular NestJS/Fastify application. Modules own write models an
 
 | Module | Initial contract and dependency boundary |
 |---|---|
-| Authentication | /auth/intent, /auth/exchange, /auth/session; identity and consent inputs; validated claims only from provider adapter. |
+| Authentication | /auth/intent, /auth/exchange, /auth/session; verified provider claim, consent and gate inputs. Route all new accounts through D098 capacity admission. Return localized-safe REGISTRATION_CAPACITY_REACHED only in the authorized context. |
 | Accounts | /account, /account/devices; account aggregate and sessions; account mutations transact with identity and audit. |
 | Profiles | /profile, /profile/photos, /profile/prompts; own versioned profile, media authorization via storage service. |
 | Location | /location; owner foreground/manual input, guarded geo outputs only to eligible internal consumers. |
@@ -24,7 +24,7 @@ D085 defines one modular NestJS/Fastify application. Modules own write models an
 | Hot Match | /hot-match/sessions/{id}/participation, /introductions/{id}/decision; atomic server-controlled state transitions. |
 | Permissions | /staff/grants, /staff/effective-access; scoped grants and versioned deny checks. |
 | Administrative Access | Logical private session exchange/revoke interfaces behind D087. Never register a public privileged write surface in P4. |
-| Configuration | /staff/configurations; approved publish scopes, hierarchy and audited version changes. |
+| Configuration | /staff/configurations; approved publish scopes, hierarchy and audited version changes. Founder Center capacity publishes only the bounded operational limit after P5 controls. |
 | Markets | /markets and approved staff operations; readiness evidence and gates. |
 | Localization | /locales; approved versioned strings and legal document references. |
 | Privacy Rights | /privacy/requests; protected owner routing, legal holds and safe export jobs. |
@@ -33,3 +33,5 @@ D085 defines one modular NestJS/Fastify application. Modules own write models an
 | Analytics | /staff/analytics; aggregate scoped queries with low-count suppression; no raw member streams. |
 
 Use explicit DTOs, closed enumerations, bounded array/string/payload sizes, OpenAPI security scopes and synthetic examples. The [error specification](ERROR_HANDLING_SPECIFICATION.md) standardizes safe responses with a request ID, optional field/retry detail, and separate internal correlation metadata. The [backend standards](BACKEND_CODING_STANDARDS.md) govern module boundaries and transport adapters. Propose 400 invalid input, 401 invalid session, 403 forbidden, 404 when existence should be hidden, 409 revision/idempotency mismatch, 429 budget and 503 transient outage. Never retry policy denial automatically. Safe command retries bind actor, method/route and request digest. Jobs carry ID, job type/version, minimally scoped reference, scheduled timestamp and trace ID. Use durable producer outbox, exponential backoff, bounded attempts, poison handling, re-authorization and manual audit-safe replay. Health endpoints separate liveness from readiness; redact dependency identities. Drain socket subscriptions and workers during shutdown, release claims safely, keep readiness off until authorized dependencies are healthy. Metrics cover queue age, connection pressure, latency, dependency errors and authorization denials without personal labels. [Database](DATABASE_ARCHITECTURE.md) · [OpenAPI](https://spec.openapis.org/oas/latest.html).
+
+[Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md) defines the new-account transaction, existing-account continuity and provider reconciliation. API code cannot bypass these rules through a direct route, link action or provider callback.

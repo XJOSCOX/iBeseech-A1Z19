@@ -1,5 +1,7 @@
 # Authentication and Account Lifecycle Specification
 
+D097 limits initial Development to the owner and testing partner accounts. D098 applies PostgreSQL-backed capacity checks only to new member creation, preserves otherwise authorized existing-member access, and leaves public registration disabled. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+
 D086 prefers Supabase Auth conditionally. The [authentication architecture](AUTHENTICATION_ARCHITECTURE.md) records documented support and outstanding OTP, claims, linking and session compatibility evidence. Product requirements below remain controlling.
 
 D044 approves this member flow. The three primary methods are email OTP, Google and phone SMS OTP. Passkeys, MFA and recovery are separate security capabilities. Keep contact confirmations separate from public verification and from method availability. Providers and production configuration await approval.

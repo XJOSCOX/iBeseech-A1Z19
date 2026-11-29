@@ -24,3 +24,7 @@ D093 records owner acceptance, D094 fixes the local-first foundation and depende
 ## D096 deployment reconciliation
 
 The owner-approved amendment adds a restricted Render/Supabase Development path and physical Android workflow with independent review before deployment. P2.1–P2.19 remain Complete and Owner-Accepted. This is documentation only. P3 and its tasks remain unauthorized, the task register is empty, and all 54 decisions and three audit findings remain open. [Final P2 approval and deployment amendment](P2_FINAL_APPROVAL_RECORD.md#d096-development-deployment-amendment).
+
+## D097 and D098 reconciliation
+
+D097 supersedes routine duplicate local database and synthetic-only manual testing requirements while preserving local automation, deployment review and existing gates. D098 approves server-side global registration capacity. OD-057 and OD-058 remain open with all 54 previously open items. P2 remains Complete and Owner-Accepted and P3–P33 remain Planned. Capacity implementation is assigned to P4 authentication and P5 Founder Center tasks, with P3 only for an explicitly authorized foundation configuration contract. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).

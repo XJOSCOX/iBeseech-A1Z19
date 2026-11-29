@@ -1,5 +1,7 @@
 # Progress Register
 
+**D097 production-like Development and D098 registration capacity are owner-approved requirements.** P2 remains Complete and Owner-Accepted. P3–P33 remain Planned, the task register stays empty and all twelve markets remain Disabled. The 54 previously open decisions and AUD-001, AUD-002 and AUD-003 remain open. OD-057 and OD-058 add two proposals for owner review. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+
 **D096 restricted Development amendment is owner-approved.** P2 remains Complete and Owner-Accepted. P3–P33 remain Planned. The task register is empty, all twelve markets remain Disabled, and no services have been provisioned. Local automated tests remain required. [Final P2 approval and deployment amendment](P2_FINAL_APPROVAL_RECORD.md#d096-development-deployment-amendment).
 
 **P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated.** D094 approves local-first foundation and toolchain boundaries, and D095 approves delivery and review responsibilities. AUD-001, AUD-002 and AUD-003 remain open, and all 54 outstanding decisions retain their approved boundaries. The task register remains empty and all twelve markets and real-user operations remain Disabled. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md).

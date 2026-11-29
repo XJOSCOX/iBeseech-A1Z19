@@ -1,14 +1,12 @@
 # Development Environments
 
-D096 permits a restricted hosted Development backend for physical Android testing under a separately authorized task. Development and required automated, integration and regression tests remain local. Synthetic data and authorized test accounts only. Staging and Production infrastructure remain deferred. [Development infrastructure](INFRASTRUCTURE_ARCHITECTURE.md#restricted-hosted-development). Public registration, real-user operations, live payments, real biometrics, real targeted safety screening, phone authentication and privileged hosted Founder Center access remain disabled. Before authentication is implemented, expose only explicitly approved minimal development endpoints with no sensitive data or privileged capabilities. No remote development authentication bypass.
-
-D094 approves the local-first foundation. Local development and local automated testing come first. Use local PostgreSQL and PostGIS and local Redis-compatible infrastructure when required. Use synthetic data only and a restricted local Founder Center shell with no privileged administrative mutations or live authentication integration in P3. Public registration, real-user operations, real biometric processing, real targeted safety screening and live payments remain disabled. Hosted infrastructure requires separate authorization. Paid services require separate financial approval. A hosted Supabase development project requires an individually authorized task. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
+D097 supersedes routine local database requirements under D094 and preserves D096 deployment review. Supabase is the primary Development database and Render is the primary Development backend. One restricted Development environment supports the owner test account and the testing partner account. Local development, emulator use and applicable automated tests remain required. A temporary database or Docker is used only for technically necessary work. P3 remains without live authentication integration or privileged administrative mutations. No hosted service may be provisioned before individual task authorization. Staging and Production remain deferred. [P2 final approval](P2_FINAL_APPROVAL_RECORD.md).
 
 D088 requires the [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md) and dual-layer activation. Local first, with separately approved remote need and procurement. Keep independent iBeseech data, credentials and identity projects.
 
-P3 establishes the approved development foundation after P2 design and phase authorization. Earlier dating functionality runs with authorized test accounts and synthetic data only. Treat infrastructure provisioning, real-user data and production activation as separate approved actions. [Release Gates](RELEASE_GATE_SPECIFICATION.md).
+P3 establishes the approved development foundation after P2 design and phase authorization. Authorized Development tasks use actual application interactions with the two approved accounts and non-sensitive test content. Local synthetic fixtures support applicable automation. Treat infrastructure provisioning, real-user data and production activation as separate approved actions. [Release Gates](RELEASE_GATE_SPECIFICATION.md).
 
-D053 approves four planned isolated environments and gated synthetic development defaults. Environment-specific provisioning and technical contracts remain open.
+D053 approves four isolated environment boundaries. D097 defines the restricted Development account and functionality rules. Environment-specific provisioning and technical contracts remain open.
 
 ## P0.7.11 — Development environments and feature activation
 
@@ -27,7 +25,7 @@ Enabled or permitted:
 
 - Email authentication.
 - Google authentication.
-- Authorized test accounts.
+- The two initially authorized Development member test accounts, the owner and testing partner.
 - Synthetic dating profiles.
 - Sandbox payment testing.
 - Synthetic Hot Match testing.
@@ -43,6 +41,6 @@ Disabled:
 - Real payment collection.
 - Public Hot Match participation.
 
-Synthetic accounts must never appear as genuine production members.
+Development accounts and fixtures must never appear as genuine production members.
 
 No production activation is authorized by this documentation phase.

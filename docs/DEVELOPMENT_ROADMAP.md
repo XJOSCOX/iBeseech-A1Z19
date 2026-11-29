@@ -22,9 +22,9 @@ Execution order follows approved dependencies rather than numerical order alone.
 
 ### Stage B — Application foundation
 
-- P3: Local-first repository, environments, database foundation, backend shell, Android shell and restricted local administration shell under D094. D096 adds individually authorized restricted Development tasks and physical Android testing when applicable. Separate P3 and task authorization remain pending.
-- P4: Authentication and account lifecycle, including functional Android authentication.
-- P5: Five-role authorization, functional access packages and secured Founder Center foundation.
+- P3: Repository, environment and database foundations, backend, Android and restricted local administration shells. D097 uses a primary restricted Supabase/Render Development environment when individually authorized. Capacity work is limited to explicitly required foundation configuration contracts. Separate P3 and task authorization remain pending.
+- P4: Authentication and account lifecycle, including functional Android authentication. Include D098 new-account admission, capacity and provider reconciliation in the applicable authentication tasks.
+- P5: Five-role authorization, functional access packages and secured Founder Center foundation. Include authorized D098 registration capacity views and operational controls.
 - P6: Onboarding, profiles, preferences, photographs and privacy.
 
 ### Stage C — Core dating experience

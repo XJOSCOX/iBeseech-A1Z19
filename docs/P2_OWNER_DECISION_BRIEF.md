@@ -1,17 +1,17 @@
 # P2 Final Owner Decision Brief
 
-P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. D093 accepts D085–D092. D094 approves the local-first foundation with synthetic data, no staff mutations and no live authentication integration in P3. D095 assigns delivery, independent repository-level review and acceptance responsibilities. D096 approves separately authorized restricted Development infrastructure and device workflow while preserving local implementation/tests. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
+P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. D093 accepts D085–D092. D094 approves the local-first foundation with synthetic data, no staff mutations and no live authentication integration in P3. D095 assigns delivery, independent repository-level review and acceptance responsibilities. D097 makes the approved restricted Render/Supabase Development environment primary for the owner and testing partner, and preserves local implementation/tests. D098 approves capacity controls with new outstanding policy choices. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
 
 ## Remaining authorizations and validation for the foundation
 
 | Confirmation | Relevant decisions |
 |---|---|
-| Use the accepted foundation topology and demonstrate a supported local toolchain, exact compatible PostgreSQL/PostGIS, Node/Prisma, Android build intersection and local migration/connectivity/recovery evidence. If scope includes an unresolved integration, require its compatibility proof or approve a synthetic adapter-only boundary first. | OD-005–007, OD-054 |
+| Use the accepted foundation topology and demonstrate a supported local toolchain, exact compatible PostgreSQL/PostGIS, Node/Prisma, Android build intersection and reviewed migration/connectivity/recovery evidence in the applicable authorized environment. If scope includes an unresolved integration, require its compatibility proof or approve a synthetic adapter-only boundary first. | OD-005–007, OD-054 |
 | Preserve the accepted monorepo boundaries, one migration history and local evidence baseline. Validate exact Prisma schema/migration placement and compatible runtime, formatting, lint, validation and scan versions. The chosen toolchain needs compatibility evidence before dependent setup. | D092, OD-005–007, OD-049, OD-054 |
 | If no supported Detekt integration fits the selected Kotlin/AGP/Gradle/JDK set, propose Android Lint and ktlint as a temporary alternative and obtain explicit owner approval before using it. Prerelease dependencies require explicit approval. Keep ordinary format, compile, security and review checks applicable. | D092, OD-049, OD-054 |
 | Authorize P3 scope and its first task separately. Record applicable acceptance bounds and independent review evidence for the authorized work. | OD-049, D061, D073–D079 |
 | Preserve the restricted local P3 staff shell with no privileged mutation routes. Privileged hosted administrative access remains prohibited until independent validation of gateway isolation, direct-origin routing and operational controls. | OD-014, OD-027–028, D087, D091 |
-| If any paid or hosted service is required, provide separate purpose, limits, usage, cost, risks and alternatives, plus explicit financial and provisioning approval. D094 approves the local-first foundation and D096 approves restricted hosted Development direction. Provisioning, deployment and optional services require individually authorized tasks. Obtain explicit approval for paid plans. | OD-007, OD-041, D080 |
+| If any paid or hosted service is required, provide separate purpose, limits, usage, cost, risks and alternatives, plus explicit financial and provisioning approval. D097 approves primary restricted hosted Development direction. Provisioning, deployment and optional services require individually authorized tasks. Obtain explicit approval for paid plans. | OD-007, OD-041, D080 |
 
 ## Architecture reconciliation and proposed review outcomes
 
@@ -22,7 +22,7 @@ P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned
 
 ## Outstanding decision review
 
-No new owner choice is implied for already-approved commitments. Review of all 54 previously open decisions follows. Suggested deferrals apply only under the constrained P3 boundary above and preserve original gates. Initial P7 contract removes a technical sequencing dependency while scoring and evidence remain open. An unvalidated provider, release readiness or legal review remains open.
+No new owner choice is implied for already-approved commitments. Review of all 56 open decisions follows, including 54 preserved and two new policy items. Suggested deferrals apply only under the constrained P3 boundary above and preserve original gates. Initial P7 contract removes a technical sequencing dependency while scoring and evidence remain open. An unvalidated provider, release readiness or legal review remains open.
 
 | Decision | Evidence or owner input still needed | Foundation boundary or timing |
 |---|---|---|
@@ -80,5 +80,7 @@ No new owner choice is implied for already-approved commitments. Review of all 5
 | OD-053 | Rights continuity and alternate channels | Before affected real-user restrictions or outages |
 | OD-054 | Android runtime, build compatibility and store criteria | Accept local build matrix before P3; storefront evidence later |
 | OD-055 | Deferred clients/programs/features | Independent later decisions |
+| OD-057 | Confirm proposed initial capacity, counted account states, deletion release, validation and provider reconciliation | Before dependent P4/P5 capacity enablement |
+| OD-058 | Confirm proposed advisory thresholds, recipients, channels and rearm behavior | Before related P5/P11 advisories |
 
 Keep design proposals (e.g. presence timings, API 29, telemetry sizing, RPO/RTO and design visuals) pending applicable review. Decide exact email OTP fallback and identity integration before P4, same-origin isolated release feasibility before privileged hosted use, event policy before dependent transitions, and regional activation only against D084's full checklist. [Authoritative decision register](OUTSTANDING_DECISION_REGISTER.md).

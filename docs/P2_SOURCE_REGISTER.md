@@ -88,3 +88,6 @@ Source access and comparison date 2026-11-29. Use official product, upstream and
 | P2S-082 | [Render deployment and auto-deploy controls](https://render.com/docs/deploys) |
 | P2S-083 | [Render rollbacks](https://render.com/docs/rollbacks) |
 | P2S-084 | [Android build variants](https://developer.android.com/build/build-variants) |
+| P2S-085 | [PostgreSQL 18 explicit locking](https://www.postgresql.org/docs/18/explicit-locking.html) |
+| P2S-086 | [Supabase before-user-created hook](https://supabase.com/docs/guides/auth/auth-hooks/before-user-created-hook) |
+| P2S-087 | [Supabase admin user deletion](https://supabase.com/docs/reference/javascript/auth-admin-deleteuser) |

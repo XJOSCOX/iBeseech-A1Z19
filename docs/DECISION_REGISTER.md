@@ -100,6 +100,8 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D094 | Approve local-first foundation and evidence-based dependency selection | Owner-approved. Local synthetic foundation, no live authentication or privileged mutations in P3, hosted and financial approvals separate, stable supported versions demonstrated in authorized work. |
 | D095 | Establish development, review and acceptance responsibilities | Owner-approved. ChatGPT plans and reviews at repository level, Codex implements authorized work and supplies local evidence, and owner authorizes tasks, performs applicable manual testing and accepts work. Qualified independent audits retain separate gates. |
 | D096 | Approve restricted hosted Development and physical Android testing | Owner-approved on 2026-11-29. Local implementation and tests preserved. Dedicated Render/Supabase synthetic Development only after individual authorization, reviewed SHA deployment, isolated variants, device evidence and explicit acceptance. Staging, Production and spending remain separately gated. |
+| D097 | Approve production-like restricted Development workflow | Owner-approved on 2026-11-29. Primary Render/Supabase Development restricted to two named-by-role test accounts. Local automated tests, actual scoped integrations and reviewed deployment. Supersedes routine local database and simulation requirements. Retains all task, hosted service and procurement gates. |
+| D098 | Approve global registration capacity controls | Owner-approved on 2026-11-29. Environment ceiling via LIMIT_USER, bounded Founder Center operation, PostgreSQL atomic enforcement, new-registration fail-closed behavior and existing-account continuity. Initial 10000 value, counting policy and advisory defaults remain proposals. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -183,3 +185,7 @@ P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned
 ## Development deployment amendment
 
 D096 supersedes the D094 local-only foundation boundary solely for separately authorized hosted Development tasks. D096 permits a restricted hosted Development backend for physical Android testing under a separately authorized task. Development and required automated, integration and regression tests remain local. Synthetic data and authorized test accounts only. Staging and Production infrastructure remain deferred. [Final P2 approval and deployment amendment](P2_FINAL_APPROVAL_RECORD.md#d096-development-deployment-amendment).
+
+## Development workflow and registration capacity amendment
+
+D097 supersedes routine local database and synthetic-only manual-interaction requirements from D094/D096 without changing D093 acceptance, D095 responsibilities or authorized deployment review. D098 governs new membership admission across markets and identity paths. OD-057 and OD-058 track the pending defaults and counting/alert decisions. [Development workflow](DEVELOPMENT_WORKFLOW.md) · [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).

@@ -108,3 +108,10 @@ RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified.
 | RUL-052 | Use stable task IDs, consistent folders and actual evidence. Keep tasks active through failures, corrections, independent review and pending acceptance. Preserve identity and evidence when reopening. | D074–D078 |
 | RUL-053 | Require applicable local and manual tests, regression and safeguard checks, implementation push, independent review and explicit owner acceptance before Completed. Commit and push the acceptance status separately. | D075–D079 |
 | RUL-054 | Document the purpose, usage and cost, limits, security/privacy and alternatives of paid services. Obtain explicit owner approval before paid commitments or activation. No real payment collection follows from final planning approval. | D080 |
+
+## Restricted Development and registration capacity
+
+| Rule ID | Protected operating commitment | Decision |
+|---|---|---|
+| RUL-055 | Maintain one primary restricted hosted Development environment for the owner test account and the testing partner account. Keep local automated validation, independently reviewed deployment, non-sensitive content, actual scoped functionality and separate infrastructure, privacy, security and financial gates. No public registration or authentication bypass. | D097 |
+| RUL-056 | Enforce global new-member capacity server-side in PostgreSQL using the lower of environment maximum and authorized operational limit. Preserve all other registration/activation gates, two-account Development restriction and otherwise authorized existing-account continuity. Reject invalid or unverifiable admission state. No automatic removal of accounts or unapproved waitlist. | D098 |

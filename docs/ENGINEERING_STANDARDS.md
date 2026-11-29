@@ -1,6 +1,6 @@
 # Engineering Standards
 
-D096 permits a restricted hosted Development backend for physical Android testing under a separately authorized task. Development and required automated, integration and regression tests remain local. Synthetic data and authorized test accounts only. Staging and Production infrastructure remain deferred. Preserve one authoritative migration history, reviewed-commit deployment and variant-specific endpoint validation. No remote verification substitutes for required local evidence. [Development workflow](DEVELOPMENT_WORKFLOW.md#reviewed-development-deployment-and-phone-testing).
+D097 establishes one primary hosted Development environment for exactly two explicitly authorized test accounts, the owner and the testing partner. Supabase is the primary Development database, Render hosts the backend, and authorized implementation and required automated tests run locally. Routine work requires neither a continuously running local PostgreSQL database nor a duplicate hosted database. Docker and isolated temporary databases are used only when technically necessary. Preserve one authoritative migration history, reviewed-commit deployment and variant-specific endpoint validation. No remote verification substitutes for required local evidence. [Development workflow](DEVELOPMENT_WORKFLOW.md#reviewed-development-deployment-and-phone-testing).
 
 D092 makes P2.19 mandatory for future implementation tasks. P2.19 is Complete and Owner-Accepted under D093. P3–P33 remain Planned. Proposed tool versions and physical placement need compatibility proof during separately authorized work.
 
@@ -49,3 +49,5 @@ Source review 2026-11-29. The version lines below are candidate references. Sele
 | All affected paths | Relevant regression/manual tests, dependency/security and secret scans, changed documentation and [independent review](CODE_REVIEW_CHECKLIST.md). Record commands, versions, results and test scope. |
 
 GitHub remains the source control and documentation repository. Required checks run locally. Automated remote checks may supplement local evidence under separately approved workflow changes.
+
+D097 requires production-quality functionality in each authorized task. Use actual authorized integrations in manual acceptance with non-sensitive content. Use mocks for applicable isolated unit tests, failure cases, unavailable providers or gated operations. Do not replace working required interfaces with simulated success. D098 adds authoritative environment and staff-managed capacity validation to account creation. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
