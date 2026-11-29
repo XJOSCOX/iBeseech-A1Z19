@@ -1,5 +1,7 @@
 # Technical Architecture
 
+P2 must design independently configurable geographic availability, versioned policy and locale data, separate device-language defaults and dating location, and server-side readiness enforcement. Country availability must be configurable. Preserve the approved event time model and protected account access under market restrictions. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
+
 D026 defines reusable product policies and server-authoritative timing, state and recovery outcomes. P2 must specify technical architecture, transaction boundaries, retries, monitoring and capacity. [Dating Program Engine](DATING_PROGRAM_ENGINE_SPECIFICATION.md).
 
 The server enforces the approved [staff authorization architecture](P0_GOVERNANCE_APPROVAL_RECORD.md) separately from membership entitlements. Package and individual grants remain subject to protected role boundaries, scope, expiry and immediate revocation. Technology and implementation decisions remain for P2.

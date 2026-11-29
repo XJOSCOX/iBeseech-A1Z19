@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.4 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.5 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -13,7 +13,7 @@ Status: Planning baseline v1.0 — P0.1–P0.4 owner confirmations recorded 2026
 | D007 | No voice/video calls at launch | Confirmed |
 | D008 | Monthly prices: Free $0, Gold $5.99/month, Platinum $9.99/month | Confirmed |
 | D009 | 18+ only; free essential safety, privacy and authorized text chat | Confirmed |
-| D010 | Launch markets, languages, legal entity | Open |
+| D010 | Historical open scope for launch markets, languages and legal entity | Target, language and intended-operator choices resolved by D027, D028 and D031. Activation and diligence remain open. |
 | D011 | Technology stack and client order | Proposed |
 | D012 | No voice messages at launch; no virtual currency or individually purchased benefits at launch | Confirmed |
 | D013 | Official domain: ibeseech.com; purchased, as confirmed by owner | Confirmed |
@@ -30,6 +30,14 @@ Status: Planning baseline v1.0 — P0.1–P0.4 owner confirmations recorded 2026
 | D024 | Entitlement lifecycle and founder configuration boundaries in P0.3 record | Confirmed policy; provider details open |
 | D025 | Exactly five primary platform roles, independently assignable access packages and individual permissions, protected enforcement authority and Founder Center controls | Owner-approved. Supersedes the previous role proposal. |
 | D026 | P0.4.1–P0.4.9 dating program policies, event governance, reusable engine requirements and future concepts | Owner-approved product policy and concept record. Implementation and future activation decisions remain open. |
+| D027 | Primary and secondary market targets with independent activation gates | Owner-approved planning policy |
+| D028 | Eight initial application languages and localization scope | Owner-approved planning policy |
+| D029 | Inclusive adult audience, relationship intentions and structures | Owner-approved planning policy |
+| D030 | Market lifecycle, scoped controls and continuity of protected access | Owner-approved planning policy |
+| D031 | GoXavni LLC as intended operator, with separate product accounting | Owner-approved planning policy |
+| D032 | Market-specific compliance framework and readiness evidence | Owner-approved planning policy |
+| D033 | Cultural formatting and protected USD base pricing | Owner-approved planning policy |
+| D034 | Regional growth, referral constraints and readiness gates | Owner-approved planning policy |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -44,7 +52,7 @@ The owner approved D025 on 2026-11-29 to separate operational access from primar
 | D001–D004 | Owner, 2026-11-29 | Owner explicitly reaffirmed the brand, tier names, monthly ceiling and permanent no-ads policy for P0.1. | None; prior confirmations retained. |
 | D013 | Owner, 2026-11-29 | Owner confirmed `ibeseech.com` as the official domain and stated it was purchased. This records owner confirmation, not independent registrar or trademark verification. | Prior combined open D013 split; trademark clearance remains open as D015. |
 
-D010 remains open for launch markets, languages and legal entity. D016 and D017 remain open; the mission line in the charter is not an approved slogan, and no visual identity has been approved. D006–D007 remain confirmed without change. P0.3 later superseded D005's Friday-only scope as recorded below.
+At P0.1, D010 remained open for launch markets, languages and legal entity. See the P0.5 decisions below for the current disposition. D016 and D017 remain open; the mission line in the charter is not an approved slogan, and no visual identity has been approved. D006–D007 remain confirmed without change. P0.3 later superseded D005's Friday-only scope as recorded below.
 
 ## P0.2 confirmation record
 
@@ -69,3 +77,7 @@ Historical P0.3 proposals, never approved: Free likes/day 30 (now 50); Platinum 
 ## P0.4 confirmation record
 
 The owner approved D026 on 2026-11-29 to specify Hot Match behavior, reusable program boundaries and event operations before technical design. D026 refines D005 and D014 with local-clock scheduling, approved defaults, consent, temporary messaging and recovery policy. It preserves D023's launch gate and D025's staff authority. Fixed elapsed-hour assumptions and any implied temporary photo/GIF access are superseded by the P0.4 product specification. See the [approval record](P0_DATING_PROGRAM_APPROVAL_RECORD.md).
+
+## P0.5 confirmation record
+
+The owner approved D027–D034 on 2026-11-29 to govern regional expansion, inclusive eligibility, localization, compliance, intended operating structure and growth. D031 supersedes the proposal to form a separate iBeseech LLC. D027 and D028 resolve target market and language selection under former D010. Market activation, prices outside the confirmed USD baseline, legal clearance and corporate verification remain open. [P0.5 approval record](P0_MARKET_APPROVAL_RECORD.md).

@@ -2,7 +2,7 @@
 
 Planning documentation v1.0. Start with docs/PROJECT_CHARTER.md, DECISION_REGISTER.md and DEVELOPMENT_ROADMAP.md. No application code included.
 
-Official domain: `ibeseech.com` (purchased, as confirmed by the owner). Trademark clearance, legal entity, slogan approval and visual identity remain outstanding.
+Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni LLC is the intended operating company. Corporate diligence, trademark clearance, slogan approval and visual identity remain outstanding. All target markets remain Disabled pending individual approval.
 
 - [ ADMINISTRATION_SPECIFICATION ](docs/ADMINISTRATION_SPECIFICATION.md)
 - [ BUSINESS_MODEL ](docs/BUSINESS_MODEL.md)
@@ -14,6 +14,15 @@ Official domain: `ibeseech.com` (purchased, as confirmed by the owner). Trademar
 - [ EVENTS_SECTION_SPECIFICATION ](docs/EVENTS_SECTION_SPECIFICATION.md)
 - [ DATING_PROGRAM_ENGINE_SPECIFICATION ](docs/DATING_PROGRAM_ENGINE_SPECIFICATION.md)
 - [ FUTURE_DATING_PROGRAMS ](docs/FUTURE_DATING_PROGRAMS.md)
+- [ P0_MARKET_APPROVAL_RECORD ](docs/P0_MARKET_APPROVAL_RECORD.md)
+- [ P0_MARKET_RECONCILIATION_REPORT ](docs/P0_MARKET_RECONCILIATION_REPORT.md)
+- [ MARKET_STRATEGY ](docs/MARKET_STRATEGY.md)
+- [ MARKET_ACTIVATION_SPECIFICATION ](docs/MARKET_ACTIVATION_SPECIFICATION.md)
+- [ AUDIENCE_SPECIFICATION ](docs/AUDIENCE_SPECIFICATION.md)
+- [ LOCALIZATION_SPECIFICATION ](docs/LOCALIZATION_SPECIFICATION.md)
+- [ LEGAL_ENTITY_STRATEGY ](docs/LEGAL_ENTITY_STRATEGY.md)
+- [ MARKET_COMPLIANCE_REGISTER ](docs/MARKET_COMPLIANCE_REGISTER.md)
+- [ GROWTH_STRATEGY ](docs/GROWTH_STRATEGY.md)
 - [ P0_GOVERNANCE_APPROVAL_RECORD ](docs/P0_GOVERNANCE_APPROVAL_RECORD.md)
 - [ P0_MEMBERSHIP_APPROVAL_RECORD ](docs/P0_MEMBERSHIP_APPROVAL_RECORD.md)
 - [ P0_MEMBERSHIP_RECONCILIATION_REPORT ](docs/P0_MEMBERSHIP_RECONCILIATION_REPORT.md)

@@ -1,5 +1,7 @@
 # Development Roadmap
 
+P0.5.1–P0.5.8 are owner-approved under D027–D034. P0.5.9 tracks completed documentation reconciliation. Market readiness approvals and activation remain separate. P0.6 detailed governance and P0.10 final P0 approval remain open. P30 expansion needs independently approved market activation. [P0.5 approval record](P0_MARKET_APPROVAL_RECORD.md).
+
 Status: Planning baseline v1.0 — proposals require owner approval.
 
 Every phase requires owner-approved scope, local tests, security/privacy checks, documented evidence, commit and review before proceeding. Safety is built alongside each feature; no real-user exposure before safety gates. Mobile prototypes begin early.

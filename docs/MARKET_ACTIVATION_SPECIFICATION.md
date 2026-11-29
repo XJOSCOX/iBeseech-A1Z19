@@ -1,0 +1,47 @@
+# Market Activation Specification
+
+D030 establishes market controls. Every target market starts Disabled. The lifecycle below is separate from regional Hot Match activation and service health.
+
+## P0.5.4 — Regional availability and expansion
+
+Document independently configurable market availability at country, subdivision, city and operational-region levels.
+
+Support market lifecycle statuses:
+
+- Disabled.
+- Coming soon.
+- Waitlist.
+- Pilot.
+- Active.
+- Paused.
+- Restricted.
+- Retired.
+
+Founder Center must support authorized controls for:
+
+- New registrations.
+- Ordinary discovery.
+- Messaging.
+- Paid subscriptions.
+- Hot Match.
+- Future dating programs.
+- International discovery.
+- Verification providers.
+- Payment methods.
+- Legal document versions.
+- Customer support availability.
+- Promotional campaigns.
+
+Market activation requires documented readiness approval in addition to configuration changes.
+
+Support regional configuration validation, versioning and tamper-resistant audit records.
+
+Preserve appropriate safety reporting, appeals, subscription cancellation, data export and account deletion access during market suspension, restriction or retirement.
+
+Prevent market changes from bypassing safety, eligibility, membership or legal requirements.
+
+Exact geographic boundaries, regional inheritance rules, travel eligibility and technical enforcement remain pending specification.
+
+## Approval boundary
+
+Record market readiness and its evidence in the [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md) and the [growth readiness gates](GROWTH_STRATEGY.md). A configuration change alone cannot authorize activation. Use the D025 five-role architecture for staff access. The Founder Center manages authorized settings through scoped granular permissions and functional packages. Exact publication and approval rights, boundary precedence and enforcement remain open. [Administration Specification](ADMINISTRATION_SPECIFICATION.md).

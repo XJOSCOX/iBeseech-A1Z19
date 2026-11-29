@@ -29,3 +29,21 @@ Founder-configurable within approved bounds: feature allocations/limits, resets,
 | RUL-009 | Hot Match is the only launch dating program. Future programs stay disabled until independently approved, implemented, tested and cleared. | D023, D026 |
 | RUL-010 | Enforce single active event participation, no same-session reentry after success and no introduction or successful-match allowance consumption. | D026 |
 | RUL-011 | Protect authorization and audit integrity. Event configuration cannot override protected commitments. | D025–D026 |
+
+## Stable protected rules for markets and audiences
+
+RUL-001 continues to protect pricing and the permanent no-advertising policy. RUL-003 protects no paid event matchmaking priority. RUL-006 protects age and photo verification before events. RUL-008 protects mandatory preferences and event privacy. The following IDs extend these protections platform-wide where applicable.
+
+| Rule ID | Protected commitment | Decision |
+|---|---|---|
+| RUL-012 | Minimum age 18, with mandatory photo verification before dating and no platform-imposed maximum age. | D022, D029 |
+| RUL-013 | Inclusive platform eligibility. Respect voluntary personal dating preferences and never silently override mandatory preferences. | D029 |
+| RUL-014 | Each market remains Disabled until documented readiness and market-specific legal review support independent activation approval. | D027, D030, D032, D034 |
+| RUL-015 | Preserve applicable safety reporting, appeals, cancellation, data export and deletion access during market suspension, restriction or retirement. | D030 |
+| RUL-016 | Prohibit unauthorized sensitive-data collection and automatic contact-list uploads. | D022, D033–D034 |
+| RUL-017 | Validate and version market configuration and preserve tamper-resistant audit records for configuration and activation. | D025, D030 |
+| RUL-018 | Prohibit fabricated members or engagement, including fabricated event participants and matches. | D026, D034 |
+| RUL-019 | Prohibit misleading compatibility or relationship guarantees. | D029, D034 |
+| RUL-020 | Preserve $0 Free, $5.99 USD/month Gold and $9.99 USD/month Platinum as the approved base prices. Regional prices and currency/tax policies require separate approval. | D003, D008, D018, D033 |
+
+Use existing role and access controls in D025. Market configuration cannot override membership, safety, eligibility, privacy or applicable legal requirements.

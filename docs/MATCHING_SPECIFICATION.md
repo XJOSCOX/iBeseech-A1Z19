@@ -1,5 +1,7 @@
 # Matching Specification
 
+Preserve reciprocal mandatory preferences and separate platform eligibility from personal dating preferences. Prohibit fabricated members or engagement and misleading compatibility or relationship guarantees. P0.5 adds market eligibility without changing Hot Match scoring or consent. [Audience Specification](AUDIENCE_SPECIFICATION.md).
+
 The weights below concern ordinary discovery. Hot Match applies reciprocal eligibility first, then its own compatibility and queue fairness rules. Subscription status, purchased boosts and profile popularity carry zero event weight. P2 owns algorithm validation. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
 
 Status: Planning baseline v1.0 — proposals require owner approval.

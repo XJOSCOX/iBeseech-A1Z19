@@ -1,5 +1,7 @@
 # Events Section Specification
 
+Localize event discovery, announcements, reminders and reporting. Market readiness approval and approved regional event activation are both required for participation. Growth planning does not authorize real-user campaigns or participation. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).
+
 The owner approved this member-facing specification under D026. See the [Hot Match specification](HOT_MATCH_SPECIFICATION.md) for session rules and the [future program concepts](FUTURE_DATING_PROGRAMS.md) for announcement boundaries.
 
 ## P0.4.1 — Event discovery, registration and reminders

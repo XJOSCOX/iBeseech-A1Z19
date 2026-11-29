@@ -1,5 +1,7 @@
 # P0 Owner Decision Brief
 
+P0.5 approves target markets, eight initial languages and GoXavni LLC as intended operator. Open items include rollout geography and readiness approval, corporate verification, jurisdiction-specific review and operating thresholds. [P0.5 reconciliation](P0_MARKET_RECONCILIATION_REPORT.md).
+
 The revised [roadmap](DEVELOPMENT_ROADMAP.md) places markets in P0.5, governance in P0.6 and final approval in P0.10. Remaining event decisions appear in the [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md).
 
 Status: Remaining owner decisions after P0.3 product approval, 2026-11-29. This brief does not reopen or change the approved baseline in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md) or [DECISION_REGISTER.md](DECISION_REGISTER.md). P0 overall remains unapproved.
@@ -9,7 +11,7 @@ Status: Remaining owner decisions after P0.3 product approval, 2026-11-29. This 
 | ID | Decision required | Gate |
 |---|---|---|
 | O01 / D020 | Select launch regions, local-currency pricing, interpretation of the $9.99 ceiling with taxes, and any regional price approval process. Confirmed USD prices and monthly-only billing remain protected. | P0.5 / P19 |
-| O06 / D010, D015–D017 | Choose legal entity, launch markets/languages, trademark clearance process, public slogan and visual identity. `ibeseech.com` purchase is owner-confirmed; registrar evidence is a diligence item. | P0 / P2 |
+| O06 / D010, D015–D017 | Verify GoXavni LLC, approve rollout regions and activation evidence, and decide trademark clearance, slogan and visual identity. `ibeseech.com` purchase is owner-confirmed; registrar evidence is a diligence item. | P0 / P2 |
 | O12 | Approve research source/adoption criteria for P1 competitors and markets. Historical displayed competitor prices are unverified. | P1 |
 
 ## Product implementation decisions still open

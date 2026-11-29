@@ -1,5 +1,7 @@
 # Database Design
 
+Model market scope and lifecycle, feature availability, approved legal versions, readiness evidence, activation approval and review history separately from event regions. Model application language separately from profile languages and dating location. P2 must define inheritance, geographic boundaries, data residency, retention and provider integration. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md).
+
 Model distinct program, region, display, health and participation states, plus private pending Match decisions. Persist UTC instants with IANA zones. P2 must specify stable session identity, reservations and reminders, queue and introduction uniqueness, atomic match and conversation association, and message ordering and deduplication. Final schema and retention remain open. [Dating Program Engine](DATING_PROGRAM_ENGINE_SPECIFICATION.md).
 
 ## Staff authorization data

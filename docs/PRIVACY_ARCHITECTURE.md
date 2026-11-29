@@ -1,5 +1,7 @@
 # Privacy Architecture
 
+Maintain applicable data export and deletion access under market restrictions. Review sensitive processing, residency and international transfers for each market. Prohibit automatic contact-list uploads and unauthorized sensitive-data collection. Localized address formats apply only where an address is necessary. Keep precise dating locations private. [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md) · [Growth Strategy](GROWTH_STRATEGY.md).
+
 Respect visibility in introductions and protect sensitive profile details from lock-screen previews. Keep acceptances, Match selections, rejection reasons and confidential safety reports private. Suppress small aggregates. Personal event history supports reports for recently ended interactions, subject to evidence workflows. Operational reports exclude private messages and unnecessary personal information. Exact retention and suppression thresholds remain open. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
 
 Under [D025](DECISION_REGISTER.md), staff use separate privileged identities for administrative work and ordinary Member accounts for personal dating. Staff access provides no dating advantage. Private conversation access requires evidence-scoped authorization and a tamper-resistant audit record.

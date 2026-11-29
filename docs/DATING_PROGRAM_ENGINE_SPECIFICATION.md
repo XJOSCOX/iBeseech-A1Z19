@@ -1,5 +1,7 @@
 # Dating Program Engine Specification
 
+Program and event-region activation remain distinct from market lifecycle and readiness approval. A market toggle cannot authorize participation on its own. P0.5 adds localization and market-level availability. The P0.4 regional scheduling, entitlement and consent rules still apply. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).
+
 D026 approves reusable product requirements. P2 owns implementation design and validation. Program-specific policies govern future concepts only after their own approval and release gates.
 
 Document a reusable architecture supporting program-specific:

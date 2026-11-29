@@ -1,5 +1,7 @@
 # Security Architecture
 
+Enforce market eligibility and approval on the server. Validate and version configuration and preserve tamper-resistant audit records. A market change cannot bypass safety, membership, legal or event restrictions. Retain protected account and safety actions under restricted states with appropriate authorization. Detailed enforcement and access assignments remain open. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).
+
 Use server-authoritative deadlines and cross-device participation state. Protect limits against region, VPN and clock manipulation. Safely suspend or terminate when essential safety, reporting, blocking, eligibility or authorization fails. Sensitive event interventions require recent authentication, justification, confirmation and tamper-resistant audit. [Event Center](ADMINISTRATION_SPECIFICATION.md).
 
 ## Approved staff authorization

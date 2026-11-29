@@ -1,5 +1,7 @@
 # Financial Model
 
+Plan separate iBeseech product accounting under the intended GoXavni LLC structure. Local currency, regional prices, taxes, rounding, mandatory charges and payment processing require approval. The confirmed USD base pricing and existing illustrative arithmetic carry forward. [Legal Entity Strategy](LEGAL_ENTITY_STRATEGY.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
+
 Status: Confirmed P0.3 prices and revenue exclusions; scenario assumptions remain illustrative and unapproved.
 
 Confirmed prices: Free $0, Gold $5.99/month and Platinum $9.99/month. Monthly billing is the only authorized subscription period. The scenario below is illustrative, not a forecast; its population, conversion rates, fees and operating costs are assumptions, not owner-approved targets.

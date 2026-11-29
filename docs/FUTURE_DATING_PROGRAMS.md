@@ -1,5 +1,7 @@
 # Future Dating Programs
 
+Future concepts require their own release and market approvals. Love Without Borders also requires approved cross-border eligibility, fraud prevention, data transfers and jurisdiction-specific compliance. P0.5 target selection grants no program activation. [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md).
+
 The owner approved P0.4.9 as a record of future concepts. Each future program remains disabled until independently approved, implemented, tested and cleared for activation. The program-specific rules below describe concepts for future phases.
 
 ## P0.4.9 — Future dating programs

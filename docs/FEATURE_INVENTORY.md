@@ -1,5 +1,7 @@
 # Feature Inventory
 
+P0.5 planning requirements include market configuration, regional readiness records, initial localization, regional growth and private referral tracking. Market activation, actual language support coverage, referral rewards and future program activation each have separate gates. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Growth Strategy](GROWTH_STRATEGY.md).
+
 D026 approves event discovery, reservations, reminders, personal history and Hot Match participation, plus Event Center planning. Future concepts stay disabled until independently approved, implemented, tested and cleared. [Future dating programs](FUTURE_DATING_PROGRAMS.md).
 
 Status: P0.3 product scope owner-approved; supporting feature phases and activation remain unapproved.

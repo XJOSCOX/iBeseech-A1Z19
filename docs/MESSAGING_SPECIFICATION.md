@@ -1,5 +1,7 @@
 # Messaging Specification
 
+Market settings independently control messaging availability. Localize the interface. Platinum automatic translation still requires provider, privacy and financial validation. D026 temporary chat and regular messaging entitlements retain their distinct rules. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
+
 Temporary Hot Match chat permits text, emoji, reactions, replies, approved edits and deletes, typing, delivery status, optional starters and authorized profile viewing. Photos, GIFs, voice messages and voice/video calls are excluded. Recipient consent gates Gold/Platinum read receipts and privacy and cost validation gates Platinum translation. Regular messaging entitlements apply after successful matching and conversation transfer. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
 
 Status: P0.3 product requirements owner-approved; privacy, cost and retention implementation remain open.

@@ -1,5 +1,7 @@
 # Administration Specification
 
+Under D030, Founder Center controls approved markets and capabilities, approved legal versions, provider and payment availability, support coverage and promotion settings. Under D028 it manages language activation, localization and translation completeness. Apply D025 roles, granular permissions and functional packages, including scoped Localization Manager and Legal Manager access. Member accounts remain ineligible for privileged access. Validate and version configuration and maintain tamper-resistant audit records. Document readiness and obtain separate activation approval before enabling a market. Exact assignment scopes and workflows remain open. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
+
 Status: The owner approved the five-role architecture and authority boundaries in [D025](DECISION_REGISTER.md). Detailed permissions and workflows remain open.
 
 ## Roles and functional access

@@ -1,5 +1,7 @@
 # Hot Match Specification
 
+Market readiness and regional event activation are separate prerequisites. The approved weekend schedule, local-time rules, eligibility, queue and consent policies below carry forward. Cross-region eligibility and session identity remain open. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md).
+
 D026 records the approved P0.4 product policy. Hot Match is the only dating program authorized for launch. The [Events section](EVENTS_SECTION_SPECIFICATION.md) covers discovery, reservations and reminders. The [administration specification](ADMINISTRATION_SPECIFICATION.md) covers Event Center controls.
 
 Preserve P0.3 voluntary entry and exit, one active partner, same-session skip exclusions, reentry after unsuccessful pairings and the remaining eligible participant's return to queue after a skip or exit. A report or block ends interaction immediately. A block prevents future pairing. Remove suspended participants immediately. A committed block or exit prevents subsequent match creation. Send cancellation notices and close canceled sessions safely.
