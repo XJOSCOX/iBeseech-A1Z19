@@ -40,3 +40,5 @@ P3-T018 implements the fixed-origin typed health client and a Development connec
 P3-T019 validates backend HTTP error envelopes and uses the Android string catalog for safe errors. [Error handling](ANDROID_ERROR_HANDLING.md).
 
 P3-T020 supplies a Development-only Navigation Compose shell. Verify future session and eligibility gates before any Production member graph can exist. [Android navigation](ANDROID_NAVIGATION.md).
+
+See the [device integration matrix](ANDROID_DEVICE_INTEGRATION_TESTING.md) for emulator results and the remaining physical-phone checks.

@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. P3-T018 and P3-T019 are Completed under D134. The D135 navigation and device integration group is active. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. P3-T018 and P3-T019 are Completed under D134. P3-T020 and P3-T021 are Awaiting Review in the active D135 group. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -11,7 +11,7 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 | Active tasks | 2 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 2 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 20 |
 
@@ -44,8 +44,8 @@ Completion percentage: **90.9%** (twenty accepted completions out of twenty-two 
 | P3 | Application Foundation / Android | P3-T018 | Android Networking Foundation | 18 | D132 and P3-T015–P3-T017 Completed | Completed | [Task](Completed/P3-T018.md) | D133, 2026-11-29 | [Networking implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/893e1e1b3215b4c9716ba63561db5a1c220f3a2a) | 26 JVM cases passed and instrumentation APK compiled | Accepted within reviewed documentation | Explicit, D134 | 2026-11-29 | Automated device instrumentation and qualified linguistic review remain pending. |
 | P3 | Application Foundation / Android | P3-T019 | Android Error Handling | 19 | P3-T018 passing prerequisite evidence | Completed | [Task](Completed/P3-T019.md) | D133, 2026-11-29 | [Error handling](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/65860898f311da01229c3b68e9e8f7af11d7d6d1) | 53 unique JVM and 66 backend cases passed | Accepted within reviewed documentation | Explicit, D134 | 2026-11-29 | Automated device instrumentation and qualified linguistic review remain pending. |
 
-| P3 | Application Foundation / Android | P3-T020 | Android Navigation Foundation | 20 | D134 and D132 | Awaiting Review | [Task](In%20Progress/P3-T020.md) | D135, 2026-11-29 | Navigation implementation commit | 56 unique JVM cases passed, 11 instrumentation cases compiled | Pending | Pending | — | Local implementation and review pending. |
-| P3 | Application Foundation / Android | P3-T021 | Physical Device Integration Testing | 21 | P3-T020 passing local validation | In Progress | [Task](In%20Progress/P3-T021.md) | D135, 2026-11-29 | Pending evidence | Pending | Pending | Pending | — | Local implementation and review pending. |
+| P3 | Application Foundation / Android | P3-T020 | Android Navigation Foundation | 20 | D134 and D132 | Awaiting Review | [Task](In%20Progress/P3-T020.md) | D135, 2026-11-29 | [Navigation implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/e0fdc7485282366c1c0f39875082fe09777fd612) | 56 unique JVM cases passed, 11 instrumentation cases compiled | Pending | Pending | — | Local implementation and review pending. |
+| P3 | Application Foundation / Android | P3-T021 | Physical Device Integration Testing | 21 | P3-T020 passing local validation | Awaiting Review | [Task](In%20Progress/P3-T021.md) | D135, 2026-11-29 | Device integration evidence commit | 56 JVM, 66 backend and 12 authorized emulator cases passed | Pending | Pending | — | Physical phone review and owner acceptance pending. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 
