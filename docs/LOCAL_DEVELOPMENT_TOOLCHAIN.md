@@ -2,14 +2,31 @@
 
 Inspection date: 2026-11-29. Scope is read-only host inspection and published compatibility for [P3-T001](Tasks/In%20Progress/P3-T001.md). Local project dependency or build execution was unavailable because the repository has no application manifest, resolved lockfile, Android module or Gradle wrapper. Compatibility recommendations are candidates for a separately authorized foundation task.
 
+## Updated Node.js and npm verification
+
+On 2026-11-29, the owner reported upgrading Node.js with the official Windows x64 installer. The following read-only commands independently verified the installed tools. All four returned exit code 0.
+
+| Command | Actual output |
+|---|---|
+| `node --version` | `v24.22.3` |
+| `npm --version` | `11.19.1` |
+| `where.exe node` | `C:\Program Files\nodejs\node.exe`<br>`C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1119-907-0_26.1119.907.0_x64__3k8sg7r9htsxt\dependencies\node\bin\node.exe` |
+| `where.exe npm` | `C:\Program Files\nodejs\npm`<br>`C:\Program Files\nodejs\npm.cmd` |
+
+`Get-Command node,npm` confirmed that PowerShell ran `C:\Program Files\nodejs\node.exe` and `C:\Program Files\nodejs\npm.ps1`. The Codex-bundled Node executable is a secondary PATH entry.
+
+**Intended iBeseech baseline:** Node.js **24.22.3** and npm **11.19.1**, subject to actual project dependency compatibility validation in a separately authorized task. Align future Render runtime configuration with the validated project Node.js version. This verification did not install project dependencies, run a project build or change Render or global system settings.
+
 ## Installed host tools
+
+The table below records the original inspection. The Node.js and npm row is historical. See the [updated verification](#updated-nodejs-and-npm-verification) for the current versions. The other tools were not rechecked in this follow-up.
 
 | Tool or resource | Observed result | Classification and action |
 |---|---|---|
 | Windows | Windows 11 Pro x64, 26H2, build 26300.10075. OS-reported physical/usable memory 61.67 GiB, with 20.58 GiB free at the readable host snapshot. C: had 883.33 GiB free and D: had 922.68 GiB free at inspection. | Verified installed and suitable for local inspection and candidate tooling. Capacity readings are snapshots. |
 | Repository and Git | Git 2.51.0.windows.2, executable under Program Files. Repository at %USERPROFILE%/Documents/Projects/iBeseech, branch main, origin https://github.com/XJOSCOX/iBeseech-A1Z19.git. Tree clean before work. Remote main matched baseline c4149ba74b33ed3c1b6bdf2d500c63e289960cb0 using the authorized host retry. | Verified installed and suitable. Default sandbox could not resolve GitHub. No credential values read or captured. |
 | VS Code | 1.148.0, CLI resolved from the user-local Programs/Microsoft VS Code/bin installation. | Verified installed and suitable. Reuse for backend and web. |
-| Node.js and npm | Node v22.18.0 and npm 10.9.3, both executable from Program Files/nodejs. | Installed but compatibility requires additional evidence. Binary execution verified. Current Node meets the Prisma 8 NestJS guide’s 22-line floor. Use a supported patched LTS release and tested workspace toolchain at the authorized foundation. |
+| Node.js and npm | Node v22.18.0 and npm 10.9.3, both executable from Program Files/nodejs at the original inspection. | Binary execution was verified and Node met the Prisma 8 NestJS guide’s 22-line floor. Later local verification supersedes these versions. |
 | Android Studio | Rabbit 2 2026.2.2 Patch 3, build AI-262.10968.63.2622.17032966 (owner confirms the product label and November 24, 2026 build date, and local product metadata matches the exact build). Program Files/Android/Android Studio. | Verified installed and suitable for the proposed AGP line per the official IDE matrix. Gradle Sync remains untested. |
 | Java | Studio-bundled JetBrains JBR 25.0.4.1 x64 with javac. JAVA_HOME and PATH point to the bundled runtime. Existing cached JetBrains JBR 21.0.10 under %USERPROFILE%/.gradle/jdks executed successfully and includes javac. No other JDK found in searched candidate directories. | Installed but compatibility requires additional evidence for complete Gradle/AGP/plugin execution. Use existing JBR 21 as the initial build JVM candidate and leave Studio's own JBR 25 settings unchanged. |
 | Android SDK and Build Tools | %USERPROFILE%/AppData/Local/Android/Sdk exists. Both Android SDK environment override variables were unset. Base platforms found: 35, 36, 36.1, 37.0 and 37.1. All contain android.jar. Build Tools present: 34.0.0, 35.0.0 and 36.0.0. | Verified installed and suitable for the proposed compile/target 36 baseline. Resolve the actual SDK directory through the project/IDE during the authorized task. Keep machine-specific SDK paths out of Git. |
@@ -24,11 +41,11 @@ Inspection date: 2026-11-29. Scope is read-only host inspection and published co
 
 ## Recommended backend and web dependency versions
 
-Recommend stable version lines, selecting current supported patches with a recorded lockfile after an authorized build. Existing Node 22.18.0/npm 10.9.3 can be reused for initial checks where documented engines permit. Prefer a patched Node 24 LTS at or above 24.11 for the eventual common baseline, with compatible npm 11.x (11.21.3 is a dated stable reference). A Node/npm upgrade, exact pin and deployment version alignment remain a follow-up to authorize and verify, rather than a reason to install during inspection.
+The original assessment identified Node 22.18.0 and npm 10.9.3 as usable for initial checks where documented engines allowed and proposed a patched Node 24 LTS at or above 24.11 with npm 11.x. The [updated verification](#updated-nodejs-and-npm-verification) records the owner’s intended exact versions. Validate the dependency combinations and lockfile in separately authorized work before aligning the Render runtime.
 
 | Dependency | Installed in project | Stable recommendation and disposition | Evidence, configuration and follow-up |
 |---|---|---|---|
-| Node.js and npm | Runtime/tool only, v22.18.0 and 10.9.3 on host | Use a patched Node 22 LTS or candidate Node 24 LTS at least 24.11 with npm 11.x. Installed but compatibility requires additional evidence. | Pin chosen Node/npm versions and workspace lockfile, verify Windows and Render parity. Current Node satisfies the 22-line Prisma guide floor. [Node release lines](https://nodejs.org/en/about/previous-releases) · [npm 11 changelog](https://docs.npmjs.com/cli/v11/using-npm/changelog/) |
+| Node.js and npm | Host tools only. Node 24.22.3 and npm 11.19.1 verified. | Intended project baseline. Dependency compatibility requires additional evidence. | Validate package engines, lockfile and local builds in an authorized task. Node 24.22.3 exceeds the Prisma guide’s 24.11 floor. Match future Render runtime configuration to the validated project Node.js version. [Node release lines](https://nodejs.org/en/about/previous-releases) · [npm 11 changelog](https://docs.npmjs.com/cli/v11/using-npm/changelog/) |
 | TypeScript | No workspace | 6.0.x stable, strict. Deferred until the relevant development task. | Validate compiler options, Nest decorators, Next, tsx or chosen test transformer and generated types. Published typescript-eslint support covers TypeScript versions below 6.1. [TypeScript 6.0](https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/) · [typescript-eslint](https://typescript-eslint.io/users/dependency-versions/) |
 | NestJS and Fastify | No workspace | NestJS 11.x, matching platform-fastify 11.x and Fastify 5.x. Deferred until the relevant development task. | Verify package/adapter versions, Fastify plugin majors and chosen Node runtime with local injection tests. The Fastify 5 support table lists Node 20/22, so explicitly prove the selected Node 24 combination before locking it. [NestJS migration](https://docs.nestjs.com/migration-guide) · [Fastify LTS](https://fastify.dev/docs/latest/Reference/LTS/) |
 | Prisma | No workspace | Prisma ORM 8.x candidate with matching CLI/client/adapter. Deferred until the relevant development task. | The Prisma 8 NestJS guide requires Node 22.18+ on the 22 line or 24.11+ on the 24 line. It demonstrates a different managed PostgreSQL product. Test actual Supabase connections, extension support, pooler, project-specific Prisma configuration and single migration history. The guide does not validate iBeseech schema layout, lifecycle or permissions. [Prisma 8 with NestJS](https://docs.prisma.io/docs/guides/v8/frameworks/nestjs) · [Prisma configuration](https://docs.prisma.io/docs/orm/reference/prisma-config-reference) |
@@ -53,6 +70,8 @@ The documented compatibility candidate is **existing JBR 21.0.10 for Gradle, Gra
 The owner reported existing Supabase and Render accounts, with no iBeseech project or service created. This was recorded from the owner, without logging into either provider. D097 retains the designated primary hosted Supabase Development database and reviewed Render deployments. D098 retains atomic registration capacity controls. A later individually authorized task must prove provider and region fit, isolated credentials and the two-account allowlist, Prisma database connection and migration/restore semantics, and restricted HTTPS/WSS and deploy evidence. No continuously running local PostgreSQL or duplicate hosted database is required. Do not select/enable provider services, prereleases or paid plans without applicable authorization.
 
 ## Executed checks and results
+
+This table records the original inspection. The four follow-up commands and their results are in [Updated Node.js and npm verification](#updated-nodejs-and-npm-verification).
 
 | Check or command | Actual result |
 |---|---|
