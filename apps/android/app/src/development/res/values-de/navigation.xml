@@ -1,0 +1,15 @@
+<resources>
+    <string name="nav_discover">Entdecken</string>
+    <string name="nav_likes">Likes</string>
+    <string name="nav_events">Events</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_profile">Profil</string>
+    <string name="nav_tools">Entwicklungswerkzeuge</string>
+    <string name="nav_return">Zurück zur Navigationsvorschau</string>
+    <string name="nav_placeholder">Diese Funktion ist in der Vorschau nicht verfügbar.</string>
+    <string name="nav_discover_description">Vorschau des Bereichs, in dem du Menschen kennenlernst.</string>
+    <string name="nav_likes_description">Vorschau des Bereichs für Likes.</string>
+    <string name="nav_events_description">Vorschau des Bereichs für Datingprogramme und Veranstaltungen.</string>
+    <string name="nav_chats_description">Vorschau des Bereichs für Unterhaltungen.</string>
+    <string name="nav_profile_description">Vorschau des Bereichs für dein Mitgliedsprofil.</string>
+</resources>

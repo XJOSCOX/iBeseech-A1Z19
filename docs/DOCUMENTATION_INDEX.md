@@ -186,3 +186,6 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 | [docs/Tasks/Completed/P3-T019.md](Tasks/Completed/P3-T019.md) | Android Error Handling | Individual scope and evidence | P3-T019 | Completed | [Task register](Tasks/TASK_REGISTER.md) |
 | [docs/ANDROID_NETWORKING.md](ANDROID_NETWORKING.md) | Android networking | HTTPS client, health repository and validation | P3-T018 | Completed | [Environment](ANDROID_ENVIRONMENT_CONFIGURATION.md) |
 | [docs/ANDROID_ERROR_HANDLING.md](ANDROID_ERROR_HANDLING.md) | Android error handling | Backend mappings, localized errors, test and APK evidence | P3-T019 | Completed | [Networking](ANDROID_NETWORKING.md) |
+| [docs/Tasks/In Progress/P3-T020.md](Tasks/In%20Progress/P3-T020.md) | Android Navigation Foundation | Individual scope and evidence | P3-T020 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
+| [docs/Tasks/In Progress/P3-T021.md](Tasks/In%20Progress/P3-T021.md) | Physical Device Integration Testing | Individual scope and evidence | P3-T021 | In Progress | [Task register](Tasks/TASK_REGISTER.md) |
+| [docs/ANDROID_NAVIGATION.md](ANDROID_NAVIGATION.md) | Android Navigation | Development-only typed routes, restoration and test evidence | P3-T020 | Awaiting Review | [Approved destinations](APPLICATION_NAVIGATION.md) |

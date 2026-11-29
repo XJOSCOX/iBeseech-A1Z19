@@ -1,0 +1,15 @@
+<resources>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_likes">Likes</string>
+    <string name="nav_events">Events</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_tools">Development tools</string>
+    <string name="nav_return">Return to navigation preview</string>
+    <string name="nav_placeholder">This feature is not available in the preview.</string>
+    <string name="nav_discover_description">Preview the destination for meeting people.</string>
+    <string name="nav_likes_description">Preview the destination for likes.</string>
+    <string name="nav_events_description">Preview the destination for dating programs and events.</string>
+    <string name="nav_chats_description">Preview the destination for conversations.</string>
+    <string name="nav_profile_description">Preview the destination for your member profile.</string>
+</resources>

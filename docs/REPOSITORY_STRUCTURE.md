@@ -65,3 +65,5 @@ The [Android design system](ANDROID_DESIGN_SYSTEM.md) centralizes Material 3 pal
 Android networking lives in `core/network`, with the health repository in `data/repository` and its diagnostic UI under the Development source set. [Android networking](ANDROID_NETWORKING.md).
 
 The typed Android failure and message mapping lives in `core/error`. The common locale resources contain error copy and the Development source set owns connectivity labels. [Error handling](ANDROID_ERROR_HANDLING.md).
+
+The Development source set owns typed navigation in `navigation/`, reusable non-interactive destination UI in `feature/preview/` and the existing separate tools screen. [Android navigation](ANDROID_NAVIGATION.md).

@@ -60,3 +60,5 @@ Profile includes:
 - Support and safety resources.
 
 Notifications and safety resources must remain easily accessible.
+
+The P3-T020 preview implements only the ordered destination placeholders and preserves the approved functional scope for later tasks. [Android navigation](ANDROID_NAVIGATION.md).

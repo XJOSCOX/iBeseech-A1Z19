@@ -1,0 +1,31 @@
+# Android Navigation
+
+D135 authorizes a Development-only preview of the D046 order. The existing single Android module pins Navigation Compose 2.9.8 in the version catalog and uses the existing Kotlin serialization 2.2.10 compiler plugin. The Compose dependency is scoped to Development. The Android AAR metadata check passed on the approved API 29/36/36 baseline. Navigation 2.10.2 appears as an optional version advisory. [Navigation release notes](https://developer.android.com/jetpack/androidx/releases/navigation).
+
+| Order | Tab graph | Start destination |
+|---:|---|---|
+| 1 | DiscoverTab | DiscoverHome |
+| 2 | LikesTab | LikesHome |
+| 3 | EventsTab | EventsHome |
+| 4 | ChatsTab | ChatsHome |
+| 5 | ProfileTab | ProfileHome |
+
+`src/development/java/com/ibeseech/app/navigation/` owns serialized routes and IDs, tab metadata, switching rules and the Material 3 shell. `feature/preview/` renders non-interactive placeholders with provisional icons, localized titles, descriptions and availability notices. The Material 3 bar exposes selected state, uses standard touch targets, and switches to scrollable labels at narrow widths or larger font scales. The existing app shell supplies system insets and display preferences. All five icon assets and all 13 new text keys are Development-specific. Eight-language key and placeholder parity passed. Translations remain provisional.
+
+## Back and restoration
+
+Discover is the graph's start. Each tab has its own typed child graph. Selecting a different tab saves the current stack up to the root start, restores the target stack and uses single-top. Reselecting the active tab preserves the current child and does not add or pop entries. A selection for an unavailable graph is ignored. No arbitrary route string or public deep link reaches this graph.
+
+Back pops any nested destination first. Back at a non-Discover tab root returns to Discover, and Back at the Discover root delegates to Android. Jetpack Navigation's saveable controller restores the selected route and saved graph state on Activity recreation and supported Android saved-instance-state restoration. A fresh launch without saved instance state opens Discover. Actual device behavior remains part of the integration review.
+
+**Development tools** is a separate action above the tabs. Its typed route opens the existing design showcase with appearance, language and API diagnostics. Tabs are hidden while tools are open. Android Back or **Return to navigation preview** pops the tools route and reveals the previous tab. The tools ViewModel is scoped to that entry. Popping the route clears it and cancels an unfinished request. Existing DataStore preferences remain app-scoped across tabs and tool visits.
+
+## Future member access
+
+Legal acceptance and authentication will precede phone confirmation, onboarding and verification as applicable. An eligible authenticated account may enter the member graph. Unknown session or eligibility state, restricted accounts and failed checks keep the member graph unavailable. Privileged and member operations must continue to enforce backend authorization. A future Production graph requires separately authorized implementation and fails closed until these checks exist. D129 and D132 remain in force.
+
+## P3-T020 validation
+
+`gradlew.bat :app:checkDevelopmentDebugAarMetadata --console=plain` exited 0. `gradlew.bat :app:assembleDevelopmentDebug :app:testDevelopmentDebugUnitTest :app:lintDevelopmentDebug :app:assembleDevelopmentDebugAndroidTest ktlintCheck --console=plain` exited 0. All 56 unique JVM cases passed, including 53 existing cases and three navigation metadata cases. Both APKs and the Compose preview definitions compiled. Resource checks passed for 101 keys per language.
+
+Eleven instrumentation cases compiled, including six new navigation cases for tab selection, Back, tools and Activity recreation, saved state, theme and locale interaction, and isolated nested-stack restoration with an unavailable destination. Those cases are scheduled for authorized execution under P3-T021. Lint reported zero errors and 15 advisories. The 14 prior findings remain plus the optional Navigation Compose version notice. A Compose modifier-order finding was corrected before the final run. No suppressions were added.

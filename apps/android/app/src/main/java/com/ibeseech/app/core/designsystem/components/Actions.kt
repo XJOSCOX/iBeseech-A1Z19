@@ -55,12 +55,13 @@ internal fun SecondaryButton(
 internal fun FoundationTextButton(
     label: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
     TextButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.sizeIn(minHeight = DesignTokens.touchTarget),
+        modifier = modifier.sizeIn(minHeight = DesignTokens.touchTarget),
         colors = ButtonDefaults.textButtonColors(disabledContentColor = LocalFeedbackColors.current.disabledText),
     ) { Text(label) }
 }

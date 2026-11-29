@@ -13,3 +13,5 @@ Use Kotlin, Compose, Material 3, MVVM and unidirectional state flow. Organize by
 | DTOs, mappers and sources | Keep API DTOs separate from Room entities and domain models. Use small explicit mappers. Sources own transport contracts, queries and provider-specific errors. |
 
 Use scope-aware coroutine dispatch and lifecycle cancellation. Preserve secure credential storage and prevent protected cache from resurfacing after revocation or account changes. Preview all three theme modes and exercise locale, accessibility, offline and sanitized error states. Screen strings use resource keys, including quantity, content description and error text. Keep the five approved tabs. [Android architecture](ANDROID_ARCHITECTURE.md) · [Design tokens](DESIGN_TOKEN_SPECIFICATION.md) · [Errors](ERROR_HANDLING_SPECIFICATION.md).
+
+Use typed routes in the scoped Android graph and keep Development-only screens and resources in the Development source set. [Android navigation](ANDROID_NAVIGATION.md).

@@ -1,0 +1,15 @@
+<resources>
+    <string name="nav_discover">Découvrir</string>
+    <string name="nav_likes">Mentions J’aime</string>
+    <string name="nav_events">Événements</string>
+    <string name="nav_chats">Discussions</string>
+    <string name="nav_profile">Profil</string>
+    <string name="nav_tools">Outils de développement</string>
+    <string name="nav_return">Retour à l’aperçu de navigation</string>
+    <string name="nav_placeholder">Cette fonctionnalité est indisponible dans l’aperçu.</string>
+    <string name="nav_discover_description">Aperçu de l’espace pour faire des rencontres.</string>
+    <string name="nav_likes_description">Aperçu de l’espace des mentions J’aime.</string>
+    <string name="nav_events_description">Aperçu de l’espace des programmes de rencontre et des événements.</string>
+    <string name="nav_chats_description">Aperçu de l’espace des conversations.</string>
+    <string name="nav_profile_description">Aperçu de l’espace de votre profil de membre.</string>
+</resources>

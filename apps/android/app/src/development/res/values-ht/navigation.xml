@@ -1,0 +1,15 @@
+<resources>
+    <string name="nav_discover">Dekouvri</string>
+    <string name="nav_likes">Sa w renmen</string>
+    <string name="nav_events">Evènman</string>
+    <string name="nav_chats">Konvèsasyon</string>
+    <string name="nav_profile">Pwofil</string>
+    <string name="nav_tools">Zouti devlopman</string>
+    <string name="nav_return">Tounen nan apèsi navigasyon an</string>
+    <string name="nav_placeholder">Fonksyon sa a pa disponib nan apèsi a.</string>
+    <string name="nav_discover_description">Apèsi kote ou pral rankontre moun.</string>
+    <string name="nav_likes_description">Apèsi kote ou pral wè sa w renmen.</string>
+    <string name="nav_events_description">Apèsi kote ou pral jwenn pwogram rankont ak evènman.</string>
+    <string name="nav_chats_description">Apèsi kote ou pral jwenn konvèsasyon yo.</string>
+    <string name="nav_profile_description">Apèsi kote ou pral jwenn pwofil manm ou.</string>
+</resources>

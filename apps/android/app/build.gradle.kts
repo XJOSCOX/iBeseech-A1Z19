@@ -69,6 +69,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     add("developmentImplementation", libs.androidx.lifecycle.viewmodel.compose)
+    add("developmentImplementation", libs.androidx.navigation.compose)
     testImplementation(libs.junit)
     testImplementation(libs.square.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))

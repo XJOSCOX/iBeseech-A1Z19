@@ -1,0 +1,115 @@
+package com.ibeseech.app
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import androidx.navigation.compose.rememberNavController
+import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
+import com.ibeseech.app.core.localization.AppLanguage
+import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.navigation.DiscoverHome
+import com.ibeseech.app.navigation.DiscoverTab
+import com.ibeseech.app.navigation.EventsHome
+import com.ibeseech.app.navigation.EventsTab
+import com.ibeseech.app.navigation.LikesHome
+import com.ibeseech.app.navigation.LikesTab
+import com.ibeseech.app.navigation.PreviewTab
+import com.ibeseech.app.navigation.selectPreviewTab
+import kotlinx.serialization.Serializable
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class NavigationStateTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun savedStateRestoresSelectedTab() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent { IbeseechApp(dark = false, saveFailed = false) }
+        select(PreviewTab.EVENTS)
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("preview-tab-EVENTS").assertIsSelected()
+    }
+
+    @Test
+    fun tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale() {
+        val dark = mutableStateOf(false)
+        val language = mutableStateOf(AppLanguage.ENGLISH)
+        compose.setContent {
+            val current = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(current.density, fontScale = 1.6f)) {
+                FoundationLocale(language.value) { IbeseechApp(dark = dark.value, saveFailed = false) }
+            }
+        }
+        select(PreviewTab.CHATS)
+        compose.runOnIdle {
+            dark.value = true
+            language.value = AppLanguage.HAITIAN_CREOLE
+        }
+        compose.onNodeWithTag("preview-tab-CHATS").assertIsSelected()
+        compose.onNodeWithText("Apèsi kote ou pral jwenn konvèsasyon yo.").assertExists()
+    }
+
+    @Test
+    fun isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab() {
+        lateinit var controller: NavHostController
+        compose.setContent {
+            IbeseechTheme {
+                controller = rememberNavController()
+                NavHost(controller, startDestination = DiscoverTab) {
+                    navigation<DiscoverTab>(startDestination = DiscoverHome) {
+                        composable<DiscoverHome> {}
+                    }
+                    navigation<LikesTab>(startDestination = LikesHome) {
+                        composable<LikesHome> {}
+                        composable<LikesFixtureDetail> {}
+                    }
+                    navigation<EventsTab>(startDestination = EventsHome) {
+                        composable<EventsHome> {}
+                        composable<EventsFixtureDetail> {}
+                    }
+                }
+            }
+        }
+        compose.runOnIdle {
+            controller.selectPreviewTab(PreviewTab.LIKES)
+            controller.navigate(LikesFixtureDetail)
+            controller.selectPreviewTab(PreviewTab.EVENTS)
+            controller.navigate(EventsFixtureDetail)
+            controller.selectPreviewTab(PreviewTab.LIKES)
+            assertTrue(controller.currentDestination?.hasRoute<LikesFixtureDetail>() == true)
+            controller.selectPreviewTab(PreviewTab.EVENTS)
+            assertTrue(controller.currentDestination?.hasRoute<EventsFixtureDetail>() == true)
+            controller.selectPreviewTab(PreviewTab.PROFILE)
+            assertTrue(controller.currentDestination?.hasRoute<EventsFixtureDetail>() == true)
+            assertTrue(controller.popBackStack())
+            assertTrue(controller.currentDestination?.hasRoute<EventsHome>() == true)
+        }
+    }
+
+    private fun select(tab: PreviewTab) {
+        val node = compose.onNodeWithTag("preview-tab-" + tab.name)
+        if (!node.isDisplayed()) node.performScrollTo()
+        node.performClick()
+    }
+
+    @Serializable private data object LikesFixtureDetail
+
+    @Serializable private data object EventsFixtureDetail
+}
