@@ -59,3 +59,5 @@ P3-T007 adds the private database workspace to the API dependency graph. The API
 P3-T013 adopts the owner-created project under `apps/android`. It contains one `:app` module, one Gradle wrapper and one version catalog. MainActivity delegates to a small Compose surface in the base package. Android remains outside npm workspaces. [Android setup](ANDROID_FOUNDATION_SETUP.md).
 
 P3-T014 places the typed Android environment projection in `app/src/main/java/com/ibeseech/app/core/config/`. Variant resources live in `app/src/local/` and `app/src/development/`. [Android environment configuration](ANDROID_ENVIRONMENT_CONFIGURATION.md).
+
+The [Android design system](ANDROID_DESIGN_SYSTEM.md) centralizes Material 3 palettes, tokens and reusable components. The showcase is compiled from the Development source set. Local has a neutral shell.

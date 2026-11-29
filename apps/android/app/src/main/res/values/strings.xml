@@ -1,4 +1,27 @@
 <resources>
   <string name="app_name">iBeseech</string>
   <string name="app_build_version">Version %1$s (%2$d)</string>
+    <string name="foundation_loading">Loading…</string>
+    <string name="foundation_show_password">Show password</string>
+    <string name="foundation_hide_password">Hide password</string>
+    <string name="foundation_close">Close</string>
+    <string name="showcase_title">Design showcase</string>
+    <string name="showcase_detail">Development preview of reusable components.</string>
+    <string name="showcase_feedback">Feedback colors</string>
+    <string name="showcase_success">Success</string>
+    <string name="showcase_warning">Warning</string>
+    <string name="showcase_info">Information</string>
+    <string name="showcase_dialog_action">Open sample dialog</string>
+    <string name="showcase_disabled">Unavailable action</string>
+    <string name="showcase_clear">Clear sample fields</string>
+    <string name="showcase_input">Sample text</string>
+    <string name="showcase_password">Sample password</string>
+    <string name="showcase_error_field">Field with an error</string>
+    <string name="showcase_error_help">Enter an example value.</string>
+    <string name="showcase_empty">Nothing here yet</string>
+    <string name="showcase_empty_detail">An example of an empty state.</string>
+    <string name="showcase_error">Something went wrong</string>
+    <string name="showcase_error_detail">An example of an error state.</string>
+    <string name="showcase_dialog_title">Sample dialog</string>
+    <string name="showcase_dialog_detail">This dialog demonstrates the shared component.</string>
 </resources>
