@@ -1,5 +1,7 @@
 # Database Architecture
 
+P3-T004 covers project isolation and credential prerequisites. Use a direct or session endpoint as the migration candidate and initially prefer session mode for IPv4 runtime access. The verified local candidate uses the transaction pooler for runtime and the session pooler for migrations. Connectivity, least-privilege roles, exact Prisma configuration and migrations remain separately validated. [Connection strategy](SUPABASE_DEVELOPMENT_SETUP.md#local-credentials-after-creation).
+
 D097 uses hosted Supabase as the primary Development database. Use reviewed Prisma migrations and approved version-controlled SQL in one history. Avoid routine permanent duplicate databases. Destructive changes, resets and data deletion require explicit authorization. Use temporary isolated tests for destructive migrations or concurrency that cannot safely be tested against shared Development.
 
 D092 defines [transaction, UPSERT and idempotency standards](DATABASE_OPERATION_STANDARDS.md). The [proposed repository layout](REPOSITORY_STRUCTURE.md) retains a single authoritative migration history.

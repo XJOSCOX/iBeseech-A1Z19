@@ -1,5 +1,7 @@
 # Infrastructure Architecture
 
+D108 authorizes the owner to create the dedicated `ibeseech-dev` project on Free. Dashboard verification confirmed the owner-created project is Free in West US (Oregon) with all listed paid add-ons disabled. Oregon is intended for future Render deployment, subject to confirmation in its separate task. [Supabase Development setup](SUPABASE_DEVELOPMENT_SETUP.md).
+
 D086 prefers Render for the modular monolith. D097 establishes one primary hosted Supabase database and Render backend for Development, restricted to the owner and testing partner. Implement and run applicable automated tests locally. Docker is available when technically necessary. A continuously running local database or duplicate hosted database is not required for routine work. Staging is access-restricted, separated from production and representative enough to test recovery, trusted origin and reconnect. Production requires separate approval and always-on auth, messaging, presence and Hot Match. Keep backend API, separate public website and separate Founder Center deployment artifacts. Only the trusted edge can route staff ingress. Proposed public names are ibeseech.com, api.ibeseech.com and media.ibeseech.com for authorized content. No predictable administrative subdomain. Development/staging endpoints restricted and excluded from indexing.
 
 | Option | Pricing and limitations | Security, resilience and scale | Recommendation |

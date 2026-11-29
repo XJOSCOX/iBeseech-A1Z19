@@ -1,5 +1,7 @@
 # Configuration Inventory
 
+P3-T004 maps the existing nine core, database and Supabase settings to the hosted Development profile. The Oregon pooler settings passed redacted validation in the ignored local file. OD-057 and protected controls retain their existing status. [Setup guide](SUPABASE_DEVELOPMENT_SETUP.md).
+
 P3-T003 implements the [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#p3-t003-implemented-contract). This is a runtime parsing contract only. It grants no staff settings changes, admissions, provider readiness or market authorization.
 
 D088 places protected rules above environment availability and Founder Center operational activation. The [environment specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md) defines startup validation, fail-closed controls, deployment settings and secret boundaries. Configurable ranges and exact publication scopes remain pending.
