@@ -1,0 +1,11 @@
+# Matchmaking Architecture
+
+D090 separates P7 from P16. P7 uses ordinary discovery with a versioned eligibility contract that has no dependency on the advanced compatibility service. OD-035's architectural dependency is addressed by the dependency direction below. Scoring weights and measurable acceptance still require owner approval and synthetic evidence, so OD-035 remains Open.
+
+1. Load a versioned viewer eligibility snapshot. Exclude restricted, inactive, blocked either way, invisible, age-ineligible, unverified or geographically unavailable accounts. Apply reciprocal mandatory preferences with no commercial override.
+2. Exclude self, existing matches, already liked and previously passed profiles under existing approved rules. A valid rewind can change the pass state. Never reintroduce excluded profiles through cache or pagination.
+3. Rank eligible candidates using approved coarse proximity, basic flexible preference fit and fair exposure. Maintain isolated score components and record a policy version. Use a deterministic tie key based on viewer/candidate and snapshot, then a stable ID. Preserve membership behavior and keep precise distance out of the response.
+4. Use signed keyset cursors bound to viewer, filter revision, and ranked snapshot/version. Revalidate on serving and before decisions. Duplicate-free paging or a restart on version invalidation. When empty, expose actionable broad guidance and optional review of flexible settings without auto-expansion.
+5. Atomic directed decision and canonical mutual pair creation must serialize races, honor newly committed blocks/restrictions, and emit one durable match event. No paid Hot Match preference.
+
+P16 augments eligible candidate ranking through a versioned scorer using approved intentions, relationship structure, family goals, interests, lifestyle, questionnaire, values and communication preferences. Missing data remains a managed unknown, never silently an adverse fact. Exact weights, normalization, fair exposure bounds, abuse protections, explanation text and launch criteria remain OD-035/036/047. Compatibility scores make no relationship-success guarantee. [Privacy controls](SECURITY_IMPLEMENTATION_SPECIFICATION.md) · [Hot Match](HOT_MATCH_TECHNICAL_SPECIFICATION.md).

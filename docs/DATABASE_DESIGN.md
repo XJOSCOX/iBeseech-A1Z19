@@ -1,5 +1,7 @@
 # Database Design
 
+D085/D086 establish the current logical model and migration design in [Database Architecture](DATABASE_ARCHITECTURE.md). This baseline retains conceptual ownership and product constraints. Concrete migrations and local recovery evidence remain gated.
+
 P2 must design authenticated provider identities and ownership-verified linking, contact confirmations, legal version/language/acknowledgment and server timestamps, secure OTP state, session and device records and resumable onboarding. Store physical location, normal dating location, selected discovery location and event region as distinct concepts subject to privacy, retention and authorization. Exact schema and contracts remain open. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
 
 Model two independently tracked public verification statuses and their dependencies, separate registration contact confirmations and internal screening outcomes, restricted evidence references, case and reviewer independence, appeal outcomes, action and configuration history and expiring delegations. Keep permission assignments separate from membership and account eligibility. P2 owns the schema, technical transitions, retention and lawful redaction design. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md) · [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).

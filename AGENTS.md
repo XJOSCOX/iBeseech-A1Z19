@@ -64,3 +64,7 @@ Preserve all previously approved phase-level operating instructions.
 The task-driven methodology supplements and strengthens the existing vertical development methodology.
 
 Use the [task register](docs/Tasks/TASK_REGISTER.md), [task template](docs/Tasks/TASK_TEMPLATE.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md). Final P0 approval does not authorize P1, an implementation task, paid infrastructure or real-user activation.
+
+## P2 architecture boundaries
+
+Follow the [P2 architecture approval record](docs/P2_ARCHITECTURE_APPROVAL_RECORD.md) and [readiness assessment](docs/P2_READINESS_ASSESSMENT.md). Preserve four isolated environments and separate iBeseech identity, database and storage. Protected rules take precedence over environment availability and Founder Center operational settings. Keep sensitive activations fail closed. Keep the private administration path and all credential values out of Git, logs and client configuration. The private gateway requires staff identity, MFA, server-side authority and independently reviewed origin isolation. Do not expose privileged mutation routes before P5 controls are enforceable and tested. P3 and each implementation task require separate authorization after final P2 acceptance.

@@ -1,5 +1,7 @@
 # Staff Security and Emergency Access Specification
 
+D087 confirms the [private gateway](PRIVATE_ADMINISTRATION_GATEWAY.md) flow, approved token/session defaults and scoped revocation authority. Emergency access, precise scopes and hosted isolation evidence remain gated.
+
 D042 approves these requirements. Independent approval design, production recovery procedures and succession still need legal and security review.
 
 ## P0.6.7 — Staff security and emergency access

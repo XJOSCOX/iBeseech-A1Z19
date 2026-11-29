@@ -1,5 +1,7 @@
 # Authentication and Account Lifecycle Specification
 
+D086 prefers Supabase Auth conditionally. The [authentication architecture](AUTHENTICATION_ARCHITECTURE.md) records documented support and outstanding OTP, claims, linking and session compatibility evidence. Product requirements below remain controlling.
+
 D044 approves this member flow. The three primary methods are email OTP, Google and phone SMS OTP. Passkeys, MFA and recovery are separate security capabilities. Keep contact confirmations separate from public verification and from method availability. Providers and production configuration await approval.
 
 ## P0.7.2 — Authentication and account lifecycle

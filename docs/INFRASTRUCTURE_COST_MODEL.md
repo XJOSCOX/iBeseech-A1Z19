@@ -1,0 +1,19 @@
+# Infrastructure Cost Model
+
+USD/month public-list reference dated 2026-11-29. Planning estimates, not quotes, spend approval or forecasts. Known unit inputs: Render web/worker $7 (512 MiB) or $25 (2 GiB), small Key Value $10. Supabase Pro starts $25; project compute, PITR, egress and MAU overage affect scaling. AWS SES illustrative outbound $0.10/1,000 before attachments/add-ons. Standard R2 $0.015/GB-month, $4.50/million Class A and $0.36/million Class B before allowances. Internet R2 egress is listed free, but API/backend/other services may bill transfer. FCM listed no-cost and compute/transfer separate. [Source register](P2_SOURCE_REGISTER.md).
+
+| Scenario | Monthly compute/platform assumptions | Fixed reference | Usage input and modeled component | Modeled subtotal |
+|---|---|---:|---|---:|
+| Local development | Existing local machine, Docker Engine and synthetic fixtures | $0 incremental hosted | Electricity/device time/Docker Desktop eligibility unpriced | $0 hosted |
+| Hosted Dev | Two $7 services, one $10 cache, one $25 DB/Auth allowance | $49 | 1k email + 5 GB R2, no synthetic SMS or verification sends | $49.18 |
+| Staging | Three $7 services, one $10 cache, one $25 DB/Auth allowance | $56 | 2k email + 10 GB R2 | $56.35 |
+| Closed alpha | Three $7 services, one $10 cache, one $25 DB/Auth allowance | $56 | 5k email + 25 GB R2 + 0.05M A and 0.5M B | $57.28 |
+| Regional beta | Two $25 services, one $7 with one $10 cache and $25 DB/Auth allowance | $92 | 25k email + 100 GB R2 + 0.5M A and 5M B | $100.05 |
+| Early production | Four $25 services, $10 cache reference, $25 DB/Auth allowance | $135 | 100k email + 500 GB + 2M A and 20M B | $168.70 |
+| Growth sensitivity | Ten $25 services, $10 cache floor and $25 DB/Auth floor | $285 | 500k email + 2,000 GB + 10M A and 100M B | $446.00 |
+
+Round to cents; omit allowances for conservative storage unit arithmetic. Treat fixed baseline as individual scenario, not shared projects. If stages overlap, add separate environments. These are component illustrations, not proof that the selected size supports a cohort. Upgrade cache, DB, connection plans, workspace, bandwidth, backup, observability, regional duplicate workloads and failover from measured demand. Render free web idle and Supabase Free project pausing make free tiers unsuitable as production dependencies. Provider trials and free tiers are conditional and do not establish approved commercial terms.
+
+Budget real processing separately. US Twilio Verify example is $0.05 per successful authentication plus $0.0083 per sent SMS, so 1,000 successful challenges and 1,200 sends add about $59.96. Veriff public ID plan reference $0.80/check with $49 monthly minimum, so 1,000 checks would cost at least $800 under that tier. This is an ID sensitivity, not the approved photo/video workflow price. Model targeted screening as volume times eligible quote plus access fees, manual review and escalation. There is no validated lawful quote. Model support/moderation staffing separately in [financial model](FINANCIAL_MODEL.md). Google Play lists 15% fee for auto-renewing subscriptions under standard terms, yielding about $5.09/$8.49 per Gold/Platinum month before tax, refund and other costs. Add separate forecast terms for tax, refunds, fraud and regional conversion. Apple costs remain future.
+
+Capacity input example for sizing only: 1,000 concurrent foreground sockets at 30-second heartbeat add about 33 heartbeat writes/sec before fan-out; 10,000 add about 333/sec. Measure message rate, fan-out per authorized recipient, queue wait, payload, expiry churn and tail latency. Where portable plans require self-management, include patching, backup, outage response and staffing; no price-only substitution. OD-041/047 and D080 remain gating. [Provider evaluation](PROVIDER_EVALUATION_REGISTER.md).

@@ -1,5 +1,7 @@
 # Public Website Specification
 
+D087 keeps any private administration entry out of public navigation and requires independent browser-origin validation on the public application. See the [private gateway](PRIVATE_ADMINISTRATION_GATEWAY.md).
+
 D050 approves a public informational website at ibeseech.com. Provider, hosting, SEO implementation and regional waitlist activation remain subject to separate decisions.
 
 ## P0.7.8 — Public website

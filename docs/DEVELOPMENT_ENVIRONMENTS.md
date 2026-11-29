@@ -1,5 +1,7 @@
 # Development Environments
 
+D088 requires the [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md) and dual-layer activation. Local first, with separately approved remote need and procurement. Keep independent iBeseech data, credentials and identity projects.
+
 P3 establishes the approved development foundation after P2 design and phase authorization. Earlier dating functionality runs with authorized test accounts and synthetic data only. Treat infrastructure provisioning, real-user data and production activation as separate approved actions. [Release Gates](RELEASE_GATE_SPECIFICATION.md).
 
 D053 approves four planned isolated environments and gated synthetic development defaults. Environment-specific provisioning and technical contracts remain open.

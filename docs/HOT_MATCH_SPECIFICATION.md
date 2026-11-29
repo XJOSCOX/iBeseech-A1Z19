@@ -1,5 +1,7 @@
 # Hot Match Specification
 
+D090 defines [technical state, concurrency and recovery contracts](HOT_MATCH_TECHNICAL_SPECIFICATION.md) without changing event policies. Open OD-029–034 edge cases remain gated.
+
 Android Events exposes approved event flows. Keep event region distinct from physical, ordinary dating and selected discovery locations. Registration and Level 1 verification gates still apply. Synthetic testing uses isolated environments. D026 schedule, reminder, queue and consent policies carry forward. [Onboarding Specification](ONBOARDING_SPECIFICATION.md) · [Development Environments](DEVELOPMENT_ENVIRONMENTS.md).
 
 The existing photo-verified eligibility requirement uses mandatory free Level 1 Photo Verified. Level 2 Identity Verified is optional by default and is not a general Hot Match prerequisite. No new public screening badge, paid screening priority or schedule change. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).

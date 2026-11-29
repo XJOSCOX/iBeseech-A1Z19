@@ -1,5 +1,7 @@
 # Discovery Specification
 
+D090 defines [P7 architecture independent of P16](MATCHMAKING_ARCHITECTURE.md). Exact scoring and measurable criteria remain pending. Protected reciprocal requirements and eligibility apply before ranking.
+
 Use foreground phone location as the primary physical input with approximate permission and a safe manual fallback. Treat physical, ordinary dating, selected discovery and event locations separately. Free is local, Gold gains location change and worldwide discovery, and Platinum also gains multiple discovery locations. Fallback cannot bypass tier, event or market restrictions. [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
 
 Require adult eligibility and Level 1 Photo Verified before discovery or likes. Each tier can filter to Identity Verified members at no extra cost. Targeted screening is internal and supplies no public badge or ranking boost. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).

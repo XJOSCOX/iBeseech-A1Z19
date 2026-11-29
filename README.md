@@ -1,6 +1,6 @@
 # iBeseech
 
-Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0 planning and P0.10 are Complete. P1 is Complete and owner-accepted. P2–P33 remain Planned and separately gated. Read the [P1 final approval](docs/P1_FINAL_APPROVAL_RECORD.md), [P0 final approval](docs/P0_FINAL_APPROVAL_RECORD.md), [deferral register](docs/P0_DEFERRAL_REGISTER.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md).
+Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0 planning and P0.10 are Complete. P1 is Complete and owner-accepted. P2 architecture direction is owner-approved. Documentation awaits independent review and explicit final owner acceptance. P3–P33 remain Planned and separately gated. Read the [P1 final approval](docs/P1_FINAL_APPROVAL_RECORD.md), [P0 final approval](docs/P0_FINAL_APPROVAL_RECORD.md), [deferral register](docs/P0_DEFERRAL_REGISTER.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md).
 
 Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni LLC is the intended operating company. Corporate diligence, trademark clearance, slogan approval and visual identity remain outstanding. All target markets remain Disabled pending individual approval.
 
@@ -117,3 +117,29 @@ Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni 
 - [p1 research source register](docs/P1_RESEARCH_SOURCE_REGISTER.md)
 - [p1 research report](docs/P1_RESEARCH_REPORT.md)
 - [P1 final approval record](docs/P1_FINAL_APPROVAL_RECORD.md)
+
+## P2 technical architecture
+
+- [Android Architecture](docs/ANDROID_ARCHITECTURE.md)
+- [API Architecture](docs/API_ARCHITECTURE.md)
+- [Authentication Architecture](docs/AUTHENTICATION_ARCHITECTURE.md)
+- [Database Architecture](docs/DATABASE_ARCHITECTURE.md)
+- [Environment Configuration Specification](docs/ENVIRONMENT_CONFIGURATION_SPECIFICATION.md)
+- [Founder Center Architecture](docs/FOUNDER_CENTER_ARCHITECTURE.md)
+- [Hot Match Technical Specification](docs/HOT_MATCH_TECHNICAL_SPECIFICATION.md)
+- [Infrastructure Architecture](docs/INFRASTRUCTURE_ARCHITECTURE.md)
+- [Infrastructure Cost Model](docs/INFRASTRUCTURE_COST_MODEL.md)
+- [Matchmaking Architecture](docs/MATCHMAKING_ARCHITECTURE.md)
+- [Media Storage Architecture](docs/MEDIA_STORAGE_ARCHITECTURE.md)
+- [P2 Architecture Approval Record](docs/P2_ARCHITECTURE_APPROVAL_RECORD.md)
+- [P2 Owner Decision Brief](docs/P2_OWNER_DECISION_BRIEF.md)
+- [P2 Readiness Assessment](docs/P2_READINESS_ASSESSMENT.md)
+- [P2 Reconciliation Report](docs/P2_RECONCILIATION_REPORT.md)
+- [P2 Source Register](docs/P2_SOURCE_REGISTER.md)
+- [Payment Architecture](docs/PAYMENT_ARCHITECTURE.md)
+- [Private Administration Gateway](docs/PRIVATE_ADMINISTRATION_GATEWAY.md)
+- [Provider Evaluation Register](docs/PROVIDER_EVALUATION_REGISTER.md)
+- [Real-Time Architecture](docs/REALTIME_ARCHITECTURE.md)
+- [Security Implementation Specification](docs/SECURITY_IMPLEMENTATION_SPECIFICATION.md)
+- [Technical Acceptance Specification](docs/TECHNICAL_ACCEPTANCE_SPECIFICATION.md)
+- [Technology Stack](docs/TECHNOLOGY_STACK.md)

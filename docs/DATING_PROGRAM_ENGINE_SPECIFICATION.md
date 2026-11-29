@@ -1,5 +1,7 @@
 # Dating Program Engine Specification
 
+Use the [Hot Match technical specification](HOT_MATCH_TECHNICAL_SPECIFICATION.md) for D090 reference contracts, with independently approved policies for other programs.
+
 Enforce approved public Level 1 Photo Verified and adult eligibility. Apply lawful account restrictions while keeping private screening evidence outside event data and operations. P0.4 schedule, role boundaries, consent and activation rules carry forward. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
 
 Program and event-region activation remain distinct from market lifecycle and readiness approval. A market toggle cannot authorize participation on its own. P0.5 adds localization and market-level availability. The P0.4 regional scheduling, entitlement and consent rules still apply. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).

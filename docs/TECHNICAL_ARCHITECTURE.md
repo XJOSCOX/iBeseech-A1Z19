@@ -1,18 +1,18 @@
 # Technical Architecture
 
-D043 sets Android-first client sequencing with one shared backend and separate public and staff clients. Android can launch independently of iOS and member web completion. Technology and provider proposals below remain for P2. D053 plans Local development, Development, Staging and Production with isolated credentials and data. [Client Platform Strategy](CLIENT_PLATFORM_STRATEGY.md) · [Development Environments](DEVELOPMENT_ENVIRONMENTS.md).
+P2 architecture direction is owner-approved under D085–D091. Documentation awaits independent review and explicit final owner acceptance. P3–P33 remain Planned and separately gated. [P2 architecture approval record](P2_ARCHITECTURE_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md). [Current technology stack](TECHNOLOGY_STACK.md).
+
+D043 sets Android-first client sequencing with one shared backend and separate public and staff clients. Android can launch independently of iOS and member web completion. P2 direction and conditional provider status are recorded in D085–D091. D053 plans Local development, Development, Staging and Production with isolated credentials and data. [Client Platform Strategy](CLIENT_PLATFORM_STRATEGY.md) · [Development Environments](DEVELOPMENT_ENVIRONMENTS.md).
 
 Use separate replaceable interfaces for photo/video verification, liveness, government ID, age assurance and targeted screening. P2 owns contracts, deployment, monitoring and migration design. No provider is selected or activated. Keep provider credentials outside Founder Center. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
 
-P2 must design independently configurable geographic availability, versioned policy and locale data, separate device-language defaults and dating location, and server-side readiness enforcement. Country availability must be configurable. Preserve the approved event time model and protected account access under market restrictions. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
+The technical design must support independently configurable geographic availability, versioned policy and locale data, separate device-language defaults and dating location, and server-side readiness enforcement. Country availability must be configurable. Preserve the approved event time model and protected account access under market restrictions. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 
-D026 defines reusable product policies and server-authoritative timing, state and recovery outcomes. P2 must specify technical architecture, transaction boundaries, retries, monitoring and capacity. [Dating Program Engine](DATING_PROGRAM_ENGINE_SPECIFICATION.md).
+D026 defines reusable product policies and server-authoritative timing, state and recovery outcomes. [Hot Match technical contracts](HOT_MATCH_TECHNICAL_SPECIFICATION.md) define the architecture and transaction design. Capacity evidence remains pending. [Dating Program Engine](DATING_PROGRAM_ENGINE_SPECIFICATION.md).
 
-The server enforces the approved [staff authorization architecture](P0_GOVERNANCE_APPROVAL_RECORD.md) separately from membership entitlements. Package and individual grants remain subject to protected role boundaries, scope, expiry and immediate revocation. Technology and implementation decisions remain for P2.
+The server enforces the approved [staff authorization architecture](P0_GOVERNANCE_APPROVAL_RECORD.md) separately from membership entitlements. Package and individual grants remain subject to protected role boundaries, scope, expiry and immediate revocation. Detailed capability mappings and implementation evidence remain open.
 
-Status: Planning baseline v1.0 — proposals require owner approval.
-
-D057 below is the current recommended stack for P2 evaluation. Supabase is a database hosting recommendation and an authentication candidate. Backend hosting and service topology remain open. Apple/Google billing and Stripe are separate candidates where permitted and require their own review. Independent environments and server-owned permissions and entitlements still apply.
+D057 below is the historical P0.8 recommendation. D085–D091 now define current direction and validation gates. Independent environments and server-owned permissions and entitlements still apply.
 
 ## P0.8.4 — Technical architecture direction
 
@@ -48,4 +48,4 @@ Keep the technology stack classified as recommended and pending final P2 archite
 
 Do not provision services or select paid plans.
 
-D057 supplies the current recommended candidate list for P2. D055 brings Android and administration integration into P3 and server-side entitlement foundations before P19. Define the minimal entitlement contract during foundation work and validate the ordinary discovery and Hot Match integration contracts before dependent implementation.
+D057 supplied the P0.8 candidate list for P2. D055 brings Android and administration integration into P3 and server-side entitlement foundations before P19. Define the minimal entitlement contract during foundation work and validate the ordinary discovery and Hot Match integration contracts before dependent implementation.

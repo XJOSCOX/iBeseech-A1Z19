@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2 architecture direction is owner-approved under D085–D091. Documentation awaits independent review and explicit final owner acceptance. P3–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -88,6 +88,13 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D082 | Real-time functionality across applicable member and authorized staff surfaces | Owner-approved requirement. Existing privacy, authorization and entitlement controls apply. P2 architecture and provider remain open. |
 | D083 | Accept completed P1 competitive research and all 90 feature adoption dispositions | Owner-approved on 2026-11-29. P1 Complete and OD-004 Resolved. Improve entries are design directions subject to detailed specification and applicable implementation approval. |
 | D084 | Adopt REC-076 regional availability readiness checklist | Owner-approved on 2026-11-29. Measurable criteria and separate owner approval per market remain pending. All 12 markets remain Disabled. |
+| D085 | Approve modular monolith and technology stack direction | Owner-approved. PostgreSQL/PostGIS, NestJS/Fastify/TypeScript, Prisma and native Android first. Exact compatible pins and runtime proof pending. |
+| D086 | Approve initial Supabase database hosting, preferred conditional providers and isolated infrastructure | Owner-approved direction. Supabase Auth, Render and R2 require applicable validation. Redis/BullMQ and platform push direction documented. No procurement or activation. |
+| D087 | Approve Private Administration Gateway and separate Founder Center | Owner-approved. Private entry on ibeseech.com, session-bound five-minute single-use access, mandatory MFA, 15-minute idle and eight-hour hard duration. Hosted assurance and scopes remain gated. |
+| D088 | Approve protected, environment and operational configuration hierarchy | Owner-approved. Dual-layer activation and independent readiness, eligibility and approval gates fail closed. |
+| D089 | Approve D082 real-time architecture direction | Owner-approved. Backend-controlled authenticated WebSockets, durable outbox and authorized projections. Presence timing defaults remain proposed. |
+| D090 | Approve independent P7 discovery architecture and reusable event technical direction | Owner-approved. P7 independent of P16. PostgreSQL authoritative for Hot Match. Ranking weights, event edge-case policies and evidence pending. |
+| D091 | Preserve security findings, controlled delivery and acceptance boundary | Owner-approved. P4/P5 privileged changes gated. AUD-001/002/003 remain open, as do financial, activation and task gates. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -155,3 +162,7 @@ On 2026-11-29 the owner accepted the complete P0 baseline and proposed deferrals
 ## P1 confirmation record
 
 On 2026-11-29 the owner approved the P1 research scope (D081), required real-time updates (D082), accepted the findings and recommendation dispositions (D083), and approved REC-076 (D084). D082 retains privacy, authorization, entitlements, consent and launch exclusions. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md) · [Real-time requirements](REALTIME_FEATURE_RESEARCH.md).
+
+## P2 confirmation record
+
+P2 architecture direction is owner-approved under D085–D091. Documentation awaits independent review and explicit final owner acceptance. P3–P33 remain Planned and separately gated. D085–D091 record the owner-approved design direction dated 2026-11-29. Preserve D082, D084, historical decisions and all original deferrals. [P2 architecture approval record](P2_ARCHITECTURE_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md).

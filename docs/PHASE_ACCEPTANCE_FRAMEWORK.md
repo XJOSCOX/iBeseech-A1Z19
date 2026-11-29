@@ -1,5 +1,7 @@
 # Phase Acceptance Framework
 
+P2 [readiness assessment](P2_READINESS_ASSESSMENT.md) and [technical acceptance specification](TECHNICAL_ACCEPTANCE_SPECIFICATION.md) provide the current design evidence and planned tests. P3 and the first task remain separately authorized only after independent review and final P2 acceptance.
+
 From P3, accept required tasks before accepting their feature, then accept required features, phase tests and gates before closing the phase. Each task needs local evidence, independent review and recorded owner acceptance. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task template](Tasks/TASK_TEMPLATE.md).
 
 Use the [Requirements Traceability Matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md) for planned verification and the [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) for unapproved criteria and blocking evidence. P0.9 audit evidence applies to documentation. Application implementation, tests and activation require separate records.

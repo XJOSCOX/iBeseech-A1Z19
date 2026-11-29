@@ -1,6 +1,6 @@
 # P1 Competitive Research Report
 
-**P1 is Complete and owner-accepted.** The owner approved scope under D081, real-time functionality under D082 and the research and all 90 dispositions under D083–D084. Evidence cutoff and acceptance date are 2026-11-29. OD-004 is Resolved. P2 remains Planned and separately gated. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md).
+**P1 is Complete and owner-accepted.** The owner approved scope under D081, real-time functionality under D082 and the research and all 90 dispositions under D083–D084. Evidence cutoff and acceptance date are 2026-11-29. OD-004 is Resolved. At final P1 acceptance P2 was Planned. For current status see the [P2 readiness assessment](P2_READINESS_ASSESSMENT.md). [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md).
 
 ## Scope and deliverables
 

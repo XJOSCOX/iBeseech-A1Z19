@@ -1,5 +1,7 @@
 # Real-Time Feature Research
 
+D089 records the later [real-time architecture](REALTIME_ARCHITECTURE.md). This research retains evidence limitations and historical alternatives. Provider readiness and proposed timing targets remain gated.
+
 P1 desk research, 2026-11-29. UI behavior and public descriptions are evidence only for the documented audience or client. No competitor WebSockets, Redis, Firebase, event transport, sync protocol or delivery SLA was verified. [Source register](P1_RESEARCH_SOURCE_REGISTER.md).
 
 | Research dimension | Observable behavior or source evidence | Limitation |

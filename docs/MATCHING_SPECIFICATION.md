@@ -1,5 +1,7 @@
 # Matching Specification
 
+D090 defines [independent P7 eligibility and ranking architecture](MATCHMAKING_ARCHITECTURE.md). Advanced P16 scoring and measurable criteria remain gated.
+
 D045 adds geographic proximity alongside compatibility and reciprocal mandatory preferences. Protect precise coordinates and preserve the D026 event pairing rules. Selected discovery location does not establish physical or event eligibility. [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
 
 Check adult eligibility and Level 1 Photo Verified before dating matches and honor any free Identity Verified preference. Identity Verified status is optional by default and does not create paid matchmaking priority. Preserve D026 event pairing rules and consent. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).

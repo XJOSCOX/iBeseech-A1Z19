@@ -111,7 +111,7 @@ Infrastructure credentials, encryption keys, payment secrets, OAuth secrets, sto
 
 Establish a separate secured web administration application.
 
-Proposed subdomain: admin.ibeseech.com, subject to infrastructure approval.
+D087 supersedes the previous predictable-subdomain proposal. Use the [Private Administration Gateway](PRIVATE_ADMINISTRATION_GATEWAY.md) with a privately configured path under ibeseech.com and a separate application. Hosted privilege remains gated on same-origin security review. See the [Founder Center architecture](FOUNDER_CENTER_ARCHITECTURE.md).
 
 Do not include staff administration inside the ordinary Android dating application at launch.
 
