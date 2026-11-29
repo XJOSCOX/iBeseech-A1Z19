@@ -1,6 +1,6 @@
 # Phase Dependency Matrix
 
-P0 is Complete. P1–P33 remain Planned and separately gated. The hard-predecessor graph is unchanged. From P3, execution requires individually authorized tasks with one active task. P4/P5 and P7/P16 findings remain open. [Deferral register](P0_DEFERRAL_REGISTER.md) · [Task workflow](Tasks/TASK_WORKFLOW.md).
+P0 is Complete. P1 research awaits independent review and owner acceptance. P2–P33 remain Planned and separately gated. The hard-predecessor graph is unchanged. From P3, execution requires individually authorized tasks with one active task. P4/P5 and P7/P16 findings remain open. [Deferral register](P0_DEFERRAL_REGISTER.md) · [Task workflow](Tasks/TASK_WORKFLOW.md).
 
 P0.9 leaves P0–P33 and the hard-predecessor graph intact. Use the [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) for phase-specific blockers, including OD-014 for privileged P4 settings before P5 safeguards and OD-035 for P7 ranking before P16. [Readiness assessment](P0_FINAL_READINESS_ASSESSMENT.md).
 
@@ -10,7 +10,7 @@ D056 preserves P0–P33. Hard predecessor means completion and acceptance before
 
 | Phase | Hard predecessors | Scope | Required approved inputs | Expected deliverable | Completion criterion | Activation restriction | Outstanding decisions |
 |---|---|---|---|---|---|---|---|
-| P0 | — | Vision, governance and business model | Owner decisions and audit | Approved planning baseline, consolidation and final owner approval | P0.9 reconciled and P0.10 explicitly approved | Planning only | P0 complete. Approved deferrals carry forward. P1 awaits separate authorization |
+| P0 | — | Vision, governance and business model | Owner decisions and audit | Approved planning baseline, consolidation and final owner approval | P0.9 reconciled and P0.10 explicitly approved | Planning only | P0 complete. Approved deferrals carry forward. P1 research awaits final acceptance under OD-004 |
 | P1 | P0 | Competitive research and feature analysis | Accepted P0 and research scope | Source-backed feature and competitive analysis | Review findings and feature analysis | Research only | Research evidence and priorities |
 | P2 | P1 | Technical architecture, UI/UX and implementation specifications | P0 decisions and P1 findings | Approved architecture, interface and phase contracts | Architecture and implementation scope approved | Design only | Stack, contracts, providers and measurable criteria |
 | P3 | P2 | Application and data foundation | Approved P2 foundation design and D058 | Installable Android shell, backend, DB and administration shells | Demonstrate locally testable shells and database | Approved development connectivity only | Provisioning approval, exact tooling and schema |

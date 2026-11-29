@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 research awaits independent review and owner acceptance. P2–P33 remain Planned and separately gated. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -84,6 +84,8 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D078 | [Central task register](Tasks/TASK_REGISTER.md) | P0.10.8 owner-approved. |
 | D079 | [Permanent Codex instructions](../AGENTS.md) | P0.10.9 owner-approved. |
 | D080 | [Financial authorization](RELEASE_GATE_SPECIFICATION.md) | P0.10.10 owner-approved. |
+| D081 | Approve P1.1–P1.10 scope and ten named competitors | Scope owner-approved. Research completed, awaiting independent review and explicit owner acceptance under OD-004. |
+| D082 | Real-time functionality across applicable member and authorized staff surfaces | Owner-approved requirement. Existing privacy, authorization and entitlement controls apply. P2 architecture and provider remain open. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -147,3 +149,7 @@ The owner approved P0.9.1–P0.9.8 on 2026-11-29 under D063–D070. P0.9 preserv
 ## P0.10 confirmation record
 
 On 2026-11-29 the owner accepted the complete P0 baseline and proposed deferrals and approved mandatory task-driven development under D071–D080. OD-056 closes following documentation validation. OD-001–OD-055 remain Open with their gates intact. D073–D079 require explicit authorization for each implementation task from P3, one active task and separate independent review and owner acceptance. D080 requires explicit owner financial approval. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Deferral register](P0_DEFERRAL_REGISTER.md).
+
+## P1 confirmation record
+
+On 2026-11-29 the owner approved the P1 research scope and expressly required real-time member and authorized staff updates. D081 is scope approval, not acceptance of the research outcome. D082 preserves privacy, authorization, entitlements, consent and launch exclusions. [Research report](P1_RESEARCH_REPORT.md) · [Real-time requirements](REALTIME_FEATURE_RESEARCH.md).

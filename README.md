@@ -1,6 +1,6 @@
 # iBeseech
 
-Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0 planning and P0.10 are Complete. P1–P33 remain Planned and separately gated. Read the [final approval](docs/P0_FINAL_APPROVAL_RECORD.md), [deferral register](docs/P0_DEFERRAL_REGISTER.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md).
+Planning documentation. Start with the [master specification](docs/MASTER_PRODUCT_SPECIFICATION.md), [document index](docs/DOCUMENTATION_INDEX.md) and [final P0 readiness assessment](docs/P0_FINAL_READINESS_ASSESSMENT.md). P0 planning and P0.10 are Complete. P1 research is complete and awaits independent review and explicit owner acceptance. P2–P33 remain Planned and separately gated. Read the [final approval](docs/P0_FINAL_APPROVAL_RECORD.md), [deferral register](docs/P0_DEFERRAL_REGISTER.md) and [task workflow](docs/Tasks/TASK_WORKFLOW.md).
 
 Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni LLC is the intended operating company. Corporate diligence, trademark clearance, slogan approval and visual identity remain outstanding. All target markets remain Disabled pending individual approval.
 
@@ -103,3 +103,16 @@ Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni 
 - [Tasks/Backlog/README](docs/Tasks/Backlog/README.md)
 - [Tasks/In Progress/README](docs/Tasks/In%20Progress/README.md)
 - [Tasks/Completed/README](docs/Tasks/Completed/README.md)
+
+## P1 competitive research
+
+- [competitor profiles](docs/COMPETITOR_PROFILES.md)
+- [competitive pricing matrix](docs/COMPETITIVE_PRICING_MATRIX.md)
+- [competitive feature matrix](docs/COMPETITIVE_FEATURE_MATRIX.md)
+- [authentication ux research](docs/AUTHENTICATION_UX_RESEARCH.md)
+- [realtime feature research](docs/REALTIME_FEATURE_RESEARCH.md)
+- [competitive safety research](docs/COMPETITIVE_SAFETY_RESEARCH.md)
+- [market opportunity analysis](docs/MARKET_OPPORTUNITY_ANALYSIS.md)
+- [feature adoption register](docs/FEATURE_ADOPTION_REGISTER.md)
+- [p1 research source register](docs/P1_RESEARCH_SOURCE_REGISTER.md)
+- [p1 research report](docs/P1_RESEARCH_REPORT.md)

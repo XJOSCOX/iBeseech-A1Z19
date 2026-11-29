@@ -1,5 +1,7 @@
 # Product Requirements
 
+**D082 — Owner-approved real-time updates.** Provide online/offline presence and last-active information, real-time messages and conversations, likes and matches, discovery, Hot Match, notifications, verification and account states, immediate blocking/restriction enforcement and authorized Founder Center updates where applicable. Preserve free online and last-active visibility controls, entitlements and consent. Launch exclusions remain in force. Provider choice, heartbeat/expiry, default visibility, event contracts and reconnect remain P2 decisions. [Real-time research and scope](REALTIME_FEATURE_RESEARCH.md).
+
 Use the [Master Product Specification](MASTER_PRODUCT_SPECIFICATION.md) as the entry point for approvals across membership, authentication, governance, dating programs, markets and roadmap. [Requirements traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md) records phase ownership and planned verification.
 
 D043–D053 define Android-first scope, three primary passwordless sign-in methods, legal-first acknowledgment, authenticated registration and routing, contact confirmation, verified onboarding, foreground location and separate administrative and public clients. Client controls must reflect server policy and gated environment defaults. [Application Scope](APPLICATION_SCOPE.md).
