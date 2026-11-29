@@ -1,5 +1,6 @@
 package com.ibeseech.app
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
@@ -98,7 +99,7 @@ class EntryExperienceTest {
         compose.onNodeWithText("Enter your email").assertExists()
         val email = compose.onNode(hasSetTextAction() and hasText("Email address"))
         val next = compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
-        val back = compose.onNodeWithTag("entry-login-back")
+        val back = compose.onNodeWithTag("entry-login-back").assertContentDescriptionEquals("Back")
         val emailBounds = email.getBoundsInRoot()
         assertTrue(back.getBoundsInRoot().bottom < emailBounds.top)
         assertTrue(next.getBoundsInRoot().top > emailBounds.bottom)

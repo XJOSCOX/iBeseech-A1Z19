@@ -44,6 +44,7 @@ import androidx.compose.ui.window.Dialog
 import com.ibeseech.app.AppearancePicker
 import com.ibeseech.app.LocalLanguageControls
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import com.ibeseech.app.core.localization.AppLanguage
@@ -53,6 +54,21 @@ import java.util.Locale
 internal val entryToolbarHeight = 64.dp
 private val iconSize = 18.dp
 private val controlRise = 3.dp
+
+@Composable
+internal fun LoginStepToolbar(onBack: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = entryToolbarHeight).padding(horizontal = DesignTokens.compact),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        FoundationIconButton(
+            painterResource(R.drawable.entry_arrow_back),
+            stringResource(R.string.entry_back),
+            onBack,
+            modifier = Modifier.testTag("entry-login-back"),
+        )
+    }
+}
 
 @Composable
 internal fun EntryToolbar(onOpenPreview: (() -> Unit)? = null) {

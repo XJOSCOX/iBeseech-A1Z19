@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +28,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +38,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -227,7 +224,7 @@ internal fun LoginPreview(
         LoginStep.Email -> {
             EntryPanel(
                 Modifier.testTag("entry-email-page"),
-                header = { LoginStepHeader(goBack) },
+                header = { LoginStepToolbar(goBack) },
                 footer = {
                     LoginAction(
                         R.string.entry_login_next,
@@ -261,7 +258,7 @@ internal fun LoginPreview(
         }
 
         LoginStep.Code -> {
-            EntryPanel(Modifier.testTag("entry-code-page"), header = { LoginStepHeader(goBack) }) {
+            EntryPanel(Modifier.testTag("entry-code-page"), header = { LoginStepToolbar(goBack) }) {
                 EntryHeading(
                     R.string.entry_login_code,
                     R.string.entry_code_preview_notice,
@@ -293,25 +290,6 @@ private enum class LoginStep {
     Method,
     Email,
     Code,
-}
-
-@Composable
-private fun LoginStepHeader(onBack: () -> Unit) {
-    Box(Modifier.padding(horizontal = DesignTokens.compact).padding(top = DesignTokens.compact)) {
-        OutlinedButton(
-            onClick = onBack,
-            modifier = Modifier.heightIn(min = DesignTokens.touchTarget).testTag("entry-login-back"),
-            shape = entryControlShape,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = DesignTokens.compact),
-        ) {
-            Icon(
-                painterResource(R.drawable.entry_chevron_end),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp).scale(scaleX = -1f, scaleY = 1f),
-            )
-            Text(stringResource(R.string.entry_back), Modifier.padding(start = DesignTokens.compact))
-        }
-    }
 }
 
 @Composable

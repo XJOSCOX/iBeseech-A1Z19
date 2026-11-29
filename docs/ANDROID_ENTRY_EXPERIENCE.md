@@ -15,7 +15,7 @@ D137 inserts P3-T021A before the Founder Center foundation. D138 makes Welcome a
 
 Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three policy names are inline links in the Login notice and open the shared viewer. Welcome keeps its own full-width, tappable policy rows, each with a trailing chevron. This acknowledgment does not grant general processing permission or optional cookie consent. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
 
-Login shows four sign-in options with email, Facebook, Google and phone icons. Only Email opens a flow. Its separate page explains email verification, shows a single email field, and enables the bottom Next button for a valid address format. Next opens the six-digit code page. Both steps have a pinned Back button with a direction-aware chevron and support Android Back. Facebook, Google and phone are disabled placeholders. The separate **Need help?** action opens a placeholder for account recovery and code help. Input is temporary and the preview sends no codes, verifies no credentials and creates no sessions. [Google brand icon](https://developers.google.com/static/identity/images/g-logo.png) · [Facebook site icon](https://www.facebook.com/favicon.ico).
+Login shows four sign-in options with email, Facebook, Google and phone icons. Only Email opens a flow. Its separate page explains email verification, shows a single email field, and enables the bottom Next button for a valid address format. Next opens the six-digit code page. Both steps use a pinned, direction-aware Back arrow with a localized accessibility label. The toolbar uses the shared Kotlin icon-button component, theme and spacing tokens. Both steps also support Android Back. Facebook, Google and phone are disabled placeholders. The separate **Need help?** action opens a placeholder for account recovery and code help. Input is temporary and the preview sends no codes, verifies no credentials and creates no sessions. [Google brand icon](https://developers.google.com/static/identity/images/g-logo.png) · [Facebook site icon](https://www.facebook.com/favicon.ico).
 
 ## Entry UI refresh
 
@@ -46,7 +46,7 @@ The APK is `apps/android/app/build/outputs/apk/development/debug/app-development
 
 | Size in bytes | SHA-256 |
 |---:|---|
-| 34917616 | `32e9bdc5fc04edab3cb13963ac6141bd83931e66b9bfcc500f420ff63b03929c` |
+| 35185555 | `27e53372d4a51e3d6f297763a3a27e9c3b686fa1e59dd0f9ff6730910bc0c7ff` |
 
 1. Open the existing `apps/android` project in Android Studio, sync with JBR 21, select `developmentDebug` and run it to update **iBeseech Dev** in place.
 2. On Welcome, open each policy. Check headings and paragraphs, scroll the Cookie Policy table horizontally, and return without scrolling to the end. Verify an English draft is labeled when using a different app language.
