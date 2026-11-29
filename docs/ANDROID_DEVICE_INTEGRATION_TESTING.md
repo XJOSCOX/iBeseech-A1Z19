@@ -56,4 +56,4 @@ $target = '<authorized device ID from your local device list>'
 & $adb -s $target shell am instrument -w -r 'com.ibeseech.app.dev.test/androidx.test.runner.AndroidJUnitRunner'
 ```
 
-Stop if either install fails. Keep device identifiers out of shared evidence. Record device type and API level, exit code, executed/passed/failed/skipped counts and sanitized failures. Owner review, physical phone confirmation for this revision, qualified translation review and final branding approval remain pending.
+Stop if either install fails. Keep device identifiers out of shared evidence. Record device type and API level, exit code, executed/passed/failed/skipped counts and sanitized failures. The owner accepted the recorded evidence under D136. Physical phone results for this revision, qualified linguistic review and final branding approval remain pending.
