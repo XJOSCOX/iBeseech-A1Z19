@@ -40,4 +40,4 @@ Use Node.js 24.22.3 and npm 11.19.1. Run `npm ci --ignore-scripts` for this vers
 | `npm run format` | Prettier write for supported repository code/config. Existing Markdown and the generated lockfile are excluded. |
 | `npm run format:check` | Same formatting scope in read-only check mode. |
 
-Defer root `typecheck`, `test` and `build` scripts until actual application or package entry points justify orchestration. Temporary validation proved both NodeNext and Bundler inheritance, without adding an application config. See the [P3-T002](Tasks/In%20Progress/P3-T002.md) evidence.
+Defer root `typecheck`, `test` and `build` scripts until actual application or package entry points justify orchestration. Temporary validation proved both NodeNext and Bundler inheritance, without adding an application config. See the [P3-T002](Tasks/Completed/P3-T002.md) evidence.
