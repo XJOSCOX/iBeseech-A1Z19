@@ -1,5 +1,6 @@
 import console from 'node:console';
 import type { ApiConfiguration } from '../../config/api-configuration.js';
+import { healthPaths } from '../../health/health-paths.js';
 import { errors } from '../errors/error-contract.js';
 import { isRequestId } from '../request-correlation.js';
 import {
@@ -29,11 +30,12 @@ const failureCategories = new Set([
   'identity',
   'timeout',
 ]);
+const healthRoutes = new Set<string>(Object.values(healthPaths));
 
 interface RequestDiagnostic {
   requestId: string;
   method: string;
-  route: 'unmatched' | 'unclassified';
+  route: string;
   statusCode: number;
   durationMs: number;
   errorCode?: string;
@@ -74,12 +76,19 @@ export class BackendLogger {
       statusCode > 599
     )
       return;
+    const health = healthRoutes.has(route);
     const level =
-      statusCode >= 500 ? 'error' : statusCode >= 400 ? 'warn' : 'info';
+      statusCode >= 500
+        ? 'error'
+        : statusCode >= 400
+          ? 'warn'
+          : health
+            ? 'trace'
+            : 'info';
     this.write(level, 'http.request.completed', 'http', {
       requestId,
       method: methods.has(method) ? method : 'OTHER',
-      route: route === 'unmatched' ? 'unmatched' : 'unclassified',
+      route: health || route === 'unmatched' ? route : 'unclassified',
       statusCode,
       durationMs: Number.isFinite(durationMs)
         ? Math.round(Math.max(0, Math.min(durationMs, 86_400_000)))

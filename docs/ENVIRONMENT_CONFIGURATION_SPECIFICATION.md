@@ -78,3 +78,5 @@ The API allows `APP_NAME`, `APP_ENV`, `PORT`, `LOG_LEVEL` and `DATABASE_URL`. P3
 D115 sets the local sample to `PORT=3100`. Runtime port selection remains environment-driven. An explicit process port, including future Render injection, takes precedence over file values.
 
 P3-T009 applies the parsed `LOG_LEVEL` to the structured diagnostics writer. Invalid core configuration uses a fixed error event with safe default metadata. [Level rules](BACKEND_STRUCTURED_LOGGING.md#fields-and-level-filtering).
+
+P3-T010 health endpoints introduce no environment variables. Readiness uses the configured runtime database, one probe slot and fixed local deadline and cache bounds. Existing `PORT`, `LOG_LEVEL` and CA handling apply. [Probe policy](BACKEND_HEALTH_ENDPOINTS.md#probe-and-shutdown-behavior)

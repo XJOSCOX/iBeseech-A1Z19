@@ -17,7 +17,7 @@ The connector accepts the dedicated Development project through its Oregon share
 
 The pool is reused across the process. It allows two connections, a 5-second connection establishment and pool acquisition timeout, a 10-second idle timeout, and a 12-second query timeout. Nest caps the startup wait at 20 seconds and closes a late handle. Startup has no automatic retry loop. The role limit remains four connections for the existing Development database. One local and one future Render process would consume up to four in total. Count other runtime sessions and overlapping processes in that budget before authorized deployment.
 
-On SIGINT or SIGTERM, Nest closes HTTP and disconnects Prisma once. On a failed connection, identity check or HTTP bind, startup exits with a redacted diagnostic and releases any initialized resources. [P3-T008 standardizes HTTP errors](BACKEND_ERROR_HANDLING.md), [P3-T009 records structured lifecycle diagnostics](BACKEND_STRUCTURED_LOGGING.md), and P3-T010 covers ongoing health and readiness.
+On SIGINT or SIGTERM, Nest closes HTTP and disconnects Prisma once. On a failed connection, identity check or HTTP bind, startup exits with a redacted diagnostic and releases any initialized resources. [P3-T008 standardizes HTTP errors](BACKEND_ERROR_HANDLING.md), [P3-T009 records structured lifecycle diagnostics](BACKEND_STRUCTURED_LOGGING.md), and [P3-T010 adds ongoing readiness](BACKEND_HEALTH_ENDPOINTS.md) using this same managed pool.
 
 ## Start and test locally
 

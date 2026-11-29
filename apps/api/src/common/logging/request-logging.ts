@@ -10,7 +10,9 @@ export function requestCompletion(logger: BackendLogger) {
     logger.requestCompleted({
       requestId: request.id,
       method: request.method,
-      route: request.is404 ? 'unmatched' : 'unclassified',
+      route: request.is404
+        ? 'unmatched'
+        : (request.routeOptions.url ?? 'unclassified'),
       statusCode: reply.statusCode,
       durationMs,
       errorCode: getHttpErrorCode(reply),

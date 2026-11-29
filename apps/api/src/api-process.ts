@@ -11,6 +11,7 @@ import {
   ApiDatabaseStartupError,
   type DatabaseConnector,
 } from './database/database.service.js';
+import { HealthService } from './health/health.service.js';
 
 export async function runApiProcess(
   input: EnvironmentInput,
@@ -39,10 +40,12 @@ export async function runApiProcess(
     process.exitCode = 1;
     return;
   }
+  const health = app.get(HealthService);
   let stopping = false;
   const stop = () => {
     if (stopping) return;
     stopping = true;
+    health.beginShutdown();
     logger.lifecycle('application.shutdown.started');
     void app
       .close()

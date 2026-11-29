@@ -7,6 +7,7 @@ import {
 } from './config/api-configuration.js';
 import { DatabaseModule } from './database/database.module.js';
 import type { DatabaseConnector } from './database/database.service.js';
+import { HealthModule } from './health/health.module.js';
 
 @Module({})
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- Nest uses the decorated class as the module token.
@@ -18,7 +19,9 @@ export class AppModule {
   ): DynamicModule {
     return {
       module: AppModule,
-      imports: [DatabaseModule.configure(connect, logger)],
+      imports: [
+        HealthModule.configure(DatabaseModule.configure(connect, logger)),
+      ],
       providers: [{ provide: API_CONFIGURATION, useValue: configuration }],
       exports: [API_CONFIGURATION],
     };

@@ -25,3 +25,5 @@ D109 applies to all phases. The owner performs external provider authentication 
 Application database roles must stay independent and restricted to the `ibeseech` boundary. The server derives transaction-local identity from authenticated authority, and absent context denies row access. Externally supplied identifiers never establish database identity. [Database RLS design and verification](DATABASE_SECURITY_SETUP.md#rls-design).
 
 P3-T008 and P3-T009 use server-generated correlation, fixed response codes and an allowlisted structured diagnostic projection. Request targets, headers, exception details and credential-bearing objects stay outside both contracts. [Error handling](BACKEND_ERROR_HANDLING.md) · [Structured logging](BACKEND_STRUCTURED_LOGGING.md).
+
+P3-T010 health endpoints are limited to loopback. They return minimal process or readiness status and safe errors, with server request correlation and no-store headers. Readiness uses the existing restricted PostgreSQL client and does not query user data. [Health security boundary](BACKEND_HEALTH_ENDPOINTS.md)

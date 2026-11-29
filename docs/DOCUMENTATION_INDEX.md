@@ -166,3 +166,5 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 | [docs/Tasks/Completed/P3-T008.md](Tasks/Completed/P3-T008.md) | Centralized Error Handling | Individual scope and evidence | P3-T008 | Completed | [Error handling](BACKEND_ERROR_HANDLING.md) |
 | [docs/Tasks/Completed/P3-T009.md](Tasks/Completed/P3-T009.md) | Structured Logging | Individual scope and evidence | P3-T009 | Completed | [Task register](Tasks/TASK_REGISTER.md) |
 | [docs/BACKEND_STRUCTURED_LOGGING.md](BACKEND_STRUCTURED_LOGGING.md) | Structured backend diagnostics | Event fields, level filtering, redaction and owner checks | P3-T009 | Completed | [Task](Tasks/Completed/P3-T009.md) |
+| [docs/BACKEND_HEALTH_ENDPOINTS.md](BACKEND_HEALTH_ENDPOINTS.md) | Local health and readiness | Endpoint contracts, bounded probe, shutdown, and test procedure | P3-T010 | Awaiting Review | [Task record](Tasks/In%20Progress/P3-T010.md) |
+| [docs/Tasks/In Progress/P3-T010.md](Tasks/In%20Progress/P3-T010.md) | Health and Readiness Endpoints | Individual authority, validation and review | P3-T010 | Awaiting Review | [Health guide](BACKEND_HEALTH_ENDPOINTS.md) |
