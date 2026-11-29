@@ -6,7 +6,14 @@ import {
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { requestIdHeader } from '../request-correlation.js';
 import { ApplicationError } from './application-error.js';
+import type { ErrorCode } from './error-contract.js';
 import { normalizeError } from './normalize-error.js';
+
+const responseCodes = new WeakMap<FastifyReply, ErrorCode>();
+
+export function getHttpErrorCode(reply: FastifyReply): ErrorCode | undefined {
+  return responseCodes.get(reply);
+}
 
 export function sendHttpError(
   error: unknown,
@@ -16,6 +23,7 @@ export function sendHttpError(
 ): void {
   if (reply.sent) return;
   const body = normalizeError(error, request.id, transport);
+  responseCodes.set(reply, body.code);
   reply.header(requestIdHeader, request.id);
   if (body.statusCode === 401 && !reply.hasHeader('www-authenticate')) {
     reply.header('www-authenticate', 'Bearer');

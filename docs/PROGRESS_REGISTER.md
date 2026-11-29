@@ -1,6 +1,8 @@
 # Progress Register
 
-**P3-T008 is Awaiting Review.** The first D119 group task shipped a safe REST envelope, server-generated correlation and database error classification. All 50 prerequisite tests passed. P3-T009 may proceed within the same authorized group. [Error contract](BACKEND_ERROR_HANDLING.md) · [Task evidence](Tasks/In%20Progress/P3-T008.md).
+**P3-T008 and P3-T009 are Awaiting Review under D119.** The sole active group has two tasks. Eight prior tasks are Completed. All 55 automated tests passed. The compiled backend verified the restricted Supabase identity on startup, correlated the live JSON 404 responses with safe structured logs, and released the pool and port on shutdown. Individual independent review and explicit owner acceptance remain pending. [Task register](Tasks/TASK_REGISTER.md) · [Live evidence](BACKEND_STRUCTURED_LOGGING.md#captured-development-response-and-log).
+
+**P3-T008 is Awaiting Review.** The first D119 group task shipped a safe REST envelope, server-generated correlation and database error classification. All 50 prerequisite tests passed. P3-T009 began after that prerequisite passed. [Error contract](BACKEND_ERROR_HANDLING.md) · [Task evidence](Tasks/In%20Progress/P3-T008.md).
 
 **D118 approves permanent risk-based task grouping.** One expressly authorized low-risk group may occupy the active slot, with individual review and owner acceptance retained. [Task workflow](Tasks/TASK_WORKFLOW.md#risk-based-grouping).
 

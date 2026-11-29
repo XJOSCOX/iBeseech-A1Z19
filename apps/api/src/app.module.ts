@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { Module, type DynamicModule } from '@nestjs/common';
+import type { BackendLogger } from './common/logging/backend-logger.js';
 import {
   API_CONFIGURATION,
   type ApiConfiguration,
@@ -13,10 +14,11 @@ export class AppModule {
   static configure(
     configuration: ApiConfiguration,
     connect: DatabaseConnector,
+    logger?: BackendLogger,
   ): DynamicModule {
     return {
       module: AppModule,
-      imports: [DatabaseModule.configure(connect)],
+      imports: [DatabaseModule.configure(connect, logger)],
       providers: [{ provide: API_CONFIGURATION, useValue: configuration }],
       exports: [API_CONFIGURATION],
     };

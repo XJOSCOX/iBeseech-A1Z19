@@ -121,7 +121,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D115 | Accept and complete P3-T006 and approve local port 3100 | Explicit owner acceptance on 2026-11-29 after scoped repository-level review and owner manual startup, HTTP and shutdown. The local example uses port 3100 after a Windows reservation blocked 3000. Runtime and future Render port selection remain environment-driven. |
 | D116 | Individually authorize P3-T007 backend database connectivity | Owner-approved on 2026-11-29 after verified closure of P3-T006. Scope covers local NestJS integration with the existing restricted Prisma runtime and read-only checks against the dedicated Development database. Schema, privilege, provider and deployment changes remain outside scope. |
 | D117 | Accept and complete P3-T007 backend database connectivity | Explicit owner acceptance on 2026-11-29 after accepted scoped repository review and owner manual HTTP 404 validation. Preserve the restricted Prisma runtime, live read-only evidence and all 45 tests. Provider-internal TLS and RISK-025 remain open. |
-| D118 | Approve permanent risk-based implementation task grouping | Owner-approved 2026-11-29. Supersedes the single-task limit in D074 and the related limits in D091 and D106 to allow one explicitly authorized active group. Stable individual task identities, scopes, tests, reviews, acceptances and high-risk gates remain required. |
+| D118 | Approve permanent risk-based implementation task grouping | Owner-approved 2026-11-29. Supersedes the single-task limit in D073–D074 and the related limits in D091 and D106 to allow one explicitly authorized active group. Stable individual task identities, scopes, tests, reviews, acceptances and high-risk gates remain required. |
 | D119 | Authorize the P3-T008 and P3-T009 implementation group | Owner-approved on 2026-11-29. Implement and validate centralized errors first, then structured logging. Error contract, request ID and safe diagnostic fields are included. Preserve all infrastructure, feature, data and acceptance gates. |
 
 Record approver, date, rationale and superseded decision for each change.
@@ -230,3 +230,5 @@ P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Comple
 [P3-T005A](Tasks/Completed/P3-T005A.md) is Completed under D113. The role and schema implementation and test evidence are recorded in the [database security setup](DATABASE_SECURITY_SETUP.md).
 
 [P3-T006](Tasks/Completed/P3-T006.md) is Completed under D115. The private NestJS and Fastify foundation runs on local loopback. [Setup and validation](BACKEND_FOUNDATION_SETUP.md). [P3-T007](Tasks/Completed/P3-T007.md) is Completed under D117 after independent review and owner acceptance.
+
+The D119 group is Awaiting Review. P3-T008 passed its prerequisite checks before P3-T009 implementation. Individual review and owner acceptance are pending. [Task register](Tasks/TASK_REGISTER.md).

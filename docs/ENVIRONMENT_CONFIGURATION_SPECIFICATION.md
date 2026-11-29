@@ -76,3 +76,5 @@ P3-T005A keeps `DATABASE_URL` and `DIRECT_DATABASE_URL` separate. The hosted wor
 The API allows `APP_NAME`, `APP_ENV`, `PORT`, `LOG_LEVEL` and `DATABASE_URL`. P3-T007 validates the runtime database profile through the centralized parser. The API application configuration injected into Nest contains only the four core fields. Migration and provider credentials remain outside the API loader. Explicit process inputs take precedence. Repository-root file fallback is local startup only when no profile or the local profile was explicitly injected. An explicitly provided hosted profile reads process settings only. [API precedence](BACKEND_FOUNDATION_SETUP.md#configuration-and-bootstrap) · [Database integration](BACKEND_DATABASE_INTEGRATION.md).
 
 D115 sets the local sample to `PORT=3100`. Runtime port selection remains environment-driven. An explicit process port, including future Render injection, takes precedence over file values.
+
+P3-T009 applies the parsed `LOG_LEVEL` to the structured diagnostics writer. Invalid core configuration uses a fixed error event with safe default metadata. [Level rules](BACKEND_STRUCTURED_LOGGING.md#fields-and-level-filtering).

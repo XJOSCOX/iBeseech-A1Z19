@@ -65,3 +65,5 @@ The P3-T006 API uses the root compiler and quality tools, a private workspace, a
 ## Risk-based implementation groups
 
 D118 permits one owner-authorized group of closely related low-risk tasks. Identify the changes and verification for each task. Start dependent work only after the prerequisite passes its applicable validation. Preserve individual reviews and owner acceptances. Apply the separate high-risk and deployment gates in the [task workflow](Tasks/TASK_WORKFLOW.md#risk-based-grouping).
+
+P3-T008 and P3-T009 verify centralized safe HTTP errors, response/log correlation and level-filtered structured lifecycle events through the existing Nest and Fastify stack. [Error handling](BACKEND_ERROR_HANDLING.md) · [Logging](BACKEND_STRUCTURED_LOGGING.md).

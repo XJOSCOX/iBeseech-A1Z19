@@ -3,6 +3,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module.js';
 import { FoundationAdapter } from './common/errors/foundation-adapter.js';
 import { HttpErrorFilter } from './common/errors/http-error-handler.js';
+import type { BackendLogger } from './common/logging/backend-logger.js';
 import {
   API_CONFIGURATION,
   type ApiConfiguration,
@@ -16,13 +17,15 @@ import {
 export async function createApiApplication(
   configuration: ApiConfiguration,
   connect: DatabaseConnector,
+  logger?: BackendLogger,
 ): Promise<NestFastifyApplication> {
-  const adapter = new FoundationAdapter();
+  logger?.lifecycle('http.initialization.started');
+  const adapter = new FoundationAdapter(logger);
   let app: NestFastifyApplication | undefined;
   let failure: Error;
   try {
     app = await NestFactory.create<NestFastifyApplication>(
-      AppModule.configure(configuration, connect),
+      AppModule.configure(configuration, connect, logger),
       adapter,
       { logger: false, abortOnError: false },
     );
@@ -51,18 +54,26 @@ export async function createApiApplication(
   throw failure;
 }
 
+export class ApiListenerError extends Error {
+  constructor() {
+    super('API loopback listener could not start.');
+  }
+}
+
 export async function startApi(
   configuration: ApiConfiguration,
   connect: DatabaseConnector,
+  logger?: BackendLogger,
 ): Promise<NestFastifyApplication> {
-  const app = await createApiApplication(configuration, connect);
+  const app = await createApiApplication(configuration, connect, logger);
   try {
     const { port } = app.get<ApiConfiguration>(API_CONFIGURATION);
     // Hosted network binding is enabled only by a later authorized task.
     await app.listen({ port, host: '127.0.0.1' });
     return app;
   } catch {
+    logger?.lifecycle('http.listener.failed');
     await app.close().catch(() => undefined);
-    throw new Error('API loopback listener could not start.');
+    throw new ApiListenerError();
   }
 }

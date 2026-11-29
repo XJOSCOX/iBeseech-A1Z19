@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import process from 'node:process';
+import { createInterface } from 'node:readline';
 import test from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 import { startApi } from '../dist/bootstrap.js';
@@ -55,11 +56,29 @@ function expectStartupFailure(env, entrypoint = entry) {
   });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1);
-  assert.equal(result.stdout, '');
-  assert.match(
-    result.stderr,
-    /^API startup failed\. Check application configuration and the loopback port\.\r?\n$/,
+  const expected =
+    entrypoint === entry
+      ? 'application.configuration.failed'
+      : 'http.listener.failed';
+  assert.deepEqual(
+    records(result.stderr).map(({ event }) => event),
+    [expected],
   );
+  assert.ok(
+    !records(result.stdout).some(
+      ({ event }) => event === 'http.listener.started',
+    ),
+  );
+  assert.ok(!result.stderr.includes('private-invalid-port-fixture'));
+}
+
+function records(lines) {
+  return lines.trim()
+    ? lines
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => JSON.parse(line))
+    : [];
 }
 
 test('compiled entrypoint safely rejects invalid process configuration', () => {
@@ -87,10 +106,15 @@ test('compiled entrypoint rejects missing runtime configuration without using mi
   });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1);
-  assert.equal(result.stdout, '');
-  assert.match(
-    result.stderr,
-    /^API database startup failed \(configuration\)\.\r?\n$/,
+  const [failure] = records(result.stderr);
+  assert.equal(failure.event, 'database.connection.failed');
+  assert.equal(failure.category, 'configuration');
+  assert.ok(!result.stderr.includes('unused-provider-fixture'));
+  assert.ok(!result.stderr.includes('unused-migration-fixture'));
+  assert.ok(
+    !records(result.stdout).some(
+      ({ event }) => event === 'http.listener.started',
+    ),
   );
 });
 
@@ -167,10 +191,13 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     child.stderr.setEncoding('utf8').on('data', (chunk) => {
       stderr += chunk;
     });
-    const [out] = await once(child.stdout, 'data', {
-      signal: globalThis.AbortSignal.timeout(8_000),
-    });
-    assert.match(String(out), /API foundation listening on loopback/);
+    const stdout = [];
+    const lines = createInterface({ input: child.stdout });
+    lines.on('line', (line) => stdout.push(JSON.parse(line)));
+    const ready = globalThis.AbortSignal.timeout(8_000);
+    while (!stdout.some(({ event }) => event === 'http.listener.started')) {
+      await once(lines, 'line', { signal: ready });
+    }
 
     const response = await globalThis.fetch(
       `http://127.0.0.1:${port}/unregistered?probe=private-request-fixture`,
@@ -189,7 +216,20 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     });
     child.send(signal);
     assert.deepEqual(await finished, [0, null]);
-    assert.equal(stderr, '');
+    const [completion] = records(stderr);
+    assert.equal(completion.event, 'http.request.completed');
+    assert.equal(completion.requestId, response.headers.get('x-request-id'));
+    assert.equal(completion.errorCode, 'RESOURCE_NOT_FOUND');
+    assert.ok(!stderr.includes('private-request-fixture'));
+    for (const event of [
+      'database.initialization.started',
+      'database.connection.established',
+      'database.cleanup.completed',
+      'application.shutdown.started',
+      'application.shutdown.completed',
+    ]) {
+      assert.equal(stdout.filter((record) => record.event === event).length, 1);
+    }
     const samePort = await reserveLoopbackPort(port);
     await release(samePort);
   });

@@ -3,6 +3,7 @@ import {
   RuntimeDatabaseError,
   type DatabaseConnection,
 } from '@ibeseech/database';
+import type { BackendLogger } from '../common/logging/backend-logger.js';
 
 export type DatabaseConnector = () => Promise<DatabaseConnection>;
 
@@ -20,6 +21,7 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
   constructor(
     private readonly connect: DatabaseConnector,
     private readonly startupTimeoutMs = 20_000,
+    private readonly logger?: BackendLogger,
   ) {}
 
   onModuleInit(): Promise<void> {
@@ -40,6 +42,7 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
   }
 
   private async initialize(): Promise<void> {
+    this.logger?.lifecycle('database.initialization.started');
     const pending = Promise.resolve().then(this.connect);
     let timer: ReturnType<typeof setTimeout> | undefined;
     let failure: ApiDatabaseStartupError;
@@ -51,10 +54,11 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
         );
       });
       this.connection = await Promise.race([pending, deadline]);
+      this.logger?.lifecycle('database.connection.established');
       return;
     } catch (error) {
       // A late handle after a timeout still belongs to this service.
-      void pending.then((late) => late.close()).catch(() => undefined);
+      void pending.then((late) => this.release(late)).catch(() => undefined);
       failure =
         error instanceof ApiDatabaseStartupError
           ? error
@@ -66,6 +70,7 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
     } finally {
       clearTimeout(timer);
     }
+    this.logger?.lifecycle('database.connection.failed', failure.category);
     throw failure;
   }
 
@@ -73,9 +78,15 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
     await this.initialization?.catch(() => undefined);
     const connection = this.connection;
     this.connection = undefined;
+    if (connection) await this.release(connection);
+  }
+
+  private async release(connection: DatabaseConnection): Promise<void> {
     try {
-      await connection?.close();
+      await connection.close();
+      this.logger?.lifecycle('database.cleanup.completed');
     } catch {
+      this.logger?.lifecycle('database.cleanup.failed');
       throw new Error('API database shutdown failed.');
     }
   }

@@ -1,9 +1,12 @@
-import console from 'node:console';
 import process from 'node:process';
 import { openDevelopmentRuntime } from '@ibeseech/database';
 import type { EnvironmentInput } from '@ibeseech/configuration/server';
-import { startApi } from './bootstrap.js';
-import { readApiConfiguration } from './config/api-configuration.js';
+import { ApiListenerError, startApi } from './bootstrap.js';
+import { BackendLogger } from './common/logging/backend-logger.js';
+import {
+  readApiConfiguration,
+  type ApiConfiguration,
+} from './config/api-configuration.js';
 import {
   ApiDatabaseStartupError,
   type DatabaseConnector,
@@ -13,16 +16,39 @@ export async function runApiProcess(
   input: EnvironmentInput,
   connect: DatabaseConnector = () => openDevelopmentRuntime(input),
 ): Promise<void> {
-  const configuration = readApiConfiguration(input);
-  const app = await startApi(configuration, connect);
+  let configuration: ApiConfiguration;
+  try {
+    configuration = readApiConfiguration(input);
+  } catch {
+    reportApiConfigurationFailure();
+    return;
+  }
+  const logger = new BackendLogger(configuration);
+  logger.lifecycle('application.configuration.validated');
+  logger.lifecycle('application.started');
+  let app: Awaited<ReturnType<typeof startApi>>;
+  try {
+    app = await startApi(configuration, connect, logger);
+  } catch (error) {
+    if (!(
+      error instanceof ApiDatabaseStartupError ||
+      error instanceof ApiListenerError
+    )) {
+      logger.lifecycle('application.startup.failed');
+    }
+    process.exitCode = 1;
+    return;
+  }
   let stopping = false;
   const stop = () => {
     if (stopping) return;
     stopping = true;
+    logger.lifecycle('application.shutdown.started');
     void app
       .close()
+      .then(() => logger.lifecycle('application.shutdown.completed'))
       .catch(() => {
-        console.error('API shutdown failed.');
+        logger.lifecycle('application.shutdown.failed');
         process.exitCode = 1;
       })
       .finally(() => {
@@ -33,16 +59,15 @@ export async function runApiProcess(
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 
-  if (['trace', 'debug', 'info'].includes(configuration.logLevel)) {
-    console.info('API foundation listening on loopback.');
-  }
+  logger.lifecycle('http.listener.started');
 }
 
-export function reportApiStartupFailure(error: unknown): void {
-  console.error(
-    error instanceof ApiDatabaseStartupError
-      ? error.message
-      : 'API startup failed. Check application configuration and the loopback port.',
-  );
+export function reportApiConfigurationFailure(): void {
+  new BackendLogger().lifecycle('application.configuration.failed');
+  process.exitCode = 1;
+}
+
+export function reportApiStartupFailure(): void {
+  new BackendLogger().lifecycle('application.startup.failed');
   process.exitCode = 1;
 }

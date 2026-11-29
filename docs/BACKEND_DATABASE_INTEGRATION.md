@@ -17,7 +17,7 @@ The connector accepts the dedicated Development project through its Oregon share
 
 The pool is reused across the process. It allows two connections, a 5-second connection establishment and pool acquisition timeout, a 10-second idle timeout, and a 12-second query timeout. Nest caps the startup wait at 20 seconds and closes a late handle. Startup has no automatic retry loop. The role limit remains four connections for the existing Development database. One local and one future Render process would consume up to four in total. Count other runtime sessions and overlapping processes in that budget before authorized deployment.
 
-On SIGINT or SIGTERM, Nest closes HTTP and disconnects Prisma once. On a failed connection, identity check or HTTP bind, startup exits with a redacted diagnostic and releases any initialized resources. [P3-T008 standardizes HTTP errors](BACKEND_ERROR_HANDLING.md), P3-T009 covers structured logging, and P3-T010 covers ongoing health and readiness.
+On SIGINT or SIGTERM, Nest closes HTTP and disconnects Prisma once. On a failed connection, identity check or HTTP bind, startup exits with a redacted diagnostic and releases any initialized resources. [P3-T008 standardizes HTTP errors](BACKEND_ERROR_HANDLING.md), [P3-T009 records structured lifecycle diagnostics](BACKEND_STRUCTURED_LOGGING.md), and P3-T010 covers ongoing health and readiness.
 
 ## Start and test locally
 
@@ -28,7 +28,7 @@ $env:NODE_EXTRA_CA_CERTS = (Resolve-Path -LiteralPath 'local-config/supabase-ca.
 npm run dev --workspace @ibeseech/api
 ```
 
-The build compiles configuration, generates the Prisma client and compiles the database workspace, then compiles the API. The startup message is `API foundation listening on loopback.` at the local sample log level. From a second terminal, check the current local example port:
+The build compiles configuration, generates the Prisma client and compiles the database workspace, then compiles the API. The startup event is `http.listener.started` at the local sample log level. From a second terminal, check the current local example port:
 
 ```powershell
 curl.exe -i http://127.0.0.1:3100/
@@ -38,7 +38,7 @@ Expect HTTP 404 with `RESOURCE_NOT_FOUND` and a matching body and header request
 
 ## Verification and limits
 
-On 2026-11-29 the compiled application started on `127.0.0.1:3100` twice against the actual dedicated Supabase project. The live read-only identity check passed and three unmapped paths returned the expected JSON 404 in each run. Client-side instrumentation confirmed the pool limits and TLS verification setting. The same program rejected the connection without the project CA in the isolated test process, exited with code 1 and printed only the safe connection error before opening HTTP. Windows test-only delivery of duplicate SIGINT and SIGTERM events verified both shutdown handlers. In each run Prisma ended its pool once, the client pool reported zero connections, the process exited with code 0 and the local port was reusable. The probe performed no writes or migration operations.
+On 2026-11-29 the compiled application started on `127.0.0.1:3100` twice against the actual dedicated Supabase project. The live read-only identity check passed and three unmapped paths returned the then-current JSON 404 in each run. The current 404 contract and correlation evidence are recorded in the [logging guide](BACKEND_STRUCTURED_LOGGING.md). Client-side instrumentation confirmed the pool limits and TLS verification setting. The same program rejected the connection without the project CA in the isolated test process, exited with code 1 and printed only the safe connection error before opening HTTP. Windows test-only delivery of duplicate SIGINT and SIGTERM events verified both shutdown handlers. In each run Prisma ended its pool once, the client pool reported zero connections, the process exited with code 0 and the local port was reusable. The probe performed no writes or migration operations.
 
 All 45 routine automated tests passed, including the 35 existing cases. They use controlled fixtures for deterministic database failure and lifecycle tests. See the [task evidence](Tasks/Completed/P3-T007.md) for commands and outcomes.
 
