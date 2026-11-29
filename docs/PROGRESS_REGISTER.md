@@ -1,6 +1,6 @@
 # Progress Register
 
-**P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is the sole active task under D105 and awaits independent review. P4–P33 remain Planned.** [P3-T003](Tasks/In%20Progress/P3-T003.md) establishes the private configuration parser and sanitized example without application integration or provider activation. D106 permits an explicitly combined closure and next-task prompt with separate commits, verified closure and zero active tasks before registration. All 56 outstanding decisions, AUD-001/002/003 and twelve Disabled markets remain unchanged.
+**P3 remains Authorized and In Progress under D099. Three implementation tasks are Completed and zero are active. P4–P33 remain Planned.** The owner explicitly accepted [P3-T003](Tasks/Completed/P3-T003.md) on 2026-11-29 under D107 after Accepted repository-level review of the [implementation commit](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/20d2f4d73b31eb98694d833845aa9cb06ef4348b). The configuration package, prior validation evidence and D106 combined-transition workflow are preserved. All 56 outstanding decisions, AUD-001/002/003 and twelve Disabled markets remain unchanged.
 
 **P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. No implementation task is active. P4–P33 remain Planned.** [P3-T002](Tasks/Completed/P3-T002.md) was explicitly accepted on 2026-11-29 after an Accepted repository-level review with no blockers within scope. D104 preserves the private npm workspace, single lockfile and tested lint/format commands. The task register has two completed tasks and zero active tasks. Application integration remains untested. No application files or infrastructure were added. All 56 outstanding decisions and AUD-001/002/003 remain open. All twelve markets remain Disabled.
 
@@ -16,7 +16,7 @@
 
 P0.10 reconciled. P3–P33 are Planned, all target markets and real-user operations remain Disabled, and the task register has zero active or accepted implementation tasks. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Deferral register](P0_DEFERRAL_REGISTER.md) · [Task register](Tasks/TASK_REGISTER.md).
 
-Track implementation and activation separately using D061. P3 is in progress under D099. D103 authorizes only the current workspace task. P4–P33 remain Planned. Target markets and real-user operations remain Disabled pending separate approval. Report phase test evidence and independent review and acceptance. [Release Gates](RELEASE_GATE_SPECIFICATION.md) · [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
+Track implementation and activation separately using D061. P3 is in progress under D099. Execution remains subject to individual task authorization. P4–P33 remain Planned. Target markets and real-user operations remain Disabled pending separate approval. Report phase test evidence and independent review and acceptance. [Release Gates](RELEASE_GATE_SPECIFICATION.md) · [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
 
 ## Governance update
 
