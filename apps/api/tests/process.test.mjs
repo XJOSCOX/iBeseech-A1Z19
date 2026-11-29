@@ -181,7 +181,11 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     assert.equal(response.status, 404);
     assert.deepEqual(await response.json(), {
       statusCode: 404,
-      message: 'Not Found',
+      code: 'RESOURCE_NOT_FOUND',
+      messageKey: 'error.resource_not_found',
+      message: 'Resource not found.',
+      requestId: response.headers.get('x-request-id'),
+      retryable: false,
     });
     child.send(signal);
     assert.deepEqual(await finished, [0, null]);

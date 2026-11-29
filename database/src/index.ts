@@ -3,3 +3,4 @@ export {
   openDevelopmentRuntime,
   RuntimeDatabaseError,
 } from './development-runtime.js';
+export { classifyDatabaseFailure } from './request-errors.js';

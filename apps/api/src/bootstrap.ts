@@ -1,10 +1,8 @@
 import { NestFactory } from '@nestjs/core';
-import {
-  FastifyAdapter,
-  type NestFastifyApplication,
-} from '@nestjs/platform-fastify';
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module.js';
+import { FoundationAdapter } from './common/errors/foundation-adapter.js';
+import { HttpErrorFilter } from './common/errors/http-error-handler.js';
 import {
   API_CONFIGURATION,
   type ApiConfiguration,
@@ -15,20 +13,11 @@ import {
   type DatabaseConnector,
 } from './database/database.service.js';
 
-class FoundationAdapter extends FastifyAdapter {
-  override setNotFoundHandler() {
-    return super.setNotFoundHandler(
-      (_request: FastifyRequest, reply: FastifyReply) =>
-        reply.code(404).send({ statusCode: 404, message: 'Not Found' }),
-    );
-  }
-}
-
 export async function createApiApplication(
   configuration: ApiConfiguration,
   connect: DatabaseConnector,
 ): Promise<NestFastifyApplication> {
-  const adapter = new FoundationAdapter({ logger: false, trustProxy: false });
+  const adapter = new FoundationAdapter();
   let app: NestFastifyApplication | undefined;
   let failure: Error;
   try {
@@ -37,6 +26,7 @@ export async function createApiApplication(
       adapter,
       { logger: false, abortOnError: false },
     );
+    app.useGlobalFilters(new HttpErrorFilter());
     await app.init();
     return app;
   } catch (error) {

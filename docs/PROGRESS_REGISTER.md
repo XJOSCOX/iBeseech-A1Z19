@@ -1,5 +1,7 @@
 # Progress Register
 
+**P3-T008 is Awaiting Review.** The first D119 group task shipped a safe REST envelope, server-generated correlation and database error classification. All 50 prerequisite tests passed. P3-T009 may proceed within the same authorized group. [Error contract](BACKEND_ERROR_HANDLING.md) · [Task evidence](Tasks/In%20Progress/P3-T008.md).
+
 **D118 approves permanent risk-based task grouping.** One expressly authorized low-risk group may occupy the active slot, with individual review and owner acceptance retained. [Task workflow](Tasks/TASK_WORKFLOW.md#risk-based-grouping).
 
 **P3-T007 is Completed under D117. Eight tasks are Completed and zero are active.** The compiled API verified the restricted runtime login and schema on the dedicated Supabase Development project over verified client-to-pooler TLS before opening HTTP on loopback port 3100. Both shutdown event checks released the pool and port. All 45 automated tests passed and npm audit reported zero known vulnerabilities. The independent repository-level review was Accepted within scope. The owner confirmed the local JSON 404 and explicitly accepted the task on 2026-11-29. [Task evidence](Tasks/Completed/P3-T007.md) · [Integration and manual testing](BACKEND_DATABASE_INTEGRATION.md).

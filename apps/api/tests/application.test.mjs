@@ -120,7 +120,14 @@ test('initializes the real Nest module with Fastify, no listener, and no provide
       headers: { origin: 'https://example.invalid' },
     });
   assert.equal(result.statusCode, 404);
-  assert.deepEqual(result.json(), { statusCode: 404, message: 'Not Found' });
+  assert.deepEqual(result.json(), {
+    statusCode: 404,
+    code: 'RESOURCE_NOT_FOUND',
+    messageKey: 'error.resource_not_found',
+    message: 'Resource not found.',
+    requestId: result.headers['x-request-id'],
+    retryable: false,
+  });
   assert.equal(result.headers['access-control-allow-origin'], undefined);
   assert.equal(outbound.mock.callCount(), 0);
 });
