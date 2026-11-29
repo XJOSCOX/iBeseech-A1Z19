@@ -92,3 +92,7 @@ Under D098, enforce PostgreSQL atomic new-registration admission at the lower co
 ## Explicit combined task transitions
 
 D106 permits closing one task and starting the next in the same prompt only when the owner explicitly accepts the prior task and individually authorizes the new task. Close, validate, commit and push the prior task, then verify zero active tasks before registering the next one. If closure fails, stop. Use separate prompts for corrections, additional requirements, unresolved blockers or missing acceptance evidence. Acceptance alone never authorizes another task. Commit and push the new task evidence separately, then stop for independent review and explicit acceptance. [Combined-task workflow](docs/Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions).
+
+## Permanent credential handling
+
+D109 establishes this rule. The owner performs external provider authentication manually. Codex must never inspect, retrieve, capture, print or expose credential-bearing browser authentication redirects, authentication URL fragments, OAuth access or refresh tokens, browser session cookies, credential-bearing browser storage, passwords, database credentials or provider secret keys. Authorized integrations may read application credentials programmatically from approved environment configuration. Never display or record the values. Use redacted validation and non-sensitive provider evidence.

@@ -2,7 +2,7 @@
 
 ## Status
 
-The owner created the dedicated `ibeseech-dev` Development project. Dashboard verification showed Free, `XJOSCOX's Org`, and **West US (Oregon)**, AWS `us-west-2`. Dedicated IPv4, point-in-time recovery and custom domain add-ons were disabled. Public signups, anonymous sign-ins, Email, Google and Phone were off. The Users and Storage views showed no users or buckets. Oregon is the intended future Render region, subject to confirmation in its separate task. [Task record](Tasks/In%20Progress/P3-T004.md).
+The owner created the dedicated `ibeseech-dev` Development project. Dashboard verification showed Free, `XJOSCOX's Org`, and **West US (Oregon)**, AWS `us-west-2`. Dedicated IPv4, point-in-time recovery and custom domain add-ons were disabled. Public signups, anonymous sign-ins, Email, Google and Phone were off. The Users and Storage views showed no users or buckets. Oregon is the intended future Render region, subject to confirmation in its separate task. [Task record](Tasks/Completed/P3-T004.md).
 
 ## Dashboard creation
 
@@ -15,7 +15,7 @@ The owner created the dedicated `ibeseech-dev` Development project. Dashboard ve
 
 The reported screenshot review under **Integrations → Data API** confirmed that the Data API is disabled. The screen displayed “No schemas can be queried.” Automatic grants for new tables and automatic RLS were outside the visible evidence. Keep the Data API disabled. The applicable database foundation task must verify effective privileges, default grants for new objects, and RLS enablement, policies and enforcement. In **Authentication → Sign In / Providers**, confirm public signup and anonymous sign-ins remain disabled. [Supabase Data API security](https://supabase.com/docs/guides/api/securing-your-api) · [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
-The owner reconfirmed revocation of the affected Supabase dashboard session. Revocation of the associated GitHub OAuth authorization was previously owner-confirmed. Provider-side invalidation and the affected scope remain unverified. Authenticate and remediate in a private browser outside credential-capturing automation. Provide only redacted status and provider confirmation, without sign-in redirects, session identifiers, account details or secrets. P3-T004 remains blocked until the existing requirement for redacted provider-specific revocation evidence is satisfied. [Incident and evidence](Tasks/In%20Progress/P3-T004.md#security-follow-up).
+The owner reconfirmed revocation of the affected Supabase dashboard session. Revocation of the associated GitHub OAuth authorization was previously owner-confirmed. Provider-side invalidation and the affected scope remain unverified. Authenticate and remediate in a private browser outside credential-capturing automation. Provide only redacted status and provider confirmation, without sign-in redirects, session identifiers, account details or secrets. D109 records conditional acceptance for restricted Development, including the owner's confirmation of Supabase login access cleanup. Obtain redacted provider evidence when available to resolve the remaining RISK-025 verification gap. [Incident and evidence](Tasks/Completed/P3-T004.md#security-follow-up).
 
 ## Local credentials after creation
 
@@ -54,4 +54,4 @@ Keep the private gateway path blank, preserve the protected session bounds and r
 
 ## Validation and handoff
 
-Local validation confirmed nine required settings, unique definitions, no legacy migration variable or unresolved password placeholders, both expected ports, TLS on both URLs, and the actual file's ignored and untracked status. All four database and key access profiles passed. The entered runtime URL uses transaction mode and remains subject to Prisma compatibility review. The migration candidate uses session mode. Connectivity, application integration and migrations remain outside this validation. [Local evidence and acceptance criteria](Tasks/In%20Progress/P3-T004.md).
+Local validation confirmed nine required settings, unique definitions, no legacy migration variable or unresolved password placeholders, both expected ports, TLS on both URLs, and the actual file's ignored and untracked status. All four database and key access profiles passed. The entered runtime URL uses transaction mode and remains subject to Prisma compatibility review. The migration candidate uses session mode. Connectivity, application integration and migrations remain outside this validation. [Local evidence and acceptance criteria](Tasks/Completed/P3-T004.md).

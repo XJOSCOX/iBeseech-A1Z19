@@ -17,3 +17,7 @@ Scope approved through D085–D091. Apply deny by default across REST, WebSocket
 ## AUD-001 P4/P5 boundary
 
 P4 must not create an accessible privileged mutation route before P5 authorization is enforceable and tested. Keep administrative authentication settings read-only or inaccessible, including route aliases, jobs, configuration APIs and direct provider actions. Controlled local deployment configuration is permitted for authorized work. Test Member and unauthenticated users, staff without scope, expired/revoked delegation, stale MFA or session, direct backend route, socket and queued side effects. Expect a denial with no write, provider effect or leaked policy details. AUD-001 remains open until evidence exists. AUD-002 and AUD-003 remain open. [Technical acceptance](TECHNICAL_ACCEPTANCE_SPECIFICATION.md) · [Private gateway](PRIVATE_ADMINISTRATION_GATEWAY.md).
+
+## Permanent credential handling
+
+D109 applies to all phases. The owner performs external provider authentication manually. Codex must never inspect, retrieve, capture, print or expose credential-bearing browser authentication redirects, authentication URL fragments, OAuth access or refresh tokens, browser session cookies, credential-bearing browser storage, passwords, database credentials or provider secret keys. Authorized integrations may read application credentials programmatically from approved environment configuration. Never display or record the values. Use redacted validation and non-sensitive provider evidence.
