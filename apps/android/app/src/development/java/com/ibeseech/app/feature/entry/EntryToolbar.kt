@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -58,11 +57,11 @@ internal fun EntryToolbar() {
     var showAppearance by rememberSaveable { mutableStateOf(false) }
 
     Row(
-        Modifier.fillMaxWidth().height(entryToolbarHeight).padding(horizontal = DesignTokens.compact),
+        Modifier.fillMaxWidth().heightIn(min = entryToolbarHeight).padding(horizontal = DesignTokens.compact),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
-            Modifier.weight(1f).height(DesignTokens.touchTarget),
+            Modifier.weight(1f).heightIn(min = DesignTokens.touchTarget),
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(

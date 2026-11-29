@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -27,11 +28,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,41 +54,54 @@ internal fun EntryPanel(
     reading: Boolean = false,
     loginLayout: Boolean = false,
     header: @Composable () -> Unit = {},
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.(compact: Boolean) -> Unit,
 ) {
     MaterialTheme(typography = entryTypography, shapes = entryShapes) {
         val colors = MaterialTheme.colorScheme
-        BoxWithConstraints(
-            modifier.fillMaxSize().background(colors.surface).entryBackdrop(colors.primary),
-            contentAlignment = Alignment.TopCenter,
+        Column(
+            modifier
+                .fillMaxSize()
+                .background(colors.surface)
+                .entryBackdrop(colors.primary)
+                .imePadding(),
         ) {
-            val compact = maxWidth < 344.dp || maxHeight < 550.dp
-            val sidePadding = if (compact || (!loginLayout && maxWidth < 360.dp)) 16.dp else 28.dp
-            val topPadding =
-                when {
-                    compact -> DesignTokens.compact
-                    loginLayout -> ((maxHeight - entryToolbarHeight) * 0.10f).coerceAtMost(80.dp)
-                    else -> DesignTokens.inset
-                }
-            val width =
-                when {
-                    reading -> DesignTokens.readableWidth
-                    loginLayout -> 404.dp
-                    else -> 436.dp
-                }
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth()) { header() }
+            Box(Modifier.fillMaxWidth()) { header() }
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().weight(1f),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                val compact = maxWidth < 360.dp || maxHeight < 500.dp || LocalDensity.current.fontScale >= 1.3f
+                val sidePadding =
+                    if (compact) {
+                        (maxWidth * 0.045f).coerceIn(12.dp, 20.dp)
+                    } else {
+                        (maxWidth * 0.065f).coerceIn(20.dp, 36.dp)
+                    }
+                val minGap = if (compact) 12.dp else DesignTokens.gap
+                val contentWidth = if (reading) DesignTokens.readableWidth else 540.dp
+                val top = if (reading || compact) DesignTokens.compact else minGap
+                val spacing =
+                    if (loginLayout && !compact) {
+                        LoginContentSpacing(
+                            minimumGap = minGap,
+                            topSpace = (maxHeight * 0.10f).coerceAtMost(80.dp),
+                            formSpace = (maxHeight * 0.055f).coerceAtMost(44.dp),
+                        )
+                    } else {
+                        Arrangement.spacedBy(minGap)
+                    }
                 Column(
                     Modifier
-                        .widthIn(max = width)
+                        .widthIn(max = contentWidth)
                         .fillMaxWidth()
-                        .weight(1f)
                         .verticalScroll(rememberScrollState())
+                        .heightIn(min = maxHeight)
                         .then(if (reading) Modifier.background(colors.surface) else Modifier)
-                        .padding(start = sidePadding, end = sidePadding, top = topPadding, bottom = DesignTokens.inset),
-                    verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
-                    content = content,
-                )
+                        .padding(start = sidePadding, end = sidePadding, top = top, bottom = DesignTokens.inset),
+                    verticalArrangement = spacing,
+                ) {
+                    content(compact)
+                }
             }
         }
     }
@@ -100,8 +116,12 @@ internal fun WelcomeScreen(
 ) {
     var terms by rememberSaveable { mutableStateOf(false) }
     var privacy by rememberSaveable { mutableStateOf(false) }
-    EntryPanel(Modifier.testTag("entry-welcome"), header = { EntryToolbar() }) {
-        EntryHeading(R.string.entry_welcome_title, R.string.entry_welcome_description)
+    EntryPanel(Modifier.testTag("entry-welcome"), header = { EntryToolbar() }) { compact ->
+        EntryHeading(
+            R.string.entry_welcome_title,
+            R.string.entry_welcome_description,
+            if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+        )
         Text(
             stringResource(R.string.entry_age),
             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -136,11 +156,11 @@ internal fun LoginPreview(
     onPolicy: (PolicyId) -> Unit,
     onOpenPreview: () -> Unit,
 ) {
-    EntryPanel(Modifier.testTag("entry-login"), loginLayout = true, header = { EntryToolbar() }) {
-        EntryHeading(R.string.entry_login_title, R.string.entry_login_intro)
+    EntryPanel(Modifier.testTag("entry-login"), loginLayout = true, header = { EntryToolbar() }) { compact ->
+        EntryHeading(R.string.entry_login_title, R.string.entry_login_intro, loginHeadingStyle(compact))
         Column(
             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, entryControlShape),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) DesignTokens.compact else 12.dp),
         ) {
             FoundationTextField("", {}, stringResource(R.string.entry_email), enabled = false, shape = entryControlShape)
             FoundationPasswordField("", {}, stringResource(R.string.entry_password), enabled = false, shape = entryControlShape)
@@ -166,6 +186,7 @@ internal fun LoginPreview(
 private fun EntryHeading(
     title: Int,
     description: Int,
+    titleStyle: TextStyle,
 ) {
     Column(
         Modifier.fillMaxWidth(),
@@ -176,7 +197,7 @@ private fun EntryHeading(
             stringResource(title),
             modifier = Modifier.semantics { heading() },
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.headlineLarge,
+            style = titleStyle,
         )
         Text(
             stringResource(description),
@@ -230,7 +251,14 @@ private fun Agreement(
 }
 
 @Preview(name = "Light login", widthDp = 390, heightDp = 740)
-@Preview(name = "Compact dark login", widthDp = 320, heightDp = 560, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Compact dark login",
+    widthDp = 320,
+    heightDp = 460,
+    fontScale = 1.6f,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
+@Preview(name = "Wide login", widthDp = 768, heightDp = 850)
 @Composable
 private fun LoginAppearancePreview() {
     IbeseechTheme { LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}) }

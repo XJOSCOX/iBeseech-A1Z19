@@ -1,6 +1,7 @@
 package com.ibeseech.app
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -19,7 +20,7 @@ internal fun IbeseechApp(
 ) {
     IbeseechTheme(dark = dark) {
         Scaffold { padding ->
-            Column(Modifier.padding(padding)) {
+            Column(Modifier.padding(padding).consumeWindowInsets(padding)) {
                 if (saveFailed) Text(stringResource(R.string.preference_save_error), color = MaterialTheme.colorScheme.error)
                 FoundationContent(Modifier.weight(1f), configuration)
             }

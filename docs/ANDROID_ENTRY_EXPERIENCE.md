@@ -17,7 +17,7 @@ Login displays the localized notice, “By continuing, you agree to our Terms of
 
 ## Entry UI refresh
 
-The Development Welcome and Login screens take layout cues from Ayinou. They use a 24dp cross-grid tinted with the existing iBeseech primary color, centered DM Serif Text headings, Nunito body and control text, compact form spacing and a persistent top toolbar. The language dropdown keeps all eight locales and the appearance control uses the existing Light, Dark and System preference. The 64dp entry toolbar uses 8dp side insets and 48dp touch targets. The app name sits at the start, and a 24dp outlined language badge and the appearance button sit at the end. Login uses the reference form width, 4dp field and action corners, and compressed body spacing on narrow or short screens. The legal reader uses matching typography on a solid reading surface. The Login heading reads “Your next chapter starts here.” Its introduction reads “New connections. Meaningful moments. Endless possibilities.” The fonts are bundled with their SIL Open Font License notices. [DM Serif Text](https://github.com/google/fonts/tree/main/ofl/dmseriftext) · [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito).
+The Development Welcome and Login screens take layout cues from Ayinou. They use a 24dp cross-grid tinted with the existing iBeseech primary color, centered DM Serif Text headings, Nunito body and control text, compact form spacing and a persistent top toolbar. The language dropdown keeps all eight locales and the appearance control uses the existing Light, Dark and System preference. The 64dp entry toolbar uses 8dp side insets and 48dp touch targets. The app name sits at the start, and a 24dp outlined language badge and the appearance button sit at the end. The entry body uses the available width, with a cap for reading comfort on wide screens. The sign-in layout follows Ayinou’s viewport-based spacing pattern: extra space around the heading shrinks when content needs room, and the body scrolls beneath the pinned toolbar. Narrow screens, short viewports, and enlarged text use compact spacing. The headline uses semibold Cormorant Garamond Italic. Fields and primary actions retain 4dp corners. The legal reader uses matching typography on a solid reading surface. The Login heading reads “Your next chapter starts here.” Its introduction reads “New connections. Meaningful moments. Endless possibilities.” The fonts are bundled with their SIL Open Font License notices. [DM Serif Text](https://github.com/google/fonts/tree/main/ofl/dmseriftext) · [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) · [Cormorant Garamond](https://github.com/google/fonts/tree/main/ofl/cormorantgaramond).
 
 ## Future P4 routing
 
@@ -40,7 +40,7 @@ The APK is `apps/android/app/build/outputs/apk/development/debug/app-development
 
 | Size in bytes | SHA-256 |
 |---:|---|
-| 35187577 | `1257d12583b47c23989f540cc7c4159a04314b0be0cc4d90405fee6116ed14f1` |
+| 34822858 | `cfbe8b858fcc896f800bfe6fdbe207e994de13021038cb3d303fc243450adcd0` |
 
 1. Open the existing `apps/android` project in Android Studio, sync with JBR 21, select `developmentDebug` and run it to update **iBeseech Dev** in place.
 2. On Welcome, open each policy. Check headings and paragraphs, scroll the Cookie Policy table horizontally, and return without scrolling to the end. Verify an English draft is labeled when using a different app language.
