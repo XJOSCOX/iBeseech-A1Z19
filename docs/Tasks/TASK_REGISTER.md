@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are the sole active group under D119. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. No implementation task is active. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -8,14 +8,14 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 2 |
-| Active task groups | 1 |
+| Active tasks | 0 |
+| Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 2 |
+| Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
-| Completed tasks | 8 |
+| Completed tasks | 10 |
 
-Completion percentage: **80%** (eight accepted completions out of ten registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Completion percentage: **100%** (ten accepted completions out of ten registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -29,9 +29,9 @@ Completion percentage: **80%** (eight accepted completions out of ten registered
 | P3 | Application Foundation / database security | P3-T005A | Database Security Foundation | 5A | P3-T005 Completed. D092/D097/D106/D109/D111 | Completed | [Task](Completed/P3-T005A.md) | D112, 2026-11-29 | [Implementation fd0db9e](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/fd0db9e0264f5e14c8fcbf6340b5f971b4615fdb) | 25 local tests and 16 hosted fixture checks accepted. | Accepted within reviewed scope | Explicit, D113 | 2026-11-29 | Provider-internal TLS, member-specific RLS and RISK-025 carry forward. |
 | P3 | Application Foundation / backend bootstrap | P3-T006 | NestJS and Fastify Foundation | 6 | P3-T005A Completed. D085/D088/D092/D097/D106/D109 | Completed | [Task](Completed/P3-T006.md) | D114, 2026-11-29 | [Implementation bf0438f](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/bf0438f01ec5604d89f722f1d008e34d40d208b0) | 35 automated tests and owner manual startup, HTTP and shutdown accepted. | Accepted within reviewed scope | Explicit, D115 | 2026-11-29 | Database integration and hosted deployment carry forward. |
 | P3 | Application Foundation / backend database | P3-T007 | Backend Database Connectivity | 7 | P3-T005A and P3-T006 Completed. D088/D092/D097/D106/D109 | Completed | [Task](Completed/P3-T007.md) | D116, 2026-11-29 | [Implementation d03350f](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/d03350f790d0fd7a872991d0fe1da36670f48b28) | 45 tests and live read-only verification passed. Owner confirmed HTTP 404. | Accepted within reviewed scope | Explicit, D117 | 2026-11-29 | Provider-internal TLS and RISK-025 remain open. |
-| P3 | Application Foundation / API diagnostics | P3-T008 | Centralized Error Handling | 8 | P3-T007 Completed. D118/D119 | Awaiting Review | [Task](In%20Progress/P3-T008.md) | D119, 2026-11-29 | [Implementation cf83878](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/cf83878c4c3a2b4a05979beb749eaabc45773a50) | 50 prerequisite tests passed. Combined live verification passed. | Pending | Pending | — | Independent review and owner acceptance pending. |
-| P3 | Application Foundation / API diagnostics | P3-T009 | Structured Logging | 9 | P3-T008 passing prerequisite evidence. D118/D119 | Awaiting Review | [Task](In%20Progress/P3-T009.md) | D119, 2026-11-29 | Implementation and evidence in this revision | 55 combined tests passed. Live correlation and cleanup verified. | Pending | Pending | — | Independent review and owner acceptance pending. |
+| P3 | Application Foundation / API diagnostics | P3-T008 | Centralized Error Handling | 8 | P3-T007 Completed. D118/D119 | Completed | [Task](Completed/P3-T008.md) | D119, 2026-11-29 | [Implementation cf83878](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/cf83878c4c3a2b4a05979beb749eaabc45773a50) | 50 prerequisite tests passed. Combined live verification passed. | Accepted within reviewed scope | Explicit, D120 | 2026-11-29 | Provider-internal TLS and RISK-025 remain open. |
+| P3 | Application Foundation / API diagnostics | P3-T009 | Structured Logging | 9 | P3-T008 passing prerequisite evidence. D118/D119 | Completed | [Task](Completed/P3-T009.md) | D119, 2026-11-29 | [Implementation a0e31a2](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/a0e31a2b506a08bb4a1a61a50f0ae4a47d28d0fb) | 55 combined tests passed. Live correlation and cleanup verified. | Accepted within reviewed scope | Explicit, D120 | 2026-11-29 | Provider-internal TLS and RISK-025 remain open. |
 
-D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group runs P3-T008 before P3-T009.
+D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 
 Update this register whenever a task changes status and preserve IDs when moving or reopening documents. The folder contents reflect actual authorization and acceptance. [Backlog](Backlog/README.md) · [In Progress](In%20Progress/README.md) · [Completed](Completed/README.md).

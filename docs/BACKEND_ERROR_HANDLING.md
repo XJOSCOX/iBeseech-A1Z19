@@ -34,4 +34,4 @@ Other valid 4xx and 5xx statuses from Nest retain their numeric status with a ge
 
 The database workspace classifies applicable Prisma and PostgreSQL error types, including connection failure, timeout, constraint conflict and transaction conflict. It passes only a small category to the API. Unexpected database errors become generic 500 responses. No automatic database retries are introduced. D098 reserves `REGISTRATION_CAPACITY_REACHED` for the authorized P4 admission flow. The exact registration rejection status remains pending.
 
-The implementation lives in `apps/api/src/common/errors/`, with request ID generation in `apps/api/src/common/request-correlation.ts` and database classification in `database/src/request-errors.ts`. [Task evidence](Tasks/In%20Progress/P3-T008.md) · [Backend setup](BACKEND_FOUNDATION_SETUP.md)
+The implementation lives in `apps/api/src/common/errors/`, with request ID generation in `apps/api/src/common/request-correlation.ts` and database classification in `database/src/request-errors.ts`. [Task evidence](Tasks/Completed/P3-T008.md) · [Backend setup](BACKEND_FOUNDATION_SETUP.md)

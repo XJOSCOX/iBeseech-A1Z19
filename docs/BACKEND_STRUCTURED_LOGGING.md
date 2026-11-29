@@ -35,7 +35,7 @@ curl.exe -i http://127.0.0.1:3100/
 
 Expect HTTP 404 with `RESOURCE_NOT_FOUND`. Compare `X-Request-Id`, the body `requestId` and the `http.request.completed` log entry. Both terminals can be used without exposing database credentials. Press Ctrl+C in the server terminal. Look for `database.cleanup.completed` and `application.shutdown.completed`. Starting again verifies port reuse.
 
-Hosted log transport, retention and monitoring infrastructure remain separately gated. The live evidence covers verified client-to-pooler TLS, with provider-internal TLS and RISK-025 still open. [Task evidence](Tasks/In%20Progress/P3-T009.md).
+Hosted log transport, retention and monitoring infrastructure remain separately gated. The live evidence covers verified client-to-pooler TLS, with provider-internal TLS and RISK-025 still open. [Task evidence](Tasks/Completed/P3-T009.md).
 
 ## Captured Development response and log
 
