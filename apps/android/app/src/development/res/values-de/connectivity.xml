@@ -1,0 +1,26 @@
+<resources>
+    <string name="connection_title">API-Verbindung</string>
+    <string name="connection_environment">Umgebung: Entwicklung</string>
+    <string name="connection_origin">API-Ursprung: %1$s</string>
+    <string name="connection_idle">Nicht geprüft</string>
+    <string name="connection_connecting">Verbindung wird geprüft…</string>
+    <string name="connection_available">Der Dienst ist bereit</string>
+    <string name="connection_not_ready">Der Dienst antwortet, ist aber noch nicht bereit</string>
+    <string name="connection_failed">Verbindung fehlgeschlagen</string>
+    <string name="connection_timeout">Zeitlimit der Anfrage überschritten</string>
+    <string name="connection_unexpected">Unerwartete Serverantwort</string>
+    <string name="connection_liveness">Prozess erreichbar: %1$s</string>
+    <string name="connection_readiness">Dienst bereit: %1$s</string>
+    <string name="connection_passed">Bestanden</string>
+    <string name="connection_failed_check">Fehlgeschlagen</string>
+    <string name="connection_not_checked">Nicht geprüft</string>
+    <string name="connection_general">GET /health</string>
+    <string name="connection_live_endpoint">GET /health/live</string>
+    <string name="connection_ready_endpoint">GET /health/ready</string>
+    <string name="connection_request">%1$s · %2$d ms</string>
+    <string name="connection_http">HTTP-Status: %1$d</string>
+    <string name="connection_request_id">Anfrage-ID: %1$s</string>
+    <string name="connection_wait">Warte, bevor du es erneut versuchst.</string>
+    <string name="connection_check">Verbindung prüfen</string>
+    <string name="connection_retry">Erneut versuchen</string>
+</resources>

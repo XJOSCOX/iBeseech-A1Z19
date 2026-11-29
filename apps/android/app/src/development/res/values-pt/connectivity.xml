@@ -1,0 +1,26 @@
+<resources>
+    <string name="connection_title">Ligação à API</string>
+    <string name="connection_environment">Ambiente: desenvolvimento</string>
+    <string name="connection_origin">Origem da API: %1$s</string>
+    <string name="connection_idle">Por verificar</string>
+    <string name="connection_connecting">A verificar a ligação…</string>
+    <string name="connection_available">O serviço está pronto</string>
+    <string name="connection_not_ready">O serviço responde mas ainda não está pronto</string>
+    <string name="connection_failed">Não foi possível estabelecer ligação</string>
+    <string name="connection_timeout">O pedido excedeu o tempo limite</string>
+    <string name="connection_unexpected">Resposta inesperada do servidor</string>
+    <string name="connection_liveness">Processo ativo: %1$s</string>
+    <string name="connection_readiness">Serviço pronto: %1$s</string>
+    <string name="connection_passed">Com êxito</string>
+    <string name="connection_failed_check">Falhou</string>
+    <string name="connection_not_checked">Por verificar</string>
+    <string name="connection_general">GET /health</string>
+    <string name="connection_live_endpoint">GET /health/live</string>
+    <string name="connection_ready_endpoint">GET /health/ready</string>
+    <string name="connection_request">%1$s · %2$d ms</string>
+    <string name="connection_http">Estado HTTP: %1$d</string>
+    <string name="connection_request_id">ID do pedido: %1$s</string>
+    <string name="connection_wait">Aguarde antes de tentar novamente.</string>
+    <string name="connection_check">Verificar ligação</string>
+    <string name="connection_retry">Tentar novamente</string>
+</resources>

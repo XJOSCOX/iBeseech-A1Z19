@@ -1,0 +1,26 @@
+<resources>
+    <string name="connection_title">API connectivity</string>
+    <string name="connection_environment">Environment: Development</string>
+    <string name="connection_origin">API origin: %1$s</string>
+    <string name="connection_idle">Not checked</string>
+    <string name="connection_connecting">Checking connection…</string>
+    <string name="connection_available">Service is ready</string>
+    <string name="connection_not_ready">Service is reachable but not ready</string>
+    <string name="connection_failed">Could not connect</string>
+    <string name="connection_timeout">Request timed out</string>
+    <string name="connection_unexpected">Unexpected server response</string>
+    <string name="connection_liveness">Liveness: %1$s</string>
+    <string name="connection_readiness">Readiness: %1$s</string>
+    <string name="connection_passed">Passed</string>
+    <string name="connection_failed_check">Failed</string>
+    <string name="connection_not_checked">Not checked</string>
+    <string name="connection_general">GET /health</string>
+    <string name="connection_live_endpoint">GET /health/live</string>
+    <string name="connection_ready_endpoint">GET /health/ready</string>
+    <string name="connection_request">%1$s · %2$d ms</string>
+    <string name="connection_http">HTTP status: %1$d</string>
+    <string name="connection_request_id">Request ID: %1$s</string>
+    <string name="connection_wait">Wait before retrying.</string>
+    <string name="connection_check">Check connection</string>
+    <string name="connection_retry">Retry</string>
+</resources>

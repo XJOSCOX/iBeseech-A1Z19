@@ -89,3 +89,5 @@ P3-T015, P3-T016 and P3-T017 reached Awaiting Review. The register contains 15 a
 D131 closes P3-T015–P3-T017 following scoped documentation review and explicit owner acceptance, including successful physical-phone checks. Eighteen tasks are Completed and zero are active. Instrumentation execution, branding and qualified linguistic review carry forward.
 
 D132 retains developmentDebug as the only enabled Android build and reserves future Production. Local Android was retired. Backend development and environment definitions remain independent. [Environment architecture](ANDROID_ENVIRONMENT_CONFIGURATION.md).
+
+P3-T018 passed local fixture validation and is Awaiting Review under D133. P3-T019 may proceed within the active group. [Networking evidence](ANDROID_NETWORKING.md#p3-t018-validation).

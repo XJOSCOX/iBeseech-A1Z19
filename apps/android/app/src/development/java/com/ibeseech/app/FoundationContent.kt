@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ibeseech.app.core.config.AppConfiguration
@@ -61,6 +62,7 @@ internal fun FoundationContent(
             FoundationDivider()
             AppearancePicker()
             LanguagePicker()
+            if (!LocalInspectionMode.current) ConnectivityShowcase(configuration)
             FoundationCard {
                 Text(stringResource(R.string.showcase_feedback), style = MaterialTheme.typography.titleMedium)
                 val colors = LocalFeedbackColors.current

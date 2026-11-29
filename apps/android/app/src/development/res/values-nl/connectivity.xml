@@ -1,0 +1,26 @@
+<resources>
+    <string name="connection_title">API-verbinding</string>
+    <string name="connection_environment">Omgeving: ontwikkeling</string>
+    <string name="connection_origin">API-oorsprong: %1$s</string>
+    <string name="connection_idle">Niet gecontroleerd</string>
+    <string name="connection_connecting">Verbinding wordt gecontroleerd…</string>
+    <string name="connection_available">De service is gereed</string>
+    <string name="connection_not_ready">De service reageert, maar is nog niet gereed</string>
+    <string name="connection_failed">Verbinding mislukt</string>
+    <string name="connection_timeout">De aanvraag duurde te lang</string>
+    <string name="connection_unexpected">Onverwacht antwoord van de server</string>
+    <string name="connection_liveness">Proces actief: %1$s</string>
+    <string name="connection_readiness">Service gereed: %1$s</string>
+    <string name="connection_passed">Geslaagd</string>
+    <string name="connection_failed_check">Mislukt</string>
+    <string name="connection_not_checked">Niet gecontroleerd</string>
+    <string name="connection_general">GET /health</string>
+    <string name="connection_live_endpoint">GET /health/live</string>
+    <string name="connection_ready_endpoint">GET /health/ready</string>
+    <string name="connection_request">%1$s · %2$d ms</string>
+    <string name="connection_http">HTTP-status: %1$d</string>
+    <string name="connection_request_id">Aanvraag-ID: %1$s</string>
+    <string name="connection_wait">Wacht voordat je het opnieuw probeert.</string>
+    <string name="connection_check">Verbinding controleren</string>
+    <string name="connection_retry">Opnieuw proberen</string>
+</resources>

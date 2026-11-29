@@ -34,3 +34,5 @@ P3-T013 adopts the existing single-module Android launcher, separates the Activi
 P3-T014 documented the original two debug variants. D132 removes Local Android and retains the validated configuration boundary for Development. [Implemented variant configuration](ANDROID_ENVIRONMENT_CONFIGURATION.md).
 
 The D130 Android group supplies a provisional Material 3 system, app-local display preferences and eight packaged locales. [Design system](ANDROID_DESIGN_SYSTEM.md) · [Theme management](ANDROID_THEME_MANAGEMENT.md) · [Localization](ANDROID_LOCALIZATION.md).
+
+P3-T018 implements the fixed-origin typed health client and a Development connectivity showcase. [Android networking](ANDROID_NETWORKING.md).

@@ -1,0 +1,26 @@
+<resources>
+    <string name="connection_title">Koneksyon ak API a</string>
+    <string name="connection_environment">Anviwònman: devlopman</string>
+    <string name="connection_origin">Adrès API a: %1$s</string>
+    <string name="connection_idle">Nou poko verifye l</string>
+    <string name="connection_connecting">N ap verifye koneksyon an…</string>
+    <string name="connection_available">Sèvis la pare</string>
+    <string name="connection_not_ready">Sèvis la reponn men li poko pare</string>
+    <string name="connection_failed">Nou pa t ka konekte</string>
+    <string name="connection_timeout">Tan pou demann nan fini</string>
+    <string name="connection_unexpected">Sèvè a bay yon repons nou pa t atann</string>
+    <string name="connection_liveness">Sèvè a ap reponn: %1$s</string>
+    <string name="connection_readiness">Sèvis la pare: %1$s</string>
+    <string name="connection_passed">Li pase</string>
+    <string name="connection_failed_check">Li echwe</string>
+    <string name="connection_not_checked">Nou poko verifye l</string>
+    <string name="connection_general">GET /health</string>
+    <string name="connection_live_endpoint">GET /health/live</string>
+    <string name="connection_ready_endpoint">GET /health/ready</string>
+    <string name="connection_request">%1$s · %2$d ms</string>
+    <string name="connection_http">Estati HTTP: %1$d</string>
+    <string name="connection_request_id">Idantifyan demann nan: %1$s</string>
+    <string name="connection_wait">Tann anvan w eseye ankò.</string>
+    <string name="connection_check">Verifye koneksyon an</string>
+    <string name="connection_retry">Eseye ankò</string>
+</resources>

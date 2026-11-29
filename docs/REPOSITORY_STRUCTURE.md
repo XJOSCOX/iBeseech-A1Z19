@@ -61,3 +61,5 @@ P3-T013 adopts the owner-created project under `apps/android`. It contains one `
 P3-T014 places the typed Android environment projection in `app/src/main/java/com/ibeseech/app/core/config/`. D132 later removed the Local Android source set. Development resources live in `app/src/development/`. [Android environment configuration](ANDROID_ENVIRONMENT_CONFIGURATION.md).
 
 The [Android design system](ANDROID_DESIGN_SYSTEM.md) centralizes Material 3 palettes, tokens and reusable components. The showcase is compiled from the Development source set. Local has a neutral shell.
+
+Android networking lives in `core/network`, with the health repository in `data/repository` and its diagnostic UI under the Development source set. [Android networking](ANDROID_NETWORKING.md).
