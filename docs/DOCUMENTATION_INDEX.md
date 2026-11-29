@@ -176,9 +176,9 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 | [docs/Tasks/Completed/P3-T013.md](Tasks/Completed/P3-T013.md) | Native Android Foundation | Individual scope and evidence | P3-T013 | Completed | [Setup](ANDROID_FOUNDATION_SETUP.md) |
 | [docs/Tasks/Completed/P3-T014.md](Tasks/Completed/P3-T014.md) | Android Environment Configuration | Individual scope and evidence | P3-T014 | Completed | [Task register](Tasks/TASK_REGISTER.md) |
 | [docs/ANDROID_ENVIRONMENT_CONFIGURATION.md](ANDROID_ENVIRONMENT_CONFIGURATION.md) | Android build variants and endpoint settings | Variant policy, security and manual launch | P3-T014 | Completed | [Task](Tasks/Completed/P3-T014.md) |
-| [docs/ANDROID_DESIGN_SYSTEM.md](ANDROID_DESIGN_SYSTEM.md) | Android design system | Provisional tokens, component scope and validation | P3-T015 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
-| [docs/Tasks/In Progress/P3-T015.md](Tasks/In%20Progress/P3-T015.md) | Android Design System | Individual scope and evidence | P3-T015 | Awaiting Review | [Design system](ANDROID_DESIGN_SYSTEM.md) |
-| [docs/Tasks/In Progress/P3-T016.md](Tasks/In%20Progress/P3-T016.md) | Light, Dark and System Themes | Individual scope and evidence | P3-T016 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
-| [docs/Tasks/In Progress/P3-T017.md](Tasks/In%20Progress/P3-T017.md) | Localization Foundation | Individual scope and evidence | P3-T017 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
-| [docs/ANDROID_THEME_MANAGEMENT.md](ANDROID_THEME_MANAGEMENT.md) | Android appearance | Material 3 appearance and persistence | P3-T016 | Awaiting Review | [Design system](ANDROID_DESIGN_SYSTEM.md) |
-| [docs/ANDROID_LOCALIZATION.md](ANDROID_LOCALIZATION.md) | Android localization | Locale selection, translations, APK and validation | P3-T017 | Awaiting Review | [Task](Tasks/In%20Progress/P3-T017.md) |
+| [docs/ANDROID_DESIGN_SYSTEM.md](ANDROID_DESIGN_SYSTEM.md) | Android design system | Provisional tokens, component scope and validation | P3-T015 | Completed | [Task register](Tasks/TASK_REGISTER.md) |
+| [docs/Tasks/Completed/P3-T015.md](Tasks/Completed/P3-T015.md) | Android Design System | Individual scope and evidence | P3-T015 | Completed | [Design system](ANDROID_DESIGN_SYSTEM.md) |
+| [docs/Tasks/Completed/P3-T016.md](Tasks/Completed/P3-T016.md) | Light, Dark and System Themes | Individual scope and evidence | P3-T016 | Completed | [Task register](Tasks/TASK_REGISTER.md) |
+| [docs/Tasks/Completed/P3-T017.md](Tasks/Completed/P3-T017.md) | Localization Foundation | Individual scope and evidence | P3-T017 | Completed | [Task register](Tasks/TASK_REGISTER.md) |
+| [docs/ANDROID_THEME_MANAGEMENT.md](ANDROID_THEME_MANAGEMENT.md) | Android appearance | Material 3 appearance and persistence | P3-T016 | Completed | [Design system](ANDROID_DESIGN_SYSTEM.md) |
+| [docs/ANDROID_LOCALIZATION.md](ANDROID_LOCALIZATION.md) | Android localization | Locale selection, translations, APK and validation | P3-T017 | Completed | [Task](Tasks/Completed/P3-T017.md) |

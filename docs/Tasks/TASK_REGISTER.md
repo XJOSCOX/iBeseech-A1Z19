@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. The single D130 Android group is active. P3-T015, P3-T016 and P3-T017 are each Awaiting Review. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. No implementation task is active. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -8,14 +8,14 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 3 |
-| Active task groups | 1 |
+| Active tasks | 0 |
+| Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 3 |
+| Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
-| Completed tasks | 15 |
+| Completed tasks | 18 |
 
-Completion percentage: **83.3%** (fifteen accepted completions out of eighteen registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Completion percentage: **100%** (eighteen accepted completions out of eighteen registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -37,9 +37,9 @@ Completion percentage: **83.3%** (fifteen accepted completions out of eighteen r
 | P3 | Application Foundation / Android | P3-T013 | Native Android Foundation | 13 | P3-T011 and P3-T012 Completed. D101/D126/D127 | Completed | [Task](Completed/P3-T013.md) | D127, 2026-11-29 | [Android foundation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/b4a14e98377902f2023e518ff57169ccefb75b49) | Android build, unit test, Lint, ktlint and APK inspection passed | Accepted within reviewed scope | Explicit, D128 | 2026-11-29 | Instrumentation execution and native API connectivity carry forward. |
 | P3 | Application Foundation / Android | P3-T014 | Android Environment Configuration | 14 | P3-T013 prerequisite checks. D125/D127 | Completed | [Task](Completed/P3-T014.md) | D127, 2026-11-29 | [Environment configuration](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/348be096798c83c1d4005ad813f5565025eae338) | Both APKs built, six JVM tests passed, Lint and ktlint passed. | Accepted within reviewed scope | Explicit, D128 | 2026-11-29 | Instrumentation execution and native API connectivity carry forward. |
 
-| P3 | Application Foundation / Android | P3-T015 | Android Design System | 15 | P3-T013 and P3-T014 Completed | Awaiting Review | [Task](In%20Progress/P3-T015.md) | D130, 2026-11-29 | [Design system](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/9cbe933b793b5f0722112ab46cc1b8e0b162d450) | Twelve JVM cases passed, both instrumentation APKs compiled | Pending | Pending | — | Individual validation and owner review pending. |
-| P3 | Application Foundation / Android | P3-T016 | Light, Dark and System Themes | 16 | P3-T015 passing validation | Awaiting Review | [Task](In%20Progress/P3-T016.md) | D130, 2026-11-29 | [Appearance implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/32dda539e51b089f2af874103ab9c68d9b97b67f) | Eighteen JVM cases passed, both instrumentation APKs compiled | Pending | Pending | — | Individual validation and owner review pending. |
-| P3 | Application Foundation / Android | P3-T017 | Localization Foundation | 17 | P3-T016 passing validation | Awaiting Review | [Task](In%20Progress/P3-T017.md) | D130, 2026-11-29 | Multilingual foundation commit | Twenty-six JVM cases and 66 backend cases passed, both instrumentation APKs compiled | Pending | Pending | — | Individual validation and owner review pending. |
+| P3 | Application Foundation / Android | P3-T015 | Android Design System | 15 | P3-T013 and P3-T014 Completed | Completed | [Task](Completed/P3-T015.md) | D130, 2026-11-29 | [Design system](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/9cbe933b793b5f0722112ab46cc1b8e0b162d450) | Twelve JVM cases passed, both instrumentation APKs compiled | Accepted within reviewed documentation | Explicit, D131 | 2026-11-29 | Instrumentation execution, linguistic review and branding remain pending. |
+| P3 | Application Foundation / Android | P3-T016 | Light, Dark and System Themes | 16 | P3-T015 passing validation | Completed | [Task](Completed/P3-T016.md) | D130, 2026-11-29 | [Appearance implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/32dda539e51b089f2af874103ab9c68d9b97b67f) | Eighteen JVM cases passed, both instrumentation APKs compiled | Accepted within reviewed documentation | Explicit, D131 | 2026-11-29 | Instrumentation execution, linguistic review and branding remain pending. |
+| P3 | Application Foundation / Android | P3-T017 | Localization Foundation | 17 | P3-T016 passing validation | Completed | [Task](Completed/P3-T017.md) | D130, 2026-11-29 | [Multilingual foundation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/c280012d55085ae5f28aac27cc35b123f1e0d203) | Twenty-six JVM cases and 66 backend cases passed, both instrumentation APKs compiled | Accepted within reviewed documentation | Explicit, D131 | 2026-11-29 | Instrumentation execution, linguistic review and branding remain pending. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

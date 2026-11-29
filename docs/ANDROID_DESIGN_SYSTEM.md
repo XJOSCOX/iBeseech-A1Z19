@@ -12,7 +12,7 @@ P3-T015 provides a provisional Material 3 design system. The owner’s branding 
 
 ## Validation
 
-Both debug APKs and both instrumentation APKs compiled, including the Compose preview. Gradle exited 0 with six JVM cases per variant and ktlint passed. Three new JVM tests per variant cover both palettes’ representative 4.5:1 contrast pairs and the touch target minimum. Two UI tests per variant compiled for password action semantics and disabled loading actions. Instrumentation execution, physical rendering and owner acceptance are pending.
+Both debug APKs and both instrumentation APKs compiled, including the Compose preview. Gradle exited 0 with six JVM cases per variant and ktlint passed. Three new JVM tests per variant cover both palettes’ representative 4.5:1 contrast pairs and the touch target minimum. Two UI tests per variant compiled for password action semantics and disabled loading actions. The owner accepted the physical-phone design and component checks under D131. Automated instrumentation execution remains unverified.
 
 Android Lint reported zero errors and six warnings per variant. Template color resources and the redundant Activity label were removed. No warnings were suppressed.
 

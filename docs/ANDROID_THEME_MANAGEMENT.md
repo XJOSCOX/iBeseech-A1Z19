@@ -8,4 +8,4 @@ Preferences DataStore 1.2.1 persists the non-sensitive `appearance` value in the
 
 Both debug variants built with Gradle exit 0, with nine JVM cases per variant and no failures. Three new JVM cases per variant cover System following the device parameter, explicit overrides, missing and invalid values, and disk-backed storage recreation. Both instrumentation APKs and the showcase preview compiled. ktlint passed. Both pinned additions resolved for API 29. Android Lint reported zero errors and eight warnings per variant. On top of the six earlier warnings, Lint reported version advisories for DataStore 1.2.1 and Lifecycle Runtime Compose 2.10.0. The tested pins remain in place.
 
-On-device system-bar contrast, appearance restoration after the app process closes, live device configuration changes and owner acceptance are pending.
+The owner accepted the physical-phone appearance and persistence checks under D131. Automated instrumentation execution remains unverified.

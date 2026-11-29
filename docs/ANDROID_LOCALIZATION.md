@@ -46,4 +46,4 @@ The first localization build exposed a missing picker and then a renamed prefere
 5. Select each of the eight languages and check the labels, dialog and text wrapping. Try Follow device language. With a supported device locale, check that the app follows it. With no supported device locale in the device’s language list, check English fallback.
 6. Choose Dark and Haitian Creole, fully close the app and reopen it. Confirm both remain selected. Change one setting and verify the other persists. Restore your preferred settings.
 
-Phone installation, visual review, on-device persistence, instrumentation execution and owner acceptance for this revision are pending. Native API connectivity remains outside this group.
+The owner confirmed phone installation, visual review and on-device persistence passed and accepted the work under D131. Automated instrumentation execution remains unverified. Native API connectivity remains outside this group.
