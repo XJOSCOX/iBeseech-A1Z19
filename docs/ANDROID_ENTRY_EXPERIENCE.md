@@ -15,6 +15,10 @@ D137 inserts P3-T021A before the Founder Center foundation. D138 makes Welcome a
 
 Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three permanent local links open the shared viewer. This acknowledgment does not grant general processing permission or optional cookie consent. Disabled email and password fields accept no input and the disabled sign-in action performs no work. The explicit dashboard preview is not an authenticated identity or a P4 admission path. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
 
+## Entry UI refresh
+
+The Development Welcome and Login screens take layout cues from Ayinou. They use a 24dp cross-grid tinted with the existing iBeseech primary color, centered DM Serif Text headings, Nunito body and control text, compact form spacing and a persistent top toolbar. The language dropdown keeps all eight locales and the appearance control uses the existing Light, Dark and System preference. The legal reader uses matching typography on a solid reading surface. The fonts are bundled with their SIL Open Font License notices. [DM Serif Text](https://github.com/google/fonts/tree/main/ofl/dmseriftext) · [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito).
+
 ## Future P4 routing
 
 When the introduction is incomplete, open Welcome. Once completed, open Login if there is no valid session. Show a neutral loading state while restoring a session. A valid eligible session can route to the appropriate authenticated destination after onboarding, phone confirmation, verification, account restrictions and other access checks. If refresh fails after expiry or the user signs out, route to Login and preserve the installation welcome flag. Mandatory policy changes may require a dedicated agreement screen backed by enforceable server records. D129 still governs the initial restricted Development password phase, then verified OTP, then Google, and passwordless Production.
@@ -36,12 +40,14 @@ The APK is `apps/android/app/build/outputs/apk/development/debug/app-development
 
 | Size in bytes | SHA-256 |
 |---:|---|
-| 34530342 | `1c52414e25237bdcbd24ee07302d40d4cba0fb8f849e953eb1ff936d5cff94a4` |
+| 34575692 | `9064904d12ae7e489146e1817f6c95f7878751d41f16c6d519f9901dba58f55f` |
 
 1. Open the existing `apps/android` project in Android Studio, sync with JBR 21, select `developmentDebug` and run it to update **iBeseech Dev** in place.
 2. On Welcome, open each policy. Check headings and paragraphs, scroll the Cookie Policy table horizontally, and return without scrolling to the end. Verify an English draft is labeled when using a different app language.
 3. Confirm Continue is disabled with zero or one selection. Select both controls and verify Login opens. Check all three links from Login and verify the form and Sign in action are disabled.
-4. Choose **Open Development preview**. Verify all five tabs, Back, and the existing tools and connectivity controls. Verify appearance and language stay independent. Try the viewer in Light and Dark.
+4. Use the language code and appearance icon in the top toolbar. Then choose **Open Development preview**. Verify all five tabs, Back, and the existing tools and connectivity controls. Verify appearance and language stay independent. Try the viewer in Light and Dark.
 5. Fully close and relaunch. Verify Login opens. From the dashboard, open Development tools and choose **Reset welcome preview**. Verify Welcome returns with both controls unchecked and with your previous appearance and language choices retained.
 
 Independent repository review, owner physical-phone evidence, qualified legal and linguistic review and final branding remain pending. P4 owns actual authentication, eligibility, enforceable acceptance and policy renewal.
+
+The UI refresh rebuilt the Development and instrumentation APKs, passed all 62 JVM tests, and passed all 18 instrumentation tests on the authorized API 36 emulator, including the new toolbar test. Lint reported zero errors and 15 version advisories. ktlint and packaged policy byte comparisons passed.

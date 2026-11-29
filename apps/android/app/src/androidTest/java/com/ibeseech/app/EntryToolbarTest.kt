@@ -1,0 +1,51 @@
+package com.ibeseech.app
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.ibeseech.app.core.designsystem.theme.AppearanceMode
+import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
+import com.ibeseech.app.core.localization.AppLanguage
+import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.core.preferences.AppearanceControls
+import com.ibeseech.app.core.preferences.LocalAppearanceControls
+import com.ibeseech.app.feature.entry.LoginPreview
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class EntryToolbarTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun loginToolbarOffersLanguageAndAppearanceIndependently() {
+        val language = mutableStateOf(AppLanguage.ENGLISH)
+        val appearance = mutableStateOf(AppearanceMode.SYSTEM)
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme(dark = appearance.value == AppearanceMode.DARK) {
+                    CompositionLocalProvider(
+                        LocalLanguageControls provides LanguageControls(language.value) { language.value = it },
+                        LocalAppearanceControls provides AppearanceControls(appearance.value) { appearance.value = it },
+                    ) {
+                        LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {})
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("entry-language").performClick()
+        compose.onNodeWithText("Français").performClick()
+        compose.onNodeWithContentDescription("Appearance").performClick()
+        compose.onNodeWithText("Dark").performClick()
+        compose.onNodeWithText("Close").performClick()
+        compose.runOnIdle {
+            assertEquals(AppLanguage.FRENCH, language.value)
+            assertEquals(AppearanceMode.DARK, appearance.value)
+        }
+    }
+}

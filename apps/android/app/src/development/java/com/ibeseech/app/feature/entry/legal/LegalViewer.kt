@@ -33,7 +33,7 @@ internal fun LegalViewer(
 ) {
     val language = LocalConfiguration.current.locales[0]?.language ?: "en"
     val policy = policies.find(id, language)
-    EntryPanel(Modifier.testTag("legal-viewer"), header = {
+    EntryPanel(Modifier.testTag("legal-viewer"), reading = true, header = {
         FoundationTextButton(stringResource(R.string.entry_back), onBack, modifier = Modifier.testTag("entry-back"))
     }) {
         if (policy == null) {

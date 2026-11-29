@@ -39,21 +39,22 @@ internal fun AppearancePicker() {
 internal fun LanguagePicker() {
     val controls = LocalLanguageControls.current ?: return
     ShowcasePicker(stringResource(R.string.language_title), AppLanguage.entries, controls.language, controls.select) { language ->
-        stringResource(
-            when (language) {
-                AppLanguage.SYSTEM -> R.string.language_system
-                AppLanguage.ENGLISH -> R.string.language_en
-                AppLanguage.FRENCH -> R.string.language_fr
-                AppLanguage.HAITIAN_CREOLE -> R.string.language_ht
-                AppLanguage.SPANISH -> R.string.language_es
-                AppLanguage.PORTUGUESE -> R.string.language_pt
-                AppLanguage.GERMAN -> R.string.language_de
-                AppLanguage.ITALIAN -> R.string.language_it
-                AppLanguage.DUTCH -> R.string.language_nl
-            },
-        )
+        stringResource(language.labelResource())
     }
 }
+
+internal fun AppLanguage.labelResource(): Int =
+    when (this) {
+        AppLanguage.SYSTEM -> R.string.language_system
+        AppLanguage.ENGLISH -> R.string.language_en
+        AppLanguage.FRENCH -> R.string.language_fr
+        AppLanguage.HAITIAN_CREOLE -> R.string.language_ht
+        AppLanguage.SPANISH -> R.string.language_es
+        AppLanguage.PORTUGUESE -> R.string.language_pt
+        AppLanguage.GERMAN -> R.string.language_de
+        AppLanguage.ITALIAN -> R.string.language_it
+        AppLanguage.DUTCH -> R.string.language_nl
+    }
 
 @Composable
 private fun <T> ShowcasePicker(
