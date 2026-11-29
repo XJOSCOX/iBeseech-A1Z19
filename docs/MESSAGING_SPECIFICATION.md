@@ -1,5 +1,7 @@
 # Messaging Specification
 
+Communication requires the approved dating eligibility checks, including mandatory Level 1 Photo Verified. Free controls can restrict communication to Identity Verified members. Level 2 is otherwise optional by default. Staff access to private messages remains case-scoped and audited. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
+
 Market settings independently control messaging availability. Localize the interface. Platinum automatic translation still requires provider, privacy and financial validation. D026 temporary chat and regular messaging entitlements retain their distinct rules. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 
 Temporary Hot Match chat permits text, emoji, reactions, replies, approved edits and deletes, typing, delivery status, optional starters and authorized profile viewing. Photos, GIFs, voice messages and voice/video calls are excluded. Recipient consent gates Gold/Platinum read receipts and privacy and cost validation gates Platinum translation. Regular messaging entitlements apply after successful matching and conversation transfer. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).

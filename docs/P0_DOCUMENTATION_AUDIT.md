@@ -1,5 +1,7 @@
 # P0 Documentation Audit
 
+P0.6 resolves additional product-policy portions of earlier governance and safety findings. Implementation, staffing, provider selection and legal gates remain open. The historical audit is preserved. See the [P0.6 reconciliation report](P0_GOVERNANCE_RECONCILIATION_REPORT.md).
+
 P0.5 resolves target selection, initial languages and intended operating structure. Legal clearance, corporate due diligence, activation, architecture and operational readiness remain open. Prior findings are preserved as a historical snapshot. [P0.5 reconciliation](P0_MARKET_RECONCILIATION_REPORT.md).
 
 P0.4 updates B04 and related findings. Earlier phase labels remain part of this historical snapshot. See the [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md) for current resolution and open design questions.

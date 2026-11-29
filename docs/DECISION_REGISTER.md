@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.5 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.6 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -38,6 +38,14 @@ Status: Planning baseline v1.0 — P0.1–P0.5 owner confirmations recorded 2026
 | D032 | Market-specific compliance framework and readiness evidence | Owner-approved planning policy |
 | D033 | Cultural formatting and protected USD base pricing | Owner-approved planning policy |
 | D034 | Regional growth, referral constraints and readiness gates | Owner-approved planning policy |
+| D035 | Five roles, 15 initial access packages, custom package governance and deny-by-default authorization | Owner-approved policy. Technical and legal gates apply. |
+| D036 | Protected authority, scoped delegation, expiry and revocation | Owner-approved policy. Technical and legal gates apply. |
+| D037 | Six enforcement levels, moderation workflows and protected access during restrictions | Owner-approved policy. Technical and legal gates apply. |
+| D038 | Two public verification levels, free verification and independent review | Owner-approved policy. Technical and legal gates apply. |
+| D039 | Internal targeted screening framework, evidence safeguards and legally gated eligibility criteria | Owner-approved policy. Technical and legal gates apply. |
+| D040 | Free independent appeals, operating targets and audit accountability | Owner-approved policy. Technical and legal gates apply. |
+| D041 | Founder Center modules, rule categories and versioned configuration | Owner-approved policy. Technical and legal gates apply. |
+| D042 | Staff authentication, session controls, emergency access and continuity | Owner-approved policy. Technical and legal gates apply. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -81,3 +89,7 @@ The owner approved D026 on 2026-11-29 to specify Hot Match behavior, reusable pr
 ## P0.5 confirmation record
 
 The owner approved D027–D034 on 2026-11-29 to govern regional expansion, inclusive eligibility, localization, compliance, intended operating structure and growth. D031 supersedes the proposal to form a separate iBeseech LLC. D027 and D028 resolve target market and language selection under former D010. Market activation, prices outside the confirmed USD baseline, legal clearance and corporate verification remain open. [P0.5 approval record](P0_MARKET_APPROVAL_RECORD.md).
+
+## P0.6 confirmation record
+
+The owner approved D035–D042 on 2026-11-29. D035 extends D025's initial 14-package list with Safety Screening Reviewer and preserves the five roles. D038 supersedes earlier verification numbering under the P0.3 baseline. Email and phone confirmation retain their registration function. D039 approves the framework for internal screening, with proposed disqualifying categories, criteria and sources subject to legal and operational review. D025's protected authority, all P0.4 event policy and all P0.5 market activation gates still apply. See the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).

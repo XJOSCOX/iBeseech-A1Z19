@@ -1,5 +1,7 @@
 # Discovery Specification
 
+Require adult eligibility and Level 1 Photo Verified before discovery or likes. Each tier can filter to Identity Verified members at no extra cost. Targeted screening is internal and supplies no public badge or ranking boost. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
+
 Check independently configured ordinary and international discovery availability and preserve existing tier entitlements. Inclusive platform eligibility imposes no nationality preference. Voluntary dating preferences remain subject to mandatory preference and safety protections. Market boundary inheritance and travel eligibility remain open. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Audience Specification](AUDIENCE_SPECIFICATION.md).
 
 Normal discovery location and event region are separate. Eligible travelers and authorized cross-region pairing preserve reciprocal mandatory preferences and existing discovery entitlements. Region, VPN or device-clock changes cannot bypass session limits. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).

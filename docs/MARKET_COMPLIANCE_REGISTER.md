@@ -1,5 +1,7 @@
 # Market Compliance Register
 
+For each market, review biometric processing, available verification and screening sources, lawful criteria, safeguards for inaccurate matches, evidence retention and independent appeals. Record evidence before enabling any relevant capability. The market rows remain the P0.5 baseline. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md) · [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
 D032 establishes a compliance planning framework. Every market starts Disabled with legal review, supporting evidence and activation approval pending.
 
 ## P0.5.6 — Market-specific legal compliance

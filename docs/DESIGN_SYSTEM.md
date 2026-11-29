@@ -1,5 +1,7 @@
 # Design System
 
+Show only Photo Verified and Identity Verified as public levels. Accessible alternatives must preserve eligibility safeguards. Separate private verification statuses, confidential review workflows and appeals from publicly visible badges. Show pending or unavailable screening accurately to authorized staff. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md) · [Appeals Specification](APPEALS_SPECIFICATION.md).
+
 Design for the eight initial languages, locale-aware date/time and measurement formats, international names, scalable text, screen readers, reduced motion and future right-to-left layouts. Provide a language selector independent of dating location. Keep support coverage truthful and local safety resources discoverable. [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 
 The dedicated Events section includes upcoming/live views, statuses, reservations, reminder controls and personal history. Plan accessible lobby, timed introduction and conversation states with safe push previews, clear countdowns and immediate Report and Block. Avoid fixed queue positions, revealed rejection reasons and pressure to match. [Events section](EVENTS_SECTION_SPECIFICATION.md).

@@ -1,6 +1,8 @@
 # Development Roadmap
 
-P0.5.1–P0.5.8 are owner-approved under D027–D034. P0.5.9 tracks completed documentation reconciliation. Market readiness approvals and activation remain separate. P0.6 detailed governance and P0.10 final P0 approval remain open. P30 expansion needs independently approved market activation. [P0.5 approval record](P0_MARKET_APPROVAL_RECORD.md).
+P0.6.1–P0.6.7 are owner-approved under D035–D042. P0.6.8 tracks the locally verified documentation reconciliation. P2 owns authorization enforcement, verification and screening transitions, privacy/retention, approvals and acceptance design before dependent builds in P4, P5 and P12–P15. P0.7 onward remains pending. [Governance approval](P0_GOVERNANCE_APPROVAL_RECORD.md).
+
+P0.5.1–P0.5.8 are owner-approved under D027–D034. P0.5.9 tracks completed documentation reconciliation. Market readiness approvals and activation remain separate. P0.10 final approval and detailed P0.6 implementation design remain open. P30 expansion needs independently approved market activation. [P0.5 approval record](P0_MARKET_APPROVAL_RECORD.md).
 
 Status: Planning baseline v1.0 — proposals require owner approval.
 

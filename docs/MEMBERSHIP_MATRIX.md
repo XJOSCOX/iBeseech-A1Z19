@@ -1,5 +1,7 @@
 # Membership Matrix
 
+Verification, targeted screening and essential safety are free with no membership priority. Level 1 Photo Verified is required for dating and paid subscriptions. Level 2 Identity Verified is optional by default. Free controls include filtering or limiting communication to Identity Verified members. No price or tier allocation changes. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
+
 Approved USD base prices and allocations apply as recorded below. P0.5 approves planning for local currencies and potentially lower regional prices. Regional pricing, tax, rounding, mandatory charges and payment decisions remain open. [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 
 The messaging feature row describes regular messaging. Temporary Hot Match chat excludes GIFs, photos and voice/video features. Hot Match discovery, reservations and participation are free on all tiers. Introductions and successful event matches consume no allowances. Recipient consent gates Gold/Platinum read receipts and privacy and cost validation gates Platinum translation. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).

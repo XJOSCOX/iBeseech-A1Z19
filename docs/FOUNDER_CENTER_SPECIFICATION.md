@@ -1,0 +1,108 @@
+# Founder Center Specification
+
+D041 approves the module inventory and governance of configurable rules. D025 and D035–D042 set authority boundaries. See the [permission catalog](PERMISSION_CATALOG.md) and [staff security](STAFF_SECURITY_SPECIFICATION.md).
+
+## P0.6.6 — Founder Center and configurable rules
+
+Document administrative modules:
+
+- Overview.
+- Member Management.
+- Staff Management.
+- Moderation.
+- Verification.
+- Safety Screening.
+- Appeals.
+- Events.
+- Membership.
+- Finance.
+- Markets.
+- Localization.
+- Rules.
+- Features.
+- Matching.
+- Notifications.
+- Support.
+- Analytics.
+- Legal.
+- Audit.
+- System Health.
+- Security.
+- Privacy and data-rights operations.
+
+Classify platform rules into:
+
+1. Protected rules.
+2. Governed business rules.
+3. Operational settings.
+4. Infrastructure settings.
+
+Support authorized configuration of:
+
+- Registration availability.
+- Membership feature allocations and limits.
+- Authorized promotions.
+- Discovery ranking.
+- Matching weights.
+- Messaging rate limits.
+- Abuse thresholds.
+- Event capacity and operational timing.
+- Moderation presets.
+- Verification workflows.
+- Approved verification and screening providers.
+- Market activation.
+- Language activation.
+- Notification templates.
+- Referral controls.
+- Feature flags.
+- Staged rollouts.
+- Maintenance controls.
+
+Configuration lifecycle:
+
+1. Draft.
+2. Validate.
+3. Review impact.
+4. Authorize.
+5. Publish.
+6. Monitor.
+7. Roll back where appropriate.
+
+Require versioned configurations and audit records.
+
+Rollback cannot erase history, undo protected safety actions or improperly remove existing subscription commitments.
+
+Exact configurable ranges remain pending approval. Do not treat illustrative interface slider ranges as approved policy.
+
+### Protected commitments
+
+Preserve:
+
+- Exactly five platform roles.
+- Exactly three membership tiers.
+- Free membership availability.
+- Free $0, Gold $5.99/month and Platinum $9.99/month.
+- Monthly billing only.
+- $9.99 USD base membership ceiling.
+- Permanent no-advertisement policy.
+- Minimum age of 18.
+- Mandatory Level 1 verification.
+- Optional Level 2 by default.
+- Free verification and safety screening.
+- Free essential safety and privacy.
+- Free authorized text messaging.
+- Free Hot Match participation.
+- No paid event matchmaking priority.
+- Mutual consent.
+- Voluntary event exit.
+- Blocking protections.
+- Independent appeals.
+- Mandatory staff MFA.
+- Audit integrity.
+- No fabricated participants or matches.
+- No unauthorized private conversation access.
+- No administrative dating advantage.
+
+Confirmed subscription prices and the standing Hot Match schedule require formal owner-approved changes.
+
+Infrastructure credentials, encryption keys, payment secrets, OAuth secrets, storage credentials, signing keys and deployment secrets remain outside the Founder Center.

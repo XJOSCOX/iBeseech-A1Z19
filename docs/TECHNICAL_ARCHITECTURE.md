@@ -1,5 +1,7 @@
 # Technical Architecture
 
+Use separate replaceable interfaces for photo/video verification, liveness, government ID, age assurance and targeted screening. P2 owns contracts, deployment, monitoring and migration design. No provider is selected or activated. Keep provider credentials outside Founder Center. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
 P2 must design independently configurable geographic availability, versioned policy and locale data, separate device-language defaults and dating location, and server-side readiness enforcement. Country availability must be configurable. Preserve the approved event time model and protected account access under market restrictions. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 
 D026 defines reusable product policies and server-authoritative timing, state and recovery outcomes. P2 must specify technical architecture, transaction boundaries, retries, monitoring and capacity. [Dating Program Engine](DATING_PROGRAM_ENGINE_SPECIFICATION.md).

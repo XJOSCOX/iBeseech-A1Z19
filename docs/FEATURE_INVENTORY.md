@@ -1,5 +1,7 @@
 # Feature Inventory
 
+P0.6 adds 15-package functional access, permission catalog, two public verification levels, internal targeted screening, free independent appeals, staff security and audit operations. Screening eligibility and providers require separate review and approval. [Governance approval](P0_GOVERNANCE_APPROVAL_RECORD.md).
+
 P0.5 planning requirements include market configuration, regional readiness records, initial localization, regional growth and private referral tracking. Market activation, actual language support coverage, referral rewards and future program activation each have separate gates. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Growth Strategy](GROWTH_STRATEGY.md).
 
 D026 approves event discovery, reservations, reminders, personal history and Hot Match participation, plus Event Center planning. Future concepts stay disabled until independently approved, implemented, tested and cleared. [Future dating programs](FUTURE_DATING_PROGRAMS.md).

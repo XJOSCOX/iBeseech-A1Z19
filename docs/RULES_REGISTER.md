@@ -47,3 +47,19 @@ RUL-001 continues to protect pricing and the permanent no-advertising policy. RU
 | RUL-020 | Preserve $0 Free, $5.99 USD/month Gold and $9.99 USD/month Platinum as the approved base prices. Regional prices and currency/tax policies require separate approval. | D003, D008, D018, D033 |
 
 Use existing role and access controls in D025. Market configuration cannot override membership, safety, eligibility, privacy or applicable legal requirements.
+
+## Stable protected rules for P0.6
+
+| Rule ID | Protected commitment | Decision |
+|---|---|---|
+| RUL-021 | Deny staff access by default. Separate the six authorization inputs, protect Member accounts from staff privileges, enforce registered capabilities and prevent grants or custom packages from widening protected authority. | D025, D035–D036 |
+| RUL-022 | Founder alone issues permanent bans. Administrators apply temporary restrictions and suspensions up to 90 days. Explicitly delegated Moderators have a seven-day limit. Reviewers have no independent enforcement. Prevent circumvention through repeated extensions. | D025, D036–D037 |
+| RUL-023 | Public verification has exactly two levels. Free Level 1 Photo Verified requires photo and live video verification before dating. Free Level 2 Identity Verified is optional by default. Contact confirmation remains required at registration. | D038 |
+| RUL-024 | Targeted screening is internal, free and subject to applicable lawful policy. Incomplete screening is never clearance. An automated or unconfirmed match alone cannot warrant a permanent ban. No paid verification or safety priority. | D022, D038–D039 |
+| RUL-025 | Preserve independent review and free appeals. Designated high-impact cases require two independent reviewers. The original decision-maker cannot solely adjudicate a permanent-ban appeal. | D038–D040 |
+| RUL-026 | Protect verification and screening evidence against unnecessary collection, access, disclosure, sale, unrelated advertising or AI training use and excessive retention. | D022, D038–D039 |
+| RUL-027 | Preserve mandatory staff MFA, recent authentication, separate privileged identities, immediate revocation and bounded, audited emergency access. | D025, D042 |
+| RUL-028 | Protect audit history from arbitrary alteration or erasure. Configuration publication and rollback preserve audit records, protected safety and existing subscription commitments. | D040–D042 |
+| RUL-029 | Preserve appropriate restriction details, appeals, safety reporting, cancellation, export, deletion and support during enforcement. | D030, D037, D040 |
+
+RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified. Protect the standing Hot Match schedule and confirmed pricing from ordinary configuration changes.

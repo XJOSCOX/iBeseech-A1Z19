@@ -1,5 +1,7 @@
 # Profile Specification
 
+Email and phone confirmation are registration security checks. Level 1 Photo Verified requires a clear profile photo, live selfie photo and short live video with the approved checks. Level 2 Identity Verified is optional by default. Display only accurate verification badges and exclude private identity or screening evidence. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
+
 Support multiple profile languages separately from the application language. Use the approved relationship intentions and structures, inclusive eligibility and mandatory/flexible preference rules. International name support and formatting must preserve data minimization. [Audience Specification](AUDIENCE_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 
 Status: P0.3 product requirements owner-approved; data model and implementation remain for P2.

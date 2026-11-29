@@ -1,0 +1,126 @@
+# Verification and Independent Review Specification
+
+D038 supersedes the earlier three-level description. Email and phone confirmation remain required registration security checks. Photo Verified is public Level 1. Identity Verified is public Level 2. Targeted screening is internal and governed separately. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
+## P0.6.4 — Verification and independent review
+
+Establish exactly two public verification levels.
+
+Email and phone confirmation remain registration security requirements, not additional public verification levels.
+
+### Level 1 — Photo Verified
+
+Mandatory before dating participation.
+
+Available free across Free, Gold and Platinum.
+
+Require:
+
+- Clear profile photograph.
+- Live selfie photograph captured through the application.
+- Short live verification video.
+- Facial comparison against profile photographs.
+- Liveness detection.
+- Age assurance.
+- Fraud and manipulation detection.
+- Deepfake detection capability.
+- Authorized manual review of uncertain results.
+- Free independent appeals.
+
+Initial proposed video duration: five to ten seconds, subject to technical and accessibility validation.
+
+Do not accept uploaded prerecorded videos as substitutes for live verification.
+
+Duplicate identity detection requires separate privacy and legal validation.
+
+Provide accessible alternative verification workflows where appropriate without weakening eligibility safeguards.
+
+Level 1 permits eligible members to:
+
+- Browse profiles.
+- Send likes.
+- Match.
+- Communicate.
+- Participate in Hot Match.
+- Subscribe to paid memberships.
+
+### Level 2 — Identity Verified
+
+Optional by default.
+
+Additional identity verification may be required for legitimate age-assurance, fraud, safety or applicable legal reasons.
+
+Available free across all membership tiers.
+
+Support validated government-issued documents, including:
+
+- Passports.
+- Driver's licenses.
+- National identity cards.
+- Supported permanent resident cards.
+- Other approved jurisdiction-specific identity documents.
+
+Verification checks include:
+
+- Document authenticity.
+- Document validity and expiration.
+- Legal identity confirmation.
+- Date of birth.
+- Adult eligibility.
+- Document photograph comparison.
+- Comparison against Level 1 verification.
+- Fraud and manipulation detection.
+- Authorized human review of uncertain results.
+
+Never publicly disclose legal names collected through verification, government document numbers, document images, residential addresses or confidential verification evidence.
+
+Members may filter discovery and restrict communication to Identity Verified members without a paid subscription.
+
+Level 2 is not a general prerequisite for ordinary dating or Hot Match.
+
+Verification badges must accurately describe what was verified.
+
+Neither verification level guarantees personal safety, absence of criminal history or comprehensive background clearance.
+
+### Verification statuses
+
+Support:
+
+- Not submitted.
+- Pending.
+- Under review.
+- Additional information required.
+- Verified.
+- Rejected.
+- Expired.
+- Revoked.
+- Appealed.
+
+Track each verification level independently and enforce applicable dependencies.
+
+## Independent review
+
+Require appropriate independent secondary review for:
+
+- Suspected identity fraud.
+- Disputed age eligibility.
+- High-impact verification revocation.
+- Confirmed high-impact safety screening recommendations.
+- Permanent-ban recommendations.
+
+Require two independent reviewers for designated high-impact cases.
+
+Founder retains final permanent-ban authority.
+
+Reviewers cannot:
+
+- Review their own verification.
+- Review their own decisions on appeal.
+- Review cases involving personal conflicts.
+- Access unrelated sensitive evidence.
+
+Disagreement requires escalation to another eligible independent reviewer.
+
+Permanent-ban appeals require independent review and an authorized final resolution that does not permit the original decision-maker to act as the sole appeal adjudicator.
+
+Exact escalation and final authorization workflows remain pending detailed specification.

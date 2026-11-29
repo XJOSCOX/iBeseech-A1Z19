@@ -1,5 +1,7 @@
 # P0 Owner Decision Brief
 
+D035–D042 approve governance, verification and safety product policies. Remaining issues include detailed enforcement and permission design, provider and legal gates, independent appeal finalization, evidence retention and succession. P0.4 and P0.5 findings remain open as previously recorded. See the [P0.6 reconciliation report](P0_GOVERNANCE_RECONCILIATION_REPORT.md).
+
 P0.5 approves target markets, eight initial languages and GoXavni LLC as intended operator. Open items include rollout geography and readiness approval, corporate verification, jurisdiction-specific review and operating thresholds. [P0.5 reconciliation](P0_MARKET_RECONCILIATION_REPORT.md).
 
 The revised [roadmap](DEVELOPMENT_ROADMAP.md) places markets in P0.5, governance in P0.6 and final approval in P0.10. Remaining event decisions appear in the [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md).

@@ -1,5 +1,7 @@
 # Future Dating Programs
 
+Future verification references use D038 public levels. Programs retain separate approval, testing and activation gates, including market-specific legal review. No program activation or ordinary group messaging follows from P0.6. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
+
 Future concepts require their own release and market approvals. Love Without Borders also requires approved cross-border eligibility, fraud prevention, data transfers and jurisdiction-specific compliance. P0.5 target selection grants no program activation. [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md).
 
 The owner approved P0.4.9 as a record of future concepts. Each future program remains disabled until independently approved, implemented, tested and cleared for activation. The program-specific rules below describe concepts for future phases.

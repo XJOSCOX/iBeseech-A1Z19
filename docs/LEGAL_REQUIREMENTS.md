@@ -1,5 +1,7 @@
 # Legal Requirements
 
+Before activating verification or targeted screening, obtain jurisdiction-specific review of biometric processing, lawful basis and consent, accessibility, permitted sources and offense definitions, time limits and rehabilitation, notices, disputes, evidence retention and transfers. The proposed eligibility categories do not establish legal clearance. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md) · [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
 D031 records GoXavni LLC as the intended operator, contracting entity, IP owner and subscription revenue recipient. Corporate registration, good standing, jurisdiction and other legal facts remain subject to diligence. D032 records preliminary review areas and approval evidence per market. Each market remains Disabled pending review and activation approval. [Legal Entity Strategy](LEGAL_ENTITY_STRATEGY.md) · [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md).
 
 Status: Planning baseline v1.0 — proposals require owner approval.

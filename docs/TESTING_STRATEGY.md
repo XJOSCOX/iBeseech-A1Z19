@@ -1,5 +1,7 @@
 # Testing Strategy
 
+Plan tests for five roles and 15 packages, custom registered capabilities, authority and repeated-extension limits, two public verification levels, required live photo/video, private screening and unavailable outcomes, independent reviews and appeals, protected restricted-account access, staff session limits and emergency expiry, audit and configuration rollback. Exact acceptance criteria remain open. [Governance approval](P0_GOVERNANCE_APPROVAL_RECORD.md).
+
 Later acceptance planning must cover independent market gates, scoped feature switches, geographic precedence, language fallback and independent selection, supported locales, approved legal versions, suspended-market rights, referral abuse and safeguards against eligibility bypass. Regression coverage must preserve D025 roles and D026 schedules, consent and future activation gates. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 
 P2 acceptance planning covers DST gaps and overlaps, regional and cross-device limits, independent reminders, queue fairness and aggregate suppression, 60-second introduction expiry, temporary messaging limits, notices and cutoff, consent and safety races, post-commit notification failure, restart recovery, Event Manager scopes and future activation gates. Detailed cases and thresholds remain open. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).

@@ -1,5 +1,7 @@
 # Hot Match Specification
 
+The existing photo-verified eligibility requirement uses mandatory free Level 1 Photo Verified. Level 2 Identity Verified is optional by default and is not a general Hot Match prerequisite. No new public screening badge, paid screening priority or schedule change. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
+
 Market readiness and regional event activation are separate prerequisites. The approved weekend schedule, local-time rules, eligibility, queue and consent policies below carry forward. Cross-region eligibility and session identity remain open. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md).
 
 D026 records the approved P0.4 product policy. Hot Match is the only dating program authorized for launch. The [Events section](EVENTS_SECTION_SPECIFICATION.md) covers discovery, reservations and reminders. The [administration specification](ADMINISTRATION_SPECIFICATION.md) covers Event Center controls.

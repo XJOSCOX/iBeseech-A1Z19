@@ -1,5 +1,7 @@
 # Financial Model
 
+Model verification, screening, independent reviewer staffing, appeals and provider migration costs separately. Screening frequency, provider selection and cost estimates remain open. Free verification and screening with no tier priority, protected USD prices and current illustrative revenue arithmetic carry forward. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
 Plan separate iBeseech product accounting under the intended GoXavni LLC structure. Local currency, regional prices, taxes, rounding, mandatory charges and payment processing require approval. The confirmed USD base pricing and existing illustrative arithmetic carry forward. [Legal Entity Strategy](LEGAL_ENTITY_STRATEGY.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 
 Status: Confirmed P0.3 prices and revenue exclusions; scenario assumptions remain illustrative and unapproved.

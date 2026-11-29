@@ -18,7 +18,7 @@ Each account has exactly one primary role from this closed set.
 
 Authorization evaluates six separate inputs: primary platform role, functional access packages, granular individual permissions, membership entitlements, verification status and account status. A package groups related individual permissions. The Founder can configure authorized packages and assign or revoke packages or individual permissions independently of role changes. Assignments support scope and temporary or permanent duration under authorization policy. Temporary delegations expire automatically.
 
-The initial packages are **Support Agent, Event Manager, Finance Manager, Auditor, Photo Reviewer, Identity Reviewer, Age Reviewer, Appeals Reviewer, Safety Reviewer, Content Reviewer, Analytics Access, Notification Manager, Localization Manager and Legal Manager**. Eligible staff may hold multiple explicitly authorized packages across staff roles, subject to protected authority, separation of duties and conflict-of-interest controls. For example, a Reviewer may hold Finance Manager, Event Manager and Support Agent access simultaneously when authorized. Ordinary Member accounts are ineligible for privileged grants.
+The 15 initial packages are **Support Agent, Event Manager, Finance Manager, Auditor, Photo Reviewer, Identity Reviewer, Age Reviewer, Appeals Reviewer, Safety Reviewer, Content Reviewer, Analytics Access, Notification Manager, Localization Manager Legal Manager and Safety Screening Reviewer**. Eligible staff may hold multiple explicitly authorized packages across staff roles, subject to protected authority, separation of duties and conflict-of-interest controls. For example, a Reviewer may hold Finance Manager, Event Manager and Support Agent access simultaneously when authorized. Ordinary Member accounts are ineligible for privileged grants.
 
 ## Protected governance
 
@@ -32,4 +32,20 @@ The Founder Center supports assigning primary roles, assigning multiple packages
 
 ## Pending detailed specification
 
-Define the permission catalog, package contents and access eligibility, conflicting permission combinations, delegation scopes, emergency access, and operational workflows. Include assignment, revocation, appeals, evidence access and auditing workflows. See [O10](P0_OWNER_DECISION_BRIEF.md) for remaining decisions.
+P0.6 records the catalog and governance defaults. Exact enforcement, package mappings, conflicts, delegation scope evaluation, emergency approvals, detailed workflows and acceptance criteria remain open. See [O10](P0_OWNER_DECISION_BRIEF.md) for remaining decisions.
+
+## P0.6 owner approval
+
+The owner approved P0.6.1–P0.6.7 on 2026-11-29. D025 previously recorded 14 initial packages. D035 adds Safety Screening Reviewer while preserving the role model, and D038 replaces the earlier verification numbering.
+
+| Phase | Status | Decisions and authoritative specifications |
+|---|---|---|
+| P0.6.1 | Owner-approved | D035 [Functional access](FUNCTIONAL_ACCESS_SPECIFICATION.md) and [permission catalog](PERMISSION_CATALOG.md) |
+| P0.6.2 | Owner-approved | D036 [Administrative authority](ADMINISTRATIVE_AUTHORITY_SPECIFICATION.md) |
+| P0.6.3 | Owner-approved | D037 [Moderation and enforcement](MODERATION_ENFORCEMENT_SPECIFICATION.md) |
+| P0.6.4 | Owner-approved | D038 [Verification and independent review](VERIFICATION_REVIEW_SPECIFICATION.md) and D039 [targeted screening](TARGETED_SAFETY_SCREENING_SPECIFICATION.md) |
+| P0.6.5 | Owner-approved | D040 [Appeals](APPEALS_SPECIFICATION.md) and [audit accountability](AUDIT_ACCOUNTABILITY_SPECIFICATION.md) |
+| P0.6.6 | Owner-approved | D041 [Founder Center](FOUNDER_CENTER_SPECIFICATION.md) |
+| P0.6.7 | Owner-approved | D042 [Staff security](STAFF_SECURITY_SPECIFICATION.md) |
+
+P0.6.8 tracks documentation reconciliation. Provider, screening-criteria, jurisdiction and implementation approvals remain separate. [Reconciliation report](P0_GOVERNANCE_RECONCILIATION_REPORT.md).

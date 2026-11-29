@@ -1,5 +1,7 @@
 # P0.3 Membership Reconciliation Report
 
+The original P0.3 verification model is historical. D038 now defines two public levels and D039 defines internal targeted screening. See the [P0.6 reconciliation report](P0_GOVERNANCE_RECONCILIATION_REPORT.md).
+
 This preserves the P0.3 snapshot. For current event requirements and the approved daylight-saving policy, see the [P0.4 reconciliation report](P0_DATING_PROGRAM_RECONCILIATION_REPORT.md).
 
 This report preserves the P0.3 snapshot. For the later decision on platform roles, enforcement limits and functional access, see the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).

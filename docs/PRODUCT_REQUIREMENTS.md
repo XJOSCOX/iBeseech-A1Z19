@@ -1,5 +1,7 @@
 # Product Requirements
 
+D035–D042 add governance, moderation, two public verification levels, internal targeted screening, appeals, Founder Center, staff security and audit requirements. Preserve D025 role boundaries and approved D026–D034 event and market requirements. [Governance approval](P0_GOVERNANCE_APPROVAL_RECORD.md).
+
 D027–D034 add independently configured markets, eight initial application languages, inclusive adult eligibility, jurisdiction-specific readiness and protected access during restrictions. Preserve D025 governance and D026 dating programs. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md) · [Localization Specification](LOCALIZATION_SPECIFICATION.md) · [Audience Specification](AUDIENCE_SPECIFICATION.md).
 
 D026 adds approved event discovery, reservations, reminders, history and Hot Match behavior. Temporary chats follow event-specific features. Hot Match is the sole launch program. Future concepts require independent approval, implementation, testing and activation clearance. [Events section](EVENTS_SECTION_SPECIFICATION.md) · [Hot Match specification](HOT_MATCH_SPECIFICATION.md).

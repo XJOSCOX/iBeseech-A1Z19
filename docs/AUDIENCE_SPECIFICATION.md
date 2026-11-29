@@ -1,5 +1,7 @@
 # Audience Specification
 
+Mandatory photo verification refers to free Level 1 Photo Verified, which requires a live selfie photo and short live video as well as adult eligibility and the approved checks. Level 2 Identity Verified is optional by default. Apply any lawful screening eligibility policy across tiers without implying universal screening. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md) · [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
 D029 defines inclusive platform eligibility and voluntary relationship preferences. Market availability requires separate approval under D030.
 
 ## P0.5.3 — Target audience and relationship intentions

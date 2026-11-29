@@ -1,5 +1,7 @@
 # Privacy Architecture
 
+Minimize verification and screening evidence, encrypt it and restrict and audit access. Apply lawful processing basis and consent, limited retention, free correction and appeals, and jurisdiction-specific deletion. No public evidence or criminal-history disclosure, sale, unrelated advertising or AI training use. Raw live video or identity documents must not be stored permanently without necessity. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md) · [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
 Maintain applicable data export and deletion access under market restrictions. Review sensitive processing, residency and international transfers for each market. Prohibit automatic contact-list uploads and unauthorized sensitive-data collection. Localized address formats apply only where an address is necessary. Keep precise dating locations private. [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md) · [Growth Strategy](GROWTH_STRATEGY.md).
 
 Respect visibility in introductions and protect sensitive profile details from lock-screen previews. Keep acceptances, Match selections, rejection reasons and confidential safety reports private. Suppress small aggregates. Personal event history supports reports for recently ended interactions, subject to evidence workflows. Operational reports exclude private messages and unnecessary personal information. Exact retention and suppression thresholds remain open. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).

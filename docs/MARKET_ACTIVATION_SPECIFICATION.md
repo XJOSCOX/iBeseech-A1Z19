@@ -1,5 +1,7 @@
 # Market Activation Specification
 
+Verification or screening availability requires separately approved providers, market-level legal and privacy review, safety readiness and operational coverage. Activation configuration cannot turn unavailable screening into a clearance claim. Existing rights during restrictions remain protected. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
 D030 establishes market controls. Every target market starts Disabled. The lifecycle below is separate from regional Hot Match activation and service health.
 
 ## P0.5.4 — Regional availability and expansion

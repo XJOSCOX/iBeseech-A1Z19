@@ -1,5 +1,7 @@
 # Launch Strategy
 
+Before market activation, validate mandatory Level 1 verification, free independent appeals, moderation, staffing, privacy, separate staff identities and audit controls. Activate targeted screening only where criteria, lawful sources, provider coverage, evidence policy and operational readiness have been approved. Eligible Level 1 members may never undergo identity-based screening. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
+
 Approved primary and secondary targets require independent readiness and activation approval. Prioritize compatible member density and honest language/support coverage before opening a region. Regional waitlists, external promotion and referral planning require their own operating gates. [Market Strategy](MARKET_STRATEGY.md) · [Growth Strategy](GROWTH_STRATEGY.md).
 
 Regional rollout uses Disabled, Coming soon, Pilot, Active, Paused and Maintenance states. Founder activation depends on approved markets, staffing, capacity, compliance and safety readiness. Future programs require independent activation clearance. [Hot Match specification](HOT_MATCH_SPECIFICATION.md).
