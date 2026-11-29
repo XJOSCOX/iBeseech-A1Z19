@@ -57,4 +57,4 @@ Keep migration SQL in one version-controlled history. Prohibit `migrate reset`, 
 
 ## Evidence and acceptance
 
-The first dependency audit identified a high-severity advisory inherited from Effect 3.20.0. The root override pins patched 3.22.1 and the final audit reported zero vulnerabilities. Reassess the override when upgrading Prisma. P3-T005 leaves RISK-025 open and requires independent review and explicit owner acceptance. [Advisory](https://github.com/advisories/GHSA-7589-6fvf-x4pw) · [Task evidence](Tasks/In%20Progress/P3-T005.md).
+The first dependency audit identified a high-severity advisory inherited from Effect 3.20.0. The root override pins patched 3.22.1 and the final audit reported zero vulnerabilities. Reassess the override when upgrading Prisma. P3-T005 was accepted under D111. P3-T005A is required before application schema creation or hosted backend database access. RISK-025 remains open. [Advisory](https://github.com/advisories/GHSA-7589-6fvf-x4pw) · [Task evidence](Tasks/Completed/P3-T005.md).

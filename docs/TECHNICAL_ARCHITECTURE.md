@@ -2,7 +2,7 @@
 
 D092 adds P2.19 engineering standards to the selected modular monolith and client boundaries. [Engineering standards](ENGINEERING_STANDARDS.md) · [Repository structure](REPOSITORY_STRUCTURE.md) · [Code review checklist](CODE_REVIEW_CHECKLIST.md).
 
-P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is the sole active task under D110 and is Awaiting Review. P4–P33 remain Planned. [P2 architecture approval record](P2_ARCHITECTURE_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md). [Current technology stack](TECHNOLOGY_STACK.md).
+P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. No implementation task is active. P4–P33 remain Planned. [P2 architecture approval record](P2_ARCHITECTURE_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md). [Current technology stack](TECHNOLOGY_STACK.md).
 
 D043 sets Android-first client sequencing with one shared backend and separate public and staff clients. Android can launch independently of iOS and member web completion. P2 direction and conditional provider status are recorded in D085–D091. D053 plans Local development, Development, Staging and Production with isolated credentials and data. [Client Platform Strategy](CLIENT_PLATFORM_STRATEGY.md) · [Development Environments](DEVELOPMENT_ENVIRONMENTS.md).
 
