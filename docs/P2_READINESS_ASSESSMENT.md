@@ -1,6 +1,6 @@
 # P2 Readiness Assessment
 
-This records P2 readiness at acceptance. D099 and D100 later authorized P3 and only [P3-T001](Tasks/In%20Progress/P3-T001.md). [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md) records host and compatibility findings. All later task and release gates remain.
+This records P2 readiness at acceptance. D099 and D100 later authorized P3 and [P3-T001](Tasks/Completed/P3-T001.md), which is Completed under D102. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md) records host and compatibility findings. All later task and release gates remain.
 
 **P2 is Complete and Owner-Accepted. At this assessment P3 remained gated.** Accepted design uses local implementation and automated tests plus one primary restricted hosted Development under D097 when an individual task authorizes it. Exact compatibility, runtime evidence, a separately authorized P3 scope and an individually authorized task are still required.
 

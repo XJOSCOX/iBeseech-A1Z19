@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 is Authorized and In Progress under D099. Only P3-T001 is authorized under D100. P4–P33 remain Planned. [P3-T001](In%20Progress/P3-T001.md) is Awaiting Review in the sole active slot. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. No implementation task is active. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -8,18 +8,18 @@ D078 establishes this register. P3 is Authorized and In Progress under D099. Onl
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 1 |
+| Active tasks | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
-| Completed tasks | 0 |
+| Completed tasks | 1 |
 
-Completion percentage: **0%** (zero accepted completions out of one registered task). Approved tasks counts tasks currently in Approved status. P3-T001 is authorized and is counted under Active and Awaiting Review. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active, so do not add them to the active count when calculating progress.
+Completion percentage: **100%** (one accepted completion out of one registered task). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
 | Phase | Feature | Task ID | Task title | Order | Dependencies | Status | Document | Owner authorization | Implementation commit | Test status | Independent review | Owner acceptance | Completion date | Outstanding blockers |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| P3 | Application Foundation / toolchain readiness | P3-T001 | Local Development Toolchain Validation | 1 | Accepted P2, D097–D098 and existing local tooling | Awaiting Review | [Task](In%20Progress/P3-T001.md) | D099/D100, 2026-11-29 | Git history of [toolchain evidence](../LOCAL_DEVELOPMENT_TOOLCHAIN.md) | Inspection complete. No builds or product tests applicable. | Pending | Pending | — | None for inspection. Toolchain pins and runtime checks are deferred. |
+| P3 | Application Foundation / toolchain readiness | P3-T001 | Local Development Toolchain Validation | 1 | Accepted P2, D097–D098 and existing local tooling | Completed | [Task](Completed/P3-T001.md) | D099/D100, 2026-11-29 | [Inspection a92fffa](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/a92fffa649289f865de695d9a1a6deebc350e610) · [Verification f91e735](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/f91e7354c1dbe052f9d8a6b4e02b1e178b925f93) | Inspection and documentation validation accepted. Runtime proof deferred. | ChatGPT repository-level review accepted both commits | Explicit, D102 | 2026-11-29 | None for closure. Later build, device and provider evidence remains required. |
 
 Update this register whenever a task changes status and preserve IDs when moving or reopening documents. The folder contents reflect actual authorization and acceptance. [Backlog](Backlog/README.md) · [In Progress](In%20Progress/README.md) · [Completed](Completed/README.md).

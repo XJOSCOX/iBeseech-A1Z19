@@ -1,6 +1,6 @@
 # Phase Acceptance Framework
 
-P2 [readiness assessment](P2_READINESS_ASSESSMENT.md) and [technical acceptance specification](TECHNICAL_ACCEPTANCE_SPECIFICATION.md) provide the current design evidence and planned tests. Final P2 acceptance is recorded under D093. D099 and D100 record separate approval for P3 and [P3-T001](Tasks/In%20Progress/P3-T001.md). Independent review and explicit task acceptance remain separate.
+P2 [readiness assessment](P2_READINESS_ASSESSMENT.md) and [technical acceptance specification](TECHNICAL_ACCEPTANCE_SPECIFICATION.md) provide the current design evidence and planned tests. Final P2 acceptance is recorded under D093. D099 and D100 record separate approval for P3 and [P3-T001](Tasks/Completed/P3-T001.md). D102 records completion of that task after repository-level review and explicit owner acceptance. The two gates remain separate for future tasks.
 
 From P3, accept required tasks before accepting their feature, then accept required features, phase tests and gates before closing the phase. Each task needs local evidence, independent review and recorded owner acceptance. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task template](Tasks/TASK_TEMPLATE.md).
 

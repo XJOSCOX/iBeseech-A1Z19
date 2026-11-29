@@ -1,6 +1,6 @@
 # Outstanding Decision Register
 
-D099–D100 authorize P3 and only [P3-T001](Tasks/In%20Progress/P3-T001.md). Local inventory informs OD-005–007, OD-049 and OD-054. Project build, exact dependency and provider proof, physical-device validation and acceptance remain pending. All 56 decisions and AUD-001/002/003 remain open. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
+D099–D100 authorized P3 and [P3-T001](Tasks/Completed/P3-T001.md), which is Completed under D102. The accepted toolchain baseline informs OD-005–007, OD-049 and OD-054. Exact dependency, build, device, integration and provider proof remain pending. All 56 outstanding decisions and AUD-001, AUD-002 and AUD-003 remain open. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
 
 D097–D098 retain all 54 previously open items and their original flags. Two new registration policy items bring the open total to **56**. D093 accepts design direction. D094–D096 do not supply runtime validation, outstanding audit evidence, provisioning authorization or a release approval. D096 approves the restricted Development direction only. OD-005–007 and OD-054 retain compatibility, isolated deployment and device evidence requirements. OD-035's P7/P16 architectural dependency is addressed while scoring and acceptance remain pending. AUD-001, AUD-002 and AUD-003 and all previous gates remain in force. [P2 owner decision brief](P2_OWNER_DECISION_BRIEF.md) · [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
 
