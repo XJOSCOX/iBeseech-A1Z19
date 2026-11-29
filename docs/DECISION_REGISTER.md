@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is the sole active task under D108 and is Awaiting Review. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is the sole active task under D108 and is Blocked pending security verification. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -202,14 +202,14 @@ D097 supersedes routine local database and synthetic-only manual-interaction req
 
 ## P3 authorization and first task
 
-P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T004 is the sole active task under D108 and is Awaiting Review. P4–P33 remain Planned. [P3-T001](Tasks/Completed/P3-T001.md) closed after accepted repository-level review and explicit owner acceptance. D097–D098, all 56 outstanding decisions, the three audit findings and all market gates carry forward. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
+P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T004 is the sole active task under D108 and is Blocked pending security verification. P4–P33 remain Planned. [P3-T001](Tasks/Completed/P3-T001.md) closed after accepted repository-level review and explicit owner acceptance. D097–D098, all 56 outstanding decisions, the three audit findings and all market gates carry forward. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
 
 ## P3-T002 individual authorization
 
-P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. P3-T004 is the sole active task under D108 and is Awaiting Review. P4–P33 remain Planned. [P3-T002](Tasks/Completed/P3-T002.md) records the authorized scope, local checks and accepted independent review. D097–D098, all 56 outstanding decisions, the three audit findings and the twelve Disabled markets remain in force.
+P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. P3-T004 is the sole active task under D108 and is Blocked pending security verification. P4–P33 remain Planned. [P3-T002](Tasks/Completed/P3-T002.md) records the authorized scope, local checks and accepted independent review. D097–D098, all 56 outstanding decisions, the three audit findings and the twelve Disabled markets remain in force.
 
 ## P3 task authorization and transition
 
-P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is the sole active task under D108 and is Awaiting Review. P4–P33 remain Planned. [P3-T003](Tasks/Completed/P3-T003.md) implements only the configuration foundation. D106 is recorded in the [task workflow](Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions). D097–D098 and the existing decisions, audit boundaries and market status are preserved.
+P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is the sole active task under D108 and is Blocked pending security verification. P4–P33 remain Planned. [P3-T003](Tasks/Completed/P3-T003.md) implements only the configuration foundation. D106 is recorded in the [task workflow](Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions). D097–D098 and the existing decisions, audit boundaries and market status are preserved.
 
 [P3-T004](Tasks/In%20Progress/P3-T004.md) occupies the sole active slot. [Supabase setup](SUPABASE_DEVELOPMENT_SETUP.md) records owner-confirmed creation and dashboard verification. The project is Free in West US (Oregon) in `XJOSCOX's Org`. Oregon is intended for future Render work, subject to confirmation in that separately authorized task.

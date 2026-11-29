@@ -32,3 +32,13 @@ These are qualitative planning assessments under D069. Likelihood is an estimate
 | RISK-024 | High / Medium | **Live delivery or Hot Match bursts exceed baseline capacity.** | [Infrastructure costs](INFRASTRUCTURE_COST_MODEL.md) | P2/P11/P17–P18/P25 | Meter authorized fan-out, backlog, instance memory, connection pressure and recovery | D089–D090, OD-034, OD-041, OD-047 | p95/p99, lag, reconnect and staffing | High until tested synthetic envelope | Owner with operations review. Open. |
 
 Review the acceptable residual risk before any release gate that depends on a mitigation. [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md) · [Release gates](RELEASE_GATE_SPECIFICATION.md).
+
+## RISK-025 — Supabase dashboard credential exposure
+
+| Field | Operational risk record |
+|---|---|
+| Status and owner | Open. P3-T004 remains active and blocked pending verification. The owner performs provider remediation and supplies redacted evidence. Independent review is required before acceptance. |
+| Exposure and impact | A dashboard sign-in redirect containing Supabase session credentials and a GitHub OAuth credential appeared in browser automation output. Potential access follows the account permissions and OAuth scopes. Third-party access and misuse are unverified. |
+| Mitigation and monitoring | Verify Supabase session invalidation and GitHub OAuth revocation, review available provider activity, and keep authentication redirects out of automated observations. Verify Development Data API and signup restrictions and record automatic RLS status. |
+| Residual uncertainty | The owner reports both revocations and seeing a provider confirmation. Provider-specific evidence, impact and access duration are unverified. |
+| Evidence | [P3-T004 security follow-up](Tasks/In%20Progress/P3-T004.md#security-follow-up). |
