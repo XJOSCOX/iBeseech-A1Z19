@@ -1,5 +1,7 @@
 # Progress Register
 
+**D096 restricted Development amendment is owner-approved.** P2 remains Complete and Owner-Accepted. P3–P33 remain Planned. The task register is empty, all twelve markets remain Disabled, and no services have been provisioned. Local automated tests remain required. [Final P2 approval and deployment amendment](P2_FINAL_APPROVAL_RECORD.md#d096-development-deployment-amendment).
+
 **P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated.** D094 approves local-first foundation and toolchain boundaries, and D095 approves delivery and review responsibilities. AUD-001, AUD-002 and AUD-003 remain open, and all 54 outstanding decisions retain their approved boundaries. The task register remains empty and all twelve markets and real-user operations remain Disabled. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md).
 
 **P1 is Complete and owner-accepted as of 2026-11-29.** D083 accepts the research and all 90 dispositions. D084 approves REC-076, and D082 remains in force. OD-004 is Resolved. All 54 other open decisions retain their deferrals. P3–P33 remain Planned, all 12 markets and real-user operations remain Disabled, and the implementation task register is empty. The one-active-task workflow remains mandatory. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md).

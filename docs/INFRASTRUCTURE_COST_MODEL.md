@@ -2,6 +2,10 @@
 
 USD/month public-list reference dated 2026-11-29. Planning estimates, not quotes, spend approval or forecasts. Known unit inputs: Render web/worker $7 (512 MiB) or $25 (2 GiB), small Key Value $10. Supabase Pro starts $25; project compute, PITR, egress and MAU overage affect scaling. AWS SES illustrative outbound $0.10/1,000 before attachments/add-ons. Standard R2 $0.015/GB-month, $4.50/million Class A and $0.36/million Class B before allowances. Internet R2 egress is listed free, but API/backend/other services may bill transfer. FCM listed no-cost and compute/transfer separate. [Source register](P2_SOURCE_REGISTER.md).
 
+## Restricted hosted Development under D096
+
+Prefer a suitable free Render web service and a dedicated Supabase Free project for authorized synthetic phone testing. Baseline list-price illustration is $0/month within both free allowances, excluding optional Redis, R2, transfer, workers and support. Render Free web services spin down after 15 minutes idle and share 750 workspace instance-hours/month. Wakes and deploy replacements can interrupt API or WebSocket availability. Supabase Free projects may pause after one week of inactivity and have plan-based project limits. Verify recovery, uptime needs and provider restrictions before selecting a free plan. The paid Hosted Dev scenario below remains a sensitivity case with separately approved expenditure. Staging and Production remain deferred. [Render free tier](https://render.com/docs/free) · [Supabase pricing](https://supabase.com/pricing).
+
 | Scenario | Monthly compute/platform assumptions | Fixed reference | Usage input and modeled component | Modeled subtotal |
 |---|---|---:|---|---:|
 | Local development | Existing local machine, Docker Engine and synthetic fixtures | $0 incremental hosted | Electricity/device time/Docker Desktop eligibility unpriced | $0 hosted |

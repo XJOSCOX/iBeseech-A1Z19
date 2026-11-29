@@ -22,7 +22,7 @@ Execution order follows approved dependencies rather than numerical order alone.
 
 ### Stage B — Application foundation
 
-- P3: Local-first repository, environments, database foundation, backend shell, Android shell and restricted local administration shell under D094. Separate P3 and task authorization remain pending.
+- P3: Local-first repository, environments, database foundation, backend shell, Android shell and restricted local administration shell under D094. D096 adds individually authorized restricted Development tasks and physical Android testing when applicable. Separate P3 and task authorization remain pending.
 - P4: Authentication and account lifecycle, including functional Android authentication.
 - P5: Five-role authorization, functional access packages and secured Founder Center foundation.
 - P6: Onboarding, profiles, preferences, photographs and privacy.

@@ -20,3 +20,7 @@ The engineering extension specifies implementation boundaries and quality requir
 ## Final P2 reconciliation
 
 D093 records owner acceptance, D094 fixes the local-first foundation and dependency evidence boundary, and D095 assigns task planning, repository review, authorized implementation and owner acceptance. AUD-001, AUD-002 and AUD-003 remain open, and all 54 outstanding decisions retain their approved boundaries. Local validation checks final status, preservation of D085–D092, protected commitments, the phase graph and empty task register, gate consistency, identifiers, links and sensitive data. No executable compatibility or application testing ran. See the [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md) for recorded review scope and limitations.
+
+## D096 deployment reconciliation
+
+The owner-approved amendment adds a restricted Render/Supabase Development path and physical Android workflow with independent review before deployment. P2.1–P2.19 remain Complete and Owner-Accepted. This is documentation only. P3 and its tasks remain unauthorized, the task register is empty, and all 54 decisions and three audit findings remain open. [Final P2 approval and deployment amendment](P2_FINAL_APPROVAL_RECORD.md#d096-development-deployment-amendment).

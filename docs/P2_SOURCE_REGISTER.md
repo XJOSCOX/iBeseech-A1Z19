@@ -85,3 +85,6 @@ Source access and comparison date 2026-11-29. Use official product, upstream and
 | P2S-079 | [Sumsub document/country matrix](https://docs.sumsub.com/docs/supported-documents-and-countries) |
 | P2S-080 | [Entrust document/country coverage](https://www.entrust.com/products/identity-verification/document-verification/supported-documents) |
 | P2S-081 | [Stripe Identity supported scope](https://docs.stripe.com/identity) |
+| P2S-082 | [Render deployment and auto-deploy controls](https://render.com/docs/deploys) |
+| P2S-083 | [Render rollbacks](https://render.com/docs/rollbacks) |
+| P2S-084 | [Android build variants](https://developer.android.com/build/build-variants) |

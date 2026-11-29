@@ -1,6 +1,6 @@
 # P2 Final Owner Decision Brief
 
-P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. D093 accepts D085–D092. D094 approves the local-first foundation with synthetic data, no staff mutations and no live authentication integration in P3. D095 assigns delivery, independent repository-level review and acceptance responsibilities. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
+P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned and separately gated. D093 accepts D085–D092. D094 approves the local-first foundation with synthetic data, no staff mutations and no live authentication integration in P3. D095 assigns delivery, independent repository-level review and acceptance responsibilities. D096 approves separately authorized restricted Development infrastructure and device workflow while preserving local implementation/tests. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
 
 ## Remaining authorizations and validation for the foundation
 
@@ -11,7 +11,7 @@ P2.1–P2.19 are Complete and Owner-Accepted under D093. P3–P33 remain Planned
 | If no supported Detekt integration fits the selected Kotlin/AGP/Gradle/JDK set, propose Android Lint and ktlint as a temporary alternative and obtain explicit owner approval before using it. Prerelease dependencies require explicit approval. Keep ordinary format, compile, security and review checks applicable. | D092, OD-049, OD-054 |
 | Authorize P3 scope and its first task separately. Record applicable acceptance bounds and independent review evidence for the authorized work. | OD-049, D061, D073–D079 |
 | Preserve the restricted local P3 staff shell with no privileged mutation routes. Privileged hosted administrative access remains prohibited until independent validation of gateway isolation, direct-origin routing and operational controls. | OD-014, OD-027–028, D087, D091 |
-| If any paid or hosted service is required, provide separate purpose, limits, usage, cost, risks and alternatives, plus explicit financial and provisioning approval. D094 approves the local-first foundation. Hosted development infrastructure requires a separately authorized task. | OD-007, OD-041, D080 |
+| If any paid or hosted service is required, provide separate purpose, limits, usage, cost, risks and alternatives, plus explicit financial and provisioning approval. D094 approves the local-first foundation and D096 approves restricted hosted Development direction. Provisioning, deployment and optional services require individually authorized tasks. Obtain explicit approval for paid plans. | OD-007, OD-041, D080 |
 
 ## Architecture reconciliation and proposed review outcomes
 

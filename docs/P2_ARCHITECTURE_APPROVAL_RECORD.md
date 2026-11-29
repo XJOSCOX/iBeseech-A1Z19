@@ -1,6 +1,6 @@
 # P2 Architecture Approval Record
 
-**P2.1–P2.19 are Complete and Owner-Accepted on 2026-11-29.** D093 accepts D085–D092. D094 and D095 specify foundation and review boundaries. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md) records the scope and evidence limits. P3–P33 remain Planned. The implementation task register remains empty and all twelve target markets remain Disabled.
+**P2.1–P2.19 are Complete and Owner-Accepted on 2026-11-29.** D093 accepts D085–D092. D094 and D095 specify foundation and review boundaries. D096 approves restricted hosted Development for physical Android testing under individual authorization. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md) records the scope and evidence limits. P3–P33 remain Planned. The implementation task register remains empty and all twelve target markets remain Disabled.
 
 | Decision | Approved direction | Authority |
 |---|---|---|

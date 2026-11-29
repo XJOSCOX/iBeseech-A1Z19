@@ -4,7 +4,7 @@ D095 assigns responsibilities. ChatGPT owns task planning, acceptance criteria a
 
 From P3, D092 requires the [engineering standards](ENGINEERING_STANDARDS.md) and [code review checklist](CODE_REVIEW_CHECKLIST.md) in every authorized implementation task. Applicable local tests, independent review and explicit owner acceptance govern completion, beyond a successful build.
 
-From P3, subdivide approved vertical features into individually authorized tasks. One implementation task may be active. The implementation push stops for independent review and the acceptance status push stops for next-task authorization. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task register](Tasks/TASK_REGISTER.md).
+From P3, subdivide approved vertical features into individually authorized tasks. One implementation task may be active. The implementation push stops for independent review. D096 permits an applicable reviewed, authorized Development deployment and device verification before acceptance. The acceptance status push stops for next-task authorization. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task register](Tasks/TASK_REGISTER.md).
 
 D054 and D062 approve the workflow and Codex operating rules. Phase scope requires owner approval. Work stays within that scope through local evidence, commit, push, independent review and acceptance. [Acceptance framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
 
@@ -64,3 +64,16 @@ Do not use GitHub Actions as a substitute for local testing.
 ## Independent review
 
 Record who reviewed the phase, the commit reviewed, the outcome and required follow-up. A push provides a version for review. Advancement requires applicable review, acceptance and authorization for the next phase. The review assignment and evidence format for P1–P33 remain to be specified where needed.
+
+## Reviewed Development deployment and phone testing
+
+For each individually authorized task with applicable hosted scope:
+
+1. Implement locally and run applicable local automated, integration and regression tests.
+2. Commit and push the intended changes to main, then obtain independent repository-level review.
+3. Deploy only the specifically reviewed and authorized backend commit to Render. Do not enable automatic unreviewed deployment. Apply version-controlled migrations only through the approved workflow.
+4. Verify hosted health and restricted connectivity. Record deploy SHA, environment, applicable migration/schema revision and health evidence.
+5. Build the matching `developmentDebug` APK when applicable. Record its version and artifact location, and provide installation/update instructions for the owner's Android phone. Verify Wi-Fi and mobile-data access when in scope.
+6. Await applicable device evidence and explicit owner acceptance. Move the task to Completed only after all applicable evidence, review and acceptance. Keep only one active task.
+
+Required testing still runs locally. Hosted checks add evidence for remote connectivity and the physical device. If deploy, migration or smoke checks fail, halt distribution and follow the [recovery procedure](INFRASTRUCTURE_ARCHITECTURE.md#restricted-hosted-development). The Codex task handoff and owner acceptance responsibilities under D095 remain unchanged.

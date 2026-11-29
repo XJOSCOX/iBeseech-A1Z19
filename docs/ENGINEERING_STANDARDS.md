@@ -1,5 +1,7 @@
 # Engineering Standards
 
+D096 permits a restricted hosted Development backend for physical Android testing under a separately authorized task. Development and required automated, integration and regression tests remain local. Synthetic data and authorized test accounts only. Staging and Production infrastructure remain deferred. Preserve one authoritative migration history, reviewed-commit deployment and variant-specific endpoint validation. No remote verification substitutes for required local evidence. [Development workflow](DEVELOPMENT_WORKFLOW.md#reviewed-development-deployment-and-phone-testing).
+
 D092 makes P2.19 mandatory for future implementation tasks. P2.19 is Complete and Owner-Accepted under D093. P3–P33 remain Planned. Proposed tool versions and physical placement need compatibility proof during separately authorized work.
 
 ## Design and code quality
