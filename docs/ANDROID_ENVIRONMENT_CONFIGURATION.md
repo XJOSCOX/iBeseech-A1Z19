@@ -24,7 +24,7 @@ From `apps/android` in PowerShell, with the existing SDK and JBR 21 configured:
 .\gradlew.bat "-Pibeseech.localApiBaseUrl=http://10.0.2.2:3100" :app:assembleLocalDebug
 ```
 
-The Development build does not need a Local property. In Android Studio, open the existing `apps/android` project, sync Gradle using JBR 21, open **Build Variants**, and select `developmentDebug` for `:app`. Select the authorized physical device and run the app. Verify **iBeseech Dev** and **Version 1.0 (1)**. The distinct ID lets the reference installation remain installed. Owner launch evidence is pending. [P3-T014 task record](Tasks/In%20Progress/P3-T014.md)
+The Development build does not need a Local property. In Android Studio, open the existing `apps/android` project, sync Gradle using JBR 21, open **Build Variants**, and select `developmentDebug` for `:app`. Select the authorized physical device and run the app. Verify **iBeseech Dev** and **Version 1.0 (1)**. The distinct ID lets the reference installation remain installed. The owner confirmed physical installation and launch under D128. [P3-T014 task record](Tasks/Completed/P3-T014.md)
 
 ## Verified APKs — 2026-11-29
 
