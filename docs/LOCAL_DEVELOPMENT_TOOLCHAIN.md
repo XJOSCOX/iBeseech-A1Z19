@@ -1,5 +1,7 @@
 # Local Development Toolchain
 
+**P3-T002 workspace update:** Node.js 24.22.3/npm 11.19.1 executed the private npm root foundation. The selected root tooling is `@eslint/js` 10.0.1, `eslint` 10.16.0, `prettier` 3.10.1, `typescript` 6.0.3 and `typescript-eslint` 8.74.0. `npm ci` reproduced the root development lockfile. P3-T001 evidence below remains historical. Application dependency combinations and Render runtime validation remain deferred. [P3-T002](Tasks/In%20Progress/P3-T002.md).
+
 **Owner-accepted baseline (D101, 2026-11-29):** Node.js 24.22.3, npm 11.19.1, minimum Android SDK API 29, initial compile and target API 36, and existing JBR 21 as the preferred Gradle build runtime. Android Lint and ktlint are the approved temporary alternative, subject to successful integration validation. Detekt is deferred until stable compatibility is demonstrated. Exact dependency compatibility, device testing and deployment validation remain deferred. Future Render runtime must match the validated project Node.js version. See the [P3-T001](Tasks/Completed/P3-T001.md) closure record.
 
 Inspection date: 2026-11-29. Scope is read-only host inspection and published compatibility for [P3-T001](Tasks/Completed/P3-T001.md). Local project dependency or build execution was unavailable because the repository has no application manifest, resolved lockfile, Android module or Gradle wrapper. Compatibility recommendations are candidates for a separately authorized foundation task.

@@ -1,0 +1,15 @@
+# Historical documentation is reviewed without repository-wide reformatting.
+**/*.md
+package-lock.json
+
+**/node_modules/
+**/build/
+**/dist/
+**/out/
+**/.next/
+**/coverage/
+**/generated/
+**/.gradle/
+**/next-env.d.ts
+**/*.tsbuildinfo
+.tmp/

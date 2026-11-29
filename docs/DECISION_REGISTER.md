@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. No implementation task is active. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is individually authorized under D103 and awaits review. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -106,6 +106,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D100 | Individually authorize P3-T001 local toolchain validation | Owner-authorized on 2026-11-29. Read-only host inspection, compatibility assessment, documentation, local checks and Git push. Excludes installation, application code, schema changes, provisioning and spending. |
 | D101 | Approve the iBeseech toolchain baseline after P3-T001 verification | Owner-approved on 2026-11-29. Node.js 24.22.3, npm 11.19.1, Android min SDK 29, initial compile/target SDK 36 and existing JBR 21 preferred for Gradle. Android Lint and ktlint are the temporary alternative subject to successful integration; Detekt deferred until stable compatibility is demonstrated. Exact dependency and runtime validation remain pending. |
 | D102 | Accept and complete P3-T001 | Owner explicitly accepted on 2026-11-29 after the recorded accepted ChatGPT repository-level review of the inspection and verification commits. No active task remains. All broader outstanding and activation gates carry forward. |
+| D103 | Individually authorize P3-T002 monorepo and workspace foundation | Owner-authorized on 2026-11-29 after P3-T001 completion. Scope is root workspace, code-quality development tools, documentation and local validation. Application scaffolds, providers, hosting, financial commitments and subsequent tasks remain outside scope. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -197,3 +198,7 @@ D097 supersedes routine local database and synthetic-only manual-interaction req
 ## P3 authorization and first task
 
 P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. No implementation task is active. P4–P33 remain Planned. [P3-T001](Tasks/Completed/P3-T001.md) closed after accepted repository-level review and explicit owner acceptance. D097–D098, all 56 outstanding decisions, the three audit findings and all market gates carry forward. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
+
+## P3-T002 individual authorization
+
+P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is the sole active task under D103 and awaits independent review. P4–P33 remain Planned. [P3-T002](Tasks/In%20Progress/P3-T002.md) records the authorized scope and local checks. D097–D098, all 56 outstanding decisions, the three audit findings and the twelve Disabled markets remain in force.

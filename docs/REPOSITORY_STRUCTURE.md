@@ -25,3 +25,19 @@ D092 defines a proposed monorepo layout. Keep the existing docs and task lifecyc
 Dependencies flow from app entrypoints toward owned feature/service boundaries and pure shared contracts. Shared packages cannot import applications. Public and staff apps must not import each other. Public browser artifacts may import only browser-safe exports. Prefer generated/versioned per-platform models over hand-maintained duplications. The API alone uses persistence adapters. Feature ownership covers public contracts, concurrency implications, security and local tests. Changes affecting multiple owners need independent cross-boundary review.
 
 Use one Prisma migration history. Document one config-resolution root and one deployment entrypoint. Verify that selected Prisma supports an explicit schema path and separate migrations path, including CLI invocations from the repository root and API workspace. If the compatible CLI cannot support the proposed split, return a single colocated layout for review; no parallel ORM, hosted dashboard or ad-hoc SQL history. npm workspaces and Android's independent Gradle build coexist at the repository level if validated. [Prisma path configuration](https://docs.prisma.io/docs/orm/reference/prisma-config-reference) · [Engineering standards](ENGINEERING_STANDARDS.md).
+
+## Implemented root workspace
+
+P3-T002 establishes the private root package, root npm lockfile, strict shared TypeScript configuration, quality tooling and `scripts/check-workspaces.mjs`. This is the actual structure alongside the existing `docs/`. The app, shared package, database, infrastructure and cross-application test paths in the ownership table are reserved until an individually authorized task creates content.
+
+npm workspace entries are `apps/api`, `apps/admin`, `apps/website` and `packages/*`. Android remains outside npm and uses independent Gradle dependency management when authorized. Each app owns its manifest, dependencies and leaf TypeScript config. The base has strict shared compiler controls. Each leaf chooses its own module and module resolution (e.g. NodeNext or Bundler), emit and framework settings. Sharing dependencies at the root does not permit cross-app imports. Keep each workspace manifest `"private": true`; the root lint command checks that policy before ESLint and the flag prevents normal npm publication.
+
+Use Node.js 24.22.3 and npm 11.19.1. Run `npm ci --ignore-scripts` for this version of the workspace. The single root lockfile records dependency resolution. Update exact pins through a reviewed task and keep the manifest and lockfile together. No subproject npm lockfile or Android tooling is needed for this foundation.
+
+| Root command | Scope |
+|---|---|
+| `npm run lint` | Private-manifest enforcement and ESLint for supported JavaScript and TypeScript files. |
+| `npm run format` | Prettier write for supported repository code/config. Existing Markdown and the generated lockfile are excluded. |
+| `npm run format:check` | Same formatting scope in read-only check mode. |
+
+Defer root `typecheck`, `test` and `build` scripts until actual application or package entry points justify orchestration. Temporary validation proved both NodeNext and Bundler inheritance, without adding an application config. See the [P3-T002](Tasks/In%20Progress/P3-T002.md) evidence.

@@ -1,5 +1,7 @@
 # Progress Register
 
+**P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is the sole active task under D103 and awaits independent review. P4–P33 remain Planned.** [P3-T002](Tasks/In%20Progress/P3-T002.md) establishes the private npm workspace, one root npm lockfile and tested root lint/format tooling. No application files or infrastructure were added. All 56 outstanding decisions and AUD-001/002/003 remain open. All twelve markets remain Disabled.
+
 **P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. No implementation task is active. P4–P33 remain Planned.** [P3-T001](Tasks/Completed/P3-T001.md) closed on 2026-11-29. D101 approves Node.js 24.22.3, npm 11.19.1, minimum Android SDK API 29, initial compile and target API 36, and existing JBR 21 as the preferred Gradle build runtime. Android Lint and ktlint are the approved temporary alternative, subject to successful integration validation. Detekt is deferred until stable compatibility is demonstrated. The repository-level review was Accepted, and the owner explicitly accepted the task under D102. Exact dependency and runtime validation remain deferred. All 56 outstanding decisions and AUD-001, AUD-002 and AUD-003 remain open. All twelve markets remain Disabled. No later task is registered. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
 
 **D097 production-like Development and D098 registration capacity are owner-approved requirements.** P2 remains Complete and Owner-Accepted. At the D097/D098 amendment P3–P33 were Planned and the task register was empty. All twelve markets remain Disabled. The 54 previously open decisions and AUD-001, AUD-002 and AUD-003 remain open. OD-057 and OD-058 add two proposals for owner review. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
@@ -12,7 +14,7 @@
 
 P0.10 reconciled. P3–P33 are Planned, all target markets and real-user operations remain Disabled, and the task register has zero active or accepted implementation tasks. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Deferral register](P0_DEFERRAL_REGISTER.md) · [Task register](Tasks/TASK_REGISTER.md).
 
-Track implementation and activation separately using D061. P3 is in progress for T001 only. P4–P33 remain Planned. Target markets and real-user operations remain Disabled pending separate approval. Report phase test evidence and independent review and acceptance. [Release Gates](RELEASE_GATE_SPECIFICATION.md) · [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
+Track implementation and activation separately using D061. P3 is in progress under D099. D103 authorizes only the current workspace task. P4–P33 remain Planned. Target markets and real-user operations remain Disabled pending separate approval. Report phase test evidence and independent review and acceptance. [Release Gates](RELEASE_GATE_SPECIFICATION.md) · [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
 
 ## Governance update
 
