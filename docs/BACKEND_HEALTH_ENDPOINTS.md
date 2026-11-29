@@ -46,7 +46,7 @@ curl.exe -i http://127.0.0.1:3100/
 
 Expect the two alive responses and one ready response with 200, then the standardized 404. Compare the response request ID with the corresponding `http.request.completed` line. Press Ctrl+C in the API terminal, look for `database.cleanup.completed` and `application.shutdown.completed`, and rerun the same start command to verify port reuse.
 
-Failure, timeout and recovery cases are exercised with deterministic local fixtures. Keep the shared database undisturbed during manual testing. Provider-internal TLS and RISK-025 remain open. [Task evidence](Tasks/In%20Progress/P3-T010.md)
+Failure, timeout and recovery cases are exercised with deterministic local fixtures. Keep the shared database undisturbed during manual testing. Provider-internal TLS and RISK-025 remain open. [Task evidence](Tasks/Completed/P3-T010.md)
 
 ## Captured responses
 

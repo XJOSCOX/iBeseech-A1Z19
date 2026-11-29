@@ -1,6 +1,8 @@
 # Progress Register
 
-**P3-T010 is Awaiting Review under D121.** Ten tasks are Completed and one is active. The local backend exposes process liveness and separate database readiness. All 61 tests passed. Live Supabase validation confirmed restricted TLS startup, one read-only query for six readiness requests, correlated responses and cleanup. Independent review and explicit owner acceptance are pending. [Health guide](BACKEND_HEALTH_ENDPOINTS.md) · [Task evidence](Tasks/In%20Progress/P3-T010.md).
+**P3-T010 is Completed under D122. Eleven tasks are Completed and zero are active.** The owner confirmed both liveness paths returned alive and readiness returned ready. Independent review accepted the health and terminal correction commits within scope. [Final acceptance](Tasks/Completed/P3-T010.md#final-acceptance).
+
+**P3-T010 implementation evidence before acceptance.** Ten prior tasks were Completed. The local backend exposes process liveness and separate database readiness. All 61 tests passed. Live Supabase validation confirmed restricted TLS startup, one read-only query for six readiness requests, correlated responses and cleanup. Independent review and explicit owner acceptance were pending at the implementation push. [Health guide](BACKEND_HEALTH_ENDPOINTS.md) · [Task evidence](Tasks/Completed/P3-T010.md).
 
 **P3-T008 and P3-T009 are Completed under D120. Ten tasks are Completed and zero are active.** The owner confirmed the standardized local JSON 404 and accepted both records after scoped repository review. The 55 passing tests and Codex’s live correlation and cleanup evidence are preserved. [Error task](Tasks/Completed/P3-T008.md) · [Logging task](Tasks/Completed/P3-T009.md).
 
