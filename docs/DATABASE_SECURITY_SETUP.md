@@ -39,7 +39,7 @@ Application tables start with RLS enabled and policies default-deny. A runtime r
 
 A future backend must authenticate the principal with its server-side identity boundary, derive the internal account ID from trusted verified state, and set the context with a bound parameter scoped to the exact transaction that issues application queries. Use a fixed context key and make absent or empty context deny access. The runtime login itself can set custom settings, so this pattern depends on the server being the only party with its credential and never offering arbitrary SQL. Do not pass a caller-supplied member ID as verified identity. The same pooled connection must return to the pool with no residual transaction identity. Review policies and negative tests before using member data.
 
-Validate with non-product fixtures in the application schema inside a transaction rolled back at the end. Count objects before and after cleanup. A temporary fixture's forced RLS proof does not establish policy coverage for future tables. [Task record](Tasks/In%20Progress/P3-T005A.md).
+Validate with non-product fixtures in the application schema inside a transaction rolled back at the end. Count objects before and after cleanup. A temporary fixture's forced RLS proof does not establish policy coverage for future tables. [Task record](Tasks/Completed/P3-T005A.md).
 
 ## Verified results
 
