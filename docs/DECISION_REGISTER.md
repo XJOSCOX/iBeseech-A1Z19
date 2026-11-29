@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is the sole active task and is Awaiting Review under D116. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. No implementation task is active. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -120,6 +120,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D114 | Individually authorize P3-T006 NestJS and Fastify foundation | Owner approval on 2026-11-29 after verified P3-T005A closure. Scope covers the private backend workspace, local bootstrap, configuration, HTTP lifecycle and tests. Database integration, application features, hosted listener exposure, deployments and P3-T007 remain outside scope. |
 | D115 | Accept and complete P3-T006 and approve local port 3100 | Explicit owner acceptance on 2026-11-29 after scoped repository-level review and owner manual startup, HTTP and shutdown. The local example uses port 3100 after a Windows reservation blocked 3000. Runtime and future Render port selection remain environment-driven. |
 | D116 | Individually authorize P3-T007 backend database connectivity | Owner-approved on 2026-11-29 after verified closure of P3-T006. Scope covers local NestJS integration with the existing restricted Prisma runtime and read-only checks against the dedicated Development database. Schema, privilege, provider and deployment changes remain outside scope. |
+| D117 | Accept and complete P3-T007 backend database connectivity | Explicit owner acceptance on 2026-11-29 after accepted scoped repository review and owner manual HTTP 404 validation. Preserve the restricted Prisma runtime, live read-only evidence and all 45 tests. Provider-internal TLS and RISK-025 remain open. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -210,15 +211,15 @@ D097 supersedes routine local database and synthetic-only manual-interaction req
 
 ## P3 authorization and first task
 
-P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is the sole active task and is Awaiting Review under D116. P4–P33 remain Planned. [P3-T001](Tasks/Completed/P3-T001.md) closed after accepted repository-level review and explicit owner acceptance. D097–D098, all 56 outstanding decisions, the three audit findings and all market gates carry forward. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
+P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. No implementation task is active. P4–P33 remain Planned. [P3-T001](Tasks/Completed/P3-T001.md) closed after accepted repository-level review and explicit owner acceptance. D097–D098, all 56 outstanding decisions, the three audit findings and all market gates carry forward. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
 
 ## P3-T002 individual authorization
 
-P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is the sole active task and is Awaiting Review under D116. P4–P33 remain Planned. [P3-T002](Tasks/Completed/P3-T002.md) records the authorized scope, local checks and accepted independent review. D097–D098, all 56 outstanding decisions, the three audit findings and the twelve Disabled markets remain in force.
+P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. No implementation task is active. P4–P33 remain Planned. [P3-T002](Tasks/Completed/P3-T002.md) records the authorized scope, local checks and accepted independent review. D097–D098, all 56 outstanding decisions, the three audit findings and the twelve Disabled markets remain in force.
 
 ## P3 task authorization and transition
 
-P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is the sole active task and is Awaiting Review under D116. P4–P33 remain Planned. [P3-T003](Tasks/Completed/P3-T003.md) implements only the configuration foundation. D106 is recorded in the [task workflow](Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions). D097–D098 and the existing decisions, audit boundaries and market status are preserved.
+P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. No implementation task is active. P4–P33 remain Planned. [P3-T003](Tasks/Completed/P3-T003.md) implements only the configuration foundation. D106 is recorded in the [task workflow](Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions). D097–D098 and the existing decisions, audit boundaries and market status are preserved.
 
 [P3-T004](Tasks/Completed/P3-T004.md) closed with explicit conditional acceptance under D109. [Supabase setup](SUPABASE_DEVELOPMENT_SETUP.md) records owner-confirmed creation and dashboard verification. The project is Free in West US (Oregon) in `XJOSCOX's Org`. Oregon is intended for future Render work, subject to confirmation in that separately authorized task.
 
@@ -226,4 +227,4 @@ P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Comple
 
 [P3-T005A](Tasks/Completed/P3-T005A.md) is Completed under D113. The role and schema implementation and test evidence are recorded in the [database security setup](DATABASE_SECURITY_SETUP.md).
 
-[P3-T006](Tasks/Completed/P3-T006.md) is Completed under D115. The private NestJS and Fastify foundation runs on local loopback. [Setup and validation](BACKEND_FOUNDATION_SETUP.md). [P3-T007](Tasks/In%20Progress/P3-T007.md) is Awaiting Review under D116 following local and live read-only validation.
+[P3-T006](Tasks/Completed/P3-T006.md) is Completed under D115. The private NestJS and Fastify foundation runs on local loopback. [Setup and validation](BACKEND_FOUNDATION_SETUP.md). [P3-T007](Tasks/Completed/P3-T007.md) is Completed under D117 after independent review and owner acceptance.
