@@ -1,6 +1,6 @@
 # Documentation Index
 
-P0.9 covered 88 Markdown documents after consolidation. This index covers **147 Markdown documents**, including eleven P1 additions, 23 initial P2 additions, ten P2.19 additions and the final P2 approval record. Authority applies to individual claims. A proposal in a detailed specification stays proposed, and current approvals supersede earlier contradictory statements. Implementation and activation statuses remain separate. [Authority policy](DOCUMENTATION_AUTHORITY_POLICY.md).
+P0.9 covered 88 Markdown documents after consolidation. This index covers **148 Markdown documents**, including eleven P1 additions, 23 initial P2 additions, ten P2.19 additions and the final P2 approval record. Authority applies to individual claims. A proposal in a detailed specification stays proposed, and current approvals supersede earlier contradictory statements. Implementation and activation statuses remain separate. [Authority policy](DOCUMENTATION_AUTHORITY_POLICY.md).
 
 | Repository path | Purpose | Authority | Phases | Status and history | Dependencies |
 |---|---|---|---|---|---|
@@ -151,3 +151,4 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **147 
 | [docs/LOCAL_DEVELOPMENT_TOOLCHAIN.md](LOCAL_DEVELOPMENT_TOOLCHAIN.md) | Local host inspection and official compatibility evidence | Local validation, approved baseline and proposed dependencies | P3-T001 | Completed under D102 | [Technology stack](TECHNOLOGY_STACK.md), [task](Tasks/Completed/P3-T001.md) |
 | [docs/Tasks/Completed/P3-T001.md](Tasks/Completed/P3-T001.md) | Accepted P3 toolchain validation task | Completed task and review evidence | P3-T001 | Completed on 2026-11-29 | [Task register](Tasks/TASK_REGISTER.md), [toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md) |
 | [docs/Tasks/Completed/P3-T002.md](Tasks/Completed/P3-T002.md) | Private npm workspace and code-quality foundation | Task authorization and local evidence | P3-T002 | Completed under D104 | [Task register](Tasks/TASK_REGISTER.md), [repository structure](REPOSITORY_STRUCTURE.md) |
+| [docs/Tasks/In Progress/P3-T003.md](Tasks/In%20Progress/P3-T003.md) | Centralized environment configuration and workflow amendment | Authorized task and local evidence | P3-T003 | Awaiting Review | [Configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md), [task register](Tasks/TASK_REGISTER.md) |

@@ -1,5 +1,7 @@
 # Technology Stack
 
+P3-T003 pins Zod 4.6.7 in the root npm lockfile for the private configuration workspace. Node.js 24.22.3/npm 11.19.1 and the approved root tooling remain unchanged. No Supabase, Prisma, web, server or Android runtime dependencies were added. [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#p3-t003-implemented-contract).
+
 P3-T002 pins root development-only tooling to `@eslint/js` 10.0.1, `eslint` 10.16.0, `prettier` 3.10.1, `typescript` 6.0.3 and `typescript-eslint` 8.74.0 on Node.js 24.22.3/npm 11.19.1. TypeScript 6.0.3 is within the selected lint tooling's published peer range; TypeScript 7 is outside it. Local resolution, lint, formatting and two synthetic child compiler configurations were verified. Application dependencies and actual framework builds remain deferred. [P3-T002](Tasks/Completed/P3-T002.md).
 
 Completed P3-T001 records installed host tools and upstream version candidates in [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md). D101 approves Node.js 24.22.3, npm 11.19.1, minimum Android SDK API 29, initial compile and target API 36, and existing JBR 21 as the preferred Gradle build runtime. Android Lint and ktlint are the approved temporary alternative, subject to successful integration validation. Detekt is deferred until stable compatibility is demonstrated. Exact AGP, Gradle, Kotlin, Compose and application dependency versions remain subject to validation. At P3-T001, no application dependencies were pinned or installed.

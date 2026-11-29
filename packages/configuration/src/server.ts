@@ -1,0 +1,68 @@
+import { readAdministration } from './administration.js';
+import { readApplication } from './application.js';
+import { readAuthentication } from './authentication.js';
+import { type DatabaseRole, readDatabase } from './database.js';
+import { readAvailability } from './feature-flags.js';
+import { readSupabase, type SupabaseAccess } from './providers.js';
+import { readRegistration } from './registration.js';
+import { type EnvironmentInput, EnvironmentReader } from './validation.js';
+
+export {
+  meetsActivationPrerequisites,
+  type ActivationPrerequisites,
+} from './feature-flags.js';
+export { effectiveRegistrationCapacity } from './registration.js';
+export type {
+  ConfigurationAccess,
+  ConfigurationIssue,
+  EnvironmentInput,
+} from './validation.js';
+
+export interface ConfigurationRequirements {
+  readonly database?: DatabaseRole;
+  readonly supabase?: SupabaseAccess;
+}
+
+export function parseServerConfiguration(
+  input: EnvironmentInput,
+  requirements: ConfigurationRequirements = {},
+) {
+  const reader = new EnvironmentReader(input);
+  const application = readApplication(reader);
+  if (application === undefined)
+    return { status: 'invalid' as const, issues: reader.issues };
+
+  const environment = application.environment;
+  const database = readDatabase(reader, environment, requirements.database);
+  const supabase = readSupabase(reader, environment, requirements.supabase);
+  const availability = readAvailability(reader, environment);
+  const authentication = readAuthentication(
+    reader,
+    environment,
+    supabase.publishableConfigured,
+  );
+  const registration = readRegistration(
+    reader,
+    environment,
+    availability.emergencyWritesOff,
+  );
+  const administration = readAdministration(reader);
+
+  if (reader.issues.some((issue) => issue.severity === 'fatal')) {
+    return { status: 'invalid' as const, issues: reader.issues };
+  }
+
+  return {
+    status: 'ready' as const,
+    application,
+    authentication,
+    registration,
+    administration: administration.availability,
+    availability,
+    issues: reader.issues,
+    readDatabase: database,
+    readSupabasePublishable: supabase.publishable,
+    readSupabaseServer: supabase.server,
+    readPrivateGatewayPath: administration.privatePath,
+  };
+}

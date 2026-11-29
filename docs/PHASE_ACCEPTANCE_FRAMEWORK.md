@@ -1,5 +1,7 @@
 # Phase Acceptance Framework
 
+D106 permits closing one task and starting the next in the same prompt only when the owner explicitly accepts the prior task and individually authorizes the new task. Close, validate, commit and push the prior task, then verify zero active tasks before registering the next one. If closure fails, stop. Use separate prompts for corrections, additional requirements, unresolved blockers or missing acceptance evidence. Acceptance alone never authorizes another task. The closure and implementation evidence remain separate commits. [Combined-task sequence](Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions).
+
 P2 [readiness assessment](P2_READINESS_ASSESSMENT.md) and [technical acceptance specification](TECHNICAL_ACCEPTANCE_SPECIFICATION.md) provide the current design evidence and planned tests. Final P2 acceptance is recorded under D093. D099 and D100 record separate approval for P3 and [P3-T001](Tasks/Completed/P3-T001.md). D102 records completion of that task after repository-level review and explicit owner acceptance. The two gates remain separate for future tasks.
 
 From P3, accept required tasks before accepting their feature, then accept required features, phase tests and gates before closing the phase. Each task needs local evidence, independent review and recorded owner acceptance. [Task workflow](Tasks/TASK_WORKFLOW.md) · [Task template](Tasks/TASK_TEMPLATE.md).

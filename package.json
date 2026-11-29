@@ -27,7 +27,9 @@
   "scripts": {
     "lint": "node scripts/check-workspaces.mjs && eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspace @ibeseech/configuration",
+    "test": "npm test --workspace @ibeseech/configuration"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -28,7 +28,7 @@ Use one Prisma migration history. Document one config-resolution root and one de
 
 ## Implemented root workspace
 
-P3-T002 establishes the private root package, root npm lockfile, strict shared TypeScript configuration, quality tooling and `scripts/check-workspaces.mjs`. This is the actual structure alongside the existing `docs/`. The app, shared package, database, infrastructure and cross-application test paths in the ownership table are reserved until an individually authorized task creates content.
+P3-T002 establishes the private root package, root npm lockfile, strict shared TypeScript configuration, quality tooling and `scripts/check-workspaces.mjs`. This is the actual structure alongside the existing `docs/`. P3-T003 adds the private configuration workspace, its controlled exports, tests and sanitized `.env.example`. Other app, shared-package, database, infrastructure and cross-application test paths remain reserved until authorized.
 
 npm workspace entries are `apps/api`, `apps/admin`, `apps/website` and `packages/*`. Android remains outside npm and uses independent Gradle dependency management when authorized. Each app owns its manifest, dependencies and leaf TypeScript config. The base has strict shared compiler controls. Each leaf chooses its own module and module resolution (e.g. NodeNext or Bundler), emit and framework settings. Sharing dependencies at the root does not permit cross-app imports. Keep each workspace manifest `"private": true`; the root lint command checks that policy before ESLint and the flag prevents normal npm publication.
 
@@ -40,4 +40,6 @@ Use Node.js 24.22.3 and npm 11.19.1. Run `npm ci --ignore-scripts` for this vers
 | `npm run format` | Prettier write for supported repository code/config. Existing Markdown and the generated lockfile are excluded. |
 | `npm run format:check` | Same formatting scope in read-only check mode. |
 
-Defer root `typecheck`, `test` and `build` scripts until actual application or package entry points justify orchestration. Temporary validation proved both NodeNext and Bundler inheritance, without adding an application config. See the [P3-T002](Tasks/Completed/P3-T002.md) evidence.
+Root `npm run typecheck` and `npm test` now exercise only the configuration workspace. The test command builds that package and runs Node’s test runner against it. Application build and test orchestration remains deferred. Temporary validation proved both NodeNext and Bundler inheritance, without adding an application config. See the [P3-T002](Tasks/Completed/P3-T002.md) evidence.
+
+The configuration package exposes distinct `@ibeseech/configuration/client` and Node-only `@ibeseech/configuration/server` entries. Consumer apps own environment loading and validation at startup. No wildcard re-export of server modules is allowed. Scoped database and provider accessors belong in explicitly authorized server entry points. [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#p3-t003-implemented-contract).

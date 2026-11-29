@@ -1,5 +1,7 @@
 # Registration Capacity Specification
 
+P3-T003 implements only the [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#p3-t003-implemented-contract) and the pure effective-ceiling calculation. It does not admit, count or release accounts, nor publish settings. OD-057 remains open and `10000` is only a proposed sample comment. Missing, malformed and zero capacity grant no new admission. Existing-account operations and P4/P5 responsibility remain unchanged.
+
 D098 approves a server-enforced global admission control for registered member accounts. It applies per isolated iBeseech environment across all its regions, authentication methods and registration entry points. It grants no public registration, market activation or deployment authority. D097 restricts initial Development access to exactly two explicitly authorized member identities: the owner test account and the testing partner account. Capacity never relaxes that smaller allowlist. No implementation or provisioned setting is recorded here.
 
 ## Configuration and enforcement

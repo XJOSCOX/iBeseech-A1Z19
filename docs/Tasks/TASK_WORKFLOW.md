@@ -105,7 +105,7 @@ Establish the following lifecycle:
 15. Update the task record.
 16. Move the accepted task document to Completed.
 17. Commit and push the completion status update.
-18. Stop and await authorization for the next task.
+18. Stop and await authorization for the next task, unless the explicit combined-transition rule applies.
 
 Implementation and completion-status commits must be traceable.
 
@@ -180,6 +180,24 @@ If a defect is discovered after completion:
 | [In Progress](In%20Progress/README.md) | In Progress, Testing, Blocked, Awaiting Review, Awaiting Acceptance | This is the one active slot. Corrections, retesting, independent review and pending owner acceptance keep the task here. Blocked tasks retain the slot. |
 | [Completed](Completed/README.md) | Completed | Requires passing applicable validation, independent review, explicit owner acceptance and the committed status update. |
 
-Update the [central task register](TASK_REGISTER.md) at each transition. At the implementation push, stop for independent review. If a defect needs corrective work, obtain authorization before implementing, record retests and continue waiting for owner acceptance. After acceptance, move and commit the task record and stop for the next authorization. Preserve a completed record as historical if a new corrective task is linked. Reopening the original retains its ID and previous acceptance evidence.
+Update the [central task register](TASK_REGISTER.md) at each transition. At the implementation push, stop for independent review. If a defect needs corrective work, obtain authorization before implementing, record retests and continue waiting for owner acceptance. After acceptance, move, validate, commit and push the task record and stop for the next authorization unless the explicit combined-transition rule applies. Preserve a completed record as historical if a new corrective task is linked. Reopening the original retains its ID and previous acceptance evidence.
 
 Use the [template](TASK_TEMPLATE.md), [vertical development workflow](../DEVELOPMENT_WORKFLOW.md) and [phase acceptance framework](../PHASE_ACCEPTANCE_FRAMEWORK.md).
+
+## Explicitly authorized combined transitions
+
+D106 permits closure of a prior task and implementation of the next task in one prompt only when the owner explicitly accepts the former and individually authorizes the latter. Review and acceptance evidence are still required.
+
+1. Record independent review of the previous task.
+2. Record explicit owner acceptance.
+3. Move the accepted task to Completed.
+4. Update the task register.
+5. Validate closure locally.
+6. Commit and push the closure.
+7. Verify zero active tasks.
+8. Register the next individually authorized task.
+9. Implement and validate only that task.
+10. Commit and push its implementation evidence separately from closure.
+11. Stop and await independent review and owner acceptance.
+
+If closure fails, stop before registering or implementing the next task. Use separate prompts for corrections, additional requirements, unresolved blockers or missing acceptance evidence. Never infer task authorization from acceptance of the previous task.

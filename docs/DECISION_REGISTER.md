@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. No implementation task is active. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is the sole active task under D105 and awaits independent review. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -108,6 +108,8 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D102 | Accept and complete P3-T001 | Owner explicitly accepted on 2026-11-29 after the recorded accepted ChatGPT repository-level review of the inspection and verification commits. No active task remains. All broader outstanding and activation gates carry forward. |
 | D103 | Individually authorize P3-T002 monorepo and workspace foundation | Owner-authorized on 2026-11-29 after P3-T001 completion. Scope is root workspace, code-quality development tools, documentation and local validation. Application scaffolds, providers, hosting, financial commitments and subsequent tasks remain outside scope. |
 | D104 | Accept and complete P3-T002 monorepo and workspace foundation | Owner explicitly accepted on 2026-11-29 after ChatGPT’s accepted repository-level review of e7dcab82dc9c5eeb827f1263f9abf47b091fde84. No blocking issues within reviewed scope. The workspace, tooling and validated commands carry forward. Application integration remains untested, no task is active and all broader decisions remain open. |
+| D105 | Individually authorize P3-T003 centralized environment configuration | Owner-authorized on 2026-11-29 after P3-T001 and P3-T002 completed. Scope includes a private parser package, sample, tests, documentation and the separately approved workflow amendment. Product features, external provisioning and subsequent tasks remain outside scope. |
+| D106 | Allow explicitly authorized combined task closure and next-task prompts | Owner-approved permanent workflow amendment on 2026-11-29. Record review and acceptance, close and verify the previous task in a separate committed and pushed update, then verify zero active tasks before registering the individually authorized next task. Stop if closure fails or evidence is incomplete. Acceptance does not imply authorization. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -203,3 +205,7 @@ P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D10
 ## P3-T002 individual authorization
 
 P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. No implementation task is active. P4–P33 remain Planned. [P3-T002](Tasks/Completed/P3-T002.md) records the authorized scope, local checks and accepted independent review. D097–D098, all 56 outstanding decisions, the three audit findings and the twelve Disabled markets remain in force.
+
+## P3-T003 individual authorization and workflow amendment
+
+P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is the sole active task under D105 and awaits independent review. P4–P33 remain Planned. [P3-T003](Tasks/In%20Progress/P3-T003.md) implements only the configuration foundation. D106 is recorded in the [task workflow](Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions). D097–D098 and the existing decisions, audit boundaries and market status are preserved.
