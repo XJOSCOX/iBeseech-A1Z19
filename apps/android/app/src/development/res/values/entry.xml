@@ -1,4 +1,8 @@
 <resources>
+    <string name="entry_email_page_title">Enter your email</string>
+    <string name="entry_email_page_intro">When sign-in is available, we’ll send a six-digit code to verify your email address.</string>
+    <string name="entry_login_help">Need help?</string>
+    <string name="entry_login_help_message">Account recovery and help with sign-in codes will be available here. This Development preview cannot recover accounts or send codes.</string>
     <string name="entry_welcome_title">Welcome to iBeseech</string>
     <string name="entry_welcome_description">Before you continue, review the policies that explain how iBeseech works and how your information is handled.</string>
     <string name="entry_age">For adults 18 and older.</string>
@@ -12,8 +16,13 @@
     <string name="entry_login_title">Your next chapter starts here.</string>
     <string name="entry_login_intro">New connections. Meaningful moments. Endless possibilities.</string>
     <string name="entry_email">Email address</string>
-    <string name="entry_password">Password</string>
-    <string name="entry_sign_in">Sign in</string>
+    <string name="entry_login_email">Login with email</string>
+    <string name="entry_login_facebook">Login with Facebook</string>
+    <string name="entry_login_google">Login with Google</string>
+    <string name="entry_login_phone">Login with phone number</string>
+    <string name="entry_login_next">Next</string>
+    <string name="entry_login_code">6-digit code</string>
+    <string name="entry_code_preview_notice">Development preview. No email is sent.</string>
     <string name="entry_login_policy_notice">By continuing, you agree to our <annotation policy="terms-of-service">Terms of Service</annotation> and acknowledge our <annotation policy="privacy-policy">Privacy Policy</annotation> and <annotation policy="cookie-policy">Cookie Policy</annotation>.</string>
     <string name="entry_open_preview">Open Development preview</string>
     <string name="entry_back">Back</string>

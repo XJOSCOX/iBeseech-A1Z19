@@ -23,5 +23,6 @@ internal fun ComposeTestRule.openDashboard() {
         clickEntry("entry-continue")
     }
     waitUntil(timeoutMillis = 10_000) { hasEntryNode("entry-login") }
+    clickEntry("entry-settings")
     clickEntry("entry-open-preview")
 }

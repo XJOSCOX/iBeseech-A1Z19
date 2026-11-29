@@ -4,12 +4,13 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
@@ -24,6 +25,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -68,7 +70,9 @@ class EntryExperienceTest {
     @Test
     fun loginOffersReadOnlyPoliciesAndDisabledAuthentication() {
         completeWelcome()
-        compose.onNodeWithTag("entry-sign-in").assertIsNotEnabled()
+        for (method in listOf("facebook", "google", "phone")) {
+            compose.onNodeWithTag("entry-login-" + method).assertIsNotEnabled()
+        }
         for (id in PolicyId.entries) {
             compose.onNodeWithTag("entry-policy-" + id.identifier).assertDoesNotExist()
             val notice = compose.onNodeWithTag("login-policy-notice")
@@ -83,23 +87,41 @@ class EntryExperienceTest {
     }
 
     @Test
-    fun loginAcceptsPreviewInputWithoutSubmittingOrSavingIt() {
+    fun emailPreviewAcceptsSixDigitsAndBackReturnsThroughEachStep() {
         completeWelcome()
+        compose.clickEntry("entry-login-help")
+        compose.onNodeWithText("Account recovery and help with sign-in codes", substring = true).assertExists()
+        compose.onNodeWithText("Close").performClick()
+        compose.clickEntry("entry-login-email")
+        compose.onNodeWithTag("entry-login").assertDoesNotExist()
+        compose.onNodeWithTag("entry-email-page").assertExists()
+        compose.onNodeWithText("Enter your email").assertExists()
         val email = compose.onNode(hasSetTextAction() and hasText("Email address"))
-        val password = compose.onNode(hasSetTextAction() and hasText("Password"))
-        email.assertIsEnabled().performScrollTo().performTextReplacement("preview@example.test")
+        val next = compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
+        val back = compose.onNodeWithTag("entry-login-back")
+        val emailBounds = email.getBoundsInRoot()
+        assertTrue(back.getBoundsInRoot().bottom < emailBounds.top)
+        assertTrue(next.getBoundsInRoot().top > emailBounds.bottom)
+        email.performScrollTo().performTextReplacement("preview@example.test")
+        next.assertIsEnabled()
+        compose.clickEntry("entry-login-next")
+        compose.onNodeWithTag("entry-code-page").assertExists()
+        compose.onNodeWithText("Development preview. No email is sent.").assertExists()
+        email.assertDoesNotExist()
+        val code = compose.onNode(hasSetTextAction() and hasText("6-digit code"))
+        code.performScrollTo().performTextReplacement("12a34567")
+        code.assertTextContains("123456")
+        compose.clickEntry("entry-login-back")
         email.assertTextContains("preview@example.test")
-        password.assertIsEnabled().performScrollTo().performTextReplacement("sample-preview-value")
-        compose.onNodeWithContentDescription("Show password").performClick()
-        password.assertTextContains("sample-preview-value")
-        compose.onNodeWithContentDescription("Hide password").performClick()
-        compose.onNodeWithTag("entry-sign-in").assertIsNotEnabled()
-
+        compose.clickEntry("entry-login-next")
+        compose.onNode(hasSetTextAction() and hasText("123456")).assertDoesNotExist()
+        pressBack()
+        email.assertExists()
+        compose.clickEntry("entry-login-back")
+        compose.onNodeWithTag("entry-login-email").assertIsEnabled()
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithTag("entry-login").assertExists()
+        compose.clickEntry("entry-login-email")
         compose.onNode(hasSetTextAction() and hasText("preview@example.test")).assertDoesNotExist()
-        compose.onNodeWithContentDescription("Show password").performScrollTo().performClick()
-        compose.onNode(hasSetTextAction() and hasText("sample-preview-value")).assertDoesNotExist()
     }
 
     @Test
@@ -110,6 +132,7 @@ class EntryExperienceTest {
         compose.onNodeWithTag("preview-tab-DISCOVER").assertExists()
         pressBack()
         compose.onNodeWithTag("entry-login").assertExists()
+        compose.clickEntry("entry-settings")
         compose.clickEntry("entry-open-preview")
         compose.clickEntry("preview-open-tools")
         compose.clickEntry("entry-reset")

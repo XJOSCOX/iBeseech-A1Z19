@@ -1,4 +1,8 @@
 <resources>
+    <string name="entry_email_page_title">Introduce tu correo electrónico</string>
+    <string name="entry_email_page_intro">Cuando el inicio de sesión esté disponible, te enviaremos un código de seis dígitos para verificar tu correo.</string>
+    <string name="entry_login_help">¿Necesitas ayuda?</string>
+    <string name="entry_login_help_message">Aquí podrás recuperar tu cuenta y obtener ayuda con los códigos de acceso. Esta vista previa de desarrollo no permite recuperar cuentas ni enviar códigos.</string>
     <string name="entry_welcome_title">Te damos la bienvenida a iBeseech</string>
     <string name="entry_welcome_description">Antes de continuar, revisa las políticas que explican cómo funciona iBeseech y cómo se trata tu información.</string>
     <string name="entry_age">Solo para mayores de 18 años.</string>
@@ -12,8 +16,13 @@
     <string name="entry_login_title">Tu próximo capítulo empieza aquí.</string>
     <string name="entry_login_intro">Nuevas conexiones. Momentos que importan. Infinitas posibilidades.</string>
     <string name="entry_email">Correo electrónico</string>
-    <string name="entry_password">Contraseña</string>
-    <string name="entry_sign_in">Iniciar sesión</string>
+    <string name="entry_login_email">Iniciar sesión con correo electrónico</string>
+    <string name="entry_login_facebook">Iniciar sesión con Facebook</string>
+    <string name="entry_login_google">Iniciar sesión con Google</string>
+    <string name="entry_login_phone">Iniciar sesión con número de teléfono</string>
+    <string name="entry_login_next">Siguiente</string>
+    <string name="entry_login_code">Código de 6 dígitos</string>
+    <string name="entry_code_preview_notice">Vista previa de desarrollo. No se envía ningún correo.</string>
     <string name="entry_login_policy_notice">Al continuar, aceptas nuestras <annotation policy="terms-of-service">Condiciones de servicio</annotation> y reconoces haber leído nuestra <annotation policy="privacy-policy">Política de privacidad</annotation> y nuestra <annotation policy="cookie-policy">Política de cookies</annotation>.</string>
     <string name="entry_open_preview">Abrir vista previa de desarrollo</string>
     <string name="entry_back">Atrás</string>

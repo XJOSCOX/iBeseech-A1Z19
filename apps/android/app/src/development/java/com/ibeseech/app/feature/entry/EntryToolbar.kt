@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -53,7 +55,7 @@ private val iconSize = 18.dp
 private val controlRise = 3.dp
 
 @Composable
-internal fun EntryToolbar() {
+internal fun EntryToolbar(onOpenPreview: (() -> Unit)? = null) {
     var showAppearance by rememberSaveable { mutableStateOf(false) }
 
     Row(
@@ -75,6 +77,7 @@ internal fun EntryToolbar() {
         EntryToolbarControl(
             stringResource(R.string.appearance_title),
             { showAppearance = true },
+            modifier = Modifier.testTag("entry-settings"),
             contentAlignment = Alignment.CenterEnd,
         ) {
             Icon(painterResource(R.drawable.entry_appearance), null, Modifier.size(iconSize).testTag("entry-appearance-icon"))
@@ -83,8 +86,18 @@ internal fun EntryToolbar() {
     if (showAppearance) {
         Dialog(onDismissRequest = { showAppearance = false }) {
             Surface(shape = MaterialTheme.shapes.large) {
-                Column(Modifier.padding(DesignTokens.gap)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(DesignTokens.gap)) {
                     AppearancePicker()
+                    if (onOpenPreview != null) {
+                        FoundationTextButton(
+                            stringResource(R.string.entry_open_preview),
+                            {
+                                showAppearance = false
+                                onOpenPreview()
+                            },
+                            modifier = Modifier.testTag("entry-open-preview"),
+                        )
+                    }
                     FoundationTextButton(stringResource(R.string.foundation_close), { showAppearance = false })
                 }
             }

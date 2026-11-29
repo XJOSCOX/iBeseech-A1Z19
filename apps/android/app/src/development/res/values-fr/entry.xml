@@ -1,4 +1,8 @@
 <resources>
+    <string name="entry_email_page_title">Saisissez votre adresse e-mail</string>
+    <string name="entry_email_page_intro">Lorsque la connexion sera disponible, nous vous enverrons un code à six chiffres pour vérifier votre adresse.</string>
+    <string name="entry_login_help">Besoin d’aide ?</string>
+    <string name="entry_login_help_message">La récupération de compte et l’aide relative aux codes de connexion seront disponibles ici. Cet aperçu de développement ne permet ni de récupérer un compte ni d’envoyer des codes.</string>
     <string name="entry_welcome_title">Bienvenue sur iBeseech</string>
     <string name="entry_welcome_description">Avant de continuer, consultez les politiques qui expliquent le fonctionnement d’iBeseech et le traitement de vos informations.</string>
     <string name="entry_age">Réservé aux personnes de 18 ans et plus.</string>
@@ -12,8 +16,13 @@
     <string name="entry_login_title">Votre prochain chapitre commence ici.</string>
     <string name="entry_login_intro">De nouvelles rencontres. Des moments qui comptent. Des possibilités infinies.</string>
     <string name="entry_email">Adresse e-mail</string>
-    <string name="entry_password">Mot de passe</string>
-    <string name="entry_sign_in">Se connecter</string>
+    <string name="entry_login_email">Se connecter par e-mail</string>
+    <string name="entry_login_facebook">Se connecter avec Facebook</string>
+    <string name="entry_login_google">Se connecter avec Google</string>
+    <string name="entry_login_phone">Se connecter par téléphone</string>
+    <string name="entry_login_next">Suivant</string>
+    <string name="entry_login_code">Code à 6 chiffres</string>
+    <string name="entry_code_preview_notice">Aperçu de développement. Aucun e-mail n’est envoyé.</string>
     <string name="entry_login_policy_notice">En continuant, vous acceptez nos <annotation policy="terms-of-service">Conditions d’utilisation</annotation> et reconnaissez avoir pris connaissance de notre <annotation policy="privacy-policy">Politique de confidentialité</annotation> et de notre <annotation policy="cookie-policy">Politique relative aux cookies</annotation>.</string>
     <string name="entry_open_preview">Ouvrir l’aperçu de développement</string>
     <string name="entry_back">Retour</string>

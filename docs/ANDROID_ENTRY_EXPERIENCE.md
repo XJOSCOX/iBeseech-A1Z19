@@ -8,12 +8,14 @@ D137 inserts P3-T021A before the Founder Center foundation. D138 makes Welcome a
 | Continue | Writes only the app-private `development_welcome_completed` Boolean in the existing Preferences DataStore. Login replaces Welcome. |
 | Fresh launch after completion | Opens Login. Activity or Android saved-task recreation can restore the current preview route. No route creates a session. |
 | Read policy | Welcome and Login open the shared viewer by typed policy ID. Back returns to the previous route with its in-progress selections intact. |
-| Open Development preview | A separate action on Login opens the existing dashboard at Discover. Tabs retain their individual stacks. Native Back at the Discover root returns to Login. |
+| Open Development preview | A separate action in Login settings opens the existing dashboard at Discover. Tabs retain their individual stacks. Native Back at the Discover root returns to Login. |
 | Development tools reset | Removes only the welcome Boolean and clears the entry stack to Welcome. Language and appearance preferences remain independently persisted. |
 | Ordinary draft updates | Draft versions and byte integrity are tracked in packaging. Updates do not replay Welcome or create a legal consent record. |
 | App update or restart | Completion remains installed app data. Uninstall or clearing app data removes the store. The protected backup and extraction configuration remains unchanged. |
 
-Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three policy names are inline links in the Login notice and open the shared viewer. Welcome keeps its own full-width, tappable policy rows, each with a trailing chevron. This acknowledgment does not grant general processing permission or optional cookie consent. The email and password fields accept sample input in memory, and the password starts masked. Sign in stays disabled. The app clears the fields when it recreates the Login screen and never submits the input. The explicit dashboard preview is not an authenticated identity or a P4 admission path. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
+Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three policy names are inline links in the Login notice and open the shared viewer. Welcome keeps its own full-width, tappable policy rows, each with a trailing chevron. This acknowledgment does not grant general processing permission or optional cookie consent. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
+
+Login shows four sign-in options with email, Facebook, Google and phone icons. Only Email opens a flow. Its separate page explains email verification, shows a single email field, and enables the bottom Next button for a valid address format. Next opens the six-digit code page. Both steps have a pinned Back button with a direction-aware chevron and support Android Back. Facebook, Google and phone are disabled placeholders. The separate **Need help?** action opens a placeholder for account recovery and code help. Input is temporary and the preview sends no codes, verifies no credentials and creates no sessions. [Google brand icon](https://developers.google.com/static/identity/images/g-logo.png) · [Facebook site icon](https://www.facebook.com/favicon.ico).
 
 ## Entry UI refresh
 
@@ -24,6 +26,8 @@ The entry toolbar aligns the app name and the visible appearance icon to equal o
 ## Future P4 routing
 
 When the introduction is incomplete, open Welcome. Once completed, open Login if there is no valid session. Show a neutral loading state while restoring a session. A valid eligible session can route to the appropriate authenticated destination after onboarding, phone confirmation, verification, account restrictions and other access checks. If refresh fails after expiry or the user signs out, route to Login and preserve the installation welcome flag. Mandatory policy changes may require a dedicated agreement screen backed by enforceable server records. D129 still governs the initial restricted Development password phase, then verified OTP, then Google, and passwordless Production.
+
+Before P4 implementation, confirm whether the requested email-to-code experience applies to the first two-account Development stage or follows the temporary D129 password stage. Confirm whether Facebook should eventually become a supported method under D044 or remain a preview placeholder. The implemented server availability flags remain off by default. The proposed `AUTH_PASSWORD_SIGNIN_AVAILABLE` and `AUTH_OTP_SIGNIN_AVAILABLE` controls require separate P4 authorization and server and provider enforcement. The preview has no dependency on live environment flags. [Owner decisions](OUTSTANDING_DECISION_REGISTER.md) · [Configuration](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md).
 
 ## Validation on 2026-11-29
 
@@ -42,12 +46,12 @@ The APK is `apps/android/app/build/outputs/apk/development/debug/app-development
 
 | Size in bytes | SHA-256 |
 |---:|---|
-| 34839866 | `afa661989c86fd1d394c132278ed3f0e4e3dd662145a8f841612384b0cdd0753` |
+| 34917616 | `32e9bdc5fc04edab3cb13963ac6141bd83931e66b9bfcc500f420ff63b03929c` |
 
 1. Open the existing `apps/android` project in Android Studio, sync with JBR 21, select `developmentDebug` and run it to update **iBeseech Dev** in place.
 2. On Welcome, open each policy. Check headings and paragraphs, scroll the Cookie Policy table horizontally, and return without scrolling to the end. Verify an English draft is labeled when using a different app language.
-3. Confirm Continue is disabled with zero or one selection. Select both controls and verify Login opens. Tap the three policy names inside the notice on Login. Enter a sample email and password, verify the password starts masked, and confirm Sign in remains disabled. Check the left and right margins.
-4. Use the language code and appearance icon in the top toolbar. Then choose **Open Development preview**. Verify all five tabs, Back, and the existing tools and connectivity controls. Verify appearance and language stay independent. Try the viewer in Light and Dark.
+3. Confirm Continue is disabled with zero or one selection. Select both controls and verify Login opens. Tap the three policy names inside the notice. Confirm the other three login methods are disabled, choose email, enter a sample address and tap Next. Check the six-digit field, Back button and the **Need help?** placeholder. Check the left and right margins.
+4. Use the language code and appearance icon in the top toolbar. From Login settings, choose **Open Development preview**. Verify all five tabs, Back, and the existing tools and connectivity controls. Verify appearance and language stay independent. Try the viewer in Light and Dark.
 5. Fully close and relaunch. Verify Login opens. From the dashboard, open Development tools and choose **Reset welcome preview**. Verify Welcome returns with both controls unchecked and with your previous appearance and language choices retained.
 
 Independent repository review, owner physical-phone evidence, qualified legal and linguistic review and final branding remain pending. P4 owns actual authentication, eligibility, enforceable acceptance and policy renewal.

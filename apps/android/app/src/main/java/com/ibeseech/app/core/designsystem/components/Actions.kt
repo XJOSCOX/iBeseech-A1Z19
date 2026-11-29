@@ -1,5 +1,6 @@
 package com.ibeseech.app.core.designsystem.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Button
@@ -27,6 +28,7 @@ internal fun PrimaryButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     shape: Shape = ButtonDefaults.shape,
+    leadingIcon: (@Composable () -> Unit)? = null,
 ) {
     Button(
         onClick = onClick,
@@ -38,7 +40,13 @@ internal fun PrimaryButton(
                 disabledContentColor = LocalFeedbackColors.current.disabledText,
                 disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             ),
-    ) { Text(if (loading) stringResource(R.string.foundation_loading) else label) }
+    ) {
+        leadingIcon?.invoke()
+        Text(
+            if (loading) stringResource(R.string.foundation_loading) else label,
+            modifier = if (leadingIcon == null) Modifier else Modifier.weight(1f).padding(start = DesignTokens.compact),
+        )
+    }
 }
 
 @Composable

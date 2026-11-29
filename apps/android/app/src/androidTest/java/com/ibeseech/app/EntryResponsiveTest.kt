@@ -11,7 +11,6 @@ import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -29,15 +28,14 @@ class EntryResponsiveTest {
     val compose = createComposeRule()
 
     @Test
-    fun shortViewportAndLargeTextCanScrollToPreviewWhileToolbarStaysPinned() {
-        var previewOpened = false
+    fun shortViewportAndLargeTextCanScrollToHelpWhileToolbarStaysPinned() {
         compose.setContent {
             val density = LocalDensity.current.density
             CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 1.6f)) {
                 FoundationLocale(AppLanguage.ENGLISH) {
                     IbeseechTheme {
                         Box(Modifier.requiredSize(320.dp, 360.dp)) {
-                            LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = { previewOpened = true })
+                            LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {})
                         }
                     }
                 }
@@ -46,13 +44,12 @@ class EntryResponsiveTest {
         val language = compose.onNodeWithTag("entry-language").assertIsDisplayed()
         val top = language.getBoundsInRoot().top
         val page = compose.onNodeWithTag("entry-login").getBoundsInRoot()
-        val signIn = compose.onNodeWithTag("entry-sign-in").performScrollTo().getBoundsInRoot()
+        val signIn = compose.onNodeWithTag("entry-login-email").performScrollTo().getBoundsInRoot()
         assertEquals(signIn.left.value - page.left.value, page.right.value - signIn.right.value, 0.5f)
         compose.onNodeWithText("Your next chapter starts here.").performScrollTo()
-        val preview = compose.onNodeWithTag("entry-open-preview")
-        assertFalse(preview.isDisplayed())
-        preview.performScrollTo().assertIsDisplayed().performClick()
+        val help = compose.onNodeWithTag("entry-login-help")
+        assertFalse(help.isDisplayed())
+        help.performScrollTo().assertIsDisplayed()
         assertEquals(top, language.assertIsDisplayed().getBoundsInRoot().top)
-        compose.runOnIdle { assertEquals(true, previewOpened) }
     }
 }

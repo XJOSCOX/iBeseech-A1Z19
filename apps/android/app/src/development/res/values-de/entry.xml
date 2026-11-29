@@ -1,4 +1,8 @@
 <resources>
+    <string name="entry_email_page_title">Gib deine E-Mail-Adresse ein</string>
+    <string name="entry_email_page_intro">Sobald die Anmeldung verfügbar ist, senden wir dir einen sechsstelligen Code zur Bestätigung deiner E-Mail-Adresse.</string>
+    <string name="entry_login_help">Brauchst du Hilfe?</string>
+    <string name="entry_login_help_message">Hier findest du künftig Hilfe zur Kontowiederherstellung und zu Anmeldecodes. In dieser Entwicklungsvorschau können keine Konten wiederhergestellt oder Codes gesendet werden.</string>
     <string name="entry_welcome_title">Willkommen bei iBeseech</string>
     <string name="entry_welcome_description">Lies vor dem Fortfahren die Richtlinien zur Funktionsweise von iBeseech und zum Umgang mit deinen Daten.</string>
     <string name="entry_age">Für Erwachsene ab 18 Jahren.</string>
@@ -12,8 +16,13 @@
     <string name="entry_login_title">Dein nächstes Kapitel beginnt hier.</string>
     <string name="entry_login_intro">Neue Begegnungen. Momente, die zählen. Unendliche Möglichkeiten.</string>
     <string name="entry_email">E-Mail-Adresse</string>
-    <string name="entry_password">Passwort</string>
-    <string name="entry_sign_in">Anmelden</string>
+    <string name="entry_login_email">Mit E-Mail anmelden</string>
+    <string name="entry_login_facebook">Mit Facebook anmelden</string>
+    <string name="entry_login_google">Mit Google anmelden</string>
+    <string name="entry_login_phone">Mit Telefonnummer anmelden</string>
+    <string name="entry_login_next">Weiter</string>
+    <string name="entry_login_code">6-stelliger Code</string>
+    <string name="entry_code_preview_notice">Entwicklungsvorschau. Es wird keine E-Mail gesendet.</string>
     <string name="entry_login_policy_notice">Wenn du fortfährst, stimmst du unseren <annotation policy="terms-of-service">Nutzungsbedingungen</annotation> zu und bestätigst, dass du unsere <annotation policy="privacy-policy">Datenschutzerklärung</annotation> und <annotation policy="cookie-policy">Cookie-Richtlinie</annotation> zur Kenntnis genommen hast.</string>
     <string name="entry_open_preview">Entwicklungsvorschau öffnen</string>
     <string name="entry_back">Zurück</string>
