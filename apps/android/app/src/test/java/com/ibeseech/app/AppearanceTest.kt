@@ -40,9 +40,9 @@ class AppearanceTest {
                         temporary.root.resolve("invalid.preferences_pb")
                     }
                 val preferences = FoundationPreferences(store)
-                assertEquals(AppearanceMode.SYSTEM, preferences.appearance.first())
+                assertEquals(AppearanceMode.SYSTEM, preferences.display.first().appearance)
                 store.edit { it[stringPreferencesKey("appearance")] = "invalid" }
-                assertEquals(AppearanceMode.SYSTEM, preferences.appearance.first())
+                assertEquals(AppearanceMode.SYSTEM, preferences.display.first().appearance)
             } finally {
                 job.cancelAndJoin()
             }
@@ -62,7 +62,7 @@ class AppearanceTest {
             val restarted = SupervisorJob()
             try {
                 val store = PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + restarted)) { file }
-                assertEquals(AppearanceMode.DARK, FoundationPreferences(store).appearance.first())
+                assertEquals(AppearanceMode.DARK, FoundationPreferences(store).display.first().appearance)
             } finally {
                 restarted.cancelAndJoin()
             }

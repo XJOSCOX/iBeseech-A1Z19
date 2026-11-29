@@ -90,3 +90,5 @@ Support planning for local currencies and potentially lower regional prices.
 No regional price changes are authorized by this phase.
 
 Exact exchange-rate policies, regional prices, taxes, rounding, mandatory charges and payment processing remain pending financial and legal approval.
+
+The native foundation uses explicit Android resource locales, including Haitian Creole, with English fallback. Qualified linguistic review remains required. [Implemented Android foundation](ANDROID_LOCALIZATION.md).

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_title">Muestra de diseño</string>
+    <string name="showcase_detail">Vista previa de los componentes reutilizables en desarrollo.</string>
+    <string name="showcase_feedback">Colores de los mensajes</string>
+    <string name="showcase_success">Éxito</string>
+    <string name="showcase_warning">Advertencia</string>
+    <string name="showcase_info">Información</string>
+    <string name="showcase_dialog_action">Abrir cuadro de diálogo</string>
+    <string name="showcase_disabled">Acción no disponible</string>
+    <string name="showcase_clear">Borrar los campos</string>
+    <string name="showcase_input">Texto de ejemplo</string>
+    <string name="showcase_password">Contraseña de ejemplo</string>
+    <string name="showcase_error_field">Campo con error</string>
+    <string name="showcase_error_help">Introduce un valor de ejemplo.</string>
+    <string name="showcase_empty">Todavía no hay nada aquí</string>
+    <string name="showcase_empty_detail">Ejemplo de un estado vacío.</string>
+    <string name="showcase_error">Algo salió mal</string>
+    <string name="showcase_error_detail">Ejemplo de un mensaje de error.</string>
+    <string name="showcase_dialog_title">Cuadro de diálogo de ejemplo</string>
+    <string name="showcase_dialog_detail">Este cuadro muestra el componente compartido.</string>
+    <string name="appearance_title">Apariencia</string>
+    <string name="appearance_system">Sistema</string>
+    <string name="appearance_light">Claro</string>
+    <string name="appearance_dark">Oscuro</string>
+    <string name="language_title">Idioma</string>
+    <string name="language_system">Usar el idioma del dispositivo</string>
+    <string name="language_en">English</string>
+    <string name="language_fr">Français</string>
+    <string name="language_ht">Kreyòl ayisyen</string>
+    <string name="language_es">Español</string>
+    <string name="language_pt">Português</string>
+    <string name="language_de">Deutsch</string>
+    <string name="language_it">Italiano</string>
+    <string name="language_nl">Nederlands</string>
+</resources>

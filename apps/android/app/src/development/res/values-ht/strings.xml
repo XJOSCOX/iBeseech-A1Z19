@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_title">Apèsi sou konsepsyon an</string>
+    <string name="showcase_detail">Apèsi sou eleman nou ka itilize ankò nan vèsyon devlopman an.</string>
+    <string name="showcase_feedback">Koulè mesaj yo</string>
+    <string name="showcase_success">Siksè</string>
+    <string name="showcase_warning">Avètisman</string>
+    <string name="showcase_info">Enfòmasyon</string>
+    <string name="showcase_dialog_action">Louvri bwat dyalòg la</string>
+    <string name="showcase_disabled">Aksyon pa disponib</string>
+    <string name="showcase_clear">Efase sa ki nan chan yo</string>
+    <string name="showcase_input">Egzanp tèks</string>
+    <string name="showcase_password">Egzanp modpas</string>
+    <string name="showcase_error_field">Chan ki gen yon erè</string>
+    <string name="showcase_error_help">Antre yon valè kòm egzanp.</string>
+    <string name="showcase_empty">Pa gen anyen isit la pou kounye a</string>
+    <string name="showcase_empty_detail">Egzanp yon ekran vid.</string>
+    <string name="showcase_error">Gen yon pwoblèm</string>
+    <string name="showcase_error_detail">Egzanp yon mesaj erè.</string>
+    <string name="showcase_dialog_title">Egzanp bwat dyalòg</string>
+    <string name="showcase_dialog_detail">Bwat sa a montre eleman nou itilize plizyè kote a.</string>
+    <string name="appearance_title">Aparans</string>
+    <string name="appearance_system">Sistèm</string>
+    <string name="appearance_light">Klè</string>
+    <string name="appearance_dark">Fonse</string>
+    <string name="language_title">Lang</string>
+    <string name="language_system">Sèvi ak lang aparèy la</string>
+    <string name="language_en">English</string>
+    <string name="language_fr">Français</string>
+    <string name="language_ht">Kreyòl ayisyen</string>
+    <string name="language_es">Español</string>
+    <string name="language_pt">Português</string>
+    <string name="language_de">Deutsch</string>
+    <string name="language_it">Italiano</string>
+    <string name="language_nl">Nederlands</string>
+</resources>

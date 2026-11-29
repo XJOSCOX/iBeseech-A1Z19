@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="foundation_loading">Bezig met laden…</string>
+    <string name="foundation_show_password">Wachtwoord tonen</string>
+    <string name="foundation_hide_password">Wachtwoord verbergen</string>
+    <string name="foundation_close">Sluiten</string>
+    <string name="preference_save_error">Je voorkeur kon niet worden opgeslagen. Probeer het opnieuw.</string>
+    <string name="app_build_version">Versie %1$s (%2$d)</string>
+</resources>

@@ -34,3 +34,5 @@ The Development build does not need a Local property. In Android Studio, open th
 | `localDebug` | `apps/android/app/build/outputs/apk/local/debug/app-local-debug.apk` | 29928198 | `6d66bb1f8d320ba1937dbfe00fa82d79595207bab76aa469da8b327909681954` |
 
 AAPT and packaged-code inspection confirmed the respective application IDs, labels, version 1.0 (1), min/compile/target SDK 29/36/36, debug behavior and generated origins. The Local cleartext exception appears only in the Local manifest and resources. Verified APK contents contain their assigned origins and exclude private backend files, recognized credential patterns, the other variant's origin and both reserved and fallback hosts. APKs are local build artifacts excluded from Git.
+
+The Development-only showcase uses centralized display preferences. The API base URL and security policy remain properties of the app variant. Selecting an appearance or locale does not change the environment. [Android localization and manual validation](ANDROID_LOCALIZATION.md#owner-phone-review).

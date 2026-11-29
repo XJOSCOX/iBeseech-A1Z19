@@ -60,6 +60,7 @@ internal fun FoundationContent(
             Text(stringResource(R.string.app_build_version, configuration.versionName, configuration.versionCode))
             FoundationDivider()
             AppearancePicker()
+            LanguagePicker()
             FoundationCard {
                 Text(stringResource(R.string.showcase_feedback), style = MaterialTheme.typography.titleMedium)
                 val colors = LocalFeedbackColors.current
@@ -88,7 +89,15 @@ internal fun FoundationContent(
     }
 }
 
-@Preview(showBackground = true, widthDp = 360)
+@Preview(name = "Default", showBackground = true, widthDp = 360)
+@Preview(
+    name = "Dark Haitian Creole with larger text",
+    showBackground = true,
+    widthDp = 320,
+    locale = "ht",
+    fontScale = 1.4f,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun ShowcasePreview() {
     IbeseechTheme { FoundationContent(Modifier, AppConfiguration.current) }

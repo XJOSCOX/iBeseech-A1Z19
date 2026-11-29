@@ -123,3 +123,5 @@ G = Governed business. O = Operational. I = Infrastructure. A stated approved ca
 RUL-001–RUL-056 are protected and excluded from ordinary configuration. The Rules Register remains authoritative. Protected defaults shown above are constraints for validation and policy modeling, not authorization to edit them. [Protected rule definitions](RULES_REGISTER.md) · [Outstanding ranges and approval workflows](OUTSTANDING_DECISION_REGISTER.md).
 
 P3-T003 supersedes `LISTEN_PORT` with the canonical `PORT` used for the future Render listener. `SUPABASE_SECRET_KEY` replaces the unimplemented legacy service-role variable in the parsed contract. See the implemented environment table for requirements and classification. Future provider variables listed above remain deferred; the parser does not require them.
+
+Android appearance and language use app-private display preferences, with System and device language as defaults. They do not change deployment configuration or access controls. [Appearance](ANDROID_THEME_MANAGEMENT.md) · [Localization](ANDROID_LOCALIZATION.md).

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="showcase_title">Designvorschau</string>
+    <string name="showcase_detail">Vorschau wiederverwendbarer Komponenten in der Entwicklungs-App.</string>
+    <string name="showcase_feedback">Meldungsfarben</string>
+    <string name="showcase_success">Erfolg</string>
+    <string name="showcase_warning">Warnung</string>
+    <string name="showcase_info">Information</string>
+    <string name="showcase_dialog_action">Beispieldialog öffnen</string>
+    <string name="showcase_disabled">Aktion nicht verfügbar</string>
+    <string name="showcase_clear">Beispielfelder leeren</string>
+    <string name="showcase_input">Beispieltext</string>
+    <string name="showcase_password">Beispielpasswort</string>
+    <string name="showcase_error_field">Feld mit Fehler</string>
+    <string name="showcase_error_help">Gib einen Beispielwert ein.</string>
+    <string name="showcase_empty">Hier ist noch nichts</string>
+    <string name="showcase_empty_detail">Beispiel für einen leeren Zustand.</string>
+    <string name="showcase_error">Etwas ist schiefgelaufen</string>
+    <string name="showcase_error_detail">Beispiel für eine Fehlermeldung.</string>
+    <string name="showcase_dialog_title">Beispieldialog</string>
+    <string name="showcase_dialog_detail">Dieser Dialog zeigt die gemeinsam genutzte Komponente.</string>
+    <string name="appearance_title">Darstellung</string>
+    <string name="appearance_system">System</string>
+    <string name="appearance_light">Hell</string>
+    <string name="appearance_dark">Dunkel</string>
+    <string name="language_title">Sprache</string>
+    <string name="language_system">Gerätesprache verwenden</string>
+    <string name="language_en">English</string>
+    <string name="language_fr">Français</string>
+    <string name="language_ht">Kreyòl ayisyen</string>
+    <string name="language_es">Español</string>
+    <string name="language_pt">Português</string>
+    <string name="language_de">Deutsch</string>
+    <string name="language_it">Italiano</string>
+    <string name="language_nl">Nederlands</string>
+</resources>

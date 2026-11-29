@@ -179,5 +179,6 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 | [docs/ANDROID_DESIGN_SYSTEM.md](ANDROID_DESIGN_SYSTEM.md) | Android design system | Provisional tokens, component scope and validation | P3-T015 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
 | [docs/Tasks/In Progress/P3-T015.md](Tasks/In%20Progress/P3-T015.md) | Android Design System | Individual scope and evidence | P3-T015 | Awaiting Review | [Design system](ANDROID_DESIGN_SYSTEM.md) |
 | [docs/Tasks/In Progress/P3-T016.md](Tasks/In%20Progress/P3-T016.md) | Light, Dark and System Themes | Individual scope and evidence | P3-T016 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
-| [docs/Tasks/In Progress/P3-T017.md](Tasks/In%20Progress/P3-T017.md) | Localization Foundation | Individual scope and evidence | P3-T017 | In Progress | [Task register](Tasks/TASK_REGISTER.md) |
+| [docs/Tasks/In Progress/P3-T017.md](Tasks/In%20Progress/P3-T017.md) | Localization Foundation | Individual scope and evidence | P3-T017 | Awaiting Review | [Task register](Tasks/TASK_REGISTER.md) |
 | [docs/ANDROID_THEME_MANAGEMENT.md](ANDROID_THEME_MANAGEMENT.md) | Android appearance | Material 3 appearance and persistence | P3-T016 | Awaiting Review | [Design system](ANDROID_DESIGN_SYSTEM.md) |
+| [docs/ANDROID_LOCALIZATION.md](ANDROID_LOCALIZATION.md) | Android localization | Locale selection, translations, APK and validation | P3-T017 | Awaiting Review | [Task](Tasks/In%20Progress/P3-T017.md) |

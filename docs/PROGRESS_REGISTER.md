@@ -83,3 +83,5 @@ P0.4.1–P0.4.9 are owner-approved under D026. P0.4.10 records completed local d
 P3-T015 passed local design system validation and awaits review. P3-T016 and P3-T017 are registered in the same group with ordered prerequisites. Fifteen accepted completions and one active group remain. [Task register](Tasks/TASK_REGISTER.md).
 
 P3-T016 validated persistent appearance modes and is Awaiting Review. P3-T017 is next in the same D130 group. [Theme evidence](ANDROID_THEME_MANAGEMENT.md).
+
+P3-T015, P3-T016 and P3-T017 reached Awaiting Review. The register contains 15 accepted completions and one active group of three. Both app APKs, both instrumentation APKs and the previews compiled. The 26 Android JVM and 66 backend cases passed. All eight locales passed resource checks. The owner’s phone review remains pending. [Validation evidence](ANDROID_LOCALIZATION.md#local-evidence-on-2026-11-29) · [Task register](Tasks/TASK_REGISTER.md).
