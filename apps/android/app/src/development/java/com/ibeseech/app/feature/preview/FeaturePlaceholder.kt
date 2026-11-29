@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -23,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 
 @Composable
@@ -34,10 +33,9 @@ internal fun FeaturePlaceholder(
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier
-                .widthIn(max = DesignTokens.readableWidth)
-                .fillMaxWidth()
+                .pageFrame()
                 .verticalScroll(rememberScrollState())
-                .padding(DesignTokens.inset),
+                .padding(vertical = DesignTokens.inset),
             verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
         ) {
             Icon(

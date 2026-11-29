@@ -18,7 +18,7 @@ Discover is the graph's start. Each tab has its own typed child graph. Selecting
 
 Back pops any nested destination first. Back at a non-Discover tab root returns to Discover, and Back at the Discover root delegates to Android. Jetpack Navigation's saveable controller restores the selected route and saved graph state on Activity recreation and supported Android saved-instance-state restoration. A fresh dashboard preview opens Discover. D138 routes fresh app launches to Welcome or Login. P3-T021 exercised Activity recreation and process-loss route restoration on an authorized emulator. Physical-phone review remains pending.
 
-**Development tools** is a separate action above the tabs. Its typed route opens the existing design showcase with appearance, language and API diagnostics. Tabs are hidden while tools are open. Android Back or **Return to navigation preview** pops the tools route and reveals the previous tab. The tools ViewModel is scoped to that entry. Popping the route clears it and cancels an unfinished request. Existing DataStore preferences remain app-scoped across tabs and tool visits.
+**Development tools** is a separate action above the tabs. Its typed route opens the existing design showcase with appearance, language and API diagnostics. Tabs are hidden while tools are open. Android Back and the shared toolbar Back arrow both pop the tools route and reveal the previous tab. The dashboard and Tools use the same responsive page margins as the entry screens. The tools ViewModel is scoped to that entry. Popping the route clears it and cancels an unfinished request. Existing DataStore preferences remain app-scoped across tabs and tool visits.
 
 ## Future member access
 

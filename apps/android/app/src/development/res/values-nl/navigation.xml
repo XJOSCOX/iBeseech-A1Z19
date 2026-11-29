@@ -5,7 +5,6 @@
     <string name="nav_chats">Gesprekken</string>
     <string name="nav_profile">Profiel</string>
     <string name="nav_tools">Ontwikkeltools</string>
-    <string name="nav_return">Terug naar het navigatievoorbeeld</string>
     <string name="nav_placeholder">Deze functie is niet beschikbaar in het voorbeeld.</string>
     <string name="nav_discover_description">Voorbeeld van de plek om mensen te ontmoeten.</string>
     <string name="nav_likes_description">Voorbeeld van de plek voor likes.</string>

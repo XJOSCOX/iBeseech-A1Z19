@@ -45,7 +45,9 @@ class EntryResponsiveTest {
         val top = language.getBoundsInRoot().top
         val page = compose.onNodeWithTag("entry-login").getBoundsInRoot()
         val signIn = compose.onNodeWithTag("entry-login-email").performScrollTo().getBoundsInRoot()
+        val title = compose.onNodeWithText("iBeseech Dev").getBoundsInRoot()
         assertEquals(signIn.left.value - page.left.value, page.right.value - signIn.right.value, 0.5f)
+        assertEquals(signIn.left.value, title.left.value, 0.5f)
         compose.onNodeWithText("Your next chapter starts here.").performScrollTo()
         val help = compose.onNodeWithTag("entry-login-help")
         assertFalse(help.isDisplayed())

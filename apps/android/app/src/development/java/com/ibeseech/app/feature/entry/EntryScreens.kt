@@ -12,13 +12,17 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -59,6 +63,7 @@ import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
+import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import com.ibeseech.app.feature.entry.legal.PolicyId
@@ -66,7 +71,6 @@ import com.ibeseech.app.feature.entry.legal.PolicyId
 @Composable
 internal fun EntryPanel(
     modifier: Modifier = Modifier,
-    reading: Boolean = false,
     loginLayout: Boolean = false,
     header: @Composable () -> Unit = {},
     footer: (@Composable () -> Unit)? = null,
@@ -74,56 +78,45 @@ internal fun EntryPanel(
 ) {
     MaterialTheme(typography = entryTypography, shapes = entryShapes) {
         val colors = MaterialTheme.colorScheme
-        Column(
+        BoxWithConstraints(
             modifier
                 .fillMaxSize()
                 .background(colors.surface)
                 .entryBackdrop(colors.primary)
-                .imePadding(),
+                .imePadding()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
         ) {
-            Box(Modifier.fillMaxWidth()) { header() }
-            BoxWithConstraints(
-                Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                val compact = maxWidth < 360.dp || maxHeight < 500.dp || LocalDensity.current.fontScale >= 1.3f
-                val sidePadding =
-                    if (compact) {
-                        (maxWidth * 0.045f).coerceIn(12.dp, 20.dp)
-                    } else {
-                        (maxWidth * 0.065f).coerceIn(20.dp, 36.dp)
-                    }
-                val minGap = if (compact) 12.dp else DesignTokens.gap
-                val contentWidth = if (reading) DesignTokens.readableWidth else 540.dp
-                val top = if (reading || compact) DesignTokens.compact else minGap
-                val spacing =
-                    if (loginLayout && !compact) {
-                        LoginContentSpacing(
-                            minimumGap = minGap,
-                            topSpace = (maxHeight * 0.10f).coerceAtMost(80.dp),
-                            formSpace = (maxHeight * 0.055f).coerceAtMost(44.dp),
-                        )
-                    } else {
-                        Arrangement.spacedBy(minGap)
-                    }
-                Column(Modifier.widthIn(max = contentWidth).fillMaxSize()) {
-                    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                        Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .verticalScroll(rememberScrollState())
-                                .heightIn(min = maxHeight)
-                                .then(if (reading) Modifier.background(colors.surface) else Modifier)
-                                .padding(start = sidePadding, end = sidePadding, top = top, bottom = DesignTokens.inset),
-                            verticalArrangement = spacing,
-                        ) {
-                            content(compact)
+            val narrow = maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.3f
+            Column(Modifier.pageFrame().fillMaxSize()) {
+                header()
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    val compact = narrow || maxHeight < 500.dp
+                    val minGap = if (compact) 12.dp else DesignTokens.gap
+                    val top = if (compact) DesignTokens.compact else minGap
+                    val spacing =
+                        if (loginLayout && !compact) {
+                            LoginContentSpacing(
+                                minimumGap = minGap,
+                                topSpace = (maxHeight * 0.10f).coerceAtMost(80.dp),
+                                formSpace = (maxHeight * 0.055f).coerceAtMost(44.dp),
+                            )
+                        } else {
+                            Arrangement.spacedBy(minGap)
                         }
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = maxHeight)
+                            .padding(top = top, bottom = DesignTokens.inset),
+                        verticalArrangement = spacing,
+                    ) {
+                        content(compact)
                     }
-                    if (footer != null) {
-                        Box(Modifier.fillMaxWidth().padding(horizontal = sidePadding).padding(bottom = DesignTokens.inset)) {
-                            footer()
-                        }
+                }
+                if (footer != null) {
+                    Box(Modifier.fillMaxWidth().padding(bottom = DesignTokens.inset)) {
+                        footer()
                     }
                 }
             }
@@ -224,7 +217,7 @@ internal fun LoginPreview(
         LoginStep.Email -> {
             EntryPanel(
                 Modifier.testTag("entry-email-page"),
-                header = { LoginStepToolbar(goBack) },
+                header = { EntryBackToolbar(goBack, "entry-login-back") },
                 footer = {
                     LoginAction(
                         R.string.entry_login_next,
@@ -258,7 +251,7 @@ internal fun LoginPreview(
         }
 
         LoginStep.Code -> {
-            EntryPanel(Modifier.testTag("entry-code-page"), header = { LoginStepToolbar(goBack) }) {
+            EntryPanel(Modifier.testTag("entry-code-page"), header = { EntryBackToolbar(goBack, "entry-login-back") }) {
                 EntryHeading(
                     R.string.entry_login_code,
                     R.string.entry_code_preview_notice,

@@ -1,11 +1,13 @@
 package com.ibeseech.app.feature.entry
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -85,6 +87,15 @@ internal val entryTypography =
         bodyMedium = defaultType.bodyMedium.copy(fontFamily = interfaceFont, fontSize = 15.sp, lineHeight = 22.sp),
         labelLarge = defaultType.labelLarge.copy(fontFamily = interfaceFont, fontWeight = FontWeight.Bold),
         labelMedium = defaultType.labelMedium.copy(fontFamily = interfaceFont, fontWeight = FontWeight.Bold),
+    )
+
+internal fun Modifier.readerHeaderScrim(surface: Color): Modifier =
+    background(
+        Brush.verticalGradient(
+            0f to surface.copy(alpha = 0.94f),
+            0.78f to surface.copy(alpha = 0.86f),
+            1f to surface.copy(alpha = 0f),
+        ),
     )
 
 internal fun Modifier.entryBackdrop(primary: Color): Modifier =

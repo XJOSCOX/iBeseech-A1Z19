@@ -16,6 +16,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.test.espresso.Espresso.pressBack
 import com.ibeseech.app.core.preferences.FoundationPreferences
@@ -71,6 +73,8 @@ class EntryExperienceTest {
     @Test
     fun loginOffersReadOnlyPoliciesAndDisabledAuthentication() {
         completeWelcome()
+        val title = compose.onNodeWithText("iBeseech Dev").getBoundsInRoot()
+        val pageStart = title.left.value
         for (method in listOf("facebook", "google", "phone")) {
             compose.onNodeWithTag("entry-login-" + method).assertIsNotEnabled()
         }
@@ -79,7 +83,19 @@ class EntryExperienceTest {
             val notice = compose.onNodeWithTag("login-policy-notice")
             if (!notice.isDisplayed()) notice.performScrollTo()
             notice.performFirstLinkClick { (it.item as? LinkAnnotation.Clickable)?.tag == id.identifier }
-            compose.onNodeWithTag("legal-document-" + id.identifier).assertExists()
+            val document = compose.onNodeWithTag("legal-document-" + id.identifier).getBoundsInRoot()
+            val arrow = compose.onNodeWithTag("entry-back-icon", useUnmergedTree = true).getBoundsInRoot()
+            compose.onNodeWithTag("entry-back").assertContentDescriptionEquals("Back")
+            assertEquals(pageStart, arrow.left.value, 0.5f)
+            assertEquals(pageStart, document.left.value, 0.5f)
+            if (id == PolicyId.TERMS) {
+                val scrollArea = compose.onNodeWithTag("legal-scroll")
+                val viewer = compose.onNodeWithTag("legal-viewer").getBoundsInRoot()
+                assertEquals(viewer.top, scrollArea.getBoundsInRoot().top)
+                assertTrue(arrow.top > viewer.top)
+                scrollArea.performTouchInput { swipeUp() }
+                assertEquals(arrow, compose.onNodeWithTag("entry-back-icon", useUnmergedTree = true).getBoundsInRoot())
+            }
             if (id == PolicyId.COOKIES) compose.onNodeWithTag("legal-table").assertExists()
             compose.clickEntry("entry-back")
             compose.onNodeWithTag("entry-login").assertExists()
@@ -93,6 +109,7 @@ class EntryExperienceTest {
         compose.clickEntry("entry-login-help")
         compose.onNodeWithText("Account recovery and help with sign-in codes", substring = true).assertExists()
         compose.onNodeWithText("Close").performClick()
+        val title = compose.onNodeWithText("iBeseech Dev").getBoundsInRoot()
         compose.clickEntry("entry-login-email")
         compose.onNodeWithTag("entry-login").assertDoesNotExist()
         compose.onNodeWithTag("entry-email-page").assertExists()
@@ -101,6 +118,10 @@ class EntryExperienceTest {
         val next = compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
         val back = compose.onNodeWithTag("entry-login-back").assertContentDescriptionEquals("Back")
         val emailBounds = email.getBoundsInRoot()
+        val arrow = compose.onNodeWithTag("entry-login-back-icon", useUnmergedTree = true).getBoundsInRoot()
+        assertEquals(title.left.value, arrow.left.value, 0.5f)
+        assertEquals(title.left.value, emailBounds.left.value, 0.5f)
+        assertEquals((title.top.value + title.bottom.value) / 2, (arrow.top.value + arrow.bottom.value) / 2, 0.5f)
         assertTrue(back.getBoundsInRoot().bottom < emailBounds.top)
         assertTrue(next.getBoundsInRoot().top > emailBounds.bottom)
         email.performScrollTo().performTextReplacement("preview@example.test")

@@ -85,12 +85,13 @@ internal fun FoundationIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    iconModifier: Modifier = Modifier,
 ) {
     IconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.sizeIn(minWidth = DesignTokens.touchTarget, minHeight = DesignTokens.touchTarget),
     ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(DesignTokens.iconSize))
+        Icon(icon, contentDescription = description, modifier = iconModifier.size(DesignTokens.iconSize))
     }
 }

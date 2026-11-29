@@ -5,7 +5,6 @@
     <string name="nav_chats">Chats</string>
     <string name="nav_profile">Profile</string>
     <string name="nav_tools">Development tools</string>
-    <string name="nav_return">Return to navigation preview</string>
     <string name="nav_placeholder">This feature is not available in the preview.</string>
     <string name="nav_discover_description">Preview the destination for meeting people.</string>
     <string name="nav_likes_description">Preview the destination for likes.</string>

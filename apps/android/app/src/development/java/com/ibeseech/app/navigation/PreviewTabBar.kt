@@ -17,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 
 @Composable
@@ -26,7 +27,7 @@ internal fun PreviewTabBar(
 ) {
     BoxWithConstraints {
         if (maxWidth < 380.dp || LocalDensity.current.fontScale > 1.25f) {
-            PrimaryScrollableTabRow(selectedTabIndex = selected.ordinal, edgePadding = DesignTokens.compact) {
+            PrimaryScrollableTabRow(selectedTabIndex = selected.ordinal, modifier = Modifier.pageFrame(), edgePadding = 0.dp) {
                 PreviewTab.entries.forEach { tab ->
                     Tab(
                         selected = selected == tab,
@@ -38,7 +39,7 @@ internal fun PreviewTabBar(
                 }
             }
         } else {
-            NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0)) {
+            NavigationBar(modifier = Modifier.pageFrame(), windowInsets = WindowInsets(0, 0, 0, 0)) {
                 PreviewTab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = selected == tab,

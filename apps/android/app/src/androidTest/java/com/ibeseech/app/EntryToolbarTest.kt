@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.ibeseech.app.core.designsystem.theme.AppearanceMode
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
@@ -44,7 +45,14 @@ class EntryToolbarTest {
         val page = compose.onNodeWithTag("entry-login").getBoundsInRoot()
         val title = compose.onNodeWithText("iBeseech Dev").getBoundsInRoot()
         val appearanceIcon = compose.onNodeWithTag("entry-appearance-icon", useUnmergedTree = true).getBoundsInRoot()
+        val languageBadge = compose.onNodeWithTag("entry-language-badge", useUnmergedTree = true).getBoundsInRoot()
+        val form = compose.onNodeWithTag("entry-login-email").performScrollTo().getBoundsInRoot()
         assertEquals(title.left.value - page.left.value, page.right.value - appearanceIcon.right.value, 0.5f)
+        assertEquals(form.left.value, title.left.value, 0.5f)
+        assertEquals(form.right.value, appearanceIcon.right.value, 0.5f)
+        val titleCenter = (title.top.value + title.bottom.value) / 2
+        assertEquals(titleCenter, (appearanceIcon.top.value + appearanceIcon.bottom.value) / 2, 0.5f)
+        assertEquals(titleCenter, (languageBadge.top.value + languageBadge.bottom.value) / 2, 0.5f)
         compose.onNodeWithTag("entry-language").performClick()
         compose.onNodeWithText("Français").performClick()
         compose.onNodeWithContentDescription("Appearance").performClick()

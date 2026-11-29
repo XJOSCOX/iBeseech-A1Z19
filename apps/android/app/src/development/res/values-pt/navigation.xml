@@ -5,7 +5,6 @@
     <string name="nav_chats">Conversas</string>
     <string name="nav_profile">Perfil</string>
     <string name="nav_tools">Ferramentas de desenvolvimento</string>
-    <string name="nav_return">Voltar à pré-visualização da navegação</string>
     <string name="nav_placeholder">Esta funcionalidade não está disponível na pré-visualização.</string>
     <string name="nav_discover_description">Pré-visualização da área para conhecer pessoas.</string>
     <string name="nav_likes_description">Pré-visualização da área de gostos.</string>

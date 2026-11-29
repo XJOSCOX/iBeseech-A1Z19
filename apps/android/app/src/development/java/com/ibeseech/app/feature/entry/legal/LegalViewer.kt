@@ -1,12 +1,26 @@
 package com.ibeseech.app.feature.entry.legal
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,9 +35,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
-import com.ibeseech.app.core.designsystem.components.FoundationTextButton
+import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
-import com.ibeseech.app.feature.entry.EntryPanel
+import com.ibeseech.app.feature.entry.EntryBackToolbar
+import com.ibeseech.app.feature.entry.entryShapes
+import com.ibeseech.app.feature.entry.entryTypography
+import com.ibeseech.app.feature.entry.readerHeaderScrim
 
 @Composable
 internal fun LegalViewer(
@@ -33,13 +50,11 @@ internal fun LegalViewer(
 ) {
     val language = LocalConfiguration.current.locales[0]?.language ?: "en"
     val policy = policies.find(id, language)
-    EntryPanel(Modifier.testTag("legal-viewer"), reading = true, header = {
-        FoundationTextButton(stringResource(R.string.entry_back), onBack, modifier = Modifier.testTag("entry-back"))
-    }) {
+    ReaderPage(onBack) {
         if (policy == null) {
             Text(stringResource(id.label), style = MaterialTheme.typography.headlineMedium)
             Text(stringResource(R.string.entry_documents_unavailable), color = MaterialTheme.colorScheme.error)
-            return@EntryPanel
+            return@ReaderPage
         }
         Text(
             stringResource(R.string.entry_draft_version, policy.version),
@@ -82,6 +97,43 @@ internal fun LegalViewer(
                 LegalBlock.Divider -> {
                     FoundationDivider()
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderPage(
+    onBack: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val top = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
+    MaterialTheme(typography = entryTypography, shapes = entryShapes) {
+        val surface = MaterialTheme.colorScheme.surface
+        Box(Modifier.fillMaxSize().background(surface).testTag("legal-viewer")) {
+            Column(
+                Modifier
+                    .pageFrame()
+                    .fillMaxSize()
+                    .testTag("legal-scroll")
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Spacer(Modifier.windowInsetsTopHeight(top))
+                Spacer(Modifier.height(DesignTokens.pageToolbarHeight))
+                Column(
+                    Modifier.padding(top = DesignTokens.compact, bottom = DesignTokens.inset),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
+                    content = content,
+                )
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .readerHeaderScrim(surface)
+                    .windowInsetsPadding(top)
+                    .pageFrame(),
+            ) {
+                EntryBackToolbar(onBack, "entry-back")
             }
         }
     }

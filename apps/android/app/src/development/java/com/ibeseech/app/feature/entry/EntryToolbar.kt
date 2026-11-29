@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.ibeseech.app.AppearancePicker
@@ -51,21 +50,21 @@ import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.labelResource
 import java.util.Locale
 
-internal val entryToolbarHeight = 64.dp
-private val iconSize = 18.dp
-private val controlRise = 3.dp
-
 @Composable
-internal fun LoginStepToolbar(onBack: () -> Unit) {
+internal fun EntryBackToolbar(
+    onBack: () -> Unit,
+    tag: String,
+) {
     Box(
-        Modifier.fillMaxWidth().heightIn(min = entryToolbarHeight).padding(horizontal = DesignTokens.compact),
+        Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight),
         contentAlignment = Alignment.CenterStart,
     ) {
         FoundationIconButton(
             painterResource(R.drawable.entry_arrow_back),
             stringResource(R.string.entry_back),
             onBack,
-            modifier = Modifier.testTag("entry-login-back"),
+            modifier = Modifier.testTag(tag),
+            iconModifier = Modifier.offset(x = (DesignTokens.iconSize - DesignTokens.touchTarget) / 2).testTag("$tag-icon"),
         )
     }
 }
@@ -75,8 +74,8 @@ internal fun EntryToolbar(onOpenPreview: (() -> Unit)? = null) {
     var showAppearance by rememberSaveable { mutableStateOf(false) }
 
     Row(
-        Modifier.fillMaxWidth().heightIn(min = entryToolbarHeight).padding(horizontal = DesignTokens.compact),
-        verticalAlignment = Alignment.Top,
+        Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight).testTag("entry-toolbar"),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier.weight(1f).heightIn(min = DesignTokens.touchTarget),
@@ -84,7 +83,7 @@ internal fun EntryToolbar(onOpenPreview: (() -> Unit)? = null) {
         ) {
             Text(
                 stringResource(R.string.app_name),
-                Modifier.offset(y = -controlRise),
+                Modifier.padding(end = DesignTokens.compact),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -96,7 +95,11 @@ internal fun EntryToolbar(onOpenPreview: (() -> Unit)? = null) {
             modifier = Modifier.testTag("entry-settings"),
             contentAlignment = Alignment.CenterEnd,
         ) {
-            Icon(painterResource(R.drawable.entry_appearance), null, Modifier.size(iconSize).testTag("entry-appearance-icon"))
+            Icon(
+                painterResource(R.drawable.entry_appearance),
+                null,
+                Modifier.size(DesignTokens.iconSize).testTag("entry-appearance-icon"),
+            )
         }
     }
     if (showAppearance) {
@@ -139,7 +142,7 @@ private fun EntryToolbarControl(
         contentAlignment = contentAlignment,
     ) {
         Surface(
-            modifier = Modifier.offset(y = -controlRise),
+            modifier = if (outlined) Modifier.testTag("entry-language-badge") else Modifier,
             shape = entryControlShape,
             color = if (outlined) colors.surface else androidx.compose.ui.graphics.Color.Transparent,
             contentColor = colors.onSurfaceVariant,
@@ -179,7 +182,6 @@ private fun EntryLanguage() {
             expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = Modifier.widthIn(min = 184.dp),
-            offset = DpOffset(0.dp, (-11).dp),
         ) {
             AppLanguage.entries.forEach { option ->
                 val active = language == option

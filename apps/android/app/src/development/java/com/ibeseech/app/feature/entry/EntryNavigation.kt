@@ -2,8 +2,13 @@ package com.ibeseech.app.feature.entry
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -115,7 +120,8 @@ private fun EntryGraph(
     val openPolicy: (PolicyId) -> Unit = { id ->
         if (controller.currentDestination?.hasRoute<ReadPolicy>() != true) controller.navigate(ReadPolicy(id))
     }
-    Column(modifier.fillMaxSize()) {
+    val errorInsets = if (saveFailed) WindowInsets.safeDrawing.only(WindowInsetsSides.Top) else WindowInsets(0, 0, 0, 0)
+    Column(modifier.fillMaxSize().windowInsetsPadding(errorInsets)) {
         if (saveFailed) {
             Text(
                 stringResource(R.string.preference_save_error),

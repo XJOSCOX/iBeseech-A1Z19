@@ -5,7 +5,6 @@
     <string name="nav_chats">Chat</string>
     <string name="nav_profile">Profilo</string>
     <string name="nav_tools">Strumenti di sviluppo</string>
-    <string name="nav_return">Torna all’anteprima della navigazione</string>
     <string name="nav_placeholder">Questa funzionalità non è disponibile nell’anteprima.</string>
     <string name="nav_discover_description">Anteprima dell’area per conoscere nuove persone.</string>
     <string name="nav_likes_description">Anteprima dell’area dei Mi piace.</string>

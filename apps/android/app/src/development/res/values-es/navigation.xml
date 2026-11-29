@@ -5,7 +5,6 @@
     <string name="nav_chats">Chats</string>
     <string name="nav_profile">Perfil</string>
     <string name="nav_tools">Herramientas de desarrollo</string>
-    <string name="nav_return">Volver a la vista previa de navegación</string>
     <string name="nav_placeholder">Esta función no está disponible en la vista previa.</string>
     <string name="nav_discover_description">Vista previa de la sección para conocer gente.</string>
     <string name="nav_likes_description">Vista previa de la sección de Me gusta.</string>

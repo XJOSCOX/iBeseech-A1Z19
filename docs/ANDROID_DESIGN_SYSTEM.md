@@ -10,6 +10,8 @@ P3-T015 provides a provisional Material 3 design system. The owner’s branding 
 
 `core/designsystem/tokens` owns values and palettes, `theme` installs Material 3 and feedback roles, and `components` contains primary, secondary, text and icon buttons, standard and password fields, card, loading indicator, empty and error states, dialog and divider. Labels supplement semantic colors. Fields use Material focus and error semantics. The scrollable showcase respects system insets, scales text and allows multiline wrapping. Only the Development source set has the showcase and its Compose preview. The Local source set supplies a neutral shell. Use synthetic input during review.
 
+Use the shared `pageFrame` modifier for page headers and content so their start and end edges remain aligned as the available width changes. The frame caps the outer width at 600dp and uses equal gutters from 16dp to 36dp. The gutter depends on available width, so font size and keyboard changes do not shift the side alignment. Full-bleed backgrounds can extend beyond the frame. Current Development Back controls share the same 64dp toolbar, direction-aware arrow and localized label. [Android entry layout](ANDROID_ENTRY_EXPERIENCE.md#entry-ui-refresh).
+
 ## Validation
 
 Both debug APKs and both instrumentation APKs compiled, including the Compose preview. Gradle exited 0 with six JVM cases per variant and ktlint passed. Three new JVM tests per variant cover both palettes’ representative 4.5:1 contrast pairs and the touch target minimum. Two UI tests per variant compiled for password action semantics and disabled loading actions. The owner accepted the physical-phone design and component checks under D131. Automated instrumentation execution remains unverified.

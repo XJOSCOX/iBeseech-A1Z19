@@ -1,14 +1,22 @@
 package com.ibeseech.app.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -23,7 +31,9 @@ import com.ibeseech.app.DevelopmentShowcase
 import com.ibeseech.app.R
 import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
+import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import com.ibeseech.app.feature.entry.EntryBackToolbar
 import com.ibeseech.app.feature.preview.FeaturePlaceholder
 
 @Composable
@@ -42,15 +52,16 @@ internal fun PreviewNavigation(
         modifier = modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            Column(Modifier.padding(horizontal = DesignTokens.gap)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).pageFrame()) {
                 if (toolsOpen) {
-                    FoundationTextButton(
-                        stringResource(R.string.nav_return),
-                        { controller.popBackStack() },
-                        modifier = Modifier.testTag("preview-return"),
-                    )
+                    EntryBackToolbar({ controller.popBackStack() }, "preview-return")
                 } else if (selected != null) {
+                    Box(
+                        Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
+                    }
                     FoundationTextButton(
                         stringResource(R.string.nav_tools),
                         controller::openDevelopmentTools,
