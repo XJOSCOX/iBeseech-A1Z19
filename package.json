@@ -22,14 +22,18 @@
     "apps/api",
     "apps/admin",
     "apps/website",
-    "packages/*"
+    "packages/*",
+    "database"
   ],
   "scripts": {
     "lint": "node scripts/check-workspaces.mjs && eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck --workspace @ibeseech/configuration",
-    "test": "npm test --workspace @ibeseech/configuration"
+    "typecheck": "npm run build --workspace @ibeseech/configuration && npm run typecheck --workspace @ibeseech/database",
+    "test": "npm test --workspace @ibeseech/configuration && npm test --workspace @ibeseech/database"
+  },
+  "overrides": {
+    "effect": "3.22.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

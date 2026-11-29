@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. No task is active. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 2026-11-29. Overall P0 is Complete. P1 is Complete and owner-accepted under D083–D084. P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is the sole active task under D110 and is Awaiting Review. P4–P33 remain Planned. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -113,6 +113,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D107 | Accept and complete P3-T003 centralized environment configuration | Explicit owner acceptance on 2026-11-29 following Accepted ChatGPT repository-level review of the implementation commit. Preserves the private Zod 4.6.7 parser, all 28 settings, server and client boundaries, fail-closed availability, protected session limits, registration contract, sanitized sample and D106. Application bundle isolation, provider connectivity and runtime enforcement remain deferred. |
 | D108 | Individually authorize P3-T004 Supabase Development project creation | Approved on 2026-11-29. Owner creates isolated `ibeseech-dev`, Free only, GoXavni if available, US East preferred. Scope includes secure project settings and local credential prerequisites. Actual provisioning evidence is recorded below. No accounts, schema, migrations, Prisma setup, Render, paid services or activation. |
 | D109 | Conditionally accept P3-T004 and establish permanent credential handling | Owner approval on 2026-11-29 for restricted Development. Records owner-confirmed Supabase and GitHub revocation and login access cleanup, unverified provider invalidation, unknown prior use and continued RISK-025 follow-up. Effective privileges and RLS carry forward. External authentication is owner-operated, evidence is redacted, and only authorized programmatic credential loading is permitted. |
+| D110 | Individually authorize P3-T005 Prisma and migration foundation | Owner-authorized on 2026-11-29 after verified closure of P3-T004 under D109. Stable local tooling, database foundation and narrowly scoped read-only Development checks are authorized. Schema changes, role changes, external provisioning, paid services and P3-T006 remain excluded. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -203,14 +204,16 @@ D097 supersedes routine local database and synthetic-only manual-interaction req
 
 ## P3 authorization and first task
 
-P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T004 is Completed with conditional acceptance under D109. No task is active. P4–P33 remain Planned. [P3-T001](Tasks/Completed/P3-T001.md) closed after accepted repository-level review and explicit owner acceptance. D097–D098, all 56 outstanding decisions, the three audit findings and all market gates carry forward. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
+P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is the sole active task under D110 and is Awaiting Review. P4–P33 remain Planned. [P3-T001](Tasks/Completed/P3-T001.md) closed after accepted repository-level review and explicit owner acceptance. D097–D098, all 56 outstanding decisions, the three audit findings and all market gates carry forward. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
 
 ## P3-T002 individual authorization
 
-P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. P3-T004 is Completed with conditional acceptance under D109. No task is active. P4–P33 remain Planned. [P3-T002](Tasks/Completed/P3-T002.md) records the authorized scope, local checks and accepted independent review. D097–D098, all 56 outstanding decisions, the three audit findings and the twelve Disabled markets remain in force.
+P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. P3-T002 is Completed under D104. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is the sole active task under D110 and is Awaiting Review. P4–P33 remain Planned. [P3-T002](Tasks/Completed/P3-T002.md) records the authorized scope, local checks and accepted independent review. D097–D098, all 56 outstanding decisions, the three audit findings and the twelve Disabled markets remain in force.
 
 ## P3 task authorization and transition
 
-P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. No task is active. P4–P33 remain Planned. [P3-T003](Tasks/Completed/P3-T003.md) implements only the configuration foundation. D106 is recorded in the [task workflow](Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions). D097–D098 and the existing decisions, audit boundaries and market status are preserved.
+P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Completed. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is the sole active task under D110 and is Awaiting Review. P4–P33 remain Planned. [P3-T003](Tasks/Completed/P3-T003.md) implements only the configuration foundation. D106 is recorded in the [task workflow](Tasks/TASK_WORKFLOW.md#explicitly-authorized-combined-transitions). D097–D098 and the existing decisions, audit boundaries and market status are preserved.
 
 [P3-T004](Tasks/Completed/P3-T004.md) closed with explicit conditional acceptance under D109. [Supabase setup](SUPABASE_DEVELOPMENT_SETUP.md) records owner-confirmed creation and dashboard verification. The project is Free in West US (Oregon) in `XJOSCOX's Org`. Oregon is intended for future Render work, subject to confirmation in that separately authorized task.
+
+[P3-T005](Tasks/In%20Progress/P3-T005.md) is Awaiting Review under D110. Evidence for the pinned ORM, read-only Supabase checks and separate database authority is in the [database setup guide](PRISMA_DATABASE_SETUP.md).
