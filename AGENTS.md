@@ -104,3 +104,7 @@ D109 establishes this rule. The owner performs external provider authentication 
 ## Database runtime and migration boundary
 
 Use the dedicated application schema and distinct runtime and migration roles for hosted database access. Reserve the bootstrap account for authorized maintenance. Do not put the bootstrap credential into runtime configuration or deployment. Keep the Data API disabled until separately authorized. Require reviewed migration artifacts and explicit role privileges, with forced RLS where required by the approved policy. See the [database security setup](docs/DATABASE_SECURITY_SETUP.md).
+
+## Android environment boundary
+
+D132 limits the Android application to Development and future Production. The backend environment definitions and isolated release testing requirements remain in force. Exercise Android network regressions with isolated fixtures. Production requires separate authorization.

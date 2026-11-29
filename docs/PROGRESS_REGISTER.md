@@ -87,3 +87,5 @@ P3-T016 validated persistent appearance modes and is Awaiting Review. P3-T017 is
 P3-T015, P3-T016 and P3-T017 reached Awaiting Review. The register contains 15 accepted completions and one active group of three. Both app APKs, both instrumentation APKs and the previews compiled. The 26 Android JVM and 66 backend cases passed. All eight locales passed resource checks. The owner’s phone review remains pending. [Validation evidence](ANDROID_LOCALIZATION.md#local-evidence-on-2026-11-29) · [Task register](Tasks/TASK_REGISTER.md).
 
 D131 closes P3-T015–P3-T017 following scoped documentation review and explicit owner acceptance, including successful physical-phone checks. Eighteen tasks are Completed and zero are active. Instrumentation execution, branding and qualified linguistic review carry forward.
+
+D132 retains developmentDebug as the only enabled Android build and reserves future Production. Local Android was retired. Backend development and environment definitions remain independent. [Environment architecture](ANDROID_ENVIRONMENT_CONFIGURATION.md).

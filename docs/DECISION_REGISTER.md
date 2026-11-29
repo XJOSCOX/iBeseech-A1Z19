@@ -135,6 +135,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D129 | Approve a temporary two-account Development password stage for future P4 | Owner-approved 2026-11-29. Use Supabase-managed email/password initially, then verified email OTP, then Google. Production remains passwordless and provider enforcement is mandatory. The rule authorizes documentation only at this checkpoint. |
 | D130 | Authorize the ordered Android design system, appearance and localization implementation group | Owner-approved 2026-11-29 under D118. P3-T015 precedes P3-T016, then P3-T017. Individual evidence and owner acceptance apply. The showcase is Development-only. Branding is provisional. |
 | D131 | Accept P3-T015, P3-T016 and P3-T017 and close D130 | Owner-approved 2026-11-29. Scoped documentation review and physical phone checks accepted. Eighteen tasks Completed and zero active at closure. |
+| D132 | Limit Android application environments to Development and future Production | Owner-approved 2026-11-29. Keep developmentDebug, retire Local and Staging Android variants, reserve productionRelease and require HTTPS. Backend environments and isolated release testing remain in force. |
 
 Record approver, date, rationale and superseded decision for each change.
 

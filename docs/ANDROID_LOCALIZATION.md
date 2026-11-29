@@ -12,7 +12,7 @@ P3-T018 and P3-T019 will consume the existing backend `code` and `messageKey` co
 
 ## Local evidence on 2026-11-29
 
-From `apps/android`, the build used JBR 21 and exited 0.
+Historical T017 evidence before D132 retired Local Android. From `apps/android`, the build used JBR 21 and exited 0. Current commands are in the [environment guide](ANDROID_ENVIRONMENT_CONFIGURATION.md#build-and-manual-launch).
 
 ```powershell
 .\gradlew.bat "-Pibeseech.localApiBaseUrl=http://10.0.2.2:3100" :app:assembleDevelopmentDebug :app:testDevelopmentDebugUnitTest :app:lintDevelopmentDebug :app:assembleDevelopmentDebugAndroidTest :app:assembleLocalDebug :app:testLocalDebugUnitTest :app:lintLocalDebug :app:assembleLocalDebugAndroidTest ktlintCheck --console=plain

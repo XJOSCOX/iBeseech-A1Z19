@@ -108,3 +108,5 @@ Future dating programs and international expansion require separate implementati
 | P0.10 | Final P0 approval |
 
 Prior owner approvals and outstanding decisions remain recorded in the [Progress Register](PROGRESS_REGISTER.md). Historical phase IDs remain valid. P21 and P22 follow P28 in execution despite their numbering.
+
+D132 changes only Android application environments. Development is enabled, Production is reserved, and Local and Staging are backend/testing concepts rather than Android variants. See the [Android environment guide](ANDROID_ENVIRONMENT_CONFIGURATION.md).

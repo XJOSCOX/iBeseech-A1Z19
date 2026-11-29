@@ -4,7 +4,6 @@ import com.ibeseech.app.BuildConfig
 import java.net.URI
 
 internal enum class AppEnvironment {
-    LOCAL,
     DEVELOPMENT,
 }
 
@@ -26,14 +25,14 @@ internal class AppConfiguration private constructor(
         ): AppConfiguration {
             val activeEnvironment =
                 when (environment) {
-                    "local" -> AppEnvironment.LOCAL
                     "development" -> AppEnvironment.DEVELOPMENT
                     else -> error("Android build environment is unavailable.")
                 }
             val uri = URI(endpoint)
             require(uri.host != null && uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null)
             require(uri.rawPath in listOf("", "/"))
-            require(uri.scheme == "https" || (activeEnvironment == AppEnvironment.LOCAL && uri.scheme == "http"))
+            require(uri.scheme == "https" && uri.port == -1)
+            require(uri.host == URI(BuildConfig.API_BASE_URL).host)
             return AppConfiguration(activeEnvironment, uri, versionName, versionCode)
         }
     }

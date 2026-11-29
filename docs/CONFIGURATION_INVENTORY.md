@@ -125,3 +125,5 @@ RUL-001–RUL-056 are protected and excluded from ordinary configuration. The Ru
 P3-T003 supersedes `LISTEN_PORT` with the canonical `PORT` used for the future Render listener. `SUPABASE_SECRET_KEY` replaces the unimplemented legacy service-role variable in the parsed contract. See the implemented environment table for requirements and classification. Future provider variables listed above remain deferred; the parser does not require them.
 
 Android appearance and language use app-private display preferences, with System and device language as defaults. They do not change deployment configuration or access controls. [Appearance](ANDROID_THEME_MANAGEMENT.md) · [Localization](ANDROID_LOCALIZATION.md).
+
+The Android app has one enabled build configuration, developmentDebug, and a reserved Production configuration under D132. Server-side environment definitions are unchanged. [Android build configuration](ANDROID_ENVIRONMENT_CONFIGURATION.md).

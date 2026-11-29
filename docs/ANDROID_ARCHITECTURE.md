@@ -18,19 +18,19 @@ Android 10/API 29 is the approved minimum. AGP 9.5 documentation identifies comp
 
 ## Environment build variants
 
-D096 defines these target variants. Validate exact Gradle product flavors, build types, application IDs, app signing and allowed variant combinations during separately authorized work. No build is created by this amendment.
+D132 supersedes the previous Android variant matrix. Backend environments remain independent of the Android app build matrix.
 
-| Variant | Intended environment and build boundary |
+| Variant | Environment and build boundary |
 |---|---|
-| `localDebug` | Local backend and local WebSocket endpoint. Android emulator test path. Only explicitly necessary debug destinations may have cleartext exceptions. |
-| `developmentDebug` | Restricted Render Development. Canonical HTTPS API base `https://api-dev.ibeseech.com` under D125. WSS requires separate authorization and validation. Separate development application ID suffix, visible development label or indicator, and isolated local app data. Installable on the authorized owner and testing partner devices for actual scoped interactions with non-sensitive test content. Verify Wi-Fi and mobile data as applicable. |
-| `stagingDebug` | Separate restricted Staging HTTPS/WSS only after Staging authorization. Until then unavailable. |
-| `productionRelease` | Approved Production HTTPS/WSS only, separately gated. Production credentials remain server-side. |
+| `developmentDebug` | iBeseech Dev, `com.ibeseech.app.dev`, fixed HTTPS origin `https://api-dev.ibeseech.com`. Allowed for authorized phones and emulators. Showcase and diagnostics stay in the Development source set. |
+| Future `productionRelease` | iBeseech, `com.ibeseech.app`, reserved HTTPS origin `https://api.ibeseech.com`. Disabled until separately approved. No Development showcase or diagnostics. |
+
+Automated Android network tests use isolated fixtures. Android has no Local or Staging variant. Local backend work and future isolated backend release testing continue.
 
 Inject the API base URL and any separately authorized WebSocket endpoint through one validated build-variant configuration outside feature code. The Render hostname is an operator troubleshooting fallback. Keep it out of automatic client fallback. Reserve `api.ibeseech.com` for future Production. Reject wrong-environment hosts and insecure remote transports, including unsafe fallback or redirects. Separate test/production OAuth audiences, application data and installation identity where applicable. Do not embed backend secrets or production credentials in development builds. Demonstrate that development builds cannot reach or authorize Production operations. Build the APK only for the reviewed applicable deploy, record build version and matching backend SHA, and provide its location and installation/update instructions in task evidence. [Android build variants](https://developer.android.com/build/build-variants) · [Development infrastructure](INFRASTRUCTURE_ARCHITECTURE.md#restricted-hosted-development).
 
 P3-T013 adopts the existing single-module Android launcher, separates the Activity from the neutral Compose surface, and applies the API 29/36/36 baseline. [Foundation setup](ANDROID_FOUNDATION_SETUP.md).
 
-P3-T014 implements `localDebug` and `developmentDebug` with distinct app IDs and a single validated configuration boundary. Staging and Production remain deferred. [Implemented variant configuration](ANDROID_ENVIRONMENT_CONFIGURATION.md).
+P3-T014 documented the original two debug variants. D132 removes Local Android and retains the validated configuration boundary for Development. [Implemented variant configuration](ANDROID_ENVIRONMENT_CONFIGURATION.md).
 
 The D130 Android group supplies a provisional Material 3 system, app-local display preferences and eight packaged locales. [Design system](ANDROID_DESIGN_SYSTEM.md) · [Theme management](ANDROID_THEME_MANAGEMENT.md) · [Localization](ANDROID_LOCALIZATION.md).

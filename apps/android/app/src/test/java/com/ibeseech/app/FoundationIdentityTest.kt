@@ -11,17 +11,9 @@ class FoundationIdentityTest {
     @Test
     fun debugBuildPreservesApplicationIdentity() {
         val configuration = AppConfiguration.current
-        when (configuration.environment) {
-            AppEnvironment.LOCAL -> {
-                assertEquals("com.ibeseech.app.local", BuildConfig.APPLICATION_ID)
-                assertTrue(configuration.apiBaseUrl.port > 0)
-            }
-
-            AppEnvironment.DEVELOPMENT -> {
-                assertEquals("com.ibeseech.app.dev", BuildConfig.APPLICATION_ID)
-                assertEquals("https://api-dev.ibeseech.com", configuration.apiBaseUrl.toString())
-            }
-        }
+        assertEquals(AppEnvironment.DEVELOPMENT, configuration.environment)
+        assertEquals("com.ibeseech.app.dev", BuildConfig.APPLICATION_ID)
+        assertEquals("https://api-dev.ibeseech.com", configuration.apiBaseUrl.toString())
         assertTrue(BuildConfig.DEBUG)
         assertEquals("1.0", configuration.versionName)
         assertEquals(1, configuration.versionCode)
@@ -29,7 +21,7 @@ class FoundationIdentityTest {
 
     @Test
     fun unavailableEnvironmentsAreRejected() {
-        for (environment in listOf("staging", "production", "unknown")) {
+        for (environment in listOf("local", "staging", "production", "unknown")) {
             assertThrows(IllegalStateException::class.java) {
                 AppConfiguration.fromBuild(environment, "https://example.invalid", "1.0", 1)
             }
@@ -38,7 +30,12 @@ class FoundationIdentityTest {
 
     @Test
     fun invalidOriginsAndDevelopmentCleartextAreRejected() {
-        for (url in listOf("http://example.invalid", "https://example.invalid/path", "https://example.invalid?hidden=true")) {
+        for (url in listOf(
+            "http://api-dev.ibeseech.com",
+            "https://api-dev.ibeseech.com/path",
+            "https://api-dev.ibeseech.com?hidden=true",
+            "https://example.invalid",
+        )) {
             assertThrows(IllegalArgumentException::class.java) {
                 AppConfiguration.fromBuild("development", url, "1.0", 1)
             }

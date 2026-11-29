@@ -1,38 +1,24 @@
 # Android Environment Configuration
 
-P3-T014 provides two debug variants in the existing `:app` module. The Kotlin namespace remains `com.ibeseech.app`. Build-variant configuration generates the API origin, environment and version metadata. The app reads those values through `core/config/AppConfiguration.kt`.
+D132 establishes exactly two Android application environments. The namespace is `com.ibeseech.app`. The existing `:app` module and default Development debug signing are retained. App identity, version and fixed API origin are projected through `core/config/AppConfiguration.kt`.
 
-| Environment | Variant | Application ID | API origin |
-|---|---|---|---|
-| Local | `localDebug` | `com.ibeseech.app.local` | Explicit `ibeseech.localApiBaseUrl` Gradle property |
-| Development | `developmentDebug` | `com.ibeseech.app.dev` | `https://api-dev.ibeseech.com` |
-| Staging | Deferred | Reserved | Deferred |
-| Production | Deferred | `com.ibeseech.app` reserved | `https://api.ibeseech.com` reserved |
+| Environment | Build | Application label | Application ID | HTTPS API origin |
+|---|---|---|---|---|
+| Development | `developmentDebug` enabled | iBeseech Dev | `com.ibeseech.app.dev` | `https://api-dev.ibeseech.com` |
+| Production | Future `productionRelease`, disabled | iBeseech | `com.ibeseech.app` | `https://api.ibeseech.com` reserved |
 
-The Development hostname is fixed in the flavor configuration. The Render hostname remains available for manual troubleshooting from outside the app. Variant resources label the builds **iBeseech Local** and **iBeseech Dev**. Both carry version name 1.0 and version code 1. No release build is enabled.
-
-Local accepts an explicit origin and port. HTTP is scoped to the standard Android emulator host address `10.0.2.2`. HTTPS accepts a private IPv4 origin or explicit loopback address with ordinary certificate and hostname trust. URI credentials, query, fragments and extra paths are rejected. Public hosts, including Development and the reserved Production hostname, cannot be supplied as Local configuration. On a physical phone, loopback refers to the phone itself. Use the Development variant for the owner's physical launch check.
-
-The default manifest disables cleartext, and only the Local source set adds a narrow network security exception for `10.0.2.2`. Development uses the platform trust behavior and HTTPS. The app has no Internet permission or HTTP client at this stage. Networking integration remains assigned to P3-T018. Private backend configuration and provider credentials are outside the Android build.
+Development may show diagnostics and the showcase. Any authorized future Production build must exclude both. Android has no Local or Staging variant. Emulators use Development, while automated networking tests use isolated fixtures. Backend environment definitions, local backend work and future isolated backend release checks remain in force. The application has no cleartext exception or automatic fallback to the Render hostname. Private configuration and credentials stay server-side.
 
 ## Build and manual launch
 
-From `apps/android` in PowerShell, with the existing SDK and JBR 21 configured:
+From `apps/android` using JBR 21 and the existing SDK, run `.\gradlew.bat :app:assembleDevelopmentDebug`. In Android Studio sync the existing project, select `developmentDebug` for `:app` and run it on the authorized phone. The app ID and debug signing path remain compatible with the owner's existing Development installation. Appearance and locale are app data independent of the API environment.
 
-```powershell
-.\gradlew.bat :app:assembleDevelopmentDebug
-.\gradlew.bat "-Pibeseech.localApiBaseUrl=http://10.0.2.2:3100" :app:assembleLocalDebug
-```
+## Historical P3-T014 validation
 
-The Development build does not need a Local property. In Android Studio, open the existing `apps/android` project, sync Gradle using JBR 21, open **Build Variants**, and select `developmentDebug` for `:app`. Select the authorized physical device and run the app. Verify **iBeseech Dev** and **Version 1.0 (1)**. The distinct ID lets the reference installation remain installed. The owner confirmed physical installation and launch under D128. [P3-T014 task record](Tasks/Completed/P3-T014.md)
+D132 supersedes the Local variant described in the [accepted P3-T014 record](Tasks/Completed/P3-T014.md). The original two APKs and Local cleartext exception were valid evidence for that task. Both variant-specific executions from later tasks remain historical evidence. The shared tests were retained and now run once against Development.
 
-## Verified APKs — 2026-11-29
+## D132 validation
 
-| Variant | Path from repository root | Size in bytes | SHA-256 |
-|---|---|---:|---|
-| `developmentDebug` | `apps/android/app/build/outputs/apk/development/debug/app-development-debug.apk` | 29927655 | `c4e573e35f8238b82942025dfe98f51bb646f2df296ae37577063bb31aa41ea0` |
-| `localDebug` | `apps/android/app/build/outputs/apk/local/debug/app-local-debug.apk` | 29928198 | `6d66bb1f8d320ba1937dbfe00fa82d79595207bab76aa469da8b327909681954` |
+The Development APK, JVM suite, instrumentation APK, Android Lint and ktlint completed with Gradle exit 0. All 13 unique shared JVM cases ran once and passed. No Local-only test method was removed. The identity test dropped its Local branch and the environment tests now reject retired and unavailable variants. The historical 26 executions counted the same 13 cases on two variants. Lint returned zero errors and eight advisories.
 
-AAPT and packaged-code inspection confirmed the respective application IDs, labels, version 1.0 (1), min/compile/target SDK 29/36/36, debug behavior and generated origins. The Local cleartext exception appears only in the Local manifest and resources. Verified APK contents contain their assigned origins and exclude private backend files, recognized credential patterns, the other variant's origin and both reserved and fallback hosts. APKs are local build artifacts excluded from Git.
-
-The Development-only showcase uses centralized display preferences. The API base URL and security policy remain properties of the app variant. Selecting an appearance or locale does not change the environment. [Android localization and manual validation](ANDROID_LOCALIZATION.md#owner-phone-review).
+The Gradle task list exposed only Development debug for application assembly. APK inspection confirmed the Development label and ID, API 29/36/36, disabled cleartext and absence of a Local network security exception. Instrumentation compiled and was not run.
