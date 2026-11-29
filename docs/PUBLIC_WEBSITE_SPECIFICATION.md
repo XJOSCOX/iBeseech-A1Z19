@@ -1,5 +1,7 @@
 # Public Website Specification
 
+P2.19 [web standards](WEB_CODING_STANDARDS.md) preserve an independent public build, safe localization and centralized theme tokens without importing staff modules or gateway configuration.
+
 D087 keeps any private administration entry out of public navigation and requires independent browser-origin validation on the public application. See the [private gateway](PRIVATE_ADMINISTRATION_GATEWAY.md).
 
 D050 approves a public informational website at ibeseech.com. Provider, hosting, SEO implementation and regional waitlist activation remain subject to separate decisions.

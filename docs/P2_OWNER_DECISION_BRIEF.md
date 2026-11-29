@@ -1,15 +1,26 @@
-# P2 Owner Decision Brief
+# P2 Final Owner Decision Brief
 
-P2 direction is approved. The implementation path is conditional on recorded independent review and explicit final owner acceptance. After those, authorize P3 and the first task separately. To limit dependencies, consider first-task scope that uses isolated local synthetic data, locally testable Android/backend/administrative shells, no staff mutations, no live authentication and no hosted services.
+P2 direction is approved under D085–D091, with mandatory P2.19 engineering standards recorded under D092. The implementation path is conditional on recorded independent review and explicit final owner acceptance. After those, authorize P3 and the first task separately. To limit dependencies, consider first-task scope that uses isolated local synthetic data, locally testable Android/backend/administrative shells, no staff mutations, no live authentication and no hosted services.
 
 ## Decisions needed before P3 foundation work
 
 | Confirmation | Relevant decisions |
 |---|---|
 | Accept the documented foundation topology and select a supported local toolchain, exact compatible PostgreSQL/PostGIS, Node/Prisma, Android build intersection and local migration/connectivity/recovery evidence. If scope includes an unresolved integration, require its compatibility proof or approve a synthetic adapter-only boundary first. | OD-005–007, OD-054 |
+| Confirm the proposed monorepo boundaries, one migration history and local evidence baseline. Review exact Prisma schema/migration placement and compatible runtime, formatting, lint, validation and scan versions. The chosen toolchain needs compatibility evidence before dependent setup. | D092, OD-005–007, OD-049, OD-054 |
+| If no supported Detekt integration fits the selected Kotlin/AGP/Gradle/JDK set, approve a temporary static-analysis alternative or an explicitly reviewed toolchain change. Evaluate prerelease use separately. Keep ordinary format, compile, security and review checks applicable. | D092, OD-049, OD-054 |
 | Assign independent reviewer(s), acceptance evidence and proposed local test bounds, and record final acceptance of P2. Approve P3 scope and its first individually authorized task separately. | OD-049, D061, D073–D079 |
 | Confirm the P3 staff shell has no privileged mutation routes and no exposure to public-origin staff credentials. Accept restricted local shell scope pending gateway assurance. If desired P3 work introduces real privileged hosted access, first resolve isolation, direct-origin routing and operational controls or approve an alternative architecture. | OD-014, OD-027–028, D087, D091 |
 | If any paid or hosted service is required, provide separate purpose, limits, usage, cost, risks and alternatives, plus explicit financial and provisioning approval. Current recommendation is local-only. | OD-007, OD-041, D080 |
+
+## Architecture reconciliation and proposed review outcomes
+
+- Prisma documents separate path configuration, but exact path behavior for the selected version/toolchain is untested. Validate the split or agree one co-located path without a second migration history. Final pins remain proposed. [Repository structure](REPOSITORY_STRUCTURE.md)
+- Detekt compatibility evidence does not establish a supported full intersection with the proposed Android baseline. Keep its integration conditional and confirm an evidence standard before any dependent task. [Tooling evaluation](ENGINEERING_STANDARDS.md#tooling-evaluation-and-local-checks)
+- Shared web tokens and contracts do not alter D087. Validate independent builds, public/server import boundaries, leak prevention and same-origin isolation before privileged hosted use. If that proof fails, request approval for a different isolation boundary. [Web standards](WEB_CODING_STANDARDS.md)
+- The REST error contract distinguishes request IDs from internal correlation IDs without changing realtime event correlation or public authorization behavior. Existing event and job contracts remain authoritative for their respective envelopes. [Error handling](ERROR_HANDLING_SPECIFICATION.md)
+
+## Outstanding decision review
 
 No new owner choice is implied for already-approved commitments. Review of all 54 previously open decisions follows. Suggested deferrals apply only under the constrained P3 boundary above and preserve original gates. Initial P7 contract removes a technical sequencing dependency while scoring and evidence remain open. An unvalidated provider, release readiness or legal review remains open.
 

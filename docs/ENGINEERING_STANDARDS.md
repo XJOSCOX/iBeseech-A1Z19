@@ -1,0 +1,49 @@
+# Engineering Standards
+
+D092 makes P2.19 mandatory for future implementation tasks. The extension defines quality requirements while P2 awaits independent review and final owner acceptance. P3–P33 remain Planned. Proposed tool versions and physical placement need compatibility proof during separately authorized work.
+
+## Design and code quality
+
+Use TypeScript strict mode, Kotlin null safety and runtime validation at process boundaries. Treat external inputs as untrusted. Keep names explicit, responsibilities small, dependencies visible and interfaces purposeful. Use dependency injection where it clarifies lifetime, substitutes an external dependency or makes testing practical. Reuse cohesive code with a real shared responsibility. Prefer consistent formatting, actionable documentation, safe defaults and testable behavior. Remove dead code and commented-out implementations. Avoid god classes, monolithic files, high function complexity, needless dependencies and abstractions, premature optimization and unexplained literals. Placeholders must be identified and remain outside completed acceptance criteria. Treat approximately 300–500 lines in handwritten files as a review prompt. Cohesive code and generated files may exceed it. Split by responsibility when that improves review or testing.
+
+## Authoritative rules and configuration
+
+Use typed, validated configuration at startup and on operational publication. D088 governs precedence: protected application rules, environment availability, then Founder Center operational configuration. Every required gate must permit the operation, including owner, market, provider, member eligibility and authorization where applicable. Missing, invalid or unverifiable security configuration fails closed. Readiness reports expose only safe status. Public clients see derived capability or presentation data. Server authorities enforce policy on every applicable write, read, job and event dispatch.
+
+| Domain | Authority and permitted variation |
+|---|---|
+| Membership entitlements and usage | Membership owns the effective entitlement and quota counters. Enforce approved tier prices, windows and protected allowances server-side. Only approved operational limits may vary. |
+| Authentication and session limits | Authentication owns member methods, confirmations and issuance rules. Administrative Access owns D087 staff lifetimes and revocation. Environment availability can restrict and cannot relax protected requirements. |
+| Verification and moderation | Verification and Moderation own eligibility and authority ceilings independently of functional packages. Case policy versions and staff scope are checked server-side. |
+| Discovery and matching | Discovery owns reciprocal eligibility and P7 ranking. Matching owns pair consistency and future P16 scoring interfaces. Operational weights require a reviewed policy range. |
+| Events | Dating Programs and Hot Match own authoritative event rules and transitions. Scoped settings may adjust approved operational values such as capacity. |
+| Market and feature activation | Markets and Configuration own effective state, readiness evidence and versioned publication. Environment disable wins. Protected rights routes remain separately accessible as approved. |
+
+## Tooling evaluation and local checks
+
+Source review 2026-11-29. The version lines below are candidate references. Select exact supported versions, licenses and lock strategy after compatibility checks. No installation or execution of application tooling occurred in P2.19.
+
+| Tool | Candidate and validation |
+|---|---|
+| ESLint | Current 10.x line and flat configuration. Use the ESLint CLI for Next.js 16. Verify Node 24 LTS, TypeScript parser/plugins and Next.js config together. Keep an alternative supported major subject to the same proof. [Version support](https://eslint.org/version-support/) · [Next.js ESLint](https://nextjs.org/docs/app/api-reference/config/eslint) |
+| Prettier | Stable 3.x line. Verify TypeScript, JSON, Markdown and agreed generated-file exclusions. Use a single checked-in format policy for the applicable workspace. [Upstream releases](https://prettier.io/blog/) |
+| TypeScript | Strict compilation against the selected supported compiler and pinned Node version. Check the API, public site, staff app, and shared packages independently. Validate project references and server/browser exports. [Compiler options](https://www.typescriptlang.org/tsconfig/#strict) |
+| ktlint | Stable 1.x candidate, with 1.8.0 in release history. Verify Kotlin syntax support, rules and reproducible integration with the selected Gradle wrapper. [Releases](https://github.com/ktlint/ktlint/releases) |
+| Detekt | Conditional. The published 1.23.8 and 2.0 alpha compatibility rows do not demonstrate the full proposed Kotlin 2.4.21, AGP 9.5, Gradle 9.6 and JDK 17 combination. Keep Detekt integration unselected until the supported intersection is demonstrated. Request explicit approval before using a prerelease, switching the Android baseline or accepting a temporary lint/static-analysis alternative. [Compatibility matrix](https://detekt.dev/docs/introduction/compatibility/) |
+| Gradle version catalog and locking | Use the selected wrapper and an Android-owned catalog for declared inputs. Validate Gradle dependency locking and reproducibility across variant configurations. Use resolved Gradle lockfiles in addition to the version catalog. [Catalogs](https://docs.gradle.org/current/userguide/version_catalogs.html) · [Locking](https://docs.gradle.org/current/userguide/dependency_locking.html) |
+| Node workspaces and lockfile | Propose npm workspaces with one root lockfile for apps/api, apps/admin, apps/website and TypeScript packages. Confirm workspace boundaries and immutable installs with the chosen Node/npm pair. Android uses its own Gradle tooling. [npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces/) |
+| Prisma validation | Use the same Prisma major, config and schema for generation, validation and migration checks. Prove project path resolution on supported local operating systems and spatial SQL against the selected database. [Prisma config](https://docs.prisma.io/docs/orm/reference/prisma-config-reference) |
+| OpenAPI validation | Redocly CLI 2.x is a candidate. Its Node floor is 22.12. Verify lint, bundling and generated-client compatibility under Node 24 with the chosen OpenAPI version, initially proposed 3.1. [Redocly CLI](https://redocly.com/docs/cli) |
+| Dependency and secret scanning | Evaluate OSV-Scanner v2 for supported resolved artifacts, including npm/Gradle evidence where supported. Track dependency coverage gaps separately. Evaluate current Gitleaks 8.x on the staged diff and tracked paths, with restricted output and reviewed exceptions. [OSV coverage](https://google.github.io/osv-scanner/supported-languages-and-lockfiles/) · [Gitleaks releases](https://github.com/gitleaks/gitleaks/releases) |
+| Automated testing | Preserve Jest/Fastify injection and PostgreSQL integration, JUnit/Compose UI tests, Vitest/Playwright and conditional k6 in the [technical acceptance specification](TECHNICAL_ACCEPTANCE_SPECIFICATION.md). Prove compatibility using authorized synthetic tests. |
+
+| Surface | Required local quality evidence when applicable |
+|---|---|
+| Android | Reproducible build, formatting/static checks, Kotlin compilation, unit tests, relevant emulator/physical verification, locales, accessibility and theme states. |
+| API and shared packages | Format/lint, strict types, architecture-boundary checks, unit and API tests, reviewed OpenAPI changes, jobs/realtime error tests. |
+| Database | Prisma validation, migration clean/upgrade/recovery dry runs, synthetic integration, permission and contention tests, no drift. |
+| Public website | Format/lint, types/build, safe public routes, locale/accessibility, server/client bundle separation and manual browser verification. |
+| Founder Center | Independent lint/types/build, negative authorization and private-route checks, session expiry/revocation and browser-origin acceptance where applicable. |
+| All affected paths | Relevant regression/manual tests, dependency/security and secret scans, changed documentation and [independent review](CODE_REVIEW_CHECKLIST.md). Record commands, versions, results and test scope. |
+
+GitHub remains the source control and documentation repository. Required checks run locally. Automated remote checks may supplement local evidence under separately approved workflow changes.

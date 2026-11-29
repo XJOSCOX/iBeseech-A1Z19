@@ -1,5 +1,7 @@
 # Environment Configuration Specification
 
+D092 requires typed validated configuration owned by the applicable service. The proposed shared configuration package contains only explicitly safe exports and cannot expose private environment values or bypass D088. [Engineering standards](ENGINEERING_STANDARDS.md#authoritative-rules-and-configuration).
+
 D088 defines precedence from protected application rules to environment availability to Founder Center operational activation. For every request requiring a gate, all applicable layers must affirmatively permit it, along with market and provider readiness, current eligibility, authorization and owner activation. False, absent, stale or unverifiable sensitive state denies activation. Disabling new flows does not remove separately protected reporting, appeals, export, deletion and cancellation access. Founder Center may version and audit permitted names and scopes but receives no secrets or entry-path values.
 
 Use separate Local development (L), Development (D), Staging (S) and Production (P). Only authorized synthetic accounts and isolated fixtures in L/D. S rehearses production controls with synthetic data until separately authorized. P remains inactive. No shared identity, storage or database projects/credentials with AyiNou or other GoXavni products. Environment-managed values are deployed through approved secure configuration. Any future example file contains only names and sanitized example values.

@@ -1,5 +1,7 @@
 # Technical Acceptance Specification
 
+Apply the per-application local quality matrix in [Engineering Standards](ENGINEERING_STANDARDS.md#tooling-evaluation-and-local-checks) and the [Code Review Checklist](CODE_REVIEW_CHECKLIST.md). Record toolchain compatibility, tests and independent evidence after applicable task authorization.
+
 These are planned local tests. Quantitative performance/operations numbers below are proposed engineering thresholds, with no measured application results. D073–D079 require explicit phase/task authorization, one active implementation task, independent review, and owner acceptance. Use synthetic accounts only until separate approvals. Keep the [task register](Tasks/TASK_REGISTER.md) empty until authorized P3 and task creation.
 
 Backend candidates Jest 30, Fastify injection within the supported Fastify 5 major and isolated PostgreSQL/PostGIS integration tests. Android candidates JUnit compatible with the Gradle/AGP pipeline, Compose UI Test matching BOM, emulator API 29 proposal and current target plus physical devices. Web candidates Vitest supported line and matching Vite/Node, Playwright pinned browser binaries and k6 for authorized local performance suites. Run dependency/license and static security scans locally. Exact installation and compatibility is gated. [Jest](https://jestjs.io/docs/getting-started) · [Vitest releases](https://main.vitest.dev/releases) · [Playwright](https://playwright.dev/docs/intro) · [k6](https://grafana.com/docs/k6/latest/).

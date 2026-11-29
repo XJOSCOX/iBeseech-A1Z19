@@ -1,5 +1,7 @@
 # Android Architecture
 
+D092 adds [Android coding standards](ANDROID_CODING_STANDARDS.md) and [centralized design tokens](DESIGN_TOKEN_SPECIFICATION.md). The proposed Kotlin and Gradle intersection, including analysis tooling, remains subject to local compatibility evidence.
+
 Native Android first and independently releasable. Preserve Discover, Likes, Events, Chats and Profile. Present legal-first authentication and onboarding before the eligible member destinations. Use separate navigation graphs for sign-in, onboarding, eligible dating and protected account/safety paths. Deep links are untrusted and re-check session, consent and current eligibility. Material 3 components use independent iBeseech design tokens and scalable system fonts. Final identity remains pending.
 
 | Layer | Responsibilities and compatibility |

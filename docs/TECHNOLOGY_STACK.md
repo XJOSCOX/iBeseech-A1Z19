@@ -1,5 +1,7 @@
 # Technology Stack
 
+P2.19 evaluates development quality tooling separately from runtime technologies. Pin supported versions only after local compatibility evidence. See [engineering standards](ENGINEERING_STANDARDS.md#tooling-evaluation-and-local-checks).
+
 Desk snapshot 2026-11-29. D085 and D086 approve direction. Published compatibility is separate from a runnable combination, production readiness and a purchase. Exact patches are rechecked and pinned in the first authorized implementation task. Apply upstream security patches, reproducible lockfiles, compatibility tests before upgrades, and a maintained exit path. Managed products are commercial terms, while library licenses below are primary project licenses; review resolved transitive artifacts and obligations before distribution. Geographically place durable data, compute, object storage and Redis only after data transfer and locality review. [Dated sources](P2_SOURCE_REGISTER.md).
 
 | Technology / status | Current supported baseline and compatibility | License, maintenance, security and scale | Portability, alternatives, cost and validation |

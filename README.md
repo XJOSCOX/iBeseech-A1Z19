@@ -143,3 +143,10 @@ Official domain: `ibeseech.com` (purchased, as confirmed by the owner). GoXavni 
 - [Security Implementation Specification](docs/SECURITY_IMPLEMENTATION_SPECIFICATION.md)
 - [Technical Acceptance Specification](docs/TECHNICAL_ACCEPTANCE_SPECIFICATION.md)
 - [Technology Stack](docs/TECHNOLOGY_STACK.md)
+
+### P2.19 engineering standards
+
+- [Engineering standards](docs/ENGINEERING_STANDARDS.md)
+- [Repository structure](docs/REPOSITORY_STRUCTURE.md)
+- [Code review checklist](docs/CODE_REVIEW_CHECKLIST.md)
+- [Consolidated P2 final owner decision brief](docs/P2_OWNER_DECISION_BRIEF.md)

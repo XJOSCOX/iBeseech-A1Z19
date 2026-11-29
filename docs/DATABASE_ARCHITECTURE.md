@@ -1,5 +1,7 @@
 # Database Architecture
 
+D092 defines [transaction, UPSERT and idempotency standards](DATABASE_OPERATION_STANDARDS.md). The [proposed repository layout](REPOSITORY_STRUCTURE.md) retains a single authoritative migration history.
+
 PostgreSQL is authoritative. Logical modules own writes and transactional contracts. Use separate per-environment projects, users, backups, buckets, migration state and authentication identity namespaces. No shared AyiNou or other GoXavni records. Redis carries only disposable projections and job coordination. No schema or migrations have been executed.
 
 All rows below have a server-generated UUID primary key, created timestamp and required columns as shown. FK columns point to the named entity's UUID and enforce referential integrity. Mutable rows also use updated timestamp and monotonic version. Nullable fields are listed separately. Index every FK used for joins/delete checks unless covered by another index. Each row uses the listed uniqueness and secondary indexes. Prefer restricted deletes and explicit purpose-specific anonymization instead of broad cascades. Cross-module writes happen in the listed owning transaction or by durable outbox and idempotent consumers.

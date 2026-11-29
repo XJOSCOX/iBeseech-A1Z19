@@ -1,5 +1,7 @@
 # Real-Time Architecture
 
+P2.19 standardizes safe WebSocket command failure and close handling in the [error specification](ERROR_HANDLING_SPECIFICATION.md). The realtime event envelope and its internal correlation metadata remain distinct.
+
 D082 and D089 require accurate current Online Now, separately labeled Recently Active/last active, Free online and last-active privacy controls, and authorized live member and staff updates. Social posting and live video remain excluded. Backend-owned authenticated WebSockets are preferred. Supabase Realtime private Broadcast may be a transport adjunct if authorization and revocation tests pass. Direct unrestricted database subscriptions are prohibited. FCM carries authorized background push with generic preview by default and a fresh authorized API read.
 
 ## Contract and delivery

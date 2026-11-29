@@ -1,5 +1,7 @@
 # Progress Register
 
+**P2.19 engineering standards documentation is prepared for review.** D092 records the extension and proposed monorepo boundaries. Tool versions and exact migration placement remain subject to compatibility proof. P2 awaits independent review and explicit final owner acceptance. P3–P33 remain Planned. No open decision was closed. [Engineering standards](ENGINEERING_STANDARDS.md) · [Repository structure](REPOSITORY_STRUCTURE.md) · [Code review checklist](CODE_REVIEW_CHECKLIST.md).
+
 **P2 documentation prepared for independent review and final owner acceptance.** D085–D091 record approved direction. No outstanding decision was closed. P3–P33 remain Planned and separately gated. All 12 target markets and real-user operations remain Disabled. The implementation task register remains empty. [P2 architecture approval record](P2_ARCHITECTURE_APPROVAL_RECORD.md) · [Readiness assessment](P2_READINESS_ASSESSMENT.md). [Reconciliation](P2_RECONCILIATION_REPORT.md).
 
 **P1 is Complete and owner-accepted as of 2026-11-29.** D083 accepts the research and all 90 dispositions. D084 approves REC-076, and D082 remains in force. OD-004 is Resolved. All 54 other open decisions retain their deferrals. P3–P33 remain Planned, all 12 markets and real-user operations remain Disabled, and the implementation task register is empty. The one-active-task workflow remains mandatory. [P1 final approval record](P1_FINAL_APPROVAL_RECORD.md) · [Research report](P1_RESEARCH_REPORT.md).

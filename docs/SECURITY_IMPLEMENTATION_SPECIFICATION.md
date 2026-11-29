@@ -1,5 +1,7 @@
 # Security Implementation Specification
 
+P2.19 applies the [logging safeguards](LOGGING_OBSERVABILITY_SPECIFICATION.md) and [safe error contracts](ERROR_HANDLING_SPECIFICATION.md) to sensitive data, staff authorization and provider boundaries.
+
 Scope approved through D085–D091. Apply deny by default across REST, WebSockets, database, workers and storage. Treat every identifier as untrusted and verify object-level scope in the authoritative service. Staff MFA, recent authentication, expiry, scoped grants, permission conflicts and independent appeal review are checked at each relevant decision. Members cannot hold privileged access. Founder alone can permanently ban. Administrators have approved temporary authority up to 90 days, and delegated Moderators up to seven days. Administrative privileges yield no dating advantage or unrestricted private conversation access. Review only authorized evidence in a scoped case. Maintain two public verification levels and minimum age 18. No biometric or screening processing on real users until legal, consent, provider, accessibility, security and operating evidence clears AUD-002/003.
 
 | Boundary | Required control and planned evidence |

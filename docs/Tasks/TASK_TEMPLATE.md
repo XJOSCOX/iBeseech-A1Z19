@@ -1,5 +1,7 @@
 # [Task identifier] — [Task title]
 
+Record applicable D092 requirements and evidence using the [engineering standards](../ENGINEERING_STANDARDS.md) and [code review checklist](../CODE_REVIEW_CHECKLIST.md).
+
 Copy this template only within an approved implementation phase. Enter facts and evidence when available. Placeholder values confer no task authorization or acceptance. Preserve the ID if the document moves or reopens.
 
 ## P0.10.5 — Individual task documentation
@@ -31,6 +33,8 @@ Create a standard task template containing:
 - Android requirements.
 - Administrative requirements.
 - Security and privacy requirements.
+- Typed configuration and fail-closed behavior.
+- Database integrity and concurrency requirements.
 
 ### Acceptance criteria
 
@@ -47,6 +51,8 @@ Create a standard task template containing:
 - Required test commands.
 - Actual executed test commands.
 - Automated test results.
+- Regression test results.
+- Documentation changes and review record.
 - Integration test results.
 - Emulator or device test results.
 - Manual testing results.
