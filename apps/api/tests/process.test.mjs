@@ -8,12 +8,17 @@ import test from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 import { startApi } from '../dist/bootstrap.js';
 import { readApiConfiguration } from '../dist/config/api-configuration.js';
+import { openFixtureDatabase } from './fixtures/database.mjs';
 
 const entry = fileURLToPath(new URL('../dist/main.js', import.meta.url));
+const fixture = fileURLToPath(
+  new URL('./fixtures/process.mjs', import.meta.url),
+);
 const lifecycleBridge = `data:text/javascript,${encodeURIComponent(`
   import process from 'node:process';
-  process.once('message', () => {
-    process.emit('SIGTERM');
+  process.once('message', (signal) => {
+    process.emit(signal);
+    process.emit(signal);
     process.disconnect();
   });
 `)}`;
@@ -41,8 +46,8 @@ async function release(server) {
   await closed;
 }
 
-function expectStartupFailure(env) {
-  const result = spawnSync(process.execPath, [entry], {
+function expectStartupFailure(env, entrypoint = entry) {
+  const result = spawnSync(process.execPath, [entrypoint], {
     cwd: tmpdir(),
     env,
     encoding: 'utf8',
@@ -69,10 +74,50 @@ test('compiled entrypoint safely rejects invalid process configuration', () => {
   });
 });
 
+test('compiled entrypoint rejects missing runtime configuration without using migration or provider credentials', () => {
+  const result = spawnSync(process.execPath, [entry], {
+    cwd: tmpdir(),
+    env: {
+      ...environment(3100),
+      DIRECT_DATABASE_URL: 'unused-migration-fixture',
+      SUPABASE_SECRET_KEY: 'unused-provider-fixture',
+    },
+    encoding: 'utf8',
+    timeout: 10_000,
+  });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(
+    result.stderr,
+    /^API database startup failed \(configuration\)\.\r?\n$/,
+  );
+});
+
+test('a failed HTTP bind releases the already initialized database handle', async (t) => {
+  const blocker = await reserveLoopbackPort();
+  t.after(() => release(blocker));
+  let closes = 0;
+  await assert.rejects(
+    startApi(
+      readApiConfiguration(environment(blocker.address().port)),
+      async () => ({
+        client: {},
+        async close() {
+          closes++;
+        },
+      }),
+    ),
+    { message: 'API loopback listener could not start.' },
+  );
+  assert.equal(closes, 1);
+  assert.equal(blocker.listening, true);
+});
+
 test('compiled entrypoint exits cleanly on an occupied loopback port', async (t) => {
   const blocker = await reserveLoopbackPort();
   t.after(() => release(blocker));
-  expectStartupFailure(environment(blocker.address().port));
+  expectStartupFailure(environment(blocker.address().port), fixture);
   assert.equal(blocker.listening, true);
 });
 
@@ -80,7 +125,10 @@ test('the configured application binds only to the IPv4 loopback interface', asy
   const reservation = await reserveLoopbackPort();
   const { port } = reservation.address();
   await release(reservation);
-  const app = await startApi(readApiConfiguration(environment(port)));
+  const app = await startApi(
+    readApiConfiguration(environment(port)),
+    openFixtureDatabase,
+  );
   const server = app.getHttpServer();
   try {
     assert.deepEqual(server.address(), {
@@ -94,49 +142,51 @@ test('the configured application binds only to the IPv4 loopback interface', asy
   assert.equal(server.listening, false);
 });
 
-test('compiled API listens on a real socket, responds safely and shuts down gracefully', async (t) => {
-  const reservation = await reserveLoopbackPort();
-  const { port } = reservation.address();
-  await release(reservation);
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  test(`compiled API listens on a real socket and handles repeated ${signal} safely`, async (t) => {
+    const reservation = await reserveLoopbackPort();
+    const { port } = reservation.address();
+    await release(reservation);
 
-  // Test-only IPC delivers the signal event consistently on Windows.
-  const child = fork(entry, [], {
-    cwd: tmpdir(),
-    env: environment(port),
-    execArgv: ['--import', lifecycleBridge],
-    silent: true,
-  });
-  t.after(() => {
-    if (child.exitCode === null && child.signalCode === null) child.kill();
-  });
-  const finished = once(child, 'close', {
-    signal: globalThis.AbortSignal.timeout(12_000),
-  });
-  // Preserve the original result and prevent a detached rejection on failure.
-  void finished.catch(() => undefined);
-  let stderr = '';
-  child.stderr.setEncoding('utf8').on('data', (chunk) => {
-    stderr += chunk;
-  });
-  const [out] = await once(child.stdout, 'data', {
-    signal: globalThis.AbortSignal.timeout(8_000),
-  });
-  assert.match(String(out), /API foundation listening on loopback/);
+    // Test-only IPC delivers the signal event consistently on Windows.
+    const child = fork(fixture, [], {
+      cwd: tmpdir(),
+      env: environment(port),
+      execArgv: ['--import', lifecycleBridge],
+      silent: true,
+    });
+    t.after(() => {
+      if (child.exitCode === null && child.signalCode === null) child.kill();
+    });
+    const finished = once(child, 'close', {
+      signal: globalThis.AbortSignal.timeout(12_000),
+    });
+    // Preserve the original result and prevent a detached rejection on failure.
+    void finished.catch(() => undefined);
+    let stderr = '';
+    child.stderr.setEncoding('utf8').on('data', (chunk) => {
+      stderr += chunk;
+    });
+    const [out] = await once(child.stdout, 'data', {
+      signal: globalThis.AbortSignal.timeout(8_000),
+    });
+    assert.match(String(out), /API foundation listening on loopback/);
 
-  const response = await globalThis.fetch(
-    `http://127.0.0.1:${port}/unregistered?probe=private-request-fixture`,
-    {
-      signal: globalThis.AbortSignal.timeout(4_000),
-    },
-  );
-  assert.equal(response.status, 404);
-  assert.deepEqual(await response.json(), {
-    statusCode: 404,
-    message: 'Not Found',
+    const response = await globalThis.fetch(
+      `http://127.0.0.1:${port}/unregistered?probe=private-request-fixture`,
+      {
+        signal: globalThis.AbortSignal.timeout(4_000),
+      },
+    );
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), {
+      statusCode: 404,
+      message: 'Not Found',
+    });
+    child.send(signal);
+    assert.deepEqual(await finished, [0, null]);
+    assert.equal(stderr, '');
+    const samePort = await reserveLoopbackPort(port);
+    await release(samePort);
   });
-  child.send('shutdown');
-  assert.deepEqual(await finished, [0, null]);
-  assert.equal(stderr, '');
-  const samePort = await reserveLoopbackPort(port);
-  await release(samePort);
-});
+}

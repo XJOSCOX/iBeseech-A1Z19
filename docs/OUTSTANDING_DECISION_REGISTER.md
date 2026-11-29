@@ -1,6 +1,6 @@
 # Outstanding Decision Register
 
-D103 authorized [P3-T002](Tasks/Completed/P3-T002.md), which closed under D104. No implementation task is active. Root compatibility evidence informs OD-005 and OD-049. None of the 56 decisions is closed by this task.
+D103 authorized [P3-T002](Tasks/Completed/P3-T002.md), which closed under D104. Root compatibility evidence informs OD-005 and OD-049. P3-T007 is Awaiting Review under D116 and all 56 decisions remain open.
 
 D099–D100 authorized P3 and [P3-T001](Tasks/Completed/P3-T001.md), which is Completed under D102. The accepted toolchain baseline informs OD-005–007, OD-049 and OD-054. Exact dependency, build, device, integration and provider proof remain pending. All 56 outstanding decisions and AUD-001, AUD-002 and AUD-003 remain open. [Local Development Toolchain](LOCAL_DEVELOPMENT_TOOLCHAIN.md).
 

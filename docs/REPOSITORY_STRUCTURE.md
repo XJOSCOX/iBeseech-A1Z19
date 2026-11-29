@@ -51,3 +51,7 @@ P3-T005 adds private `@ibeseech/database` at `database/`. It owns `prisma7.confi
 ## Implemented backend workspace
 
 `apps/api/` contains the private `@ibeseech/api` package with source under `src/`, compiled files under ignored `dist/`, and Node tests under `tests/`. The API build first builds the configuration workspace and uses the shared strict TypeScript baseline. The API has no domain modules yet. [Workspace and commands](BACKEND_FOUNDATION_SETUP.md#workspace-and-dependencies).
+
+## Backend database dependency
+
+P3-T007 adds the private database workspace to the API dependency graph. The API build compiles configuration, then generates Prisma and builds the database workspace, then compiles the API. Database injection and lifecycle code live in `apps/api/src/database/`. [Integration details](BACKEND_DATABASE_INTEGRATION.md).

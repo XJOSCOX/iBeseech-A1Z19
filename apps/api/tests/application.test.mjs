@@ -16,6 +16,7 @@ import {
   loadApiEnvironment,
   readApiConfiguration,
 } from '../dist/config/api-configuration.js';
+import { openFixtureDatabase } from './fixtures/database.mjs';
 
 const valid = {
   APP_NAME: 'iBeseech',
@@ -61,6 +62,7 @@ test('loads local defaults, preserves explicit process values and discards unrel
       ...valid,
       PORT: '4311',
       LOG_LEVEL: 'warn',
+      DATABASE_URL: undefined,
     },
   );
   assert.equal(loadApiEnvironment({ PORT: '' }, local).PORT, '');
@@ -97,7 +99,7 @@ test('initializes the real Nest module with Fastify, no listener, and no provide
     DIRECT_DATABASE_URL: 'unrelated-migration-fixture',
     SUPABASE_SECRET_KEY: 'unrelated-provider-fixture',
   });
-  const app = await createApiApplication(configuration);
+  const app = await createApiApplication(configuration, openFixtureDatabase);
   t.after(() => app.close());
   assert.equal(app.getHttpAdapter().getType(), 'fastify');
   assert.equal(app.getHttpServer().listening, false);
@@ -142,7 +144,9 @@ test('a test-only Nest controller can receive the configured provider and serve 
     Object.getOwnPropertyDescriptor(FixtureController.prototype, 'read'),
   );
   const module = await Test.createTestingModule({
-    imports: [AppModule.configure(readApiConfiguration(valid))],
+    imports: [
+      AppModule.configure(readApiConfiguration(valid), openFixtureDatabase),
+    ],
     controllers: [FixtureController],
   }).compile();
   const app = module.createNestApplication(

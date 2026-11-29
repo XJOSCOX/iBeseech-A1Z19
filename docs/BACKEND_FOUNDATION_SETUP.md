@@ -6,10 +6,11 @@ P3-T006 implements the private `@ibeseech/api` workspace under `apps/api/`. The 
 
 | Path within `apps/api` | Purpose |
 |---|---|
-| `src/main.ts` | Process startup, fixed diagnostic messages and shutdown signal registration |
+| `src/main.ts`, `src/api-process.ts` | Compiled entry point, fixed diagnostics and process shutdown signals |
 | `src/bootstrap.ts` | Nest creation, Fastify initialization, loopback binding and startup cleanup |
 | `src/app.module.ts` | Modular root and explicit injected configuration |
 | `src/config/api-configuration.ts` | Core field selection, environment precedence and existing server-side parser |
+| `src/database/database.module.ts`, `src/database/database.service.ts` | Nest dependency injection and lifecycle ownership of the Prisma runtime |
 | `tests/application.test.mjs` | Configuration, dependency injection, Fastify injection and test-only HTTP route |
 | `tests/process.test.mjs` | Compiled child processes, actual loopback HTTP, port conflicts and shutdown |
 | `package.json`, `tsconfig.json` | Private package, scripts and inherited strict compiler settings |
@@ -17,15 +18,15 @@ P3-T006 implements the private `@ibeseech/api` workspace under `apps/api/`. The 
 
 ## Configuration and bootstrap
 
-The configuration boundary selects `APP_NAME`, `APP_ENV`, `PORT`, and `LOG_LEVEL` and validates them with `@ibeseech/configuration/server`. The Nest module receives only the validated application settings under `API_CONFIGURATION`. Provider and database settings are outside this dependency. Both Nest and Fastify request logging are disabled. The startup process emits one fixed readiness message at info and more verbose levels, and fixed failure messages exit with status 1.
+The configuration boundary selects `APP_NAME`, `APP_ENV`, `PORT`, and `LOG_LEVEL` and validates them with `@ibeseech/configuration/server`. The Nest module receives only the validated application settings under `API_CONFIGURATION`. The runtime connector receives only the core settings and the runtime `DATABASE_URL` separately. [Database integration](BACKEND_DATABASE_INTEGRATION.md). Both Nest and Fastify request logging are disabled. The startup process emits one fixed readiness message at info and more verbose levels, and fixed failure messages exit with status 1.
 
 1. Process-supplied values are authoritative, including explicitly empty inputs. Missing or invalid core settings fail through the centralized parser.
-2. With no explicit environment or with `APP_ENV=local`, missing fields may fall back to the ignored repository-root `.env`. The path is resolved relative to the API module and works from other working directories. Only the four application fields leave the loader. If all four are supplied by the process, the file is skipped.
-3. With explicit `development`, `staging` or `production`, supply the application settings through the process environment. The loader skips the local file. Hosted deployments can inject these settings without changing the parser or the configuration provider.
+2. With no explicit environment or with `APP_ENV=local`, missing fields may fall back to the ignored repository-root `.env`. The path is resolved relative to the API module and works from other working directories. Only the four application fields and `DATABASE_URL` leave the loader. If all five are supplied by the process, the file is skipped.
+3. With explicit `development`, `staging` or `production`, supply the core settings and `DATABASE_URL` through the process environment. The database connector accepts only local and authorized Development profiles. The loader skips the local file. Hosted deployments can inject these settings without changing the parser or the configuration provider.
 
-Application construction initializes Nest and Fastify without binding a socket. The process entry point separately opens the validated port on **127.0.0.1**. The host is fixed for this phase. Non-loopback binding requires a separately authorized hosting task with validated listener settings. CORS and proxy trust are disabled. There are no product, health, readiness, Swagger or administrative routes. Unmapped HTTP requests return a generic 404 and do not echo the URL. Central error contracts and structured logging remain assigned to P3-T008 and P3-T009.
+Application construction initializes Nest and Fastify and verifies database identity before binding a socket. The process entry point separately opens the validated port on **127.0.0.1**. The host is fixed for this phase. Non-loopback binding requires a separately authorized hosting task with validated listener settings. CORS and proxy trust are disabled. There are no product, health, readiness, Swagger or administrative routes. Unmapped HTTP requests return a generic 404 and do not echo the URL. Central error contracts and structured logging remain assigned to P3-T008 and P3-T009.
 
-The process handles SIGINT and SIGTERM by closing the Nest application once. Bind failures close the attempted application and exit with a safe message. Compiled process tests verify port release and successful shutdown, including on Windows through a test-only signal event bridge.
+The process handles SIGINT and SIGTERM by closing the Nest application and releasing the database pool once. Bind failures close the attempted application and exit with a safe message. Compiled process tests verify port release and successful shutdown, including on Windows through a test-only signal event bridge.
 
 ## Commands
 
@@ -34,11 +35,11 @@ Run from the repository root. The Windows workspace checks can use `npm --script
 | Command | Purpose |
 |---|---|
 | `npm ci --ignore-scripts` | Install from the pinned root lockfile. |
-| `npm run build:api` | Build the configuration dependency, then compile the API with TypeScript. |
-| `npm run dev --workspace @ibeseech/api` | Build and start the compiled local API. |
+| `npm run build:api` | Build configuration, generate Prisma and build the database workspace, then compile the API. |
+| `npm run dev --workspace @ibeseech/api` | Build and start the compiled local API with the [project CA loaded](BACKEND_DATABASE_INTEGRATION.md#start-and-test-locally). |
 | `npm start --workspace @ibeseech/api` | Start the already compiled API with Node. |
-| `npm run typecheck --workspace @ibeseech/api` | Prepare configuration types and check the API without emitting its output. |
+| `npm run typecheck --workspace @ibeseech/api` | Build the configuration and database dependencies and check the API without emitting its output. |
 | `npm test --workspace @ibeseech/api` | Build and run the API tests. |
 | `npm run typecheck`, `npm test` | Run the applicable checks across the configuration, database and API workspaces. |
 
-The approved local sample uses `PORT=3100` and listens at `http://127.0.0.1:3100`. Process-supplied ports retain precedence, including future authorized Render configuration. An unmapped path returns HTTP 404 by design. The foundation contains no external provider integrations or database client. P3-T007 owns database integration and P3-T010 owns production health and readiness endpoints. [Task evidence](Tasks/Completed/P3-T006.md).
+The approved local sample uses `PORT=3100` and listens at `http://127.0.0.1:3100`. Process-supplied ports retain precedence, including future authorized Render configuration. An unmapped path returns HTTP 404 by design. P3-T007 requires a verified database connection at startup. P3-T010 owns production health and readiness endpoints. [Database integration](BACKEND_DATABASE_INTEGRATION.md) · [Accepted transport foundation](Tasks/Completed/P3-T006.md).

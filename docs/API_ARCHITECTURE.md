@@ -36,4 +36,4 @@ Use explicit DTOs, closed enumerations, bounded array/string/payload sizes, Open
 
 [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md) defines the new-account transaction, existing-account continuity and provider reconciliation. API code cannot bypass these rules through a direct route, link action or provider callback.
 
-P3-T006 implements the actual NestJS/Fastify transport and empty root module on loopback. Unmapped requests return a generic 404. API routes, hosted binding, database integration and the later error, logging and health contracts remain separately authorized. [Foundation evidence](BACKEND_FOUNDATION_SETUP.md).
+P3-T006 implements the actual NestJS/Fastify transport and empty root module on loopback. Unmapped requests return a generic 404. API routes, hosted binding and the later error, logging and health contracts remain separately authorized. P3-T007 gates HTTP startup on a verified connection through one injected Prisma client. [Foundation evidence](BACKEND_FOUNDATION_SETUP.md) · [Database integration](BACKEND_DATABASE_INTEGRATION.md).

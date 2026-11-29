@@ -15,7 +15,7 @@ export type ApiConfiguration = Readonly<
 
 export const API_CONFIGURATION = Symbol('API_CONFIGURATION');
 
-function applicationFields(input: EnvironmentInput): EnvironmentInput {
+function applicationFields(input: EnvironmentInput) {
   return {
     APP_NAME: input.APP_NAME,
     APP_ENV: input.APP_ENV,
@@ -28,7 +28,11 @@ export function loadApiEnvironment(
   provided: EnvironmentInput,
   localFile = new URL('../../../../.env', import.meta.url),
 ): EnvironmentInput {
-  const processFields = applicationFields(provided);
+  const allowedFields = (input: EnvironmentInput) => ({
+    ...applicationFields(input),
+    DATABASE_URL: input.DATABASE_URL,
+  });
+  const processFields = allowedFields(provided);
   if (provided.APP_ENV !== undefined && provided.APP_ENV !== 'local') {
     return processFields;
   }
@@ -37,7 +41,7 @@ export function loadApiEnvironment(
   }
   let local: EnvironmentInput | undefined;
   try {
-    local = applicationFields(parseEnv(readFileSync(localFile, 'utf8')));
+    local = allowedFields(parseEnv(readFileSync(localFile, 'utf8')));
   } catch (error) {
     if (
       error &&
@@ -55,6 +59,7 @@ export function loadApiEnvironment(
     APP_ENV: processFields.APP_ENV ?? local.APP_ENV,
     PORT: processFields.PORT ?? local.PORT,
     LOG_LEVEL: processFields.LOG_LEVEL ?? local.LOG_LEVEL,
+    DATABASE_URL: processFields.DATABASE_URL ?? local.DATABASE_URL,
   };
 }
 

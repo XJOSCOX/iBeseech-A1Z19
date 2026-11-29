@@ -39,3 +39,7 @@ Desk snapshot 2026-11-29. D085 and D086 approve direction. Published compatibili
 No incompatibility has triggered a substitution. Critical validations are Prisma spatial/pooler behavior, Supabase OTP enforcement, Next.js same-origin isolation, Redis/BullMQ version semantics, and Android version alignment. [Provider register](PROVIDER_EVALUATION_REGISTER.md) · [Technical acceptance](TECHNICAL_ACCEPTANCE_SPECIFICATION.md).
 
 [P3-T005 database evidence](PRISMA_DATABASE_SETUP.md).
+
+## Verified backend database integration
+
+P3-T007 verifies Node.js 24.22.3 with NestJS 11.2.12, Fastify 5.12.8, Prisma and the PostgreSQL adapter 7.10.1, and pg 8.23.1 against the restricted Supabase Development session pooler. Existing version pins are preserved. [Live verification](BACKEND_DATABASE_INTEGRATION.md#verification-and-limits).

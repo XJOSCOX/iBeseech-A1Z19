@@ -60,3 +60,7 @@ Keep migration SQL in one version-controlled history. Prohibit `migrate reset`, 
 The first dependency audit identified a high-severity advisory inherited from Effect 3.20.0. The root override pins patched 3.22.1 and the final audit reported zero vulnerabilities. Reassess the override when upgrading Prisma. P3-T005 was accepted under D111. P3-T005A is required before application schema creation or hosted backend database access. RISK-025 remains open. [Advisory](https://github.com/advisories/GHSA-7589-6fvf-x4pw) · [Task evidence](Tasks/Completed/P3-T005.md).
 
 P3-T005A selects the dedicated `ibeseech` schema for application data and the eventual migration history. Hosted runtime enforces the independent runtime username and the session pooler. Hosted migration status enforces the migration username. The bootstrap login is maintenance-only. [Current security setup and evidence](DATABASE_SECURITY_SETUP.md).
+
+## API integration
+
+P3-T007 uses the existing Prisma Client, adapter and schema in the NestJS API. Its dedicated Development connector verifies the restricted runtime identity through the 5432 session pooler at startup. The API depends on the runtime profile only. Migration commands and credentials remain separate. [Startup and live verification](BACKEND_DATABASE_INTEGRATION.md).
