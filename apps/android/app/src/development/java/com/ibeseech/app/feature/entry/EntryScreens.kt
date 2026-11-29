@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,6 +41,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -161,14 +165,22 @@ internal fun LoginPreview(
     onPolicy: (PolicyId) -> Unit,
     onOpenPreview: () -> Unit,
 ) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     EntryPanel(Modifier.testTag("entry-login"), loginLayout = true, header = { EntryToolbar() }) { compact ->
         EntryHeading(R.string.entry_login_title, R.string.entry_login_intro, loginHeadingStyle(compact))
         Column(
             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, entryControlShape),
             verticalArrangement = Arrangement.spacedBy(if (compact) DesignTokens.compact else 12.dp),
         ) {
-            FoundationTextField("", {}, stringResource(R.string.entry_email), enabled = false, shape = entryControlShape)
-            FoundationPasswordField("", {}, stringResource(R.string.entry_password), enabled = false, shape = entryControlShape)
+            FoundationTextField(
+                email,
+                { email = it },
+                stringResource(R.string.entry_email),
+                shape = entryControlShape,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+            )
+            FoundationPasswordField(password, { password = it }, stringResource(R.string.entry_password), shape = entryControlShape)
             PrimaryButton(
                 stringResource(R.string.entry_sign_in),
                 {},

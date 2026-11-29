@@ -3,11 +3,17 @@ package com.ibeseech.app
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.test.espresso.Espresso.pressBack
 import com.ibeseech.app.core.preferences.FoundationPreferences
@@ -74,6 +80,26 @@ class EntryExperienceTest {
             compose.onNodeWithTag("entry-login").assertExists()
         }
         runBlocking { assertEquals(true, preference.completed.first()) }
+    }
+
+    @Test
+    fun loginAcceptsPreviewInputWithoutSubmittingOrSavingIt() {
+        completeWelcome()
+        val email = compose.onNode(hasSetTextAction() and hasText("Email address"))
+        val password = compose.onNode(hasSetTextAction() and hasText("Password"))
+        email.assertIsEnabled().performScrollTo().performTextReplacement("preview@example.test")
+        email.assertTextContains("preview@example.test")
+        password.assertIsEnabled().performScrollTo().performTextReplacement("sample-preview-value")
+        compose.onNodeWithContentDescription("Show password").performClick()
+        password.assertTextContains("sample-preview-value")
+        compose.onNodeWithContentDescription("Hide password").performClick()
+        compose.onNodeWithTag("entry-sign-in").assertIsNotEnabled()
+
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("entry-login").assertExists()
+        compose.onNode(hasSetTextAction() and hasText("preview@example.test")).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Show password").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("sample-preview-value")).assertDoesNotExist()
     }
 
     @Test

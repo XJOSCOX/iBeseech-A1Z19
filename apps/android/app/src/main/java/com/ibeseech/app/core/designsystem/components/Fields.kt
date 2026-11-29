@@ -31,8 +31,9 @@ internal fun FoundationTextField(
     enabled: Boolean = true,
     error: String? = null,
     shape: Shape = MaterialTheme.shapes.medium,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
-    FoundationField(value, onChange, label, enabled, error, shape)
+    FoundationField(value, onChange, label, enabled, error, shape, keyboardOptions = keyboardOptions)
 }
 
 @Composable

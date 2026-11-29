@@ -13,11 +13,13 @@ D137 inserts P3-T021A before the Founder Center foundation. D138 makes Welcome a
 | Ordinary draft updates | Draft versions and byte integrity are tracked in packaging. Updates do not replay Welcome or create a legal consent record. |
 | App update or restart | Completion remains installed app data. Uninstall or clearing app data removes the store. The protected backup and extraction configuration remains unchanged. |
 
-Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three policy names are inline links in the Login notice and open the shared viewer. Welcome keeps its own full-width, tappable policy rows, each with a trailing chevron. This acknowledgment does not grant general processing permission or optional cookie consent. Disabled email and password fields accept no input and the disabled sign-in action performs no work. The explicit dashboard preview is not an authenticated identity or a P4 admission path. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
+Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three policy names are inline links in the Login notice and open the shared viewer. Welcome keeps its own full-width, tappable policy rows, each with a trailing chevron. This acknowledgment does not grant general processing permission or optional cookie consent. The email and password fields accept sample input in memory, and the password starts masked. Sign in stays disabled. The app clears the fields when it recreates the Login screen and never submits the input. The explicit dashboard preview is not an authenticated identity or a P4 admission path. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
 
 ## Entry UI refresh
 
 The Development Welcome and Login screens take layout cues from Ayinou. They use a 24dp cross-grid tinted with the existing iBeseech primary color, centered DM Serif Text headings, Nunito body and control text, compact form spacing and a persistent top toolbar. The language dropdown keeps all eight locales and the appearance control uses the existing Light, Dark and System preference. The 64dp entry toolbar uses 8dp side insets and 48dp touch targets. The app name sits at the start, and a 24dp outlined language badge and the appearance button sit at the end. The entry body uses the available width, with a cap for reading comfort on wide screens. The sign-in layout follows Ayinou’s viewport-based spacing pattern: extra space around the heading shrinks when content needs room, and the body scrolls beneath the pinned toolbar. Narrow screens, short viewports, and enlarged text use compact spacing. The headline uses semibold Cormorant Garamond Italic, with balanced line wrapping for the headline and introduction. Fields and primary actions retain 4dp corners. The legal reader uses matching typography on a solid reading surface. The Login heading reads “Your next chapter starts here.” Its introduction reads “New connections. Meaningful moments. Endless possibilities.” The fonts are bundled with their SIL Open Font License notices. [DM Serif Text](https://github.com/google/fonts/tree/main/ofl/dmseriftext) · [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) · [Cormorant Garamond](https://github.com/google/fonts/tree/main/ofl/cormorantgaramond).
+
+The entry toolbar aligns the app name and the visible appearance icon to equal outer insets. The form keeps equal responsive side margins. With no manual display preference, the app follows the phone’s light or dark theme and uses its first supported preferred language, with English as the fallback. The language and appearance controls can override either setting independently. [Localization](ANDROID_LOCALIZATION.md) · [Appearance](ANDROID_THEME_MANAGEMENT.md).
 
 ## Future P4 routing
 
@@ -40,11 +42,11 @@ The APK is `apps/android/app/build/outputs/apk/development/debug/app-development
 
 | Size in bytes | SHA-256 |
 |---:|---|
-| 35398762 | `7124f2ca037dc4f404a59cf9912ab87e892399c007d9e219196718bdcde6401c` |
+| 34839866 | `afa661989c86fd1d394c132278ed3f0e4e3dd662145a8f841612384b0cdd0753` |
 
 1. Open the existing `apps/android` project in Android Studio, sync with JBR 21, select `developmentDebug` and run it to update **iBeseech Dev** in place.
 2. On Welcome, open each policy. Check headings and paragraphs, scroll the Cookie Policy table horizontally, and return without scrolling to the end. Verify an English draft is labeled when using a different app language.
-3. Confirm Continue is disabled with zero or one selection. Select both controls and verify Login opens. Tap the three policy names inside the notice on Login and verify the form and Sign in action are disabled.
+3. Confirm Continue is disabled with zero or one selection. Select both controls and verify Login opens. Tap the three policy names inside the notice on Login. Enter a sample email and password, verify the password starts masked, and confirm Sign in remains disabled. Check the left and right margins.
 4. Use the language code and appearance icon in the top toolbar. Then choose **Open Development preview**. Verify all five tabs, Back, and the existing tools and connectivity controls. Verify appearance and language stay independent. Try the viewer in Light and Dark.
 5. Fully close and relaunch. Verify Login opens. From the dashboard, open Development tools and choose **Reset welcome preview**. Verify Welcome returns with both controls unchecked and with your previous appearance and language choices retained.
 

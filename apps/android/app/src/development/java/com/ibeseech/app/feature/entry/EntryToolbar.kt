@@ -72,8 +72,12 @@ internal fun EntryToolbar() {
             )
         }
         EntryLanguage()
-        EntryToolbarControl(stringResource(R.string.appearance_title), { showAppearance = true }) {
-            Icon(painterResource(R.drawable.entry_appearance), null, Modifier.size(iconSize))
+        EntryToolbarControl(
+            stringResource(R.string.appearance_title),
+            { showAppearance = true },
+            contentAlignment = Alignment.CenterEnd,
+        ) {
+            Icon(painterResource(R.drawable.entry_appearance), null, Modifier.size(iconSize).testTag("entry-appearance-icon"))
         }
     }
     if (showAppearance) {
@@ -94,6 +98,7 @@ private fun EntryToolbarControl(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     outlined: Boolean = false,
+    contentAlignment: Alignment = Alignment.Center,
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -102,7 +107,7 @@ private fun EntryToolbarControl(
             .sizeIn(minWidth = DesignTokens.touchTarget, minHeight = DesignTokens.touchTarget)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
+        contentAlignment = contentAlignment,
     ) {
         Surface(
             modifier = Modifier.offset(y = -controlRise),

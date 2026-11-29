@@ -10,6 +10,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
@@ -44,6 +45,10 @@ class EntryResponsiveTest {
         }
         val language = compose.onNodeWithTag("entry-language").assertIsDisplayed()
         val top = language.getBoundsInRoot().top
+        val page = compose.onNodeWithTag("entry-login").getBoundsInRoot()
+        val signIn = compose.onNodeWithTag("entry-sign-in").performScrollTo().getBoundsInRoot()
+        assertEquals(signIn.left.value - page.left.value, page.right.value - signIn.right.value, 0.5f)
+        compose.onNodeWithText("Your next chapter starts here.").performScrollTo()
         val preview = compose.onNodeWithTag("entry-open-preview")
         assertFalse(preview.isDisplayed())
         preview.performScrollTo().assertIsDisplayed().performClick()

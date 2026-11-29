@@ -2,6 +2,7 @@ package com.ibeseech.app
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -40,6 +41,10 @@ class EntryToolbarTest {
         }
         compose.onNodeWithText("Your next chapter starts here.").assertExists()
         compose.onNodeWithText("New connections. Meaningful moments. Endless possibilities.").assertExists()
+        val page = compose.onNodeWithTag("entry-login").getBoundsInRoot()
+        val title = compose.onNodeWithText("iBeseech Dev").getBoundsInRoot()
+        val appearanceIcon = compose.onNodeWithTag("entry-appearance-icon", useUnmergedTree = true).getBoundsInRoot()
+        assertEquals(title.left.value - page.left.value, page.right.value - appearanceIcon.right.value, 0.5f)
         compose.onNodeWithTag("entry-language").performClick()
         compose.onNodeWithText("Français").performClick()
         compose.onNodeWithContentDescription("Appearance").performClick()
