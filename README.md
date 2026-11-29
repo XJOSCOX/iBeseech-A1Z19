@@ -161,4 +161,4 @@ Use Node.js 24.22.3 and npm 11.19.1. Install the pinned workspace tools with `np
 
 ## Android foundation
 
-The owner-created native Android project is under `apps/android` and uses its own Gradle wrapper and version catalog. [Android setup](docs/ANDROID_FOUNDATION_SETUP.md).
+The owner-created native Android project is under `apps/android` and uses its own Gradle wrapper and version catalog. [Android setup](docs/ANDROID_FOUNDATION_SETUP.md) · [Android environment variants and phone launch](docs/ANDROID_ENVIRONMENT_CONFIGURATION.md).

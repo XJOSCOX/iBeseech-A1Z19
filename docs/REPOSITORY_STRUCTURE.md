@@ -57,3 +57,5 @@ P3-T005 adds private `@ibeseech/database` at `database/`. It owns `prisma7.confi
 P3-T007 adds the private database workspace to the API dependency graph. The API build compiles configuration, then generates Prisma and builds the database workspace, then compiles the API. Database injection and lifecycle code live in `apps/api/src/database/`. [Integration details](BACKEND_DATABASE_INTEGRATION.md).
 
 P3-T013 adopts the owner-created project under `apps/android`. It contains one `:app` module, one Gradle wrapper and one version catalog. MainActivity delegates to a small Compose surface in the base package. Android remains outside npm workspaces. [Android setup](ANDROID_FOUNDATION_SETUP.md).
+
+P3-T014 places the typed Android environment projection in `app/src/main/java/com/ibeseech/app/core/config/`. Variant resources live in `app/src/local/` and `app/src/development/`. [Android environment configuration](ANDROID_ENVIRONMENT_CONFIGURATION.md).

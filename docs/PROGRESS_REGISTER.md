@@ -1,6 +1,8 @@
 # Progress Register
 
-**P3-T013 is Awaiting Review under D127.** The owner-created Android project passed command-line API 36 compilation, APK assembly, the JVM identity test, Android Lint and ktlint using JBR 21. All 66 backend regressions passed. P3-T014 may proceed within the authorized group. [Android foundation](ANDROID_FOUNDATION_SETUP.md) · [Task evidence](Tasks/In%20Progress/P3-T013.md).
+**P3-T013 and P3-T014 are Awaiting Review under D127.** The existing Android project has two verified debug variants and the canonical Development HTTPS origin is centralized. Both APKs built, six JVM tests passed, and Android Lint and ktlint passed. The 66 backend regressions passed. Independent review and owner phone launch and acceptance are pending. [Android variants and APK evidence](ANDROID_ENVIRONMENT_CONFIGURATION.md).
+
+**P3-T013 is Awaiting Review under D127.** The owner-created Android project passed command-line API 36 compilation, APK assembly, the JVM identity test, Android Lint and ktlint using JBR 21. All 66 backend regressions passed. P3-T014 began after that prerequisite passed. [Android foundation](ANDROID_FOUNDATION_SETUP.md) · [Task evidence](Tasks/In%20Progress/P3-T013.md).
 
 **P3-T011 and P3-T012 are Completed under D126.** Thirteen tasks were Completed and zero were active at closure. The owner accepted repository-level review and the recorded hosted evidence for the exact restricted Development revision. D124–D125 remain in force. [Hosted evidence](HOSTED_BACKEND_DEPLOYMENT.md) · [Task register](Tasks/TASK_REGISTER.md).
 
