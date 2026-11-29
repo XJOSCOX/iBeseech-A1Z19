@@ -1,0 +1,60 @@
+# Development Workflow
+
+D054 and D062 approve the workflow and Codex operating rules. Phase scope requires owner approval. Work stays within that scope through local evidence, commit, push, independent review and acceptance. [Acceptance framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
+
+## P0.8.1 — Development methodology
+
+Adopt vertical feature development.
+
+Each applicable implementation phase must include:
+
+1. Approved feature requirements and acceptance criteria.
+2. Database models and migrations.
+3. Backend services and API endpoints.
+4. Server-side authorization.
+5. Corresponding native Android screens.
+6. Relevant Founder Center controls.
+7. Security and privacy safeguards.
+8. Local functional and integration testing.
+9. Documentation updates.
+10. Git commit, push and independent review.
+
+Do not postpone meaningful Android development until P20.
+
+Develop Android alongside the backend beginning with P3.
+
+Develop Founder Center alongside the corresponding platform functionality.
+
+Each applicable implementation phase must produce functional, locally testable deliverables.
+
+## P0.8.9 — Codex operating rules
+
+Update AGENTS.md to establish persistent development instructions.
+
+Require Codex to:
+
+- Read authoritative project documentation before work.
+- Work only within the currently approved phase.
+- Treat implementation as production-quality from the beginning.
+- Preserve approved business rules.
+- Never silently resolve policy contradictions.
+- Never introduce unapproved functionality.
+- Use synthetic data and authorized test accounts.
+- Implement corresponding Android and administrative functionality where applicable.
+- Perform relevant tests locally.
+- Document actual test results.
+- Never commit credentials, secrets or private personal information.
+- Commit only intended changes.
+- Commit directly to main.
+- Push after successful local validation.
+- Report the full commit SHA.
+- Report changed files, test results, blockers and risks.
+- Stop at the approved phase boundary.
+
+Do not begin subsequent phases without owner approval.
+
+Do not use GitHub Actions as a substitute for local testing.
+
+## Independent review
+
+Record who reviewed the phase, the commit reviewed, the outcome and required follow-up. A push provides a version for review. Advancement requires applicable review, acceptance and authorization for the next phase. The review assignment and evidence format for P1–P33 remain to be specified where needed.

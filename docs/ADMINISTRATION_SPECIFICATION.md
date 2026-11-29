@@ -1,5 +1,7 @@
 # Administration Specification
 
+Build the separate Founder Center incrementally from P3, with relevant controls alongside each feature. P4 configuration work preserves protected D025 authority. The P5 authorization foundation applies before release of privileged operations. Review the P4/P5 delivery boundary during P2. [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md) · [Founder Center](FOUNDER_CENTER_SPECIFICATION.md).
+
 D051 places staff administration in a separate secured web application, outside initial Android dating. Founder Center authentication controls are enforced server-side within the five-role and 15-package model. Separate sign-in, contact confirmation and registration toggles and prevent lockout. Provider secrets remain outside the interface. [Founder Center Specification](FOUNDER_CENTER_SPECIFICATION.md).
 
 D035–D042 approve custom access packages, protected enforcement and delegation, verification and screening review, appeals, audited configuration and staff security. The five D025 roles and approved Event Center authority apply. See the [Founder Center modules](FOUNDER_CENTER_SPECIFICATION.md), [Permission Catalog](PERMISSION_CATALOG.md) and [Administrative Authority Specification](ADMINISTRATIVE_AUTHORITY_SPECIFICATION.md).

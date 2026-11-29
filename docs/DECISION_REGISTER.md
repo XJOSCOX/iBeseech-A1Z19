@@ -1,6 +1,6 @@
 # Decision Register
 
-Status: Planning baseline v1.0 — P0.1–P0.7 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
+Status: Planning baseline v1.0 — P0.1–P0.8 owner confirmations recorded 2026-11-29. P0 overall remains unapproved. Detailed P0.3 scope: [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md).
 
 | ID | Decision | Status |
 |---|---|---|
@@ -57,6 +57,15 @@ Status: Planning baseline v1.0 — P0.1–P0.7 owner confirmations recorded 2026
 | D051 | [Separate Founder Center and server-side authentication controls](FOUNDER_CENTER_SPECIFICATION.md) | Owner-approved product policy. Implementation remains open. |
 | D052 | [Independent Android launch scope and exclusions](LAUNCH_FEATURE_SCOPE.md) | Owner-approved product policy. Implementation remains open. |
 | D053 | [Four isolated environments and gated synthetic development defaults](DEVELOPMENT_ENVIRONMENTS.md) | Owner-approved product policy. Implementation remains open. |
+| D054 | [Vertical development with integrated Android, backend, Founder Center and local evidence](DEVELOPMENT_WORKFLOW.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D055 | [Revised P0–P33 stages and independent Android launch](DEVELOPMENT_ROADMAP.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D056 | [Phase dependency matrix and hard versus optional work](PHASE_DEPENDENCY_MATRIX.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D057 | [Recommended stack for P2 evaluation](TECHNICAL_ARCHITECTURE.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D058 | [Development milestones from P3 through P28](DEVELOPMENT_MILESTONES.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D059 | [Progressive Founder Center development](FOUNDER_CENTER_SPECIFICATION.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D060 | [Local testing and migration evidence](PHASE_ACCEPTANCE_FRAMEWORK.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D061 | [Independent implementation and activation status and gates](RELEASE_GATE_SPECIFICATION.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
+| D062 | [Persistent Codex operating rules](DEVELOPMENT_WORKFLOW.md) | Owner-approved roadmap or operating policy. Phase and activation approvals remain separate. |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -108,3 +117,7 @@ The owner approved D035–D042 on 2026-11-29. D035 extends D025's initial 14-pac
 ## P0.7 confirmation record
 
 The owner approved D043–D053 on 2026-11-29. D043 and D052 settle the prior client order and independent Android launch question under D011. D044, D045 and D051 clarify authentication, contact confirmation and location without changing D038's two public verification levels. The phone-confirmation deferral is limited to authorized development test accounts. D046 supersedes the proposed separate Matches tab. D026 event policy, D027–D034 market gates and D025/D035–D042 governance still apply. See the [application approval record](P0_APPLICATION_APPROVAL_RECORD.md).
+
+## P0.8 confirmation record
+
+The owner approved D054–D062 on 2026-11-29. The roadmap retains P0–P33 and supersedes numerical ordering assumptions. P3 starts Android and Founder Center, P4 delivers Android authentication and P20 integrates Android work. P21 and P22 follow P28. D057 recommends candidates for P2 and does not resolve D011 technology selection. Prior P0.1–P0.7 business, safety, market and application decisions carry forward. [Roadmap approval record](P0_ROADMAP_APPROVAL_RECORD.md).

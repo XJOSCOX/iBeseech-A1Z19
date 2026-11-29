@@ -1,5 +1,7 @@
 # Testing Strategy
 
+D060 requires applicable local tests before every implementation commit, actual commands and complete outcomes, migration validation and recovery evidence. GitHub Actions supplement local tests. Destructive production migrations need separate authorization. [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
+
 Plan coverage for legal-first sign-in, OTP expiry/resend/attempt/replay and enumeration, Google routing, linking and final-method recovery, independent phone and registration controls, restricted access, saved onboarding, verification, location fallback and tier or regional bypass, five tabs, public indexing, notification consent and isolation. P2 owns detailed acceptance cases and contracts. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Launch Feature Scope](LAUNCH_FEATURE_SCOPE.md).
 
 Plan tests for five roles and 15 packages, custom registered capabilities, authority and repeated-extension limits, two public verification levels, required live photo/video, private screening and unavailable outcomes, independent reviews and appeals, protected restricted-account access, staff session limits and emergency expiry, audit and configuration rollback. Exact acceptance criteria remain open. [Governance approval](P0_GOVERNANCE_APPROVAL_RECORD.md).

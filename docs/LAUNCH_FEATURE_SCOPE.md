@@ -1,5 +1,7 @@
 # Launch Feature Scope
 
+D055 and D058 preserve Android launch scope and add the independent release path. P20 integrates the Android slices built from P3. Public website completion P23 joins at integrated testing P24. P21 and P22 follow P28. Prototype completion, sandbox processing and release-candidate acceptance confer no activation. [Release Gates](RELEASE_GATE_SPECIFICATION.md).
+
 D052 defines the Android-first launch boundary. Market clearance, provider approvals and other operational readiness gates remain separate from product scope. P0.4 and P0.6 safety and verification requirements apply.
 
 ## P0.7.10 — Launch feature boundaries

@@ -158,3 +158,30 @@ Hiding a client button is not sufficient enforcement.
 Prevent authentication configuration changes from unintentionally locking existing members out of their accounts.
 
 OAuth secrets, SMS credentials, email provider credentials, signing keys and infrastructure secrets remain outside Founder Center.
+
+## P0.8.6 — Progressive Founder Center development
+
+Develop administrative functionality alongside its corresponding platform feature.
+
+- P3: Administration application shell.
+- P4: Authentication and registration settings.
+- P5: Staff roles, permissions and functional access packages.
+- P6: Member and profile management.
+- P7: Discovery and location configuration.
+- P8: Membership feature limits.
+- P9: Authorized aggregate matching statistics.
+- P10: Messaging safety configuration.
+- P11: Notification management.
+- P12: Verification Center.
+- P13: Safety Screening Center.
+- P14: Moderation and Appeals Center.
+- P15: Complete governance and privacy operations.
+- P16: Compatibility configuration.
+- P17–P18: Event Center.
+- P19: Finance and subscription management.
+
+Enforce the approved five-role architecture, 15 initial functional access packages, granular permissions, scope, staff MFA and audit requirements.
+
+Administrative functionality must never bypass protected platform rules.
+
+This sequence follows D059 and the [phase dependency matrix](PHASE_DEPENDENCY_MATRIX.md). P3 supplies the shell. Privileged operations depend on server authorization and approved permissions. The stage alignment for P4 settings and the P5 authorization foundation is tracked in the [roadmap reconciliation report](P0_ROADMAP_RECONCILIATION_REPORT.md).

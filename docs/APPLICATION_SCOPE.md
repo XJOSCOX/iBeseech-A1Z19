@@ -1,5 +1,7 @@
 # Application Scope
 
+P0.8 adds the approved implementation path. Android starts at P3 and gains functional authentication at P4. Staff modules develop alongside corresponding features. P21/P22 follow Android launch. The product scope and market, safety and legal conditions carry forward. [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md) · [Release Gates](RELEASE_GATE_SPECIFICATION.md).
+
 P0.7 defines one shared backend, Android first, separate Founder Center and public website in parallel, iOS after Android, and member web dating later. Android launch depends on readiness rather than completion of the other member clients. The proposed technology stack and deployment topology require P2 approval. [Client Platform Strategy](CLIENT_PLATFORM_STRATEGY.md) · [Launch Feature Scope](LAUNCH_FEATURE_SCOPE.md).
 
 | Area | Authoritative scope |

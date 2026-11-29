@@ -1,0 +1,57 @@
+# Phase Acceptance Framework
+
+Use this framework to document each phase under D054, D060, D061 and D062. P2 and applicable later approvals define measurable acceptance criteria, owners, test protocols and operational thresholds.
+
+## P0.8.7 — Local testing strategy
+
+Require applicable local testing before every implementation commit.
+
+Testing categories:
+
+- Unit tests.
+- Database integration tests.
+- API integration tests.
+- Android native tests.
+- Android emulator tests.
+- End-to-end workflows.
+- Authorization tests.
+- Membership entitlement tests.
+- Privacy tests.
+- Security tests.
+- Abuse prevention tests.
+- Regression tests.
+- Database migration tests.
+- Localization tests.
+- Accessibility tests.
+- Performance tests where applicable.
+
+Every phase report must identify:
+
+- Actual test commands.
+- Passed tests.
+- Failed tests.
+- Skipped tests.
+- Reasons for skipped tests.
+- Unverified functionality.
+- Remaining risks.
+
+Never claim that tests ran when they did not.
+
+GitHub Actions may supplement local testing but must not replace it.
+
+Document migration validation and recovery procedures.
+
+Destructive production migrations require separate authorization.
+
+## Phase evidence record
+
+| Record field | Required content |
+|---|---|
+| Scope and approval | Phase ID, explicit authorized scope, approver, applicable specification revisions, predecessor completion and approved acceptance criteria |
+| Deliverables | Changed files and applicable database migrations, backend/API and authorization, Android screens, Founder Center, privacy and security, and documentation |
+| Local validation | Actual commands, environment and fixture scope, results including failures and skips, reasons, unverified functions, risks and recovery evidence where applicable |
+| Commit and independent review | Full commit SHA, push status, reviewer and review outcome, follow-up and acceptance decision |
+| Activation | Separate implementation and activation statuses, applicable environment and market evidence, restrictions and any explicit activation approval |
+| Handoff | Outstanding decisions, blockers and authorized next phase |
+
+A phase is accepted when its authorized criteria, applicable tests, reviews and documentation are complete and acceptance is recorded. Stop at the phase boundary. Track readiness and activation separately. [Workflow](DEVELOPMENT_WORKFLOW.md) · [Release gates](RELEASE_GATE_SPECIFICATION.md).

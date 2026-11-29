@@ -1,5 +1,7 @@
 # Launch Strategy
 
+The Android release path runs through P20 and P23, P24 integrated tests, P25 audits, P26 closed alpha, P27 regional beta and P28 production readiness. Each pilot and region requires applicable safety, legal, verification and operator approvals. P21 iOS and P22 member web follow Android launch. [Phase Dependency Matrix](PHASE_DEPENDENCY_MATRIX.md) · [Release Gates](RELEASE_GATE_SPECIFICATION.md).
+
 Android can launch without iOS or member web completion. The separate Founder Center and public website are in scope. Apply market, safety, privacy, verification, payment and provider readiness gates. Phone sign-in is subject to readiness separately from mandatory approved production contact confirmation. [Launch Feature Scope](LAUNCH_FEATURE_SCOPE.md).
 
 Before market activation, validate mandatory Level 1 verification, free independent appeals, moderation, staffing, privacy, separate staff identities and audit controls. Activate targeted screening only where criteria, lawful sources, provider coverage, evidence policy and operational readiness have been approved. Eligible Level 1 members may never undergo identity-based screening. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).

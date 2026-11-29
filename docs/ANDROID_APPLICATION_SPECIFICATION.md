@@ -1,5 +1,7 @@
 # Android Application Specification
 
+Build an installable Android shell with authorized development connectivity in P3 and functional legal-first email OTP and Google authentication in P4. Deliver applicable Android screens in every vertical feature phase. P20 integrates and optimizes them and P28 is the independently gated launch. [Development Milestones](DEVELOPMENT_MILESTONES.md).
+
 Android is the first member application. The scope below defines the D047 screen inventory. See the [client strategy](CLIENT_PLATFORM_STRATEGY.md), [navigation](APPLICATION_NAVIGATION.md) and [launch scope](LAUNCH_FEATURE_SCOPE.md) for sequencing and dependencies.
 
 ## P0.7.5 — Application screen inventory

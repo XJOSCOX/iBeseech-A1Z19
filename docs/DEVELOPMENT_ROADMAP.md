@@ -1,55 +1,92 @@
 # Development Roadmap
 
-P0.7.1–P0.7.11 are owner-approved under D043–D053. P0.7.12 tracks locally verified documentation reconciliation. P2 owns architecture and provider decisions. P4 covers member authentication and account lifecycle, P5 covers secured administration, and Android launch must not await iOS or member web completion. P0.8 will reconcile phase-level dependencies. [Client Platform Strategy](CLIENT_PLATFORM_STRATEGY.md).
+The owner approved the P0.8 roadmap and workflow under D054–D062. P0.8.10 records documentation reconciliation. P0.9 consolidation and P0.10 final P0 approval remain open. P1–P33 are Planned for implementation. See the [phase matrix](PHASE_DEPENDENCY_MATRIX.md), [milestones](DEVELOPMENT_MILESTONES.md), [workflow](DEVELOPMENT_WORKFLOW.md) and [release gates](RELEASE_GATE_SPECIFICATION.md).
 
-P0.6.1–P0.6.7 are owner-approved under D035–D042. P0.6.8 tracks the locally verified documentation reconciliation. P2 owns authorization enforcement, verification and screening transitions, privacy/retention, approvals and acceptance design before dependent builds in P4, P5 and P12–P15. P0.8 onward remains pending. [Governance approval](P0_GOVERNANCE_APPROVAL_RECORD.md).
+## P0.8.2 — Revised development roadmap
 
-P0.5.1–P0.5.8 are owner-approved under D027–D034. P0.5.9 tracks completed documentation reconciliation. Market readiness approvals and activation remain separate. P0.10 final approval and detailed P0.6 implementation design remain open. P30 expansion needs independently approved market activation. [P0.5 approval record](P0_MARKET_APPROVAL_RECORD.md).
+Preserve existing P0–P33 phase identifiers.
 
-Status: Planning baseline v1.0 — proposals require owner approval.
+Execution order follows approved dependencies rather than numerical order alone.
 
-Every phase requires owner-approved scope, local tests, security/privacy checks, documented evidence, commit and review before proceeding. Safety is built alongside each feature; no real-user exposure before safety gates. Mobile prototypes begin early.
+### Stage A — Planning and architecture
 
-| Phase | Scope | Status |
-|---|---|---|
-| P0 | Project vision, governance and business model | Planned |
-| P1 | Competitive research and feature inventory | Planned |
-| P2 | Product requirements, UI/UX and architecture | Planned |
-| P3 | Repository, environments and database foundation | Planned |
-| P4 | Authentication and account lifecycle | Planned |
-| P5 | Five-role authorization, functional access packages and admin foundation | Planned |
-| P6 | Profiles, preferences, photos and privacy | Planned |
-| P7 | Discovery, browsing, swiping and search | Planned |
-| P8 | Likes, passes, rewinds and boosts | Planned |
-| P9 | Mutual matching and connections | Planned |
-| P10 | Private text messaging | Planned |
-| P11 | Notifications | Planned |
-| P12 | Verification and age assurance | Planned |
-| P13 | Trust, safety and scam prevention | Planned |
-| P14 | Moderation, restrictions and appeals | Planned |
-| P15 | Founder, legal and privacy operations | Planned |
-| P16 | Compatibility and recommendations | Planned |
-| P17 | Reusable event infrastructure | Planned |
-| P18 | Hot Match weekend sessions | Planned |
-| P19 | Membership and payments | Planned |
-| P20 | Android completion | Planned |
-| P21 | iOS completion | Planned |
-| P22 | Web dating completion | Planned |
-| P23 | Public website and help center | Planned |
-| P24 | Functional and integration testing | Planned |
-| P25 | Security, privacy and performance audits | Planned |
-| P26 | Closed alpha | Planned |
-| P27 | Regional beta | Planned |
-| P28 | Production readiness and launch | Planned |
-| P29 | Additional dating programs | Planned |
-| P30 | International expansion | Planned |
-| P31 | Advanced recommendations | Planned |
-| P32 | Evaluate voice and video | Planned |
-| P33 | Continuous improvement | Planned |
+- P0: Product vision, governance and business model.
+- P1: Competitive research and feature analysis.
+- P2: Technical architecture, UI/UX and implementation specifications.
+
+### Stage B — Application foundation
+
+- P3: Repository, environments, database foundation, backend shell, Android shell and administration shell.
+- P4: Authentication and account lifecycle, including functional Android authentication.
+- P5: Five-role authorization, functional access packages and secured Founder Center foundation.
+- P6: Onboarding, profiles, preferences, photographs and privacy.
+
+### Stage C — Core dating experience
+
+- P7: Location-based discovery, browsing, swiping and search.
+- P8: Likes, passes, Super Likes, first impressions, rewinds and boosts.
+- P9: Mutual matching and connections.
+- P10: Private text messaging.
+- P11: Notifications.
+
+### Stage D — Verification, safety and governance
+
+- P12: Photo and video verification, optional identity verification and age assurance.
+- P13: Trust, safety, targeted safety screening and scam prevention.
+- P14: Moderation, restrictions and independent appeals.
+- P15: Founder operations, legal compliance and privacy rights.
+
+Safety and authorization foundations must be integrated throughout earlier phases.
+
+P12–P15 complete and validate operational safety capabilities rather than introducing security and privacy for the first time.
+
+Earlier dating functionality must use synthetic data and authorized test accounts only.
+
+### Stage E — Advanced dating and subscriptions
+
+- P16: Compatibility and recommendation engine.
+- P17: Reusable Dating Program Engine.
+- P18: Hot Match.
+- P19: Membership subscriptions and payments.
+
+Introduce server-side membership entitlement architecture during foundation development.
+
+Do not wait until P19 to implement entitlement enforcement.
+
+Payment processing and billing activation remain separately gated.
+
+### Stage F — Android completion and release
+
+- P20: Android integration, completion and optimization.
+- P23: Public website and Help Center completion.
+- P24: Functional and integration testing.
+- P25: Security, privacy and performance audits.
+- P26: Closed alpha.
+- P27: Regional beta.
+- P28: Android production readiness and launch.
+
+### Stage G — Post-Android expansion
+
+- P21: Native iOS application.
+- P22: Member web dating application.
+- P29: Additional dating programs.
+- P30: International expansion.
+- P31: Advanced recommendations.
+- P32: Evaluate voice and video functionality.
+- P33: Continuous improvement.
+
+P21 and P22 must not block P28.
+
+Android must launch independently after satisfying all applicable readiness gates.
+
+iOS development follows Android launch under the approved roadmap.
+
+Member web dating follows mobile development.
+
+Future dating programs and international expansion require separate implementation and activation approval.
 
 ## P0 subphases
 
-The owner approved the revised role and access architecture under D025. P2 must specify granular permissions, eligibility, conflicts, delegations, emergency access and workflows before dependent authorization, moderation and Founder Center work in P5, P14 and P15. See the [governance approval record](P0_GOVERNANCE_APPROVAL_RECORD.md).
 | Phase | Scope |
 |---|---|
 | P0.0 | Documentation audit |
@@ -64,4 +101,4 @@ The owner approved the revised role and access architecture under D025. P2 must 
 | P0.9 | Documentation consolidation |
 | P0.10 | Final P0 approval |
 
-P0.3 approvals and its reconciliation are recorded in the Progress Register. P0.4.1–P0.4.9 are owner-approved. P0.4.10 tracks local documentation reconciliation. D025 belongs to P0.6. Regional pricing, tax and payment decisions remain open. P2 must define event state transitions, transaction and daylight-saving implementation, verification/provider choices, retention, privacy, payments and entitlement architecture before dependent builds. Real-user dating requires operational safety, privacy and legal controls. P1–P33 remain planned and P0.10 awaits owner approval.
+Prior owner approvals and outstanding decisions remain recorded in the [Progress Register](PROGRESS_REGISTER.md). Historical phase IDs remain valid. P21 and P22 follow P28 in execution despite their numbering.

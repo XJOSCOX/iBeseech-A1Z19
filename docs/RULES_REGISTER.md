@@ -78,3 +78,14 @@ RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified.
 | RUL-037 | Use a separate secured Founder Center and enforce settings and staff permissions on the server. Keep credentials outside administrative interfaces. | D025, D042, D051 |
 | RUL-038 | Isolate four environments. Limit development activity to authorized accounts and synthetic or sandbox scenarios. Synthetic accounts cannot appear as genuine production members. | D053 |
 | RUL-039 | Separate promotional consent from essential communications, protect lock-screen privacy and keep private dating data outside the publicly indexed site. | D049–D050 |
+
+## Stable roadmap rules
+
+| Rule ID | Protected operating commitment | Decision |
+|---|---|---|
+| RUL-040 | Applicable implementation phases deliver integrated database, backend and authorization, Android and Founder Center work with safeguards, local tests, documentation and independent review. Android and staff shells start at P3. | D054–D055, D059 |
+| RUL-041 | Respect approved predecessor dependencies. P21 iOS and P22 member web are post-P28, and do not gate Android launch. | D055–D056 |
+| RUL-042 | Introduce server-side entitlement architecture and applicable enforcement during foundation work. Payment processing and billing activation retain separate gates. | D055 |
+| RUL-043 | Validate locally and record actual commands, outcomes, skips and risks. GitHub Actions supplement local tests. Destructive production migrations require separate authorization. | D060, D062 |
+| RUL-044 | Track implementation and activation separately. Apply applicable operational safety, privacy, legal, market and explicit activation approvals before real-user activity. | D061 |
+| RUL-045 | Preserve protected rules, limit work to the approved phase, commit intended changes to main, push after local validation and report evidence and full SHA. | D062 |

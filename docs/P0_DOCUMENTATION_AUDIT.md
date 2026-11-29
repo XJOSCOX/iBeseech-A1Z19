@@ -1,5 +1,7 @@
 # P0 Documentation Audit
 
+P0.8 defines the dependency and milestone plan for earlier sequencing findings, without closing provider, legal, contract or threshold decisions. Historical findings remain in this audit. See the [P0.8 reconciliation report](P0_ROADMAP_RECONCILIATION_REPORT.md).
+
 P0.7 resolves the Android-first client ordering in R01 and defines authentication and launch scope. Technical, provider and release gates remain open. Earlier findings are preserved as historical. See the [P0.7 reconciliation report](P0_APPLICATION_RECONCILIATION_REPORT.md).
 
 P0.6 resolves additional product-policy portions of earlier governance and safety findings. Implementation, staffing, provider selection and legal gates remain open. The historical audit is preserved. See the [P0.6 reconciliation report](P0_GOVERNANCE_RECONCILIATION_REPORT.md).
