@@ -2,6 +2,7 @@ package com.ibeseech.app.feature.entry
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,11 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -203,7 +208,7 @@ private fun EntryHeading(
             stringResource(description),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading),
         )
     }
 }
@@ -215,14 +220,32 @@ private fun PolicyLinks(onPolicy: (PolicyId) -> Unit) {
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(DesignTokens.borderWidth, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = DesignTokens.compact)) {
+        Column(Modifier.fillMaxWidth()) {
             PolicyId.entries.forEachIndexed { index, id ->
                 if (index > 0) FoundationDivider()
-                FoundationTextButton(
-                    stringResource(id.label),
-                    { onPolicy(id) },
-                    modifier = Modifier.testTag("entry-policy-" + id.identifier),
-                )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = DesignTokens.touchTarget)
+                        .testTag("entry-policy-" + id.identifier)
+                        .clickable(role = Role.Button) { onPolicy(id) }
+                        .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                ) {
+                    Text(
+                        stringResource(id.label),
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    Icon(
+                        painterResource(R.drawable.entry_chevron_end),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
     }

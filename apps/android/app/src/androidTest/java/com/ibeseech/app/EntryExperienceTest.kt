@@ -45,10 +45,12 @@ class EntryExperienceTest {
         compose.onNodeWithTag("entry-continue").assertIsNotEnabled()
         compose.clickEntry("entry-agree-terms")
         compose.onNodeWithTag("entry-continue").assertIsNotEnabled()
-        compose.clickEntry("entry-policy-terms-of-service")
-        compose.onNodeWithTag("legal-viewer").assertExists()
-        pressBack()
-        compose.onNodeWithTag("entry-agree-terms").assertIsOn()
+        for (id in PolicyId.entries) {
+            compose.clickEntry("entry-policy-" + id.identifier)
+            compose.onNodeWithTag("legal-document-" + id.identifier).assertExists()
+            pressBack()
+            compose.onNodeWithTag("entry-agree-terms").assertIsOn()
+        }
         compose.clickEntry("entry-acknowledge-privacy")
         compose.onNodeWithTag("entry-continue").assertIsEnabled()
         compose.clickEntry("entry-continue")
