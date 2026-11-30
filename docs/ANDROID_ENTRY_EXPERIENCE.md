@@ -66,6 +66,6 @@ The APK is `apps/android/app/build/outputs/apk/development/debug/app-development
 4. Use the language code and appearance icon in the top toolbar. From Login settings, choose **Open Development preview**. Verify all five tabs, Back, and the existing tools and connectivity controls. Verify appearance and language stay independent. Try the viewer in Light and Dark.
 5. Fully close and relaunch. Verify Login opens. From the dashboard, open Development tools and choose **Reset welcome preview**. Verify Welcome returns with both controls unchecked and with your previous appearance and language choices retained.
 
-Independent repository review, owner physical-phone evidence, qualified legal and linguistic review and final branding remain pending. P4 owns actual authentication, eligibility, enforceable acceptance and policy renewal.
+ChatGPT completed the repository documentation review and the owner recorded visual review and explicit acceptance under D139. Qualified legal and linguistic review and final branding remain pending. P4 owns actual authentication, eligibility, enforceable acceptance and policy renewal.
 
 The UI refresh rebuilt the Development and instrumentation APKs, passed all 62 JVM tests, and passed all 18 instrumentation tests on the authorized API 36 emulator, including the new toolbar test. Lint reported zero errors and 15 version advisories. ktlint and packaged policy byte comparisons passed.

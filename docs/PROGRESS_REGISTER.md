@@ -102,4 +102,4 @@ P3-T020 and P3-T021 are Awaiting Review in D135. Twenty tasks are Completed and 
 
 D136 closed P3-T020 and P3-T021 with owner acceptance of the recorded emulator and regression evidence. Twenty-two tasks were Completed and zero active at closure. Individual physical-phone checks, qualified language review and final branding remain unconfirmed.
 
-D137 inserted P3-T021A without renumbering. D138 superseded draft-change reset with installation-level completion. The task is Awaiting Review, with 22 accepted completions and one active task. Android JVM, API 36 instrumentation, backend regressions, legal byte integrity and an in-place emulator update passed. [Entry evidence](ANDROID_ENTRY_EXPERIENCE.md#validation-on-2026-11-29).
+D137 inserted P3-T021A without renumbering. D138 superseded draft-change reset with installation-level completion. D139 records explicit acceptance and closure, with 23 completed tasks and zero active tasks at that checkpoint. Android JVM, API 36 instrumentation, backend regressions, legal byte integrity and an in-place emulator update passed. [Entry evidence](ANDROID_ENTRY_EXPERIENCE.md#validation-on-2026-11-29).
