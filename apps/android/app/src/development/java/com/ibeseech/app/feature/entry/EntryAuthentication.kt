@@ -284,7 +284,7 @@ internal fun LoginPreview(
                     registration = result.registrationAvailable
                     step = if (registration) LoginStep.Choices else LoginStep.Password
                 }
-            }, showBackdrop = false) {
+            }) {
                 AuthFormHeading(R.string.entry_email_page_title, stringResource(R.string.auth_email_intro))
                 FoundationTextField(
                     email,
@@ -300,8 +300,12 @@ internal fun LoginPreview(
         }
 
         LoginStep.Choices -> {
-            EntryPanel(Modifier.testTag("entry-auth-choices"), header = { EntryBackToolbar(::back, "entry-login-back") }) {
-                EntryHeading(R.string.auth_continue, R.string.auth_choose, MaterialTheme.typography.headlineMedium)
+            EntryPanel(
+                Modifier.testTag("entry-auth-choices"),
+                header = { EntryBackToolbar(::back, "entry-login-back") },
+                showBackdrop = false,
+            ) {
+                AuthFormHeading(R.string.auth_continue, stringResource(R.string.auth_choose))
                 LoginAction(R.string.auth_sign_in, "entry-sign-in") { step = LoginStep.Password }
                 LoginAction(R.string.auth_create, "entry-create") {
                     loadedPolicies = emptyList()
@@ -329,7 +333,6 @@ internal fun LoginPreview(
                         }
                     }
                 },
-                showBackdrop = false,
             ) {
                 AuthFormHeading(R.string.auth_password_title, email.trim())
                 FoundationPasswordField(
@@ -388,7 +391,7 @@ internal fun LoginPreview(
                 )
             }) {
                 if (atCapacity) {
-                    EntryHeading(R.string.auth_create, R.string.auth_registration_capacity, MaterialTheme.typography.headlineMedium)
+                    AuthFormHeading(R.string.auth_create, stringResource(R.string.auth_registration_capacity))
                     LoginAction(R.string.auth_sign_in, "entry-capacity-sign-in") {
                         error = null
                         step = LoginStep.Password
@@ -399,7 +402,11 @@ internal fun LoginPreview(
                     LoadingIndicator()
                     return@AuthPage
                 }
-                Text(stringResource(R.string.auth_create_title), style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    stringResource(R.string.auth_create_title),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineMedium,
+                )
                 error?.let { AuthMessage(it) }
                 Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
                     FoundationPasswordField(
@@ -456,7 +463,11 @@ internal fun LoginPreview(
         }
 
         LoginStep.Receipt -> {
-            EntryPanel(Modifier.testTag("entry-registration-receipt"), header = { EntryBackToolbar(::back, "entry-login-back") }) {
+            EntryPanel(
+                Modifier.testTag("entry-registration-receipt"),
+                header = { EntryBackToolbar(::back, "entry-login-back") },
+                showBackdrop = false,
+            ) {
                 AuthMessage(R.string.auth_registration_received)
                 LoginAction(R.string.auth_sign_in, "entry-receipt-sign-in") {
                     registration = false
@@ -467,16 +478,15 @@ internal fun LoginPreview(
         }
 
         LoginStep.Verified -> {
-            EntryPanel(Modifier.testTag("entry-verified-session")) {
-                Text(stringResource(R.string.auth_verified), style = MaterialTheme.typography.headlineMedium)
-                AuthMessage(
+            EntryPanel(Modifier.testTag("entry-verified-session"), showBackdrop = false) {
+                val message =
                     when (routing) {
                         AccountRouting.Legal -> R.string.auth_route_legal
                         AccountRouting.Onboarding -> R.string.auth_route_onboarding
                         AccountRouting.Ineligible -> R.string.auth_route_ineligible
                         AccountRouting.Member, null -> R.string.auth_member_limited
-                    },
-                )
+                    }
+                AuthFormHeading(R.string.auth_verified, stringResource(message))
                 FoundationTextButton(stringResource(R.string.auth_sign_out), { signOut(false) }, enabled = !busy)
                 FoundationTextButton(stringResource(R.string.auth_sign_out_all), { confirmAll = true }, enabled = !busy)
                 error?.let { AuthMessage(it) }
@@ -535,7 +545,6 @@ private fun AuthPage(
     submit: () -> Unit,
     scrollState: ScrollState? = null,
     showAction: Boolean = true,
-    showBackdrop: Boolean = true,
     actionNotice: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -543,7 +552,7 @@ private fun AuthPage(
         Modifier.testTag(tag),
         header = { EntryBackToolbar(back, "entry-login-back") },
         scrollState = scrollState,
-        showBackdrop = showBackdrop,
+        showBackdrop = false,
         footer =
             if (showAction) {
                 {
