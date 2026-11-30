@@ -85,6 +85,6 @@ Implement custom package creation, editing, duplication, draft versions, authori
 
 Acceptance requires positive and negative matrix results for roles, grants, scopes, ownership and conflicts. Include concurrent grant/publication, expiry and revocation checks, member/staff isolation, staff session and MFA evidence, audited failure paths, role-limit checks, restored database integrity and existing P4 regression. Keep later phases, real evidence, open audit items, paid services and hosted activation behind their standing approvals. [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md) · [Release gates](RELEASE_GATE_SPECIFICATION.md) · [Phase acceptance](PHASE_ACCEPTANCE_FRAMEWORK.md)
 
-**Authorized first task:** P5-T001 — Authorization and audit foundation, using disposable local PostgreSQL and synthetic identities. Staff session issuance, hosted migration and deployment remain separately gated. [T001 task record](Tasks/In%20Progress/P5-T001.md)
+**Authorized first task:** P5-T001 — Authorization and audit foundation, using disposable local PostgreSQL and synthetic identities. Staff session issuance, hosted migration and deployment remain separately gated. [T001 task record](Tasks/Completed/P5-T001.md)
 
 At planning submission, documentation checks confirmed role and package counts, catalog references, closure ancestry and zero registered P5 tasks. The accepted P4 baseline is recorded separately from the T001 implementation evidence.

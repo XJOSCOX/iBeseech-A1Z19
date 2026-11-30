@@ -4,7 +4,7 @@ D051 adds candidate authentication and location configuration capabilities below
 
 D035 approves a catalog of registered staff capabilities. The stable IDs below form a planning inventory. Their candidate role eligibility, scope checks, delegation and approval mappings require review before implementation. Entries do not grant rights by themselves. D025 and D036 role limits apply to every assignment, including custom packages. Member accounts are ineligible for all entries.
 
-D200 approves Founder-issued, explicitly scoped Administrator authority for Moderator and Reviewer appointment or removal, grant management and custom package authoring. Those grants are individually scoped and do not allow redelegation. Founder-only Administrator appointment and protected publication retain their existing boundaries. T001 registers the later domain IDs without granting or enabling their authority. [T001 implementation](Tasks/In%20Progress/P5-T001.md)
+D200 approves Founder-issued, explicitly scoped Administrator authority for Moderator and Reviewer appointment or removal, grant management and custom package authoring. Those grants are individually scoped and do not allow redelegation. Founder-only Administrator appointment and protected publication retain their existing boundaries. T001 registers the later domain IDs without granting or enabling their authority. [T001 implementation](Tasks/Completed/P5-T001.md)
 
 ## Requirements
 
