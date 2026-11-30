@@ -8,6 +8,11 @@ import {
 import { DatabaseModule } from './database/database.module.js';
 import type { DatabaseConnector } from './database/database.service.js';
 import { HealthModule } from './health/health.module.js';
+import {
+  AuthController,
+  ISOLATED_AUTH,
+  type IsolatedAuthenticationOptions,
+} from './auth/auth-controller.js';
 
 @Module({})
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- Nest uses the decorated class as the module token.
@@ -16,13 +21,23 @@ export class AppModule {
     configuration: ApiConfiguration,
     connect: DatabaseConnector,
     logger?: BackendLogger,
+    authentication?: IsolatedAuthenticationOptions,
   ): DynamicModule {
+    const isolated =
+      configuration.environment === 'local' &&
+      configuration.listenerHost === '127.0.0.1'
+        ? authentication
+        : undefined;
     return {
       module: AppModule,
       imports: [
         HealthModule.configure(DatabaseModule.configure(connect, logger)),
       ],
-      providers: [{ provide: API_CONFIGURATION, useValue: configuration }],
+      controllers: isolated ? [AuthController] : [],
+      providers: [
+        { provide: API_CONFIGURATION, useValue: configuration },
+        ...(isolated ? [{ provide: ISOLATED_AUTH, useValue: isolated }] : []),
+      ],
       exports: [API_CONFIGURATION],
     };
   }

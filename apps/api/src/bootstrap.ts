@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import type { IsolatedAuthenticationOptions } from './auth/auth-controller.js';
 import { AppModule } from './app.module.js';
 import { FoundationAdapter } from './common/errors/foundation-adapter.js';
 import { HttpErrorFilter } from './common/errors/http-error-handler.js';
@@ -18,6 +19,7 @@ export async function createApiApplication(
   configuration: ApiConfiguration,
   connect: DatabaseConnector,
   logger?: BackendLogger,
+  authentication?: IsolatedAuthenticationOptions,
 ): Promise<NestFastifyApplication> {
   logger?.lifecycle('http.initialization.started');
   const adapter = new FoundationAdapter(
@@ -29,7 +31,7 @@ export async function createApiApplication(
   let failure: Error;
   try {
     app = await NestFactory.create<NestFastifyApplication>(
-      AppModule.configure(configuration, connect, logger),
+      AppModule.configure(configuration, connect, logger, authentication),
       adapter,
       { logger: false, abortOnError: false },
     );

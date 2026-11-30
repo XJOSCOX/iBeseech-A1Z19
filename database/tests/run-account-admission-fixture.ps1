@@ -1,4 +1,4 @@
-param([switch]$AdmissionOnly)
+param([switch]$AdmissionOnly, [switch]$IncludeRestrictedPassword)
 
 $ErrorActionPreference = 'Stop'
 $fixtureName = 'ibeseech-p4-t002-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
@@ -37,6 +37,20 @@ GRANT USAGE ON SCHEMA ibeseech TO ibeseech_runtime;
 '@ | docker exec -i $fixtureId psql -X -U postgres -d ibeseech_p4_t002 -v ON_ERROR_STOP=1 -q
     if ($LASTEXITCODE -ne 0) { throw 'Disposable application schema could not be initialized.' }
 
+    if ($IncludeRestrictedPassword) {
+        @'
+CREATE DATABASE ibeseech_p4_t003;
+COMMENT ON DATABASE ibeseech_p4_t003 IS 'disposable P4-T003 only';
+'@ | docker exec -i $fixtureId psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -q
+        if ($LASTEXITCODE -ne 0) { throw 'Disposable password database could not be initialized.' }
+        @'
+CREATE SCHEMA ibeseech AUTHORIZATION ibeseech_migrator;
+REVOKE ALL ON SCHEMA ibeseech FROM PUBLIC;
+GRANT USAGE ON SCHEMA ibeseech TO ibeseech_runtime;
+'@ | docker exec -i $fixtureId psql -X -U postgres -d ibeseech_p4_t003 -v ON_ERROR_STOP=1 -q
+        if ($LASTEXITCODE -ne 0) { throw 'Disposable password application schema could not be initialized.' }
+    }
+
     $mapping = docker port $fixtureId 5432/tcp
     if ($LASTEXITCODE -ne 0 -or $mapping -notmatch '^127[.]0[.]0[.]1:([0-9]+)$') {
         throw 'Unexpected fixture binding.'
@@ -44,6 +58,7 @@ GRANT USAGE ON SCHEMA ibeseech TO ibeseech_runtime;
     $env:IBESEECH_P4_T002_FIXTURE_PORT = $Matches[1]
     $env:IBESEECH_LOCAL_PG_FIXTURE_PORT = $Matches[1]
     $env:IBESEECH_P4_T002_FIXTURE_ADMIN = $fixtureAdmin
+    if ($IncludeRestrictedPassword) { $env:IBESEECH_P4_T003_FIXTURE_PORT = $Matches[1] }
     docker exec $fixtureId postgres --version
     if ($LASTEXITCODE -ne 0) { throw 'Could not read fixture version.' }
 
@@ -79,7 +94,7 @@ SELECT concat_ws('|',
         Write-Output 'Disposable pg_dump/pg_restore preserved 10000 accounts, 2 identities, 4 receipts and forced RLS on 10 tables.'
     }
 } finally {
-    Remove-Item Env:IBESEECH_P4_T002_FIXTURE_PORT, Env:IBESEECH_LOCAL_PG_FIXTURE_PORT, Env:IBESEECH_P4_T002_FIXTURE_ADMIN -ErrorAction SilentlyContinue
+    Remove-Item Env:IBESEECH_P4_T002_FIXTURE_PORT, Env:IBESEECH_LOCAL_PG_FIXTURE_PORT, Env:IBESEECH_P4_T002_FIXTURE_ADMIN, Env:IBESEECH_P4_T003_FIXTURE_PORT -ErrorAction SilentlyContinue
     Pop-Location
     docker stop $fixtureId | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Disposable fixture cleanup failed.' }

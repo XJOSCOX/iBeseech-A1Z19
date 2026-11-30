@@ -2,7 +2,7 @@
 
 ## D157 — Intended Development authentication states
 
-These values apply after separate authorization of the named stage. Current environment values remain unchanged, and the independent password and OTP controls still require implementation approval.
+These values apply after separate authorization of the named stage. Current environment values remain unchanged, and the independent password and OTP controls default to false and are parsed centrally as of P4-T003. The backend is configured for isolated Local fixture injection only.
 
 | Server control | Initial restricted Development | After separately authorized Google activation |
 |---|---|---|

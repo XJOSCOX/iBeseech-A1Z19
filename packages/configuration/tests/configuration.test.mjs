@@ -132,6 +132,8 @@ test('every malformed activation flag disables itself and strict false stays fal
     'HOT_MATCH_PUBLIC_ALLOWED',
     'PUBLIC_REGISTRATION_ALLOWED',
     'AUTH_EMAIL_AVAILABLE',
+    'AUTH_PASSWORD_SIGNIN_AVAILABLE',
+    'AUTH_OTP_SIGNIN_AVAILABLE',
     'AUTH_GOOGLE_AVAILABLE',
     'AUTH_PHONE_AVAILABLE',
     'PHONE_CONFIRMATION_AVAILABLE',
@@ -188,6 +190,8 @@ test('restricted Development never opens public or sensitive capabilities throug
     });
     assert.deepEqual(result.authentication, {
       emailAvailable: true,
+      passwordSigninAvailable: false,
+      otpSigninAvailable: false,
       googleAvailable: true,
       phoneAvailable: false,
       phoneConfirmationAvailable: false,
@@ -206,6 +210,8 @@ test('phone authentication and confirmation remain independent environment setti
     ready({ ...input, PHONE_CONFIRMATION_AVAILABLE: 'true' }).authentication,
     {
       emailAvailable: false,
+      passwordSigninAvailable: false,
+      otpSigninAvailable: false,
       googleAvailable: false,
       phoneAvailable: false,
       phoneConfirmationAvailable: true,
@@ -215,11 +221,40 @@ test('phone authentication and confirmation remain independent environment setti
     ready({ ...input, AUTH_PHONE_AVAILABLE: 'true' }).authentication,
     {
       emailAvailable: false,
+      passwordSigninAvailable: false,
+      otpSigninAvailable: false,
       googleAvailable: false,
       phoneAvailable: true,
       phoneConfirmationAvailable: false,
     },
   );
+});
+
+test('email method flags are independent and Production denies password even with prerequisites', () => {
+  const email = { ...local, ...provider, AUTH_EMAIL_AVAILABLE: 'true' };
+  const password = ready({ ...email, AUTH_PASSWORD_SIGNIN_AVAILABLE: 'true' });
+  assert.equal(password.authentication.passwordSigninAvailable, true);
+  assert.equal(password.authentication.otpSigninAvailable, false);
+  const otp = ready({ ...email, AUTH_OTP_SIGNIN_AVAILABLE: 'true' });
+  assert.equal(otp.authentication.passwordSigninAvailable, false);
+  assert.equal(otp.authentication.otpSigninAvailable, true);
+  const mismatch = ready({
+    ...local,
+    ...provider,
+    AUTH_PASSWORD_SIGNIN_AVAILABLE: 'true',
+  });
+  assert.equal(mismatch.authentication.passwordSigninAvailable, false);
+  issue(mismatch, 'AUTH_PASSWORD_SIGNIN_AVAILABLE', 'prerequisite');
+  const productionPassword = ready({
+    ...email,
+    APP_ENV: 'production',
+    AUTH_PASSWORD_SIGNIN_AVAILABLE: 'true',
+  });
+  assert.equal(
+    productionPassword.authentication.passwordSigninAvailable,
+    false,
+  );
+  issue(productionPassword, 'AUTH_PASSWORD_SIGNIN_AVAILABLE', 'protected');
 });
 
 test('requested email and Google capability fail closed when publishable settings are unavailable', () => {

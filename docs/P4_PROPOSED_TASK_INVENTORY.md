@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. P4 progress is two of eleven tasks. D165 completes T002. T003–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. P4 progress is two of eleven tasks. D165 completes T002. D168 individually authorizes T003. T004–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -38,12 +38,16 @@ D156 requires portable Prisma/PostgreSQL application data in the ibeseech schema
 
 ## P4-T003 — Restricted Password Backend and Secure Sessions
 
+[Registered task](Tasks/In%20Progress/P4-T003.md) is individually authorized under D168. The [isolated backend contract](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md) includes D166 session policy, D167 bootstrap boundaries and the T004 handoff.
+
 - **Objective and dependencies.** Implement disabled server paths for temporary Development email/password and application session control after T001 and T002 establish the contracts.
 - **Scope and exclusions.** Add server-owned method flags, provider adapter boundaries and validated tokens, session status, eligibility, refresh, sign-out, revocation, safe recovery policy and endpoint-specific abuse controls. Use synthetic provider fixtures. Keep password data out of application storage. No hosted deploy, provider changes, real password requests or account activation.
 - **Acceptance and tests.** Verify issuer, audience, signature, expiry and subject checks, provider/backend denial for unapproved methods and subjects, blocked direct access in the approved test model, refresh race and replay behavior, restore and sign-out transitions, revoked sessions and safe logs. Add separate provider proof requirements; synthetic denial cannot prove managed-project behavior.
 - **Security and approval.** Apply D159, D160 and D157/D129 protections, applicable recovery restrictions and separate approval of real rate limits, identity attribution and revocation policy before use. Preserve the common email entry and prevent a public email-existence lookup. Use a privacy-preserving generic response when registration is unavailable. Route an eligible existing user to password entry and an eligible new user to password creation only after separately authorized registration and approved anti-enumeration proof. Password creation requirements requested for the future flow are at least eight characters including upper and lower case, a number and a symbol, plus confirmation, paste and password-manager support. Review the final length bounds and any stronger minimum with the owner before implementation. Highest scope includes local implementation only. No grouping due to authentication sensitivity.
 
 ## P4-T004 — Native Android Authentication Integration
+
+Follow the [backend endpoint and presentation handoff](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md#api-contract-for-t004) after standalone authorization. Keep existing Android visuals and use Keystore-backed credential protection, independent button visibility with no empty gaps, common email entry, password visibility, and approved restoration. Future registration and password creation remain gated.
 
 - **Objective and dependencies.** Connect the authorized Android auth experience to the isolated backend contract from T003.
 - **Scope and exclusions.** Add the temporary Development password step to shared email entry under the approved disabled-development controls. Add Keystore-backed storage, session restoration and sign-out UX, and enforce eligibility, legal and failure routing. Preserve the current OTP preview, approved design assets, locales and four Continue with methods for email, Facebook, Google and phone number. Keep Android preview configuration. Each method supports visible enabled, visible disabled or hidden presentation. Hidden controls leave no gaps. Presentation cannot grant authentication. Preserve the common email entry, separate existing-user password entry and separately gated password creation. No real network authentication, provider change, hosted migration, release or Production variant.

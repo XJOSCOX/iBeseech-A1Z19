@@ -1,0 +1,359 @@
+import { randomUUID } from 'node:crypto';
+import { ApplicationError } from '../common/errors/application-error.js';
+import type { MemberAuthority } from './admission-member-authority.js';
+import {
+  ProviderFailure,
+  type PasswordProvider,
+  type ProviderIdentity,
+  type VerifiedGrant,
+} from './provider-contract.js';
+import {
+  SessionCredentials,
+  type CredentialPurpose,
+} from './session-credentials.js';
+import type {
+  SessionRecord,
+  SessionStore,
+  SessionTransaction,
+} from './session-store.js';
+
+const day = 86_400_000;
+const absoluteMs = 90 * day;
+const idleMs = 30 * day;
+const accessMs = 900_000;
+const refreshReservationMs = 5_000;
+
+export interface AuthAuditEvent {
+  readonly reference: string;
+  readonly reason:
+    | 'provider-uncertain'
+    | 'application-rejected-grant'
+    | 'refresh-not-committed'
+    | 'provider-revoke-pending'
+    | 'local-revocation';
+}
+
+type Audit = (events: readonly AuthAuditEvent[]) => Promise<void>;
+
+function denied(): never {
+  throw new ApplicationError('AUTHENTICATION_REQUIRED');
+}
+
+export function safeAuthError(error: unknown): ApplicationError {
+  if (error instanceof ApplicationError) return error;
+  if (error instanceof ProviderFailure) {
+    if (error.category === 'denied')
+      return new ApplicationError('AUTHENTICATION_REQUIRED');
+    if (error.category === 'timeout')
+      return new ApplicationError('DEPENDENCY_TIMEOUT');
+  }
+  return new ApplicationError('DEPENDENCY_UNAVAILABLE');
+}
+
+function deadline(record: Pick<SessionRecord, 'createdAt' | 'lastActivityAt'>) {
+  return Math.min(
+    record.createdAt + absoluteMs,
+    record.lastActivityAt + idleMs,
+  );
+}
+
+function revoked(record: SessionRecord): SessionRecord {
+  return {
+    ...record,
+    state: 'revoked',
+    sealedProvider: null,
+    refreshReservation: null,
+  };
+}
+
+function sameBinding(a: ProviderIdentity, b: ProviderIdentity): boolean {
+  return (
+    a.issuer === b.issuer &&
+    a.subject === b.subject &&
+    a.providerSessionId === b.providerSessionId &&
+    a.environment === b.environment &&
+    a.method === b.method
+  );
+}
+
+export class MemberSessionService {
+  constructor(
+    private readonly provider: PasswordProvider,
+    private readonly authority: MemberAuthority,
+    private readonly store: SessionStore,
+    private readonly credentials: SessionCredentials,
+    private readonly audit: Audit,
+    private readonly now = Date.now,
+  ) {}
+
+  private validGrant(grant: VerifiedGrant) {
+    const { identity } = grant;
+    if (
+      identity.environment !== 'local' ||
+      identity.method !== 'PASSWORD' ||
+      !Number.isFinite(identity.expiresAt) ||
+      identity.expiresAt <= this.now()
+    )
+      denied();
+  }
+
+  async signIn(email: string, password: string) {
+    const id = randomUUID();
+    let grant: VerifiedGrant;
+    try {
+      grant = await this.provider.password(email, password, id);
+    } catch (error) {
+      if (
+        !(error instanceof ProviderFailure) ||
+        error.category !== 'denied' ||
+        error.grantMayExist
+      ) {
+        await this.audit([
+          {
+            reference: id,
+            reason: 'provider-uncertain',
+          },
+        ]);
+      }
+      throw error;
+    }
+    try {
+      this.validGrant(grant);
+      const accountId = await this.authority.eligibleAccount(grant.identity);
+      if (!accountId) denied();
+      const now = this.now();
+      const base: Pick<
+        SessionRecord,
+        'id' | 'accountId' | 'createdAt' | 'lastActivityAt'
+      > = { id, accountId, createdAt: now, lastActivityAt: now };
+      const issued = this.issue(base, grant);
+      await this.store.transaction(async (tx) => {
+        const sessions = await tx.forAccount(accountId);
+        if (
+          sessions.some((session) =>
+            sameBinding(session.principal, grant.identity),
+          )
+        )
+          denied();
+        await tx.insert(issued.record);
+      });
+      return issued.response;
+    } catch (error) {
+      await this.audit([
+        { reference: id, reason: 'application-rejected-grant' },
+      ]);
+      throw error;
+    }
+  }
+
+  private issue(
+    base: Pick<
+      SessionRecord,
+      'id' | 'accountId' | 'createdAt' | 'lastActivityAt'
+    >,
+    grant: VerifiedGrant,
+  ) {
+    const now = this.now();
+    const accessUntil = Math.min(
+      now + accessMs,
+      deadline(base),
+      grant.identity.expiresAt,
+    );
+    if (accessUntil <= now) denied();
+    const access = this.credentials.create(base.id, 'access');
+    const refresh = this.credentials.create(base.id, 'refresh');
+    const record: SessionRecord = {
+      id: base.id,
+      accountId: base.accountId,
+      createdAt: base.createdAt,
+      lastActivityAt: base.lastActivityAt,
+      principal: grant.identity,
+      accessUntil,
+      state: 'active',
+      accessDigest: access.digest,
+      refreshDigest: refresh.digest,
+      sealedProvider: this.credentials.seal(base.id, grant.credentials),
+      refreshReservation: null,
+    };
+    return {
+      record,
+      response: {
+        accessToken: access.token,
+        refreshToken: refresh.token,
+        accessExpiresAt: new Date(accessUntil).toISOString(),
+        sessionExpiresAt: new Date(deadline(base)).toISOString(),
+        sessionId: base.id,
+      },
+    };
+  }
+
+  private async authenticated(
+    tx: SessionTransaction,
+    token: string,
+    purpose: CredentialPurpose,
+  ) {
+    const id = this.credentials.identify(token);
+    if (!id) return;
+    const record = await tx.find(id);
+    if (
+      !record ||
+      record.state !== 'active' ||
+      record.principal.environment !== 'local' ||
+      !this.credentials.matches(
+        token,
+        purpose === 'access' ? record.accessDigest : record.refreshDigest,
+        purpose,
+      )
+    )
+      return;
+    const now = this.now();
+    if (
+      now >= deadline(record) ||
+      (record.refreshReservation && now >= record.refreshReservation.until)
+    ) {
+      await tx.update(revoked(record));
+      return;
+    }
+    if (purpose === 'access' && now >= record.accessUntil) return;
+    return record;
+  }
+
+  async status(token: string, meaningfulActivity = false) {
+    const record = await this.store.transaction((tx) =>
+      this.authenticated(tx, token, 'access'),
+    );
+    if (
+      !record ||
+      (await this.authority.eligibleAccount(record.principal)) !==
+        record.accountId
+    )
+      denied();
+    const current = await this.store.transaction(async (tx) => {
+      const current = await this.authenticated(tx, token, 'access');
+      if (!current) return;
+      if (!meaningfulActivity) return current;
+      const touched = { ...current, lastActivityAt: this.now() };
+      await tx.update(touched);
+      return touched;
+    });
+    if (!current) denied();
+    return {
+      accountId: current.accountId,
+      sessionId: current.id,
+      state: 'active' as const,
+      sessionExpiresAt: new Date(deadline(current)).toISOString(),
+    };
+  }
+
+  async refresh(token: string) {
+    const reservationId = randomUUID();
+    const reserved = await this.store.transaction(async (tx) => {
+      const record = await this.authenticated(tx, token, 'refresh');
+      if (!record || !record.sealedProvider) return;
+      if (record.refreshReservation) return 'busy' as const;
+      await tx.update({
+        ...record,
+        refreshReservation: {
+          id: reservationId,
+          until: this.now() + refreshReservationMs,
+        },
+      });
+      return { record, custody: record.sealedProvider };
+    });
+    if (reserved === 'busy') throw new ApplicationError('TRANSACTION_CONFLICT');
+    if (!reserved) denied();
+    const { record, custody } = reserved;
+    try {
+      if (
+        (await this.authority.eligibleAccount(record.principal)) !==
+        record.accountId
+      )
+        denied();
+      const oldCredentials = this.credentials.open(record.id, custody);
+      const grant = await this.provider.refresh(
+        oldCredentials.refreshToken,
+        reservationId,
+      );
+      this.validGrant(grant);
+      if (
+        !sameBinding(record.principal, grant.identity) ||
+        oldCredentials.refreshToken === grant.credentials.refreshToken ||
+        (await this.authority.eligibleAccount(grant.identity)) !==
+          record.accountId
+      )
+        denied();
+
+      return await this.store.transaction(async (tx) => {
+        const current = await tx.find(record.id);
+        if (
+          !current ||
+          current.state !== 'active' ||
+          current.refreshReservation?.id !== reservationId ||
+          this.now() >= current.refreshReservation.until ||
+          this.now() >= deadline(current)
+        )
+          denied();
+        const issued = this.issue(current, grant);
+        await tx.update(issued.record);
+        return issued.response;
+      });
+    } catch (error) {
+      try {
+        await this.store.transaction(async (tx) => {
+          const current = await tx.find(record.id);
+          if (
+            current?.state === 'active' &&
+            current.refreshReservation?.id === reservationId
+          ) {
+            await tx.update(revoked(current));
+          }
+        });
+      } finally {
+        await this.audit([
+          {
+            reference: reservationId,
+            reason: 'refresh-not-committed',
+          },
+        ]);
+      }
+      throw error;
+    }
+  }
+
+  async signOut(token: string, allDevices: boolean): Promise<void> {
+    const records = await this.store.transaction(async (tx) => {
+      const current = await this.authenticated(tx, token, 'access');
+      if (!current) return;
+      const active = allDevices
+        ? (await tx.forAccount(current.accountId)).filter(
+            (record) => record.state === 'active',
+          )
+        : [current];
+      for (const record of active) await tx.update(revoked(record));
+      return active;
+    });
+    if (!records) denied();
+    await this.audit(
+      records.map(({ id }) => ({ reference: id, reason: 'local-revocation' })),
+    );
+    const pending = await Promise.all(
+      records.map(async (record): Promise<AuthAuditEvent | undefined> => {
+        try {
+          if (record.sealedProvider) {
+            await this.provider.revoke(
+              this.credentials.open(record.id, record.sealedProvider),
+              record.id,
+            );
+          }
+        } catch {
+          return {
+            reference: record.id,
+            reason: 'provider-revoke-pending',
+          };
+        }
+      }),
+    );
+    const failures = pending.filter((event) => event !== undefined);
+    if (failures.length) await this.audit(failures);
+  }
+}

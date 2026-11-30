@@ -10,6 +10,8 @@ D044 approves this member flow. The three primary methods are email OTP, Google 
 
 D161 establishes the admission order: display legal documents, authenticate the provider identity, validate authorization and capacity, capture applicable explicit acceptance and acknowledgment, atomically create account, identity and legal records, begin onboarding and grant access only after eligibility. Welcome completion and independently verified inbox ownership remain distinct. [Local foundation](P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md).
 
+D166 approves the member session policy. D168 authorizes [P4-T003 isolated password and session contracts](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md). Credential custody and provider behavior remain separately gated before live use.
+
 ## P0.7.2 — Authentication and account lifecycle
 
 Support exactly three ordinary member sign-in methods:
@@ -44,7 +46,7 @@ D129 established the two-tester password exception, direct-provider enforcement 
 
 Future authorized P4 work starts with Supabase Auth email and password for the owner and one authorized testing partner. Public registration, anonymous sign-in, Google sign-in, email OTP, unapproved recovery, phone sign-in and phone confirmation remain disabled during the initial password stage. Initially use no custom SMTP. Email ownership confirmation may be deferred for these two identities only. Supabase Auth manages passwords. The application must not store passwords.
 
-These are intended initial Development values following separate activation approval. The password and OTP availability controls remain independent implementation proposals. The [configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#d157--intended-development-authentication-states) records the subsequent Google stage.
+These are intended initial Development values following separate activation approval. The centrally validated password and OTP availability controls are independent. P4-T003 only exposes a Local fixture-injected contract. The [configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#d157--intended-development-authentication-states) records the subsequent Google stage.
 
 ```dotenv
 AUTH_EMAIL_AVAILABLE=true

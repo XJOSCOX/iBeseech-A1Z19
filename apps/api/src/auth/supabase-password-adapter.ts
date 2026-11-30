@@ -1,0 +1,138 @@
+import {
+  isRecord,
+  ProviderFailure,
+  type PasswordProvider,
+  type ProviderCredentials,
+  type VerifiedGrant,
+} from './provider-contract.js';
+import {
+  LocalProviderTokenVerifier,
+  type LocalTokenPolicy,
+} from './provider-token-verifier.js';
+
+export type SupabaseGrant =
+  | { grant_type: 'password'; email: string; password: string }
+  | { grant_type: 'refresh_token'; refresh_token: string };
+
+/** Only synthetic implementations are bound by P4-T003. */
+export interface SupabaseTransport {
+  grant(
+    input: SupabaseGrant,
+    signal: AbortSignal,
+    reference: string,
+  ): Promise<unknown>;
+  jwks(signal: AbortSignal): Promise<unknown>;
+  revokeLocal(
+    accessToken: string,
+    signal: AbortSignal,
+    reference: string,
+  ): Promise<void>;
+}
+
+export class SupabasePasswordAdapter implements PasswordProvider {
+  private readonly verifier: LocalProviderTokenVerifier;
+  private pending = 0;
+
+  constructor(
+    policy: LocalTokenPolicy,
+    private readonly transport: SupabaseTransport,
+    now = Date.now,
+    private readonly deadlineMs = 1200,
+  ) {
+    if (
+      !Number.isSafeInteger(deadlineMs) ||
+      deadlineMs < 1 ||
+      deadlineMs > 1200
+    ) {
+      throw new Error('Invalid local dependency deadline.');
+    }
+    this.verifier = new LocalProviderTokenVerifier(
+      policy,
+      () => this.run((signal) => this.transport.jwks(signal)),
+      now,
+    );
+  }
+
+  private async run<T>(
+    operation: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
+    if (this.pending >= 4) throw new ProviderFailure('unavailable');
+    this.pending++;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const pending = Promise.resolve()
+      .then(() => operation(controller.signal))
+      .finally(() => {
+        this.pending--;
+      });
+    try {
+      return await Promise.race([
+        pending,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            reject(new ProviderFailure('timeout'));
+            controller.abort();
+          }, this.deadlineMs);
+        }),
+      ]);
+    } catch (error) {
+      if (error instanceof ProviderFailure) throw error;
+      throw new ProviderFailure('unavailable');
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async grant(
+    input: SupabaseGrant,
+    reference: string,
+  ): Promise<VerifiedGrant> {
+    const reply = await this.run((signal) =>
+      this.transport.grant(input, signal, reference),
+    );
+    if (
+      !isRecord(reply) ||
+      typeof reply.access_token !== 'string' ||
+      typeof reply.refresh_token !== 'string' ||
+      reply.refresh_token.length === 0 ||
+      reply.refresh_token.length > 8192
+    )
+      throw new ProviderFailure('unavailable', true);
+    let identity: VerifiedGrant['identity'];
+    try {
+      identity = await this.verifier.verify(reply.access_token);
+    } catch (error) {
+      throw new ProviderFailure(
+        error instanceof ProviderFailure ? error.category : 'unavailable',
+        true,
+      );
+    }
+    return {
+      identity,
+      credentials: {
+        accessToken: reply.access_token,
+        refreshToken: reply.refresh_token,
+      },
+    };
+  }
+
+  password(email: string, password: string, reference: string) {
+    return this.grant({ grant_type: 'password', email, password }, reference);
+  }
+
+  refresh(refreshToken: string, reference: string) {
+    return this.grant(
+      {
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken,
+      },
+      reference,
+    );
+  }
+
+  revoke(credentials: ProviderCredentials, reference: string) {
+    return this.run((signal) =>
+      this.transport.revokeLocal(credentials.accessToken, signal, reference),
+    );
+  }
+}

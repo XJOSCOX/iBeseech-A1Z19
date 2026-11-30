@@ -18,6 +18,7 @@ export {
   type ActivationPrerequisites,
 } from './feature-flags.js';
 export { effectiveRegistrationCapacity } from './registration.js';
+export { authenticationVariables } from './authentication.js';
 export type {
   ConfigurationAccess,
   ConfigurationIssue,

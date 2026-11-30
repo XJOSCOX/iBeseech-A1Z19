@@ -175,6 +175,10 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 
 | D165 | Accept and close P4-T002 | Explicit owner acceptance on 2026-11-29 after ChatGPT accepted the reviewed documentation and reported local migration, restoration and regression evidence at e7626be379e911ffc4e46cbbfa2e4917d354f15e. Hosted and cross-provider migration behavior remain unverified. [Completed record](Tasks/Completed/P4-T002.md). |
 
+| D166 | Approve member session policy for restricted authentication | Owner-approved 2026-11-29. Support automatic sign-in and multiple devices. Target 15 minutes for application access, subject to provider compatibility. Limit application sessions to 90 days absolute and 30 days inactivity. Require current-session and account-wide revocation, immediate restricted-account denial and secure credentials. Provider retains passwords. Keep staff policies separate. |
+| D167 | Approve proposed initial operational capacity for separately gated bootstrap | Owner-approved 2026-11-29. Initial operational ceiling is 10,000 when a separately authorized bootstrap runs. Preserve D098 and D163, use synthetic settings for P4-T003, and leave hosted values, maximum configuration bounds, bootstrap workflow and outward semantics gated. |
+| D168 | Individually authorize P4-T003 | Owner-approved 2026-11-29. After the verified D165 closure, authorize isolated local restricted password backend and secure session implementation with synthetic provider evidence and disposable PostgreSQL. No hosted operations, real authentication, Android implementation or material schema expansion without separate approval. [Task](Tasks/In%20Progress/P4-T003.md). |
+
 Record approver, date, rationale and superseded decision for each change.
 
 ## Revised governance confirmation
