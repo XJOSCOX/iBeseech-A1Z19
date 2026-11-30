@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationPasswordField
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
@@ -254,6 +255,7 @@ internal fun LoginPreview(
                     FoundationTextButton(stringResource(R.string.auth_retry), { restoreAttempt++ })
                 }
                 error?.let { AuthMessage(it) }
+                FoundationDivider()
                 LoginPolicyNotice(onPolicy)
                 FoundationTextButton(
                     stringResource(R.string.entry_login_help),
