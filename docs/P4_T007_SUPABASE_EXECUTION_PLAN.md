@@ -1,6 +1,6 @@
 # P4-T007 — Development Authentication Execution Plan
 
-D186 directs implementation of complete, secure functionality in T007 with centralized configuration controlling readiness. The known-good disabled revision remains `db83d02835e4fc000638c6266355962ab177e7d1`. No hosted action in this plan is authorized by preparation alone.
+D186 directs implementation of complete, secure functionality in T007 with centralized configuration controlling readiness. The tested functional Development candidate for owner review is `4f8dafb46c22070e318ab11c59c8dc9045ff4c43`. The known-good disabled revision remains `db83d02835e4fc000638c6266355962ab177e7d1`. No hosted action in this plan is authorized by preparation alone.
 
 ## Managed dashboard and intended state
 
