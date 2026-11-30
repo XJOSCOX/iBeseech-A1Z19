@@ -1,10 +1,10 @@
 # P4-T007 — Development Authentication Execution Plan
 
-D186 directs implementation of complete, secure functionality in T007 with centralized configuration controlling readiness. The tested functional Development candidate for owner review is `4f8dafb46c22070e318ab11c59c8dc9045ff4c43`. The known-good disabled revision remains `db83d02835e4fc000638c6266355962ab177e7d1`. No hosted action in this plan is authorized by preparation alone.
+D186 directs implementation of complete, secure functionality in T007 with centralized configuration controlling readiness. The tested functional Development candidate for owner review is `d425094c27128fdc5703db3f78cdb5884be367d5`. The known-good disabled revision remains `db83d02835e4fc000638c6266355962ab177e7d1`. No hosted action in this plan is authorized by preparation alone.
 
 ## Managed dashboard and intended state
 
-The owner supplied the current observations below for the existing `ibeseech-dev` Free project. They establish the available settings and reported values. Effective Auth behavior, live issuer, audience, JWKS and hook invocation remain unverified.
+The owner supplied the earlier settings below for the existing `ibeseech-dev` Free project. Managed password and refresh verification has since confirmed the actual issuer, audience, ES256 key and hook invocation. The open OTP behavior and subsequent owner screenshots are recorded separately. [Managed results](P4_T007_FINAL_HOSTED_VERIFICATION.md)
 
 ### Owner-confirmed setup
 
@@ -59,15 +59,16 @@ Use the existing `ibeseech-api-dev` Oregon service with Auto-Deploy Off, `api-de
 |---|---|
 | `APP_NAME`, `APP_ENV`, `LOG_LEVEL`, `HOSTED_LISTENER_ENABLED` | `iBeseech`, `development`, `info`, `true` |
 | `NODE_VERSION`, `NODE_EXTRA_CA_CERTS` | `24.22.3`, `/etc/secrets/supabase-ca.pem`. Keep the existing Supabase CA secret file. npm is pinned to `11.19.1` by the repository. |
-| `APPROVED_DEPLOY_SHA` | `4f8dafb46c22070e318ab11c59c8dc9045ff4c43` after the exact deployment gate is met. |
+| `APPROVED_DEPLOY_SHA` | `d425094c27128fdc5703db3f78cdb5884be367d5` after the exact deployment gate is met. |
 | `LIMIT_USER` | `2` |
 | `PUBLIC_REGISTRATION_ALLOWED`, `AUTH_EMAIL_AVAILABLE`, `AUTH_PASSWORD_SIGNIN_AVAILABLE`, `AUTH_OTP_SIGNIN_AVAILABLE`, `AUTH_GOOGLE_AVAILABLE`, `AUTH_FACEBOOK_AVAILABLE`, `AUTH_PHONE_AVAILABLE`, `PHONE_CONFIRMATION_AVAILABLE` | All `false` for initial hosted startup and until the authorization and verification gates are satisfied. |
 | `AUTH_SESSION_KEY_VERSION`, `AUTH_SESSION_PREVIOUS_KEYS` | `v1`. Leave previous keys unset with no approved prior keyring. |
 | `AUTH_SUPABASE_SIGNING_ALGORITHMS`, `AUTH_SUPABASE_ENVIRONMENT_CLAIM` | `ES256`, `ibeseech_environment`. Verify actual claims in the managed validation window. |
-| `AUTH_SUPABASE_AUDIENCE`, `AUTH_TRUSTED_PROXY_CIDRS` | Leave unset for disabled startup while unverified. Set the exact verified token audience and comma-separated verified immediate peer CIDRs before authorization to enable auth. |
+| `AUTH_SUPABASE_AUDIENCE` | `authenticated`, verified against signed password and refresh tokens. |
+| `AUTH_TRUSTED_PROXY_CIDRS`, `AUTH_TRUSTED_INGRESS` | Both blank while live verification is pending. Use authoritative peer CIDRs or the reviewed `render-free-edge` mode, according to the verified environment. Select only one. |
 | HTTP resource settings | Retain the approved `HTTP_*` limits, if explicitly set. Otherwise the candidate uses the protected defaults in the template. |
 | Protected capability and emergency inputs | Keep `ADMIN_GATEWAY_ENABLED` and unrelated feature availability false. Preserve the approved `EMERGENCY_ADMIN_OFF` and `EMERGENCY_WRITES_OFF` settings. |
-| `PORT`, `RENDER`, `RENDER_GIT_COMMIT` | Render provides these. |
+| `PORT`, `RENDER`, `RENDER_GIT_COMMIT`, `RENDER_SERVICE_TYPE`, `RENDER_EXTERNAL_HOSTNAME` | Render provides these. |
 
 Keep the complete `.env`, `DIRECT_DATABASE_URL`, bootstrap and migration credentials, and Founder Center variables out of Render. Keep unrelated capability flags disabled. The protected emergency kill switches remain available under existing operating procedures.
 

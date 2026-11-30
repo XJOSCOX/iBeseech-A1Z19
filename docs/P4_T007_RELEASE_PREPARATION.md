@@ -29,6 +29,7 @@ Before approval, verify legitimate restore/retry behavior and preserve access to
 | Inputs | Authority and validation |
 |---|---|
 | `AUTH_TRUSTED_PROXY_CIDRS` | Comma-separated verified dedicated immediate Render peer CIDRs. Confirm header overwrite and no reachable path that permits caller-controlled attribution. |
+| `AUTH_TRUSTED_INGRESS` | Optional `render-free-edge` alternative for the verified public-only Development service. Do not combine with proxy CIDRs. [Managed ingress verification](P4_T007_FINAL_HOSTED_VERIFICATION.md#render-trusted-ingress-verification) |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Existing dedicated Development project API origin and matching project keys. Grant the provisioning secret only to the authorized server. Keep all values out of evidence. |
 | `AUTH_SUPABASE_ISSUER`, `AUTH_SUPABASE_AUDIENCE`, `AUTH_SUPABASE_SIGNING_ALGORITHMS`, `AUTH_SUPABASE_ENVIRONMENT_CLAIM` | Exact matching Auth issuer and audience, current approved asymmetric algorithm allowlist, and reviewed signed top-level claim. Match the trusted environment to `development`. Verify the actual contract separately before applying. |
 | `AUTH_SESSION_KEY_VERSION`, `AUTH_SESSION_DIGEST_KEY`, `AUTH_SESSION_CUSTODY_KEY`, `AUTH_REGISTRATION_BINDING_KEY` | Unique active version and three independent 32-byte keys per environment. Digest, encrypted provider custody and registration binding have distinct purposes. |
