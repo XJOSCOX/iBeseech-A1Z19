@@ -20,6 +20,10 @@ interface StaffOptions {
   readonly tokenSeconds: number;
   readonly idleSeconds: number;
   readonly lifetimeSeconds: number;
+  readonly registration?: {
+    readonly maximum?: number | undefined;
+    readonly available: boolean;
+  };
 }
 
 interface Reply {
@@ -258,5 +262,45 @@ export class StaffGateway {
       session: this.sessionKey(token),
       invitation: this.crypto.digest('invitation', invitation),
     });
+  }
+
+  async admin(
+    token: string,
+    operation: string,
+    input: Record<string, unknown> = {},
+  ) {
+    if (!opaque.test(token)) return denied;
+    if (
+      operation.startsWith('member.') ||
+      operation.startsWith('registration.')
+    ) {
+      const { rows } = await this.pool.query<{
+        result: { ok: boolean } & Record<string, unknown>;
+      }>(
+        "SELECT ibeseech.staff_member_admin_api('local',$1,$2,$3::jsonb,$4,$5) AS result",
+        [
+          this.sessionKey(token),
+          operation,
+          JSON.stringify(input),
+          this.options.registration?.maximum ?? null,
+          this.options.registration?.available ?? false,
+        ],
+      );
+      return rows[0]?.result ?? denied;
+    }
+    const query = typeof input.query === 'string' ? input.query : '';
+    const email = staffEmail(query);
+    const { rows } = await this.pool.query<{
+      result: { ok: boolean } & Record<string, unknown>;
+    }>("SELECT ibeseech.staff_admin_api('local',$1,$2,$3::jsonb) AS result", [
+      this.sessionKey(token),
+      operation,
+      JSON.stringify({
+        ...input,
+        query: email ? '@' : query,
+        emailDigest: email ? this.crypto.digest('email', email) : undefined,
+      }),
+    ]);
+    return rows[0]?.result ?? denied;
   }
 }

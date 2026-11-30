@@ -4,7 +4,7 @@ D140 keeps the private Founder Center in the existing iBeseech repository. The l
 
 ## Workspace and commands
 
-D203 and D204 add the local staff gateway alongside the existing navigation and appearance system. Only the approved loopback address serves this runtime. Protected pages require a current staff session. The existing placeholders continue to define the boundary for future roles, packages and member administration. [T002 scope and controls](Tasks/Completed/P5-T002.md)
+D203 and D204 add the local staff gateway alongside the existing navigation and appearance system. Only the approved loopback address serves this runtime. Protected pages require a current staff session. D206 and D207 authorize local staff, packages, audit, members and registration administration. [T002 scope and controls](Tasks/Completed/P5-T002.md)
 
 ### Local staff setup
 
@@ -12,6 +12,9 @@ D203 and D204 add the local staff gateway alongside the existing navigation and 
 2. Configure the private Local profile with the existing `ADMIN_GATEWAY_ENABLED` and `ADMIN_GATEWAY_PATH` and the local-only `ADMIN_STAFF_DATABASE_URL` and `ADMIN_STAFF_CRYPTO_KEY`. Use a loopback connection for `ibeseech_staff_runtime` and an independently generated canonical unpadded 32-byte base64url key. The safe template uses empty credential placeholders and leaves the gateway disabled.
 3. Build from the repository root. The local operator invokes `node --env-file=.env database/dist/src/staff-bootstrap.js` with private standard input containing the Founder email and a CSPRNG-generated 32-byte base64url invitation in the fields `email` and `invitation`. Keep this input outside Git, shell history and logs. Bootstrap requires the dedicated loopback migration connection. It returns status only.
 4. Start Founder Center with the workspace command, privately navigate to the configured entry and accept the invitation. Establish TOTP before attempting to redeem the gateway entry. The UI displays recovery codes once. Founder continuity and emergency recovery remain separately gated. To reestablish recent authentication for an authorized action, reopen the private entry and complete sign-in again.
+5. In the same Local profile, use the existing `LIMIT_USER` and `PUBLIC_REGISTRATION_ALLOWED` settings for the member API and Founder Center. The ceiling and environment gate are read-only in Founder Center. Configuration publishes separately approved changes to the existing operational policy row. Protected publication requires a distinct reviewer, recent MFA and an up-to-date policy revision. Test proposed changes only against the disposable Local database.
+
+Staff includes the directory, invitations, role and session actions, grants and effective access. Packages includes the fifteen predefined packages plus custom drafts, review, publication and version history. Audit Logs displays scoped records and integrity verification. Members provides an ID-based directory and minimum necessary account details. Configuration shows registration counts, the environment ceiling, operational capacity and policy history.
 
 Run these from the repository root using Node.js 24.22.3 and npm 11.19.1.
 

@@ -14,6 +14,11 @@ import {
 } from '@/features/access/server';
 import { StaffSignIn } from '@/features/access/sign-in';
 import { StaffAccessRequired } from '@/features/access/session-controls';
+import { StaffAdministration } from '@/features/admin/staff';
+import { PackageAdministration } from '@/features/admin/packages';
+import { AuditAdministration } from '@/features/admin/audit';
+import { MemberAdministration } from '@/features/admin/members';
+import { RegistrationAdministration } from '@/features/admin/registration';
 
 type SectionProps = { params: Promise<{ section: string }> };
 
@@ -31,13 +36,9 @@ export default async function SectionPage({ params }: SectionProps) {
     return <StaffSignIn entry={entry} />;
   const destination = navigation.find(({ slug }) => slug === section);
   if (!destination || !destination.slug) notFound();
-  if (!(await protectedStaff())) return <StaffAccessRequired />;
-  const details =
-    section === 'legal'
-      ? text.placeholder.legal
-      : section === 'configuration'
-        ? text.placeholder.configuration
-        : [];
+  const staff = await protectedStaff();
+  if (!staff) return <StaffAccessRequired />;
+  const details = section === 'legal' ? text.placeholder.legal : [];
   return (
     <FounderShell name={founderConfig.application}>
       <section aria-labelledby="section-title">
@@ -47,6 +48,16 @@ export default async function SectionPage({ params }: SectionProps) {
         </header>
         {section === 'settings' ? (
           <Preferences />
+        ) : section === 'staff' ? (
+          <StaffAdministration founder={staff.role === 'founder'} />
+        ) : section === 'packages' ? (
+          <PackageAdministration actorId={staff.staff ?? ''} />
+        ) : section === 'audit-logs' ? (
+          <AuditAdministration />
+        ) : section === 'members' ? (
+          <MemberAdministration />
+        ) : section === 'configuration' ? (
+          <RegistrationAdministration />
         ) : (
           <Card>
             <EmptyState icon={<LockKeyhole />} title={text.placeholder.title}>

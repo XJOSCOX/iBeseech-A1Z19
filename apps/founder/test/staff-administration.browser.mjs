@@ -1,0 +1,254 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+
+export async function verifyStaffAdministration(
+  t,
+  { gateway, founderSession, openStaff, browserKey },
+) {
+  const call = (op, input = {}) => gateway.admin(founderSession, op, input);
+  const department = randomUUID();
+  const invited = await gateway.invite(
+    founderSession,
+    'admin@fixture.invalid',
+    'administrator',
+    department,
+  );
+  assert.equal(invited.ok, true);
+  const administrator = await openStaff(
+    'admin@fixture.invalid',
+    invited.invitation,
+    browserKey,
+  );
+  const adminSession = administrator.token;
+  const admin = (op, input = {}) => gateway.admin(adminSession, op, input);
+  const staffId = (await gateway.session(adminSession)).staff;
+  const extra = await gateway.invite(
+    founderSession,
+    'review@fixture.invalid',
+    'reviewer',
+    department,
+  );
+  assert.equal(extra.ok, true);
+  const reviewer = await openStaff(
+    'review@fixture.invalid',
+    extra.invitation,
+    browserKey,
+  );
+  const reviewerId = (await gateway.session(reviewer.token)).staff;
+
+  await t.test(
+    'scoped search, delegated administration and immediate staff revocation',
+    async () => {
+      assert.equal(
+        (await call('staff.list', { query: 'admin@fixture.invalid' })).rows[0]
+          ?.id,
+        staffId,
+      );
+      assert.equal((await admin('staff.detail', { id: reviewerId })).ok, false);
+      assert.equal(
+        (
+          await call('grant.issue', {
+            id: staffId,
+            capability: 'staff.effective.view',
+            scope: 'department',
+            scopeId: department,
+          })
+        ).ok,
+        true,
+      );
+      assert.equal((await admin('staff.detail', { id: reviewerId })).ok, true);
+      assert.equal(
+        (await admin('staff.role', { id: staffId, role: 'administrator' })).ok,
+        false,
+      );
+      assert.equal(
+        (
+          await admin('grant.issue', {
+            id: reviewerId,
+            capability: 'audit.records.view',
+            scope: 'global',
+          })
+        ).ok,
+        false,
+      );
+      assert.equal(
+        (
+          await call('grant.issue', {
+            id: staffId,
+            capability: 'security.session.revoke',
+            scope: 'department',
+            scopeId: department,
+          })
+        ).ok,
+        true,
+      );
+      assert.equal(
+        (await admin('staff.sessions', { id: reviewerId })).ok,
+        true,
+      );
+      assert.equal((await gateway.session(reviewer.token)).ok, false);
+      assert.equal(
+        (await call('staff.role', { id: reviewerId, role: 'moderator' })).ok,
+        true,
+      );
+      assert.equal((await call('staff.disable', { id: reviewerId })).ok, true);
+      assert.equal((await call('staff.enable', { id: reviewerId })).ok, true);
+    },
+  );
+
+  await t.test(
+    'independent package review, publication, versioning and multiple assignments',
+    async () => {
+      const before = await call('packages.list');
+      assert.equal(before.rows.filter((row) => row.predefined).length, 15);
+      assert.equal(
+        (await call('catalog')).rows.find(
+          (row) => row.id === 'finance.refund.authorize',
+        )?.enabled,
+        false,
+      );
+      assert.equal(
+        (
+          await call('grant.issue', {
+            id: reviewerId,
+            capability: 'finance.refund.authorize',
+            scope: 'global',
+          })
+        ).ok,
+        false,
+      );
+      assert.equal(
+        (
+          await call('grant.issue', {
+            id: staffId,
+            capability: 'staff.package.approve',
+            scope: 'global',
+          })
+        ).ok,
+        true,
+      );
+      const created = await call('package.draft', {
+        key: 'custom-fixture-review',
+        capabilities: ['audit.records.view'],
+      });
+      assert.equal(created.ok, true);
+      const row = (await call('packages.list', { query: 'fixture-review' }))
+        .rows[0];
+      const v = (await call('package.detail', { id: row.id })).versions[0];
+      const input = { id: row.id, version: v.id };
+      assert.equal((await call('package.approve', input)).ok, false);
+      assert.equal((await call('package.publish', input)).ok, false);
+      assert.equal((await admin('package.approve', input)).ok, true);
+      assert.equal((await admin('package.publish', input)).ok, false);
+      assert.equal((await call('package.publish', input)).ok, true);
+      const auditor = before.rows.find((item) => item.key === 'auditor');
+      assert.equal(
+        (
+          await call('package.draft', {
+            id: auditor.id,
+            capabilities: ['audit.records.view'],
+          })
+        ).ok,
+        true,
+      );
+      const auditV = (await call('package.detail', { id: auditor.id }))
+        .versions[0];
+      assert.equal(
+        (await admin('package.approve', { id: auditor.id, version: auditV.id }))
+          .ok,
+        true,
+      );
+      assert.equal(
+        (await call('package.publish', { id: auditor.id, version: auditV.id }))
+          .ok,
+        true,
+      );
+      for (const version of [v.id, auditV.id])
+        assert.equal(
+          (
+            await call('grant.issue', {
+              id: reviewerId,
+              version,
+              scope: 'global',
+            })
+          ).ok,
+          true,
+        );
+      const next = (await call('staff.detail', { id: reviewerId })).effective;
+      assert.equal(
+        next.filter((grant) => grant.capability === 'audit.records.view')
+          .length,
+        2,
+      );
+      assert.equal(
+        (await call('package.detail', { id: row.id })).pinnedStaff,
+        1,
+      );
+      assert.equal(
+        (
+          await call('package.duplicate', {
+            ...input,
+            key: 'custom-fixture-copy',
+          })
+        ).ok,
+        true,
+      );
+      assert.equal((await call('package.disable', { id: row.id })).ok, true);
+      const remaining = (await call('staff.detail', { id: reviewerId }))
+        .effective;
+      assert.equal(
+        remaining.filter((grant) => grant.capability === 'audit.records.view')
+          .length,
+        1,
+      );
+      assert.equal((await call('package.archive', { id: row.id })).ok, true);
+      const detail = await call('staff.detail', { id: reviewerId });
+      const grant = detail.grants.find((item) => item.version === auditV.id);
+      assert.equal((await call('grant.revoke', { id: grant.id })).ok, true);
+      assert.deepEqual(
+        (await call('staff.detail', { id: reviewerId })).effective,
+        [],
+      );
+      assert.equal((await call('audit.verify')).verified, true);
+      assert.ok(
+        (
+          await call('audit.list', {
+            query: 'staff.package',
+            status: 'applied',
+          })
+        ).rows.length >= 1,
+      );
+    },
+  );
+}
+
+export async function verifyAdminScreens(page, origin) {
+  await page.goto(origin + '/staff');
+  await page.getByRole('heading', { name: 'Staff', exact: true }).waitFor();
+  await page
+    .getByLabel('Staff ID, role, or exact email')
+    .fill('admin@fixture.invalid');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page
+    .getByRole('table')
+    .getByText('administrator', { exact: true })
+    .waitFor();
+  await page.getByRole('button', { name: 'Invitations', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Create invitation', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Create invitation' });
+  await dialog.getByLabel('Staff email').fill('browser@fixture.invalid');
+  await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await page.getByText('Share this code privately', { exact: false }).waitFor();
+  await page.goto(origin + '/packages');
+  await page.getByRole('button', { name: 'Auditor', exact: true }).click();
+  await page
+    .getByRole('heading', { name: 'Version history', exact: true })
+    .waitFor();
+  await page.goto(origin + '/audit-logs');
+  await page
+    .getByRole('button', { name: 'Verify audit integrity', exact: true })
+    .click();
+  await page.getByText('Audit chain verified.', { exact: true }).waitFor();
+}

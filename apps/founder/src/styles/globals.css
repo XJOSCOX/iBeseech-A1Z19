@@ -1,5 +1,73 @@
 @import 'tailwindcss';
 
+.admin-surface {
+  padding: var(--space-5);
+  margin-block: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.admin-surface h2,
+.admin-surface h3 {
+  font-weight: 650;
+  margin-block: var(--space-4) var(--space-2);
+}
+.admin-tools,
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+.admin-tools label,
+.admin-form label {
+  display: grid;
+  gap: var(--space-1);
+}
+.admin-form {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+.admin-table {
+  overflow-x: auto;
+}
+.admin-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.admin-table th,
+.admin-table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.admin-table th {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.admin-table pre {
+  max-width: 32rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-state {
+  color: var(--muted);
+  padding-block: var(--space-3);
+}
+.admin-status {
+  border-radius: var(--radius-round);
+  background: var(--secondary);
+  padding: var(--space-1) var(--space-2);
+}
+.admin-reference {
+  overflow-wrap: anywhere;
+  font-family: monospace;
+}
+
 .staff-access {
   display: grid;
   min-height: 100dvh;
@@ -720,4 +788,15 @@ thead {
   :root {
     --motion-fast: 0ms;
   }
+}
+.admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+.admin-metrics dd {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }

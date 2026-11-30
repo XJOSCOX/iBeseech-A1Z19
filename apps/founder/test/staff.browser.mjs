@@ -12,6 +12,14 @@ import pg from 'pg';
 import { StaffGateway, staffToken } from '@ibeseech/database/staff';
 import { staffTotp } from '../../../database/dist/src/staff-crypto.js';
 import { verifyFounderShell } from './founder.browser.mjs';
+import {
+  verifyAdminScreens,
+  verifyStaffAdministration,
+} from './staff-administration.browser.mjs';
+import {
+  verifyMemberAdministration,
+  verifyMemberScreens,
+} from './member-registration.browser.mjs';
 
 const database = 'staff_fixture';
 const origin = 'http://127.0.0.1:3200';
@@ -153,12 +161,15 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 5);
+        assert.equal(migrations.length, 7);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 4).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
         const before = psql(database, 'SELECT id FROM ibeseech.accounts');
-        psql(database, 'SET ROLE ibeseech_migrator;\n' + migrations[4]);
+        psql(
+          database,
+          'SET ROLE ibeseech_migrator;\n' + migrations.slice(4).join('\n'),
+        );
         assert.equal(
           psql(database, 'SELECT id FROM ibeseech.accounts'),
           before,
@@ -177,12 +188,20 @@ test(
         has_function_privilege('ibeseech_runtime','ibeseech.staff_api(text,text,jsonb)','EXECUTE'),
         has_table_privilege('${fixtureRole}','ibeseech.staff_credentials','SELECT'),
         has_function_privilege('${fixtureRole}','ibeseech.staff_bootstrap(text,text,text)','EXECUTE'),
-        has_function_privilege('${fixtureRole}','ibeseech.authorization_assign_role(text,uuid,uuid,text,boolean,timestamptz)','EXECUTE');`,
+        has_function_privilege('${fixtureRole}','ibeseech.authorization_assign_role(text,uuid,uuid,text,boolean,timestamptz)','EXECUTE'),
+        has_function_privilege('ibeseech_runtime','ibeseech.staff_member_admin_api(text,text,text,jsonb,bigint,boolean)','EXECUTE'),
+        has_table_privilege('${fixtureRole}','ibeseech.registration_policy_proposals','SELECT'),
+        has_table_privilege('${fixtureRole}','ibeseech.accounts','SELECT'),
+        has_table_privilege('${fixtureRole}','ibeseech.admission_policy','UPDATE');`,
           ),
-          'f|f|f|f',
+          'f|f|f|f|f|f|f|f',
         );
       });
-      gateway = new StaffGateway({ ...config, databaseUrl: databaseUrl.href });
+      gateway = new StaffGateway({
+        ...config,
+        databaseUrl: databaseUrl.href,
+        registration: { maximum: 4, available: true },
+      });
       const founderEmail = 'founder@fixture.invalid';
       const memberEmail = 'staff@fixture.invalid';
       const browserKey = staffToken();
@@ -320,6 +339,31 @@ test(
             ).rows[0].ok,
             false,
           );
+        },
+      );
+      await t.test(
+        'T003 staff, permissions and package enforcement',
+        async (administration) => {
+          await verifyStaffAdministration(administration, {
+            gateway,
+            founderSession,
+            openStaff,
+            browserKey,
+          });
+          await pool.query('DELETE FROM ibeseech.staff_rate_windows');
+        },
+      );
+      await t.test(
+        'T004 member isolation and registration administration',
+        async (administration) => {
+          await verifyMemberAdministration(administration, {
+            gateway,
+            founderSession,
+            openStaff,
+            browserKey,
+            pool,
+          });
+          await pool.query('DELETE FROM ibeseech.staff_rate_windows');
         },
       );
       await t.test(
@@ -545,6 +589,8 @@ test(
                 ...process.env,
                 NEXT_TELEMETRY_DISABLED: '1',
                 APP_ENV: 'local',
+                LIMIT_USER: '4',
+                PUBLIC_REGISTRATION_ALLOWED: 'true',
                 ADMIN_GATEWAY_ENABLED: 'true',
                 ADMIN_GATEWAY_PATH: privateEntry,
                 ADMIN_STAFF_DATABASE_URL: databaseUrl.href,
@@ -572,6 +618,18 @@ test(
             headers: { origin: 'http://different.invalid' },
           });
           assert.equal(denied.status(), 403);
+          const unauthenticated = await visitor.request.post(
+            origin + '/api/staff',
+            {
+              data: {
+                action: 'admin',
+                operation: 'registration.publish',
+                input: {},
+              },
+              headers: { origin },
+            },
+          );
+          assert.equal(unauthenticated.status(), 403);
           await page.goto(origin + privateEntry);
           await page.getByLabel('Email').fill(memberEmail);
           await page
@@ -715,6 +773,41 @@ test(
         },
       );
 
+      await t.test('Protected administration screens', async (screens) => {
+        const admin = await browser.newContext();
+        try {
+          await pool.query(`UPDATE ibeseech.staff_credentials c SET last_step=-1
+            FROM ibeseech.authorization_staff s WHERE s.id=c.staff_id AND s.primary_role='founder'`);
+          await pool.query('DELETE FROM ibeseech.staff_rate_windows');
+          const page = await admin.newPage();
+          page.setDefaultTimeout(10_000);
+          await page.goto(origin + privateEntry);
+          await page.getByLabel('Email').fill(founderEmail);
+          await page
+            .getByLabel('Password', { exact: true })
+            .fill(localPassword);
+          await page
+            .getByRole('button', { name: 'Sign in', exact: true })
+            .click();
+          await page.getByLabel('Authenticator code').fill(totp(founderKey));
+          await page
+            .getByRole('button', { name: 'Verify authenticator' })
+            .click();
+          await page
+            .getByRole('heading', { name: 'Overview', exact: true })
+            .waitFor();
+          await screens.test(
+            'T003 protected staff administration screens',
+            () => verifyAdminScreens(page, origin),
+          );
+          await screens.test(
+            'T004 member and registration browser workflow',
+            () => verifyMemberScreens(page, origin),
+          );
+        } finally {
+          await admin.close();
+        }
+      });
       await t.test(
         'audit checkpoint survives backup and restore without runtime audit access',
         () => {

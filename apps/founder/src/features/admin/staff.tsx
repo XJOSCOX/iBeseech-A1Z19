@@ -1,0 +1,480 @@
+'use client';
+
+import { useState } from 'react';
+import { Button, Checkbox, Select, TextInput } from '@/components/ui/controls';
+import { staffRequest } from '@/features/access/client';
+import {
+  command,
+  Confirm,
+  items,
+  ListView,
+  obj,
+  pageSize,
+  ScopeFields,
+  Status,
+  str,
+  Table,
+  useAdmin,
+  useList,
+  values,
+  when,
+} from './shared';
+
+export function StaffAdministration({ founder }: { founder: boolean }) {
+  const [tab, setTab] = useState('Directory');
+  const [selected, setSelected] = useState('');
+  const [invitation, setInvitation] = useState('');
+  const [revision, setRevision] = useState(0);
+  const staff = useList();
+  const inviteList = useList();
+  const [grantOffset, setGrantOffset] = useState(0);
+  const [packageGrant, setPackageGrant] = useState(false);
+  const list = useAdmin(
+    tab === 'Directory'
+      ? 'staff.list'
+      : tab === 'Invitations'
+        ? 'invitation.list'
+        : 'catalog',
+    tab === 'Invitations'
+      ? { offset: inviteList.offset }
+      : { query: staff.query, status: staff.status, offset: staff.offset },
+    revision,
+  );
+  const detail = useAdmin(
+    'staff.detail',
+    { id: selected || undefined, offset: grantOffset },
+    revision,
+  );
+  const catalog = useAdmin('catalog', {}, revision);
+  const [packageQuery, setPackageQuery] = useState('');
+  const packages = useAdmin('packages.list', { query: packageQuery }, revision);
+  const current = obj(detail?.staff);
+  const refresh = () => setRevision((value) => value + 1);
+  const canRole = current.canRole === true;
+  const canGrant = current.canGrant === true;
+  const [selectedPackage, setSelectedPackage] = useState('');
+  const versions = useAdmin(
+    'package.detail',
+    { id: selectedPackage || undefined },
+    revision,
+  );
+
+  return (
+    <>
+      <div className="admin-actions" aria-label="Staff administration views">
+        {['Directory', 'Invitations', 'Permissions'].map((view) => (
+          <Button
+            key={view}
+            aria-pressed={tab === view}
+            variant={tab === view ? 'primary' : 'secondary'}
+            onClick={() => {
+              setTab(view);
+              setSelected('');
+              setInvitation('');
+            }}
+          >
+            {view}
+          </Button>
+        ))}
+      </div>
+      {tab === 'Directory' && (
+        <ListView
+          state={staff}
+          result={list}
+          label="Staff ID, role, or exact email"
+          statuses={['active', 'pending', 'disabled', 'expired']}
+          empty="No staff match these filters."
+          columns={[
+            {
+              label: 'Staff ID',
+              cell: (row) => (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSelected(str(row.id));
+                    setGrantOffset(0);
+                  }}
+                >
+                  {str(row.id)}
+                </Button>
+              ),
+            },
+            { label: 'Role', cell: (row) => str(row.role) },
+            {
+              label: 'Status',
+              cell: (row) => (
+                <span className="admin-status">{str(row.status)}</span>
+              ),
+            },
+            { label: 'Department', cell: (row) => str(row.department) || '—' },
+          ]}
+        />
+      )}
+      {tab === 'Invitations' && (
+        <div className="admin-surface">
+          {list?.canInvite === true && (
+            <Confirm
+              title="Create invitation"
+              onSubmit={(form) => staffRequest('invite', values(form))}
+              onDone={(result) => {
+                setInvitation(str(result.invitation));
+                refresh();
+              }}
+            >
+              <label>
+                Staff email
+                <TextInput name="email" type="email" required />
+              </label>
+              <label>
+                Role
+                <Select name="role">
+                  {(founder
+                    ? ['reviewer', 'moderator', 'administrator']
+                    : ['reviewer', 'moderator']
+                  ).map((role) => (
+                    <option key={role}>{role}</option>
+                  ))}
+                </Select>
+              </label>
+              <label>
+                Department reference
+                <TextInput name="department" />
+              </label>
+            </Confirm>
+          )}
+          {invitation && (
+            <p role="status">
+              Share this code privately with the intended recipient.{' '}
+              <code>{invitation}</code>
+            </p>
+          )}
+          <Status result={list}>
+            <Table
+              data={items(list?.rows).slice(0, pageSize)}
+              empty="No invitations in this scope."
+              columns={[
+                { label: 'Role', cell: (row) => str(row.role) },
+                { label: 'Status', cell: (row) => str(row.status) },
+                {
+                  label: 'Department',
+                  cell: (row) => str(row.department) || '—',
+                },
+                { label: 'Expires', cell: (row) => when(row.expires) },
+                {
+                  label: 'Action',
+                  cell: (row) =>
+                    row.canRevoke === true && (
+                      <Confirm
+                        title="Revoke invitation"
+                        onSubmit={() =>
+                          command('invitation.revoke', { id: row.id })
+                        }
+                        onDone={refresh}
+                      >
+                        <p>Revoke this pending invitation?</p>
+                      </Confirm>
+                    ),
+                },
+              ]}
+            />
+            <div className="admin-actions">
+              <Button
+                variant="secondary"
+                disabled={!inviteList.offset}
+                onClick={() =>
+                  inviteList.setOffset(inviteList.offset - pageSize)
+                }
+              >
+                Previous
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={items(list?.rows).length <= pageSize}
+                onClick={() =>
+                  inviteList.setOffset(inviteList.offset + pageSize)
+                }
+              >
+                Next
+              </Button>
+            </div>
+          </Status>
+        </div>
+      )}
+      {tab === 'Permissions' && (
+        <div className="admin-surface">
+          <Status result={list}>
+            <Table
+              data={items(list?.rows)}
+              empty="No registered permissions."
+              columns={[
+                { label: 'Permission', cell: (row) => str(row.id) },
+                {
+                  label: 'Availability',
+                  cell: (row) =>
+                    row.enabled === true
+                      ? 'Available'
+                      : 'Reserved for later work',
+                },
+                {
+                  label: 'Eligible roles',
+                  cell: (row) =>
+                    Array.isArray(row.roles) ? row.roles.join(', ') : '—',
+                },
+                {
+                  label: 'Authentication',
+                  cell: (row) =>
+                    row.recent === true
+                      ? 'Recent MFA'
+                      : 'Current staff session',
+                },
+              ]}
+            />
+          </Status>
+        </div>
+      )}
+      {selected && (
+        <div className="admin-surface">
+          <Status result={detail}>
+            <h2>Staff account</h2>
+            <p className="admin-reference">{selected}</p>
+            <p>
+              {str(current.role)} · {str(current.status)}
+            </p>
+            <div className="admin-actions">
+              {canRole && current.status === 'active' && (
+                <>
+                  <Confirm
+                    title="Change role"
+                    onSubmit={(form) =>
+                      command('staff.role', { id: selected, ...values(form) })
+                    }
+                    onDone={refresh}
+                  >
+                    <label>
+                      New role
+                      <Select name="role" defaultValue={str(current.role)}>
+                        {(founder
+                          ? ['reviewer', 'moderator', 'administrator']
+                          : ['reviewer', 'moderator']
+                        ).map((role) => (
+                          <option key={role}>{role}</option>
+                        ))}
+                      </Select>
+                    </label>
+                    <label>
+                      Role expires at
+                      <TextInput type="datetime-local" name="expiresAt" />
+                    </label>
+                  </Confirm>
+                  <Confirm
+                    title="Disable staff access"
+                    onSubmit={() => command('staff.disable', { id: selected })}
+                    onDone={refresh}
+                  >
+                    <p>
+                      Disable this staff account and revoke its active sessions
+                      and grants?
+                    </p>
+                  </Confirm>
+                </>
+              )}
+              {canRole && current.status !== 'active' && (
+                <Confirm
+                  title="Enable staff access"
+                  onSubmit={(form) =>
+                    command('staff.enable', { id: selected, ...values(form) })
+                  }
+                  onDone={refresh}
+                >
+                  <label>
+                    Role expires at
+                    <TextInput type="datetime-local" name="expiresAt" />
+                  </label>
+                </Confirm>
+              )}
+              {current.canRevokeSessions === true && (
+                <Confirm
+                  title="Revoke staff sessions"
+                  onSubmit={() => command('staff.sessions', { id: selected })}
+                  onDone={refresh}
+                >
+                  <p>Revoke all sessions for this staff account?</p>
+                </Confirm>
+              )}
+              {canGrant && (
+                <Confirm
+                  title="Assign access"
+                  onDone={refresh}
+                  onSubmit={(form) =>
+                    command('grant.issue', { id: selected, ...values(form) })
+                  }
+                >
+                  <label>
+                    Assignment type
+                    <Select
+                      value={packageGrant ? 'package' : 'direct'}
+                      onChange={(event) =>
+                        setPackageGrant(event.target.value === 'package')
+                      }
+                    >
+                      <option value="direct">Direct permission</option>
+                      <option value="package">Published package</option>
+                    </Select>
+                  </label>
+                  {packageGrant ? (
+                    <>
+                      <label>
+                        Search packages
+                        <TextInput
+                          value={packageQuery}
+                          onChange={(event) =>
+                            setPackageQuery(event.target.value)
+                          }
+                        />
+                      </label>
+                      <label>
+                        Package
+                        <Select
+                          value={selectedPackage}
+                          onChange={(event) =>
+                            setSelectedPackage(event.target.value)
+                          }
+                          required
+                        >
+                          <option value="">Choose package</option>
+                          {items(packages?.rows).map((row) => (
+                            <option key={str(row.id)} value={str(row.id)}>
+                              {str(row.key)}
+                            </option>
+                          ))}
+                        </Select>
+                      </label>
+                      <label>
+                        Published version
+                        <Select name="version" required>
+                          <option value="">Choose version</option>
+                          {items(versions?.versions)
+                            .filter((row) => row.publishedAt && !row.retiredAt)
+                            .map((row) => (
+                              <option key={str(row.id)} value={str(row.id)}>
+                                Version {String(row.version)}
+                              </option>
+                            ))}
+                        </Select>
+                      </label>
+                    </>
+                  ) : (
+                    <label>
+                      Permission
+                      <Select name="capability" required>
+                        <option value="">Choose permission</option>
+                        {items(catalog?.rows)
+                          .filter(
+                            (row) =>
+                              row.enabled === true &&
+                              Array.isArray(row.roles) &&
+                              row.roles.includes(current.role),
+                          )
+                          .map((row) => (
+                            <option key={str(row.id)}>{str(row.id)}</option>
+                          ))}
+                      </Select>
+                    </label>
+                  )}
+                  <ScopeFields />
+                  <label>
+                    Expires at
+                    <TextInput type="datetime-local" name="expiresAt" />
+                  </label>
+                  {founder && (
+                    <Checkbox name="mayDelegate" value="true">
+                      Allow explicit delegation
+                    </Checkbox>
+                  )}
+                </Confirm>
+              )}
+            </div>
+            <h3>Effective permissions</h3>
+            <Table
+              data={items(detail?.effective)}
+              empty="No active scoped grants."
+              columns={[
+                { label: 'Permission', cell: (row) => str(row.capability) },
+                { label: 'Source', cell: (row) => str(row.source) },
+                {
+                  label: 'Scope',
+                  cell: (row) =>
+                    [row.scope, row.scopeId].filter(Boolean).join(' · '),
+                },
+                { label: 'Expires', cell: (row) => when(row.expiresAt) },
+              ]}
+            />
+            <h3>Assignment history</h3>
+            <Table
+              data={items(detail?.grants).slice(0, pageSize)}
+              empty="No grant history."
+              columns={[
+                {
+                  label: 'Assignment',
+                  cell: (row) => str(row.capability) || str(row.version),
+                },
+                { label: 'Granted by', cell: (row) => str(row.grantedBy) },
+                {
+                  label: 'Parent grant',
+                  cell: (row) => str(row.parent) || '—',
+                },
+                {
+                  label: 'Status',
+                  cell: (row) =>
+                    row.revokedAt ? 'Revoked' : when(row.expiresAt),
+                },
+                {
+                  label: 'Action',
+                  cell: (row) =>
+                    row.canRevoke === true && (
+                      <Confirm
+                        title="Revoke grant"
+                        onSubmit={() => command('grant.revoke', { id: row.id })}
+                        onDone={refresh}
+                      >
+                        <p>Revoke this assignment immediately?</p>
+                      </Confirm>
+                    ),
+                },
+              ]}
+            />
+            {(grantOffset > 0 || items(detail?.grants).length > pageSize) && (
+              <div className="admin-actions">
+                <Button
+                  variant="secondary"
+                  disabled={!grantOffset}
+                  onClick={() => setGrantOffset(grantOffset - pageSize)}
+                >
+                  Previous assignments
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={items(detail?.grants).length <= pageSize}
+                  onClick={() => setGrantOffset(grantOffset + pageSize)}
+                >
+                  Next assignments
+                </Button>
+              </div>
+            )}
+            <h3>Staff audit history</h3>
+            <Table
+              data={items(detail?.history)}
+              empty="No staff changes recorded."
+              columns={[
+                { label: 'Action', cell: (row) => str(row.action) },
+                { label: 'Actor', cell: (row) => str(row.actor) || 'System' },
+                { label: 'When', cell: (row) => when(row.at) },
+                { label: 'Outcome', cell: (row) => str(row.outcome) },
+              ]}
+            />
+          </Status>
+        </div>
+      )}
+    </>
+  );
+}

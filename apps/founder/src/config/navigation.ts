@@ -1,6 +1,8 @@
 import {
   LayoutDashboard,
   Users,
+  UsersRound,
+  Layers,
   ShieldCheck,
   Flag,
   CalendarDays,
@@ -17,6 +19,18 @@ export const navigation = [
     label: 'Overview',
     description: 'Organization overview',
     icon: LayoutDashboard,
+  },
+  {
+    slug: 'staff',
+    label: 'Staff',
+    description: 'Staff accounts, invitations, and permissions.',
+    icon: UsersRound,
+  },
+  {
+    slug: 'packages',
+    label: 'Access Packages',
+    description: 'Package versions, approvals, and assignments.',
+    icon: Layers,
   },
   {
     slug: 'members',

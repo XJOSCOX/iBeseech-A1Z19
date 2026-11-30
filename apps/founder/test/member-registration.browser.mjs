@@ -1,0 +1,259 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+
+export async function verifyMemberAdministration(
+  t,
+  { gateway, founderSession, openStaff, browserKey, pool },
+) {
+  const founder = (operation, input) =>
+    gateway.admin(founderSession, operation, input);
+  const email = 'capacity-reviewer@fixture.invalid';
+  const invite = await gateway.invite(founderSession, email, 'administrator');
+  assert.ok(invite.ok);
+  const { token } = await openStaff(email, invite.invitation, browserKey);
+  const reviewer = (operation, input) => gateway.admin(token, operation, input);
+  const staff = (await gateway.session(token)).staff;
+  const account = (await pool.query('SELECT id FROM ibeseech.accounts')).rows[0]
+    .id;
+  const another = (
+    await pool.query(
+      "INSERT INTO ibeseech.accounts(lifecycle) VALUES('SUSPENDED') RETURNING id",
+    )
+  ).rows[0].id;
+  const reference = (
+    await pool.query(`INSERT INTO ibeseech.legal_policy_references(policy_key,version,language,digest,kind)
+    VALUES('fixture','1','en',repeat('a',64),'ACCEPTANCE') RETURNING id`)
+  ).rows[0].id;
+  await pool.query(
+    "INSERT INTO ibeseech.required_legal_policies VALUES('fixture','en',$1)",
+    [reference],
+  );
+  await pool.query(
+    'UPDATE ibeseech.accounts SET eligible=true,onboarding_completed_at=clock_timestamp() WHERE id=$1',
+    [account],
+  );
+  await pool.query(
+    "INSERT INTO ibeseech.provider_identities(account_id,issuer,subject,verified_method) VALUES($1,'fixture-issuer','fixture-subject','PASSWORD')",
+    [account],
+  );
+  await pool.query(
+    'INSERT INTO ibeseech.legal_receipts(account_id,reference_id) VALUES($1,$2)',
+    [account, reference],
+  );
+  await pool.query(`INSERT INTO ibeseech.admission_policy(id,enabled,password_enabled,operational_maximum,required_policy_keys,environment)
+    VALUES(true,true,true,4,ARRAY['fixture'],'local')
+    ON CONFLICT(id) DO UPDATE SET enabled=true,password_enabled=true,operational_maximum=4,required_policy_keys=ARRAY['fixture'],environment='local'`);
+
+  await t.test(
+    'scoped directory, conflict isolation and minimum member fields',
+    async () => {
+      assert.equal((await reviewer('member.list')).ok, false);
+      const resource = randomUUID();
+      await pool.query(
+        "INSERT INTO ibeseech.authorization_resources(id,environment,scope_kind,scope_id,owner_account_id,assigned_staff_id) VALUES($1,'local','resource',$1,$2,$3)",
+        [resource, account, staff],
+      );
+      assert.equal(
+        (
+          await founder('grant.issue', {
+            id: staff,
+            capability: 'member.view',
+            scope: 'resource',
+            scopeId: resource,
+          })
+        ).ok,
+        true,
+      );
+      const list = await reviewer('member.list');
+      assert.deepEqual(
+        list.rows.map((row) => row.id),
+        [account],
+      );
+      assert.equal(
+        (await reviewer('member.detail', { id: another })).ok,
+        false,
+      );
+      const detail = await reviewer('member.detail', { id: account });
+      assert.deepEqual(Object.keys(detail.member).sort(), [
+        'eligible',
+        'id',
+        'onboardingCompletedAt',
+        'registeredAt',
+        'status',
+      ]);
+      assert.deepEqual(
+        (
+          await founder('member.list', {
+            status: 'SUSPENDED',
+            query: another.slice(0, 8),
+          })
+        ).rows.map((row) => row.id),
+        [another],
+      );
+      await pool.query(
+        "INSERT INTO ibeseech.authorization_conflicts VALUES('local',$1,$2)",
+        [resource, staff],
+      );
+      assert.equal(
+        (await reviewer('member.detail', { id: account })).ok,
+        false,
+      );
+    },
+  );
+
+  await t.test(
+    'independent publication serializes with admission, preserves sign-in and rejects stale proposals',
+    async () => {
+      assert.equal((await reviewer('registration.status')).ok, false);
+      assert.equal(
+        (
+          await founder('grant.issue', {
+            id: staff,
+            capability: 'registration.capacity.approve',
+            scope: 'global',
+          })
+        ).ok,
+        true,
+      );
+      const before = await founder('registration.status');
+      assert.equal(before.environmentMaximum, 4);
+      assert.equal(before.slots, 2);
+      assert.equal(before.effectiveOpen, true);
+      assert.equal(
+        (await founder('registration.preview', { enabled: true, maximum: 5 }))
+          .ok,
+        false,
+      );
+      const lower = {
+        enabled: false,
+        maximum: 1,
+        revision: before.policy.revision,
+      };
+      const preview = await founder('registration.preview', lower);
+      assert.equal(preview.overCapacity, true);
+      assert.equal(preview.slots, 0);
+      assert.equal((await founder('registration.propose', lower)).ok, true);
+      const id = (await founder('registration.proposals')).rows[0].id;
+      assert.equal(
+        (await founder('registration.propose', { ...lower, maximum: 0 })).ok,
+        true,
+      );
+      const stale = (await founder('registration.proposals')).rows.find(
+        (row) => row.id !== id,
+      ).id;
+      assert.equal((await founder('registration.approve', { id })).ok, false);
+      assert.equal((await founder('registration.publish', { id })).ok, false);
+      assert.equal((await reviewer('registration.approve', { id })).ok, true);
+      assert.equal((await reviewer('registration.publish', { id })).ok, false);
+      const lock = await pool.connect();
+      const attempt = randomUUID();
+      const binding = 'v1.' + 'a'.repeat(64);
+      const evidence = JSON.stringify([
+        {
+          policyKey: 'fixture',
+          referenceId: reference,
+          version: '1',
+          digest: 'a'.repeat(64),
+          kind: 'ACCEPTANCE',
+        },
+      ]);
+      try {
+        await lock.query('BEGIN');
+        const reservation = await lock.query(
+          "SELECT ibeseech.reserve_registration('local',4,$1,$2,'en',$3) AS status",
+          [attempt, binding, evidence],
+        );
+        assert.equal(reservation.rows[0].status, 'reserved');
+        let finished = false;
+        const publish = founder('registration.publish', { id }).finally(() => {
+          finished = true;
+        });
+        await delay(120);
+        assert.equal(finished, false);
+        await lock.query('COMMIT');
+        assert.equal((await publish).ok, true);
+      } finally {
+        await lock.query('ROLLBACK');
+        lock.release();
+      }
+      await pool.query(
+        "SELECT ibeseech.finish_registration('local',4,$1,$2,'en',$3,'verified','fixture-issuer','new-fixture-subject')",
+        [attempt, binding, evidence],
+      );
+      assert.equal(
+        (
+          await pool.query(
+            'SELECT state FROM ibeseech.registration_attempts WHERE id=$1',
+            [attempt],
+          )
+        ).rows[0].state,
+        'reconcile',
+      );
+      assert.equal(
+        (await reviewer('registration.approve', { id: stale })).ok,
+        false,
+      );
+      const after = await founder('registration.status');
+      assert.equal(after.overCapacity, true);
+      assert.equal(after.effectiveOpen, false);
+      assert.equal(after.admitted, 2);
+      assert.equal(after.policy.operationalMaximum, 1);
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT ibeseech.find_password_account('local','fixture-issuer','fixture-subject') AS id",
+          )
+        ).rows[0].id,
+        account,
+      );
+      const history = await founder('registration.history');
+      assert.equal(history.rows[0].before.operationalMaximum, 4);
+      assert.equal(history.rows[0].after.operationalMaximum, 1);
+      const restore = {
+        enabled: true,
+        maximum: 4,
+        revision: after.policy.revision,
+      };
+      assert.equal((await founder('registration.propose', restore)).ok, true);
+      const reopen = (await founder('registration.proposals')).rows[0].id;
+      assert.equal(
+        (await reviewer('registration.approve', { id: reopen })).ok,
+        true,
+      );
+      assert.equal(
+        (await founder('registration.publish', { id: reopen })).ok,
+        true,
+      );
+      assert.equal((await founder('registration.status')).effectiveOpen, true);
+      assert.equal((await founder('audit.verify')).verified, true);
+    },
+  );
+}
+
+export async function verifyMemberScreens(page, origin) {
+  await page.goto(origin + '/members');
+  await page.getByRole('columnheader', { name: 'Registered' }).waitFor();
+  await page.getByRole('row').nth(1).getByRole('button').click();
+  await page.getByRole('heading', { name: 'Member details' }).waitFor();
+  await page.getByRole('button', { name: 'Back to members' }).click();
+  await page.getByRole('columnheader', { name: 'Registered' }).waitFor();
+  await page.goto(origin + '/configuration');
+  await page.getByText('Environment ceiling', { exact: true }).waitFor();
+  await page.getByLabel('Proposed operational capacity').fill('2');
+  await page.getByRole('button', { name: 'Review change' }).click();
+  await page.getByRole('heading', { name: 'Projected impact' }).waitFor();
+  await page
+    .getByRole('button', { name: 'Submit for independent approval' })
+    .click();
+  await page.getByRole('dialog').waitFor();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Confirm' })
+    .click();
+  await page
+    .getByRole('cell', { name: 'Pending review', exact: true })
+    .waitFor();
+  await page.getByRole('button', { name: 'Policy history' }).click();
+  await page.getByRole('columnheader', { name: 'Published' }).waitFor();
+}

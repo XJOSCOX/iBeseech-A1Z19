@@ -21,6 +21,8 @@ export function localStaffRuntime() {
     APP_NAME: 'iBeseech',
     APP_ENV: process.env.APP_ENV ?? 'local',
     PORT: String(port),
+    LIMIT_USER: process.env.LIMIT_USER,
+    PUBLIC_REGISTRATION_ALLOWED: process.env.PUBLIC_REGISTRATION_ALLOWED,
     ADMIN_GATEWAY_ENABLED: process.env.ADMIN_GATEWAY_ENABLED,
     ADMIN_GATEWAY_PATH: process.env.ADMIN_GATEWAY_PATH,
     ADMIN_STAFF_DATABASE_URL: process.env.ADMIN_STAFF_DATABASE_URL,
@@ -32,7 +34,18 @@ export function localStaffRuntime() {
       process.env.ADMIN_SESSION_MAX_DURATION_SECONDS,
   });
   const staff = config.status === 'ready' && config.readStaffGateway();
-  if (staff) runtime = { path: staff.path, service: new StaffGateway(staff) };
+  if (staff && config.status === 'ready') {
+    runtime = {
+      path: staff.path,
+      service: new StaffGateway({
+        ...staff,
+        registration: {
+          maximum: config.registration.environmentMaximum,
+          available: config.registration.publicRegistrationAvailable,
+        },
+      }),
+    };
+  }
   return runtime;
 }
 

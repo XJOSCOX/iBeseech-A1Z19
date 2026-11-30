@@ -154,6 +154,22 @@ export async function POST(request: NextRequest) {
       );
       return result.ok ? reply(result) : denied();
     }
+    if (payload.action === 'admin') {
+      const args = payload.input;
+      if (
+        !args ||
+        typeof args !== 'object' ||
+        Array.isArray(args) ||
+        !field('operation')
+      )
+        return reply({ ok: false }, 400);
+      const result = await service.admin(
+        session,
+        field('operation'),
+        args as Record<string, unknown>,
+      );
+      return result.ok ? reply(result) : denied();
+    }
     if (payload.action === 'disable') {
       const result = await service.disable(session, field('target'));
       return result.ok ? reply({ ok: true }) : denied();

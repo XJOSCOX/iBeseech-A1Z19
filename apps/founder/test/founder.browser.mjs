@@ -41,7 +41,7 @@ export async function verifyFounderShell(
           .getByRole('navigation', { name: 'Founder Center navigation' })
           .getByRole('link')
           .count(),
-        10,
+        12,
       );
       assert.equal(
         await page.getByText('Activity feed unavailable').count(),
@@ -52,7 +52,7 @@ export async function verifyFounderShell(
       await page.reload();
       await page.waitForSelector('.shell[data-collapsed=true]');
       await page.getByRole('button', { name: 'Expand sidebar' }).click();
-      for (const destination of ['Legal', 'Configuration']) {
+      for (const destination of ['Legal']) {
         const nav = page.getByRole('navigation', {
           name: 'Founder Center navigation',
         });

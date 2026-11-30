@@ -1,19 +1,20 @@
 'use client';
 
-interface StaffResponse {
+export interface StaffResponse {
   ok: boolean;
   csrf?: string;
   setupKey?: string;
   codes?: string[];
   invitation?: string;
+  [key: string]: unknown;
 }
 
 export async function staffRequest(
   action: string,
-  values: Record<string, string>,
+  values: Record<string, unknown>,
   entry?: string,
 ): Promise<StaffResponse> {
-  const send = async (body: Record<string, string>, csrf?: string) => {
+  const send = async (body: Record<string, unknown>, csrf?: string) => {
     const response = await fetch('/api/staff', {
       method: 'POST',
       headers: {
