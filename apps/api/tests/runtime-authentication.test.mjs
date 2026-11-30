@@ -66,127 +66,160 @@ const adapterSettings = {
   allowLoopback: false,
 };
 
-test('registration emits only safe failure stages without changing the neutral HTTP receipt', async (t) => {
-  const configuration = readApiConfiguration(local);
-  const password = 'Synthetic-password!5';
-  const providerDetail = 'private-provider-error-sentinel';
-  const operations = new Map();
-  const dispositions = [];
-  const records = [];
-  const logger = new BackendLogger(configuration, (line) => {
-    records.push(line);
-  });
-  const client = {
-    async $queryRaw(sql, ...values) {
-      if (sql[0].includes('reserve_registration'))
-        return [{ outcome: 'reserved' }];
-      assert.ok(sql[0].includes('finish_registration'));
-      dispositions.push(values[6]);
-      return [{ outcome: 'received' }];
-    },
-  };
-  t.mock.method(globalThis, 'fetch', async (url, init) => {
-    const body = JSON.parse(init.body);
-    const category = operations.get(body.email);
-    assert.ok(category);
-    if (url.pathname.endsWith('/admin/users')) {
-      if (category === 'connection') throw new Error(providerDetail);
-      if (category === 'provider-http')
-        return response({ error_code: providerDetail }, 403);
-      if (category === 'duplicate')
-        return response({ error_code: 'email_exists' }, 422);
-      return response({
-        id: randomUUID(),
-        email: body.email,
-        is_anonymous: false,
-        app_metadata: body.app_metadata,
+test(
+  'registration emits only safe failure stages without changing the neutral HTTP receipt',
+  { timeout: 10_000 },
+  async (t) => {
+    const configuration = readApiConfiguration(local);
+    const password = 'Synthetic-password!5';
+    const providerDetail = 'private-provider-error-sentinel';
+    const scenarios = [
+      'connection',
+      'provider-http',
+      'provision-timeout',
+      'grant-timeout',
+      'duplicate',
+    ];
+    const operations = new Map();
+    const calls = [];
+    const dispositions = [];
+    const reconciled = Promise.withResolvers();
+    const records = [];
+    const logger = new BackendLogger(configuration, (line) => {
+      records.push(line);
+    });
+    const client = {
+      async $queryRaw(sql, ...values) {
+        if (sql[0].includes('reserve_registration'))
+          return [{ outcome: 'reserved' }];
+        assert.ok(sql[0].includes('finish_registration'));
+        dispositions.push(values[6]);
+        if (dispositions.length === scenarios.length) reconciled.resolve();
+        return [{ outcome: 'received' }];
+      },
+    };
+    t.mock.method(globalThis, 'fetch', async (url, init) => {
+      const body = JSON.parse(init.body);
+      const category = operations.get(body.email);
+      assert.ok(category);
+      calls.push([category, url.pathname]);
+      if (url.pathname.endsWith('/admin/users')) {
+        if (category === 'connection') throw new Error(providerDetail);
+        if (category === 'provider-http')
+          return response({ error_code: providerDetail }, 403);
+        if (category === 'duplicate')
+          return response({ error_code: 'email_exists' }, 422);
+        if (category === 'provision-timeout') {
+          await wait(10_000, undefined, { signal: init.signal });
+          assert.fail('The provider provisioning call should time out.');
+        }
+        return response({
+          id: randomUUID(),
+          email: body.email,
+          is_anonymous: false,
+          app_metadata: body.app_metadata,
+        });
+      }
+      assert.equal(url.pathname, '/auth/v1/token');
+      assert.equal(category, 'grant-timeout');
+      await wait(10_000, undefined, { signal: init.signal });
+      assert.fail('The provider grant should time out.');
+    });
+    const privateValues = [
+      password,
+      providerDetail,
+      origin,
+      secret,
+      publishable,
+    ];
+    const replies = await Promise.all(
+      scenarios.map(async (category, index) => {
+        const app = await createApiApplication(
+          configuration,
+          async () => ({ client, close: async () => {} }),
+          logger,
+          undefined,
+          local,
+        );
+        t.after(() => app.close());
+        const http = app.getHttpAdapter().getInstance();
+        const email = `synthetic-${index}@example.invalid`;
+        const operationId = randomUUID();
+        operations.set(email, category);
+        privateValues.push(email, operationId);
+        return http.inject({
+          url: '/auth/register',
+          method: 'POST',
+          payload: {
+            operationId,
+            email,
+            password,
+            confirmation: password,
+            language: 'en',
+            evidence: [
+              {
+                referenceId: randomUUID(),
+                digest: 'a'.repeat(64),
+                kind: 'ACCEPTANCE',
+              },
+            ],
+          },
+        });
+      }),
+    );
+    for (const reply of replies) {
+      assert.equal(reply.statusCode, 202);
+      assert.deepEqual(reply.json(), {
+        messageKey: 'auth.registration_received',
       });
     }
-    assert.equal(url.pathname, '/auth/v1/token');
-    await wait(10_000, undefined, { signal: init.signal });
-    assert.fail('The provider grant should time out.');
-  });
-  const scenarios = ['connection', 'provider-http', 'timeout', 'duplicate'];
-  const privateValues = [password, providerDetail, origin, secret, publishable];
-  const replies = await Promise.all(
-    scenarios.map(async (category, index) => {
-      const app = await createApiApplication(
-        configuration,
-        async () => ({ client, close: async () => {} }),
-        logger,
-        undefined,
-        local,
-      );
-      t.after(() => app.close());
-      const http = app.getHttpAdapter().getInstance();
-      const email = `synthetic-${index}@example.invalid`;
-      const operationId = randomUUID();
-      operations.set(email, category);
-      privateValues.push(email, operationId);
-      return http.inject({
-        url: '/auth/register',
-        method: 'POST',
-        payload: {
-          operationId,
-          email,
-          password,
-          confirmation: password,
-          language: 'en',
-          evidence: [
-            {
-              referenceId: randomUUID(),
-              digest: 'a'.repeat(64),
-              kind: 'ACCEPTANCE',
-            },
-          ],
-        },
-      });
-    }),
-  );
-  for (const reply of replies) {
-    assert.equal(reply.statusCode, 202);
-    assert.deepEqual(reply.json(), {
-      messageKey: 'auth.registration_received',
-    });
-  }
-  assert.deepEqual(dispositions.sort(), [
-    'duplicate',
-    'reconcile',
-    'reconcile',
-    'reconcile',
-  ]);
-  const failures = records
-    .map((line) => JSON.parse(line))
-    .filter(({ event }) => event === 'auth.registration.failed');
-  assert.deepEqual(
-    failures.map(({ stage, category }) => [stage, category]).sort(),
-    [
-      ['provider-password-grant', 'timeout'],
-      ['provider-provisioning', 'connection'],
-      ['provider-provisioning', 'provider-http'],
-    ],
-  );
-  for (const failure of failures) {
-    assert.deepEqual(Object.keys(failure).sort(), [
-      'application',
-      'category',
-      'elapsedMs',
-      'environment',
-      'event',
-      'level',
-      'module',
-      'stage',
-      'timestamp',
-    ]);
-    assert.equal(failure.level, 'warn');
-    assert.ok(
-      Number.isSafeInteger(failure.elapsedMs) && failure.elapsedMs >= 0,
+    // The receipt can return before a slow provider call finishes reconciling.
+    await reconciled.promise;
+    assert.deepEqual(
+      calls.filter(([category]) => category === 'provision-timeout'),
+      [['provision-timeout', '/auth/v1/admin/users']],
     );
-    if (failure.category === 'timeout') assert.ok(failure.elapsedMs >= 1190);
-  }
-  for (const value of privateValues)
-    assert.ok(records.every((line) => !line.includes(value)));
-});
+    assert.deepEqual(dispositions.sort(), [
+      'duplicate',
+      'reconcile',
+      'reconcile',
+      'reconcile',
+      'reconcile',
+    ]);
+    const failures = records
+      .map((line) => JSON.parse(line))
+      .filter(({ event }) => event === 'auth.registration.failed');
+    assert.deepEqual(
+      failures.map(({ stage, category }) => [stage, category]).sort(),
+      [
+        ['provider-password-grant', 'timeout'],
+        ['provider-provisioning', 'connection'],
+        ['provider-provisioning', 'provider-http'],
+        ['provider-provisioning', 'timeout'],
+      ],
+    );
+    for (const failure of failures) {
+      assert.deepEqual(Object.keys(failure).sort(), [
+        'application',
+        'category',
+        'elapsedMs',
+        'environment',
+        'event',
+        'level',
+        'module',
+        'stage',
+        'timestamp',
+      ]);
+      assert.equal(failure.level, 'warn');
+      assert.ok(
+        Number.isSafeInteger(failure.elapsedMs) && failure.elapsedMs >= 0,
+      );
+      if (failure.category === 'timeout') assert.ok(failure.elapsedMs >= 4990);
+    }
+    for (const value of privateValues)
+      assert.ok(records.every((line) => !line.includes(value)));
+  },
+);
 
 test('validated key inputs stay private, reject missing, malformed, overlapping and ambiguous material', () => {
   assert.ok(
@@ -669,7 +702,7 @@ test('restricted hosted Development shares endpoint budgets without any client a
   assert.equal(fetchSpy.mock.callCount(), 0);
 });
 
-test('registration separates provider credentials and tolerates two steps that exceed one shared deadline', async () => {
+test('registration separates provider credentials and tolerates slow provisioning and password calls', async () => {
   const pair = keyPair();
   const reference = randomUUID();
   const subject = randomUUID();
@@ -696,7 +729,7 @@ test('registration separates provider credentials and tolerates two steps that e
       calls.push([url.pathname, url.search, init.method]);
       if (url.pathname.endsWith('/admin/users')) {
         provisioningSignal = init.signal;
-        await wait(675, undefined, { signal: init.signal });
+        await wait(1350, undefined, { signal: init.signal });
         assert.equal(headers.get('apikey'), secret);
         assert.equal(headers.get('authorization'), null);
         assert.deepEqual(body, {
@@ -725,7 +758,7 @@ test('registration separates provider credentials and tolerates two steps that e
         return response({ keys: [pair.jwk] });
       if (calls.length === 2) {
         assert.notEqual(init.signal, provisioningSignal);
-        await wait(675, undefined, { signal: init.signal });
+        await wait(1350, undefined, { signal: init.signal });
       }
       assert.ok(!Object.hasOwn(body, 'grant_type'));
       return response({

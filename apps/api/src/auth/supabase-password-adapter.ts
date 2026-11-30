@@ -17,6 +17,9 @@ export type SupabaseGrant =
   | { grant_type: 'password'; email: string; password: string }
   | { grant_type: 'refresh_token'; refresh_token: string };
 
+// Registration runs after a durable reservation and outside the receipt deadline.
+const registrationProviderDeadlineMs = 5_000;
+
 /** Provider I/O is implemented by a fixed-origin transport or an isolated fixture. */
 export interface SupabaseTransport {
   grant(
@@ -65,6 +68,7 @@ export class SupabasePasswordAdapter
 
   private async run<T>(
     operation: (signal: AbortSignal) => Promise<T>,
+    deadlineMs = this.deadlineMs,
   ): Promise<T> {
     if (this.pending >= 4) throw new ProviderFailure('unavailable');
     this.pending++;
@@ -82,7 +86,7 @@ export class SupabasePasswordAdapter
           timer = setTimeout(() => {
             reject(new ProviderFailure('timeout'));
             controller.abort();
-          }, this.deadlineMs);
+          }, deadlineMs);
         }),
       ]);
     } catch (error) {
@@ -138,8 +142,14 @@ export class SupabasePasswordAdapter
   ) {
     // Provisioning and the initial grant each get a fresh bounded I/O window.
     // A successful administrative write alone is not identity proof.
-    const reply = await this.run((signal) =>
-      this.transport.provisionPassword({ email, password }, signal, reference),
+    const reply = await this.run(
+      (signal) =>
+        this.transport.provisionPassword(
+          { email, password },
+          signal,
+          reference,
+        ),
+      registrationProviderDeadlineMs,
     );
     if (!isRecord(reply)) throw new ProviderFailure('unavailable', true);
     if (reply.outcome === 'duplicate') return { outcome: 'duplicate' as const };
@@ -151,12 +161,14 @@ export class SupabasePasswordAdapter
       throw new ProviderFailure('unavailable', true);
     try {
       onStage?.('provider-password-grant');
-      const grant = await this.run((signal) =>
-        this.transport.grant(
-          { grant_type: 'password', email, password },
-          signal,
-          reference,
-        ),
+      const grant = await this.run(
+        (signal) =>
+          this.transport.grant(
+            { grant_type: 'password', email, password },
+            signal,
+            reference,
+          ),
+        registrationProviderDeadlineMs,
       );
       if (!isRecord(grant) || typeof grant.access_token !== 'string')
         throw new ProviderFailure('unavailable', true);
