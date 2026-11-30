@@ -227,4 +227,6 @@ D198 approves the six-task P5 roadmap, D199 records the standing D118 grouping d
 
 D202 closes [P5-T001](Tasks/Completed/P5-T001.md) after explicit owner acceptance at 20deedbf37bb90956f234d351a04e527c99eb7e1. There are zero active tasks at this checkpoint. T002 registration follows verified remote closure.
 
-D203 and D204 authorize the local staff authentication and gateway architecture and member timeout work after verified T001 closure. T002 is the sole active task and is Awaiting Review after 12 local staff and browser tests, 131 backend tests and 11 T001 regression tests passed. Hosted state remains outside the task scope. T003 and T004 remain unregistered. [Local evidence](Tasks/In%20Progress/P5-T002.md)
+D203 and D204 authorize the local staff authentication and gateway architecture and member timeout work after verified T001 closure. T002 is the sole active task and is Awaiting Review after 12 local staff and browser tests, 131 backend tests and 11 T001 regression tests passed. Hosted state remains outside the task scope. T003 and T004 remain unregistered. [Local evidence](Tasks/Completed/P5-T002.md)
+
+D205 closes [P5-T002](Tasks/Completed/P5-T002.md) after explicit owner acceptance at 59f7d8af3cc797e3c8c14779d355592d825c0961. There are zero active tasks at this checkpoint. The next group follows verified remote closure.

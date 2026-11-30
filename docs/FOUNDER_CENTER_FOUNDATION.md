@@ -4,7 +4,7 @@ D140 keeps the private Founder Center in the existing iBeseech repository. The l
 
 ## Workspace and commands
 
-D203 and D204 add the local staff gateway alongside the existing navigation and appearance system. Only the approved loopback address serves this runtime. Protected pages require a current staff session. The existing placeholders continue to define the boundary for future roles, packages and member administration. [T002 scope and controls](Tasks/In%20Progress/P5-T002.md)
+D203 and D204 add the local staff gateway alongside the existing navigation and appearance system. Only the approved loopback address serves this runtime. Protected pages require a current staff session. The existing placeholders continue to define the boundary for future roles, packages and member administration. [T002 scope and controls](Tasks/Completed/P5-T002.md)
 
 ### Local staff setup
 
