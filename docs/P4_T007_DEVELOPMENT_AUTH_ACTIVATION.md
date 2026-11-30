@@ -1,6 +1,6 @@
 # P4-T007 Development authentication activation
 
-D192 distinguishes restricted Development functional testing from Production infrastructure readiness. It supersedes the D191 live client IP and two-network prerequisites solely for the two-account Development deployment. The existing diagnostic closure evidence at `d7aaa8b6b5c557fbec678bb2b7c4af3a9ddc402e` and accepted Supabase evidence carry forward. P4-T007 stays In Progress. [Prior ingress and containment evidence](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md#live-result-and-containment)
+D192 distinguishes restricted Development functional testing from Production infrastructure readiness. It supersedes the D191 live client IP and two-network prerequisites solely for the two-account Development deployment. The existing diagnostic closure evidence at `d7aaa8b6b5c557fbec678bb2b7c4af3a9ddc402e` and accepted Supabase evidence carry forward. P4-T007 is Awaiting Review. [Prior ingress and containment evidence](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md#live-result-and-containment)
 
 ## Development rate controls
 
@@ -104,3 +104,9 @@ The hosted headroom function returned false at the configured limit. A separate 
 ### Hosted refresh rotation
 
 Read-only Development evidence confirmed a session at refresh version one for each of the two authorized test accounts. The same session records retained their original creation times and had renewed access expiries. Both rotated sessions were later revoked, their encrypted provider custody was cleared and neither session had a recorded pending provider revocation. One more recently issued session remained active. The available evidence does not identify which control initiated the earlier revocations. Account-wide sign-out still needs a coordinated physical check with the same account on two clients.
+
+### Hosted sign-out on all devices
+
+Before the test, hosted readback showed two active sessions for the same authorized Development account and one active session for the other account. The owner confirmed that Sign out on all devices signed out both devices. Read-only evidence shows both target sessions were revoked at 21:19:59 UTC, both had cleared encrypted provider custody, and neither had a pending provider revocation event. The other Development account retained its active session. No session or account identifiers were recorded.
+
+Independent HTTPS checks on the canonical and fallback Development hostnames returned 200 ready and 409 `REGISTRATION_CAPACITY_REACHED` from the signup precheck, with `Cache-Control: no-store`. The owner approved capacity candidate `c3ccea1637f8c7f49af286c33fd72e1c55a823a9` and confirmed the corresponding physical Android behavior. Public endpoint responses identify the behavior and carry no checkout SHA. The working deployment, registration ceiling and Production readiness requirements remain in force. P4-T007 awaits independent review and explicit owner acceptance. P4-T008 remains unregistered.
