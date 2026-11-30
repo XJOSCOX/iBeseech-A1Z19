@@ -225,3 +225,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P3 final technical baseline](P3_FINAL_TECHNICAL_BASELINE.md)
 - [P3 final task inventory](P3_FINAL_TASK_INVENTORY.md)
 - [P4 foundation handoff](P4_FOUNDATION_HANDOFF.md)
+
+- [P4 authentication and registration implementation plan](P4_IMPLEMENTATION_PLAN.md)
+- [P4 proposed task inventory](P4_PROPOSED_TASK_INVENTORY.md)
+- [P4 activation gates](P4_ACTIVATION_GATES.md)

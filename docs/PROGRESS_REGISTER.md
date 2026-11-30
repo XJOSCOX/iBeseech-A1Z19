@@ -131,3 +131,5 @@ D150 closes P3-T025A after independent documentation review and explicit owner a
 D151 authorizes P3-T026 after the verified D150 closure checkpoint. At final evidence delivery, 28 tasks are Completed and P3-T026 is the sole task Awaiting Review. The current foundation passed 166 unique regression cases. P3 remains In Progress and P4 remains Planned. [Final acceptance evidence](P3_FINAL_FOUNDATION_ACCEPTANCE.md).
 
 D152 records independent P3-T026 review and explicit owner acceptance of P3 at 100%. All 29 P3 tasks are Completed and zero tasks are active. P4 remains Planned and awaits individual implementation authorization. [Final acceptance and warning disposition](P3_FINAL_FOUNDATION_ACCEPTANCE.md#final-owner-acceptance).
+
+After the verified D152 closure, D153 authorizes P4 planning only. The plan proposes 13 unregistered tasks beginning with provider feasibility. P4 remains Planned and zero implementation tasks are active. [P4 implementation plan](P4_IMPLEMENTATION_PLAN.md).

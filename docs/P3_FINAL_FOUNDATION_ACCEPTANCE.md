@@ -9,7 +9,7 @@ D151 authorizes final evidence consolidation after P3-T025A closure under D150. 
 | Tested repository and application inputs | `7383b2230e5812998de26dcc1e2257fd78ac7927` |
 | Most recent application change included in that revision | `dc3545de985103ca1802022003d479cd7585467f`, Android splash and entry styling |
 | P3-T026 documentation evidence | `bd4b57fbdc8dbf030f1fd86f02694f70fdeb5b13` |
-| Final P3 closure | D152 closure commit on main containing this acceptance entry. |
+| Final P3 closure | `53d470628678b42d22dc32c8fd850488a604d76c` |
 | Deployed backend under D149 | `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2` |
 | Previous historical deployment | `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` |
 
