@@ -249,6 +249,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P4-T007 Supabase and deployment execution plan](P4_T007_SUPABASE_EXECUTION_PLAN.md)
 - [P4-T007 Development legal and admission evidence](P4_T007_DEVELOPMENT_LEGAL_AND_ADMISSION_EVIDENCE.md)
 - [P4-T007 final hosted verification](P4_T007_FINAL_HOSTED_VERIFICATION.md)
+- [P4-T007 email delivery and Render ingress handoff](P4_T007_EMAIL_AND_INGRESS_HANDOFF.md)
 - [P4-T007 task record](Tasks/In%20Progress/P4-T007.md)
 - [P4-T006 task record](Tasks/Completed/P4-T006.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)

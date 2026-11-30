@@ -2,15 +2,18 @@
 DO $test$
 DECLARE
   routine regprocedure := 'ibeseech_dev_auth_hook.custom_access_token(jsonb)'::regprocedure;
+  email_routine regprocedure := 'ibeseech_dev_auth_hook.deny_authentication_email(jsonb)'::regprocedure;
   candidate name;
 BEGIN
   IF NOT has_function_privilege('supabase_auth_admin', routine, 'EXECUTE')
+    OR NOT has_function_privilege('supabase_auth_admin', email_routine, 'EXECUTE')
     OR NOT has_schema_privilege('supabase_auth_admin', 'ibeseech_dev_auth_hook', 'USAGE')
   THEN
     RAISE EXCEPTION 'Auth service requires narrowly scoped access';
   END IF;
   FOREACH candidate IN ARRAY ARRAY['anon','authenticated','service_role','fixture_public']::name[] LOOP
     IF has_function_privilege(candidate, routine, 'EXECUTE')
+      OR has_function_privilege(candidate, email_routine, 'EXECUTE')
       OR has_schema_privilege(candidate, 'ibeseech_dev_auth_hook', 'USAGE')
     THEN
       RAISE EXCEPTION 'Unexpected hook grant';
@@ -20,6 +23,32 @@ END;
 $test$;
 
 SET ROLE supabase_auth_admin;
+DO $test$
+DECLARE
+  action text;
+  denial constant jsonb := '{"error":{"http_code":403,"message":"Authentication email is unavailable."}}';
+BEGIN
+  FOREACH action IN ARRAY ARRAY[
+    'magiclink', 'otp', 'recovery', 'email_change', 'signup', 'invite', 'reauthentication',
+    'password_changed_notification', 'unrecognized'
+  ] LOOP
+    IF ibeseech_dev_auth_hook.deny_authentication_email(
+      jsonb_build_object('email_data', jsonb_build_object(
+        'email_action_type', action, 'token', 'synthetic-value'
+      ))
+    ) IS DISTINCT FROM denial THEN
+      RAISE EXCEPTION 'Email hook must always return a fixed denial';
+    END IF;
+  END LOOP;
+
+  IF ibeseech_dev_auth_hook.deny_authentication_email('{}') IS DISTINCT FROM denial
+    OR ibeseech_dev_auth_hook.deny_authentication_email(NULL) IS DISTINCT FROM denial
+  THEN
+    RAISE EXCEPTION 'Missing email payload must fail closed';
+  END IF;
+END;
+$test$;
+
 DO $test$
 DECLARE
   event jsonb := '{
