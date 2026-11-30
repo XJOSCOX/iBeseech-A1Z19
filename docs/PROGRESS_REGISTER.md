@@ -135,3 +135,5 @@ D152 records independent P3-T026 review and explicit owner acceptance of P3 at 1
 After the verified D152 closure, D153 authorized P4 planning only. At that checkpoint, P4 was Planned and the thirteen proposed tasks were unregistered. [P4 implementation plan](P4_IMPLEMENTATION_PLAN.md).
 
 D154 approves the P4 roadmap after the independent plan review. D155 individually authorizes [P4-T001](Tasks/In%20Progress/P4-T001.md), the sole active task and Awaiting Review. P4 is Authorized and In Progress. P3 remains 100% complete. P4-T002 through P4-T013 remain unregistered and P5–P33 remain Planned. Provider behavior remains unverified and activation stays gated. [Feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md) · [Owner decision brief](P4_AUTH_OWNER_DECISIONS.md).
+
+D156 makes provider independence a permanent architecture requirement. The existing Development providers and security gates remain in place. P4-T001 is Awaiting Review and P4-T002 remains unregistered. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).

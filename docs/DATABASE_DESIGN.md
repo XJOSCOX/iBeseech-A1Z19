@@ -1,5 +1,7 @@
 # Database Design
 
+D156 requires independent account IDs, verified issuer/subject associations and minimal application-owned session security state in the dedicated ibeseech schema. All application foreign keys target application-owned records. Direct foreign keys to Supabase-managed Auth or other provider-managed tables are prohibited. Use Prisma and standard PostgreSQL where practical, with explicit roles, grants and applicable RLS. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
+
 D085/D086 establish the current logical model and migration design in [Database Architecture](DATABASE_ARCHITECTURE.md). This baseline retains conceptual ownership and product constraints. Concrete migrations and local recovery evidence remain gated.
 
 P2 must design authenticated provider identities and ownership-verified linking, contact confirmations, legal version/language/acknowledgment and server timestamps, secure OTP state, session and device records and resumable onboarding. Store physical location, normal dating location, selected discovery location and event region as distinct concepts subject to privacy, retention and authorization. Exact schema and contracts remain open. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Onboarding Specification](ONBOARDING_SPECIFICATION.md).

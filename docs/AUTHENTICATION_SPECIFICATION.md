@@ -1,5 +1,7 @@
 # Authentication and Account Lifecycle Specification
 
+D156 requires a provider-independent NestJS authentication contract with only the authorized Supabase adapter planned. The application owns account IDs, session security state, authorization, eligibility, restrictions, legal acceptance and admission. Provider token, hook, SDK and session behavior remains within the integration boundary. Supabase Free is a conditional candidate pending provider enforcement proof. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
+
 D097 limits initial Development to the owner and testing partner accounts. D098 applies PostgreSQL-backed capacity checks only to new member creation, preserves otherwise authorized existing-member access, and leaves public registration disabled. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
 
 D086 prefers Supabase Auth conditionally. The [authentication architecture](AUTHENTICATION_ARCHITECTURE.md) records documented support and outstanding OTP, claims, linking and session compatibility evidence. Product requirements below remain controlling.
@@ -151,11 +153,11 @@ Prevent automatic registration from bypassing invitations, market restrictions, 
 
 ### Account linking
 
-Support secure linking of email, Google and phone authentication identities to one member account.
+Support secure linking of verified email, Google and phone authentication identities to one member account when separately authorized.
 
 Do not create duplicate accounts when identities can be securely associated.
 
-Do not merge accounts solely because unverified email addresses or profile information match.
+Bind verified identities by immutable issuer and subject within the application. Email addresses cannot be permanent identity keys, and matching email addresses cannot trigger automatic account merges, including when both addresses are verified. Matching profile information also cannot establish ownership.
 
 Require appropriate authentication and ownership confirmation before linking or unlinking identities.
 

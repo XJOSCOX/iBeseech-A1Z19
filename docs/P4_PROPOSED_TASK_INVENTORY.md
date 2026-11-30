@@ -31,6 +31,8 @@ D154 approves the thirteen-task roadmap and dependencies. D155 individually auth
 
 ## P4-T002 — Account, identity and admission foundation
 
+D156 requires portable Prisma/PostgreSQL application data in the ibeseech schema, independent account IDs, verified issuer/subject associations without direct foreign keys to provider Auth tables, and application-owned session security state. Keep provider-specific behavior behind the NestJS integration boundary. Scope and implementation remain unregistered and individually gated. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
+
 - **Objective and dependencies.** Establish the application data boundary after T001 and approval of the dependent data and admission contracts.
 - **Scope and exclusions.** Design and implement isolated application account and provider binding records, lifecycle and restrictions, tester admission, legal receipt registry, provisioning idempotency and atomic capacity controls. Use a disposable PostgreSQL fixture. No hosted migration, account creation, live tokens or privileged operations.
 - **Acceptance and tests.** Review schema and query paths. Test migrations and recovery locally, explicit grants, least privilege, RLS and trusted identity propagation, simultaneous admissions, duplicate identities, retry, provider compensation, stale admission state and transactional legal receipt evidence.

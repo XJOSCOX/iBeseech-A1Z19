@@ -6,6 +6,8 @@ D092 makes P2.19 mandatory for future implementation tasks. P2.19 is Complete an
 
 ## Design and code quality
 
+D156 requires application-owned contracts at provider boundaries. Keep SDKs, external data shapes and runtime configuration in the relevant integration. Prefer portable PostgreSQL structures in Prisma and document required provider or extension dependencies. Implement only the provider authorized for the current task and avoid speculative alternatives. Plan separately approved integrity, restore and reconciliation tests where applicable. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
+
 Use TypeScript strict mode, Kotlin null safety and runtime validation at process boundaries. Treat external inputs as untrusted. Keep names explicit, responsibilities small, dependencies visible and interfaces purposeful. Use dependency injection where it clarifies lifetime, substitutes an external dependency or makes testing practical. Reuse cohesive code with a real shared responsibility. Prefer consistent formatting, actionable documentation, safe defaults and testable behavior. Remove dead code and commented-out implementations. Avoid god classes, monolithic files, high function complexity, needless dependencies and abstractions, premature optimization and unexplained literals. Placeholders must be identified and remain outside completed acceptance criteria. Treat approximately 300–500 lines in handwritten files as a review prompt. Cohesive code and generated files may exceed it. Split by responsibility when that improves review or testing.
 
 ## Authoritative rules and configuration

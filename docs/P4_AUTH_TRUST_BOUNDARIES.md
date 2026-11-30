@@ -16,18 +16,22 @@ flowchart LR
         api["NestJS • auth mediation and protected endpoints"]
         guard["Session, eligibility, legal and restriction checks"]
         store["Private application data • session and admission state"]
+        adapter["Future authorized Supabase adapter"]
         api --> guard --> store
+        api --> adapter
     end
     admin["Separate privileged identity and server-side secret store"]
     device --> api
     direct --> auth
-    api --> auth
+    adapter --> auth
     hooks -. "Restricted policy lookup if approved" .-> store
     google -. "Future identity or email proof" .-> auth
     admin -. "Individually authorized provisioning" .-> auth
 ```
 
 The Supabase project identifier and publishable or legacy anon keys are public inputs. Public Auth operations can remain reachable at the provider hostname when mediated by NestJS. A private API, UI visibility, DNS alias, application CORS settings and disabled Data API do not establish an Auth ingress restriction. Supabase's database network restrictions cover database connections. Treat elevated server credentials, provisioning authority and signing keys as separately protected secrets. Android receives only its own scoped session credential. Application stores remain private, using existing database isolation and no client-facing role promotion based on Auth claims. [API keys](https://supabase.com/docs/guides/api/api-keys), [network restrictions](https://supabase.com/docs/guides/platform/network-restrictions), [enforcement matrix](P4_AUTH_ENFORCEMENT_MATRIX.md).
+
+D156 requires the NestJS authentication contract to translate at the adapter boundary. Carry verified issuer/subject and the required normalized session evidence across that boundary. Keep account IDs, session security state, authorization, legal acceptance and admission with iBeseech. Identity associations and session links are application records without provider-table foreign keys. Candidate C remains subject to managed provider proof, and only the approved Supabase adapter may be implemented in its separately authorized task. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
 
 ## Architecture options
 

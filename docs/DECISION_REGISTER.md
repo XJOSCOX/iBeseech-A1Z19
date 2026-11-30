@@ -160,6 +160,8 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D154 | Approve the thirteen-task P4 roadmap | Owner-approved 2026-11-29 following ChatGPT’s independent documentation review of the plan, task inventory and activation gates at [42de522](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/42de522fdfdd22f70304952248ac360da515f5af). P4 is Authorized and In Progress. P3 remains 100% complete under D152. Individual task and activation approvals remain required. [Roadmap](P4_IMPLEMENTATION_PLAN.md). |
 | D155 | Individually authorize P4-T001 | Owner-approved 2026-11-29 for documentation assessment and local checks only. No provider requests, changes, activation, implementation or deployment. [P4-T001](Tasks/In%20Progress/P4-T001.md) is Awaiting Review. P4-T002 through P4-T013 remain unregistered. |
 
+| D156 | Establish permanent provider independence | Owner-approved 2026-11-29. Keep existing Supabase PostgreSQL Development and conditional Supabase Auth. Require portable PostgreSQL/Prisma application data, independent account and session security state, issuer/subject identity associations, isolated provider integrations and separately authorized migration and restoration proofs. Existing security controls, phase gates and outstanding decisions continue. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md). |
+
 Record approver, date, rationale and superseded decision for each change.
 
 ## Revised governance confirmation
