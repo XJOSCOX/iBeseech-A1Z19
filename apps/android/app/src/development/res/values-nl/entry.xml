@@ -21,6 +21,7 @@
     <string name="entry_login_phone">Doorgaan met telefoonnummer</string>
     <string name="entry_login_next">Volgende</string>
     <string name="entry_login_policy_notice">Door verder te gaan, ga je akkoord met onze <annotation policy="terms-of-service">Gebruiksvoorwaarden</annotation> en bevestig je dat je kennis hebt genomen van ons <annotation policy="privacy-policy">Privacybeleid</annotation> en <annotation policy="cookie-policy">Cookiebeleid</annotation>.</string>
+    <string name="entry_registration_policy_notice">Door een account aan te maken, ga je akkoord met onze <annotation policy="terms-of-service">Gebruiksvoorwaarden</annotation> en bevestig je dat je kennis hebt genomen van ons <annotation policy="privacy-policy">Privacybeleid</annotation> en <annotation policy="cookie-policy">Cookiebeleid</annotation>.</string>
     <string name="entry_open_preview">Ontwikkelvoorbeeld openen</string>
     <string name="entry_back">Terug</string>
     <string name="entry_draft_version">Conceptversie %1$s</string>

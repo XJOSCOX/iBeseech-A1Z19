@@ -21,6 +21,7 @@
     <string name="entry_login_phone">Continuar con número de teléfono</string>
     <string name="entry_login_next">Siguiente</string>
     <string name="entry_login_policy_notice">Al continuar, aceptas nuestras <annotation policy="terms-of-service">Condiciones de servicio</annotation> y reconoces haber leído nuestra <annotation policy="privacy-policy">Política de privacidad</annotation> y nuestra <annotation policy="cookie-policy">Política de cookies</annotation>.</string>
+    <string name="entry_registration_policy_notice">Al crear una cuenta, aceptas nuestras <annotation policy="terms-of-service">Condiciones de servicio</annotation> y reconoces haber leído nuestra <annotation policy="privacy-policy">Política de privacidad</annotation> y nuestra <annotation policy="cookie-policy">Política de cookies</annotation>.</string>
     <string name="entry_open_preview">Abrir vista previa de desarrollo</string>
     <string name="entry_back">Atrás</string>
     <string name="entry_draft_version">Versión provisional %1$s</string>

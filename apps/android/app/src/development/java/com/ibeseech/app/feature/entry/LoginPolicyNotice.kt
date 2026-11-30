@@ -2,23 +2,26 @@ package com.ibeseech.app.feature.entry
 
 import android.text.Annotation
 import android.text.Spanned
+import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
-import com.ibeseech.app.R
 import com.ibeseech.app.feature.entry.legal.PolicyId
 
 @Composable
-internal fun LoginPolicyNotice(onPolicy: (PolicyId) -> Unit) {
-    val copy = LocalResources.current.getText(R.string.entry_login_policy_notice)
+internal fun EntryPolicyNotice(
+    @StringRes notice: Int,
+    modifier: Modifier = Modifier,
+    onPolicy: (PolicyId) -> Unit,
+) {
+    val copy = LocalResources.current.getText(notice)
     val colors = MaterialTheme.colorScheme
     val linkStyle = SpanStyle(color = colors.primary, textDecoration = TextDecoration.Underline)
     val text =
@@ -44,7 +47,7 @@ internal fun LoginPolicyNotice(onPolicy: (PolicyId) -> Unit) {
 
     Text(
         text,
-        modifier = Modifier.testTag("login-policy-notice"),
+        modifier = modifier,
         color = colors.onSurfaceVariant,
         style = MaterialTheme.typography.bodySmall,
     )

@@ -256,7 +256,7 @@ internal fun EntryHeading(
 }
 
 @Composable
-internal fun PolicyLinks(onPolicy: (PolicyId) -> Unit) {
+private fun PolicyLinks(onPolicy: (PolicyId) -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.medium,
@@ -272,9 +272,8 @@ internal fun PolicyLinks(onPolicy: (PolicyId) -> Unit) {
 }
 
 @Composable
-internal fun PolicyLinkRow(
+private fun PolicyLinkRow(
     id: PolicyId,
-    enabled: Boolean = true,
     onOpen: () -> Unit,
 ) {
     Row(
@@ -282,12 +281,12 @@ internal fun PolicyLinkRow(
             .fillMaxWidth()
             .heightIn(min = DesignTokens.touchTarget)
             .testTag("entry-policy-" + id.identifier)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
+            .clickable(role = Role.Button, onClick = onOpen)
             .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
     ) {
-        val color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        val color = MaterialTheme.colorScheme.primary
         Text(
             stringResource(id.label),
             modifier = Modifier.weight(1f),

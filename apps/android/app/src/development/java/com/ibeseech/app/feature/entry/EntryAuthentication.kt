@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -81,8 +80,6 @@ internal fun LoginPreview(
     var legalAttempt by remember { mutableIntStateOf(0) }
     var loadedPolicies by remember { mutableStateOf<List<RegistrationPolicy>>(emptyList()) }
     var legalError by remember { mutableStateOf<AuthFailure?>(null) }
-    var accepted by remember { mutableStateOf<Set<PolicyId>>(emptySet()) }
-    var viewed by remember { mutableStateOf<Set<PolicyId>>(emptySet()) }
     var openDocument by remember { mutableStateOf<PolicyId?>(null) }
     var operationId by remember { mutableStateOf<String?>(null) }
     val registrationScroll = rememberScrollState()
@@ -122,8 +119,6 @@ internal fun LoginPreview(
         }
         loadedPolicies = emptyList()
         legalError = null
-        accepted = emptySet()
-        viewed = emptySet()
         openDocument = null
         operationId = null
         try {
@@ -138,6 +133,7 @@ internal fun LoginPreview(
     }
 
     fun showRegistrationPolicy(id: PolicyId) {
+        if (busy) return
         focus.clearFocus()
         keyboard?.hide()
         openDocument = id
@@ -271,7 +267,7 @@ internal fun LoginPreview(
                 }
                 error?.let { AuthMessage(it) }
                 FoundationDivider()
-                LoginPolicyNotice(onPolicy)
+                EntryPolicyNotice(R.string.entry_login_policy_notice, Modifier.testTag("login-policy-notice"), onPolicy)
                 FoundationTextButton(
                     stringResource(R.string.entry_login_help),
                     { showHelp = true },
@@ -345,9 +341,9 @@ internal fun LoginPreview(
         LoginStep.Create -> {
             val unmet = unmetPasswordRequirements(password, confirmation)
             val canSubmit =
-                unmet.isEmpty() && loadedPolicies.isNotEmpty() &&
-                    loadedPolicies.all { it.id in accepted && it.document.language == language }
-            AuthPage("entry-create-page", ::back, busy, R.string.entry_continue, canSubmit, {
+                unmet.isEmpty() && legalError == null && loadedPolicies.isNotEmpty() &&
+                    loadedPolicies.all { it.document.language == language }
+            AuthPage("entry-create-page", ::back, busy, R.string.auth_create, canSubmit, {
                 submit {
                     val id = operationId ?: UUID.randomUUID().toString().also { operationId = it }
                     val submission =
@@ -369,7 +365,13 @@ internal fun LoginPreview(
                         throw failure
                     }
                 }
-            }, scrollState = registrationScroll) {
+            }, scrollState = registrationScroll, actionNotice = {
+                EntryPolicyNotice(
+                    R.string.entry_registration_policy_notice,
+                    Modifier.testTag("registration-policy-notice"),
+                    ::showRegistrationPolicy,
+                )
+            }) {
                 Text(stringResource(R.string.auth_create_title), style = MaterialTheme.typography.headlineMedium)
                 error?.let { AuthMessage(it) }
                 FoundationPasswordField(
@@ -394,68 +396,22 @@ internal fun LoginPreview(
                     shape = entryControlShape,
                     autofill = ContentType.NewPassword,
                 )
-                val labels =
-                    listOf(
-                        R.string.auth_rule_length,
-                        R.string.auth_rule_bytes,
-                        R.string.auth_rule_upper,
-                        R.string.auth_rule_lower,
-                        R.string.auth_rule_number,
-                        R.string.auth_rule_symbol,
-                        R.string.auth_rule_match,
-                    )
-                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                    PasswordRequirement.entries.zip(labels).forEach { (rule, label) ->
+                RegistrationPasswordGuidance(unmet, confirmation.isNotEmpty())
+                val policyFailure = legalError
+                if (policyFailure != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
                         Text(
-                            stringResource(if (rule in unmet) R.string.auth_rule_pending else R.string.auth_rule_met, stringResource(label)),
+                            stringResource(policyFailure.message()),
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.error,
                         )
-                    }
-                }
-                FoundationDivider()
-                when {
-                    legalError != null -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                            Text(
-                                stringResource(legalError?.message() ?: R.string.auth_legal_required),
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
+                        if (policyFailure in retryablePolicyFailures) {
                             FoundationTextButton(stringResource(R.string.auth_retry), { legalAttempt++ }, enabled = !busy)
-                            PolicyLinks(::showRegistrationPolicy)
                         }
                     }
-
-                    loadedPolicies.isEmpty() -> {
-                        LoadingIndicator()
-                    }
-
-                    else -> {
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = MaterialTheme.shapes.medium,
-                        ) {
-                            Column(Modifier.fillMaxWidth()) {
-                                loadedPolicies.forEachIndexed { index, policy ->
-                                    if (index > 0) FoundationDivider()
-                                    val id = policy.id
-                                    PolicyLinkRow(id, enabled = !busy) {
-                                        viewed = viewed + id
-                                        showRegistrationPolicy(id)
-                                    }
-                                    val label = if (id == PolicyId.TERMS) R.string.auth_accept_document else R.string.auth_ack_document
-                                    Agreement(
-                                        stringResource(label, stringResource(id.label)),
-                                        id in accepted,
-                                        { if (id in viewed) accepted = if (it) accepted + id else accepted - id },
-                                        "entry-register-agree-" + id.identifier,
-                                        enabled = id in viewed && !busy,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                } else if (loadedPolicies.isEmpty()) {
+                    LoadingIndicator()
                 }
             }
         }
@@ -520,6 +476,7 @@ private fun AuthPage(
     enabled: Boolean,
     submit: () -> Unit,
     scrollState: ScrollState? = null,
+    actionNotice: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     EntryPanel(
@@ -527,17 +484,23 @@ private fun AuthPage(
         header = { EntryBackToolbar(back, "entry-login-back") },
         scrollState = scrollState,
         footer = {
-            PrimaryButton(
-                stringResource(action),
-                submit,
-                Modifier.fillMaxWidth().testTag("entry-login-next"),
-                enabled = enabled,
-                loading = busy,
-                shape = entryControlShape,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                actionNotice?.invoke()
+                PrimaryButton(
+                    stringResource(action),
+                    submit,
+                    Modifier.fillMaxWidth().testTag("entry-login-next"),
+                    enabled = enabled,
+                    loading = busy,
+                    shape = entryControlShape,
+                )
+            }
         },
     ) { content() }
 }
+
+private val retryablePolicyFailures =
+    setOf(AuthFailure.Network, AuthFailure.Timeout, AuthFailure.RateLimited, AuthFailure.Unavailable)
 
 @Composable
 private fun AuthMessage(label: Int) {

@@ -21,6 +21,7 @@
     <string name="entry_login_phone">Kontinye ak nimewo telefòn</string>
     <string name="entry_login_next">Pwochen</string>
     <string name="entry_login_policy_notice">Lè w kontinye, ou dakò ak <annotation policy="terms-of-service">Kondisyon itilizasyon</annotation> nou yo epi ou rekonèt ou pran konesans de <annotation policy="privacy-policy">Règleman sou vi prive</annotation> nou an ak <annotation policy="cookie-policy">Règleman sou bonbon</annotation> nou an.</string>
+    <string name="entry_registration_policy_notice">Lè w kreye yon kont, ou dakò ak <annotation policy="terms-of-service">Kondisyon itilizasyon</annotation> nou yo epi ou rekonèt ou pran konesans de <annotation policy="privacy-policy">Règleman sou vi prive</annotation> nou an ak <annotation policy="cookie-policy">Règleman sou bonbon</annotation> nou an.</string>
     <string name="entry_open_preview">Louvri apèsi devlopman an</string>
     <string name="entry_back">Tounen</string>
     <string name="entry_draft_version">Vèsyon bouyon %1$s</string>

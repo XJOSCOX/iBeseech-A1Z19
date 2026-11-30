@@ -2,7 +2,6 @@ package com.ibeseech.app
 
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -10,8 +9,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
@@ -24,12 +25,16 @@ import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.LegalRequirement
 import com.ibeseech.app.feature.entry.LegalRequirements
 import com.ibeseech.app.feature.entry.LoginPreview
+import com.ibeseech.app.feature.entry.RegistrationSubmission
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 class EntryAuthUiTest {
     @get:Rule
@@ -68,78 +73,112 @@ class EntryAuthUiTest {
                 override fun legalRequirements(language: String) = LegalRequirements(language, emptyList())
             },
         )
-        compose.waitUntil(10_000) { compose.hasEntryNode("entry-login-email") }
-        compose.onNodeWithTag("entry-login-email").performScrollTo().performClick()
-        compose.onNode(hasSetTextAction() and hasText("Email address")).performTextReplacement("fixture@example.test")
-        compose.onNodeWithTag("entry-login-next").performClick()
-        compose.waitUntil(10_000) { compose.hasEntryNode("entry-create") }
-        compose.onNodeWithTag("entry-create").performScrollTo().performClick()
+        openCreateAccount()
         compose.onNodeWithTag("entry-create-page").assertExists()
         compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
         compose.onAllNodes(hasSetTextAction() and hasText("Password"))[0].performScrollTo().performTextReplacement("Example1!")
         compose.onAllNodes(hasContentDescription("Show password"))[0].performScrollTo().performClick()
-        compose.onNodeWithText("Required: Passwords match").assertExists()
-        compose.onNode(hasSetTextAction() and hasText("Confirm password")).performScrollTo().performTextReplacement("Example1!")
+        val confirmation = compose.onNode(hasSetTextAction() and hasText("Confirm password"))
+        confirmation.performScrollTo().performTextReplacement("Different1!")
+        compose.onNodeWithText("Passwords do not match.").assertExists()
+        confirmation.performTextReplacement("Example1!")
         compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
         compose.onNodeWithText("Registration requires current approved policies.", substring = true).assertExists()
+        compose.onNodeWithText("Try again").assertDoesNotExist()
         for ((index, id) in PolicyId.entries.withIndex()) {
-            compose.onNodeWithTag("entry-policy-" + id.identifier).performScrollTo().performClick()
+            openPolicy(id)
             compose.onNodeWithTag("legal-document-" + id.identifier).assertExists()
             if (index == 0) pressBack() else compose.onNodeWithTag("entry-back").performClick()
             compose.onNodeWithTag("entry-create-page").assertExists()
-            compose.onNodeWithText("Met: Passwords match").assertExists()
+            compose.onNodeWithText("Passwords do not match.").assertDoesNotExist()
             compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
         }
         compose.onNodeWithTag("entry-verified-session").assertDoesNotExist()
     }
 
     @Test
-    fun readingApprovedPoliciesKeepsRegistrationStateAndPreviouslyCheckedAgreements() {
+    fun signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount() {
         val library = policyLibrary(approveFixtures = true)
+        val submitted = AtomicReference<RegistrationSubmission?>(null)
+        val policies =
+            PolicyId.entries.map { id ->
+                val document = checkNotNull(library.find(id, "en"))
+                LegalRequirement(
+                    id.identifier,
+                    UUID.randomUUID().toString(),
+                    document.version,
+                    document.language,
+                    document.sha256,
+                    if (id == PolicyId.TERMS) "ACCEPTANCE" else "ACKNOWLEDGMENT",
+                    required = true,
+                )
+            }
 
         launch(
             object : EntryAuthApi by SyntheticEntryAuth {
                 override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
 
-                override fun legalRequirements(language: String) =
-                    LegalRequirements(
-                        language,
-                        PolicyId.entries.map { id ->
-                            val document = checkNotNull(library.find(id, language))
-                            LegalRequirement(
-                                id.identifier,
-                                UUID.randomUUID().toString(),
-                                document.version,
-                                document.language,
-                                document.sha256,
-                                if (id == PolicyId.TERMS) "ACCEPTANCE" else "ACKNOWLEDGMENT",
-                                required = true,
-                            )
-                        },
-                    )
+                override fun legalRequirements(language: String) = LegalRequirements(language, policies)
+
+                override fun register(submission: RegistrationSubmission) {
+                    submitted.set(submission)
+                }
             },
             library,
         )
+        openCreateAccount()
+        compose.onAllNodes(hasSetTextAction() and hasText("Password"))[0].performScrollTo().performTextReplacement("Example1!")
+        compose.onNode(hasSetTextAction() and hasText("Confirm password")).performScrollTo().performTextReplacement("Example1!")
+        for ((index, id) in PolicyId.entries.withIndex()) {
+            openPolicy(id)
+            compose.onNodeWithTag("legal-document-" + id.identifier).assertExists()
+            if (index == 1) pressBack() else compose.onNodeWithTag("entry-back").performClick()
+            compose.onNodeWithTag("entry-create-page").assertExists()
+            compose.onNodeWithTag("entry-login-next").assertIsEnabled()
+            assertNull(submitted.get())
+        }
+        compose.onNodeWithTag("entry-login-next").performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-registration-receipt") }
+        assertEquals(
+            policies.map { Triple(it.referenceId, it.digest, it.kind) },
+            checkNotNull(submitted.get()).evidence.map { Triple(it.referenceId, it.digest, it.kind) },
+        )
+        compose.onNodeWithTag("entry-verified-session").assertDoesNotExist()
+    }
+
+    @Test
+    fun registrationRetriesTemporaryPolicyLoadingFailures() {
+        val attempts = AtomicInteger()
+        launch(
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
+
+                override fun legalRequirements(language: String): LegalRequirements {
+                    if (attempts.incrementAndGet() == 1) throw AuthException(AuthFailure.Network)
+                    return LegalRequirements(language, emptyList())
+                }
+            },
+        )
+        openCreateAccount()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Try again")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
+        compose.onNodeWithText("Try again").performScrollTo().performClick()
+        compose.waitUntil(10_000) { attempts.get() == 2 }
+        compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
+    }
+
+    private fun openCreateAccount() {
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-login-email") }
         compose.onNodeWithTag("entry-login-email").performScrollTo().performClick()
         compose.onNode(hasSetTextAction() and hasText("Email address")).performTextReplacement("fixture@example.test")
         compose.onNodeWithTag("entry-login-next").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-create") }
         compose.onNodeWithTag("entry-create").performScrollTo().performClick()
-        compose.onAllNodes(hasSetTextAction() and hasText("Password"))[0].performScrollTo().performTextReplacement("Example1!")
-        compose.onNode(hasSetTextAction() and hasText("Confirm password")).performScrollTo().performTextReplacement("Example1!")
-        for ((index, id) in PolicyId.entries.withIndex()) {
-            val agreement = compose.onNodeWithTag("entry-register-agree-" + id.identifier)
-            agreement.assertIsNotEnabled()
-            compose.onNodeWithTag("entry-policy-" + id.identifier).performScrollTo().performClick()
-            compose.onNodeWithTag("legal-document-" + id.identifier).assertExists()
-            if (index == 1) pressBack() else compose.onNodeWithTag("entry-back").performClick()
-            compose.onNodeWithTag("entry-create-page").assertExists()
-            compose.onNodeWithText("Met: Passwords match").assertExists()
-            agreement.performScrollTo().performClick().assertIsOn()
-            if (index > 0) compose.onNodeWithTag("entry-register-agree-terms-of-service").assertIsOn()
-        }
-        compose.onNodeWithTag("entry-login-next").assertIsEnabled()
+    }
+
+    private fun openPolicy(id: PolicyId) {
+        compose.onNodeWithTag("registration-policy-notice")
+            .performFirstLinkClick { (it.item as? LinkAnnotation.Clickable)?.tag == id.identifier }
     }
 
     private fun policyLibrary(approveFixtures: Boolean = false): PolicyLibrary {
