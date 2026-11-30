@@ -75,6 +75,8 @@ export class AppModule {
                   configuration,
                   runtimeInput,
                   () => service.client,
+                  undefined,
+                  logger,
                 ),
         },
       ],

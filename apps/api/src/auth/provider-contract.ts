@@ -23,6 +23,7 @@ export class ProviderFailure extends Error {
   constructor(
     readonly category: 'denied' | 'unavailable' | 'timeout',
     readonly grantMayExist = false,
+    readonly diagnosticCategory?: 'connection' | 'provider-http',
   ) {
     super('Authentication provider operation failed.');
   }
@@ -38,11 +39,18 @@ export interface PasswordProvider {
   revoke(credentials: ProviderCredentials, reference: string): Promise<void>;
 }
 
+export type RegistrationProviderStage =
+  | 'provider-provisioning'
+  | 'provider-password-grant'
+  | 'provider-token-verification'
+  | 'provider-session-revocation';
+
 export interface RegistrationProvider {
   register(
     email: string,
     password: string,
     reference: string,
+    onStage?: (stage: RegistrationProviderStage) => void,
   ): Promise<
     | { outcome: 'verified'; identity: ProviderIdentity }
     | { outcome: 'duplicate' }

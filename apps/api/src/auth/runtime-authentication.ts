@@ -4,6 +4,7 @@ import {
   type EnvironmentInput,
 } from '@ibeseech/configuration/server';
 import type { DatabaseConnection } from '@ibeseech/database';
+import type { BackendLogger } from '../common/logging/backend-logger.js';
 import type { ApiConfiguration } from '../config/api-configuration.js';
 import { AdmissionMemberAuthority } from './admission-member-authority.js';
 import type { AuthenticationOptions } from './auth-controller.js';
@@ -27,6 +28,7 @@ export function createRuntimeAuthentication(
   input: EnvironmentInput,
   database: () => DatabaseConnection['client'],
   fetcher: typeof fetch = fetch,
+  logger?: BackendLogger,
 ): AuthenticationOptions {
   const policy = authConfiguration(input);
   const config = parseServerConfiguration(input);
@@ -179,6 +181,8 @@ export function createRuntimeAuthentication(
             keyBytes(registrationOptions.bindingKey),
             policy.environment,
             registrationOptions.limit,
+            Date.now,
+            logger,
           );
         }
         return registrations;

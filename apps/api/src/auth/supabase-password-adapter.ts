@@ -4,6 +4,7 @@ import {
   type PasswordProvider,
   type ProviderCredentials,
   type RegistrationProvider,
+  type RegistrationProviderStage,
   type VerifiedGrant,
 } from './provider-contract.js';
 import {
@@ -27,6 +28,7 @@ export interface SupabaseTransport {
     input: { email: string; password: string },
     signal: AbortSignal,
     reference: string,
+    onPasswordGrant?: () => void,
   ): Promise<unknown>;
   revokeLocal(
     accessToken: string,
@@ -128,22 +130,36 @@ export class SupabasePasswordAdapter
     return this.grant({ grant_type: 'password', email, password }, reference);
   }
 
-  async register(email: string, password: string, reference: string) {
+  async register(
+    email: string,
+    password: string,
+    reference: string,
+    onStage?: (stage: RegistrationProviderStage) => void,
+  ) {
     // The future transport may use only an approved controlled provisioning
     // path. A successful administrative write alone is not identity proof.
     const reply = await this.run((signal) =>
-      this.transport.provisionPassword({ email, password }, signal, reference),
+      this.transport.provisionPassword(
+        { email, password },
+        signal,
+        reference,
+        () => {
+          onStage?.('provider-password-grant');
+        },
+      ),
     );
     if (!isRecord(reply)) throw new ProviderFailure('unavailable', true);
     if (reply.outcome === 'duplicate') return { outcome: 'duplicate' as const };
     if (reply.outcome !== 'candidate' || typeof reply.access_token !== 'string')
       throw new ProviderFailure('unavailable', true);
     try {
+      onStage?.('provider-token-verification');
       const identity = await this.verifier.verify(reply.access_token);
       if (reply.subject !== undefined && reply.subject !== identity.subject) {
         throw new ProviderFailure('denied', true);
       }
       if (reply.revokeAfterVerification === true) {
+        onStage?.('provider-session-revocation');
         const token = reply.access_token;
         await this.run((signal) =>
           this.transport.revokeLocal(token, signal, reference),
@@ -154,6 +170,7 @@ export class SupabasePasswordAdapter
       throw new ProviderFailure(
         error instanceof ProviderFailure ? error.category : 'unavailable',
         true,
+        error instanceof ProviderFailure ? error.diagnosticCategory : undefined,
       );
     }
   }

@@ -1,6 +1,12 @@
 import { createHmac } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import type { DatabaseConnection } from '@ibeseech/database';
 import { ApplicationError } from '../common/errors/application-error.js';
+import type {
+  BackendLogger,
+  RegistrationFailureStage,
+} from '../common/logging/backend-logger.js';
+import { ProviderFailure } from './provider-contract.js';
 import type {
   AuthenticationEnvironment,
   ProviderIdentity,
@@ -31,6 +37,7 @@ export class RegistrationService {
     private readonly environment: AuthenticationEnvironment,
     private readonly limit: number,
     private readonly now = Date.now,
+    private readonly logger?: BackendLogger,
   ) {
     if (
       bindingKey.length !== 32 ||
@@ -143,10 +150,13 @@ export class RegistrationService {
     evidence: string,
     binding: string,
   ) {
+    const startedAt = performance.now();
+    let stage: RegistrationFailureStage = 'provider-provisioning';
     const finish = async (
       disposition: 'verified' | 'duplicate' | 'reconcile',
       identity?: ProviderIdentity,
     ) => {
+      stage = 'application-admission';
       const [result] = await this.client.$queryRaw<{ outcome: string }[]>`
         SELECT ibeseech.finish_registration(${this.environment}, ${limit}, ${input.operationId}::uuid,
           ${binding}, ${input.language}, ${evidence}::jsonb, ${disposition},
@@ -160,6 +170,9 @@ export class RegistrationService {
         input.email,
         input.password,
         input.operationId,
+        (providerStage) => {
+          stage = providerStage;
+        },
       );
       if (result.outcome === 'duplicate') {
         await finish('duplicate');
@@ -171,12 +184,24 @@ export class RegistrationService {
           !Number.isFinite(identity.expiresAt) ||
           identity.expiresAt <= this.now()
         ) {
+          this.logger?.registrationFailed(
+            'application-admission',
+            'denied',
+            performance.now() - startedAt,
+          );
           await finish('reconcile');
         } else {
           await finish('verified', identity);
         }
       }
-    } catch {
+    } catch (error) {
+      this.logger?.registrationFailed(
+        stage,
+        error instanceof ProviderFailure
+          ? (error.diagnosticCategory ?? error.category)
+          : 'unexpected',
+        performance.now() - startedAt,
+      );
       // An unavailable database leaves the original durable reservation for
       // expiration/reconciliation. Never replay or delete a provider identity here.
       await finish('reconcile').catch(() => undefined);

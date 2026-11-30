@@ -17,6 +17,10 @@ Every record has an ISO UTC timestamp, string severity, stable event name, appli
 
 Request bodies, response bodies, raw URLs and parameters, headers, cookies, session and OAuth tokens, OTP values, database and provider credentials, identity or biometric evidence, precise location, member messages and private staff gateway paths are outside the projection. Framework error messages, stacks, and nested objects are never passed to the writer. Sink output uses plain JSON with one record per line. This is diagnostics only. [Security requirements](SECURITY_IMPLEMENTATION_SPECIFICATION.md) · [Observability and audit boundary](LOGGING_OBSERVABILITY_SPECIFICATION.md)
 
+## Registration failures
+
+After an iBeseech registration reservation, the backend writes `auth.registration.failed` at `warn` when provisioning, the initial password grant, token verification, provider session revocation or application admission fails. The only event-specific fields are the allowlisted `stage`, allowlisted `category` and `elapsedMs`, measured from the start of reserved work. The event distinguishes a timeout, failure before receiving a provider response, HTTP rejection, denied proof, unavailable dependency and unexpected failure. It contains no provider error text, request or operation identifier, email, credential or token. Registration keeps the neutral HTTP 202 receipt and its existing reconciliation behavior. Duplicate outcomes do not emit this event.
+
 ## Local manual check
 
 From the repository root in PowerShell, with the existing private configuration and project CA, run:

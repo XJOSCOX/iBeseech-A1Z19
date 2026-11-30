@@ -73,6 +73,7 @@ export class HttpSupabaseTransport implements SupabaseTransport {
     input: { email: string; password: string },
     signal: AbortSignal,
     reference: string,
+    onPasswordGrant?: () => void,
   ): Promise<unknown> {
     if (!uuidPattern.test(reference) || !this.settings.secretKey) {
       throw new ProviderFailure('unavailable');
@@ -102,6 +103,7 @@ export class HttpSupabaseTransport implements SupabaseTransport {
       throw new ProviderFailure('unavailable', true);
     }
     try {
+      onPasswordGrant?.();
       const grant = await this.grant(
         { grant_type: 'password', ...input },
         signal,
@@ -121,6 +123,11 @@ export class HttpSupabaseTransport implements SupabaseTransport {
           ? 'timeout'
           : 'unavailable',
         true,
+        error instanceof ProviderFailure && error.category === 'denied'
+          ? 'provider-http'
+          : error instanceof ProviderFailure
+            ? error.diagnosticCategory
+            : undefined,
       );
     }
   }
@@ -152,8 +159,9 @@ export class HttpSupabaseTransport implements SupabaseTransport {
     const headers = new Headers({ apikey, accept: 'application/json' });
     if (body) headers.set('content-type', 'application/json');
     if (userToken) headers.set('authorization', 'Bearer ' + userToken);
+    let reply: Response | undefined;
     try {
-      const reply = await this.fetcher(url, {
+      reply = await this.fetcher(url, {
         method: operation === 'keys' ? 'GET' : 'POST',
         headers,
         body: body ? JSON.stringify(body) : undefined,
@@ -177,12 +185,23 @@ export class HttpSupabaseTransport implements SupabaseTransport {
         if (operation === 'provision' && duplicateCodes.has(code))
           return { outcome: 'duplicate' };
       }
-      throw new ProviderFailure('unavailable', operation !== 'keys');
+      throw new ProviderFailure(
+        'unavailable',
+        operation !== 'keys',
+        'provider-http',
+      );
     } catch (error) {
       if (error instanceof ProviderFailure) throw error;
       throw new ProviderFailure(
         signal.aborted ? 'timeout' : 'unavailable',
         operation !== 'keys',
+        signal.aborted
+          ? undefined
+          : !reply
+            ? 'connection'
+            : !reply.ok
+              ? 'provider-http'
+              : undefined,
       );
     }
   }

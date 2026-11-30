@@ -1,4 +1,5 @@
 import console from 'node:console';
+import type { RegistrationProviderStage } from '../../auth/provider-contract.js';
 import type { ApiConfiguration } from '../../config/api-configuration.js';
 import { healthPaths } from '../../health/health-paths.js';
 import { errors } from '../errors/error-contract.js';
@@ -31,6 +32,32 @@ const failureCategories = new Set([
   'timeout',
 ]);
 const healthRoutes = new Set<string>(Object.values(healthPaths));
+
+export type RegistrationFailureStage =
+  RegistrationProviderStage | 'application-admission';
+export type RegistrationFailureCategory =
+  | 'timeout'
+  | 'connection'
+  | 'provider-http'
+  | 'denied'
+  | 'unavailable'
+  | 'unexpected';
+
+const registrationStages = new Set<RegistrationFailureStage>([
+  'provider-provisioning',
+  'provider-password-grant',
+  'provider-token-verification',
+  'provider-session-revocation',
+  'application-admission',
+]);
+const registrationCategories = new Set<RegistrationFailureCategory>([
+  'timeout',
+  'connection',
+  'provider-http',
+  'denied',
+  'unavailable',
+  'unexpected',
+]);
 
 interface RequestDiagnostic {
   requestId: string;
@@ -66,6 +93,22 @@ export class BackendLogger {
     this.write(level, event, module, failure);
   }
 
+  registrationFailed(
+    stage: RegistrationFailureStage,
+    category: RegistrationFailureCategory,
+    elapsedMs: number,
+  ): void {
+    if (!registrationStages.has(stage) || !registrationCategories.has(category))
+      return;
+    this.write('warn', 'auth.registration.failed', 'auth', {
+      stage,
+      category,
+      elapsedMs: Number.isFinite(elapsedMs)
+        ? Math.round(Math.max(0, elapsedMs))
+        : 0,
+    });
+  }
+
   requestCompleted(data: RequestDiagnostic): void {
     const { requestId, method, route, statusCode, durationMs, errorCode } =
       data;
@@ -99,7 +142,8 @@ export class BackendLogger {
 
   private write(
     level: LogSeverity,
-    event: LifecycleEvent | 'http.request.completed',
+    event:
+      LifecycleEvent | 'http.request.completed' | 'auth.registration.failed',
     module: string,
     attributes: Record<string, string | number>,
   ): void {

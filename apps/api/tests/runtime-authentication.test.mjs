@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
+import { setTimeout as wait } from 'node:timers/promises';
 import {
   parseServerConfiguration,
   runtimeAuthenticationVariables,
@@ -16,6 +17,7 @@ import { SupabasePasswordAdapter } from '../dist/auth/supabase-password-adapter.
 import { createRuntimeAuthentication } from '../dist/auth/runtime-authentication.js';
 import { SessionCredentials } from '../dist/auth/session-credentials.js';
 import { AuthRequestLimits } from '../dist/auth/auth-request-limits.js';
+import { BackendLogger } from '../dist/common/logging/backend-logger.js';
 import {
   fixtureClaims,
   keyPair,
@@ -63,6 +65,128 @@ const adapterSettings = {
   secretKey: secret,
   allowLoopback: false,
 };
+
+test('registration emits only safe failure stages without changing the neutral HTTP receipt', async (t) => {
+  const configuration = readApiConfiguration(local);
+  const password = 'Synthetic-password!5';
+  const providerDetail = 'private-provider-error-sentinel';
+  const operations = new Map();
+  const dispositions = [];
+  const records = [];
+  const logger = new BackendLogger(configuration, (line) => {
+    records.push(line);
+  });
+  const client = {
+    async $queryRaw(sql, ...values) {
+      if (sql[0].includes('reserve_registration'))
+        return [{ outcome: 'reserved' }];
+      assert.ok(sql[0].includes('finish_registration'));
+      dispositions.push(values[6]);
+      return [{ outcome: 'received' }];
+    },
+  };
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    const body = JSON.parse(init.body);
+    const category = operations.get(body.email);
+    assert.ok(category);
+    if (url.pathname.endsWith('/admin/users')) {
+      if (category === 'connection') throw new Error(providerDetail);
+      if (category === 'provider-http')
+        return response({ error_code: providerDetail }, 403);
+      if (category === 'duplicate')
+        return response({ error_code: 'email_exists' }, 422);
+      return response({
+        id: randomUUID(),
+        email: body.email,
+        is_anonymous: false,
+        app_metadata: body.app_metadata,
+      });
+    }
+    assert.equal(url.pathname, '/auth/v1/token');
+    await wait(10_000, undefined, { signal: init.signal });
+    assert.fail('The provider grant should time out.');
+  });
+  const scenarios = ['connection', 'provider-http', 'timeout', 'duplicate'];
+  const privateValues = [password, providerDetail, origin, secret, publishable];
+  const replies = await Promise.all(
+    scenarios.map(async (category, index) => {
+      const app = await createApiApplication(
+        configuration,
+        async () => ({ client, close: async () => {} }),
+        logger,
+        undefined,
+        local,
+      );
+      t.after(() => app.close());
+      const http = app.getHttpAdapter().getInstance();
+      const email = `synthetic-${index}@example.invalid`;
+      const operationId = randomUUID();
+      operations.set(email, category);
+      privateValues.push(email, operationId);
+      return http.inject({
+        url: '/auth/register',
+        method: 'POST',
+        payload: {
+          operationId,
+          email,
+          password,
+          confirmation: password,
+          language: 'en',
+          evidence: [
+            {
+              referenceId: randomUUID(),
+              digest: 'a'.repeat(64),
+              kind: 'ACCEPTANCE',
+            },
+          ],
+        },
+      });
+    }),
+  );
+  for (const reply of replies) {
+    assert.equal(reply.statusCode, 202);
+    assert.deepEqual(reply.json(), {
+      messageKey: 'auth.registration_received',
+    });
+  }
+  assert.deepEqual(dispositions.sort(), [
+    'duplicate',
+    'reconcile',
+    'reconcile',
+    'reconcile',
+  ]);
+  const failures = records
+    .map((line) => JSON.parse(line))
+    .filter(({ event }) => event === 'auth.registration.failed');
+  assert.deepEqual(
+    failures.map(({ stage, category }) => [stage, category]).sort(),
+    [
+      ['provider-password-grant', 'timeout'],
+      ['provider-provisioning', 'connection'],
+      ['provider-provisioning', 'provider-http'],
+    ],
+  );
+  for (const failure of failures) {
+    assert.deepEqual(Object.keys(failure).sort(), [
+      'application',
+      'category',
+      'elapsedMs',
+      'environment',
+      'event',
+      'level',
+      'module',
+      'stage',
+      'timestamp',
+    ]);
+    assert.equal(failure.level, 'warn');
+    assert.ok(
+      Number.isSafeInteger(failure.elapsedMs) && failure.elapsedMs >= 0,
+    );
+    if (failure.category === 'timeout') assert.ok(failure.elapsedMs >= 1190);
+  }
+  for (const value of privateValues)
+    assert.ok(records.every((line) => !line.includes(value)));
+});
 
 test('validated key inputs stay private, reject missing, malformed, overlapping and ambiguous material', () => {
   assert.ok(
