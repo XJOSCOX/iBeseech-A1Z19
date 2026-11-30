@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- The Development save request is for this app only. Digital Asset Links enable sharing with a website. -->
+    <issue id="CredManMissingDal">
+        <ignore path="src/main/AndroidManifest.xml" />
+    </issue>
+</lint>

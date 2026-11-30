@@ -84,6 +84,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     add("developmentImplementation", libs.androidx.lifecycle.viewmodel.compose)
     add("developmentImplementation", libs.androidx.navigation.compose)
+    add("developmentImplementation", libs.androidx.credentials)
+    add("developmentImplementation", libs.androidx.credentials.play.services.auth)
     testImplementation(libs.junit)
     testImplementation(libs.square.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))

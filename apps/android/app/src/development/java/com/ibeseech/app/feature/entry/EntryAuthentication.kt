@@ -1,6 +1,7 @@
 package com.ibeseech.app.feature.entry
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +35,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CreatePasswordRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.exceptions.CreateCredentialException
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationPasswordField
@@ -87,6 +91,7 @@ internal fun LoginPreview(
     val language = LocalConfiguration.current.locales[0]?.language ?: "en"
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(sessions, restoreAttempt) {
@@ -316,23 +321,39 @@ internal fun LoginPreview(
         }
 
         LoginStep.Password -> {
+            val canSignIn = password.isNotEmpty() && password.toByteArray().size <= 4096 && sessions != null
+
+            fun signIn() {
+                if (!canSignIn) return
+                submit {
+                    val signInEmail = email.trim()
+                    val signInPassword = password
+                    try {
+                        routing = requireNotNull(sessions).signIn(signInEmail, signInPassword).routing
+                        step = LoginStep.Verified
+                    } finally {
+                        clearInput()
+                    }
+                    if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+                        try {
+                            CredentialManager.create(activity).createCredential(
+                                context = activity,
+                                request = CreatePasswordRequest(id = signInEmail, password = signInPassword),
+                            )
+                        } catch (_: CreateCredentialException) {
+                            // Declining or missing a password provider does not affect the verified session.
+                        }
+                    }
+                }
+            }
+
             AuthPage(
                 "entry-password-page",
                 ::back,
                 busy,
                 R.string.auth_sign_in,
-                password.isNotEmpty() &&
-                    password.toByteArray().size <= 4096 && sessions != null,
-                {
-                    submit {
-                        try {
-                            routing = requireNotNull(sessions).signIn(email.trim(), password).routing
-                            step = LoginStep.Verified
-                        } finally {
-                            clearInput()
-                        }
-                    }
-                },
+                canSignIn,
+                ::signIn,
             ) {
                 AuthFormHeading(R.string.auth_password_title, email.trim())
                 FoundationPasswordField(
@@ -341,6 +362,7 @@ internal fun LoginPreview(
                     stringResource(R.string.auth_password),
                     enabled = !busy,
                     shape = entryControlShape,
+                    onDone = ::signIn,
                 )
                 error?.let { AuthMessage(it) }
             }
@@ -478,7 +500,7 @@ internal fun LoginPreview(
         }
 
         LoginStep.Verified -> {
-            EntryPanel(Modifier.testTag("entry-verified-session"), showBackdrop = false) {
+            EntryPanel(Modifier.testTag("entry-verified-session")) {
                 val message =
                     when (routing) {
                         AccountRouting.Legal -> R.string.auth_route_legal

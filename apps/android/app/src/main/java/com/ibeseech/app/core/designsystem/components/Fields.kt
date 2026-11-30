@@ -3,6 +3,7 @@ package com.ibeseech.app.core.designsystem.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -23,6 +24,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -54,6 +56,7 @@ internal fun FoundationPasswordField(
     shape: Shape = MaterialTheme.shapes.medium,
     autofill: ContentType = ContentType.Password,
     successDescription: String? = null,
+    onDone: (() -> Unit)? = null,
 ) {
     var visible by remember { mutableStateOf(false) }
     FoundationField(
@@ -64,7 +67,12 @@ internal fun FoundationPasswordField(
         error,
         shape,
         transformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction = if (onDone == null) ImeAction.Default else ImeAction.Done,
+            ),
+        keyboardActions = if (onDone == null) KeyboardActions.Default else KeyboardActions(onDone = { onDone() }),
         autofill = autofill,
         action = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -97,6 +105,7 @@ private fun FoundationField(
     shape: Shape,
     transformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
     autofill: ContentType? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
@@ -110,6 +119,7 @@ private fun FoundationField(
         supportingText = error?.let { message -> { Text(message) } },
         trailingIcon = action,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         visualTransformation = transformation,
         singleLine = true,
         shape = shape,
