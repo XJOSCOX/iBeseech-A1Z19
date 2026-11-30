@@ -231,4 +231,6 @@ D203 and D204 authorize the local staff authentication and gateway architecture 
 
 D205 closes [P5-T002](Tasks/Completed/P5-T002.md) after explicit owner acceptance at 59f7d8af3cc797e3c8c14779d355592d825c0961. There are zero active tasks at this checkpoint. The next group follows verified remote closure.
 
-D206 approves scoped administrative policies and D207 authorizes sequential T003 and T004 implementation. [T003](Tasks/In%20Progress/P5-T003.md) passed its 16-check gate before [T004](Tasks/In%20Progress/P5-T004.md) began. Both are Awaiting Review after 21 grouped local staff/browser, 11 T001 and 131 P4 backend checks passed. Hosted Development and its two existing member accounts were preserved. AUD-001 remains open. T005 and T006 remain unregistered.
+D206 approves scoped administrative policies and D207 authorizes sequential T003 and T004 implementation. [T003](Tasks/Completed/P5-T003.md) passed its 16-check gate before [T004](Tasks/Completed/P5-T004.md) began. Both are Awaiting Review after 21 grouped local staff/browser, 11 T001 and 131 P4 backend checks passed. Hosted Development and its two existing member accounts were preserved. AUD-001 remains open. T005 and T006 remain unregistered.
+
+D208 individually accepts and completes T003 and T004 at 9610fec7242e4e967593645b62e051b285b8b1ac. The 163 final passing checks and separate 16-check T003 prerequisite are preserved. Zero active tasks at closure. P5 remains In Progress.
