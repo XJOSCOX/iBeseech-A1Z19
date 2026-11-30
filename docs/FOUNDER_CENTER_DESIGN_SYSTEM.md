@@ -36,4 +36,4 @@ The first headless run exposed two test assertions for the heading timing and no
 4. Open Settings and try the sample components. Review Legal and Configuration for their placeholder scope.
 5. Press **Ctrl+C** in the terminal to stop the server.
 
-Independent review and explicit owner acceptance remain pending for T022 and T023. Hosting, staff identity, privileged authorization and operational integrations require their separate approvals and security evidence. D129, D132, D137, D138, the tester and market restrictions, 56 outstanding decisions, AUD-001–003, RISK-025 and provider-internal TLS uncertainty remain in force.
+D142 records ChatGPT repository documentation review and explicit owner acceptance for T022 and T023. The owner confirmed local operation. Individual manual check outcomes were not supplied. Hosting, staff identity, privileged authorization and operational integrations require their separate approvals and security evidence. D129, D132, D137, D138, the tester and market restrictions, 56 outstanding decisions, AUD-001–003, RISK-025 and provider-internal TLS uncertainty remain in force.

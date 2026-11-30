@@ -201,4 +201,4 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 ## Local Founder Center
 
 - [Founder Center foundation](FOUNDER_CENTER_FOUNDATION.md) and [Founder Center design system](FOUNDER_CENTER_DESIGN_SYSTEM.md).
-- [P3-T022](Tasks/In%20Progress/P3-T022.md) and [P3-T023](Tasks/In%20Progress/P3-T023.md) are Awaiting Review.
+- [P3-T022](Tasks/Completed/P3-T022.md) and [P3-T023](Tasks/Completed/P3-T023.md) are Completed under D142.

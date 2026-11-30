@@ -107,3 +107,5 @@ D137 inserted P3-T021A without renumbering. D138 superseded draft-change reset w
 D140–D141 establish the local-only Founder Center and authorize P3-T022 then P3-T023. P3-T022 validated both loopback modes and awaits review. P3-T023 may proceed within the same group. [Founder Center foundation](FOUNDER_CENTER_FOUNDATION.md).
 
 P3-T023 passed the local build and design-system checks after P3-T022. The D141 group now has two tasks Awaiting Review within one active group and 23 completed tasks. [Combined validation](FOUNDER_CENTER_DESIGN_SYSTEM.md#local-validation).
+
+D142 closes P3-T022 and P3-T023 after the owner confirmed local operation and explicitly accepted both tasks. The closure checkpoint has 25 completed tasks and zero active tasks. D140 remains in force.

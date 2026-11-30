@@ -145,6 +145,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D139 | Accept and close P3-T021A | Owner-approved 2026-11-29 after visual review and ChatGPT repository documentation review through 029d1064f7984e8157d5b2a1c0613d318b1c57ba. D129, D132, D137 and D138 remain in force. |
 | D140 | Keep the Founder Center on loopback until separately authorized | Owner-approved 2026-11-29. Use apps/founder in the existing repository and 127.0.0.1:3200 if available. No public host, tunnel, direct database access or live administrative operations. Hosting requires separate security review and owner authorization. Preserve hosted Android Development API and database. |
 | D141 | Authorize P3-T022 and P3-T023 as one sequential local task group | Owner-approved 2026-11-29 under D106 and D118. Validate Foundation before Design System. Separate records and commits. Both await independent review and explicit owner acceptance. |
+| D142 | Accept and complete P3-T022 and P3-T023 | Owner-approved 2026-11-29 after confirming the local Founder Center works and after ChatGPT reviewed both guides, the workspace manifest and the two task records. D140 remains in force. |
 
 Record approver, date, rationale and superseded decision for each change.
 

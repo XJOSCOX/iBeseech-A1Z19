@@ -113,4 +113,4 @@ D132 changes only Android application environments. Development is enabled, Prod
 
 D137 inserts P3-T021A, Android Legal Entry and Authentication Preview, after P3-T021 and before P3-T022, without renumbering. D138 defines the one-time welcome and separates it from future P4 policy acceptance and authentication. [Task](Tasks/Completed/P3-T021A.md).
 
-D140–D141 keep the Founder Center local and authorize P3-T022 followed by P3-T023. Both are Awaiting Review following the dependency-ordered implementation. Later tasks remain subject to individual authorization. [Task register](Tasks/TASK_REGISTER.md).
+D140–D141 keep the Founder Center local and authorize P3-T022 followed by P3-T023. D142 closes both after owner acceptance. Later tasks remain subject to individual authorization. [Task register](Tasks/TASK_REGISTER.md).
