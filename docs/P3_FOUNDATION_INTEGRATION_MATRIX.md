@@ -27,9 +27,9 @@ The rows below supplement the original P3-T024 matrix and preserve its test coun
 
 | Integration | Actual validation | Remaining gate |
 |---|---|---|
-| Canonical health contract | One bounded HTTPS GET per path. HTTP 200 and alive, alive and ready. TLS 1.3, correct headers and distinct correlation IDs. | Point-in-time evidence. Monitoring window pending. |
-| Exact hosted rollout | Candidate verified in repository. Owner confirmed manual deployment and dashboard configuration. Startup excerpt reached Live. | Sanitized exact SHA marked Live still required. |
-| Runtime PostgreSQL deadlines | Prior two-session and replacement preflight passed. The candidate gates successful database initialization on checked session settings and the runtime identity. Supplied startup ordering is consistent. | Tie the exact live revision to the startup evidence. Deployed sessions were not queried. Provider-internal TLS remains unknown. |
-| HTTP resource protection | Reviewed actual implementation in the candidate. Safe public responses passed. | No hosted saturation testing. Edge controls, per-client attribution and operating observations remain pending. |
+| Canonical health contract | Exactly one bounded HTTPS GET per canonical path. HTTP 200 and alive, alive and ready. TLS 1.3, correct headers and distinct correlation IDs. | Point-in-time checks. Preserve operational monitoring for future activation. |
+| Exact hosted rollout | Complete owner-supplied Render logs show checkout of `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`, successful build and Development startup, a listener on port 10000 and service live. | Provider evidence was owner-supplied. Final review and owner acceptance pending. |
+| Runtime PostgreSQL deadlines | Local server-side cancellation and the prior hosted two-session and replacement preflight passed. Startup of the exact candidate establishes its fail-closed initializer completed on the startup path. | Deployed sessions were not directly inspected. Provider-internal TLS remains unknown. |
+| HTTP resource protection and monitoring | The exact candidate includes the approved controls. Health checks passed. Approximately 78 seconds of supplied application logs showed no unexpected 429, 503, readiness failure or unexpected restart. | No hosted quota exhaustion test, independent telemetry or continuous 15-minute window. Provider-edge and per-client attribution gates remain. |
 
 [Hosted rollout evidence](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).

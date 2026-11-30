@@ -1,6 +1,6 @@
 # P3 Hosted Security Rollout
 
-D149 records the owner's acceptance of the local P3-T025A implementation and authorization for the owner-controlled rollout of one exact candidate. P3-T025A remains active, Awaiting Review for deployed evidence and final acceptance. No deployment, Render setting change, public probe or hosted PostgreSQL privilege or schema change was performed in the original preparation. The later verification appears below. [Task record](Tasks/In%20Progress/P3-T025A.md) · [Local hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
+D149 records the owner's acceptance of the local P3-T025A implementation and authorization for the owner-controlled rollout of one exact candidate. P3-T025A remains active, Awaiting Review for deployed evidence and final acceptance. No deployment, Render setting change, public probe or hosted PostgreSQL privilege or schema change was performed in the original preparation. The later verification and complete owner-supplied Render evidence appear below. [Task record](Tasks/In%20Progress/P3-T025A.md) · [Local hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
 
 | Revision | Role |
 |---|---|
@@ -63,11 +63,15 @@ From **Deploys**, select the previously confirmed known-good successful deploy a
 
 ## Progression
 
-Owner dashboard confirmation, actual deployment evidence, post-deployment verification and final review remain pending. Preserve D129, D132, D137, D138, D140, the two approved testers, twelve Disabled markets, all 56 outstanding decisions, AUD-001–003 and RISK-025. P3-T026 and P4 remain unstarted.
+At the preparation checkpoint, owner dashboard confirmation, actual deployment evidence, post-deployment verification and final review were pending. The rollout evidence below supersedes the preparation status. Preserve D129, D132, D137, D138, D140, the two approved testers, twelve Disabled markets, all 56 outstanding decisions, AUD-001–003 and RISK-025. P3-T026 and P4 remain unstarted.
 
 ## Hosted rollout verification — 2026-11-29 Central
 
-The owner confirmed that the Render dashboard matched the previously approved configuration and that they manually deployed the D149 candidate, `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`. These are owner confirmations. The supplied excerpt reports successful configuration and database package compilation, Prisma Client 7.10.1 generation, a successful Render build, a Development runtime, the events below, and the service becoming live. The owner also reported standardized `RESOURCE_NOT_FOUND` responses for unmatched HEAD and GET requests. The Prisma 8 release-candidate notice was informational. Prisma remained pinned.
+The owner confirmed that the Render configuration matched the approved settings and that they manually deployed the D149 candidate. The complete available Render Events and Logs output supplied by the owner connects checkout of that exact revision to the successful build, Development startup and the service becoming live. ChatGPT reviewed that evidence and reported no blocking deployment issue within its scope. The dashboard and provider telemetry were not independently accessed.
+
+> Checking out commit bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2 in branch main
+
+The exact-SHA build guard passed. The logs show Node.js 24.22.3, npm 11.19.1, 364 packages installed and 375 packages audited with zero reported vulnerabilities. Configuration and database compilation and Prisma Client 7.10.1 generation passed. Render reported a successful build, the service live and a listener on port 10000. The canonical domain remains `https://api-dev.ibeseech.com`. The Prisma 8 release-candidate notice was informational. Prisma remained pinned. The earlier deployed revision `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` remains historical known-good evidence.
 
 | Supplied startup event | Render log timestamp (UTC) |
 |---|---|
@@ -75,7 +79,7 @@ The owner confirmed that the Render dashboard matched the previously approved co
 | Database connection established | 2026-11-30T02:48:12.473Z |
 | HTTP listener started | 2026-11-30T02:48:12.541Z |
 
-The supplied excerpt contains no exact checkout SHA or live deploy identifier. The approved candidate was verified in Git history during the preflight. That Git evidence and the public health responses cannot identify the live revision. A sanitized Render Deploys row showing the exact SHA marked Live, or equivalent provider evidence tying that SHA to the live deploy, was requested. No dashboard was accessed in this verification.
+The initial excerpt omitted the checkout SHA. The complete owner-supplied log resolves that gap. The checkout and service-live evidence identify the currently deployed revision as `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`. The independent HTTPS requests verify public behavior separately.
 
 ### Independent HTTPS results
 
@@ -93,16 +97,16 @@ All three established hostname- and certificate-verified TLS 1.3, returned JSON,
 
 Source inspection used `git show <candidate>:<path>` on the API entry point, main process, bootstrap, database service, PostgreSQL runtime, pool options and deadline initializer. At this revision, the normal API entrypoint calls `openDevelopmentRuntime`. The startup identity SELECT checks out a runtime connection through the Prisma PostgreSQL adapter using the configured pg pool. pg awaits the candidate's `onConnect` initializer, which installs and verifies the three values before returning the client. Failed verification blocks successful checkout and therefore blocks successful guarded startup. The identity probe must finish before `database.connection.established` is emitted. Nest initialization completes before the HTTP listener starts.
 
-If the live revision is confirmed as the candidate, the supplied successful log sequence therefore supports effective enforcement on the deployed process's startup connection. The logs contain no direct session settings readback and do not enumerate additional live sessions. The separate D149 preflight directly verified 750 ms statement timeout, 250 ms lock timeout and 2,000 ms idle-in-transaction timeout on two simultaneous restricted connections and a replacement, with scoped privileges, search path, standard certificate and hostname checks, and clean pool shutdown. Those preflight connections belonged to the probe process. Provider-internal TLS remains unknown.
+The exact checkout and successful startup sequence support effective enforcement on the deployed process's startup connection. The logs contain no direct session settings readback and do not enumerate additional live sessions. The separate D149 preflight directly verified 750 ms statement timeout, 250 ms lock timeout and 2,000 ms idle-in-transaction timeout on two simultaneous restricted connections and a replacement, with scoped privileges, search path, standard certificate and hostname checks, and clean pool shutdown. Those preflight connections belonged to the probe process. Provider-internal TLS remains unknown.
 
 The exact candidate passes its validated server configuration into Fastify and includes the receipt, handler, body, whole target and socket limits and two bounded process-local admission buckets. Proxy trust stays off. Public health observations confirm response compatibility, request correlation and noindex behavior. They do not demonstrate enforcement at threshold, provider-edge limits or reliable per-client attribution. No hosted threshold test was performed.
 
 ### Monitoring and disposition
 
-The supplied excerpt records a successful startup, with no startup or database initialization failure shown in that excerpt. The independent probes observe one successful readiness response and no unexpected 429 or 503 among three checks at approximately 20:50 CST. No interval of provider metrics, readiness history or restart history was available. A sanitized dashboard summary with an explicit time range was requested. An operational observation window remains pending.
+The owner-supplied timestamped application logs cover 2026-11-30T02:48:09.948Z through 2026-11-30T02:49:27.717Z, approximately 78 seconds. The supplied output shows no unexpected HTTP 429 or 503 responses, database initialization failure, readiness failure or unexpected application restart. It contains twelve unmatched HTTP 404 responses. All used `RESOURCE_NOT_FOUND` and took zero to four milliseconds. These observations apply to the supplied interval. A continuous 15-minute observation window and independent provider telemetry were unavailable. The three previously executed canonical GETs were retained without repeating hosted requests.
 
-- SEC-P3-001 remains Open, locally accepted. The rollout and expected healthy behavior are corroborated to the extent above. Verify live provenance and readiness stability. Preserve provider-edge and per-client limits as activation gates.
-- SEC-P3-002 remains Open for final deployed verification and acceptance. Hosted preflight passed. The log sequence supports startup enforcement once live revision provenance is confirmed. No direct deployed-session catalog inspection was performed.
-- SEC-P3-004 remains Closed. All unrelated findings, RISK-025 and the provider-internal TLS limitation remain in effect.
+- **SEC-P3-001.** Recommend closing the remediated foundation finding at final acceptance. The local remediation is accepted, exact implementation deployment is verified through the supplied provider logs, and normal public operation passed the independent health checks. Provider-edge limits, reliable client attribution and endpoint-specific per-client authentication rate limits remain tracked activation requirements. Hosted quota exhaustion was outside scope.
+- **SEC-P3-002.** Recommend closing the remediated startup deadline finding at final acceptance. Local server-side cancellation, direct hosted session-pooler preflight and exact candidate startup provide the evidence. Direct deployed-session inspection was outside scope. Provider-internal TLS and the existing activation gates remain open.
+- **SEC-P3-004.** Closed. SEC-P3-003 and SEC-P3-005 through SEC-P3-008 retain their existing dispositions and gates. RISK-025, AUD-001–003, 56 outstanding decisions, the two approved testers and twelve Disabled markets remain in effect.
 
-P3-T026 should await exact live-revision evidence, the outstanding monitoring evidence, independent review and explicit P3-T025A closure, then separate task authorization. If a mismatch, inconsistent startup or health failure is confirmed, stop progression and use the owner-controlled rollback procedure above. No deployment, configuration or rollback action was performed during verification.
+**Readiness recommendation.** The restricted Development foundation can proceed to final P3 acceptance review with the documented monitoring and transport limitations. P3-T025A remains Awaiting Review until the owner explicitly accepts it. P3-T026 remains unregistered and P4 remains Planned. Both require separate authorization. No application code, dependency, deployment setting, provider configuration or database state changed.

@@ -59,4 +59,4 @@ Render documents Free Web Services in Oregon with 0.1 CPU and 512 MB RAM. Free i
 
 ## D149 security rollout evidence
 
-The original settings above record the D124/D125 foundation. The owner confirms the approved configuration for the later D149 manual rollout. The task-specific record holds startup, health and provenance evidence and the remaining monitoring gate. [D149 verification](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).
+The original settings above record the D124/D125 foundation. The owner confirmed the approved configuration for D149. The complete supplied Render logs confirm checkout of the authorized candidate `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`, successful startup and the listener on port 10000. The rollout record preserves the exact provenance, bounded health checks and monitoring limitations. [D149 verification](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).

@@ -47,7 +47,7 @@ D129 requires the restricted Development method sequence and passwordless Produc
 
 ## P3-T025A remediation evidence
 
-The historical finding descriptions above record P3-T025 observations. D148 authorized only the three corrections below. D149 records the current dispositions below. The current hosted service has no verified deployment of these controls.
+The historical finding descriptions above record P3-T025 observations. D148 authorized only the three corrections below. The table records the D149 local acceptance checkpoint. See the hosted follow-up for current evidence and closure recommendations.
 
 | Finding | Local correction and verification | Recommended disposition and next owner action |
 |---|---|---|
@@ -59,4 +59,10 @@ The historical finding descriptions above record P3-T025 observations. D148 auth
 
 ## P3-T025A hosted rollout follow-up
 
-SEC-P3-001 and SEC-P3-002 remain Open and locally owner-accepted under D149. The owner reports deploying the candidate and supplied successful startup evidence. Three independent canonical health requests passed. SEC-P3-001 retains exact live provenance, operational monitoring, provider-edge and attribution gates. SEC-P3-002 has direct hosted preflight verification and conditional deployed startup evidence through the candidate initializer after the live SHA is tied to the log sequence. The deployed database sessions were not directly inspected. SEC-P3-004 remains Closed. No other finding, progression gate or risk disposition changes. [Evidence and pending verification](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).
+| Finding | Hosted evidence and recommendation | Residual gates |
+|---|---|---|
+| SEC-P3-001 | Local remediation accepted under D149. Owner-supplied Render checkout and startup evidence confirms the exact implementation was deployed. Three independent HTTPS probes verified normal public behavior. The supplied log interval showed no unexpected 429, 503 or readiness failure. Recommend closing the original foundation finding at final acceptance. Status remains Open pending that decision. | Effective provider-edge limits and authentication-specific rate limits with trusted per-client attribution remain activation requirements. Hosted thresholds and a continuous 15-minute observation window were not verified. [Authentication prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md). |
+| SEC-P3-002 | Local server-side cancellation, hosted session-pooler initialization on two simultaneous connections and a replacement, and fail-closed startup of the exact deployed candidate were verified at their respective scopes. Recommend closing the original runtime deadline finding at final acceptance. Status remains Open pending that decision. | Deployed sessions were not directly queried and provider-internal TLS remains unknown. Existing authentication activation and provider verification gates stay in force. [Database controls](DATABASE_RESOURCE_PROTECTION.md). |
+| SEC-P3-004 | Closed under D149. | Other release gates remain. |
+
+SEC-P3-003 and SEC-P3-005 through SEC-P3-008 retain their existing gates, including the provider rollout and transport verification under SEC-P3-007 and provider and backend authentication enforcement under SEC-P3-008. RISK-025 and AUD-001–003 remain in effect. The closure recommendations apply to the completed remediations and grant no activation authority. [Rollout evidence](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).
