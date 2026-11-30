@@ -27,11 +27,28 @@ function postgresFailure(code: unknown): DatabaseFailure {
   if (typeof code !== 'string') return 'unexpected';
   if (/^23[0-9A-Z]{3}$/.test(code)) return 'constraint';
   if (code === '40001' || code === '40P01') return 'transaction';
-  if (code === '57014') return 'timeout';
-  if (/^08[0-9A-Z]{3}$/.test(code) || code === '57P01' || code === '53300') {
+  if (code === '57014' || code === '55P03') return 'timeout';
+  if (
+    /^08[0-9A-Z]{3}$/.test(code) ||
+    code === '57P01' ||
+    code === '25P03' ||
+    code === '53300'
+  ) {
     return 'unavailable';
   }
   return 'unexpected';
+}
+
+function rawQueryCode(meta: Record<string, unknown> | undefined): unknown {
+  if (meta?.code !== undefined) return meta.code;
+  const adapter = meta?.driverAdapterError;
+  if (typeof adapter !== 'object' || adapter === null || !('cause' in adapter))
+    return undefined;
+  const { cause } = adapter;
+  if (typeof cause === 'object' && cause !== null && 'originalCode' in cause) {
+    return cause.originalCode;
+  }
+  return undefined;
 }
 
 export function classifyDatabaseFailure(
@@ -40,7 +57,7 @@ export function classifyDatabaseFailure(
   if (error instanceof pg.DatabaseError) return postgresFailure(error.code);
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     return error.code === 'P2010'
-      ? postgresFailure(error.meta?.code)
+      ? postgresFailure(rawQueryCode(error.meta))
       : prismaFailure(error.code);
   }
   if (error instanceof Prisma.PrismaClientInitializationError) {

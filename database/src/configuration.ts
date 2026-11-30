@@ -4,6 +4,10 @@ import {
   type EnvironmentInput,
 } from '@ibeseech/configuration/server';
 import type { PoolConfig } from 'pg';
+import {
+  enforceRuntimeDeadlines,
+  runtimeDeadlines,
+} from './runtime-deadlines.js';
 
 export type DatabasePurpose = 'runtime' | 'migration';
 export const applicationSchema = 'ibeseech';
@@ -57,6 +61,7 @@ export function poolOptions(url: URL): PoolConfig {
     max: 2,
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 10_000,
-    query_timeout: 12_000,
+    query_timeout: runtimeDeadlines.clientQueryMs,
+    onConnect: enforceRuntimeDeadlines,
   };
 }
