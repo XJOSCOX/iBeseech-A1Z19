@@ -3,6 +3,8 @@ package com.ibeseech.app.feature.entry
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,13 +25,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -134,15 +139,20 @@ private fun EntryToolbarControl(
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
             .sizeIn(minWidth = DesignTokens.touchTarget, minHeight = DesignTokens.touchTarget)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = contentAlignment,
     ) {
         Surface(
-            modifier = if (outlined) Modifier.testTag("entry-language-badge") else Modifier,
+            modifier =
+                Modifier
+                    .clip(entryControlShape)
+                    .indication(interactions, ripple(bounded = false))
+                    .then(if (outlined) Modifier.testTag("entry-language-badge") else Modifier),
             shape = entryControlShape,
             color = if (outlined) colors.surface else androidx.compose.ui.graphics.Color.Transparent,
             contentColor = colors.onSurfaceVariant,
@@ -189,6 +199,7 @@ private fun EntryLanguage() {
                     text = { Text(stringResource(option.labelResource())) },
                     modifier =
                         Modifier
+                            .clip(entryControlShape)
                             .semantics { selected = active }
                             .then(if (active) Modifier.background(MaterialTheme.colorScheme.primaryContainer) else Modifier),
                     onClick = {

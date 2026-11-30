@@ -14,7 +14,10 @@ internal fun Modifier.pageFrame(): Modifier =
         .fillMaxWidth()
         .layout { measurable, constraints ->
             val width = constraints.maxWidth
-            val inset = (width.toDp() * 0.065f).coerceIn(DesignTokens.gap, DesignTokens.pageMaxInset).roundToPx()
+            val inset =
+                (width.toDp() * DesignTokens.PAGE_INSET_FRACTION)
+                    .coerceIn(DesignTokens.pageMinInset, DesignTokens.pageMaxInset)
+                    .roundToPx()
             val content = measurable.measure(constraints.offset(horizontal = -2 * inset))
             layout(width, content.height) { content.placeRelative(inset, 0) }
         }

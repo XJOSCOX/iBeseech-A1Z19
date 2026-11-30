@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.ibeseech.app.core.designsystem.components.FoundationCard
@@ -69,11 +70,15 @@ private fun <T> ShowcasePicker(
         Column(Modifier.selectableGroup()) {
             options.forEach { option ->
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = DesignTokens.touchTarget).selectable(
-                        selected = selected == option,
-                        role = Role.RadioButton,
-                        onClick = { onSelect(option) },
-                    ),
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = DesignTokens.touchTarget)
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .selectable(
+                            selected = selected == option,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(option) },
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
