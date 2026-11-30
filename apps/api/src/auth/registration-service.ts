@@ -60,6 +60,29 @@ export class RegistrationService {
     return row?.available === true;
   }
 
+  async legalRequirements(language: string) {
+    const policies = await this.client.$queryRaw<
+      {
+        policyId: string;
+        referenceId: string;
+        version: string;
+        language: string;
+        digest: string;
+        kind: string;
+      }[]
+    >`
+      SELECT policy_key AS "policyId", reference_id AS "referenceId", version, language, digest, kind
+      FROM ibeseech.registration_legal_requirements(${this.environment}, ${BigInt(this.limit)}, ${language})
+    `;
+    if (!policies.length || policies.length > 16) {
+      throw new ApplicationError('REGISTRATION_UNAVAILABLE');
+    }
+    return {
+      language,
+      policies: policies.map((policy) => ({ ...policy, required: true })),
+    };
+  }
+
   async register(input: RegistrationInput): Promise<void> {
     await (
       await this.start(input)

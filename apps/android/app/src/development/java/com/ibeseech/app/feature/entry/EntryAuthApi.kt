@@ -61,12 +61,64 @@ internal data class ActiveSession(
     val accountId: String,
     val sessionId: String,
     val sessionExpiresAt: String,
+    val routing: AccountRouting,
 ) {
     fun verifies(credentials: SessionCredentials): Boolean =
         runCatching {
             UUID.fromString(accountId)
             state == "active" && sessionId == credentials.sessionId && Instant.parse(sessionExpiresAt) > Instant.now()
         }.getOrDefault(false)
+}
+
+@Serializable
+internal enum class AccountRouting {
+    @kotlinx.serialization.SerialName("legal_required")
+    Legal,
+
+    @kotlinx.serialization.SerialName("onboarding_required")
+    Onboarding,
+
+    @kotlinx.serialization.SerialName("ineligible")
+    Ineligible,
+
+    @kotlinx.serialization.SerialName("member_eligible")
+    Member,
+}
+
+@Serializable
+internal data class LegalRequirement(
+    val policyId: String,
+    val referenceId: String,
+    val version: String,
+    val language: String,
+    val digest: String,
+    val kind: String,
+    val required: Boolean,
+)
+
+@Serializable
+internal data class LegalRequirements(
+    val language: String,
+    val policies: List<LegalRequirement>,
+)
+
+@Serializable
+internal data class LegalEvidence(
+    val referenceId: String,
+    val digest: String,
+    val kind: String,
+)
+
+@Serializable
+internal data class RegistrationSubmission(
+    val operationId: String,
+    val email: String,
+    val password: String,
+    val confirmation: String,
+    val language: String,
+    val evidence: List<LegalEvidence>,
+) {
+    override fun toString(): String = "RegistrationSubmission(redacted)"
 }
 
 internal enum class AuthFailure {
@@ -88,6 +140,10 @@ internal class AuthException(
 
 internal interface EntryAuthApi {
     fun availability(): Availability
+
+    fun legalRequirements(language: String): LegalRequirements = throw AuthException(AuthFailure.Closed)
+
+    fun register(submission: RegistrationSubmission): Unit = throw AuthException(AuthFailure.Closed)
 
     fun email(address: String): EmailContinuation
 
@@ -122,8 +178,15 @@ internal class HttpEntryAuthApi(
         return decode(payload)
     }
 
+    override fun legalRequirements(language: String): LegalRequirements = decode(request("legal-requirements", language = language))
+
+    override fun register(submission: RegistrationSubmission) {
+        val result = decode<JsonObject>(request("register", json.encodeToString(submission), expectedStatus = 202))
+        if (result["messageKey"] != JsonPrimitive("auth.registration_received")) throw AuthException(AuthFailure.Invalid)
+    }
+
     override fun email(address: String): EmailContinuation {
-        val value = decode<EmailContinuation>(request("email", mapOf("email" to address)))
+        val value = decode<EmailContinuation>(request("email", json.encodeToString(mapOf("email" to address))))
         return when {
             value.next == "unavailable" && !value.signInAvailable && !value.registrationAvailable -> {
                 throw AuthException(AuthFailure.Unavailable)
@@ -142,17 +205,25 @@ internal class HttpEntryAuthApi(
     override fun signIn(
         address: String,
         password: String,
-    ): SessionCredentials = decode(request("password", mapOf("email" to address, "password" to password)))
+    ): SessionCredentials = decode(request("password", json.encodeToString(mapOf("email" to address, "password" to password))))
 
-    override fun restore(access: String): ActiveSession = decode(request("session/restore", emptyMap(), access))
+    override fun restore(access: String): ActiveSession = decode(request("session/restore", access = access, emptyPost = true))
 
-    override fun refresh(refresh: String): SessionCredentials = decode(request("session/refresh", mapOf("refreshToken" to refresh)))
+    override fun refresh(refresh: String): SessionCredentials =
+        decode(
+            request(
+                "session/refresh",
+                json.encodeToString(
+                    mapOf("refreshToken" to refresh),
+                ),
+            ),
+        )
 
     override fun signOut(
         access: String,
         all: Boolean,
     ) {
-        request(if (all) "session/sign-out-all" else "session/sign-out", emptyMap(), access, 204)
+        request(if (all) "session/sign-out-all" else "session/sign-out", access = access, expectedStatus = 204, emptyPost = true)
     }
 
     private inline fun <reified T> decode(payload: String): T =
@@ -164,9 +235,11 @@ internal class HttpEntryAuthApi(
 
     private fun request(
         path: String,
-        body: Map<String, String>? = null,
+        body: String? = null,
         access: String? = null,
         expectedStatus: Int = 200,
+        language: String? = null,
+        emptyPost: Boolean = false,
     ): String {
         val target =
             origin
@@ -182,18 +255,46 @@ internal class HttpEntryAuthApi(
                 .header("Cache-Control", "no-store")
                 .apply {
                     if (access != null) header("Authorization", "Bearer $access")
-                    if (body != null) post(json.encodeToString(body).toRequestBody("application/json".toMediaType()))
+                    if (language != null) header("Accept-Language", language)
+                    if (body != null) post(body.toRequestBody("application/json".toMediaType()))
+                    if (emptyPost) post(byteArrayOf().toRequestBody())
                 }.build()
         try {
             return client.newCall(request).execute().use { response ->
                 if (response.code != expectedStatus) {
                     throw AuthException(
                         when (response.code) {
-                            400 -> AuthFailure.Invalid
-                            401, 403 -> AuthFailure.Denied
-                            409 -> AuthFailure.Conflict
-                            429 -> AuthFailure.RateLimited
-                            else -> AuthFailure.Unavailable
+                            400 -> {
+                                if (path == "register") AuthFailure.Legal else AuthFailure.Invalid
+                            }
+
+                            401 -> {
+                                AuthFailure.Denied
+                            }
+
+                            403 -> {
+                                if (path in setOf("legal-requirements", "register")) AuthFailure.Closed else AuthFailure.Denied
+                            }
+
+                            409 -> {
+                                if (
+                                    path == "register" &&
+                                    decode<JsonObject>(response.body?.string().orEmpty())["code"] ==
+                                    JsonPrimitive("REGISTRATION_CAPACITY_REACHED")
+                                ) {
+                                    AuthFailure.Capacity
+                                } else {
+                                    AuthFailure.Conflict
+                                }
+                            }
+
+                            429 -> {
+                                AuthFailure.RateLimited
+                            }
+
+                            else -> {
+                                AuthFailure.Unavailable
+                            }
                         },
                     )
                 }

@@ -1,5 +1,6 @@
 package com.ibeseech.app
 
+import com.ibeseech.app.feature.entry.AccountRouting
 import com.ibeseech.app.feature.entry.ActiveSession
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
@@ -162,7 +163,7 @@ class EntryAuthTest {
 
         override fun restore(access: String): ActiveSession {
             if (denied || access != current.accessToken) throw AuthException(AuthFailure.Denied)
-            return ActiveSession("active", accountId, current.sessionId, current.sessionExpiresAt)
+            return ActiveSession("active", accountId, current.sessionId, current.sessionExpiresAt, AccountRouting.Member)
         }
 
         override fun refresh(refresh: String): SessionCredentials {

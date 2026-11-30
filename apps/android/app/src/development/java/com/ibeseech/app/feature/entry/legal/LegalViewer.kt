@@ -45,11 +45,12 @@ import com.ibeseech.app.feature.entry.readerHeaderScrim
 @Composable
 internal fun LegalViewer(
     id: PolicyId,
-    policies: PolicyLibrary,
+    policies: PolicyLibrary?,
+    authorizedPolicy: LegalPolicy? = null,
     onBack: () -> Unit,
 ) {
     val language = LocalConfiguration.current.locales[0]?.language ?: "en"
-    val policy = policies.find(id, language)
+    val policy = authorizedPolicy ?: policies?.find(id, language)
     ReaderPage(onBack) {
         if (policy == null) {
             Text(stringResource(id.label), style = MaterialTheme.typography.headlineMedium)
@@ -57,7 +58,7 @@ internal fun LegalViewer(
             return@ReaderPage
         }
         Text(
-            stringResource(R.string.entry_draft_version, policy.version),
+            stringResource(if (policy.approved) R.string.auth_policy_version else R.string.entry_draft_version, policy.version),
             modifier = Modifier.testTag("legal-document-" + id.identifier),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,

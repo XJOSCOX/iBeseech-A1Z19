@@ -121,7 +121,8 @@ export class MemberSessionService {
     }
     try {
       this.validGrant(grant);
-      const accountId = await this.authority.eligibleAccount(grant.identity);
+      const accountId = (await this.authority.routingAccount(grant.identity))
+        ?.accountId;
       if (!accountId) denied();
       const now = this.now();
       const base: Pick<
@@ -221,13 +222,29 @@ export class MemberSessionService {
   }
 
   async status(token: string, meaningfulActivity = false) {
+    return this.sessionStatus(token, meaningfulActivity, true);
+  }
+
+  async routingStatus(token: string) {
+    return this.sessionStatus(token, false, false);
+  }
+
+  private async sessionStatus(
+    token: string,
+    meaningfulActivity: boolean,
+    memberOnly: boolean,
+  ) {
     const record = await this.store.transaction((tx) =>
       this.authenticated(tx, token, 'access'),
     );
+    if (!record) denied();
+    const route = await this.authority.routingAccount(record.principal);
     if (
-      !record ||
-      (await this.authority.eligibleAccount(record.principal)) !==
-        record.accountId
+      route?.accountId !== record.accountId ||
+      (memberOnly &&
+        (route.routing !== 'member_eligible' ||
+          (await this.authority.eligibleAccount(record.principal)) !==
+            record.accountId))
     )
       denied();
     const current = await this.store.transaction(async (tx) => {
@@ -243,6 +260,7 @@ export class MemberSessionService {
       accountId: current.accountId,
       sessionId: current.id,
       state: 'active' as const,
+      routing: route.routing,
       sessionExpiresAt: new Date(deadline(current)).toISOString(),
     };
   }
@@ -267,7 +285,7 @@ export class MemberSessionService {
     const { record, custody } = reserved;
     try {
       if (
-        (await this.authority.eligibleAccount(record.principal)) !==
+        (await this.authority.routingAccount(record.principal))?.accountId !==
         record.accountId
       )
         denied();
@@ -280,7 +298,7 @@ export class MemberSessionService {
       if (
         !sameBinding(record.principal, grant.identity) ||
         oldCredentials.refreshToken === grant.credentials.refreshToken ||
-        (await this.authority.eligibleAccount(grant.identity)) !==
+        (await this.authority.routingAccount(grant.identity))?.accountId !==
           record.accountId
       )
         denied();

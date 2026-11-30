@@ -27,3 +27,5 @@ The registry looks up the requested language first and then English. Only Englis
 ## P4 Android registration boundary
 
 The bundled verified files remain drafts for the Welcome and Login reader. Android cannot derive the server’s current approved policy references, language, exact digests or required receipt kinds from these drafts. P4-T004 keeps registration submission closed until a separately authorized discovery and presentation contract can establish that evidence. Installation-level Welcome completion, mandatory account receipts and optional consent remain independent. [Android authentication](P4_ANDROID_AUTHENTICATION.md).
+
+T004A adds an isolated discovery and acceptance path for authoritative exact-language approved bytes. The current packaged assets are still drafts. Registration with those assets remains blocked. [Discovery, receipt binding and future content delivery](P4_LEGAL_DISCOVERY_AND_ELIGIBILITY.md#legal-discovery-and-registration).

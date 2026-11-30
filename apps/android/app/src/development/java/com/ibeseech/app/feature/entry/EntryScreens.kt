@@ -292,23 +292,24 @@ private fun PolicyLinks(onPolicy: (PolicyId) -> Unit) {
 }
 
 @Composable
-private fun Agreement(
+internal fun Agreement(
     label: String,
     checked: Boolean,
     onChange: (Boolean) -> Unit,
     tag: String,
+    enabled: Boolean = true,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = DesignTokens.touchTarget)
             .testTag(tag)
-            .toggleable(checked, role = Role.Checkbox, onValueChange = onChange)
+            .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)
             .padding(horizontal = DesignTokens.compact),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
     ) {
-        Checkbox(checked, onCheckedChange = null)
+        Checkbox(checked, onCheckedChange = null, enabled = enabled)
         Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }

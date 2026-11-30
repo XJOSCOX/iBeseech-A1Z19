@@ -17,6 +17,7 @@ import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.Availability
 import com.ibeseech.app.feature.entry.EntryAuthApi
+import com.ibeseech.app.feature.entry.LegalRequirements
 import com.ibeseech.app.feature.entry.LoginPreview
 import org.junit.Rule
 import org.junit.Test
@@ -55,6 +56,8 @@ class EntryAuthUiTest {
         launch(
             object : EntryAuthApi by SyntheticEntryAuth {
                 override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
+
+                override fun legalRequirements(language: String) = LegalRequirements(language, emptyList())
             },
         )
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-login-email") }
@@ -69,7 +72,7 @@ class EntryAuthUiTest {
         compose.onAllNodes(hasContentDescription("Show password"))[0].performScrollTo().performClick()
         compose.onNodeWithText("Required: Passwords match").assertExists()
         compose.onNode(hasSetTextAction() and hasText("Confirm password")).performScrollTo().performTextReplacement("Example1!")
-        compose.onNodeWithTag("entry-login-next").performClick()
+        compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
         compose.onNodeWithText("Registration requires current approved policies.", substring = true).assertExists()
         compose.onNodeWithTag("entry-verified-session").assertDoesNotExist()
     }

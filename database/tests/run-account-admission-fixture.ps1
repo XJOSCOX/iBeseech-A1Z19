@@ -98,7 +98,8 @@ SELECT concat_ws('|',
             $setup = 'CREATE SCHEMA ibeseech AUTHORIZATION ibeseech_migrator; SET ROLE ibeseech_migrator;'
             $base = Get-Content -LiteralPath 'database/migrations/20261129000100_account_admission_foundation/migration.sql' -Raw
             $upgrade = Get-Content -LiteralPath 'database/migrations/20261129000200_configurable_registration_sessions/migration.sql' -Raw
-            @($setup, $base, $upgrade) | docker exec -i $fixtureId psql -X -q -U postgres -d ibeseech_clean_upgrade -v ON_ERROR_STOP=1
+            $routing = Get-Content -LiteralPath 'database/migrations/20261130000100_legal_discovery_routing/migration.sql' -Raw
+            @($setup, $base, $upgrade, $routing) | docker exec -i $fixtureId psql -X -q -U postgres -d ibeseech_clean_upgrade -v ON_ERROR_STOP=1
             if ($LASTEXITCODE -ne 0) { throw 'Clean application of both migrations failed.' }
             $catalog = @'
 SELECT concat_ws('|',

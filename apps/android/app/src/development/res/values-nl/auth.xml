@@ -33,4 +33,14 @@
     <string name="auth_denied">Inloggen of sessiecontrole is mislukt.</string>
     <string name="auth_rate_limited">Te veel pogingen. Wacht even en probeer opnieuw.</string>
     <string name="auth_unavailable">Deze dienst is tijdelijk niet beschikbaar.</string>
+    <string name="auth_policy_version">Versie %1$s</string>
+    <string name="auth_accept_document">Ik accepteer het document %1$s</string>
+    <string name="auth_ack_document">Ik bevestig dat ik het document %1$s heb gelezen</string>
+    <string name="auth_registration_received">We hebben je verzoek ontvangen. Je kunt terug naar het inlogscherm.</string>
+    <string name="auth_route_legal">Lees de huidige beleidsdocumenten voordat je verdergaat.</string>
+    <string name="auth_route_onboarding">Voltooi de instellingen van je account voordat je verdergaat.</string>
+    <string name="auth_route_ineligible">Dit account heeft momenteel geen toegang tot ledenfuncties.</string>
+    <string name="auth_registration_closed">Registratie is momenteel gesloten voor deze taal of dienst.</string>
+    <string name="auth_registration_capacity">We kunnen op dit moment geen nieuwe registraties accepteren.</string>
+    <string name="auth_registration_conflict">Dit verzoek is in strijd met een eerdere poging. Controleer je gegevens en probeer het opnieuw.</string>
 </resources>

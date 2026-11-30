@@ -157,3 +157,5 @@ D175 individually authorizes [P4-T004](Tasks/Completed/P4-T004.md) after verifie
 P4-T004 is Awaiting Review under D175. Android now uses effective backend availability, password entry and protected session custody in the Development variant. Registration submission remains gated on approved-policy discovery, and member functionality remains closed. Await independent review and owner visual testing. P4-T005 remains unregistered. [Local validation](Tasks/Completed/P4-T004.md#local-validation).
 
 D176 records explicit scoped acceptance of [P4-T004](Tasks/Completed/P4-T004.md) on 2026-11-30. P4 has five of twelve tasks completed. Zero implementation tasks are active at the closure checkpoint. Hosted activation gates and remaining Android integration limitations continue.
+
+D177 inserts [P4-T004A](Tasks/In%20Progress/P4-T004A.md) before T005. D178 authorizes isolated implementation after verified D176 closure. Five of thirteen P4 tasks are completed. T005 remains unregistered.

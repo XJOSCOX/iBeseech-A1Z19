@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is five of twelve tasks. D165 completes T002. D169 completes T003. D174 completes T003A. D176 closes [P4-T004](Tasks/Completed/P4-T004.md) after the D175 authorization. T005–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is five of thirteen tasks. D165 completes T002. D169 completes T003. D174 completes T003A. D176 closes [P4-T004](Tasks/Completed/P4-T004.md) after the D175 authorization. D177 expands P4 to thirteen tasks. [P4-T004A](Tasks/In%20Progress/P4-T004A.md) is individually authorized under D178. T005–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -11,7 +11,8 @@ D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P
 | P4-T003 | Restricted Password Backend and Secure Sessions | T001 and T002, with approved contracts for restricted password and session security |
 | P4-T003A | Configurable Registration and Production-Ready Authentication Foundation | Accepted T003 and D170–D173 scoped approval |
 | P4-T004 | Native Android Authentication Integration | Accepted T003A and individual Android authorization |
-| P4-T005 | Authorized Restricted Development Migration Execution | Accepted T003A, local clean/upgrade/restore evidence for both migrations, and standalone owner authorization |
+| P4-T004A | Legal Policy Discovery and Authenticated Eligibility Routing | Accepted T004 and D178 |
+| P4-T005 | Authorized Restricted Development Migration Execution | Accepted T004A, local clean/upgrade/restore evidence for the reviewed migrations, and standalone owner authorization |
 | P4-T006 | Exact Hosted Disabled Release | Accepted T003A and T004, T005 where required, and exact approval with authentication and registration disabled |
 | P4-T007 | Restricted Password Activation and Lifecycle Proof | T001–T006 including T003A and separate authorization for application registration, configured capacity, password authentication and session lifecycle |
 | P4-T008 | Google Identity Integration in Isolation | Accepted T007 and approved OD-011 and OD-012 contracts |
@@ -59,16 +60,20 @@ Follow the [T003A backend handoff](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESS
 - **Acceptance and tests.** Run JVM and emulator fixtures for launch restoration, refresh serialization, credential retention boundaries, expired or revoked session, denied member access, sign-out and recovery placeholders. Verify all eight locales, layout, accessibility, networking, build variant and backup boundaries.
 - **Security and approval.** Approve the Development password transition UI and verified Android storage and routing behavior. Readiness for live use requires T007 activation evidence and separate owner authority. Security-sensitive Android integration is individual.
 
+## P4-T004A — Legal Policy Discovery and Authenticated Eligibility Routing
+
+D177 inserts T004A before T005. D178 authorizes isolated legal discovery, synthetic registration integration and server-authoritative eligibility routing. [Task](Tasks/In%20Progress/P4-T004A.md).
+
 ## P4-T005 — Authorized Restricted Development Migration Execution
 
-- **Objective and dependencies.** Establish the reviewed Development schema after T003A acceptance, both migrations' clean/upgrade and recovery evidence, and standalone owner authorization. T003/T004 can finish isolated validation without this hosted action.
+- **Objective and dependencies.** Establish the reviewed Development schema after T004A acceptance, clean and upgraded rehearsals of all three migrations, recovery evidence and standalone owner authorization. [Migration handoff](P4_T005_MIGRATION_HANDOFF.md).
 - **Scope and exclusions.** Execute only the reviewed migration package and explicit approved grants in the dedicated Development schema. Keep separate runtime and migration identities. No bootstrap shortcut, user creation, provider activation, runtime deployment or unrelated schema changes.
 - **Acceptance and tests.** Verify exact artifacts, approved target, recovery procedure, ownership, grant and RLS assertions, schema consistency and restricted runtime metadata after application. Staging must preserve denied access and omit product data. Stop on drift, uncertain backup or failed privilege checks.
 - **Security and approval.** Approve exact environment, migrations, any privilege changes, operator, maintenance window and rollback. Migration execution is individual and may never be grouped with provider activation or hosted deploy.
 
 ## P4-T006 — Exact Hosted Disabled Release
 
-- **Objective and dependencies.** Release the reviewed candidate with all auth and signup routes unavailable for real use. Depends on T003/T004 passing isolated tests, T005 if required, and exact deployment approval.
+- **Objective and dependencies.** Release the reviewed candidate with all auth and signup routes unavailable for real use. Depends on accepted T004A, accepted T005 and exact deployment approval.
 - **Scope and exclusions.** Prepare and verify a restricted Development backend release using the approved SHA gate, owner-controlled rollout and rollback. Keep auto-deploy off and private runtime config limited. No auth provider enablement, accounts, execution of migrations or new external services.
 - **Acceptance and tests.** Validate local release and rollback evidence, approved staged settings and exact SHA. After separately approved deployment, verify bounded health, startup, effective disabled controls and sanitized observation. Stop if a release path could enable auth implicitly.
 - **Security and approval.** Owner approves exact commit and rollout window with disabled settings and known-good rollback. Confirm registration and authentication remain disabled. Repeat individual review for later Google, OTP or registration activation. No grouping with migration, provider changes or activation.

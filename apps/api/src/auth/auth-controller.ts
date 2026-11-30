@@ -38,6 +38,7 @@ export interface IsolatedAuthenticationOptions {
 
 const budgets = {
   availability: [60, 8],
+  legal: [30, 4],
   email: [20, 4],
   password: [8, 2],
   register: [10, 2],
@@ -232,6 +233,27 @@ export class AuthController {
     );
   }
 
+  @Get('legal-requirements')
+  legalRequirements(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute('legal', request, reply, () => {
+      const language = request.headers['accept-language'];
+      if (
+        typeof language !== 'string' ||
+        !/^(en|fr|ht|es|pt|de|it|nl)$/.test(language)
+      ) {
+        throw new ApplicationError('VALIDATION_FAILED', {
+          validationSection: 'headers',
+        });
+      }
+      const service = this.registration();
+      if (!service) throw new ApplicationError('REGISTRATION_UNAVAILABLE');
+      return service.legalRequirements(language);
+    });
+  }
+
   @Post('email')
   @HttpCode(200)
   email(
@@ -307,7 +329,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     return this.execute('restore', request, reply, () =>
-      this.options.sessions.status(bearer(request)),
+      this.options.sessions.routingStatus(bearer(request)),
     );
   }
 
@@ -332,7 +354,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     return this.execute('status', request, reply, () =>
-      this.options.sessions.status(bearer(request)),
+      this.options.sessions.routingStatus(bearer(request)),
     );
   }
 

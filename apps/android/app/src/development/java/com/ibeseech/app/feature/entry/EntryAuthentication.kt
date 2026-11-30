@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -36,12 +38,15 @@ import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import com.ibeseech.app.feature.entry.legal.LegalViewer
 import com.ibeseech.app.feature.entry.legal.PolicyId
+import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
-private enum class LoginStep { Methods, Email, Choices, Password, Create, Verified }
+private enum class LoginStep { Methods, Email, Choices, Password, Create, Receipt, Verified }
 
 @Composable
 internal fun LoginPreview(
@@ -50,14 +55,15 @@ internal fun LoginPreview(
     onOpenPreview: () -> Unit,
     api: EntryAuthApi?,
     sessions: EntrySessions? = null,
+    library: PolicyLibrary? = null,
 ) {
     var step by remember { mutableStateOf(LoginStep.Methods) }
     var availability by remember { mutableStateOf<Availability?>(null) }
     var availabilityFailure by remember { mutableStateOf<AuthFailure?>(null) }
     var restoring by remember { mutableStateOf(sessions != null) }
-    var restoreAttempt by remember { mutableStateOf(0) }
+    var restoreAttempt by remember { mutableIntStateOf(0) }
     var restoreFailure by remember { mutableStateOf<Int?>(null) }
-    var reload by remember { mutableStateOf(0) }
+    var reload by remember { mutableIntStateOf(0) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
@@ -67,6 +73,15 @@ internal fun LoginPreview(
     var logoutError by remember { mutableStateOf(false) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
     var confirmAll by remember { mutableStateOf(false) }
+    var routing by remember { mutableStateOf<AccountRouting?>(null) }
+    var legalAttempt by remember { mutableIntStateOf(0) }
+    var loadedPolicies by remember { mutableStateOf<List<RegistrationPolicy>>(emptyList()) }
+    var legalError by remember { mutableStateOf<AuthFailure?>(null) }
+    var accepted by remember { mutableStateOf<Set<PolicyId>>(emptySet()) }
+    var viewed by remember { mutableStateOf<Set<PolicyId>>(emptySet()) }
+    var openDocument by remember { mutableStateOf<RegistrationPolicy?>(null) }
+    var operationId by remember { mutableStateOf<String?>(null) }
+    val language = LocalConfiguration.current.locales[0]?.language ?: "en"
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
@@ -75,7 +90,10 @@ internal fun LoginPreview(
         if (sessions != null) restoring = true
         restoreFailure = null
         try {
-            if (sessions?.restore() != null) step = LoginStep.Verified
+            sessions?.restore()?.let {
+                routing = it.routing
+                step = LoginStep.Verified
+            }
         } catch (failure: AuthException) {
             restoreFailure = failure.reason.message()
         } finally {
@@ -92,6 +110,25 @@ internal fun LoginPreview(
         }
     }
 
+    LaunchedEffect(step, legalAttempt, language) {
+        if (step != LoginStep.Create) return@LaunchedEffect
+        loadedPolicies = emptyList()
+        legalError = null
+        accepted = emptySet()
+        viewed = emptySet()
+        openDocument = null
+        operationId = null
+        try {
+            loadedPolicies =
+                withContext(Dispatchers.IO) {
+                    val requirements = requireNotNull(api).legalRequirements(language)
+                    matchRegistrationPolicies(requirements, language, library)
+                }
+        } catch (failure: AuthException) {
+            legalError = failure.reason
+        }
+    }
+
     fun clearInput() {
         password = ""
         confirmation = ""
@@ -101,11 +138,22 @@ internal fun LoginPreview(
 
     fun back() {
         if (busy) return
+        if (openDocument != null) {
+            openDocument = null
+            return
+        }
         clearInput()
         error = null
         step =
             when (step) {
                 LoginStep.Email -> {
+                    LoginStep.Methods.also {
+                        email = ""
+                        reload++
+                    }
+                }
+
+                LoginStep.Receipt -> {
                     LoginStep.Methods.also {
                         email = ""
                         reload++
@@ -157,6 +205,10 @@ internal fun LoginPreview(
     BackHandler(step != LoginStep.Methods && step != LoginStep.Verified, onBack = ::back)
     if (restoring) {
         EntryPanel(Modifier.testTag("entry-restoring")) { LoadingIndicator() }
+        return
+    }
+    openDocument?.let {
+        LegalViewer(it.id, null, authorizedPolicy = it.document) { openDocument = null }
         return
     }
     when (step) {
@@ -252,7 +304,7 @@ internal fun LoginPreview(
                 {
                     submit {
                         try {
-                            requireNotNull(sessions).signIn(email.trim(), password)
+                            routing = requireNotNull(sessions).signIn(email.trim(), password).routing
                             step = LoginStep.Verified
                         } finally {
                             clearInput()
@@ -275,23 +327,83 @@ internal fun LoginPreview(
 
         LoginStep.Create -> {
             val unmet = unmetPasswordRequirements(password, confirmation)
-            AuthPage("entry-create-page", ::back, false, R.string.entry_continue, unmet.isEmpty(), {
-                error = R.string.auth_legal_required
-                clearInput()
+            val canSubmit =
+                unmet.isEmpty() && loadedPolicies.isNotEmpty() &&
+                    loadedPolicies.all { it.id in accepted && it.document.language == language }
+            AuthPage("entry-create-page", ::back, busy, R.string.entry_continue, canSubmit, {
+                submit {
+                    val id = operationId ?: UUID.randomUUID().toString().also { operationId = it }
+                    val submission =
+                        RegistrationSubmission(
+                            id,
+                            email.trim(),
+                            password,
+                            confirmation,
+                            language,
+                            loadedPolicies.map { it.evidence },
+                        )
+                    try {
+                        withContext(Dispatchers.IO) { requireNotNull(api).register(submission) }
+                        clearInput()
+                        step = LoginStep.Receipt
+                    } catch (failure: AuthException) {
+                        if (failure.reason == AuthFailure.Legal) legalAttempt++
+                        if (failure.reason == AuthFailure.Conflict) operationId = null
+                        throw failure
+                    }
+                }
             }) {
                 Text(stringResource(R.string.auth_create_title), style = MaterialTheme.typography.headlineMedium)
-                AuthMessage(R.string.auth_legal_required)
+                when {
+                    legalError != null -> {
+                        AuthMessage(legalError?.message() ?: R.string.auth_legal_required)
+                        FoundationTextButton(stringResource(R.string.auth_retry), { legalAttempt++ }, enabled = !busy)
+                        PolicyId.entries.forEach {
+                            FoundationTextButton(stringResource(it.label), { onPolicy(it) }, enabled = !busy)
+                        }
+                    }
+
+                    loadedPolicies.isEmpty() -> {
+                        LoadingIndicator()
+                    }
+
+                    else -> {
+                        loadedPolicies.forEach { policy ->
+                            FoundationTextButton(stringResource(policy.id.label), {
+                                viewed = viewed + policy.id
+                                openDocument = policy
+                            }, enabled = !busy)
+                            val label = if (policy.id == PolicyId.TERMS) R.string.auth_accept_document else R.string.auth_ack_document
+                            Agreement(
+                                stringResource(label, stringResource(policy.id.label)),
+                                policy.id in accepted,
+                                { if (viewed.contains(policy.id)) accepted = if (it) accepted + policy.id else accepted - policy.id },
+                                "entry-register-agree-" + policy.id.identifier,
+                                enabled = policy.id in viewed && !busy,
+                            )
+                        }
+                    }
+                }
+                error?.let { AuthMessage(it) }
                 FoundationPasswordField(
                     password,
-                    { password = it },
+                    {
+                        password = it
+                        operationId = null
+                    },
                     stringResource(R.string.auth_password),
+                    enabled = !busy,
                     shape = entryControlShape,
                     autofill = ContentType.NewPassword,
                 )
                 FoundationPasswordField(
                     confirmation,
-                    { confirmation = it },
+                    {
+                        confirmation = it
+                        operationId = null
+                    },
                     stringResource(R.string.auth_confirm_password),
+                    enabled = !busy,
                     shape = entryControlShape,
                     autofill = ContentType.NewPassword,
                 )
@@ -311,10 +423,28 @@ internal fun LoginPreview(
             }
         }
 
+        LoginStep.Receipt -> {
+            EntryPanel(Modifier.testTag("entry-registration-receipt"), header = { EntryBackToolbar(::back, "entry-login-back") }) {
+                AuthMessage(R.string.auth_registration_received)
+                LoginAction(R.string.auth_sign_in, "entry-receipt-sign-in") {
+                    registration = false
+                    operationId = null
+                    step = LoginStep.Email
+                }
+            }
+        }
+
         LoginStep.Verified -> {
             EntryPanel(Modifier.testTag("entry-verified-session")) {
                 Text(stringResource(R.string.auth_verified), style = MaterialTheme.typography.headlineMedium)
-                AuthMessage(R.string.auth_member_limited)
+                AuthMessage(
+                    when (routing) {
+                        AccountRouting.Legal -> R.string.auth_route_legal
+                        AccountRouting.Onboarding -> R.string.auth_route_onboarding
+                        AccountRouting.Ineligible -> R.string.auth_route_ineligible
+                        AccountRouting.Member, null -> R.string.auth_member_limited
+                    },
+                )
                 FoundationTextButton(stringResource(R.string.auth_sign_out), { signOut(false) }, enabled = !busy)
                 FoundationTextButton(stringResource(R.string.auth_sign_out_all), { confirmAll = true }, enabled = !busy)
                 error?.let { AuthMessage(it) }
@@ -382,5 +512,9 @@ private fun AuthFailure.message(): Int =
         AuthFailure.Invalid -> R.string.auth_invalid
         AuthFailure.Denied -> R.string.auth_denied
         AuthFailure.RateLimited -> R.string.auth_rate_limited
+        AuthFailure.Closed -> R.string.auth_registration_closed
+        AuthFailure.Capacity -> R.string.auth_registration_capacity
+        AuthFailure.Legal -> R.string.auth_legal_required
+        AuthFailure.Conflict -> R.string.auth_registration_conflict
         else -> R.string.auth_unavailable
     }

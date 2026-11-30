@@ -33,4 +33,14 @@
     <string name="auth_denied">Non abbiamo potuto accedere o verificare la sessione.</string>
     <string name="auth_rate_limited">Troppi tentativi. Attendi e riprova.</string>
     <string name="auth_unavailable">Il servizio è temporaneamente indisponibile.</string>
+    <string name="auth_policy_version">Versione %1$s</string>
+    <string name="auth_accept_document">Accetto il documento %1$s</string>
+    <string name="auth_ack_document">Dichiaro di aver letto il documento %1$s</string>
+    <string name="auth_registration_received">Abbiamo ricevuto la tua richiesta. Puoi tornare alla schermata di accesso.</string>
+    <string name="auth_route_legal">Consulta le informative vigenti prima di continuare.</string>
+    <string name="auth_route_onboarding">Completa la configurazione del tuo account prima di continuare.</string>
+    <string name="auth_route_ineligible">Questo account non può accedere alle funzionalità per i membri al momento.</string>
+    <string name="auth_registration_closed">Le registrazioni sono al momento chiuse per questa lingua o questo servizio.</string>
+    <string name="auth_registration_capacity">Al momento non possiamo accettare nuove registrazioni.</string>
+    <string name="auth_registration_conflict">La richiesta è in conflitto con un tentativo precedente. Controlla i dati e riprova.</string>
 </resources>

@@ -296,6 +296,14 @@ export async function createPasswordFixture(t) {
   assert.equal(before.rows[0].accounts, 2);
   assert.ok(before.rows[0].old_slots);
   await applyUpgrade(upgrade);
+  const routing = await readFile(
+    new URL(
+      '../../../../database/migrations/20261130000100_legal_discovery_routing/migration.sql',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  await applyUpgrade(routing);
   await admin.query(
     "UPDATE ibeseech.admission_policy SET enabled=false, environment='local', operational_maximum=10000",
   );

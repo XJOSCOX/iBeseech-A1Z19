@@ -25,6 +25,7 @@ internal data class LegalPolicy(
     val version: String,
     val sha256: String,
     val blocks: List<LegalBlock>,
+    val approved: Boolean = false,
 )
 
 internal class PolicyLibrary private constructor(
@@ -37,6 +38,13 @@ internal class PolicyLibrary private constructor(
         id: PolicyId,
         language: String,
     ): LegalPolicy? = policies[id to language] ?: policies[id to DEFAULT_LOCALE]
+
+    fun approved(
+        id: PolicyId,
+        language: String,
+        version: String,
+        digest: String,
+    ): LegalPolicy? = policies[id to language]?.takeIf { it.approved && it.version == version && it.sha256 == digest }
 
     companion object {
         private const val DEFAULT_LOCALE = "en"
@@ -70,7 +78,7 @@ internal class PolicyLibrary private constructor(
             val title = row[5]
             val id = PolicyId.entries.firstOrNull { it.identifier == name } ?: return null
             if (!languagePattern.matches(language) || !versionPattern.matches(version) ||
-                status != "draft" || !hashPattern.matches(hash) || title.isBlank()
+                status !in setOf("draft", "approved") || !hashPattern.matches(hash) || title.isBlank()
             ) {
                 return null
             }
@@ -92,7 +100,7 @@ internal class PolicyLibrary private constructor(
             }
             val blocks = parseLegalMarkdown(markdown)
             if (blocks.size < 3) return null
-            return (id to language) to LegalPolicy(title, language, version, hash, blocks)
+            return (id to language) to LegalPolicy(title, language, version, hash, blocks, status == "approved")
         }
 
         private fun readBytes(

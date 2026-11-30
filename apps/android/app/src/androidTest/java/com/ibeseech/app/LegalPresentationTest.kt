@@ -42,7 +42,7 @@ class LegalPresentationTest {
             val density = LocalDensity.current.density
             CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 1.6f)) {
                 FoundationLocale(AppLanguage.HAITIAN_CREOLE) {
-                    IbeseechTheme(dark = true) { LegalViewer(PolicyId.COOKIES, library, {}) }
+                    IbeseechTheme(dark = true) { LegalViewer(PolicyId.COOKIES, library) {} }
                 }
             }
         }

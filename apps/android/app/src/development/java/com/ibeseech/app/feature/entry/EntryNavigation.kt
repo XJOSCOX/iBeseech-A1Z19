@@ -155,7 +155,7 @@ private fun EntryGraph(
                         if (controller.currentDestination?.hasRoute<Login>() == true) {
                             controller.navigate(DashboardPreview) { launchSingleTop = true }
                         }
-                    }, api, sessions)
+                    }, api, sessions, library)
                 }
             }
             composable<ReadPolicy> { entry ->

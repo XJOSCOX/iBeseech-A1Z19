@@ -365,6 +365,146 @@ test(
     );
 
     await t.test(
+      'read-only contract routines have explicit runtime-only execution grants',
+      async () => {
+        for (const signature of [
+          'ibeseech.registration_legal_requirements(text,bigint,text)',
+          'ibeseech.password_account_routing(text,text,text)',
+        ]) {
+          const {
+            rows: [entry],
+          } = await admin.query(
+            "SELECT has_function_privilege('ibeseech_runtime',$1,'EXECUTE') AS runtime, has_function_privilege('fixture_public',$1,'EXECUTE') AS untrusted",
+            [signature],
+          );
+          assert.deepEqual(entry, { runtime: true, untrusted: false });
+        }
+        const {
+          rows: [permissions],
+        } = await admin.query(
+          "SELECT has_table_privilege('ibeseech_runtime','ibeseech.required_legal_policies','SELECT,INSERT,UPDATE,DELETE') AS pointers, has_table_privilege('ibeseech_runtime','ibeseech.legal_policy_references','INSERT,UPDATE,DELETE') AS writes",
+        );
+        assert.deepEqual(permissions, { pointers: false, writes: false });
+      },
+    );
+
+    await t.test(
+      'bound routing stays separate from member authorization',
+      async () => {
+        const other = await signIn(secondEmail);
+        await admin.query(
+          'UPDATE ibeseech.accounts SET onboarding_completed_at=NULL, eligible=false WHERE id=$1',
+          [accounts[testerEmail]],
+        );
+        try {
+          const restricted = await signIn();
+          const restored = await send(
+            'session/restore',
+            undefined,
+            restricted.accessToken,
+          );
+          assert.equal(restored.statusCode, 200);
+          assert.equal(restored.json().routing, 'onboarding_required');
+          await assert.rejects(
+            first.status(restricted.accessToken),
+            code('AUTHENTICATION_REQUIRED'),
+          );
+          const crossAccount = await http.inject({
+            method: 'GET',
+            url: '/auth/session?accountId=' + accounts[secondEmail],
+            headers: { authorization: `Bearer ${restricted.accessToken}` },
+          });
+          assert.equal(crossAccount.statusCode, 400);
+          assert.equal(
+            (await send('session', undefined, undefined, 'GET')).statusCode,
+            401,
+          );
+          assert.equal(
+            (await send('session', undefined, other.accessToken, 'GET')).json()
+              .accountId,
+            accounts[secondEmail],
+          );
+
+          const rotated = await first.refresh(restricted.refreshToken);
+          assert.equal(
+            (await first.routingStatus(rotated.accessToken)).routing,
+            'onboarding_required',
+          );
+          await first.signOut(rotated.accessToken, false);
+          await assert.rejects(
+            first.routingStatus(rotated.accessToken),
+            code('AUTHENTICATION_REQUIRED'),
+          );
+        } finally {
+          await admin.query(
+            'UPDATE ibeseech.accounts SET onboarding_completed_at=admitted_at, eligible=true WHERE id=$1',
+            [accounts[testerEmail]],
+          );
+        }
+      },
+    );
+
+    await t.test(
+      'discovery exposes only the current, complete locale and no unpublished references',
+      async () => {
+        const registration = fixture.makeRegistration(2);
+        const { http: legalApi } = await client(
+          t,
+          first,
+          {
+            ...fixtureConfig,
+            PUBLIC_REGISTRATION_ALLOWED: 'true',
+            LIMIT_USER: '2',
+          },
+          registration,
+        );
+        const get = (language) =>
+          legalApi.inject({
+            method: 'GET',
+            url: '/auth/legal-requirements',
+            headers: { 'accept-language': language },
+          });
+        assert.equal((await get('en')).statusCode, 403);
+        const unpublished = randomUUID();
+        await admin.query(
+          "INSERT INTO ibeseech.legal_policy_references (id,policy_key,version,language,digest,kind) VALUES ($1,'terms','unpublished','en',$2,'ACCEPTANCE')",
+          [unpublished, 'a'.repeat(64)],
+        );
+        await admin.query('UPDATE ibeseech.admission_policy SET enabled=true');
+        try {
+          const answer = await get('en');
+          assert.equal(answer.statusCode, 200);
+          assert.equal(answer.headers['cache-control'], 'no-store');
+          assert.deepEqual(Object.keys(answer.json()).sort(), [
+            'language',
+            'policies',
+          ]);
+          const [policy] = answer.json().policies;
+          assert.equal(policy.referenceId, fixture.validPolicy);
+          assert.equal(policy.required, true);
+          assert.equal(policy.language, 'en');
+          assert.equal(policy.kind, 'ACCEPTANCE');
+          assert.match(policy.digest, /^[0-9a-f]{64}$/);
+          assert.equal((await get('fr')).statusCode, 403);
+          assert.equal((await get('en,fr')).statusCode, 400);
+          await admin.query(
+            "UPDATE ibeseech.admission_policy SET required_policy_keys=ARRAY['terms','privacy']",
+          );
+          assert.equal((await get('en')).statusCode, 403);
+        } finally {
+          await fixture.setRequired([fixture.validPolicy]);
+          await admin.query(
+            'UPDATE ibeseech.admission_policy SET enabled=false',
+          );
+          await admin.query(
+            'DELETE FROM ibeseech.legal_policy_references WHERE id=$1',
+            [unpublished],
+          );
+        }
+      },
+    );
+
+    await t.test(
       'unknown, bad password and provider-authenticated third tester receive equivalent denial',
       async () => {
         const requests = [
@@ -850,8 +990,13 @@ test(
           .makeRegistration(10)
           .register(registrationInput(firstInput.email));
         assert.equal(await count(), 3);
+        const newSession = await first.signIn(firstInput.email, newPassword);
+        assert.equal(
+          (await first.routingStatus(newSession.accessToken)).routing,
+          'onboarding_required',
+        );
         await assert.rejects(
-          first.signIn(firstInput.email, newPassword),
+          first.status(newSession.accessToken),
           code('AUTHENTICATION_REQUIRED'),
         );
         const data = await admin.query(
@@ -861,6 +1006,66 @@ test(
         assert.deepEqual(data.rows, [
           { eligible: false, onboarding_completed_at: null, receipts: 1 },
         ]);
+      },
+    );
+
+    await t.test(
+      'stale policy revision is rejected again at final admission',
+      async () => {
+        const pendingInput = registrationInput('stale-fixture@example.invalid');
+        const gate = Promise.withResolvers();
+        const entered = Promise.withResolvers();
+        const replacement = randomUUID();
+        const before = await count();
+        const earlier = await signIn();
+        await admin.query(
+          "INSERT INTO ibeseech.legal_policy_references (id,policy_key,version,language,digest,kind) VALUES ($1,'terms','fixture-v2','en',$2,'ACCEPTANCE')",
+          [replacement, 'b'.repeat(64)],
+        );
+        provider.controls.beforeRegistration = async () => {
+          entered.resolve();
+          await gate.promise;
+        };
+        const pending = fixture.makeRegistration(10).register(pendingInput);
+        await entered.promise;
+        try {
+          await admin.query(
+            "UPDATE ibeseech.required_legal_policies SET reference_id=$1 WHERE policy_key='terms' AND language='en'",
+            [replacement],
+          );
+          assert.equal(
+            (await first.routingStatus(earlier.accessToken)).routing,
+            'legal_required',
+          );
+          await assert.rejects(
+            first.status(earlier.accessToken),
+            code('AUTHENTICATION_REQUIRED'),
+          );
+        } finally {
+          gate.resolve();
+          try {
+            await pending;
+          } finally {
+            delete provider.controls.beforeRegistration;
+            await admin.query(
+              "UPDATE ibeseech.required_legal_policies SET reference_id=$1 WHERE policy_key='terms' AND language='en'",
+              [fixture.validPolicy],
+            );
+            await admin.query(
+              'DELETE FROM ibeseech.legal_policy_references WHERE id=$1',
+              [replacement],
+            );
+          }
+        }
+        assert.equal(
+          (await attempt(pendingInput.operationId)).state,
+          'reconcile',
+        );
+        assert.equal(await count(), before);
+        await assert.rejects(
+          first.signIn(pendingInput.email, newPassword),
+          code('AUTHENTICATION_REQUIRED'),
+        );
       },
     );
 
