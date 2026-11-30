@@ -11,7 +11,7 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Active tasks | 1 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 33 |
 
@@ -58,7 +58,7 @@ Overall task completion is **97.1%** (33 of 34 registered tasks). P4 roadmap pro
 | P4 | Account admission | P4-T002 | Account, Identity and Admission Foundation | 2 | D158 and D159–D163 | Completed | [Task](Completed/P4-T002.md) | D164, 2026-11-29 | [Foundation and migration](../P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md) | 88 local checks plus disposable dump/restore passed | ChatGPT accepted reviewed documentation at e7626be | Explicit, D165 | 2026-11-29 | Provider/session contracts and managed enforcement remain gated. |
 | P4 | Authentication and sessions | P4-T003 | Restricted Password Backend and Secure Sessions | 3 | D165, D166 and D167 | Completed | [Task](Completed/P4-T003.md) | D168, 2026-11-29 | [Backend contract and evidence](../P4_RESTRICTED_PASSWORD_AND_SESSIONS.md) | 102 local checks passed plus disposable dump/restore | ChatGPT accepted within isolated documentation scope at 6693fda | Explicit, D169 | 2026-11-29 | Managed provider enforcement and approved durable application custody remain gated. |
 | P4 | Registration and durable sessions | P4-T003A | Configurable Registration and Production-Ready Authentication Foundation | 3A | D169, D170–D172 | Completed | [Task](Completed/P4-T003A.md) | D173, 2026-11-29 | [Architecture and migration](../P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md) | 108 local checks passed plus clean upgrade and restore and configuration synchronization | Accepted within reviewed scope | Explicit, D174 | 2026-11-29 | Hosted provider enforcement, secret custody and activation remain gated. |
-| P4 | Native Android authentication | P4-T004 | Native Android Login, Registration and Session Integration | 4 | D174 verified closure | In Progress | [Task](In%20Progress/P4-T004.md) | D175, 2026-11-29 | Pending | Pending | Pending | Pending | — | Hosted activation remains gated. |
+| P4 | Native Android authentication | P4-T004 | Native Android Login, Registration and Session Integration | 4 | D174 verified closure | Awaiting Review | [Task](In%20Progress/P4-T004.md) | D175, 2026-11-29 | [Android implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/cfd99c1953de4a44ee8379aee256337ea3c64c2f) | [Local validation](In%20Progress/P4-T004.md#local-validation) | Pending | Pending | — | Approved-policy discovery blocks registration submission. Hosted activation remains gated. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 
