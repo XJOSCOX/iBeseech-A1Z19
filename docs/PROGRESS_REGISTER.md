@@ -142,4 +142,6 @@ D157 approves the revised eleven-task P4 roadmap and keeps P4-T001 Awaiting Revi
 
 D158 records independent documentation review and explicit acceptance of [P4-T001](Tasks/Completed/P4-T001.md). P4 has one of eleven tasks Completed and zero active at the closure checkpoint. Supabase Free remains conditional and live enforcement is unverified.
 
-D159–D163 record scoped approvals for architecture, identities, consent order, privileged boundaries and capacity. D164 authorizes [P4-T002](Tasks/In%20Progress/P4-T002.md) for isolated local work after verified D158 closure. P4-T002 is Awaiting Review after local migration, restore and regression evidence. P4-T003 remains unregistered. [Account and admission foundation](P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md).
+D159–D163 record scoped approvals for architecture, identities, consent order, privileged boundaries and capacity. D164 authorizes [P4-T002](Tasks/Completed/P4-T002.md) for isolated local work after verified D158 closure. P4-T002 is Awaiting Review after local migration, restore and regression evidence. P4-T003 remains unregistered. [Account and admission foundation](P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md).
+
+D165 records independent documentation review and explicit owner acceptance of [P4-T002](Tasks/Completed/P4-T002.md). Two of eleven P4 tasks are Completed and zero are active at this checkpoint. Hosted enforcement and cross-provider migration remain unverified.

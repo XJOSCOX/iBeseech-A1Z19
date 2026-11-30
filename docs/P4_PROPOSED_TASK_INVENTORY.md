@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. P4 progress is one of eleven tasks. D164 individually authorizes T002. T003–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. P4 progress is two of eleven tasks. D165 completes T002. T003–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -29,7 +29,7 @@ D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P
 
 ## P4-T002 — Account, Identity and Admission Foundation
 
-D156 requires portable Prisma/PostgreSQL application data in the ibeseech schema, independent account IDs, verified issuer/subject associations without direct foreign keys to provider Auth tables, and application-owned session security state. Keep provider-specific behavior behind the NestJS integration boundary. [P4-T002](Tasks/In%20Progress/P4-T002.md) is individually authorized under D164 for isolated local implementation. Hosted migrations and integrations retain separate gates. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
+D156 requires portable Prisma/PostgreSQL application data in the ibeseech schema, independent account IDs, verified issuer/subject associations without direct foreign keys to provider Auth tables, and application-owned session security state. Keep provider-specific behavior behind the NestJS integration boundary. [P4-T002](Tasks/Completed/P4-T002.md) is Completed under D165 after isolated local implementation. Hosted migrations and integrations retain separate gates. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
 
 - **Objective and dependencies.** Establish the application data boundary after T001 and approval of the dependent data and admission contracts.
 - **Scope and exclusions.** Design and implement isolated application account and provider binding records, lifecycle and restrictions, tester admission, legal receipt registry, provisioning idempotency and atomic capacity controls. Use a disposable PostgreSQL fixture. No hosted migration, account creation, live tokens or privileged operations.

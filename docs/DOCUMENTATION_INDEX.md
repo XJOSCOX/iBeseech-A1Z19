@@ -231,7 +231,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [Historical D154 thirteen-task P4 roadmap](P4_D154_HISTORICAL_TASK_INVENTORY.md)
 - [P4 activation gates](P4_ACTIVATION_GATES.md)
 - [P4-T001 task record](Tasks/Completed/P4-T001.md)
-- [P4-T002 task record](Tasks/In%20Progress/P4-T002.md)
+- [P4-T002 task record](Tasks/Completed/P4-T002.md)
 - [Account, identity and admission foundation](P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md)
 - [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md)
 - [Authentication provider feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md)

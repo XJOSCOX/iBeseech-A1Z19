@@ -1,6 +1,6 @@
 # P4 Authentication and Registration Implementation Plan
 
-P4 is **Authorized and In Progress** under D154. D157 supersedes D154's original roadmap with eleven tasks and preserves D156. See the [historical roadmap](P4_D154_HISTORICAL_TASK_INVENTORY.md). [P4-T001](Tasks/Completed/P4-T001.md) is Completed under D158. P4 progress is one of eleven tasks. D164 individually authorizes [P4-T002](Tasks/In%20Progress/P4-T002.md) for isolated local work. P4-T003 through P4-T011 remain unregistered. Implementation, deployment and activation require applicable individual approvals. [Task inventory](P4_PROPOSED_TASK_INVENTORY.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+P4 is **Authorized and In Progress** under D154. D157 supersedes D154's original roadmap with eleven tasks and preserves D156. See the [historical roadmap](P4_D154_HISTORICAL_TASK_INVENTORY.md). [P4-T001](Tasks/Completed/P4-T001.md) is Completed under D158. P4 progress is two of eleven tasks. [P4-T002](Tasks/Completed/P4-T002.md) is Completed under D165. P4-T003 through P4-T011 remain unregistered. Implementation, deployment and activation require applicable individual approvals. [Task inventory](P4_PROPOSED_TASK_INVENTORY.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Foundation and objective
 

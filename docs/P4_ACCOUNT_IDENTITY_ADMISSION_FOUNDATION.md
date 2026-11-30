@@ -1,6 +1,6 @@
 # P4-T002 Account, Identity and Admission Foundation
 
-D164 authorizes isolated local implementation using D159–D163, D098, D156 and D157. This foundation exposes no authentication route, provider call, real account provisioning, privileged mutation or member access. The hosted backend remains at `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`. [Task record](Tasks/In%20Progress/P4-T002.md).
+D164 authorizes isolated local implementation using D159–D163, D098, D156 and D157. This foundation exposes no authentication route, provider call, real account provisioning, privileged mutation or member access. The hosted backend remains at `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`. [Task record](Tasks/Completed/P4-T002.md).
 
 ## Entity relationships
 
