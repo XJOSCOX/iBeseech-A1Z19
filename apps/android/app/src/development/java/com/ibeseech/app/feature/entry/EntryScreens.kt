@@ -4,6 +4,7 @@ import android.util.Patterns
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -148,6 +150,21 @@ internal fun WelcomeScreen(
         header = { EntryToolbar() },
         footer = { EntryVersionFooter() },
     ) { compact ->
+        val logo =
+            if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) {
+                R.drawable.welcome_logo_dark
+            } else {
+                R.drawable.welcome_logo_light
+            }
+        Image(
+            painter = painterResource(logo),
+            contentDescription = null,
+            modifier =
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .size(if (compact) 52.dp else 72.dp)
+                    .testTag("entry-welcome-logo"),
+        )
         EntryHeading(
             R.string.entry_welcome_title,
             R.string.entry_welcome_description,
