@@ -173,3 +173,5 @@ D181 closes [P4-T005](Tasks/Completed/P4-T005.md) after independent documentatio
 D182 authorizes [P4-T006](Tasks/In%20Progress/P4-T006.md) candidate preparation after verified D181 closure. Exact deployment approval remains pending. P4 has seven of thirteen tasks complete.
 
 P4-T006 candidate db83d02835e4fc000638c6266355962ab177e7d1 passed isolated validation. The hosted listener remains disabled for all authentication and registration operations and offers only the safe availability/entry responses. P4-T006 stays In Progress awaiting separate exact Render authorization. T007 remains unregistered. [Validation](Tasks/In%20Progress/P4-T006.md#candidate-and-local-validation).
+
+D183 records owner approval and manual deployment of the exact disabled revision `db83d02835e4fc000638c6266355962ab177e7d1`. Four bounded canonical HTTPS checks passed, the five availability flags were false, and the owner confirmed the expected Android login behavior. P4-T006 is Awaiting Review with seven of thirteen P4 tasks completed and one active. T007 remains unregistered. [Hosted evidence](P4_T006_HOSTED_DEPLOYMENT_EVIDENCE.md) · [T007 handoff](P4_T007_ACTIVATION_HANDOFF.md)

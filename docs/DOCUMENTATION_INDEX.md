@@ -242,6 +242,8 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P4-T005 hosted migration evidence](P4_T005_HOSTED_MIGRATION_EVIDENCE.md)
 - [P4-T005 task record](Tasks/Completed/P4-T005.md)
 - [P4-T006 disabled candidate](P4_T006_DISABLED_RELEASE_CANDIDATE.md)
+- [P4-T006 hosted deployment evidence](P4_T006_HOSTED_DEPLOYMENT_EVIDENCE.md)
+- [P4-T007 activation handoff](P4_T007_ACTIVATION_HANDOFF.md)
 - [P4-T006 task record](Tasks/In%20Progress/P4-T006.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
 - [Restricted password backend and secure sessions](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md)

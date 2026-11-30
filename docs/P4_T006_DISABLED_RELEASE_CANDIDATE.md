@@ -1,6 +1,6 @@
 # P4-T006 Hosted Disabled Release Candidate
 
-[D182](DECISION_REGISTER.md) authorizes candidate preparation, isolated validation and documentation. The [task](Tasks/In%20Progress/P4-T006.md) remains In Progress until separate approval of the exact Render deployment configuration and candidate SHA. The known-good hosted revision remains `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`.
+[D182](DECISION_REGISTER.md) authorizes candidate preparation, isolated validation and documentation. D183 records the later exact disabled deployment. The [task](Tasks/In%20Progress/P4-T006.md) is Awaiting Review. The previous known-good rollback revision remains `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`. [Hosted verification](P4_T006_HOSTED_DEPLOYMENT_EVIDENCE.md)
 
 ## Normal runtime and disabled boundary
 

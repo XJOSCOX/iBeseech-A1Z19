@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is seven of thirteen tasks. D165 completes T002. D169 completes T003. D174 completes T003A. D176 closes [P4-T004](Tasks/Completed/P4-T004.md) after the D175 authorization. D177 expands P4 to thirteen tasks. [P4-T004A](Tasks/Completed/P4-T004A.md) is Completed under D179. [P4-T005](Tasks/Completed/P4-T005.md) is Completed under D181. [P4-T006](Tasks/In%20Progress/P4-T006.md) is authorized for candidate preparation under D182. P4-T007 through P4-T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is seven of thirteen tasks. D165 completes T002. D169 completes T003. D174 completes T003A. D176 closes [P4-T004](Tasks/Completed/P4-T004.md) after the D175 authorization. D177 expands P4 to thirteen tasks. [P4-T004A](Tasks/Completed/P4-T004A.md) is Completed under D179. [P4-T005](Tasks/Completed/P4-T005.md) is Completed under D181. [P4-T006](Tasks/In%20Progress/P4-T006.md) is Awaiting Review after the owner-authorized D183 disabled rollout. P4-T007 through P4-T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -79,6 +79,8 @@ D177 inserts T004A before T005. D178 authorizes isolated legal discovery, synthe
 - **Security and approval.** Owner approves exact commit and rollout window with disabled settings and known-good rollback. Confirm registration and authentication remain disabled. Repeat individual review for later Google, OTP or registration activation. No grouping with migration, provider changes or activation.
 
 ## P4-T007 — Restricted Password Activation and Lifecycle Proof
+
+The [activation handoff](P4_T007_ACTIVATION_HANDOFF.md) specifies the proposed gate order, responsibilities and evidence needed for individual authorization.
 
 Separately authorize actual Development application registration, password authentication, configured capacity and session lifecycle testing after T005/T006 evidence and all applicable security, legal and operational gates. Exercise ordinary application registration with verified provider principals and approved receipts. D171 makes two the initial configurable ceiling. It supersedes mandatory fixed identities and preprovisioning.
 
