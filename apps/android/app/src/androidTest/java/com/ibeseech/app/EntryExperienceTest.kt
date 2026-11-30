@@ -74,6 +74,7 @@ class EntryExperienceTest {
         compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-login") }
         assertTrue(compose.onNodeWithText(version).isDisplayed())
         compose.onNodeWithTag("entry-welcome-logo").assertDoesNotExist()
+        assertTrue(compose.onNodeWithTag("entry-login-logo").isDisplayed())
     }
 
     @Test

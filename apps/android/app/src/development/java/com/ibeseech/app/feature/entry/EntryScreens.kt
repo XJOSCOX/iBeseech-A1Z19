@@ -150,20 +150,9 @@ internal fun WelcomeScreen(
         header = { EntryToolbar() },
         footer = { EntryVersionFooter() },
     ) { compact ->
-        val logo =
-            if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) {
-                R.drawable.welcome_logo_dark
-            } else {
-                R.drawable.welcome_logo_light
-            }
-        Image(
-            painter = painterResource(logo),
-            contentDescription = null,
-            modifier =
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .size(if (compact) 60.dp else 84.dp)
-                    .testTag("entry-welcome-logo"),
+        EntryLogo(
+            compact,
+            Modifier.align(Alignment.CenterHorizontally).testTag("entry-welcome-logo"),
         )
         EntryHeading(
             R.string.entry_welcome_title,
@@ -227,7 +216,9 @@ internal fun LoginPreview(
                 header = { EntryToolbar(onOpenPreview = onOpenPreview.takeIf { documentsAvailable }) },
                 footer = { EntryVersionFooter() },
             ) { compact ->
-                EntryHeading(R.string.entry_login_title, R.string.entry_login_intro, loginHeadingStyle(compact))
+                EntryHeading(R.string.entry_login_title, R.string.entry_login_intro, loginHeadingStyle(compact)) {
+                    EntryLogo(compact, Modifier.testTag("entry-login-logo"))
+                }
                 Column(
                     Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, entryControlShape),
                     verticalArrangement = Arrangement.spacedBy(if (compact) DesignTokens.compact else 12.dp),
@@ -352,16 +343,36 @@ private fun LoginAction(
 }
 
 @Composable
+private fun EntryLogo(
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val logo =
+        if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) {
+            R.drawable.welcome_logo_dark
+        } else {
+            R.drawable.welcome_logo_light
+        }
+    Image(
+        painter = painterResource(logo),
+        contentDescription = null,
+        modifier = modifier.size(if (compact) 60.dp else 84.dp),
+    )
+}
+
+@Composable
 private fun EntryHeading(
     title: Int,
     description: Int,
     titleStyle: TextStyle,
+    logo: (@Composable () -> Unit)? = null,
 ) {
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
     ) {
+        logo?.invoke()
         Text(
             stringResource(title),
             modifier = Modifier.semantics { heading() },
