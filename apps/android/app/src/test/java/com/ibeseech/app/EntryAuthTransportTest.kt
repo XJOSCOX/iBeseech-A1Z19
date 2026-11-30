@@ -54,6 +54,22 @@ class EntryAuthTransportTest {
     }
 
     @Test
+    fun registrationPreflightMapsOnlyTheCapacityCodeToCapacity() {
+        val full =
+            transport("""{"code":"REGISTRATION_CAPACITY_REACHED"}""", 409) {
+                assertEquals("GET", it.method)
+                assertEquals("/auth/legal-requirements", it.url.encodedPath)
+                assertEquals("en", it.header("Accept-Language"))
+                assertEquals(null, it.body)
+            }
+        val denied = assertThrows(AuthException::class.java) { full.legalRequirements("en") }
+        assertEquals(AuthFailure.Capacity, denied.reason)
+
+        val other = transport("""{"code":"CONFLICT"}""", 409)
+        assertEquals(AuthFailure.Conflict, assertThrows(AuthException::class.java) { other.legalRequirements("en") }.reason)
+    }
+
+    @Test
     fun signOutSendsCredentialsOnlyInAuthorizationHeader() {
         val calls = mutableListOf<String>()
         val api =

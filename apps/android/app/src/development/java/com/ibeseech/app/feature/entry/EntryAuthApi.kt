@@ -278,7 +278,7 @@ internal class HttpEntryAuthApi(
 
                             409 -> {
                                 if (
-                                    path == "register" &&
+                                    (path == "register" || path == "legal-requirements") &&
                                     decode<JsonObject>(response.body?.string().orEmpty())["code"] ==
                                     JsonPrimitive("REGISTRATION_CAPACITY_REACHED")
                                 ) {

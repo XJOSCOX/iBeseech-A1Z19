@@ -302,7 +302,11 @@ internal fun LoginPreview(
             EntryPanel(Modifier.testTag("entry-auth-choices"), header = { EntryBackToolbar(::back, "entry-login-back") }) {
                 EntryHeading(R.string.auth_continue, R.string.auth_choose, MaterialTheme.typography.headlineMedium)
                 LoginAction(R.string.auth_sign_in, "entry-sign-in") { step = LoginStep.Password }
-                LoginAction(R.string.auth_create, "entry-create") { step = LoginStep.Create }
+                LoginAction(R.string.auth_create, "entry-create") {
+                    loadedPolicies = emptyList()
+                    legalError = null
+                    step = LoginStep.Create
+                }
             }
         }
 
@@ -339,6 +343,8 @@ internal fun LoginPreview(
         }
 
         LoginStep.Create -> {
+            val atCapacity = legalError == AuthFailure.Capacity
+            val checking = legalError == null && loadedPolicies.none { it.document.language == language }
             val unmet = unmetPasswordRequirements(password, confirmation)
             val passwordAccepted = unmet.none { it != PasswordRequirement.Match }
             val passwordsMatch = confirmation.isNotEmpty() && PasswordRequirement.Match !in unmet
@@ -362,18 +368,36 @@ internal fun LoginPreview(
                         clearInput()
                         step = LoginStep.Receipt
                     } catch (failure: AuthException) {
+                        if (failure.reason == AuthFailure.Capacity) {
+                            clearInput()
+                            loadedPolicies = emptyList()
+                            legalError = failure.reason
+                            return@submit
+                        }
                         if (failure.reason == AuthFailure.Legal) legalAttempt++
                         if (failure.reason == AuthFailure.Conflict) operationId = null
                         throw failure
                     }
                 }
-            }, scrollState = registrationScroll, actionNotice = {
+            }, scrollState = registrationScroll, showAction = !checking && !atCapacity, actionNotice = {
                 EntryPolicyNotice(
                     R.string.entry_registration_policy_notice,
                     Modifier.testTag("registration-policy-notice"),
                     ::showRegistrationPolicy,
                 )
             }) {
+                if (atCapacity) {
+                    EntryHeading(R.string.auth_create, R.string.auth_registration_capacity, MaterialTheme.typography.headlineMedium)
+                    LoginAction(R.string.auth_sign_in, "entry-capacity-sign-in") {
+                        error = null
+                        step = LoginStep.Password
+                    }
+                    return@AuthPage
+                }
+                if (checking) {
+                    LoadingIndicator()
+                    return@AuthPage
+                }
                 Text(stringResource(R.string.auth_create_title), style = MaterialTheme.typography.headlineMedium)
                 error?.let { AuthMessage(it) }
                 Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
@@ -426,8 +450,6 @@ internal fun LoginPreview(
                             FoundationTextButton(stringResource(R.string.auth_retry), { legalAttempt++ }, enabled = !busy)
                         }
                     }
-                } else if (loadedPolicies.isEmpty()) {
-                    LoadingIndicator()
                 }
             }
         }
@@ -492,6 +514,7 @@ private fun AuthPage(
     enabled: Boolean,
     submit: () -> Unit,
     scrollState: ScrollState? = null,
+    showAction: Boolean = true,
     actionNotice: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -499,19 +522,24 @@ private fun AuthPage(
         Modifier.testTag(tag),
         header = { EntryBackToolbar(back, "entry-login-back") },
         scrollState = scrollState,
-        footer = {
-            Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                actionNotice?.invoke()
-                PrimaryButton(
-                    stringResource(action),
-                    submit,
-                    Modifier.fillMaxWidth().testTag("entry-login-next"),
-                    enabled = enabled,
-                    loading = busy,
-                    shape = entryControlShape,
-                )
-            }
-        },
+        footer =
+            if (showAction) {
+                {
+                    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                        actionNotice?.invoke()
+                        PrimaryButton(
+                            stringResource(action),
+                            submit,
+                            Modifier.fillMaxWidth().testTag("entry-login-next"),
+                            enabled = enabled,
+                            loading = busy,
+                            shape = entryControlShape,
+                        )
+                    }
+                }
+            } else {
+                null
+            },
     ) { content() }
 }
 

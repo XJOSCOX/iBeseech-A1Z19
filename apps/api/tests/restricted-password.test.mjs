@@ -448,14 +448,14 @@ test(
     await t.test(
       'discovery exposes only the current, complete locale and no unpublished references',
       async () => {
-        const registration = fixture.makeRegistration(2);
+        const registration = fixture.makeRegistration(3);
         const { http: legalApi } = await client(
           t,
           first,
           {
             ...fixtureConfig,
             PUBLIC_REGISTRATION_ALLOWED: 'true',
-            LIMIT_USER: '2',
+            LIMIT_USER: '3',
           },
           registration,
         );
@@ -1480,6 +1480,18 @@ test(
           messageKey: 'auth.registration_received',
         });
         assert.equal(await count(), admittedBefore + 1);
+        const fullPreflight = await registrationHttp.inject({
+          url: '/auth/legal-requirements',
+          headers: {
+            host: 'ibeseech-api-dev.onrender.com',
+            'accept-language': 'en',
+          },
+        });
+        assert.equal(fullPreflight.statusCode, 409);
+        assert.equal(
+          fullPreflight.json().code,
+          'REGISTRATION_CAPACITY_REACHED',
+        );
         assert.equal(
           providerRequests.filter((path) => path === '/auth/v1/admin/users')
             .length,

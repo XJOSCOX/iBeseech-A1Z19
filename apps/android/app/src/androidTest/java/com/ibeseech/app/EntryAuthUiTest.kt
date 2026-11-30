@@ -66,6 +66,26 @@ class EntryAuthUiTest {
     }
 
     @Test
+    fun fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn() {
+        launch(
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
+
+                override fun legalRequirements(language: String): LegalRequirements = throw AuthException(AuthFailure.Capacity)
+            },
+        )
+        openCreateAccount()
+        val message = "We cannot accept new registrations right now."
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(message)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(message).assertExists()
+        compose.onNode(hasSetTextAction() and hasText("Password")).assertDoesNotExist()
+        compose.onNode(hasSetTextAction() and hasText("Confirm password")).assertDoesNotExist()
+        compose.onNodeWithTag("entry-login-next").assertDoesNotExist()
+        compose.onNodeWithTag("entry-capacity-sign-in").performScrollTo().performClick()
+        compose.onNodeWithTag("entry-password-page").assertExists()
+    }
+
+    @Test
     fun syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences() {
         launch(
             object : EntryAuthApi by SyntheticEntryAuth {

@@ -68,6 +68,13 @@ export class RegistrationService {
   }
 
   async legalRequirements(language: string) {
+    if (!(await this.available())) {
+      throw new ApplicationError(
+        (await this.offered())
+          ? 'REGISTRATION_CAPACITY_REACHED'
+          : 'REGISTRATION_UNAVAILABLE',
+      );
+    }
     const policies = await this.client.$queryRaw<
       {
         policyId: string;
