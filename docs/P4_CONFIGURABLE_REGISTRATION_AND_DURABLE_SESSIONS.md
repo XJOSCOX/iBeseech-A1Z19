@@ -1,6 +1,6 @@
 # P4-T003A Configurable Registration and Durable Sessions
 
-D170 requires shared production-quality logic with environment-specific configuration and separately approved activation. D171 supersedes the fixed identities, two-slot database limit and ordinary preprovisioning in the original D097/D129, D159/D163 and T002/T003 plans. D172 supersedes three-state functional presentation. D173 authorizes isolated implementation and inserts T003A before T004 in the twelve-task P4 roadmap. Historical decisions and the accepted migration remain in history. [Task](Tasks/In%20Progress/P4-T003A.md) · [Decision register](DECISION_REGISTER.md).
+D170 requires shared production-quality logic with environment-specific configuration and separately approved activation. D171 supersedes the fixed identities, two-slot database limit and ordinary preprovisioning in the original D097/D129, D159/D163 and T002/T003 plans. D172 supersedes three-state functional presentation. D173 authorizes isolated implementation and inserts T003A before T004 in the twelve-task P4 roadmap. Historical decisions and the accepted migration remain in history. [Task](Tasks/Completed/P4-T003A.md) · [Decision register](DECISION_REGISTER.md).
 
 ## Configuration and release
 

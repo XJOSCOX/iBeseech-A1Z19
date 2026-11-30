@@ -233,7 +233,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P4-T001 task record](Tasks/Completed/P4-T001.md)
 - [P4-T002 task record](Tasks/Completed/P4-T002.md)
 - [P4-T003 task record](Tasks/Completed/P4-T003.md)
-- [P4-T003A task record](Tasks/In%20Progress/P4-T003A.md)
+- [P4-T003A task record](Tasks/Completed/P4-T003A.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
 - [Restricted password backend and secure sessions](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md)
 - [Account, identity and admission foundation](P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md)

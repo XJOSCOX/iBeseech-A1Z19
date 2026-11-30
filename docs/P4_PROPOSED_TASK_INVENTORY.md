@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is three of twelve tasks. D165 completes T002. D169 completes T003. T004–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is four of twelve tasks. D165 completes T002. D169 completes T003. D174 completes T003A. T004–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -48,7 +48,7 @@ D156 requires portable Prisma/PostgreSQL application data in the ibeseech schema
 
 ## P4-T003A — Configurable Registration and Production-Ready Authentication Foundation
 
-[Registered task](Tasks/In%20Progress/P4-T003A.md) under D173. Amend the accepted schema with configurable admission, durable session state and effective backend availability. Verify on disposable PostgreSQL with synthetic providers. Hosted migration, provider configuration, activation and Android remain individually gated. [Current architecture](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).
+[Registered task](Tasks/Completed/P4-T003A.md) under D173. Amend the accepted schema with configurable admission, durable session state and effective backend availability. Verify on disposable PostgreSQL with synthetic providers. Hosted migration, provider configuration, activation and Android remain individually gated. [Current architecture](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).
 
 ## P4-T004 — Native Android Authentication Integration
 
