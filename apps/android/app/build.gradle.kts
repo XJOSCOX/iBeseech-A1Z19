@@ -1,10 +1,25 @@
 import java.nio.ByteBuffer
 import java.security.MessageDigest
+import java.util.Locale
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+}
+
+fun previewAuthMethodVisible(method: String): String {
+    val property = "ibeseech.preview.auth.$method"
+    val environment = "IBESEECH_PREVIEW_AUTH_${method.uppercase(Locale.ROOT)}"
+    val visibility =
+        providers
+            .gradleProperty(property)
+            .orElse(providers.environmentVariable(environment))
+            .getOrElse("disabled")
+    require(visibility == "disabled" || visibility == "hidden") {
+        "$property and $environment accept only 'disabled' or 'hidden'."
+    }
+    return (visibility == "disabled").toString()
 }
 
 android {
@@ -30,6 +45,9 @@ android {
             applicationIdSuffix = ".dev"
             buildConfigField("String", "APP_ENVIRONMENT", "\"development\"")
             buildConfigField("String", "API_BASE_URL", "\"https://api-dev.ibeseech.com\"")
+            buildConfigField("boolean", "PREVIEW_AUTH_FACEBOOK_VISIBLE", previewAuthMethodVisible("facebook"))
+            buildConfigField("boolean", "PREVIEW_AUTH_GOOGLE_VISIBLE", previewAuthMethodVisible("google"))
+            buildConfigField("boolean", "PREVIEW_AUTH_PHONE_VISIBLE", previewAuthMethodVisible("phone"))
         }
     }
 

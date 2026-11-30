@@ -16,10 +16,10 @@
     <string name="entry_login_title">Tu próximo capítulo empieza aquí.</string>
     <string name="entry_login_intro">Nuevas conexiones. Momentos que importan. Infinitas posibilidades.</string>
     <string name="entry_email">Correo electrónico</string>
-    <string name="entry_login_email">Iniciar sesión con correo electrónico</string>
-    <string name="entry_login_facebook">Iniciar sesión con Facebook</string>
-    <string name="entry_login_google">Iniciar sesión con Google</string>
-    <string name="entry_login_phone">Iniciar sesión con número de teléfono</string>
+    <string name="entry_login_email">Continuar con correo electrónico</string>
+    <string name="entry_login_facebook">Continuar con Facebook</string>
+    <string name="entry_login_google">Continuar con Google</string>
+    <string name="entry_login_phone">Continuar con número de teléfono</string>
     <string name="entry_login_next">Siguiente</string>
     <string name="entry_login_code">Código de 6 dígitos</string>
     <string name="entry_code_preview_notice">Vista previa de desarrollo. No se envía ningún correo.</string>

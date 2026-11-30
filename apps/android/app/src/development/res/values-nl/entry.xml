@@ -16,10 +16,10 @@
     <string name="entry_login_title">Je volgende hoofdstuk begint hier.</string>
     <string name="entry_login_intro">Nieuwe ontmoetingen. Momenten die ertoe doen. Eindeloze mogelijkheden.</string>
     <string name="entry_email">E-mailadres</string>
-    <string name="entry_login_email">Inloggen met e-mail</string>
-    <string name="entry_login_facebook">Inloggen met Facebook</string>
-    <string name="entry_login_google">Inloggen met Google</string>
-    <string name="entry_login_phone">Inloggen met telefoonnummer</string>
+    <string name="entry_login_email">Doorgaan met e-mail</string>
+    <string name="entry_login_facebook">Doorgaan met Facebook</string>
+    <string name="entry_login_google">Doorgaan met Google</string>
+    <string name="entry_login_phone">Doorgaan met telefoonnummer</string>
     <string name="entry_login_next">Volgende</string>
     <string name="entry_login_code">6-cijferige code</string>
     <string name="entry_code_preview_notice">Ontwikkelvoorbeeld. Er wordt geen e-mail verzonden.</string>

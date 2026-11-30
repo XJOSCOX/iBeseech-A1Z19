@@ -16,10 +16,10 @@
     <string name="entry_login_title">Pwochen chapit ou a kòmanse isit la.</string>
     <string name="entry_login_intro">Nouvo rankont. Moman ki gen sans. Posiblite san limit.</string>
     <string name="entry_email">Adrès imèl</string>
-    <string name="entry_login_email">Konekte ak imèl</string>
-    <string name="entry_login_facebook">Konekte ak Facebook</string>
-    <string name="entry_login_google">Konekte ak Google</string>
-    <string name="entry_login_phone">Konekte ak nimewo telefòn</string>
+    <string name="entry_login_email">Kontinye ak imèl</string>
+    <string name="entry_login_facebook">Kontinye ak Facebook</string>
+    <string name="entry_login_google">Kontinye ak Google</string>
+    <string name="entry_login_phone">Kontinye ak nimewo telefòn</string>
     <string name="entry_login_next">Pwochen</string>
     <string name="entry_login_code">Kòd 6 chif</string>
     <string name="entry_code_preview_notice">Apèsi devlopman. Pa gen imèl ki voye.</string>

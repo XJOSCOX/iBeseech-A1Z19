@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ibeseech.app.BuildConfig
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
@@ -197,9 +198,15 @@ internal fun LoginPreview(
                     verticalArrangement = Arrangement.spacedBy(if (compact) DesignTokens.compact else 12.dp),
                 ) {
                     LoginAction(R.string.entry_login_email, "entry-login-email", R.drawable.entry_email) { step = LoginStep.Email }
-                    LoginAction(R.string.entry_login_facebook, "entry-login-facebook", R.drawable.entry_facebook, brandIcon = true)
-                    LoginAction(R.string.entry_login_google, "entry-login-google", R.drawable.entry_google, brandIcon = true)
-                    LoginAction(R.string.entry_login_phone, "entry-login-phone", R.drawable.entry_phone)
+                    if (BuildConfig.PREVIEW_AUTH_FACEBOOK_VISIBLE) {
+                        LoginAction(R.string.entry_login_facebook, "entry-login-facebook", R.drawable.entry_facebook, brandIcon = true)
+                    }
+                    if (BuildConfig.PREVIEW_AUTH_GOOGLE_VISIBLE) {
+                        LoginAction(R.string.entry_login_google, "entry-login-google", R.drawable.entry_google, brandIcon = true)
+                    }
+                    if (BuildConfig.PREVIEW_AUTH_PHONE_VISIBLE) {
+                        LoginAction(R.string.entry_login_phone, "entry-login-phone", R.drawable.entry_phone)
+                    }
                 }
                 LoginPolicyNotice(onPolicy)
                 FoundationTextButton(

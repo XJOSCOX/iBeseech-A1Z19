@@ -15,13 +15,25 @@ D137 inserts P3-T021A before the Founder Center foundation. D138 makes Welcome a
 
 Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three policy names are inline links in the Login notice and open the shared viewer. Welcome keeps its own full-width, tappable policy rows, each with a trailing chevron. This acknowledgment does not grant general processing permission or optional cookie consent. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
 
-Login shows four sign-in options with email, Facebook, Google and phone icons. Only Email opens a flow. Its separate page explains email verification, shows a single email field, and enables the bottom Next button for a valid address format. Next opens the six-digit code page. Both steps use a pinned, direction-aware Back arrow with a localized accessibility label. The toolbar uses the shared Kotlin icon-button component, theme and spacing tokens. Both steps also support Android Back. Facebook, Google and phone are disabled placeholders. The separate **Need help?** action opens a placeholder for account recovery and code help. Input is temporary and the preview sends no codes, verifies no credentials and creates no sessions. [Google brand icon](https://developers.google.com/static/identity/images/g-logo.png) · [Facebook site icon](https://www.facebook.com/favicon.ico).
+The method buttons use “Continue with…” for email, Facebook, Google and phone number, so the same wording covers future registration and sign-in. Only Email opens a flow. Its separate page explains email verification, shows a single email field, and enables the bottom Next button for a valid address format. Next opens the six-digit code page. Both steps use a pinned, direction-aware Back arrow with a localized accessibility label. The toolbar uses the shared Kotlin icon-button component, theme and spacing tokens. Both steps also support Android Back. Facebook, Google and phone are disabled by default and can be hidden independently in a Development build. The separate **Need help?** action opens a placeholder for account recovery and code help. Input is temporary and the preview sends no codes, verifies no credentials and creates no sessions. [Google brand icon](https://developers.google.com/static/identity/images/g-logo.png) · [Facebook site icon](https://www.facebook.com/favicon.ico).
 
 ## Entry UI refresh
 
 The Development Welcome and Login screens take layout cues from Ayinou. They use a 24dp cross-grid tinted with the existing iBeseech primary color, centered DM Serif Text headings, Nunito body and control text, compact form spacing and a persistent top toolbar. The language dropdown keeps all eight locales and the appearance control uses the existing Light, Dark and System preference. The entry toolbar has a 52dp minimum height and uses 48dp touch targets. The app name sits at the start, and the outlined language badge and appearance button sit at the end. The entry body adapts to the available width and caps the shared frame on wider screens. Extra space around the sign-in heading shrinks when content needs room, and the body scrolls beneath the pinned toolbar. Narrow screens, short viewports, and enlarged text use compact spacing. The headline uses semibold Cormorant Garamond Italic, with balanced line wrapping for the headline and introduction. Fields and primary actions retain 4dp corners. The legal reader uses matching typography on a solid reading surface. The Login heading reads “Your next chapter starts here.” Its introduction reads “New connections. Meaningful moments. Endless possibilities.” The fonts are bundled with their SIL Open Font License notices. [DM Serif Text](https://github.com/google/fonts/tree/main/ofl/dmseriftext) · [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) · [Cormorant Garamond](https://github.com/google/fonts/tree/main/ofl/cormorantgaramond).
 
 The shared Kotlin page frame gives the header, form, footer, policy content and dashboard the same responsive left and right margins. The app name, language badge and appearance icon are vertically centered, and the Back arrow uses the same starting edge and header height. The language badge and appearance icon are about 14dp apart. Press, hover and focus feedback stays within the visible shape of the language, appearance and Back controls. Each retains its 48dp touch target. The policy reader scrolls behind the Android status bar. A translucent surface keeps the native icons readable while the Back arrow stays below the system inset. With no manual display preference, the app follows the phone’s light or dark theme and uses its first supported preferred language, with English as the fallback. The language and appearance controls can override either setting independently. [Localization](ANDROID_LOCALIZATION.md) · [Appearance](ANDROID_THEME_MANAGEMENT.md).
+
+## Unavailable method display
+
+Each Android Development build accepts `disabled` to show an inactive button or `hidden` to omit it. All three default to `disabled`. An explicit Gradle property takes precedence over its matching process environment variable. Invalid values fail the build.
+
+| Method | Gradle property | Process environment variable |
+|---|---|---|
+| Facebook | `ibeseech.preview.auth.facebook` | `IBESEECH_PREVIEW_AUTH_FACEBOOK` |
+| Google | `ibeseech.preview.auth.google` | `IBESEECH_PREVIEW_AUTH_GOOGLE` |
+| Phone number | `ibeseech.preview.auth.phone` | `IBESEECH_PREVIEW_AUTH_PHONE` |
+
+From `apps/android`, run `.\gradlew.bat :app:assembleDevelopmentDebug "-Pibeseech.preview.auth.facebook=hidden"` to hide just Facebook, then install the resulting APK. These settings control Development UI display only. Provider and server availability require separate P4 authorization.
 
 ## Future P4 routing
 
@@ -46,7 +58,7 @@ The APK is `apps/android/app/build/outputs/apk/development/debug/app-development
 
 | Size in bytes | SHA-256 |
 |---:|---|
-| 34933795 | `ebe2f2197894d64e05f9d96d9446c825a158df45040e87a1ecf5868c9a7fb067` |
+| 35201719 | `921681f93f11fa30d1d5cc2c74026400c20f67ac198bfe307af785fdcf193704` |
 
 1. Open the existing `apps/android` project in Android Studio, sync with JBR 21, select `developmentDebug` and run it to update **iBeseech Dev** in place.
 2. On Welcome, open each policy. Check headings and paragraphs, scroll the Cookie Policy table horizontally, and return without scrolling to the end. Verify an English draft is labeled when using a different app language.

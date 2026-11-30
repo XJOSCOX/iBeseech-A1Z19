@@ -75,8 +75,20 @@ class EntryExperienceTest {
         completeWelcome()
         val title = compose.onNodeWithText("iBeseech Dev").getBoundsInRoot()
         val pageStart = title.left.value
-        for (method in listOf("facebook", "google", "phone")) {
-            compose.onNodeWithTag("entry-login-" + method).assertIsNotEnabled()
+        compose.onNodeWithText("Continue with email").assertIsEnabled()
+        val unavailableMethods =
+            listOf(
+                Triple("facebook", "Continue with Facebook", BuildConfig.PREVIEW_AUTH_FACEBOOK_VISIBLE),
+                Triple("google", "Continue with Google", BuildConfig.PREVIEW_AUTH_GOOGLE_VISIBLE),
+                Triple("phone", "Continue with phone number", BuildConfig.PREVIEW_AUTH_PHONE_VISIBLE),
+            )
+        for ((method, label, visible) in unavailableMethods) {
+            val button = compose.onNodeWithTag("entry-login-" + method)
+            if (visible) {
+                button.assertIsNotEnabled().assertTextContains(label)
+            } else {
+                button.assertDoesNotExist()
+            }
         }
         for (id in PolicyId.entries) {
             compose.onNodeWithTag("entry-policy-" + id.identifier).assertDoesNotExist()
