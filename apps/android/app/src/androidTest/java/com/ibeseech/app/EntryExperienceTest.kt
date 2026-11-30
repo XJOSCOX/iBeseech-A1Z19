@@ -53,6 +53,8 @@ class EntryExperienceTest {
 
     @Test
     fun welcomeRequiresBothControlsAndRestoresSelectionAfterReading() {
+        val version = compose.activity.getString(R.string.entry_app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+        assertTrue(compose.onNodeWithText(version).isDisplayed())
         compose.onNodeWithTag("entry-continue").assertIsNotEnabled()
         compose.clickEntry("entry-agree-terms")
         compose.onNodeWithTag("entry-continue").assertIsNotEnabled()
@@ -68,6 +70,7 @@ class EntryExperienceTest {
         compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-login") }
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("entry-login").assertExists()
+        assertTrue(compose.onNodeWithText(version).isDisplayed())
     }
 
     @Test

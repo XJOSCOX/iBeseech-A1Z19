@@ -30,4 +30,5 @@
     <string name="entry_document_language">Sprache des Dokuments: %1$s</string>
     <string name="entry_document_fallback">Dieser Entwurf ist auf %1$s verfügbar.</string>
     <string name="entry_reset">Willkommensvorschau zurücksetzen</string>
+    <string name="entry_app_version">iBeseech Version %1$s Build %2$d</string>
 </resources>

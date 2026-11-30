@@ -60,6 +60,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.BuildConfig
 import com.ibeseech.app.R
+import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
@@ -122,6 +123,18 @@ internal fun EntryPanel(
 }
 
 @Composable
+private fun EntryVersionFooter() {
+    val configuration = AppConfiguration.current
+    Text(
+        stringResource(R.string.entry_app_version, configuration.versionName, configuration.versionCode),
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelSmall,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
 internal fun WelcomeScreen(
     documentsAvailable: Boolean,
     saving: Boolean,
@@ -130,7 +143,11 @@ internal fun WelcomeScreen(
 ) {
     var terms by rememberSaveable { mutableStateOf(false) }
     var privacy by rememberSaveable { mutableStateOf(false) }
-    EntryPanel(Modifier.testTag("entry-welcome"), header = { EntryToolbar() }) { compact ->
+    EntryPanel(
+        Modifier.testTag("entry-welcome"),
+        header = { EntryToolbar() },
+        footer = { EntryVersionFooter() },
+    ) { compact ->
         EntryHeading(
             R.string.entry_welcome_title,
             R.string.entry_welcome_description,
@@ -191,6 +208,7 @@ internal fun LoginPreview(
                 Modifier.testTag("entry-login"),
                 loginLayout = true,
                 header = { EntryToolbar(onOpenPreview = onOpenPreview.takeIf { documentsAvailable }) },
+                footer = { EntryVersionFooter() },
             ) { compact ->
                 EntryHeading(R.string.entry_login_title, R.string.entry_login_intro, loginHeadingStyle(compact))
                 Column(

@@ -15,8 +15,8 @@ class FoundationIdentityTest {
         assertEquals("com.ibeseech.app.dev", BuildConfig.APPLICATION_ID)
         assertEquals("https://api-dev.ibeseech.com", configuration.apiBaseUrl.toString())
         assertTrue(BuildConfig.DEBUG)
-        assertEquals("1.0", configuration.versionName)
-        assertEquals(1, configuration.versionCode)
+        assertEquals(BuildConfig.VERSION_NAME, configuration.versionName)
+        assertEquals(BuildConfig.VERSION_CODE, configuration.versionCode)
     }
 
     @Test

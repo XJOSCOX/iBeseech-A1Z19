@@ -30,4 +30,5 @@
     <string name="entry_document_language">Taal van het document: %1$s</string>
     <string name="entry_document_fallback">Dit concept is beschikbaar in het %1$s.</string>
     <string name="entry_reset">Welkomstvoorbeeld herstellen</string>
+    <string name="entry_app_version">iBeseech versie %1$s, build %2$d</string>
 </resources>
