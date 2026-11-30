@@ -1,12 +1,12 @@
 # P3 Foundation Integration Testing
 
-P3-T024 validated revision `9835defe07c2e72dcd5132d24b43b67bd3fcf25b` on 2026-11-29. D143 authorizes this work. D142 closed the Founder Center group before registration. No tracked application source, dependency pin, legal draft, migration, provider configuration or accepted UI changed during validation. [Integration matrix](P3_FOUNDATION_INTEGRATION_MATRIX.md) · [Task record](Tasks/In%20Progress/P3-T024.md).
+P3-T024 validated revision `9835defe07c2e72dcd5132d24b43b67bd3fcf25b` on 2026-11-29. D143 authorizes this work. D142 closed the Founder Center group before registration. No tracked application source, dependency pin, legal draft, migration, provider configuration or accepted UI changed during validation. [Integration matrix](P3_FOUNDATION_INTEGRATION_MATRIX.md) · [Task record](Tasks/Completed/P3-T024.md).
 
 ## Repository and engineering boundary
 
 The root npm workspace contains the NestJS/Fastify API, private Founder Center, centralized configuration package and Prisma database package. The Kotlin Android module uses its independent Gradle toolchain. The repository has one authoritative `package-lock.json` and five private npm manifests with exact pins. The source inventory shows one implementation per application surface. Founder Center build-time controls and Android Development packaging remain separated from server credentials. D129, D132, D137, D138 and D140 remain controlling.
 
-A clean copy was extracted with `git archive HEAD` from the revision above. It excludes the Git metadata and private workspace files. All Node regressions and Founder tests used that clean copy. The tracked-path and source checks covered build outputs, local configuration, common credential patterns, workspaces, and exact pins across 434 tracked text files. Documentation checking found no missing paths or anchors among 2,857 local links in 202 Markdown files. The register has 25 completed tasks and one active task awaiting review.
+A clean copy was extracted with `git archive HEAD` from the revision above. It excludes the Git metadata and private workspace files. All Node regressions and Founder tests used that clean copy. The tracked-path and source checks covered build outputs, local configuration, common credential patterns, workspaces, and exact pins across 434 tracked text files. Documentation checking found no missing paths or anchors among 2,857 local links in 202 Markdown files. At evidence collection, the register had 25 completed tasks and one active task awaiting review.
 
 ## Executed commands
 
@@ -62,4 +62,4 @@ After the occupied 3200 port was released, both existing startup modes responded
 
 No product defect was reproduced. Low-severity validation issues were an in-place dependency file lock and two occupied test ports. Isolation resolved the install, the owner freed 3200, and the local API used free loopback port 3101. The first 3100 listen failed after the runtime identity step. A diagnostic-only runtime probe also failed with an incomplete local input set and passed after all existing required fields were supplied. These retries did not modify application source or coerce runtime configuration.
 
-Ready for consideration of separately authorized P3-T025 security review after P3-T024 acceptance. Provider Dashboard confirmation, privileged migration-role checks, internal TLS, fresh physical-phone evidence and implementation of actual authentication, policy acceptance and privileged management remain outside this validation. Preserve the two authorized testers, twelve Disabled markets, all 56 outstanding decisions, AUD-001–003 and RISK-025.
+The owner accepted the evidence and closed P3-T024 under D144. The security review requires separate task authorization. Provider Dashboard confirmation, privileged migration-role checks, internal TLS, fresh physical-phone evidence and implementation of actual authentication, policy acceptance and privileged management remain outside this validation. Preserve the two authorized testers, twelve Disabled markets, all 56 outstanding decisions, AUD-001–003 and RISK-025.

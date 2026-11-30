@@ -110,4 +110,6 @@ P3-T023 passed the local build and design-system checks after P3-T022. The D141 
 
 D142 closes P3-T022 and P3-T023 after the owner confirmed local operation and explicitly accepted both tasks. The closure checkpoint has 25 completed tasks and zero active tasks. D140 remains in force.
 
-D143 authorizes P3-T024. It is the sole active task and is Awaiting Review with 25 accepted completions. The validation covered the clean workspace, local and hosted API, scoped database metadata, Android and loopback Founder Center. No product defect was reproduced. P3-T025 requires separate authorization. [Evidence](P3_FOUNDATION_INTEGRATION_TESTING.md).
+D143 authorized P3-T024 as the sole active task. The validation covered the clean workspace, local and hosted API, scoped database metadata, Android and loopback Founder Center. No product defect was reproduced. [Evidence](P3_FOUNDATION_INTEGRATION_TESTING.md).
+
+D144 closes P3-T024 after ChatGPT repository documentation review and explicit owner acceptance. The closure checkpoint has 26 completed tasks and zero active tasks. [Completed task](Tasks/Completed/P3-T024.md).

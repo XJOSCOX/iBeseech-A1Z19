@@ -205,5 +205,5 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 
 ## Foundation integration
 
-- [P3-T024 task](Tasks/In%20Progress/P3-T024.md) is Awaiting Review.
+- [P3-T024 task](Tasks/Completed/P3-T024.md) is Completed under D144.
 - [Foundation integration report](P3_FOUNDATION_INTEGRATION_TESTING.md) and [integration matrix](P3_FOUNDATION_INTEGRATION_MATRIX.md).

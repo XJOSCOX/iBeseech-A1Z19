@@ -4,4 +4,4 @@ This directory holds one explicitly authorized task or the separate files of one
 
 [P3-T022](../Completed/P3-T022.md) and [P3-T023](../Completed/P3-T023.md) are Completed under D142.
 
-[P3-T024](P3-T024.md) is the sole active task and is Awaiting Review under D143.
+[P3-T024](../Completed/P3-T024.md) is Completed under D144. There are zero active tasks.
