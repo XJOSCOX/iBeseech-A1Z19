@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Theme.IBeseech.Base" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/startup_background</item>
+        <item name="android:statusBarColor">@color/startup_background</item>
+        <item name="android:navigationBarColor">@color/startup_background</item>
+        <item name="android:windowLightStatusBar">@bool/startup_light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/startup_light_system_bars</item>
+    </style>
 
-    <style name="Theme.IBeseech" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.IBeseech" parent="Theme.IBeseech.Base" />
 </resources>

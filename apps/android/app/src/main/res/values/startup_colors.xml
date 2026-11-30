@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="startup_background">#FFF9F9</color>
+    <color name="startup_logo_figure">#24212B</color>
+    <color name="startup_logo_heart">#E91D48</color>
+    <bool name="startup_light_system_bars">true</bool>
+</resources>

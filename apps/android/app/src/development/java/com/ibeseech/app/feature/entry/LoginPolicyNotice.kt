@@ -31,10 +31,7 @@ internal fun LoginPolicyNotice(onPolicy: (PolicyId) -> Unit) {
                         addLink(
                             LinkAnnotation.Clickable(
                                 tag = policy.identifier,
-                                styles =
-                                    TextLinkStyles(
-                                        style = SpanStyle(color = colors.primary, textDecoration = TextDecoration.Underline),
-                                    ),
+                                styles = TextLinkStyles(style = linkStyle),
                                 linkInteractionListener = { onPolicy(policy) },
                             ),
                             start = copy.getSpanStart(span),
@@ -49,6 +46,6 @@ internal fun LoginPolicyNotice(onPolicy: (PolicyId) -> Unit) {
         text,
         modifier = Modifier.testTag("login-policy-notice"),
         color = colors.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodySmall,
     )
 }

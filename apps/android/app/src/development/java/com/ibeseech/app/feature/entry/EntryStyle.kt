@@ -85,9 +85,10 @@ internal val entryTypography =
         titleMedium = defaultType.titleMedium.copy(fontFamily = interfaceFont, fontWeight = FontWeight.Bold),
         bodyLarge = defaultType.bodyLarge.copy(fontFamily = interfaceFont, fontSize = 16.sp, lineHeight = 24.sp),
         bodyMedium = defaultType.bodyMedium.copy(fontFamily = interfaceFont, fontSize = 15.sp, lineHeight = 22.sp),
+        bodySmall = defaultType.bodySmall.copy(fontFamily = interfaceFont),
         labelLarge = defaultType.labelLarge.copy(fontFamily = interfaceFont, fontWeight = FontWeight.Bold),
         labelMedium = defaultType.labelMedium.copy(fontFamily = interfaceFont, fontWeight = FontWeight.Bold),
-        labelSmall = defaultType.labelSmall.copy(fontFamily = interfaceFont),
+        labelSmall = defaultType.labelSmall.copy(fontFamily = interfaceFont, fontStyle = FontStyle.Italic),
     )
 
 internal fun Modifier.readerHeaderScrim(surface: Color): Modifier =
