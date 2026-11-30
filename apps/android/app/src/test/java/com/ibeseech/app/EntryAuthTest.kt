@@ -79,14 +79,14 @@ class EntryAuthTest {
             val storage = MemoryStorage(api.current)
             val sessions = EntrySessions(api, storage)
             api.denied = true
-            assertNull(sessions.restore())
+            assertEquals(AuthFailure.SessionEnded, (runCatching { sessions.restore() }.exceptionOrNull() as AuthException).reason)
             assertNull(storage.record)
             storage.record =
                 api.current.copy(
                     accessExpiresAt = Instant.now().minusSeconds(2).toString(),
                     sessionExpiresAt = Instant.now().minusSeconds(1).toString(),
                 )
-            assertNull(sessions.restore())
+            assertEquals(AuthFailure.SessionEnded, (runCatching { sessions.restore() }.exceptionOrNull() as AuthException).reason)
             assertEquals(0, api.refreshes)
         }
 
@@ -97,7 +97,7 @@ class EntryAuthTest {
             val storage = MemoryStorage(api.current.copy(accessExpiresAt = Instant.now().minusSeconds(2).toString()))
             val sessions = EntrySessions(api, storage)
             val error = runCatching { sessions.restore() }.exceptionOrNull() as AuthException
-            assertEquals(AuthFailure.Timeout, error.reason)
+            assertEquals(AuthFailure.SessionEnded, error.reason)
             assertNull(storage.record)
             assertNull(sessions.restore())
             assertEquals(1, api.refreshes)
@@ -133,6 +133,46 @@ class EntryAuthTest {
         }
     }
 
+    @Test
+    fun backendOutagePreservesExpiredAccessUntilSafeRotation() =
+        runBlocking {
+            val api = AuthFixture().apply { outage = AuthFailure.Unavailable }
+            val expiredAccess = api.current.copy(accessExpiresAt = Instant.now().minusSeconds(2).toString())
+            val storage = MemoryStorage(expiredAccess)
+            val sessions = EntrySessions(api, storage)
+            assertEquals(AuthFailure.Unavailable, (runCatching { sessions.restore() }.exceptionOrNull() as AuthException).reason)
+            assertEquals(expiredAccess, storage.record)
+            assertEquals(0, api.refreshes)
+
+            api.outage = null
+            api.beforeSendFailure = true
+            assertEquals(AuthFailure.Network, (runCatching { sessions.restore() }.exceptionOrNull() as AuthException).reason)
+            assertEquals(expiredAccess, storage.record)
+            api.beforeSendFailure = false
+            assertEquals(AccountRouting.Member, sessions.restore()?.routing)
+            assertEquals(api.current, storage.record)
+        }
+
+    @Test
+    fun unexpiredRestorePreservesCustodyAndRereadsServerAuthorization() =
+        runBlocking {
+            val api = AuthFixture().apply { restoreFailure = AuthFailure.Network }
+            val storage = MemoryStorage(api.current)
+            val sessions = EntrySessions(api, storage)
+            for (failure in listOf(AuthFailure.Network, AuthFailure.Timeout, AuthFailure.Invalid, AuthFailure.Unavailable)) {
+                api.restoreFailure = failure
+                val expected = if (failure == AuthFailure.Invalid) AuthFailure.Unavailable else failure
+                assertEquals(expected, (runCatching { sessions.restore() }.exceptionOrNull() as AuthException).reason)
+                assertEquals(api.current, storage.record)
+            }
+            api.restoreFailure = null
+            for (routing in AccountRouting.entries) {
+                api.routing = routing
+                assertEquals(routing, sessions.restore()?.routing)
+            }
+            assertEquals(0, api.refreshes)
+        }
+
     private class AuthFixture : EntryAuthApi {
         private val accountId = UUID.randomUUID().toString()
         var current =
@@ -146,6 +186,10 @@ class EntryAuthTest {
         var passwordReceived: String? = null
         var denied = false
         var interrupted = false
+        var outage: AuthFailure? = null
+        var restoreFailure: AuthFailure? = null
+        var beforeSendFailure = false
+        var routing = AccountRouting.Member
         var refreshes = 0
         val signOuts = mutableListOf<Boolean>()
 
@@ -162,12 +206,18 @@ class EntryAuthTest {
         }
 
         override fun restore(access: String): ActiveSession {
+            restoreFailure?.let { throw AuthException(it) }
             if (denied || access != current.accessToken) throw AuthException(AuthFailure.Denied)
-            return ActiveSession("active", accountId, current.sessionId, current.sessionExpiresAt, AccountRouting.Member)
+            return ActiveSession("active", accountId, current.sessionId, current.sessionExpiresAt, routing)
+        }
+
+        override fun checkRefreshReadiness() {
+            outage?.let { throw AuthException(it) }
         }
 
         override fun refresh(refresh: String): SessionCredentials {
             refreshes++
+            if (beforeSendFailure) throw AuthException(AuthFailure.Network, safeToRetryRefresh = true)
             if (interrupted) throw AuthException(AuthFailure.Timeout)
             if (refresh != current.refreshToken) throw AuthException(AuthFailure.Denied)
             current = current.copy(accessToken = "rotated-access", refreshToken = "rotated-refresh")

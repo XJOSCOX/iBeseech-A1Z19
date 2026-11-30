@@ -29,9 +29,7 @@ private val passwordChips =
     )
 
 @Composable
-internal fun RegistrationPasswordGuidance(
-    unmet: Set<PasswordRequirement>,
-) {
+internal fun RegistrationPasswordGuidance(unmet: Set<PasswordRequirement>) {
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
         FlowRow(

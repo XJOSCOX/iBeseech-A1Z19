@@ -8,6 +8,9 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
+import okhttp3.Call
+import okhttp3.EventListener
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -127,6 +130,8 @@ internal enum class AuthFailure {
     Network,
     Invalid,
     Denied,
+    InvalidCredentials,
+    SessionEnded,
     Closed,
     Capacity,
     Legal,
@@ -136,7 +141,11 @@ internal enum class AuthFailure {
 
 internal class AuthException(
     val reason: AuthFailure,
+    val safeToRetryRefresh: Boolean = false,
 ) : IOException()
+
+internal val AuthFailure.recoverableSessionCheck: Boolean
+    get() = this in setOf(AuthFailure.Network, AuthFailure.Timeout, AuthFailure.Unavailable)
 
 internal interface EntryAuthApi {
     fun availability(): Availability
@@ -154,6 +163,8 @@ internal interface EntryAuthApi {
 
     fun restore(access: String): ActiveSession
 
+    fun checkRefreshReadiness()
+
     fun refresh(refresh: String): SessionCredentials
 
     fun signOut(
@@ -164,8 +175,24 @@ internal interface EntryAuthApi {
 
 internal class HttpEntryAuthApi(
     private val origin: HttpUrl,
-    private val client: OkHttpClient = HealthHttpClient.builder(origin).build(),
+    client: OkHttpClient = HealthHttpClient.builder(origin).build(),
 ) : EntryAuthApi {
+    private class RequestProgress {
+        @Volatile
+        var sending = false
+    }
+
+    private val client =
+        client
+            .newBuilder()
+            .eventListener(
+                object : EventListener() {
+                    override fun requestHeadersStart(call: Call) {
+                        call.request().tag(RequestProgress::class.java)?.sending = true
+                    }
+                },
+            ).build()
+
     override fun availability(): Availability {
         val payload = request("availability")
         val fields = decode<JsonObject>(payload)
@@ -209,6 +236,16 @@ internal class HttpEntryAuthApi(
 
     override fun restore(access: String): ActiveSession = decode(request("session/restore", access = access, emptyPost = true))
 
+    override fun checkRefreshReadiness() {
+        try {
+            val payload = request("health/ready", authRoute = false)
+            if (decode<JsonObject>(payload)["status"] == JsonPrimitive("ready")) return
+        } catch (failure: AuthException) {
+            if (failure.reason != AuthFailure.Invalid) throw failure
+        }
+        throw AuthException(AuthFailure.Unavailable)
+    }
+
     override fun refresh(refresh: String): SessionCredentials =
         decode(
             request(
@@ -240,17 +277,20 @@ internal class HttpEntryAuthApi(
         expectedStatus: Int = 200,
         language: String? = null,
         emptyPost: Boolean = false,
+        authRoute: Boolean = true,
     ): String {
         val target =
             origin
                 .newBuilder()
-                .addPathSegment("auth")
+                .apply { if (authRoute) addPathSegment("auth") }
                 .addPathSegments(path)
                 .build()
+        val progress = RequestProgress()
         val request =
             Request
                 .Builder()
                 .url(target)
+                .tag(RequestProgress::class.java, progress)
                 .header("Accept", "application/json")
                 .header("Cache-Control", "no-store")
                 .apply {
@@ -262,41 +302,8 @@ internal class HttpEntryAuthApi(
         try {
             return client.newCall(request).execute().use { response ->
                 if (response.code != expectedStatus) {
-                    throw AuthException(
-                        when (response.code) {
-                            400 -> {
-                                if (path == "register") AuthFailure.Legal else AuthFailure.Invalid
-                            }
-
-                            401 -> {
-                                AuthFailure.Denied
-                            }
-
-                            403 -> {
-                                if (path in setOf("legal-requirements", "register")) AuthFailure.Closed else AuthFailure.Denied
-                            }
-
-                            409 -> {
-                                if (
-                                    (path == "register" || path == "legal-requirements") &&
-                                    decode<JsonObject>(response.body?.string().orEmpty())["code"] ==
-                                    JsonPrimitive("REGISTRATION_CAPACITY_REACHED")
-                                ) {
-                                    AuthFailure.Capacity
-                                } else {
-                                    AuthFailure.Conflict
-                                }
-                            }
-
-                            429 -> {
-                                AuthFailure.RateLimited
-                            }
-
-                            else -> {
-                                AuthFailure.Unavailable
-                            }
-                        },
-                    )
+                    val error = response.body?.takeIf { it.contentType()?.subtype == "json" }?.string()
+                    throw classifyResponse(path, response.code, error)
                 }
                 if (expectedStatus == 204) return@use ""
                 val payload = response.body ?: throw AuthException(AuthFailure.Invalid)
@@ -309,10 +316,38 @@ internal class HttpEntryAuthApi(
         } catch (_: UnexpectedPayload) {
             throw AuthException(AuthFailure.Invalid)
         } catch (_: InterruptedIOException) {
-            throw AuthException(AuthFailure.Timeout)
+            throw AuthException(AuthFailure.Timeout, safeToRetryRefresh = !progress.sending)
         } catch (_: IOException) {
-            throw AuthException(AuthFailure.Network)
+            throw AuthException(AuthFailure.Network, safeToRetryRefresh = !progress.sending)
         }
+    }
+
+    private fun classifyResponse(
+        path: String,
+        status: Int,
+        payload: String?,
+    ): AuthException {
+        val error = payload?.let { runCatching { decode<JsonObject>(it) }.getOrNull() }
+        val code = (error?.get("code") as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content
+        val reportedStatus = (error?.get("statusCode") as? JsonPrimitive)?.takeUnless(JsonPrimitive::isString)?.intOrNull
+
+        fun matches(expected: String): Boolean =
+            code == expected && reportedStatus == status && error?.get("messageKey") == JsonPrimitive("error.${expected.lowercase()}")
+        val registration = path in setOf("register", "legal-requirements")
+        val rateLimited = status == 429 && matches("RATE_LIMIT_EXCEEDED")
+        val reason =
+            when {
+                status == 401 && matches("AUTHENTICATION_REQUIRED") && path == "password" -> AuthFailure.InvalidCredentials
+                status == 401 && matches("AUTHENTICATION_REQUIRED") -> AuthFailure.Denied
+                registration && status == 403 && matches("REGISTRATION_UNAVAILABLE") -> AuthFailure.Closed
+                registration && status == 409 && matches("REGISTRATION_CAPACITY_REACHED") -> AuthFailure.Capacity
+                status == 409 -> AuthFailure.Conflict
+                status == 400 && matches("INVALID_REQUEST") -> if (registration) AuthFailure.Legal else AuthFailure.Invalid
+                status == 503 && matches("DEPENDENCY_TIMEOUT") -> AuthFailure.Timeout
+                status == 429 -> AuthFailure.RateLimited
+                else -> AuthFailure.Unavailable
+            }
+        return AuthException(reason, safeToRetryRefresh = rateLimited)
     }
 
     companion object {

@@ -112,12 +112,11 @@ internal class EntrySessions(
             try {
                 verify(current(credentials))
             } catch (failure: AuthException) {
-                if (failure.reason == AuthFailure.Denied || failure.reason == AuthFailure.Invalid) {
+                if (failure.reason == AuthFailure.Denied) {
                     storage.clear()
-                    null
-                } else {
-                    throw failure
+                    throw AuthException(AuthFailure.SessionEnded)
                 }
+                throw failure
             }
         }
 
@@ -127,7 +126,13 @@ internal class EntrySessions(
     ): ActiveSession =
         serialized {
             val credentials = api.signIn(email, password)
-            val verified = verify(credentials)
+            val verified =
+                try {
+                    verify(credentials)
+                } catch (failure: AuthException) {
+                    if (failure.reason == AuthFailure.Denied) throw AuthException(AuthFailure.SessionEnded)
+                    throw failure
+                }
             replace(credentials)
             verified
         }
@@ -155,12 +160,16 @@ internal class EntrySessions(
         val now = Instant.now()
         if (Instant.parse(credentials.sessionExpiresAt) <= now) throw AuthException(AuthFailure.Denied)
         if (Instant.parse(credentials.accessExpiresAt) > now) return credentials
+        // Wake an unavailable backend without presenting a rotating credential.
+        api.checkRefreshReadiness()
+        if (Instant.parse(credentials.sessionExpiresAt) <= Instant.now()) throw AuthException(AuthFailure.Denied)
         return try {
             rotated(credentials).also(::replace)
         } catch (failure: AuthException) {
-            // A lost rotation reply makes the old refresh credential ambiguous.
+            if (failure.safeToRetryRefresh) throw failure
+            // A lost or invalid rotation reply may have spent the old credential.
             storage.clear()
-            throw failure
+            throw AuthException(AuthFailure.SessionEnded)
         }
     }
 
@@ -176,11 +185,16 @@ internal class EntrySessions(
     }
 
     private fun verify(credentials: SessionCredentials): ActiveSession {
-        if (!credentials.valid() || Instant.parse(credentials.sessionExpiresAt) <= Instant.now()) {
-            throw AuthException(AuthFailure.Invalid)
-        }
-        val status = api.restore(credentials.accessToken)
-        if (!status.verifies(credentials)) throw AuthException(AuthFailure.Invalid)
+        if (!credentials.valid()) throw AuthException(AuthFailure.Invalid)
+        if (Instant.parse(credentials.sessionExpiresAt) <= Instant.now()) throw AuthException(AuthFailure.Denied)
+        val status =
+            try {
+                api.restore(credentials.accessToken)
+            } catch (failure: AuthException) {
+                if (failure.reason == AuthFailure.Invalid) throw AuthException(AuthFailure.Unavailable)
+                throw failure
+            }
+        if (!status.verifies(credentials)) throw AuthException(AuthFailure.Unavailable)
         return status
     }
 

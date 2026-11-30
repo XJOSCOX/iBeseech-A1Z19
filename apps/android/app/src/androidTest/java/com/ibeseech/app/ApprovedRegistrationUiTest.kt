@@ -1,13 +1,16 @@
 package com.ibeseech.app
 
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.LinkAnnotation
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
@@ -82,29 +85,21 @@ class ApprovedRegistrationUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-login-email") }
         compose.clickEntry("entry-login-email")
         compose.onNode(hasSetTextAction() and hasText("Email address")).performTextReplacement("fixture@example.test")
-        compose.clickEntry("entry-login-next")
+        compose.onNodeWithTag("entry-login-next").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-create") }
         compose.clickEntry("entry-create")
-        compose.waitUntil(10_000) { compose.hasEntryNode("entry-register-agree-terms-of-service") }
         for ((requirement, _, _) in documents) {
-            val tag = "entry-register-agree-${requirement.policyId}"
-            compose.onNodeWithTag(tag).assertIsNotEnabled()
-            val label =
-                when (requirement.policyId) {
-                    "terms-of-service" -> "Terms of Service"
-                    "privacy-policy" -> "Privacy Policy"
-                    else -> "Cookie Policy"
-                }
-            compose.onNode(hasText(label, substring = false)).performScrollTo().performClick()
+            compose.onNodeWithTag("registration-policy-notice").performFirstLinkClick {
+                (it.item as? LinkAnnotation.Clickable)?.tag == requirement.policyId
+            }
             compose.onNodeWithTag("legal-document-${requirement.policyId}").assertExists()
             compose.clickEntry("entry-back")
-            compose.clickEntry(tag)
         }
         compose.onAllNodes(hasSetTextAction() and hasText("Password"))[0].performScrollTo().performTextReplacement("Example1!")
         compose.onNode(hasSetTextAction() and hasText("Confirm password")).performScrollTo().performTextReplacement("Example1!")
-        compose.clickEntry("entry-login-next")
+        compose.onNodeWithTag("entry-login-next").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { attempts.size == 1 }
-        compose.clickEntry("entry-login-next")
+        compose.onNodeWithTag("entry-login-next").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-registration-receipt") }
         assertEquals(2, attempts.size)
         assertEquals(attempts[0], attempts[1])

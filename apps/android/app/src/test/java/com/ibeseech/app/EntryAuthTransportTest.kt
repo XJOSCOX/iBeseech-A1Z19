@@ -3,6 +3,7 @@ package com.ibeseech.app
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.HttpEntryAuthApi
+import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -10,12 +11,16 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
 import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.UnknownHostException
 
 class EntryAuthTransportTest {
     private val origin = "https://fixture.example.test/".toHttpUrl()
@@ -56,7 +61,7 @@ class EntryAuthTransportTest {
     @Test
     fun registrationPreflightMapsOnlyTheCapacityCodeToCapacity() {
         val full =
-            transport("""{"code":"REGISTRATION_CAPACITY_REACHED"}""", 409) {
+            transport(envelope(409, "REGISTRATION_CAPACITY_REACHED"), 409) {
                 assertEquals("GET", it.method)
                 assertEquals("/auth/legal-requirements", it.url.encodedPath)
                 assertEquals("en", it.header("Accept-Language"))
@@ -67,6 +72,61 @@ class EntryAuthTransportTest {
 
         val other = transport("""{"code":"CONFLICT"}""", 409)
         assertEquals(AuthFailure.Conflict, assertThrows(AuthException::class.java) { other.legalRequirements("en") }.reason)
+        val closed = transport(envelope(403, "REGISTRATION_UNAVAILABLE"), 403)
+        assertEquals(AuthFailure.Closed, assertThrows(AuthException::class.java) { closed.legalRequirements("en") }.reason)
+    }
+
+    @Test
+    fun safeResponsesDistinguishCredentialDenialDependencyTimeoutAndProxyFailure() {
+        val denied = transport(envelope(401, "AUTHENTICATION_REQUIRED"), 401)
+        for (address in listOf("known@example.test", "unknown@example.test")) {
+            assertEquals(
+                AuthFailure.InvalidCredentials,
+                assertThrows(AuthException::class.java) { denied.signIn(address, "synthetic-password") }.reason,
+            )
+        }
+        assertEquals(AuthFailure.Denied, assertThrows(AuthException::class.java) { denied.restore("synthetic") }.reason)
+        val timeout = transport(envelope(503, "DEPENDENCY_TIMEOUT"), 503)
+        assertEquals(AuthFailure.Timeout, assertThrows(AuthException::class.java) { timeout.restore("synthetic") }.reason)
+        val proxy = transport("<html>Service starting</html>", 503)
+        assertEquals(AuthFailure.Unavailable, assertThrows(AuthException::class.java) { proxy.restore("synthetic") }.reason)
+        val foreignDenial = transport("""{"code":"AUTHENTICATION_REQUIRED"}""", 401)
+        assertEquals(AuthFailure.Unavailable, assertThrows(AuthException::class.java) { foreignDenial.restore("synthetic") }.reason)
+    }
+
+    @Test
+    fun readinessIsCredentialFreeAndAnUnsentRefreshCanBeRetried() {
+        transport("""{"status":"ready"}""") {
+            assertEquals("/health/ready", it.url.encodedPath)
+            assertEquals("GET", it.method)
+            assertEquals(null, it.header("Authorization"))
+            assertEquals(null, it.body)
+        }.checkRefreshReadiness()
+        val unreachable =
+            OkHttpClient
+                .Builder()
+                .dns(
+                    object : Dns {
+                        override fun lookup(hostname: String): Nothing = throw UnknownHostException()
+                    },
+                ).retryOnConnectionFailure(false)
+                .build()
+        val unsent =
+            assertThrows(AuthException::class.java) {
+                HttpEntryAuthApi(origin, unreachable).refresh("synthetic")
+            }
+        assertEquals(AuthFailure.Network, unsent.reason)
+        assertTrue(unsent.safeToRetryRefresh)
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            val noRetry = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
+            val ambiguous =
+                assertThrows(AuthException::class.java) {
+                    HttpEntryAuthApi(server.url("/"), noRetry).refresh("synthetic")
+                }
+            assertFalse(ambiguous.safeToRetryRefresh)
+            assertEquals(1, server.requestCount)
+        }
     }
 
     @Test
@@ -104,4 +164,9 @@ class EntryAuthTransportTest {
                         .build()
                 }.build(),
         )
+
+    private fun envelope(
+        status: Int,
+        code: String,
+    ) = """{"statusCode":$status,"code":"$code","messageKey":"error.${code.lowercase()}"}"""
 }

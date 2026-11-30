@@ -36,8 +36,6 @@
     <string name="auth_rate_limited">Demasiados intentos. Espera y vuelve a intentarlo.</string>
     <string name="auth_unavailable">El servicio no está disponible temporalmente.</string>
     <string name="auth_policy_version">Versión %1$s</string>
-    <string name="auth_accept_document">Acepto el documento %1$s</string>
-    <string name="auth_ack_document">Confirmo que he leído el documento %1$s</string>
     <string name="auth_registration_received">Recibimos tu solicitud. Puedes volver a iniciar sesión.</string>
     <string name="auth_route_legal">Revisa las políticas vigentes antes de continuar.</string>
     <string name="auth_route_onboarding">Termina de configurar tu cuenta antes de continuar.</string>
@@ -45,4 +43,6 @@
     <string name="auth_registration_closed">El registro está cerrado para este idioma o servicio.</string>
     <string name="auth_registration_capacity">En este momento no podemos aceptar nuevos registros.</string>
     <string name="auth_registration_conflict">Esta solicitud entra en conflicto con un intento anterior. Revisa tus datos y vuelve a intentarlo.</string>
+    <string name="auth_invalid_credentials">El correo electrónico o la contraseña son incorrectos.</string>
+    <string name="auth_session_check">Verificando tu sesión</string>
 </resources>

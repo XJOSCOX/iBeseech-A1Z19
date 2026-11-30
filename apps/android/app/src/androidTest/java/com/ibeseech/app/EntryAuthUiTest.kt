@@ -1,5 +1,6 @@
 package com.ibeseech.app
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.test.espresso.Espresso.pressBack
@@ -19,20 +21,26 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.feature.entry.AccountRouting
+import com.ibeseech.app.feature.entry.ActiveSession
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.Availability
 import com.ibeseech.app.feature.entry.EntryAuthApi
+import com.ibeseech.app.feature.entry.EntrySessions
 import com.ibeseech.app.feature.entry.LegalRequirement
 import com.ibeseech.app.feature.entry.LegalRequirements
 import com.ibeseech.app.feature.entry.LoginPreview
 import com.ibeseech.app.feature.entry.RegistrationSubmission
+import com.ibeseech.app.feature.entry.SessionCredentials
+import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
-import org.junit.Rule
-import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -40,6 +48,35 @@ import java.util.concurrent.atomic.AtomicReference
 class EntryAuthUiTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds() {
+        val attempts = AtomicInteger()
+        val expires = Instant.now().plusSeconds(1200).toString()
+        val credentials = SessionCredentials("synthetic-access", "synthetic-refresh", UUID.randomUUID().toString(), expires, expires)
+        val storage =
+            object : SessionStorage {
+                override fun read() = credentials
+
+                override fun replace(credentials: SessionCredentials) = error("Unexpected rotation")
+
+                override fun clear() = error("Unexpected sign-out")
+            }
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override fun restore(access: String): ActiveSession {
+                    if (attempts.incrementAndGet() <= 2) throw AuthException(AuthFailure.Unavailable)
+                    return ActiveSession("active", UUID.randomUUID().toString(), credentials.sessionId, expires, AccountRouting.Ineligible)
+                }
+            }
+        launch(api, sessions = EntrySessions(api, storage))
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-session-unavailable") }
+        compose.onNodeWithTag("entry-verified-session").assertDoesNotExist()
+        compose.onNodeWithTag("entry-login-email").assertDoesNotExist()
+        compose.onNodeWithText("Try again").performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-verified-session") }
+        compose.onNodeWithText("Member access is currently unavailable for this account.").assertExists()
+    }
 
     @Test
     fun failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail() {
@@ -161,7 +198,7 @@ class EntryAuthUiTest {
             compose.onNodeWithTag("entry-login-next").assertIsEnabled()
             assertNull(submitted.get())
         }
-        compose.onNodeWithTag("entry-login-next").performClick()
+        compose.onNodeWithTag("entry-login-next").assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-registration-receipt") }
         assertEquals(
             policies.map { Triple(it.referenceId, it.digest, it.kind) },
@@ -195,13 +232,14 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-login-email") }
         compose.onNodeWithTag("entry-login-email").performScrollTo().performClick()
         compose.onNode(hasSetTextAction() and hasText("Email address")).performTextReplacement("fixture@example.test")
-        compose.onNodeWithTag("entry-login-next").performClick()
+        compose.onNodeWithTag("entry-login-next").assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-create") }
         compose.onNodeWithTag("entry-create").performScrollTo().performClick()
     }
 
     private fun openPolicy(id: PolicyId) {
-        compose.onNodeWithTag("registration-policy-notice")
+        compose
+            .onNodeWithTag("registration-policy-notice")
             .performFirstLinkClick { (it.item as? LinkAnnotation.Clickable)?.tag == id.identifier }
     }
 
@@ -213,11 +251,19 @@ class EntryAuthUiTest {
     private fun launch(
         api: EntryAuthApi,
         library: PolicyLibrary = policyLibrary(),
+        sessions: EntrySessions? = null,
     ) {
         compose.setContent {
             FoundationLocale(AppLanguage.ENGLISH) {
                 IbeseechTheme(dark = true) {
-                    LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = api, library = library)
+                    LoginPreview(
+                        documentsAvailable = true,
+                        onPolicy = {},
+                        onOpenPreview = {},
+                        api = api,
+                        sessions = sessions,
+                        library = library,
+                    )
                 }
             }
         }

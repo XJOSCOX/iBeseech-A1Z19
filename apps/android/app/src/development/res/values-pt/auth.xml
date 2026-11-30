@@ -36,8 +36,6 @@
     <string name="auth_rate_limited">Demasiadas tentativas. Aguarde e tente novamente.</string>
     <string name="auth_unavailable">O serviço está temporariamente indisponível.</string>
     <string name="auth_policy_version">Versão %1$s</string>
-    <string name="auth_accept_document">Aceito o documento %1$s</string>
-    <string name="auth_ack_document">Confirmo que li o documento %1$s</string>
     <string name="auth_registration_received">Recebemos o seu pedido. Pode voltar ao início de sessão.</string>
     <string name="auth_route_legal">Consulte as políticas atuais antes de continuar.</string>
     <string name="auth_route_onboarding">Termine a configuração da conta antes de continuar.</string>
@@ -45,4 +43,6 @@
     <string name="auth_registration_closed">O registo está fechado para este idioma ou serviço.</string>
     <string name="auth_registration_capacity">Não podemos aceitar novos registos de momento.</string>
     <string name="auth_registration_conflict">O pedido está em conflito com uma tentativa anterior. Reveja os seus dados e tente novamente.</string>
+    <string name="auth_invalid_credentials">O endereço de e-mail ou a palavra-passe estão incorretos.</string>
+    <string name="auth_session_check">A verificar a sua sessão</string>
 </resources>

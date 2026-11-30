@@ -29,6 +29,8 @@ internal object SyntheticEntryAuth : EntryAuthApi {
 
     override fun restore(access: String): ActiveSession = denied()
 
+    override fun checkRefreshReadiness() = Unit
+
     override fun refresh(refresh: String): SessionCredentials = denied()
 
     override fun signOut(

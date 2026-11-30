@@ -50,6 +50,7 @@ import com.ibeseech.app.feature.entry.legal.LegalViewer
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -70,7 +71,7 @@ internal fun LoginPreview(
     var availabilityFailure by remember { mutableStateOf<AuthFailure?>(null) }
     var restoring by remember { mutableStateOf(sessions != null) }
     var restoreAttempt by remember { mutableIntStateOf(0) }
-    var restoreFailure by remember { mutableStateOf<Int?>(null) }
+    var restoreFailure by remember { mutableStateOf<AuthFailure?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -94,16 +95,35 @@ internal fun LoginPreview(
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
 
+    ObserveSessionConnection(enabled = sessions != null) {
+        if (!busy && !restoring && (step == LoginStep.Verified || restoreFailure?.canCheckAgain() == true)) {
+            restoring = true
+            restoreAttempt++
+        }
+    }
     LaunchedEffect(sessions, restoreAttempt) {
-        if (sessions != null) restoring = true
-        restoreFailure = null
+        if (sessions == null) return@LaunchedEffect
+        restoring = true
         try {
-            sessions?.restore()?.let {
-                routing = it.routing
+            val session =
+                try {
+                    sessions.restore()
+                } catch (failure: AuthException) {
+                    if (!failure.reason.recoverableSessionCheck) throw failure
+                    delay(2_000)
+                    sessions.restore()
+                }
+            routing = session?.routing
+            restoreFailure = null
+            if (session != null) {
                 step = LoginStep.Verified
+            } else if (step == LoginStep.Verified) {
+                step = LoginStep.Methods
             }
         } catch (failure: AuthException) {
-            restoreFailure = failure.reason.message()
+            routing = null
+            restoreFailure = failure.reason
+            if (failure.reason == AuthFailure.SessionEnded) step = LoginStep.Methods
         } finally {
             restoring = false
         }
@@ -211,6 +231,7 @@ internal fun LoginPreview(
         submit {
             val confirmed = sessions?.signOut(all) == true
             logoutError = !confirmed
+            restoreFailure = null
             clearInput()
             email = ""
             step = LoginStep.Methods
@@ -221,6 +242,17 @@ internal fun LoginPreview(
     BackHandler(step != LoginStep.Methods && step != LoginStep.Verified, onBack = ::back)
     if (restoring) {
         EntryPanel(Modifier.testTag("entry-restoring")) { LoadingIndicator() }
+        return
+    }
+    val interruptedCheck = restoreFailure
+    if (interruptedCheck?.canCheckAgain() == true) {
+        EntryPanel(Modifier.testTag("entry-session-unavailable")) {
+            AuthFormHeading(R.string.auth_session_check, stringResource(interruptedCheck.message()))
+            FoundationTextButton(stringResource(R.string.auth_retry), {
+                restoring = true
+                restoreAttempt++
+            })
+        }
         return
     }
     openDocument?.let { id ->
@@ -247,6 +279,7 @@ internal fun LoginPreview(
                             verticalArrangement = Arrangement.spacedBy(if (compact) DesignTokens.compact else 12.dp),
                         ) {
                             LoginAction(R.string.entry_login_email, "entry-login-email", R.drawable.entry_email) {
+                                restoreFailure = null
                                 error = null
                                 step = LoginStep.Email
                             }
@@ -268,8 +301,7 @@ internal fun LoginPreview(
                 }
                 if (logoutError) AuthMessage(R.string.auth_signout_uncertain)
                 restoreFailure?.let {
-                    AuthMessage(it)
-                    FoundationTextButton(stringResource(R.string.auth_retry), { restoreAttempt++ })
+                    AuthMessage(it.message())
                 }
                 error?.let { AuthMessage(it) }
                 FoundationDivider()
@@ -610,6 +642,8 @@ private fun AuthFailure.message(): Int =
         AuthFailure.Network -> R.string.auth_network
         AuthFailure.Invalid -> R.string.auth_invalid
         AuthFailure.Denied -> R.string.auth_denied
+        AuthFailure.InvalidCredentials -> R.string.auth_invalid_credentials
+        AuthFailure.SessionEnded -> R.string.error_session_expired
         AuthFailure.RateLimited -> R.string.auth_rate_limited
         AuthFailure.Closed -> R.string.auth_registration_closed
         AuthFailure.Capacity -> R.string.auth_registration_capacity
@@ -617,3 +651,5 @@ private fun AuthFailure.message(): Int =
         AuthFailure.Conflict -> R.string.auth_registration_conflict
         else -> R.string.auth_unavailable
     }
+
+private fun AuthFailure.canCheckAgain(): Boolean = this != AuthFailure.SessionEnded

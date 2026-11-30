@@ -1,5 +1,6 @@
 package com.ibeseech.app
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -135,8 +137,7 @@ class EntryExperienceTest {
         assertTrue(backTarget.bottom < emailBounds.top)
         assertTrue(next.getBoundsInRoot().top > emailBounds.bottom)
         email.performScrollTo().performTextReplacement("preview@example.test")
-        next.assertIsEnabled()
-        compose.clickEntry("entry-login-next")
+        next.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-password-page") }
         compose.onNodeWithText("6-digit code").assertDoesNotExist()
         compose.onNodeWithTag("entry-create").assertDoesNotExist()
