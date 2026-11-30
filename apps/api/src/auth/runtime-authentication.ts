@@ -44,6 +44,23 @@ export function createRuntimeAuthentication(
     return disabled;
   const hosted = application.listenerHost === '0.0.0.0';
   if (input.RENDER === 'true' && !hosted) return disabled;
+  if (
+    config.issues.some(
+      ({ variable }) =>
+        variable === 'AUTH_TRUSTED_PROXY_CIDRS' ||
+        variable === 'AUTH_TRUSTED_INGRESS',
+    )
+  )
+    return disabled;
+  const renderEdge = hosted && config.trustedIngress === 'render-free-edge';
+  if (
+    renderEdge &&
+    (config.trustedProxyCidrs ||
+      input.RENDER !== 'true' ||
+      input.RENDER_SERVICE_TYPE !== 'web' ||
+      input.RENDER_EXTERNAL_HOSTNAME !== 'ibeseech-api-dev.onrender.com')
+  )
+    return disabled;
   const connection = config.readSupabasePublishable();
   const token = config.readSupabaseTokenPolicy();
   const ring = config.readAuthenticationKeyring();
@@ -52,7 +69,7 @@ export function createRuntimeAuthentication(
     token.status !== 'configured' ||
     ring.status !== 'configured' ||
     (hosted &&
-      (!config.trustedProxyCidrs ||
+      ((!config.trustedProxyCidrs && !renderEdge) ||
         token.value.algorithms.length !== 1 ||
         token.value.algorithms[0] !== 'ES256' ||
         token.value.environmentClaim !== 'ibeseech_environment'))
@@ -97,7 +114,11 @@ export function createRuntimeAuthentication(
     const { active, previous } = ring.value;
     const limits = new AuthRequestLimits(keyBytes(active.digestKey));
     const clientAddress = authClientResolver(
-      config.trustedProxyCidrs && hosted ? config.trustedProxyCidrs : undefined,
+      renderEdge
+        ? { kind: 'render-free-edge' }
+        : config.trustedProxyCidrs && hosted
+          ? { kind: 'proxy', networks: config.trustedProxyCidrs }
+          : { kind: 'local' },
     );
     const custody = new SessionCredentials(
       keyBytes(active.digestKey),

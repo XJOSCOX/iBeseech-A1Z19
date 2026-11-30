@@ -76,6 +76,12 @@ export function loadApiEnvironment(
     ...authenticationFields(provided),
     HOSTED_LISTENER_ENABLED: provided.HOSTED_LISTENER_ENABLED,
     RENDER: provided.RENDER,
+    ...(provided.RENDER_SERVICE_TYPE === undefined
+      ? {}
+      : { RENDER_SERVICE_TYPE: provided.RENDER_SERVICE_TYPE }),
+    ...(provided.RENDER_EXTERNAL_HOSTNAME === undefined
+      ? {}
+      : { RENDER_EXTERNAL_HOSTNAME: provided.RENDER_EXTERNAL_HOSTNAME }),
   };
   if (
     (provided.APP_ENV !== undefined && provided.APP_ENV !== 'local') ||

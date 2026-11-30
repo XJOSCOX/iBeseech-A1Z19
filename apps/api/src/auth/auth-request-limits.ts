@@ -6,6 +6,16 @@ import { ApplicationError } from '../common/errors/application-error.js';
 export type AuthClientResolver = (
   request: FastifyRequest,
 ) => string | undefined;
+
+type Ingress =
+  | { readonly kind: 'local' }
+  | { readonly kind: 'proxy'; readonly networks: readonly string[] }
+  | { readonly kind: 'render-free-edge' };
+
+const renderHosts = new Set([
+  'api-dev.ibeseech.com',
+  'ibeseech-api-dev.onrender.com',
+]);
 type RateOperation =
   | 'legal'
   | 'email'
@@ -42,14 +52,30 @@ function canonicalAddress(
   return { family, address };
 }
 
-export function authClientResolver(
-  proxyNetworks?: readonly string[],
-): AuthClientResolver {
-  if (!proxyNetworks)
+function edgeAddress(request: FastifyRequest) {
+  // Fastify proxy trust stays off. Reject duplicate or list-valued fields.
+  const matches = request.raw.rawHeaders.filter(
+    (name, index) =>
+      index % 2 === 0 && name.toLowerCase() === 'cf-connecting-ip',
+  );
+  const client = request.headers['cf-connecting-ip'];
+  if (matches.length !== 1 || typeof client !== 'string') return;
+  return canonicalAddress(client)?.address;
+}
+
+export function authClientResolver(ingress: Ingress): AuthClientResolver {
+  if (ingress.kind === 'local')
     return (request) =>
       canonicalAddress(request.raw.socket.remoteAddress)?.address;
+  if (ingress.kind === 'render-free-edge')
+    return (request) => {
+      // This opt-in assumes Render's public-only Free ingress overwrites the
+      // client header on both approved hostnames. The Host is scope, not proof.
+      const host = request.headers.host?.toLowerCase().replace(/:443$/, '');
+      if (host && renderHosts.has(host)) return edgeAddress(request);
+    };
   const trusted = new BlockList();
-  for (const network of proxyNetworks) {
+  for (const network of ingress.networks) {
     const [address, prefix] = network.split('/');
     const canonical = canonicalAddress(address);
     if (
@@ -64,16 +90,7 @@ export function authClientResolver(
   return (request) => {
     const peer = canonicalAddress(request.raw.socket.remoteAddress);
     if (!peer || !trusted.check(peer.address, peer.family)) return;
-    // Fastify proxy trust stays off. Only one verified edge-supplied address
-    // can be used, and duplicate or list-valued fields are never accepted.
-    const raw = request.raw.rawHeaders;
-    const matches = raw.filter(
-      (name, index) =>
-        index % 2 === 0 && name.toLowerCase() === 'cf-connecting-ip',
-    );
-    const client = request.headers['cf-connecting-ip'];
-    if (matches.length !== 1 || typeof client !== 'string') return;
-    return canonicalAddress(client)?.address;
+    return edgeAddress(request);
   };
 }
 

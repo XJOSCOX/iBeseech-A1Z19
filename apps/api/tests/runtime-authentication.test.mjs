@@ -7,7 +7,10 @@ import {
   runtimeAuthenticationVariables,
 } from '@ibeseech/configuration/server';
 import { createApiApplication } from '../dist/bootstrap.js';
-import { readApiConfiguration } from '../dist/config/api-configuration.js';
+import {
+  loadApiEnvironment,
+  readApiConfiguration,
+} from '../dist/config/api-configuration.js';
 import { HttpSupabaseTransport } from '../dist/auth/http-supabase-transport.js';
 import { SupabasePasswordAdapter } from '../dist/auth/supabase-password-adapter.js';
 import { createRuntimeAuthentication } from '../dist/auth/runtime-authentication.js';
@@ -62,7 +65,7 @@ const adapterSettings = {
 };
 
 test('validated key inputs stay private, reject missing, malformed, overlapping and ambiguous material', () => {
-  assert.equal(runtimeAuthenticationVariables.length, 10);
+  assert.equal(runtimeAuthenticationVariables.length, 11);
   const valid = parseServerConfiguration(local);
   assert.equal(valid.status, 'ready');
   assert.equal(valid.readAuthenticationKeyring().status, 'configured');
@@ -355,6 +358,86 @@ test('auth budgets isolate clients, verified identities and operations and renew
   limits.consume('signout', 'identity', 'identity-a');
   now = 60_000;
   limits.consume('password', 'client', 'client-a');
+});
+
+test('Render Free edge mode is explicit, scoped and fails closed on ambiguous input', async (t) => {
+  const hosted = {
+    ...local,
+    APP_ENV: 'development',
+    RENDER: 'true',
+    RENDER_SERVICE_TYPE: 'web',
+    RENDER_EXTERNAL_HOSTNAME: 'ibeseech-api-dev.onrender.com',
+    HOSTED_LISTENER_ENABLED: 'true',
+    AUTH_TRUSTED_INGRESS: 'render-free-edge',
+    PUBLIC_REGISTRATION_ALLOWED: 'false',
+  };
+  const loaded = loadApiEnvironment(hosted);
+  assert.equal(loaded.RENDER_SERVICE_TYPE, 'web');
+  assert.equal(
+    loaded.RENDER_EXTERNAL_HOSTNAME,
+    'ibeseech-api-dev.onrender.com',
+  );
+  for (const patch of [
+    { AUTH_TRUSTED_INGRESS: undefined },
+    { AUTH_TRUSTED_INGRESS: 'arbitrary' },
+    { AUTH_TRUSTED_PROXY_CIDRS: '192.0.2.5/32' },
+    { AUTH_TRUSTED_PROXY_CIDRS: '0.0.0.0/0' },
+    { RENDER_SERVICE_TYPE: 'pserv' },
+    { RENDER_EXTERNAL_HOSTNAME: 'preview.onrender.com' },
+  ]) {
+    const input = { ...hosted, ...patch };
+    assert.equal(
+      createRuntimeAuthentication(
+        readApiConfiguration(input),
+        input,
+        noNetwork,
+        noNetwork,
+      ).policy.password,
+      false,
+    );
+  }
+  const network = t.mock.method(globalThis, 'fetch', noNetwork);
+  const app = await createApiApplication(
+    readApiConfiguration(hosted),
+    async () => ({ client: {}, close: async () => {} }),
+    undefined,
+    undefined,
+    hosted,
+  );
+  t.after(() => app.close());
+  const http = app.getHttpAdapter().getInstance();
+  for (const host of [
+    'api-dev.ibeseech.com',
+    'ibeseech-api-dev.onrender.com',
+  ]) {
+    const response = await http.inject({
+      url: '/auth/availability',
+      headers: {
+        host,
+        'cf-connecting-ip': '198.51.100.9',
+        'x-forwarded-for': '203.0.113.8',
+      },
+    });
+    assert.equal(response.json().email, true);
+  }
+  for (const headers of [
+    { host: 'unknown.example.invalid', 'cf-connecting-ip': '198.51.100.9' },
+    { host: 'api-dev.ibeseech.com', 'x-forwarded-for': '198.51.100.9' },
+    {
+      host: 'api-dev.ibeseech.com',
+      'cf-connecting-ip': ['198.51.100.9', '198.51.100.10'],
+    },
+    {
+      host: 'api-dev.ibeseech.com',
+      'cf-connecting-ip': '198.51.100.9, 198.51.100.10',
+    },
+  ]) {
+    assert.deepEqual(
+      (await http.inject({ url: '/auth/availability', headers })).json(),
+      disabled,
+    );
+  }
+  assert.equal(network.mock.callCount(), 0);
 });
 
 test('fixed-origin Supabase requests separate public, administrative and user credentials', async () => {
