@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -42,7 +44,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.window.Dialog
 import com.ibeseech.app.AppearancePicker
 import com.ibeseech.app.LocalLanguageControls
@@ -96,8 +100,15 @@ internal fun EntryToolbar(onOpenPreview: (() -> Unit)? = null) {
         EntryToolbarControl(
             stringResource(R.string.appearance_title),
             { showAppearance = true },
-            modifier = Modifier.testTag("entry-settings"),
+            modifier =
+                Modifier
+                    .layout { measurable, constraints ->
+                        val overhang = DesignTokens.pageMinInset.roundToPx()
+                        val touchTarget = measurable.measure(constraints.offset(horizontal = overhang))
+                        layout(touchTarget.width - overhang, touchTarget.height) { touchTarget.placeRelative(0, 0) }
+                    }.testTag("entry-settings"),
             contentAlignment = Alignment.CenterEnd,
+            contentOffset = -DesignTokens.pageMinInset,
         ) {
             Icon(
                 painterResource(R.drawable.entry_appearance),
@@ -135,6 +146,7 @@ private fun EntryToolbarControl(
     modifier: Modifier = Modifier,
     outlined: Boolean = false,
     contentAlignment: Alignment = Alignment.Center,
+    contentOffset: Dp = 0.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -149,6 +161,7 @@ private fun EntryToolbarControl(
         Surface(
             modifier =
                 Modifier
+                    .offset(x = contentOffset)
                     .clip(entryControlShape)
                     .indication(interactions, ripple(bounded = false))
                     .then(if (outlined) Modifier.testTag("entry-language-badge") else Modifier),
@@ -183,6 +196,7 @@ private fun EntryLanguage() {
             { expanded = true },
             modifier = Modifier.testTag("entry-language"),
             outlined = true,
+            contentAlignment = Alignment.CenterEnd,
         ) {
             Text(code.uppercase(Locale.ROOT), style = MaterialTheme.typography.labelMedium)
             Icon(painterResource(R.drawable.entry_chevron_down), null, Modifier.size(12.dp))

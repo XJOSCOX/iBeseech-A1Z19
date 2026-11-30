@@ -95,11 +95,7 @@ internal fun EntryPanel(
                     val top = if (compact) DesignTokens.compact else minGap
                     val spacing =
                         if (loginLayout && !compact) {
-                            LoginContentSpacing(
-                                minimumGap = minGap,
-                                topSpace = (maxHeight * 0.10f).coerceAtMost(80.dp),
-                                formSpace = (maxHeight * 0.055f).coerceAtMost(44.dp),
-                            )
+                            LoginContentSpacing(minimumGap = minGap, viewportHeight = maxHeight)
                         } else {
                             Arrangement.spacedBy(minGap)
                         }

@@ -121,10 +121,11 @@ internal fun Modifier.entryBackdrop(primary: Color): Modifier =
 
 internal class LoginContentSpacing(
     minimumGap: Dp,
-    private val topSpace: Dp,
-    private val formSpace: Dp,
+    viewportHeight: Dp,
 ) : Arrangement.Vertical {
     override val spacing = minimumGap
+    private val topSpace = (viewportHeight * 0.085f).coerceAtMost(68.dp)
+    private val formSpace = (viewportHeight * 0.055f).coerceAtMost(44.dp)
 
     override fun Density.arrange(
         totalSize: Int,

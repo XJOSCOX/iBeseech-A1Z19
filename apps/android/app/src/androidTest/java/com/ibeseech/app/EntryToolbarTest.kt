@@ -55,7 +55,10 @@ class EntryToolbarTest {
         val titleCenter = (title.top.value + title.bottom.value) / 2
         assertEquals(titleCenter, (appearanceIcon.top.value + appearanceIcon.bottom.value) / 2, 0.5f)
         assertEquals(titleCenter, (languageBadge.top.value + languageBadge.bottom.value) / 2, 0.5f)
+        assertEquals(14.4f, appearanceIcon.left.value - languageBadge.right.value, 0.5f)
         assertEquals(48f, settingsTarget.bottom.value - settingsTarget.top.value, 0.5f)
+        assertEquals(48f, settingsTarget.right.value - settingsTarget.left.value, 0.5f)
+        assertEquals(languageTarget.right.value, settingsTarget.left.value, 0.5f)
         assertEquals(48f, languageTarget.bottom.value - languageTarget.top.value, 0.5f)
         assertEquals(24f, appearanceIcon.bottom.value - appearanceIcon.top.value, 0.5f)
         assertEquals(24f, languageBadge.bottom.value - languageBadge.top.value, 0.5f)
