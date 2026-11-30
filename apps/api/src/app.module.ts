@@ -20,6 +20,11 @@ import {
 
 import { authConfiguration } from './auth/auth-policy.js';
 import { createRuntimeAuthentication } from './auth/runtime-authentication.js';
+import {
+  createIngressDiagnostics,
+  INGRESS_DIAGNOSTICS,
+  IngressDiagnosticsController,
+} from './auth/ingress-diagnostics.js';
 
 @Module({})
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- Nest uses the decorated class as the module token.
@@ -39,11 +44,22 @@ export class AppModule {
         ? authentication
         : undefined;
     const database = DatabaseModule.configure(connect, logger);
+    const ingressDiagnostics =
+      configuration.environment === 'development' &&
+      configuration.listenerHost === '0.0.0.0'
+        ? createIngressDiagnostics(runtimeInput)
+        : undefined;
     return {
       module: AppModule,
       imports: [database, HealthModule.configure(database)],
-      controllers: [AuthController],
+      controllers: [
+        AuthController,
+        ...(ingressDiagnostics ? [IngressDiagnosticsController] : []),
+      ],
       providers: [
+        ...(ingressDiagnostics
+          ? [{ provide: INGRESS_DIAGNOSTICS, useValue: ingressDiagnostics }]
+          : []),
         { provide: API_CONFIGURATION, useValue: configuration },
         {
           provide: AUTHENTICATION,

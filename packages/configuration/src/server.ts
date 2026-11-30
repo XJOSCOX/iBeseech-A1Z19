@@ -10,6 +10,8 @@ export {
 import { type DatabaseRole, readDatabase } from './database.js';
 import { readAvailability } from './feature-flags.js';
 import { readHttpResources } from './http-resources.js';
+import { readIngressDiagnostics } from './ingress-diagnostics.js';
+export { ingressDiagnosticsVariables } from './ingress-diagnostics.js';
 export {
   httpResourceDefaults,
   httpResourceVariables,
@@ -61,6 +63,10 @@ export function parseServerConfiguration(
   );
   const administration = readAdministration(reader);
   const runtimeAuthentication = readRuntimeAuthentication(reader);
+  const ingressDiagnostics = readIngressDiagnostics(
+    reader,
+    environment === 'development' && application.listenerHost === '0.0.0.0',
+  );
 
   if (reader.issues.some((issue) => issue.severity === 'fatal')) {
     return { status: 'invalid' as const, issues: reader.issues };
@@ -76,6 +82,7 @@ export function parseServerConfiguration(
     availability,
     issues: reader.issues,
     ...runtimeAuthentication,
+    readIngressDiagnostics: ingressDiagnostics,
     readDatabase: database,
     readSupabasePublishable: supabase.publishable,
     readSupabaseServer: supabase.server,

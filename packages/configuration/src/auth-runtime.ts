@@ -46,10 +46,11 @@ const proxyNetworks = z
 
 const version = z.string().regex(/^[A-Za-z0-9_-]{1,24}$/);
 // A 32-byte unpadded base64url value has two unused low bits in its last digit.
-const key = z
+export const runtimeKey = z
   .string()
   .regex(/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/)
   .refine((value) => value !== 'A'.repeat(43));
+const key = runtimeKey;
 const algorithm = z.enum(['ES256', 'RS256']);
 const algorithms = z
   .string()

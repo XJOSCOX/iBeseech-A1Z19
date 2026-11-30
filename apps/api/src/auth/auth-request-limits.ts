@@ -16,6 +16,19 @@ const renderHosts = new Set([
   'api-dev.ibeseech.com',
   'ibeseech-api-dev.onrender.com',
 ]);
+
+export function isRenderAuthHost(host: string | undefined): boolean {
+  return !!host && renderHosts.has(host.toLowerCase().replace(/:443$/, ''));
+}
+
+export function headerFieldCount(
+  request: FastifyRequest,
+  name: string,
+): number {
+  return request.raw.rawHeaders.filter(
+    (field, index) => index % 2 === 0 && field.toLowerCase() === name,
+  ).length;
+}
 type RateOperation =
   | 'legal'
   | 'email'
@@ -54,12 +67,12 @@ function canonicalAddress(
 
 function edgeAddress(request: FastifyRequest) {
   // Fastify proxy trust stays off. Reject duplicate or list-valued fields.
-  const matches = request.raw.rawHeaders.filter(
-    (name, index) =>
-      index % 2 === 0 && name.toLowerCase() === 'cf-connecting-ip',
-  );
   const client = request.headers['cf-connecting-ip'];
-  if (matches.length !== 1 || typeof client !== 'string') return;
+  if (
+    headerFieldCount(request, 'cf-connecting-ip') !== 1 ||
+    typeof client !== 'string'
+  )
+    return;
   return canonicalAddress(client)?.address;
 }
 
@@ -71,8 +84,7 @@ export function authClientResolver(ingress: Ingress): AuthClientResolver {
     return (request) => {
       // This opt-in assumes Render's public-only Free ingress overwrites the
       // client header on both approved hostnames. The Host is scope, not proof.
-      const host = request.headers.host?.toLowerCase().replace(/:443$/, '');
-      if (host && renderHosts.has(host)) return edgeAddress(request);
+      if (isRenderAuthHost(request.headers.host)) return edgeAddress(request);
     };
   const trusted = new BlockList();
   for (const network of ingress.networks) {

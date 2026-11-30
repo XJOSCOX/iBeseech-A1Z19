@@ -5,6 +5,7 @@ import {
   httpResourceVariables,
   authenticationVariables,
   runtimeAuthenticationVariables,
+  ingressDiagnosticsVariables,
   parseServerConfiguration,
   type HttpResourceLimits,
   type EnvironmentInput,
@@ -40,9 +41,10 @@ function applicationFields(input: EnvironmentInput) {
   };
 }
 
-const authenticationInputs = [
+const processOnlyInputs = [
   ...authenticationVariables,
   ...runtimeAuthenticationVariables,
+  ...ingressDiagnosticsVariables,
   'LIMIT_USER',
   'EMERGENCY_WRITES_OFF',
   'SUPABASE_URL',
@@ -52,9 +54,9 @@ const authenticationInputs = [
 
 // Only explicit process inputs can arm isolated authentication. Dotenv cannot
 // enable authentication or supply runtime custody keys.
-function authenticationFields(input: EnvironmentInput): EnvironmentInput {
+function protectedProcessFields(input: EnvironmentInput): EnvironmentInput {
   return Object.fromEntries(
-    authenticationInputs.flatMap((key) => {
+    processOnlyInputs.flatMap((key) => {
       const value = input[key];
       return value === undefined ? [] : [[key, value]];
     }),
@@ -73,7 +75,7 @@ export function loadApiEnvironment(
   const processFields = allowedFields(provided);
   // Local dotenv values cannot opt in to public binding.
   const hostedFields = {
-    ...authenticationFields(provided),
+    ...protectedProcessFields(provided),
     HOSTED_LISTENER_ENABLED: provided.HOSTED_LISTENER_ENABLED,
     RENDER: provided.RENDER,
     ...(provided.RENDER_SERVICE_TYPE === undefined
