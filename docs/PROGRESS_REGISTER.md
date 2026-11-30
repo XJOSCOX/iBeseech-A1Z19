@@ -146,4 +146,6 @@ D159–D163 record scoped approvals for architecture, identities, consent order,
 
 D165 records independent documentation review and explicit owner acceptance of [P4-T002](Tasks/Completed/P4-T002.md). Two of eleven P4 tasks are Completed and zero are active at this checkpoint. Hosted enforcement and cross-provider migration remain unverified.
 
-D166 approves scoped member session policy, D167 approves the initial operational ceiling for a separately gated bootstrap and D168 authorizes [P4-T003](Tasks/In%20Progress/P4-T003.md) after verified D165 closure. P4-T003 is Awaiting Review with 102 passing local checks. P4 remains two of eleven tasks completed and P4-T004 remains unregistered. [Restricted password and secure sessions](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md).
+D166 approves scoped member session policy, D167 approves the initial operational ceiling for a separately gated bootstrap and D168 authorizes [P4-T003](Tasks/Completed/P4-T003.md) after verified D165 closure. P4-T003 is Awaiting Review with 102 passing local checks. P4 remains two of eleven tasks completed and P4-T004 remains unregistered. [Restricted password and secure sessions](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md).
+
+D169 records independent documentation review and explicit acceptance of [P4-T003](Tasks/Completed/P4-T003.md). Three of eleven P4 tasks are complete and zero are active at the closure checkpoint. Hosted provider enforcement remains unverified.

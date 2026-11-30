@@ -1,6 +1,6 @@
 # P4-T003 Restricted Password Backend and Secure Sessions
 
-D168 authorizes this isolated implementation after D165 closure. D166 approves member session policy and D167 approves an initial operational ceiling of 10,000 under a separately authorized bootstrap. T003 uses synthetic values and never initializes a hosted limit. Existing staff policy remains separate. [Task](Tasks/In%20Progress/P4-T003.md).
+D168 authorizes this isolated implementation after D165 closure. D166 approves member session policy and D167 approves an initial operational ceiling of 10,000 under a separately authorized bootstrap. T003 uses synthetic values and never initializes a hosted limit. Existing staff policy remains separate. [Task](Tasks/Completed/P4-T003.md).
 
 ## Reachability and provider boundary
 

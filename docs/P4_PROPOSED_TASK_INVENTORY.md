@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. P4 progress is two of eleven tasks. D165 completes T002. D168 individually authorizes T003. T004–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. P4 progress is three of eleven tasks. D165 completes T002. D169 completes T003. T004–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -38,7 +38,7 @@ D156 requires portable Prisma/PostgreSQL application data in the ibeseech schema
 
 ## P4-T003 — Restricted Password Backend and Secure Sessions
 
-[Registered task](Tasks/In%20Progress/P4-T003.md) is individually authorized under D168. The [isolated backend contract](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md) includes D166 session policy, D167 bootstrap boundaries and the T004 handoff.
+[Registered task](Tasks/Completed/P4-T003.md) is Completed under D169 within the D168 scope. The [isolated backend contract](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md) includes D166 session policy, D167 bootstrap boundaries and the T004 handoff.
 
 - **Objective and dependencies.** Implement disabled server paths for temporary Development email/password and application session control after T001 and T002 establish the contracts.
 - **Scope and exclusions.** Add server-owned method flags, provider adapter boundaries and validated tokens, session status, eligibility, refresh, sign-out, revocation, safe recovery policy and endpoint-specific abuse controls. Use synthetic provider fixtures. Keep password data out of application storage. No hosted deploy, provider changes, real password requests or account activation.
