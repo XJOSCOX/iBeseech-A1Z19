@@ -1,0 +1,66 @@
+# P3 Hosted Security Rollout
+
+D149 records the owner's acceptance of the local P3-T025A implementation and authorization for the owner-controlled rollout of one exact candidate. P3-T025A remains active, Awaiting Review for deployed evidence and final acceptance. No deployment, Render setting change, public probe or hosted PostgreSQL privilege or schema change was performed in this preparation. [Task record](Tasks/In%20Progress/P3-T025A.md) · [Local hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
+
+| Revision | Role |
+|---|---|
+| `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2` | Only approved deployment candidate |
+| `2c141eaa9d2d3e39bac6aed307478bc5a9be1a99` | Independent ChatGPT repository documentation review |
+| `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` | Historically recorded known-good deployment. Confirm the actual live SHA and available rollback artifact before changing settings. |
+
+## Exact revision verification
+
+On 2026-11-29, `git ls-remote --exit-code origin refs/heads/main` returned `dc3545de985103ca1802022003d479cd7585467f` before the evidence push. `git cat-file -e <candidate>^{commit}` and `git merge-base --is-ancestor <candidate> <remote-main-tip>` both exited 0. The source inspection at the candidate confirmed the bounded HTTP adapter, PostgreSQL pool onConnect initializer and verification, health and readiness contracts, guarded Render Development listener, configured exact-SHA build check in the runbook and dedicated runtime role, approved target and search-path checks. The live dashboard build command remains subject to manual confirmation.
+
+The diff from the candidate to the review revision contains only documentation. Later changes before verification are Android UI, launcher and splash work. The backend, shared configuration, database and lockfile match the candidate. Build and deploy the exact candidate SHA even though later revisions are on main.
+
+## Hosted PostgreSQL preflight
+
+The ignored local evidence copy was built using `git archive <candidate>`, the existing lockfile-matched dependencies, the archived configuration TypeScript build, `node scripts/generate-client.mjs` and the archived database TypeScript build. All exited 0. Node loaded the pre-existing ignored project CA through process-scoped `NODE_EXTRA_CA_CERTS`. The bounded probe ran `node .tmp/p3-hosted-rollout-candidate/verify-hosted.mjs` after syntax checking it. Both exited 0. The probe only selected the existing runtime connection setting from the private root environment. No credential or provider-specific connection value was printed.
+
+The probe imported the exact candidate's database URL parser, approved-target guard and `poolOptions`, then used `pg.Pool` with the same onConnect verification used by the Prisma adapter. It checked each authorized TLS socket and verified the peer hostname. Checks used bounded SELECTs for session settings, identity, approved search path and schema privileges. Session initialization used only the three candidate `set_config` calls. No role changes, DDL, persistent writes, lock contention, deliberate long-duration queries or resource-exhaustion tests were performed.
+
+| Check | Actual result |
+|---|---|
+| First and second simultaneous runtime checkouts | Both verified 750 ms statement, 250 ms lock and 2,000 ms idle-in-transaction deadlines. Distinct concurrent PostgreSQL backend sessions were observed. The first connection was rechecked with the second held. |
+| Replacement checkout | Closed only the probe's second connection and created a new client connection and TLS socket. All three values were verified again while the first connection was held. Supavisor reused the second connection's previous backend PID. This verifies a new client connection through the pooler, with underlying backend reuse observed. |
+| Runtime identity and privilege boundary | Both initial connections and the replacement used `ibeseech_runtime` as current and session user in the intended database. Search path matched `pg_catalog, ibeseech, pg_temp`. The role had USAGE and lacked CREATE on the application schema. Bounded fixture readback passed. |
+| Capacity | Runtime role limit was four. Observed role sessions were one before the second checkout and two before the replacement checkout. The probe capped client concurrency at two and required room for the next connection plus a spare slot. These observations do not establish current Render process occupancy. |
+| TLS and shutdown | Client-to-pooler certificate chain and hostname verified on all three client connections. The pool ended cleanly with zero active, idle or waiting probe clients. Provider-internal TLS remains unverified. |
+
+Local documentation validation passed for 2,931 links and anchors in 212 Markdown files. The register validation confirmed 149 unique primary decisions, 27 completed tasks, one active task and 56 outstanding decisions.
+
+The existing hosted Render process was outside this preflight. SEC-P3-001 and SEC-P3-002 still require evidence from the deployed candidate. The recorded local PostgreSQL cancellation, lock, idle-session termination and retry evidence remain in the hardening report.
+
+## Owner dashboard confirmation
+
+Before changing anything, confirm these settings for the existing `ibeseech-api-dev` service. The prior deployment records supply the expected settings below. This preparation did not independently verify the current dashboard. Share non-secret names, settings and SHAs only. Do not show or paste connection strings, passwords, tokens, secret contents or deploy-hook URLs.
+
+| Check | Expected or required evidence |
+|---|---|
+| Deploys and rollback target | Exact current live SHA, recent healthy status, prior deployment with a usable Rollback action or confirmed exact-SHA rebuild path. Reconcile any difference from historical `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` before proceeding. |
+| Service details | Auto-Deploy Off, Free, Oregon, Node native runtime, `main` and repository root. |
+| Node and npm | Node 24.22.3 and npm 11.19.1 from settings and safe version log lines. |
+| Build command | Exact approved-SHA guard with `RENDER_GIT_COMMIT` comparison, followed by version checks, `npm ci --include=dev` and `npm run build:api`. See the reference runbook for the full command. |
+| Start and health | `npm start --workspace @ibeseech/api` and `/health/ready`. |
+| Runtime settings | `APP_ENV=development`, `HOSTED_LISTENER_ENABLED=true`, and the existing non-secret `APPROVED_DEPLOY_SHA` value. The Render project label can differ from the application environment. |
+| Public hosts | Canonical `api-dev.ibeseech.com` and fallback `ibeseech-api-dev.onrender.com` for troubleshooting. |
+| Runtime database and CA | Confirm only the restricted runtime session-pool connection is configured, with `NODE_EXTRA_CA_CERTS` pointing to the existing mounted CA. Confirm bootstrap and migration credentials are absent. Do not reveal values or file contents. |
+
+[Render setup reference](RENDER_DEVELOPMENT_SETUP.md) · [Render dashboard deploy documentation](https://render.com/docs/deploys).
+
+## Owner-only deployment after confirmation
+
+1. Confirm the baseline above and record the actual live, known-good rollback SHA and artifact availability. Keep Auto-Deploy Off. If the build/start commands differ, current service is unhealthy or exact-SHA controls cannot be preserved, stop for reconciliation.
+2. In the approved rollout window, set only `APPROVED_DEPLOY_SHA` to `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`. Choose **Save only**. A save option that deploys can start the wrong revision. If Save only is unavailable, stop. The candidate defaults need no new HTTP environment values, database changes or CA changes. [Render environment settings](https://render.com/docs/configure-environment-variables).
+3. Open **Deploys → Manual Deploy → Deploy a specific commit** and paste the full candidate SHA. Confirm it before clicking **Deploy Commit**. If Render cannot select the exact candidate, stop and seek separate authorization. Keep the exact-SHA guard active. [Render specific-commit deployment](https://render.com/docs/deploys#deploying-a-specific-commit).
+4. Confirm checkout of the approved SHA, version checks and successful compile, runtime database initialization and verified identity, a listening Development process and healthy readiness. After rollout, issue one bounded HTTPS GET to each canonical endpoint. Expect `/health` and `/health/live` to return HTTP 200 with `alive`, and `/health/ready` to return HTTP 200 with `ready`. Check TLS, no-store, hosted noindex and distinct server request IDs. Use existing monitoring to verify stable readiness. Avoid saturation tests or deliberate DB failures. Capture only sanitized evidence.
+5. Cancel or roll back promptly if the wrong SHA starts, the guard fails, runtime identity or deadlines fail, the service cannot become healthy, repeated unexpected 429/503 responses impair normal monitoring, or a protected capability becomes available. Preserve sanitized evidence and keep authentication and real-user operations disabled.
+
+## Rollback
+
+From **Deploys**, select the previously confirmed known-good successful deploy and choose **Rollback → Rollback to this deploy**. Render can reuse the retained build with the target deploy's applicable settings. Dashboard service configuration persists independently. Restore the prior non-secret `APPROVED_DEPLOY_SHA` via **Save only** and keep Auto-Deploy Off. If the retained artifact is unavailable, use an exact manual rebuild of the confirmed previously approved SHA only with its corresponding restored gate. If exact rollback cannot be verified, stop and escalate to the owner. After recovery, verify the live SHA and the same bounded canonical health endpoints. No database rollback is required for connection-local settings. [Render rollback behavior](https://render.com/docs/rollbacks).
+
+## Progression
+
+Owner dashboard confirmation, actual deployment evidence, post-deployment verification and final review remain pending. Preserve D129, D132, D137, D138, D140, the two approved testers, twelve Disabled markets, all 56 outstanding decisions, AUD-001–003 and RISK-025. P3-T026 and P4 remain unstarted.

@@ -1,13 +1,13 @@
 # P3 Foundation Security Findings Register
 
-Status is Open for every entry. Severity expresses impact and likelihood. Confidence expresses evidence quality. A gate marked Conditional requires either remediation or explicit owner acceptance of a documented restricted-scope mitigation. Gates are evaluated independently. No entry authorizes remediation.
+SEC-P3-004 is Closed under D149. All other findings remain Open. Severity expresses impact and likelihood. Confidence expresses evidence quality. A gate marked Conditional requires either remediation or explicit owner acceptance of a documented restricted-scope mitigation. Gates are evaluated independently. No entry authorizes remediation.
 
 | Finding | Severity | Confidence | P3 closure | P4 implementation | Authentication activation | Public launch |
 |---|---|---|---|---|---|---|
 | SEC-P3-001 HTTP availability limits | Medium | High for source, unknown at edge | Conditional | No | Yes | Yes |
 | SEC-P3-002 Database statement deadlines | Medium | High for source, unknown at provider | Conditional | No | Yes | Yes |
 | SEC-P3-003 Founder Center browser isolation | Low | High for source | No | No | No | Yes for hosted staff functionality |
-| SEC-P3-004 Gradle wrapper version drift | Low | High | No | No | Conditional for APK delivery | Yes |
+| SEC-P3-004 Gradle wrapper version drift | Low | High | No | No | Resolved for this finding | Resolved for this finding |
 | SEC-P3-005 Brand icon distribution rights | Informational | High for packaging, unknown for rights | No | No | No | Yes if artwork is retained |
 | SEC-P3-006 Dashboard credential revocation evidence | Informational, existing incident | Owner confirmation only | Conditional under D109 | No | Yes | Yes |
 | SEC-P3-007 Provider controls and rollout evidence | Informational | Mixed | Conditional | No | Yes | Yes |
@@ -47,10 +47,12 @@ D129 requires the restricted Development method sequence and passwordless Produc
 
 ## P3-T025A remediation evidence
 
-The historical finding descriptions above record P3-T025 observations. D148 authorized only the three corrections below. All findings remain Open. The current hosted service has no verified deployment of these controls.
+The historical finding descriptions above record P3-T025 observations. D148 authorized only the three corrections below. D149 records the current dispositions below. The current hosted service has no verified deployment of these controls.
 
 | Finding | Local correction and verification | Recommended disposition and next owner action |
 |---|---|---|
-| SEC-P3-001 | Centralized Node and Fastify budgets, fixed two-bucket rate and concurrency limits, validated errors and continuation of the health single-flight behavior. The resource fixtures verified slow receipt cleanup, handler abort and release, 413/414/429 responses and independence from forwarded headers. [Configuration values and source behavior](HTTP_RESOURCE_PROTECTION.md) | Locally implemented and verified. Independent review and owner acceptance pending. Verify effective provider-edge budgeting, readiness cadence and exact deployment before authentication activation. Preserve the P3 and public release gates above. |
-| SEC-P3-002 | Pool onConnect verifies 750 ms statement, 250 ms lock and 2,000 ms idle transaction deadlines for each physical runtime connection. Client query timeout is 1,500 ms. Local PostgreSQL and Prisma proved server cancellation, lock and idle timeout, rollback and replacement. [Runtime and source design](DATABASE_RESOURCE_PROTECTION.md) | Locally implemented and verified. Independent review and owner acceptance pending. No role edit was required locally. Verify actual Supavisor session behavior and deploy only after separate owner approval. Authentication and public gates remain. |
-| SEC-P3-004 | The tracked bootstrap JAR matches Gradle's published 9.6.0 digest. Distribution pin and approved Android toolchain remain. [Digests and Android evidence](P3_FOUNDATION_SECURITY_HARDENING.md#implementation) | Locally corrected. Independent review and owner acceptance pending. No hosted change applies. Retain the APK delivery and public gates until disposition is accepted. |
+| SEC-P3-001 | Centralized Node and Fastify budgets, fixed two-bucket rate and concurrency limits, validated errors and continuation of the health single-flight behavior. The resource fixtures verified slow receipt cleanup, handler abort and release, 413/414/429 responses and independence from forwarded headers. [Configuration values and source behavior](HTTP_RESOURCE_PROTECTION.md) | Locally remediated and owner-accepted under D149. Hosted verification pending. Verify effective provider-edge budgeting, readiness cadence and exact deployment before authentication activation. Preserve the P3 and public release gates above. |
+| SEC-P3-002 | Pool onConnect verifies 750 ms statement, 250 ms lock and 2,000 ms idle transaction deadlines for each physical runtime connection. Client query timeout is 1,500 ms. Local PostgreSQL and Prisma proved server cancellation, lock and idle timeout, rollback and replacement. [Runtime and source design](DATABASE_RESOURCE_PROTECTION.md) | Locally remediated and owner-accepted under D149. Hosted verification pending for the deployed process. The authorized preflight verified deadlines on two simultaneous Supavisor client connections and a replacement. No role edit was required. Authentication and public gates remain. |
+| SEC-P3-004 | The tracked bootstrap JAR matches Gradle's published 9.6.0 digest. Distribution pin and approved Android toolchain remain. [Digests and Android evidence](P3_FOUNDATION_SECURITY_HARDENING.md#implementation) | Corrected, locally verified and owner-accepted under D149. Closed. No hosted change applies. Other release gates remain in force. |
+
+[Exact rollout and hosted preflight evidence](P3_HOSTED_SECURITY_ROLLOUT.md).

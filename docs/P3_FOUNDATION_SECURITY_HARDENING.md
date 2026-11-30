@@ -2,6 +2,8 @@
 
 D147 inserts P3-T025A before P3-T026. D148 authorizes remediation of SEC-P3-001, SEC-P3-002 and SEC-P3-004. P3-T025 closed under D146 and was verified on main at `f5a07aa40b65f027efcecdb5e27ff28f978eabd4` before P3-T025A began. The assessment and its limitations remain historical evidence. [Task](Tasks/In%20Progress/P3-T025A.md) · [Findings](P3_SECURITY_FINDINGS_REGISTER.md).
 
+D149 subsequently accepted this local work and authorized controlled rollout of the exact candidate. The local evidence and recommendations below record the state at assessment delivery. [Current rollout evidence and gates](P3_HOSTED_SECURITY_ROLLOUT.md).
+
 ## Implementation
 
 | Area | Commit | Local change |

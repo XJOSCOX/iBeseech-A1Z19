@@ -152,6 +152,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D146 | Accept and complete P3-T025 | Owner-approved 2026-11-29 after independent documentation review at a2ae896ea12744442aa8aae2ec47a748ece5cd5a. Assessment accepted. Its eight individual findings and their gates remain open. |
 | D147 | Insert P3-T025A between P3-T025 and P3-T026 | Owner-approved roadmap amendment 2026-11-29. Keep existing task identifiers and require separate authorization for P3-T026. |
 | D148 | Authorize P3-T025A Foundation Security Hardening | Owner-approved 2026-11-29. Remediate SEC-P3-001, SEC-P3-002 and SEC-P3-004 only. Validate locally. Hosted deployment and role changes require separate authorization. |
+| D149 | Accept P3-T025A locally and authorize the exact controlled Render rollout | Owner-approved 2026-11-29 after ChatGPT documentation review at 2c141eaa9d2d3e39bac6aed307478bc5a9be1a99. Candidate bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2 only. This step authorizes bounded hosted database verification and preparation. The owner performs the manual Development deployment actions after dashboard confirmation. P3-T025A remains active pending actual rollout evidence and final review. |
 
 Record approver, date, rationale and superseded decision for each change.
 

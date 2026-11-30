@@ -119,3 +119,5 @@ D145 authorizes P3-T025 as a standalone assessment after the verified P3-T024 cl
 D146 closes P3-T025 after independent documentation review and explicit owner acceptance. The verified closure checkpoint has 27 completed tasks and zero active tasks. All eight findings remain open.
 
 D147 adds P3-T025A before P3-T026 and D148 individually authorizes its three corrections after the verified P3-T025 closure. The task is Awaiting Review with 27 completed tasks and one active. Local regression passed 164 cases. The hosted service remains unchanged. Independent review, explicit owner acceptance and any future rollout authorization remain pending. [Hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
+
+D149 accepts P3-T025A local hardening and authorizes the exact controlled Render candidate. The hosted database preflight passed using two simultaneous restricted runtime connections and a replacement. The owner dashboard confirmation, manual rollout, deployed verification and final review remain pending. P3-T025A remains the sole active task. [Rollout preparation](P3_HOSTED_SECURITY_ROLLOUT.md).

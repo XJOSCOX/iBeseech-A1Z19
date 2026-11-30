@@ -217,3 +217,5 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P3 foundation hardening](P3_FOUNDATION_SECURITY_HARDENING.md)
 - [HTTP resource protection](HTTP_RESOURCE_PROTECTION.md)
 - [Database resource protection](DATABASE_RESOURCE_PROTECTION.md)
+
+- [P3 hosted security rollout preparation](P3_HOSTED_SECURITY_ROLLOUT.md)
