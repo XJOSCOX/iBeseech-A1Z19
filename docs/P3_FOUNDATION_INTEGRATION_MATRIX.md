@@ -20,3 +20,16 @@ P3-T024 at revision `9835defe07c2e72dcd5132d24b43b67bd3fcf25b`. Methods and exac
 | Founder Center to administrative API or database | Intentionally disconnected in the foundation | Static placeholders and source boundaries verified; no connection was attempted. [Founder evidence](P3_FOUNDATION_INTEGRATION_TESTING.md#founder-center) | Future authorized server integration. | Not Applicable |
 | Actual auth, registration and policy acceptance | Outside the preview foundation | Android presents preview-only controls and creates no authenticated session. [Android evidence](P3_FOUNDATION_INTEGRATION_TESTING.md#android-development) | D129 and future authorized tasks govern activation. | Not Applicable |
 | Environment and review boundaries | Dev-only Android, loopback Founder Center, no provider changes or secrets | Gradle variant inspection, signed APK and manifest, credential scan, task and decision validation passed. [Executed commands](P3_FOUNDATION_INTEGRATION_TESTING.md#executed-commands) | Production and provider actions remain separately gated. | Passed |
+
+## P3-T025A hosted verification follow-up
+
+The rows below supplement the original P3-T024 matrix and preserve its test counts and outcomes.
+
+| Integration | Actual validation | Remaining gate |
+|---|---|---|
+| Canonical health contract | One bounded HTTPS GET per path. HTTP 200 and alive, alive and ready. TLS 1.3, correct headers and distinct correlation IDs. | Point-in-time evidence. Monitoring window pending. |
+| Exact hosted rollout | Candidate verified in repository. Owner confirmed manual deployment and dashboard configuration. Startup excerpt reached Live. | Sanitized exact SHA marked Live still required. |
+| Runtime PostgreSQL deadlines | Prior two-session and replacement preflight passed. The candidate gates successful database initialization on checked session settings and the runtime identity. Supplied startup ordering is consistent. | Tie the exact live revision to the startup evidence. Deployed sessions were not queried. Provider-internal TLS remains unknown. |
+| HTTP resource protection | Reviewed actual implementation in the candidate. Safe public responses passed. | No hosted saturation testing. Edge controls, per-client attribution and operating observations remain pending. |
+
+[Hosted rollout evidence](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).

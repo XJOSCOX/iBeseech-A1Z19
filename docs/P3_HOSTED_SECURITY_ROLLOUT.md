@@ -1,6 +1,6 @@
 # P3 Hosted Security Rollout
 
-D149 records the owner's acceptance of the local P3-T025A implementation and authorization for the owner-controlled rollout of one exact candidate. P3-T025A remains active, Awaiting Review for deployed evidence and final acceptance. No deployment, Render setting change, public probe or hosted PostgreSQL privilege or schema change was performed in this preparation. [Task record](Tasks/In%20Progress/P3-T025A.md) · [Local hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
+D149 records the owner's acceptance of the local P3-T025A implementation and authorization for the owner-controlled rollout of one exact candidate. P3-T025A remains active, Awaiting Review for deployed evidence and final acceptance. No deployment, Render setting change, public probe or hosted PostgreSQL privilege or schema change was performed in the original preparation. The later verification appears below. [Task record](Tasks/In%20Progress/P3-T025A.md) · [Local hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
 
 | Revision | Role |
 |---|---|
@@ -64,3 +64,45 @@ From **Deploys**, select the previously confirmed known-good successful deploy a
 ## Progression
 
 Owner dashboard confirmation, actual deployment evidence, post-deployment verification and final review remain pending. Preserve D129, D132, D137, D138, D140, the two approved testers, twelve Disabled markets, all 56 outstanding decisions, AUD-001–003 and RISK-025. P3-T026 and P4 remain unstarted.
+
+## Hosted rollout verification — 2026-11-29 Central
+
+The owner confirmed that the Render dashboard matched the previously approved configuration and that they manually deployed the D149 candidate, `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2`. These are owner confirmations. The supplied excerpt reports successful configuration and database package compilation, Prisma Client 7.10.1 generation, a successful Render build, a Development runtime, the events below, and the service becoming live. The owner also reported standardized `RESOURCE_NOT_FOUND` responses for unmatched HEAD and GET requests. The Prisma 8 release-candidate notice was informational. Prisma remained pinned.
+
+| Supplied startup event | Render log timestamp (UTC) |
+|---|---|
+| Database initialization started | 2026-11-30T02:48:11.339Z |
+| Database connection established | 2026-11-30T02:48:12.473Z |
+| HTTP listener started | 2026-11-30T02:48:12.541Z |
+
+The supplied excerpt contains no exact checkout SHA or live deploy identifier. The approved candidate was verified in Git history during the preflight. That Git evidence and the public health responses cannot identify the live revision. A sanitized Render Deploys row showing the exact SHA marked Live, or equivalent provider evidence tying that SHA to the live deploy, was requested. No dashboard was accessed in this verification.
+
+### Independent HTTPS results
+
+`node --check .tmp/p3-hosted-rollout-candidate/verify-canonical-health.mjs` and `node .tmp/p3-hosted-rollout-candidate/verify-canonical-health.mjs` both exited 0. The ignored verification script sent one unauthenticated Node HTTPS GET per canonical path with standard certificate-chain and hostname validation, a 55-second end-to-end budget, a 2 KiB response limit and no automatic retry or redirect handling. Elapsed time ran from dispatch to complete body receipt. It supplied a synthetic request ID to confirm the server returned its own.
+
+| Canonical GET | Request started (UTC) | HTTP | Exact JSON | Elapsed | Server request ID |
+|---|---|---:|---|---:|---|
+| `/health` | 2026-11-30T02:50:52.777Z | 200 | `{"status":"alive"}` | 259 ms | `5c332d69-8074-40d3-9916-9a262fa2c6bd` |
+| `/health/live` | 2026-11-30T02:50:53.036Z | 200 | `{"status":"alive"}` | 147 ms | `b1a8902d-d7a1-41d2-9ef0-1ca039f371e8` |
+| `/health/ready` | 2026-11-30T02:50:53.183Z | 200 | `{"status":"ready"}` | 138 ms | `f4051ed5-099d-4d5b-a51c-a7c9971f84d2` |
+
+All three established hostname- and certificate-verified TLS 1.3, returned JSON, sent `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow`, and emitted distinct server UUIDs in place of the supplied ID. No cookie, redirect, 429 or 503 was observed among these requests. Exactly three requests were sent and all passed. The unmatched route evidence comes from the owner. No fallback, extra public path, load, artificial keepalive, or post-rollout PostgreSQL probe was executed.
+
+### Candidate startup and effective controls
+
+Source inspection used `git show <candidate>:<path>` on the API entry point, main process, bootstrap, database service, PostgreSQL runtime, pool options and deadline initializer. At this revision, the normal API entrypoint calls `openDevelopmentRuntime`. The startup identity SELECT checks out a runtime connection through the Prisma PostgreSQL adapter using the configured pg pool. pg awaits the candidate's `onConnect` initializer, which installs and verifies the three values before returning the client. Failed verification blocks successful checkout and therefore blocks successful guarded startup. The identity probe must finish before `database.connection.established` is emitted. Nest initialization completes before the HTTP listener starts.
+
+If the live revision is confirmed as the candidate, the supplied successful log sequence therefore supports effective enforcement on the deployed process's startup connection. The logs contain no direct session settings readback and do not enumerate additional live sessions. The separate D149 preflight directly verified 750 ms statement timeout, 250 ms lock timeout and 2,000 ms idle-in-transaction timeout on two simultaneous restricted connections and a replacement, with scoped privileges, search path, standard certificate and hostname checks, and clean pool shutdown. Those preflight connections belonged to the probe process. Provider-internal TLS remains unknown.
+
+The exact candidate passes its validated server configuration into Fastify and includes the receipt, handler, body, whole target and socket limits and two bounded process-local admission buckets. Proxy trust stays off. Public health observations confirm response compatibility, request correlation and noindex behavior. They do not demonstrate enforcement at threshold, provider-edge limits or reliable per-client attribution. No hosted threshold test was performed.
+
+### Monitoring and disposition
+
+The supplied excerpt records a successful startup, with no startup or database initialization failure shown in that excerpt. The independent probes observe one successful readiness response and no unexpected 429 or 503 among three checks at approximately 20:50 CST. No interval of provider metrics, readiness history or restart history was available. A sanitized dashboard summary with an explicit time range was requested. An operational observation window remains pending.
+
+- SEC-P3-001 remains Open, locally accepted. The rollout and expected healthy behavior are corroborated to the extent above. Verify live provenance and readiness stability. Preserve provider-edge and per-client limits as activation gates.
+- SEC-P3-002 remains Open for final deployed verification and acceptance. Hosted preflight passed. The log sequence supports startup enforcement once live revision provenance is confirmed. No direct deployed-session catalog inspection was performed.
+- SEC-P3-004 remains Closed. All unrelated findings, RISK-025 and the provider-internal TLS limitation remain in effect.
+
+P3-T026 should await exact live-revision evidence, the outstanding monitoring evidence, independent review and explicit P3-T025A closure, then separate task authorization. If a mismatch, inconsistent startup or health failure is confirmed, stop progression and use the owner-controlled rollback procedure above. No deployment, configuration or rollback action was performed during verification.

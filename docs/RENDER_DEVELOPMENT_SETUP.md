@@ -56,3 +56,7 @@ Each process has at most two database connections against the runtime role's fou
 ## Free service limitations
 
 Render documents Free Web Services in Oregon with 0.1 CPU and 512 MB RAM. Free instances can spin down after 15 minutes without inbound traffic and take about a minute to wake. The workspace shares 750 free instance-hours per calendar month. Build and bandwidth allowances are separate. Confirm the Free compute and workspace billing conditions in the Dashboard before provisioning. Do not enable paid capacity or artificial keep-alive traffic. The filesystem is ephemeral, provider restarts are possible, and a single Free instance has no scale-out or available shell access. Application and deployment logs are available in the Dashboard. The Hobby workspace log period is seven days. [Free service limits](https://render.com/docs/free) · [Compute plans](https://render.com/docs/compute-plans) · [Regions](https://render.com/docs/regions) · [Render logs](https://render.com/docs/logging)
+
+## D149 security rollout evidence
+
+The original settings above record the D124/D125 foundation. The owner confirms the approved configuration for the later D149 manual rollout. The task-specific record holds startup, health and provenance evidence and the remaining monitoring gate. [D149 verification](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).

@@ -54,3 +54,7 @@ If the service must be stopped, use Render's suspension control in the Dashboard
 ## Review and remaining evidence
 
 Both tasks were accepted under D126. The owner confirmed dashboard settings and the deployment revision through the supplied evidence. Independent checks were limited to the public HTTPS surface. D097, D098, D109 and D118 remain in force. This documentation commit uses Render's skip marker as a safeguard alongside the owner-confirmed Auto-Deploy Off setting. [Render skip directive](https://render.com/docs/deploys#skipping-an-auto-deploy)
+
+## D149 security rollout follow-up
+
+The earlier D124 deployment and its checks remain historical evidence. The owner later reported a manual rollout under D149 of candidate `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2` and confirmed the approved dashboard configuration. The supplied excerpt shows successful Development startup and service live. Three independent canonical HTTPS health checks passed over TLS 1.3. Exact live revision proof and the monitoring window are pending. [D149 verification](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).

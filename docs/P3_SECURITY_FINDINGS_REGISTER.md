@@ -56,3 +56,7 @@ The historical finding descriptions above record P3-T025 observations. D148 auth
 | SEC-P3-004 | The tracked bootstrap JAR matches Gradle's published 9.6.0 digest. Distribution pin and approved Android toolchain remain. [Digests and Android evidence](P3_FOUNDATION_SECURITY_HARDENING.md#implementation) | Corrected, locally verified and owner-accepted under D149. Closed. No hosted change applies. Other release gates remain in force. |
 
 [Exact rollout and hosted preflight evidence](P3_HOSTED_SECURITY_ROLLOUT.md).
+
+## P3-T025A hosted rollout follow-up
+
+SEC-P3-001 and SEC-P3-002 remain Open and locally owner-accepted under D149. The owner reports deploying the candidate and supplied successful startup evidence. Three independent canonical health requests passed. SEC-P3-001 retains exact live provenance, operational monitoring, provider-edge and attribution gates. SEC-P3-002 has direct hosted preflight verification and conditional deployed startup evidence through the candidate initializer after the live SHA is tied to the log sequence. The deployed database sessions were not directly inspected. SEC-P3-004 remains Closed. No other finding, progression gate or risk disposition changes. [Evidence and pending verification](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).

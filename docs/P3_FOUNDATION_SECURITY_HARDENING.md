@@ -47,3 +47,7 @@ Candidate is the exact implementation revision `bcaa8caad1a2a4de5d8a200d3cac737b
 SEC-P3-001 and SEC-P3-002 are implemented and locally verified. Keep both findings open until independent review and owner acceptance. Hosted activation also requires the rollout and effective provider controls above. SEC-P3-004 is corrected locally and remains open for independent review and owner acceptance. SEC-P3-003 and SEC-P3-005 through SEC-P3-008 retain their previous gates. RISK-025, provider-internal TLS, AUD-001–003, 56 open decisions, the two approved testers and twelve Disabled markets are unchanged.
 
 P3-T026 may be considered after independent review, explicit owner acceptance of P3-T025A, and a separate task authorization. It must carry forward hosted verification and any accepted limitations. No authentication activation, provider changes, Android Production, real accounts or public registration were authorized by D148.
+
+## Hosted rollout follow-up
+
+The owner reports manually deploying the D149 candidate. The supplied excerpt shows successful build and guarded Development startup. All three bounded canonical health checks passed. Exact live SHA evidence and a monitoring window remain pending. The local regression, audit, PostgreSQL fixture, wrapper and archived verification evidence above remain unchanged. [Hosted verification](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).
