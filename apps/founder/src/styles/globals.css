@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+:root {
+  color: #241c25;
+  background: #faf8f9;
+  font-family: system-ui, sans-serif;
+}
+.shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template: auto 1fr / minmax(10rem, 14rem) minmax(0, 1fr);
+}
+.shell-header,
+.shell-sidebar {
+  background: #fff;
+  border: 1px solid #e8e0e6;
+  padding: 1rem;
+}
+.shell-header {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+}
+.shell-sidebar a,
+.local {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #633958;
+}
+.shell-main {
+  padding: clamp(1rem, 4vw, 3rem);
+}
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+p {
+  margin-block: 1rem;
+}
+.skip {
+  position: fixed;
+  inset: 0 auto auto 1rem;
+  translate: 0 -120%;
+}
+.skip:focus {
+  translate: 0 0;
+  background: #fff;
+}
+@media (width < 42rem) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+}

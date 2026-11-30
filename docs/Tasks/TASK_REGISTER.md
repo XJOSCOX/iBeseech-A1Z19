@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. P3-T018 and P3-T019 are Completed under D134. P3-T020 and P3-T021 are Completed under D136. P3-T021A is Completed under D139. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 remains Authorized and In Progress under D099. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. P3-T018 and P3-T019 are Completed under D134. P3-T020 and P3-T021 are Completed under D136. P3-T021A is Completed under D139. D141 authorizes one active local group, P3-T022 followed by P3-T023. P4–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -8,14 +8,14 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 0 |
-| Active task groups | 0 |
+| Active tasks | 2 |
+| Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 23 |
 
-Completion percentage: **100%** (twenty-three accepted completions out of twenty-three registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Completion percentage: **92%** (twenty-three accepted completions out of twenty-five registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -52,3 +52,5 @@ Completion percentage: **100%** (twenty-three accepted completions out of twenty
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 
 Update this register whenever a task changes status and preserve IDs when moving or reopening documents. The folder contents reflect actual authorization and acceptance. [Backlog](Backlog/README.md) · [In Progress](In%20Progress/README.md) · [Completed](Completed/README.md).
+| P3 | Founder Center | P3-T022 | Founder Center Foundation | 22 | P3-T021A Completed, D140–D141 | Awaiting Review | [Task](In%20Progress/P3-T022.md) | D141, 2026-11-29 | Foundation implementation (Git history) | Local build, lint, typecheck, tests and loopback HTTP passed | Pending | Pending | — | Loopback and local foundation validation. |
+| P3 | Founder Center | P3-T023 | Founder Center Design System | 23 | P3-T022 passing local evidence, D140–D141 | In Progress | [Task](In%20Progress/P3-T023.md) | D141, 2026-11-29 | Pending | Pending | Pending | Pending | — | Implementation follows validated P3-T022. |

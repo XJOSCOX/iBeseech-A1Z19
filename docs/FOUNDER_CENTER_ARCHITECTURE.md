@@ -1,5 +1,7 @@
 # Founder Center Architecture
 
+D140 establishes the local-only Founder Center at apps/founder in the existing iBeseech repository. Bind only to 127.0.0.1:3200. Future hosting requires a separate security review and explicit owner authorization. Future administrative operations use authorized NestJS endpoints. The Development Android API and Supabase architecture remain in force.
+
 Follow the [web engineering standards](WEB_CODING_STANDARDS.md). Public website and Founder Center share only approved safe contracts and token definitions. Separate builds and the D087 same-origin gate remain required.
 
 Separate Next.js staff application behind D087. Backend staff sessions and effective permissions are authoritative. No public staff enrollment and no public website links to the entry path. D025/D035 preserve exactly Founder, Administrator, Moderator, Reviewer and Member. Each account has one primary role. The 15 initial functional access packages are Support Agent, Event Manager, Finance Manager, Auditor, Photo Reviewer, Identity Reviewer, Age Reviewer, Appeals Reviewer, Safety Reviewer, Content Reviewer, Analytics Access, Notification Manager, Localization Manager, Legal Manager and Safety Screening Reviewer. Authorized custom packages can group known capabilities. They cannot create authority or move a Member into staff access.

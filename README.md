@@ -168,3 +168,7 @@ The Development app includes an approved HTTPS connectivity showcase and localiz
 The Development app has a five-destination navigation preview and separate Development tools. [Navigation](docs/ANDROID_NAVIGATION.md) · [APK and physical-phone review](docs/ANDROID_DEVICE_INTEGRATION_TESTING.md#development-apk-and-owner-instructions).
 
 The Development app opens a one-time legal welcome and then a login preview with read-only policy links. [Entry and phone review](docs/ANDROID_ENTRY_EXPERIENCE.md#development-apk-and-owner-review) · [Policy source integration](docs/LEGAL_DOCUMENT_INTEGRATION.md).
+
+## Local Founder Center
+
+Run npm run dev --workspace @ibeseech/founder from the repository root. The preview listens at http://127.0.0.1:3200. Press Ctrl+C to stop it. [Setup and security boundaries](docs/FOUNDER_CENTER_FOUNDATION.md).

@@ -143,6 +143,8 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D137 | Insert P3-T021A after P3-T021 and before P3-T022 | Owner-approved 2026-11-29. Android legal entry and authentication preview, approved Development drafts and existing dashboard reuse. Actual authentication and enforceable policy acceptance remain P4. |
 | D138 | Separate one-time Android welcome from versioned legal acceptance | Owner-approved 2026-11-29. Store installation-level welcome completion independently of drafts. Keep login policies accessible. Draft updates leave completion intact. Fresh completed launches open login. Dedicated Development reset and future P4 policy renewal remain separate. |
 | D139 | Accept and close P3-T021A | Owner-approved 2026-11-29 after visual review and ChatGPT repository documentation review through 029d1064f7984e8157d5b2a1c0613d318b1c57ba. D129, D132, D137 and D138 remain in force. |
+| D140 | Keep the Founder Center on loopback until separately authorized | Owner-approved 2026-11-29. Use apps/founder in the existing repository and 127.0.0.1:3200 if available. No public host, tunnel, direct database access or live administrative operations. Hosting requires separate security review and owner authorization. Preserve hosted Android Development API and database. |
+| D141 | Authorize P3-T022 and P3-T023 as one sequential local task group | Owner-approved 2026-11-29 under D106 and D118. Validate Foundation before Design System. Separate records and commits. Both await independent review and explicit owner acceptance. |
 
 Record approver, date, rationale and superseded decision for each change.
 

@@ -6,7 +6,7 @@ D092 defines a proposed monorepo layout. Keep the existing docs and task lifecyc
 |---|---|
 | `apps/android/` | Native Android and its Gradle wrapper, settings, catalog and feature/core code. Consumes versioned API DTOs, not TypeScript runtime modules. |
 | `apps/api/` | Modular NestJS/Fastify backend and worker entry points from one release. Owns authoritative server policy and database adapter wiring. |
-| `apps/admin/` | Separate Next.js Founder Center. Owns staff UX and server integration behind D087. |
+| `apps/founder/` | Separate Next.js Founder Center. Owns staff UX and server integration behind D087. |
 | `apps/website/` | Separate Next.js public website. Owns public legal/help/info routes. Has no access to admin app internals or private configuration. |
 | `packages/contracts/` | Versioned published API, event and job contracts, safe shared types/fixtures and generated projections where approved. No runtime business rule authority. |
 | `packages/validation/` | Reusable pure transport-shape validators where schemas genuinely overlap. Keep contextual rules and authorization with owning backend domains. |
@@ -30,7 +30,7 @@ Use one Prisma migration history. Document one config-resolution root and one de
 
 P3-T002 establishes the private root package, root npm lockfile, strict shared TypeScript configuration, quality tooling and `scripts/check-workspaces.mjs`. This is the actual structure alongside the existing `docs/`. P3-T003 adds the private configuration workspace, its controlled exports, tests and sanitized `.env.example`. Other app, shared-package, database, infrastructure and cross-application test paths remain reserved until authorized.
 
-npm workspace entries are `apps/api`, `apps/admin`, `apps/website` and `packages/*`. Android remains outside npm and uses independent Gradle dependency management when authorized. Each app owns its manifest, dependencies and leaf TypeScript config. The base has strict shared compiler controls. Each leaf chooses its own module and module resolution (e.g. NodeNext or Bundler), emit and framework settings. Sharing dependencies at the root does not permit cross-app imports. Keep each workspace manifest `"private": true`; the root lint command checks that policy before ESLint and the flag prevents normal npm publication.
+npm workspace entries are `apps/api`, `apps/founder`, `apps/website` and `packages/*`. Android remains outside npm and uses independent Gradle dependency management when authorized. Each app owns its manifest, dependencies and leaf TypeScript config. The base has strict shared compiler controls. Each leaf chooses its own module and module resolution (e.g. NodeNext or Bundler), emit and framework settings. Sharing dependencies at the root does not permit cross-app imports. Keep each workspace manifest `"private": true`; the root lint command checks that policy before ESLint and the flag prevents normal npm publication.
 
 Use Node.js 24.22.3 and npm 11.19.1. Run `npm ci --ignore-scripts` for this version of the workspace. The single root lockfile records dependency resolution. Update exact pins through a reviewed task and keep the manifest and lockfile together. No subproject npm lockfile or Android tooling is needed for this foundation.
 
