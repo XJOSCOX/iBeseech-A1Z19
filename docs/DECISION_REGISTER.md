@@ -191,6 +191,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D177 | Insert P4-T004A before P4-T005 | Owner-approved 2026-11-30. P4 contains thirteen tasks. T005 depends on accepted T004A and separate migration authorization. [Roadmap](P4_PROPOSED_TASK_INVENTORY.md). |
 | D178 | Individually authorize P4-T004A | Owner-approved 2026-11-30 after verified D176 closure. Authorize isolated legal discovery, synthetic Android registration and scoped eligibility routing. Hosted changes and material lifecycle or schema policy changes remain separately gated. [Task](Tasks/Completed/P4-T004A.md). |
 | D179 | Accept and close P4-T004A | Owner-approved 2026-11-30 after independent documentation review at f94e22309a6eae10142b9f3bbbb5a424d383f022 of implementation 7dfb119cbfdfb4263cb1a128c01ab99ce2a49a04. Accepted within implemented and synthetic validation scope. Hosted activation gates and documented limitations remain. [Task](Tasks/Completed/P4-T004A.md). |
+| D180 | Individually authorize P4-T005 hosted Development migrations | Owner-approved 2026-11-30 after verified D179 closure. Limit execution to the three reviewed SQL artifacts and necessary Prisma history in the dedicated Development schema, subject to target, role, preflight and recoverable backup checks. Provider settings, deploys, seed data and activation remain outside scope. [Task](Tasks/In%20Progress/P4-T005.md). |
 
 Record approver, date, rationale and superseded decision for each change.
 
@@ -302,3 +303,5 @@ P3 remains Authorized and In Progress under D099. P3-T001 and P3-T002 are Comple
 The D119 group closed under D120 after P3-T008 passed its prerequisite checks before P3-T009 implementation and the owner accepted both tasks. [Task register](Tasks/TASK_REGISTER.md).
 
 P3-T010 is Completed under D122 following independent review and explicit owner acceptance. The recommended future Render HTTP probe is `/health/ready`, subject to deployment approval. [Health endpoints](BACKEND_HEALTH_ENDPOINTS.md).
+
+D180 execution evidence records the three reviewed hosted migrations and their scoped Prisma history, forced RLS and disabled runtime posture. P4-T005 is Awaiting Review. [Hosted evidence](P4_T005_HOSTED_MIGRATION_EVIDENCE.md).

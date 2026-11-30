@@ -59,3 +59,7 @@ Local validation confirmed nine required settings, unique definitions, no legacy
 P3-T005 reached both existing pooler endpoints with the owner-provided public CA and verified client-to-pooler TLS. Postgres reported no TLS on the provider backend leg. The session pooler is the intended persistent Prisma route after least-privilege grants are authorized. Keep the Data API disabled and correct the observed default grants before application schema creation. [Prisma database evidence](PRISMA_DATABASE_SETUP.md).
 
 P3-T005A provisioned the dedicated schema and restricted application roles. The owner used Supabase custom role controls privately for both distinct passwords. Both profiles subsequently passed direct TLS login verification. Leave the Data API off and retain the CA. [Development security setup](DATABASE_SECURITY_SETUP.md).
+
+## Hosted application inventory after P4-T005
+
+Under D180 the hosted Development schema now has eleven empty forced-RLS application tables and three completed entries in its private Prisma history. Owner-confirmed provider controls remain disabled, and hosted inspection verified scoped roles and unchanged monitored provider catalogs. [Table inventory, row counts and rollout evidence](P4_T005_HOSTED_MIGRATION_EVIDENCE.md#inventory-privileges-and-disabled-state).

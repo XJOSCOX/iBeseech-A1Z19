@@ -64,3 +64,7 @@ P3-T005A selects the dedicated `ibeseech` schema for application data and the ev
 ## API integration
 
 P3-T007 uses the existing Prisma Client, adapter and schema in the NestJS API. Its dedicated Development connector verifies the restricted runtime identity through the 5432 session pooler at startup. The API depends on the runtime profile only. Migration commands and credentials remain separate. [Startup and live verification](BACKEND_DATABASE_INTEGRATION.md).
+
+## D180 authorized hosted deploy
+
+P4-T005 used a temporary strict-TLS deployment configuration bound to the dedicated migration credential and the exact tracked LF migration bundle. The repository foundation config still exposes no datasource for generic deploy. Hosted status now reports three applied migrations in `ibeseech` and no pending migration. [Approved execution and recovery evidence](P4_T005_HOSTED_MIGRATION_EVIDENCE.md#execution-and-history).

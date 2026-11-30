@@ -163,3 +163,7 @@ D177 inserts [P4-T004A](Tasks/Completed/P4-T004A.md) before T005. D178 authorize
 P4-T004A is Awaiting Review under D178. Local fixtures verify legal discovery, neutral Android registration receipts, restricted account routing and synthetic session recovery across an Android process boundary. The current drafts remain informational. T005 is unregistered and requires T004A acceptance and individual owner authorization. [Evidence](Tasks/Completed/P4-T004A.md#local-validation) · [Migration handoff](P4_T005_MIGRATION_HANDOFF.md).
 
 D179 records independent review and explicit acceptance of [P4-T004A](Tasks/Completed/P4-T004A.md). P4 is six of thirteen tasks completed, with zero active tasks at closure.
+
+D180 individually authorizes [P4-T005](Tasks/In%20Progress/P4-T005.md) after verified D179 closure. Hosted execution is conditional on the approved target, safety checks and verified recovery. T006 remains unregistered.
+
+D180 execution passed on the dedicated Development database. Three Prisma history entries and eleven empty forced-RLS tables were verified. Backup recovery, role boundaries and post-migration API readiness passed. P4-T005 is Awaiting Review. P4 remains six of thirteen tasks complete, and T006 is unregistered. [Hosted evidence](P4_T005_HOSTED_MIGRATION_EVIDENCE.md).
