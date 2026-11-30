@@ -46,7 +46,7 @@ D187 accepts standard Supabase password authentication for valid provider accoun
 
 ## Render environment inventory
 
-Use the existing `ibeseech-api-dev` Oregon service with Auto-Deploy Off, `api-dev.ibeseech.com` and `/health/ready`. The configuration below is for the reviewed candidate and initial disabled startup. Transfer values individually through the Render dashboard only during the approved window. Keep the current build and start commands, including the exact-SHA guard. [Existing Render setup](RENDER_DEVELOPMENT_SETUP.md)
+Use the existing `ibeseech-api-dev` Oregon service with Auto-Deploy Off, `api-dev.ibeseech.com` and `/health/ready`. The configuration below is for the reviewed candidate and initial disabled startup. The private `.env.render` assembles the applicable fields for import only during the approved window. Its tracked template contains safe values and empty credential placeholders. Retain the existing exact deployment guard until separate approval and leave unresolved blank rows unapplied. [Dedicated profile and import procedure](RENDER_DEVELOPMENT_SETUP.md#dedicated-render-environment-profile)
 
 | Transfer privately from the root `.env` | Required check before applying |
 |---|---|
@@ -66,6 +66,7 @@ Use the existing `ibeseech-api-dev` Oregon service with Auto-Deploy Off, `api-de
 | `AUTH_SUPABASE_SIGNING_ALGORITHMS`, `AUTH_SUPABASE_ENVIRONMENT_CLAIM` | `ES256`, `ibeseech_environment`. Verify actual claims in the managed validation window. |
 | `AUTH_SUPABASE_AUDIENCE`, `AUTH_TRUSTED_PROXY_CIDRS` | Leave unset for disabled startup while unverified. Set the exact verified token audience and comma-separated verified immediate peer CIDRs before authorization to enable auth. |
 | HTTP resource settings | Retain the approved `HTTP_*` limits, if explicitly set. Otherwise the candidate uses the protected defaults in the template. |
+| Protected capability and emergency inputs | Keep `ADMIN_GATEWAY_ENABLED` and unrelated feature availability false. Preserve the approved `EMERGENCY_ADMIN_OFF` and `EMERGENCY_WRITES_OFF` settings. |
 | `PORT`, `RENDER`, `RENDER_GIT_COMMIT` | Render provides these. |
 
 Keep the complete `.env`, `DIRECT_DATABASE_URL`, bootstrap and migration credentials, and Founder Center variables out of Render. Keep unrelated capability flags disabled. The protected emergency kill switches remain available under existing operating procedures.

@@ -3,7 +3,9 @@
 .env.*
 *.env
 *.env.*
+/.env.render
 !.env.example
+!/.env.render.example
 !*.env.example
 /local-config/
 **/credentials.local.*

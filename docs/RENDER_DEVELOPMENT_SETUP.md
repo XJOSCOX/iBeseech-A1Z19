@@ -67,4 +67,14 @@ The earlier public surface and capacity above describe the P3 deployment. The pr
 
 ## T007 disabled startup preparation
 
-The locally validated T007 candidate has a separate [Render environment inventory](P4_T007_SUPABASE_EXECUTION_PLAN.md#render-environment-inventory) for individually transferring the Development provider and custody settings. Review the pinned SHA, private source fields and initial disabled flags before using it. Render setup and deployment evidence remain unchanged at this checkpoint.
+The locally validated T007 candidate has a separate [Render environment inventory](P4_T007_SUPABASE_EXECUTION_PLAN.md#render-environment-inventory) for the Development provider and custody settings. Review the pinned SHA, private source fields and initial disabled flags before using it. Render setup and deployment evidence remain unchanged at this checkpoint.
+
+## Dedicated Render environment profile
+
+The private root `.env.render` is the local import profile for the existing Render Development API. The tracked [safe template](../.env.render.example) uses the same variable names. The root `.env` remains the private source for the verified Development runtime connection, Supabase settings, v1 keyring and existing operational values. Transfer only the hosted profile. Keep both private files ignored and untracked. D189 requires updating every applicable profile, template, schema and operating guide in the same task as an environment variable change.
+
+The profile covers application identity and listener, HTTP protection, capacity, authentication flags, the runtime database and provider, session trust and custody, the disabled administrative gateway, feature availability, emergency controls and deployment inputs. It excludes the Local port, Render-supplied process variables such as `PORT`, `RENDER` and `RENDER_GIT_COMMIT`, `DIRECT_DATABASE_URL`, all migration or bootstrap credentials, the private staff gateway path, Founder Center session limits, and unsupported or obsolete variables. Leave the existing `supabase-ca.pem` mounted separately at `/etc/secrets/supabase-ca.pem`.
+
+Only in an authorized change window, use the service's Environment page and choose **Add variable → Import from .env**. Review the staged rows privately. Leave blank entries unapplied so the import preserves existing service values. The token audience, trusted ingress CIDRs and exact deployment SHA must be verified or approved before setting them. Leave the unused prior keyring unapplied. Keep all authentication and registration switches false for initial startup. Use **Save only** if the approved scope is configuration without deployment. Keep Auto-Deploy Off and use the exact-SHA guard for any separately authorized deployment. [Render bulk import and save options](https://render.com/docs/configure-environment-variables)
+
+The profile was checked locally using documented dotenv syntax and the centralized configuration parser with simulated Render-supplied inputs. The check did not open a Render dashboard or upload configuration. [T007 validation](Tasks/In%20Progress/P4-T007.md#dedicated-render-environment)
