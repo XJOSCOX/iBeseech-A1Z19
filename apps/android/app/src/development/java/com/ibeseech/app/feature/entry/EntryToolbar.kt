@@ -83,19 +83,9 @@ internal fun EntryToolbar(onOpenPreview: (() -> Unit)? = null) {
 
     Row(
         Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight).testTag("entry-toolbar"),
+        horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.weight(1f).heightIn(min = DesignTokens.touchTarget),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Text(
-                stringResource(R.string.app_name),
-                Modifier.padding(end = DesignTokens.compact),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
         EntryLanguage()
         EntryToolbarControl(
             stringResource(R.string.appearance_title),

@@ -54,6 +54,7 @@ class EntryExperienceTest {
     @Test
     fun welcomeRequiresBothControlsAndRestoresSelectionAfterReading() {
         assertTrue(compose.onNodeWithTag("entry-welcome-logo").isDisplayed())
+        compose.onNodeWithText("iBeseech Dev").assertDoesNotExist()
         val version = compose.activity.getString(R.string.entry_app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
         assertTrue(compose.onNodeWithText(version).isDisplayed())
         compose.onNodeWithTag("entry-continue").assertIsNotEnabled()
@@ -78,8 +79,8 @@ class EntryExperienceTest {
     @Test
     fun loginOffersReadOnlyPoliciesAndDisabledAuthentication() {
         completeWelcome()
-        val title = compose.onNodeWithText("iBeseech Dev").getBoundsInRoot()
-        val pageStart = title.left.value
+        val toolbar = compose.onNodeWithTag("entry-toolbar").getBoundsInRoot()
+        val pageStart = toolbar.left.value
         compose.onNodeWithText("Continue with email").assertIsEnabled()
         val unavailableMethods =
             listOf(
@@ -126,7 +127,7 @@ class EntryExperienceTest {
         compose.clickEntry("entry-login-help")
         compose.onNodeWithText("Account recovery and help with sign-in codes", substring = true).assertExists()
         compose.onNodeWithText("Close").performClick()
-        val title = compose.onNodeWithText("iBeseech Dev").getBoundsInRoot()
+        val toolbar = compose.onNodeWithTag("entry-toolbar").getBoundsInRoot()
         compose.clickEntry("entry-login-email")
         compose.onNodeWithTag("entry-login").assertDoesNotExist()
         compose.onNodeWithTag("entry-email-page").assertExists()
@@ -137,9 +138,9 @@ class EntryExperienceTest {
         val backTarget = back.getBoundsInRoot()
         val emailBounds = email.getBoundsInRoot()
         val arrow = compose.onNodeWithTag("entry-login-back-icon", useUnmergedTree = true).getBoundsInRoot()
-        assertEquals(title.left.value, arrow.left.value, 0.5f)
-        assertEquals(title.left.value, emailBounds.left.value, 0.5f)
-        assertEquals((title.top.value + title.bottom.value) / 2, (arrow.top.value + arrow.bottom.value) / 2, 0.5f)
+        assertEquals(toolbar.left.value, arrow.left.value, 0.5f)
+        assertEquals(toolbar.left.value, emailBounds.left.value, 0.5f)
+        assertEquals((toolbar.top.value + toolbar.bottom.value) / 2, (arrow.top.value + arrow.bottom.value) / 2, 0.5f)
         assertEquals(48f, backTarget.bottom.value - backTarget.top.value, 0.5f)
         assertEquals(24f, arrow.bottom.value - arrow.top.value, 0.5f)
         assertTrue(backTarget.bottom < emailBounds.top)
@@ -158,6 +159,9 @@ class EntryExperienceTest {
         compose.clickEntry("entry-login-next")
         compose.onNode(hasSetTextAction() and hasText("123456")).assertDoesNotExist()
         pressBack()
+        // Android may dismiss the IME before dispatching Back to the entry screen.
+        if (compose.hasEntryNode("entry-code-page")) pressBack()
+        compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-email-page") }
         email.assertExists()
         compose.clickEntry("entry-login-back")
         compose.onNodeWithTag("entry-login-email").assertIsEnabled()
