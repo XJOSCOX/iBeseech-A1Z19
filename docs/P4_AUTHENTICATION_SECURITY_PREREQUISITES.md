@@ -1,5 +1,7 @@
 # P4 Authentication Security Prerequisites
 
+[P4-T001 feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md) assesses current provider evidence. [Enforcement and verification matrix](P4_AUTH_ENFORCEMENT_MATRIX.md) records required test evidence. Activation remains separately gated.
+
 P4 remains separately authorized. The current application has an installation-level Welcome flag and a Development UI preview. It sends no credentials, starts no real sessions and generates no enforceable acceptance record. D129 controls the sequence: restricted Development email/password, then verified email OTP, then Google. Production stays passwordless. Facebook is a preview-only method, and phone and other providers require separate authorization. D132, D137, D138 and D140 remain in force. [Authentication specification](AUTHENTICATION_SPECIFICATION.md) · [Entry experience](ANDROID_ENTRY_EXPERIENCE.md).
 
 ## Gates before the first actual authentication request

@@ -1,6 +1,6 @@
 # P4 Foundation Handoff
 
-P4 remains Planned. The individual task workflow and owner acceptance gates continue. D129 controls the initial sequence: restricted Development email/password, verified email OTP, Google, then separately approved providers. Production is passwordless. Facebook remains a Development UI preview. Phone authentication remains disabled. D132, D137, D138, D140 and D149 remain controlling.
+P4 is Authorized and In Progress under D154. The individual task workflow and owner acceptance gates continue. D129 controls the initial sequence: restricted Development email/password, verified email OTP, Google, then separately approved providers. Production is passwordless. Facebook remains a Development UI preview. Phone authentication remains disabled. D132, D137, D138, D140 and D149 remain controlling.
 
 The Welcome completion flag is installation-local and separate from any account. An authenticated provider identity requires verified credentials and a valid session. Creating an application account requires authorized admission and provider/application consistency. Enforceable legal agreement requires an auditable account-level record. Authorized member access additionally needs verified account eligibility, restrictions and protected product gates. The current previews do not cross any of those boundaries.
 
@@ -13,4 +13,4 @@ The Welcome completion flag is installation-local and separate from any account.
 
 No account activation is justified by the local remediation closures. SEC-P3-007 and SEC-P3-008 track provider-edge limits, provider-internal TLS, trusted identity enforcement and operational readiness. The five current open findings retain their existing gates. The two approved testers and twelve Disabled markets remain in effect. [D129 authentication sequence](AUTHENTICATION_SPECIFICATION.md#d129--restricted-development-authentication-sequence) · [Detailed prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md) · [Capacity configuration](REGISTRATION_CAPACITY_SPECIFICATION.md) · [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md).
 
-D153 authorizes the proposed sequence and documentation only. Start review with provider feasibility. [Implementation plan](P4_IMPLEMENTATION_PLAN.md) · [Unregistered task proposals](P4_PROPOSED_TASK_INVENTORY.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D154 approves the roadmap after D153 planning. D155 authorizes only P4-T001 for provider feasibility, now Awaiting Review. [Implementation plan](P4_IMPLEMENTATION_PLAN.md) · [Task inventory](P4_PROPOSED_TASK_INVENTORY.md) · [Activation gates](P4_ACTIVATION_GATES.md).

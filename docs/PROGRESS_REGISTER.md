@@ -64,7 +64,7 @@
 
 P0.10 reconciled. P3–P33 are Planned, all target markets and real-user operations remain Disabled, and the task register has zero active or accepted implementation tasks. [Final approval](P0_FINAL_APPROVAL_RECORD.md) · [Deferral register](P0_DEFERRAL_REGISTER.md) · [Task register](Tasks/TASK_REGISTER.md).
 
-Track implementation and activation separately using D061. P3 is in progress under D099. Execution remains subject to individual task authorization. P4–P33 remain Planned. Target markets and real-user operations remain Disabled pending separate approval. Report phase test evidence and independent review and acceptance. [Release Gates](RELEASE_GATE_SPECIFICATION.md) · [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
+Track implementation and activation separately using D061. P3 is Completed under D152. Execution remains subject to individual task authorization. P4 is Authorized and In Progress under D154. P5–P33 remain Planned. Target markets and real-user operations remain Disabled pending separate approval. Report phase test evidence and independent review and acceptance. [Release Gates](RELEASE_GATE_SPECIFICATION.md) · [Phase Acceptance Framework](PHASE_ACCEPTANCE_FRAMEWORK.md).
 
 ## Governance update
 
@@ -132,4 +132,6 @@ D151 authorizes P3-T026 after the verified D150 closure checkpoint. At final evi
 
 D152 records independent P3-T026 review and explicit owner acceptance of P3 at 100%. All 29 P3 tasks are Completed and zero tasks are active. P4 remains Planned and awaits individual implementation authorization. [Final acceptance and warning disposition](P3_FINAL_FOUNDATION_ACCEPTANCE.md#final-owner-acceptance).
 
-After the verified D152 closure, D153 authorizes P4 planning only. The plan proposes 13 unregistered tasks beginning with provider feasibility. P4 remains Planned and zero implementation tasks are active. [P4 implementation plan](P4_IMPLEMENTATION_PLAN.md).
+After the verified D152 closure, D153 authorized P4 planning only. At that checkpoint, P4 was Planned and the thirteen proposed tasks were unregistered. [P4 implementation plan](P4_IMPLEMENTATION_PLAN.md).
+
+D154 approves the P4 roadmap after the independent plan review. D155 individually authorizes [P4-T001](Tasks/In%20Progress/P4-T001.md), the sole active task and Awaiting Review. P4 is Authorized and In Progress. P3 remains 100% complete. P4-T002 through P4-T013 remain unregistered and P5–P33 remain Planned. Provider behavior remains unverified and activation stays gated. [Feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md) · [Owner decision brief](P4_AUTH_OWNER_DECISIONS.md).

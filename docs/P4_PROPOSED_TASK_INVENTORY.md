@@ -1,10 +1,10 @@
-# P4 Proposed Task Inventory
+# P4 Task Inventory
 
-All thirteen IDs are proposed and unregistered. D153 authorizes planning only. Dependencies describe proposed delivery order. An isolated proof, successful build, accepted task or reviewed commit cannot authorize a hosted or provider operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D154 approves the thirteen-task roadmap and dependencies. D155 individually authorizes P4-T001. P4-T002 through P4-T013 remain unregistered pending individual authorization. An isolated proof, successful build, accepted task or reviewed commit cannot authorize a hosted or provider operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
-| Proposed task | Required earlier proposed tasks |
+| Roadmap task | Required earlier tasks |
 |---|---|
 | P4-T001 | None after D152 and individual authorization |
 | P4-T002 | P4-T001 |
@@ -22,10 +22,12 @@ All thirteen IDs are proposed and unregistered. D153 authorizes planning only. D
 
 ## P4-T001 — Provider feasibility and trust boundary
 
+[Registered task](Tasks/In%20Progress/P4-T001.md) is Awaiting Review under D155.
+
 - **Objective and dependencies.** Establish whether the approved provider and plan can meet D129, D098 and the session and eligibility rules. Depends on D152 closure and new individual authorization.
 - **Scope and exclusions.** Review provider documentation, source contracts and sanitized owner-supplied configuration categories. Map sign-in, independent methods, signup, anonymous access, recovery, token issuance, refresh, retirement and direct provider access. No credentials, live authentication requests, accounts, migrations, provider changes or deployment.
 - **Acceptance and tests.** Produce the capability/evidence matrix, mark unsupported and unverified behavior, document provider and backend control ownership, and verify requirements traceability. Define later authorized positive and negative proof criteria for two testers, other existing users, denied methods, provider failure, refresh after revocation and passwordless Production.
-- **Security and approval.** Resolve OD-008 feasibility and obtain architecture direction if the approved Free plan cannot enforce a required control. Activation stays blocked while essential support is unknown. Individual authorization and no D118 grouping.
+- **Security and approval.** Assess OD-008 feasibility and obtain architecture direction if the approved Free plan cannot enforce a required control. Activation stays blocked while essential support is unknown. Individual authorization and no D118 grouping.
 
 ## P4-T002 — Account, identity and admission foundation
 

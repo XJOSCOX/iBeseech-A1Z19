@@ -1,6 +1,6 @@
 # P4 Activation Gates
 
-D153 approves planning only. P4 remains Planned. The P3 baseline has disabled public registration, two authorized Development testers, twelve Disabled markets, a local-only Founder Center and disabled Android Production. Preserve D129 method order and passwordless Production. Each sensitive operation requires its own explicit authority and evidence. D106 and D118 remain in force. [Proposed tasks](P4_PROPOSED_TASK_INVENTORY.md).
+D154 approves the roadmap and moves P4 to Authorized and In Progress. D155 authorizes the documentation assessment only. [P4-T001](Tasks/In%20Progress/P4-T001.md) is Awaiting Review. Evidence recommendations do not confer activation authority. The P3 baseline has disabled public registration, two authorized Development testers, twelve Disabled markets, a local-only Founder Center and disabled Android Production. Preserve D129 method order and passwordless Production. Each sensitive operation requires its own explicit authority and evidence. D106 and D118 remain in force. [Task inventory](P4_PROPOSED_TASK_INVENTORY.md).
 
 ## Approval checkpoints
 
