@@ -37,6 +37,20 @@ Keep ingress unset and preserve this deployment. First determine whether Render 
 
 Until both hostnames pass, leave `AUTH_TRUSTED_INGRESS` and `AUTH_TRUSTED_PROXY_CIDRS` empty. The candidate accepts only one validated edge address and only on the two scoped hosts. Do not select the mode based solely on the Host field, health responses or the concurrency value.
 
+## Managed recovery and email-change follow-up
+
+The bounded follow-up started after 15:55 UTC, following the cooldown for the earlier email rate limit. One temporary, preconfirmed Supabase identity was created under the authorized procedure. Its password sign-in was used only to authorize its email-change request. OTP, magic link, refresh rotation and other previously successful verification cases were left untouched.
+
+| Managed check | Observed result |
+| --- | --- |
+| Password recovery | HTTP 403 with the installed Send Email hook's exact fixed denial and no token |
+| Authenticated email change | HTTP 403 with the same hook denial and no token |
+| Before and after each denial | Original email, sole email identity and provider user update timestamp unchanged |
+| Cleanup | Global sign-out 204, identity deletion 200, admin lookup 404, captured refresh rejected with HTTP 400 `refresh_token_not_found` |
+| Application database | Accounts, application sessions, provider associations, reservations, admission operations and legal receipts remained zero. Both Development admission flags remained false. |
+
+The responses demonstrate rejection by the delivery hook for both requested flows. The provider user API did not expose pending email or recovery timestamps, and the inbox was not independently inspected. No stale-session reauthentication test or verification of hidden provider fields was part of this follow-up. That earlier limitation remains documented. [Prior managed evidence and limitations](P4_T007_EMAIL_AND_INGRESS_HANDOFF.md#managed-results-after-installation)
+
 ## Private environment verification
 
 D189 revalidation found the approved SHA already pinned in the private Render profile. Both private profiles and applicable templates passed coverage and key parity checks. The 50-field Render profile passed the centralized configuration parser with the intended hosted listener, disabled auth composition, existing dedicated database connection, CA path, HTTP protections, issuer, audience `authenticated`, ES256 and preserved v1 keys. No file values needed changing. Both private files remain ignored and untracked. The example keeps its deploy SHA entry blank. The future activation combination below passed local composition in memory with synthetic Render metadata and zero network calls.
