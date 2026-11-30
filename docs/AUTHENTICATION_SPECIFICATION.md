@@ -60,7 +60,7 @@ PHONE_CONFIRMATION_AVAILABLE=false
 PUBLIC_REGISTRATION_ALLOWED=false
 ```
 
-After successful restricted password authentication and session lifecycle validation, including restoration, refresh, sign-out and revocation, Google may coexist with password for the same two testers after separate authorization. Temporary password accounts may lack independent inbox verification. Administrative email confirmation cannot establish inbox ownership. Require separately approved ownership verification and immutable identity reconciliation before linking Google to an existing account. Block Google activation unless safe provider-side linking is established and duplicate account creation is prevented. Keep OTP and unapproved recovery paths unavailable at both provider and backend boundaries throughout P4.
+D194 defers Google until the core dating application is substantially developed. The original sequence requires successful restricted password authentication and session lifecycle validation, including restoration, refresh, sign-out and revocation. Future Google coexistence requires separate authorization and is outside P4 acceptance. Temporary password accounts may lack independent inbox verification. Administrative email confirmation cannot establish inbox ownership. Require separately approved ownership verification and immutable identity reconciliation before linking Google to an existing account. Block Google activation unless safe provider-side linking is established and duplicate account creation is prevented. Keep OTP and unapproved recovery paths unavailable at both provider and backend boundaries throughout P4.
 
 ### Deferred verified email OTP milestone
 

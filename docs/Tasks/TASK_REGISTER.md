@@ -11,7 +11,7 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Active tasks | 2 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 2 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 38 |
 
@@ -65,7 +65,7 @@ Overall task completion is **95%** (38 of 40 registered tasks). P4 roadmap progr
 | P4 | Development authentication | P4-T007 | Development Registration and Password Authentication Activation and Lifecycle Proof | 7 | D184 verified closure | Completed | [Task](Completed/P4-T007.md) | D185–D192, 2026-11-30 | [Hosted lifecycle evidence](../P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md#hosted-sign-out-on-all-devices) | Registration, sign-in, restart, rotation, revocation and capacity verified. | [Ready for restricted Development acceptance](Completed/P4-T007.md#final-repository-level-review) | Explicit, D193 | 2026-11-30 | D192 defers client attribution to Production readiness. T008 remains unregistered. |
 
 | P4 | Authentication regression | P4-T010 | Final Authentication Regression Testing | 10 | D193 closure verified on main | Awaiting Review | [Task](In%20Progress/P4-T010.md) | D195, 2026-11-30 | Restricted Development email/password baseline | [126 backend and 75 Android JVM tests passed](In%20Progress/P4-T010.md#results-on-2026-11-30) | Pending | Pending | — | Android formatting findings documented. First task of the authorized D118 group. |
-| P4 | Phase acceptance evidence | P4-T011 | Final P4 Acceptance Evidence | 11 | Passing T010 evidence | In Progress | [Task](In%20Progress/P4-T011.md) | D195, 2026-11-30 | Revised D194 scope | Waiting for T010 | Pending | Pending | — | Second task of the authorized D118 group. |
+| P4 | Phase acceptance evidence | P4-T011 | Final P4 Acceptance Evidence | 11 | Passing T010 evidence verified on main | Awaiting Review | [Task](In%20Progress/P4-T011.md) | D195, 2026-11-30 | [Final P4 acceptance package](../P4_FINAL_ACCEPTANCE_EVIDENCE.md) | Reviewed baseline, evidence inventory, deferrals and P5 handoff | Pending | Pending | — | Second task of the D118 group. P4 remains In Progress. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 
