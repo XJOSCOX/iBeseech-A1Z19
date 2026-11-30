@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -48,7 +47,6 @@ import androidx.compose.ui.window.Dialog
 import com.ibeseech.app.AppearancePicker
 import com.ibeseech.app.LocalLanguageControls
 import com.ibeseech.app.R
-import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import com.ibeseech.app.core.localization.AppLanguage
@@ -64,13 +62,14 @@ internal fun EntryBackToolbar(
         Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight),
         contentAlignment = Alignment.CenterStart,
     ) {
-        FoundationIconButton(
-            painterResource(R.drawable.entry_arrow_back),
+        EntryToolbarControl(
             stringResource(R.string.entry_back),
             onBack,
             modifier = Modifier.testTag(tag),
-            iconModifier = Modifier.offset(x = (DesignTokens.iconSize - DesignTokens.touchTarget) / 2).testTag("$tag-icon"),
-        )
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Icon(painterResource(R.drawable.entry_arrow_back), null, Modifier.size(DesignTokens.iconSize).testTag("$tag-icon"))
+        }
     }
 }
 

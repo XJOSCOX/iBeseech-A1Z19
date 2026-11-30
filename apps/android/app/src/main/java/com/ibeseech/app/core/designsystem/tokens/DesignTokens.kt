@@ -11,7 +11,7 @@ internal object DesignTokens {
     val gap = 16.dp
     val inset = 24.dp
     val readableWidth = 600.dp
-    val pageToolbarHeight = 56.dp
+    val pageToolbarHeight = 52.dp
     val pageMinInset = 9.6.dp
     val pageMaxInset = 21.6.dp
     const val PAGE_INSET_FRACTION = 0.039f
