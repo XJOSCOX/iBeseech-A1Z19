@@ -11,7 +11,7 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Active tasks | 2 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 38 |
 
@@ -64,7 +64,7 @@ Overall task completion is **95%** (38 of 40 registered tasks). P4 roadmap progr
 | P4 | Hosted disabled release | P4-T006 | Exact Hosted Disabled Release | 6 | D181 verified closure | Completed | [Task](Completed/P4-T006.md) | D182 and D183, 2026-11-30 | [Exact candidate](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/db83d02835e4fc000638c6266355962ab177e7d1) | [118 backend and 74 Android JVM passes](Completed/P4-T006.md#candidate-and-local-validation), [four hosted checks and Android visual evidence](../P4_T006_HOSTED_DEPLOYMENT_EVIDENCE.md) | Accepted at `f5294973537962ac7f634dec8b4d06caeb328e0a` | D184 accepted | 2026-11-30 | Disabled deployment scope. P4-T007 remains unregistered at closure. |
 | P4 | Development authentication | P4-T007 | Development Registration and Password Authentication Activation and Lifecycle Proof | 7 | D184 verified closure | Completed | [Task](Completed/P4-T007.md) | D185–D192, 2026-11-30 | [Hosted lifecycle evidence](../P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md#hosted-sign-out-on-all-devices) | Registration, sign-in, restart, rotation, revocation and capacity verified. | [Ready for restricted Development acceptance](Completed/P4-T007.md#final-repository-level-review) | Explicit, D193 | 2026-11-30 | D192 defers client attribution to Production readiness. T008 remains unregistered. |
 
-| P4 | Authentication regression | P4-T010 | Final Authentication Regression Testing | 10 | D193 closure verified on main | In Progress | [Task](In%20Progress/P4-T010.md) | D195, 2026-11-30 | Restricted Development email/password baseline | In progress | Pending | Pending | — | First task of the authorized D118 group. |
+| P4 | Authentication regression | P4-T010 | Final Authentication Regression Testing | 10 | D193 closure verified on main | Awaiting Review | [Task](In%20Progress/P4-T010.md) | D195, 2026-11-30 | Restricted Development email/password baseline | [126 backend and 75 Android JVM tests passed](In%20Progress/P4-T010.md#results-on-2026-11-30) | Pending | Pending | — | Android formatting findings documented. First task of the authorized D118 group. |
 | P4 | Phase acceptance evidence | P4-T011 | Final P4 Acceptance Evidence | 11 | Passing T010 evidence | In Progress | [Task](In%20Progress/P4-T011.md) | D195, 2026-11-30 | Revised D194 scope | Waiting for T010 | Pending | Pending | — | Second task of the authorized D118 group. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
