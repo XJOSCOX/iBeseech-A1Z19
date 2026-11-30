@@ -1,6 +1,6 @@
 # P3 Hosted Security Rollout
 
-D149 records the owner's acceptance of the local P3-T025A implementation and authorization for the owner-controlled rollout of one exact candidate. P3-T025A remains active, Awaiting Review for deployed evidence and final acceptance. No deployment, Render setting change, public probe or hosted PostgreSQL privilege or schema change was performed in the original preparation. The later verification and complete owner-supplied Render evidence appear below. [Task record](Tasks/In%20Progress/P3-T025A.md) · [Local hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
+D149 records the owner's acceptance of the local P3-T025A implementation and authorization for the owner-controlled rollout of one exact candidate. D150 completes P3-T025A for restricted Development after independent review and explicit owner acceptance. No deployment, Render setting change, public probe or hosted PostgreSQL privilege or schema change was performed in the original preparation. The later verification and complete owner-supplied Render evidence appear below. [Task record](Tasks/Completed/P3-T025A.md) · [Local hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
 
 | Revision | Role |
 |---|---|
@@ -109,4 +109,6 @@ The owner-supplied timestamped application logs cover 2026-11-30T02:48:09.948Z t
 - **SEC-P3-002.** Recommend closing the remediated startup deadline finding at final acceptance. Local server-side cancellation, direct hosted session-pooler preflight and exact candidate startup provide the evidence. Direct deployed-session inspection was outside scope. Provider-internal TLS and the existing activation gates remain open.
 - **SEC-P3-004.** Closed. SEC-P3-003 and SEC-P3-005 through SEC-P3-008 retain their existing dispositions and gates. RISK-025, AUD-001–003, 56 outstanding decisions, the two approved testers and twelve Disabled markets remain in effect.
 
-**Readiness recommendation.** The restricted Development foundation can proceed to final P3 acceptance review with the documented monitoring and transport limitations. P3-T025A remains Awaiting Review until the owner explicitly accepts it. P3-T026 remains unregistered and P4 remains Planned. Both require separate authorization. No application code, dependency, deployment setting, provider configuration or database state changed.
+**Readiness recommendation.** The restricted Development foundation can proceed to final P3 acceptance review with the documented monitoring and transport limitations. At evidence delivery, P3-T025A remained Awaiting Review. The owner accepted it under D150. P3-T026 remains unregistered and P4 remains Planned. Both require separate authorization. No application code, dependency, deployment setting, provider configuration or database state changed.
+
+D150 closed SEC-P3-001 and SEC-P3-002 for their original remediations. Preserve the supplied monitoring limits, provider-internal TLS uncertainty, RISK-025 and authentication activation gates. [Residual requirements](P3_SECURITY_FINDINGS_REGISTER.md#residual-requirements-after-d150-closure).

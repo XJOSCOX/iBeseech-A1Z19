@@ -8,14 +8,14 @@ D078 establishes this register. P3 remains Authorized and In Progress under D099
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 1 |
+| Active tasks | 0 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
-| Completed tasks | 27 |
+| Completed tasks | 28 |
 
-Completion percentage: **96.4%** (twenty-seven accepted completions out of twenty-eight registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Completion percentage: **100%** (twenty-eight accepted completions out of twenty-eight registered tasks). Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -52,7 +52,7 @@ Completion percentage: **96.4%** (twenty-seven accepted completions out of twent
 | P3 | Founder Center | P3-T023 | Founder Center Design System | 23 | P3-T022 passing local evidence, D140–D141 | Completed | [Task](Completed/P3-T023.md) | D141, 2026-11-29 | Design system implementation (Git history) | Four headless, two unit, 66 backend, and 62 JVM plus 20 emulator cases passed | ChatGPT repository documentation review accepted | Explicit, D142 | 2026-11-29 | Hosted security review remains separately gated. |
 | P3 | Integration | P3-T024 | Foundation Integration Testing | 24 | P3-T022 and P3-T023 Completed under D142 | Completed | [Task](Completed/P3-T024.md) | D143, 2026-11-29 | [Integration evidence](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/1ba4352dc15ae5fc03a2ae6ac370be8eed15a95f) | 154 unique regressions passed plus one mixed emulator execution | Accepted within reviewed documentation | Explicit, D144 | 2026-11-29 | Documented provider, device, legal and linguistic limits remain open. |
 | P3 | Security | P3-T025 | Comprehensive Foundation Security Review | 25 | P3-T024 Completed under D144 | Completed | [Task](Completed/P3-T025.md) | D145, 2026-11-29 | [Assessment evidence](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/a2ae896ea12744442aa8aae2ec47a748ece5cd5a) | 154 unique regressions passed, zero npm advisories | Accepted within reviewed documentation | Explicit, D146 | 2026-11-29 | Eight open findings. Remediation requires separate approval. |
-| P3 | Security | P3-T025A | Foundation Security Hardening | 25A | P3-T025 Completed under D146 | Awaiting Review | [Task](In%20Progress/P3-T025A.md) | D148, 2026-11-29 | [Implementation candidate](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2) | 164 local regressions passed, zero npm advisories, hosted database preflight and three live health checks passed | Local documentation review recorded at 2c141ea | Local implementation accepted under D149. Final acceptance pending. | — | Exact checkout and successful startup supported by owner-supplied Render logs. Bounded monitoring evidence recorded. Final acceptance pending. |
+| P3 | Security | P3-T025A | Foundation Security Hardening | 25A | P3-T025 Completed under D146 | Completed | [Task](Completed/P3-T025A.md) | D148, 2026-11-29 | [Implementation candidate](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2) | 164 local regressions passed, zero npm advisories, hosted database preflight and three live health checks passed | ChatGPT accepted restricted Development evidence at a69555f | Explicit, D150 | 2026-11-29 | Residual provider and activation gates remain. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

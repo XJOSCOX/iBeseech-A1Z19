@@ -1,11 +1,11 @@
 # P3 Foundation Security Findings Register
 
-SEC-P3-004 is Closed under D149. All other findings remain Open. Severity expresses impact and likelihood. Confidence expresses evidence quality. A gate marked Conditional requires either remediation or explicit owner acceptance of a documented restricted-scope mitigation. Gates are evaluated independently. No entry authorizes remediation.
+SEC-P3-001 and SEC-P3-002 are Closed under D150. SEC-P3-004 remains Closed under D149. SEC-P3-003 and SEC-P3-005 through SEC-P3-008 remain Open. Severity expresses impact and likelihood. Confidence expresses evidence quality. A gate marked Conditional requires either remediation or explicit owner acceptance of a documented restricted-scope mitigation. Gates are evaluated independently. No entry authorizes remediation.
 
 | Finding | Severity | Confidence | P3 closure | P4 implementation | Authentication activation | Public launch |
 |---|---|---|---|---|---|---|
-| SEC-P3-001 HTTP availability limits | Medium | High for source, unknown at edge | Conditional | No | Yes | Yes |
-| SEC-P3-002 Database statement deadlines | Medium | High for source, unknown at provider | Conditional | No | Yes | Yes |
+| SEC-P3-001 HTTP availability limits | Medium | High for source, unknown at edge | Original finding resolved | No | Yes, residual controls | Yes, residual controls |
+| SEC-P3-002 Database statement deadlines | Medium | High for source, unknown at provider | Original finding resolved | No | Yes, residual controls | Yes, residual controls |
 | SEC-P3-003 Founder Center browser isolation | Low | High for source | No | No | No | Yes for hosted staff functionality |
 | SEC-P3-004 Gradle wrapper version drift | Low | High | No | No | Resolved for this finding | Resolved for this finding |
 | SEC-P3-005 Brand icon distribution rights | Informational | High for packaging, unknown for rights | No | No | No | Yes if artwork is retained |
@@ -61,8 +61,17 @@ The historical finding descriptions above record P3-T025 observations. D148 auth
 
 | Finding | Hosted evidence and recommendation | Residual gates |
 |---|---|---|
-| SEC-P3-001 | Local remediation accepted under D149. Owner-supplied Render checkout and startup evidence confirms the exact implementation was deployed. Three independent HTTPS probes verified normal public behavior. The supplied log interval showed no unexpected 429, 503 or readiness failure. Recommend closing the original foundation finding at final acceptance. Status remains Open pending that decision. | Effective provider-edge limits and authentication-specific rate limits with trusted per-client attribution remain activation requirements. Hosted thresholds and a continuous 15-minute observation window were not verified. [Authentication prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md). |
-| SEC-P3-002 | Local server-side cancellation, hosted session-pooler initialization on two simultaneous connections and a replacement, and fail-closed startup of the exact deployed candidate were verified at their respective scopes. Recommend closing the original runtime deadline finding at final acceptance. Status remains Open pending that decision. | Deployed sessions were not directly queried and provider-internal TLS remains unknown. Existing authentication activation and provider verification gates stay in force. [Database controls](DATABASE_RESOURCE_PROTECTION.md). |
+| SEC-P3-001 | Local remediation accepted under D149. Owner-supplied Render checkout and startup evidence confirms the exact implementation was deployed. Three independent HTTPS probes verified normal public behavior. The supplied log interval showed no unexpected 429, 503 or readiness failure. Closed under D150 for the original foundation finding. | Effective provider-edge limits and authentication-specific rate limits with trusted per-client attribution remain activation requirements. Hosted thresholds and a continuous 15-minute observation window were not verified. [Authentication prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md). |
+| SEC-P3-002 | Local server-side cancellation, hosted session-pooler initialization on two simultaneous connections and a replacement, and fail-closed startup of the exact deployed candidate were verified at their respective scopes. Closed under D150 for the original runtime deadline finding. | Deployed sessions were not directly queried and provider-internal TLS remains unknown. Existing authentication activation and provider verification gates stay in force. [Database controls](DATABASE_RESOURCE_PROTECTION.md). |
 | SEC-P3-004 | Closed under D149. | Other release gates remain. |
 
-SEC-P3-003 and SEC-P3-005 through SEC-P3-008 retain their existing gates, including the provider rollout and transport verification under SEC-P3-007 and provider and backend authentication enforcement under SEC-P3-008. RISK-025 and AUD-001–003 remain in effect. The closure recommendations apply to the completed remediations and grant no activation authority. [Rollout evidence](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).
+SEC-P3-003 and SEC-P3-005 through SEC-P3-008 retain their existing gates, including the provider rollout and transport verification under SEC-P3-007 and provider and backend authentication enforcement under SEC-P3-008. RISK-025 and AUD-001–003 remain in effect. The closures apply to the completed remediations and grant no activation authority. [Rollout evidence](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).
+
+### Residual requirements after D150 closure
+
+| Requirement | Tracking and gate |
+|---|---|
+| Provider-edge resource limits and reliable client attribution | SEC-P3-007 and the P4 prerequisites. Verify actual edge limits and trusted attribution before restricted authentication activation. Preserve process-local limits. |
+| Authentication endpoint rate limits | SEC-P3-008 and the P4 prerequisites. Establish endpoint-specific and per-client abuse controls before a real authentication request. |
+| Direct deployed database session inspection and provider-internal TLS | SEC-P3-007 and the database protection record. Obtain separate authorization as applicable. Preserve the transport uncertainty and the difference between preflight and deployed startup evidence. |
+| Extended readiness and operational monitoring | SEC-P3-007 and rollout evidence. The supplied monitoring interval was approximately 78 seconds. Verify a defined longer window as part of activation readiness. |
