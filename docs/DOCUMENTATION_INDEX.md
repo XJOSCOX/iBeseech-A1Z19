@@ -240,7 +240,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P4 legal discovery and eligibility](P4_LEGAL_DISCOVERY_AND_ELIGIBILITY.md)
 - [P4-T005 migration handoff](P4_T005_MIGRATION_HANDOFF.md)
 - [P4-T005 hosted migration evidence](P4_T005_HOSTED_MIGRATION_EVIDENCE.md)
-- [P4-T005 task record](Tasks/In%20Progress/P4-T005.md)
+- [P4-T005 task record](Tasks/Completed/P4-T005.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
 - [Restricted password backend and secure sessions](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md)
 - [Account, identity and admission foundation](P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md)

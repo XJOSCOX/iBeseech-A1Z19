@@ -1,6 +1,6 @@
 # P4-T005 Hosted Development Migration Evidence
 
-[D180](DECISION_REGISTER.md) authorizes the three exact migrations and their Prisma history after safety checks. [P4-T004A](Tasks/Completed/P4-T004A.md) closed under D179. Its closure was verified on origin/main at acb401357c0bebb4fa720ad927307b1190504832 before registration. [P4-T005](Tasks/In%20Progress/P4-T005.md) is Awaiting Review.
+[D180](DECISION_REGISTER.md) authorizes the three exact migrations and their Prisma history after safety checks. [P4-T004A](Tasks/Completed/P4-T004A.md) closed under D179. Its closure was verified on origin/main at acb401357c0bebb4fa720ad927307b1190504832 before registration. [P4-T005](Tasks/Completed/P4-T005.md) is Completed under D181 within the documented evidence scope.
 
 ## Hosted target and preflight
 

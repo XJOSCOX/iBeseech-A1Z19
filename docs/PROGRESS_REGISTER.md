@@ -164,6 +164,8 @@ P4-T004A is Awaiting Review under D178. Local fixtures verify legal discovery, n
 
 D179 records independent review and explicit acceptance of [P4-T004A](Tasks/Completed/P4-T004A.md). P4 is six of thirteen tasks completed, with zero active tasks at closure.
 
-D180 individually authorizes [P4-T005](Tasks/In%20Progress/P4-T005.md) after verified D179 closure. Hosted execution is conditional on the approved target, safety checks and verified recovery. T006 remains unregistered.
+D180 individually authorizes [P4-T005](Tasks/Completed/P4-T005.md) after verified D179 closure. Hosted execution is conditional on the approved target, safety checks and verified recovery. T006 remains unregistered.
 
 D180 execution passed on the dedicated Development database. Three Prisma history entries and eleven empty forced-RLS tables were verified. Backup recovery, role boundaries and post-migration API readiness passed. P4-T005 is Awaiting Review. P4 remains six of thirteen tasks complete, and T006 is unregistered. [Hosted evidence](P4_T005_HOSTED_MIGRATION_EVIDENCE.md).
+
+D181 closes [P4-T005](Tasks/Completed/P4-T005.md) after independent documentation review and explicit owner acceptance. Seven of thirteen P4 tasks are complete, with zero active implementation tasks at closure.
