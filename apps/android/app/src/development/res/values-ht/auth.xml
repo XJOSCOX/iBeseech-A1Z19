@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email_intro">Antre imèl ou pou kontinye ak yon modpas.</string>
+    <string name="auth_continue">Kontinye ak imèl</string>
+    <string name="auth_choose">Chwazi kijan pou w kontinye.</string>
+    <string name="auth_sign_in">Konekte</string>
+    <string name="auth_create">Kreye yon kont</string>
+    <string name="auth_password_title">Antre modpas ou</string>
+    <string name="auth_password">Modpas</string>
+    <string name="auth_create_title">Kreye modpas ou</string>
+    <string name="auth_confirm_password">Konfime modpas ou</string>
+    <string name="auth_legal_required">Enskripsyon mande règleman aktyèl ki apwouve. Konekte si w deja gen yon kont.</string>
+    <string name="auth_rule_length">Omwen 8 karaktè</string>
+    <string name="auth_rule_bytes">Pa plis pase 72 oktè UTF-8</string>
+    <string name="auth_rule_upper">Yon lèt majiskil</string>
+    <string name="auth_rule_lower">Yon lèt miniskil</string>
+    <string name="auth_rule_number">Yon nimewo</string>
+    <string name="auth_rule_symbol">Yon senbòl</string>
+    <string name="auth_rule_match">Modpas yo menm</string>
+    <string name="auth_rule_pending">Obligatwa: %1$s</string>
+    <string name="auth_rule_met">Ranpli: %1$s</string>
+    <string name="auth_verified">Sesyon an verifye</string>
+    <string name="auth_member_limited">Fonksyon pou manm yo pa disponib kounye a.</string>
+    <string name="auth_sign_out">Dekonekte</string>
+    <string name="auth_sign_out_all">Dekonekte sou tout aparèy</string>
+    <string name="auth_sign_out_confirm">Fèmen tout sesyon pou kont sa a?</string>
+    <string name="auth_signout_uncertain">Ou dekonekte sou aparèy sa a. Nou pa t kapab konfime dekoneksyon an sou sèvè a.</string>
+    <string name="auth_no_methods">Pa gen metòd koneksyon ki disponib kounye a.</string>
+    <string name="auth_retry">Eseye ankò</string>
+    <string name="auth_timeout">Demann nan pran twòp tan. Eseye ankò.</string>
+    <string name="auth_network">Tcheke koneksyon ou epi eseye ankò.</string>
+    <string name="auth_invalid">Nou pa t kapab verifye repons lan. Eseye ankò.</string>
+    <string name="auth_denied">Nou pa t kapab konekte ou oswa verifye sesyon an.</string>
+    <string name="auth_rate_limited">Twòp tantativ. Tann yon ti tan epi eseye ankò.</string>
+    <string name="auth_unavailable">Sèvis sa a pa disponib pou kounye a.</string>
+</resources>

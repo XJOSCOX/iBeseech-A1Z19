@@ -102,7 +102,7 @@ P3-T020 and P3-T021 are Awaiting Review in D135. Twenty tasks are Completed and 
 
 D136 closed P3-T020 and P3-T021 with owner acceptance of the recorded emulator and regression evidence. Twenty-two tasks were Completed and zero active at closure. Individual physical-phone checks, qualified language review and final branding remain unconfirmed.
 
-D137 inserted P3-T021A without renumbering. D138 superseded draft-change reset with installation-level completion. D139 records explicit acceptance and closure, with 23 completed tasks and zero active tasks at that checkpoint. Android JVM, API 36 instrumentation, backend regressions, legal byte integrity and an in-place emulator update passed. [Entry evidence](ANDROID_ENTRY_EXPERIENCE.md#validation-on-2026-11-29).
+D137 inserted P3-T021A without renumbering. D138 superseded draft-change reset with installation-level completion. D139 records explicit acceptance and closure, with 23 completed tasks and zero active tasks at that checkpoint. Android JVM, API 36 instrumentation, backend regressions, legal byte integrity and an in-place emulator update passed. [Entry evidence](ANDROID_ENTRY_EXPERIENCE.md#historical-p3-t021a-validation-on-2026-11-29).
 
 D140–D141 establish the local-only Founder Center and authorize P3-T022 then P3-T023. P3-T022 validated both loopback modes and awaits review. P3-T023 may proceed within the same group. [Founder Center foundation](FOUNDER_CENTER_FOUNDATION.md).
 
@@ -151,3 +151,5 @@ D166 approves scoped member session policy, D167 approves the initial operationa
 D169 records independent documentation review and explicit acceptance of [P4-T003](Tasks/Completed/P4-T003.md). Three of eleven P4 tasks are complete and zero are active at the closure checkpoint. Hosted provider enforcement remains unverified.
 
 D170 requires shared production-oriented engineering. D171 supersedes fixed tester admission with configurable Development self-registration under separate activation, and D172 bases visibility on effective authentication. D173 inserts and authorizes [P4-T003A](Tasks/Completed/P4-T003A.md) after verified D169 closure. T003A entered review with 108 passing local checks and disposable restore evidence. D174 records independent review and explicit owner acceptance including environment synchronization. P4 has four of twelve tasks completed, with zero active tasks at closure. T004 remains unregistered until the closure is verified on main.
+
+D175 individually authorizes [P4-T004](Tasks/In%20Progress/P4-T004.md) after verified D174 closure. Four of twelve P4 tasks are completed. T005–T011 remain unregistered.

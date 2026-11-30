@@ -1,8 +1,7 @@
 <resources>
     <string name="entry_email_page_title">Antre adrès imèl ou</string>
-    <string name="entry_email_page_intro">Lè koneksyon disponib, n ap voye yon kòd sis chif pou verifye adrès imèl ou.</string>
     <string name="entry_login_help">Ou bezwen èd?</string>
-    <string name="entry_login_help_message">W ap jwenn èd pou rekipere kont ou ak pou kòd koneksyon isit la. Apèsi devlopman sa a pa ka rekipere kont ni voye kòd.</string>
+    <string name="entry_login_help_message">Rekipere yon kont pa disponib kounye a.</string>
     <string name="entry_welcome_title">Byenveni sou iBeseech</string>
     <string name="entry_welcome_description">Anvan w kontinye, li règleman ki esplike kijan iBeseech fonksyone ak kijan nou trete enfòmasyon w yo.</string>
     <string name="entry_age">Pou granmoun ki gen 18 an oswa plis.</string>
@@ -21,8 +20,6 @@
     <string name="entry_login_google">Kontinye ak Google</string>
     <string name="entry_login_phone">Kontinye ak nimewo telefòn</string>
     <string name="entry_login_next">Pwochen</string>
-    <string name="entry_login_code">Kòd 6 chif</string>
-    <string name="entry_code_preview_notice">Apèsi devlopman. Pa gen imèl ki voye.</string>
     <string name="entry_login_policy_notice">Lè w kontinye, ou dakò ak <annotation policy="terms-of-service">Kondisyon itilizasyon</annotation> nou yo epi ou rekonèt ou pran konesans de <annotation policy="privacy-policy">Règleman sou vi prive</annotation> nou an ak <annotation policy="cookie-policy">Règleman sou bonbon</annotation> nou an.</string>
     <string name="entry_open_preview">Louvri apèsi devlopman an</string>
     <string name="entry_back">Tounen</string>

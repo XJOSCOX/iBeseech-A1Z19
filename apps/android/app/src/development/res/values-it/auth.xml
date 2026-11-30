@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email_intro">Inserisci la tua email per continuare con una password.</string>
+    <string name="auth_continue">Continua con email</string>
+    <string name="auth_choose">Scegli come continuare.</string>
+    <string name="auth_sign_in">Accedi</string>
+    <string name="auth_create">Crea un account</string>
+    <string name="auth_password_title">Inserisci la tua password</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_create_title">Crea la tua password</string>
+    <string name="auth_confirm_password">Conferma la password</string>
+    <string name="auth_legal_required">La registrazione richiede informative aggiornate e approvate. Accedi se hai già un account.</string>
+    <string name="auth_rule_length">Almeno 8 caratteri</string>
+    <string name="auth_rule_bytes">Al massimo 72 byte UTF-8</string>
+    <string name="auth_rule_upper">Una lettera maiuscola</string>
+    <string name="auth_rule_lower">Una lettera minuscola</string>
+    <string name="auth_rule_number">Un numero</string>
+    <string name="auth_rule_symbol">Un simbolo</string>
+    <string name="auth_rule_match">Le password coincidono</string>
+    <string name="auth_rule_pending">Richiesto: %1$s</string>
+    <string name="auth_rule_met">Soddisfatto: %1$s</string>
+    <string name="auth_verified">Sessione verificata</string>
+    <string name="auth_member_limited">Le funzionalità per i membri sono al momento indisponibili.</string>
+    <string name="auth_sign_out">Esci</string>
+    <string name="auth_sign_out_all">Esci da tutti i dispositivi</string>
+    <string name="auth_sign_out_confirm">Terminare tutte le sessioni di questo account?</string>
+    <string name="auth_signout_uncertain">Sei uscito da questo dispositivo. Non abbiamo potuto confermare la disconnessione sul server.</string>
+    <string name="auth_no_methods">Al momento non è disponibile alcun metodo di accesso.</string>
+    <string name="auth_retry">Riprova</string>
+    <string name="auth_timeout">La richiesta ha impiegato troppo tempo. Riprova.</string>
+    <string name="auth_network">Controlla la connessione e riprova.</string>
+    <string name="auth_invalid">Non abbiamo potuto verificare la risposta. Riprova.</string>
+    <string name="auth_denied">Non abbiamo potuto accedere o verificare la sessione.</string>
+    <string name="auth_rate_limited">Troppi tentativi. Attendi e riprova.</string>
+    <string name="auth_unavailable">Il servizio è temporaneamente indisponibile.</string>
+</resources>

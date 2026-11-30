@@ -35,7 +35,7 @@ class EntryResponsiveTest {
                 FoundationLocale(AppLanguage.ENGLISH) {
                     IbeseechTheme {
                         Box(Modifier.requiredSize(320.dp, 360.dp)) {
-                            LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {})
+                            LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = SyntheticEntryAuth)
                         }
                     }
                 }

@@ -16,7 +16,7 @@ This table preserves the historical D157 confirmation before D171 and D172. The 
 | `PHONE_CONFIRMATION_AVAILABLE` | `false` | `false` |
 | `PUBLIC_REGISTRATION_ALLOWED` | `false` | `false` |
 
-Production prohibits password grants and password enrollment independently of all flags. Unapproved OTP and recovery paths remain blocked at the provider and backend. Android presentation is independent of server method availability. [Entry experience](ANDROID_ENTRY_EXPERIENCE.md#future-p4-routing).
+Production prohibits password grants and password enrollment independently of all flags. Unapproved OTP and recovery paths remain blocked at the provider and backend. D172 makes backend effective availability authoritative for Android method visibility. [Entry experience](ANDROID_ENTRY_EXPERIENCE.md#authentication-availability-and-routing).
 
 P3-T004 documents how to use the existing configuration contract with the dedicated hosted Development project. Keep TLS on both database roles and place live values only in the ignored local file. Redacted validation passed for both database roles and both Supabase key profiles. [Local credential handling](SUPABASE_DEVELOPMENT_SETUP.md#local-credentials-after-creation).
 
@@ -107,7 +107,7 @@ P3-T011 requires strict `HOSTED_LISTENER_ENABLED=true` together with explicit `A
 
 D157 defines the [intended Development states](#d157--intended-development-authentication-states) and retains independent password and OTP control. [Method and provider enforcement gates](AUTHENTICATION_SPECIFICATION.md#d157--current-authentication-sequence).
 
-P3-T021A uses separate nonsecret Android build inputs to hide or display each unavailable Facebook, Google and phone method independently. Both supported values keep the method inactive. These inputs come from Gradle properties or process environment variables, and they control only the Development preview. [Android method display configuration](ANDROID_ENTRY_EXPERIENCE.md#unavailable-method-display).
+P4-T004 removes the historical Android build-time presentation controls. The Android client consumes the effective backend booleans under D172. [Android method display configuration](ANDROID_ENTRY_EXPERIENCE.md#authentication-availability-and-routing).
 
 D140 keeps the separate Founder Center at 127.0.0.1:3200 for both local commands. Its validated build configuration exposes only the Local preview identity. The server API and database are disconnected; no browser credential configuration applies. [Founder Center configuration](FOUNDER_CENTER_FOUNDATION.md).
 

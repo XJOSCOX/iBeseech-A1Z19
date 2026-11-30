@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email_intro">Saisissez votre adresse e-mail pour continuer avec un mot de passe.</string>
+    <string name="auth_continue">Continuer avec une adresse e-mail</string>
+    <string name="auth_choose">Choisissez comment continuer.</string>
+    <string name="auth_sign_in">Se connecter</string>
+    <string name="auth_create">Créer un compte</string>
+    <string name="auth_password_title">Saisissez votre mot de passe</string>
+    <string name="auth_password">Mot de passe</string>
+    <string name="auth_create_title">Créez votre mot de passe</string>
+    <string name="auth_confirm_password">Confirmer le mot de passe</string>
+    <string name="auth_legal_required">La création de compte exige des politiques approuvées à jour. Connectez-vous si vous avez déjà un compte.</string>
+    <string name="auth_rule_length">Au moins 8 caractères</string>
+    <string name="auth_rule_bytes">Au plus 72 octets UTF-8</string>
+    <string name="auth_rule_upper">Une majuscule</string>
+    <string name="auth_rule_lower">Une minuscule</string>
+    <string name="auth_rule_number">Un chiffre ou nombre</string>
+    <string name="auth_rule_symbol">Un symbole</string>
+    <string name="auth_rule_match">Les mots de passe correspondent</string>
+    <string name="auth_rule_pending">Exigé : %1$s</string>
+    <string name="auth_rule_met">Respecté : %1$s</string>
+    <string name="auth_verified">Session vérifiée</string>
+    <string name="auth_member_limited">Les fonctionnalités membres sont indisponibles pour le moment.</string>
+    <string name="auth_sign_out">Se déconnecter</string>
+    <string name="auth_sign_out_all">Se déconnecter de tous les appareils</string>
+    <string name="auth_sign_out_confirm">Mettre fin à toutes les sessions de ce compte ?</string>
+    <string name="auth_signout_uncertain">Vous êtes déconnecté de cet appareil. La déconnexion côté serveur reste à confirmer.</string>
+    <string name="auth_no_methods">Aucun moyen de connexion disponible pour le moment.</string>
+    <string name="auth_retry">Réessayer</string>
+    <string name="auth_timeout">La demande a pris trop de temps. Réessayez.</string>
+    <string name="auth_network">Vérifiez votre connexion et réessayez.</string>
+    <string name="auth_invalid">Impossible de vérifier la réponse. Réessayez.</string>
+    <string name="auth_denied">Impossible de vous connecter ou de vérifier la session.</string>
+    <string name="auth_rate_limited">Trop de tentatives. Patientez avant de réessayer.</string>
+    <string name="auth_unavailable">Ce service est temporairement indisponible.</string>
+</resources>

@@ -13,9 +13,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -32,8 +35,9 @@ internal fun FoundationTextField(
     error: String? = null,
     shape: Shape = MaterialTheme.shapes.medium,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    autofill: ContentType? = null,
 ) {
-    FoundationField(value, onChange, label, enabled, error, shape, keyboardOptions = keyboardOptions)
+    FoundationField(value, onChange, label, enabled, error, shape, keyboardOptions = keyboardOptions, autofill = autofill)
 }
 
 @Composable
@@ -44,6 +48,7 @@ internal fun FoundationPasswordField(
     enabled: Boolean = true,
     error: String? = null,
     shape: Shape = MaterialTheme.shapes.medium,
+    autofill: ContentType = ContentType.Password,
 ) {
     var visible by remember { mutableStateOf(false) }
     FoundationField(
@@ -55,6 +60,7 @@ internal fun FoundationPasswordField(
         shape,
         transformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        autofill = autofill,
         action = {
             FoundationIconButton(
                 icon = painterResource(if (visible) R.drawable.foundation_visibility_off else R.drawable.foundation_visibility),
@@ -76,6 +82,7 @@ private fun FoundationField(
     shape: Shape,
     transformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    autofill: ContentType? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
     val disabled = LocalFeedbackColors.current.disabledText
@@ -91,7 +98,10 @@ private fun FoundationField(
         visualTransformation = transformation,
         singleLine = true,
         shape = shape,
-        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = DesignTokens.touchTarget),
+        modifier =
+            Modifier.fillMaxWidth().sizeIn(minHeight = DesignTokens.touchTarget).semantics {
+                if (autofill != null) contentType = autofill
+            },
         colors =
             OutlinedTextFieldDefaults.colors(
                 disabledTextColor = disabled,

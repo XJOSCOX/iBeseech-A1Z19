@@ -1,0 +1,184 @@
+package com.ibeseech.app
+
+import com.ibeseech.app.feature.entry.ActiveSession
+import com.ibeseech.app.feature.entry.AuthException
+import com.ibeseech.app.feature.entry.AuthFailure
+import com.ibeseech.app.feature.entry.Availability
+import com.ibeseech.app.feature.entry.EmailContinuation
+import com.ibeseech.app.feature.entry.EntryAuthApi
+import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.PasswordRequirement
+import com.ibeseech.app.feature.entry.SessionCredentials
+import com.ibeseech.app.feature.entry.SessionStorage
+import com.ibeseech.app.feature.entry.unmetPasswordRequirements
+import com.ibeseech.app.feature.entry.validEntryEmail
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+import java.util.UUID
+
+class EntryAuthTest {
+    @Test
+    fun validatesEscapedAndMalformedEmails() {
+        assertTrue(validEntryEmail("  valid@example.test  "))
+        assertFalse(validEntryEmail("split address@example.test"))
+        assertFalse(validEntryEmail("person@example"))
+        assertFalse(validEntryEmail("${"a".repeat(250)}@example.test"))
+    }
+
+    @Test
+    fun validatesUnicodeCodePointsAndByteLimits() {
+        val valid = "\u00C9\u00E9\u2167!\uD83D\uDE00abc"
+        assertEquals(emptySet<PasswordRequirement>(), unmetPasswordRequirements(valid, valid))
+        val short = "\u00C9\u00E9\u2167!\uD83D\uDE00ab"
+        assertEquals(setOf(PasswordRequirement.Length), unmetPasswordRequirements(short, short))
+        val limit = "Aa1!" + "\uD83D\uDE00".repeat(17)
+        assertTrue(unmetPasswordRequirements(limit, limit).isEmpty())
+        assertEquals(setOf(PasswordRequirement.Bytes, PasswordRequirement.Match), unmetPasswordRequirements(limit + " ", limit))
+        assertTrue(PasswordRequirement.Symbol in unmetPasswordRequirements("Valid123", "Valid123"))
+    }
+
+    @Test
+    fun signInPassesExistingPasswordUnchangedAndPersistsOnlyAfterVerification() =
+        runBlocking {
+            val storage = MemoryStorage()
+            val api = AuthFixture()
+            val original = " x "
+            val result = EntrySessions(api, storage).signIn("member@example.test", original)
+            assertEquals(original, api.passwordReceived)
+            assertEquals(api.current.sessionId, result.sessionId)
+            assertEquals(api.current, storage.record)
+            assertEquals("SessionCredentials(redacted)", storage.record.toString())
+        }
+
+    @Test
+    fun concurrentRestorationSerializesAndRotatesOnce() =
+        runBlocking {
+            val api = AuthFixture()
+            val old = api.current.copy(accessExpiresAt = Instant.now().minusSeconds(2).toString())
+            val storage = MemoryStorage(old)
+            val sessions = EntrySessions(api, storage)
+            val first = async { sessions.restore() }
+            val second = async { sessions.restore() }
+            assertEquals(first.await(), second.await())
+            assertEquals(1, api.refreshes)
+            assertEquals(api.current, storage.record)
+            assertTrue(old.refreshToken != storage.record?.refreshToken)
+        }
+
+    @Test
+    fun revokedAndExpiredSessionsDoNotRestore() =
+        runBlocking {
+            val api = AuthFixture()
+            val storage = MemoryStorage(api.current)
+            val sessions = EntrySessions(api, storage)
+            api.denied = true
+            assertNull(sessions.restore())
+            assertNull(storage.record)
+            storage.record =
+                api.current.copy(
+                    accessExpiresAt = Instant.now().minusSeconds(2).toString(),
+                    sessionExpiresAt = Instant.now().minusSeconds(1).toString(),
+                )
+            assertNull(sessions.restore())
+            assertEquals(0, api.refreshes)
+        }
+
+    @Test
+    fun uncertainRefreshDoesNotRetryAnAmbiguouslySpentCredential() =
+        runBlocking {
+            val api = AuthFixture().apply { interrupted = true }
+            val storage = MemoryStorage(api.current.copy(accessExpiresAt = Instant.now().minusSeconds(2).toString()))
+            val sessions = EntrySessions(api, storage)
+            val error = runCatching { sessions.restore() }.exceptionOrNull() as AuthException
+            assertEquals(AuthFailure.Timeout, error.reason)
+            assertNull(storage.record)
+            assertNull(sessions.restore())
+            assertEquals(1, api.refreshes)
+        }
+
+    @Test
+    fun currentAndAccountWideSignOutClearLocalCredentialsBeforeConfirmation() =
+        runBlocking {
+            val api = AuthFixture()
+            val storage = MemoryStorage(api.current)
+            val sessions = EntrySessions(api, storage)
+            assertTrue(sessions.signOut(false))
+            assertNull(storage.record)
+            storage.record = api.current
+            api.interrupted = true
+            assertFalse(sessions.signOut(true))
+            assertNull(storage.record)
+            assertEquals(listOf(false, true), api.signOuts)
+            assertNull(sessions.restore())
+        }
+
+    private class MemoryStorage(
+        var record: SessionCredentials? = null,
+    ) : SessionStorage {
+        override fun read() = record
+
+        override fun replace(credentials: SessionCredentials) {
+            record = credentials
+        }
+
+        override fun clear() {
+            record = null
+        }
+    }
+
+    private class AuthFixture : EntryAuthApi {
+        private val accountId = UUID.randomUUID().toString()
+        var current =
+            SessionCredentials(
+                "synthetic-access",
+                "synthetic-refresh",
+                UUID.randomUUID().toString(),
+                Instant.now().plusSeconds(900).toString(),
+                Instant.now().plusSeconds(3600).toString(),
+            )
+        var passwordReceived: String? = null
+        var denied = false
+        var interrupted = false
+        var refreshes = 0
+        val signOuts = mutableListOf<Boolean>()
+
+        override fun availability() = Availability(true, false, false, false, false)
+
+        override fun email(address: String) = EmailContinuation("credentials", "auth.continue_with_email", true, false)
+
+        override fun signIn(
+            address: String,
+            password: String,
+        ): SessionCredentials {
+            passwordReceived = password
+            return current
+        }
+
+        override fun restore(access: String): ActiveSession {
+            if (denied || access != current.accessToken) throw AuthException(AuthFailure.Denied)
+            return ActiveSession("active", accountId, current.sessionId, current.sessionExpiresAt)
+        }
+
+        override fun refresh(refresh: String): SessionCredentials {
+            refreshes++
+            if (interrupted) throw AuthException(AuthFailure.Timeout)
+            if (refresh != current.refreshToken) throw AuthException(AuthFailure.Denied)
+            current = current.copy(accessToken = "rotated-access", refreshToken = "rotated-refresh")
+            return current
+        }
+
+        override fun signOut(
+            access: String,
+            all: Boolean,
+        ) {
+            signOuts.add(all)
+            if (interrupted) throw AuthException(AuthFailure.Network)
+        }
+    }
+}

@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -83,19 +82,8 @@ class EntryExperienceTest {
         val toolbar = compose.onNodeWithTag("entry-toolbar").getBoundsInRoot()
         val pageStart = toolbar.left.value
         compose.onNodeWithText("Continue with email").assertIsEnabled()
-        val unavailableMethods =
-            listOf(
-                Triple("facebook", "Continue with Facebook", BuildConfig.PREVIEW_AUTH_FACEBOOK_VISIBLE),
-                Triple("google", "Continue with Google", BuildConfig.PREVIEW_AUTH_GOOGLE_VISIBLE),
-                Triple("phone", "Continue with phone number", BuildConfig.PREVIEW_AUTH_PHONE_VISIBLE),
-            )
-        for ((method, label, visible) in unavailableMethods) {
-            val button = compose.onNodeWithTag("entry-login-" + method)
-            if (visible) {
-                button.assertIsNotEnabled().assertTextContains(label)
-            } else {
-                button.assertDoesNotExist()
-            }
+        for (method in listOf("facebook", "google", "phone")) {
+            compose.onNodeWithTag("entry-login-" + method).assertDoesNotExist()
         }
         for (id in PolicyId.entries) {
             compose.onNodeWithTag("entry-policy-" + id.identifier).assertDoesNotExist()
@@ -123,10 +111,10 @@ class EntryExperienceTest {
     }
 
     @Test
-    fun emailPreviewAcceptsSixDigitsAndBackReturnsThroughEachStep() {
+    fun syntheticEmailOpensPasswordWithClosedRegistration() {
         completeWelcome()
         compose.clickEntry("entry-login-help")
-        compose.onNodeWithText("Account recovery and help with sign-in codes", substring = true).assertExists()
+        compose.onNodeWithText("Account recovery is currently unavailable", substring = true).assertExists()
         compose.onNodeWithText("Close").performClick()
         val toolbar = compose.onNodeWithTag("entry-toolbar").getBoundsInRoot()
         compose.clickEntry("entry-login-email")
@@ -149,24 +137,17 @@ class EntryExperienceTest {
         email.performScrollTo().performTextReplacement("preview@example.test")
         next.assertIsEnabled()
         compose.clickEntry("entry-login-next")
-        compose.onNodeWithTag("entry-code-page").assertExists()
-        compose.onNodeWithText("Development preview. No email is sent.").assertExists()
-        email.assertDoesNotExist()
-        val code = compose.onNode(hasSetTextAction() and hasText("6-digit code"))
-        code.performScrollTo().performTextReplacement("12a34567")
-        code.assertTextContains("123456")
+        compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-password-page") }
+        compose.onNodeWithText("6-digit code").assertDoesNotExist()
+        compose.onNodeWithTag("entry-create").assertDoesNotExist()
+        compose.onNodeWithText("preview@example.test").assertExists()
         compose.clickEntry("entry-login-back")
-        email.assertTextContains("preview@example.test")
-        compose.clickEntry("entry-login-next")
-        compose.onNode(hasSetTextAction() and hasText("123456")).assertDoesNotExist()
-        pressBack()
-        // Android may dismiss the IME before dispatching Back to the entry screen.
-        if (compose.hasEntryNode("entry-code-page")) pressBack()
         compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-email-page") }
         email.assertExists()
         compose.clickEntry("entry-login-back")
         compose.onNodeWithTag("entry-login-email").assertIsEnabled()
         compose.activityRule.scenario.recreate()
+        compose.waitUntil(timeoutMillis = 10_000) { compose.hasEntryNode("entry-login-email") }
         compose.clickEntry("entry-login-email")
         compose.onNode(hasSetTextAction() and hasText("preview@example.test")).assertDoesNotExist()
     }

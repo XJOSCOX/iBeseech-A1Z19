@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email_intro">Gib deine E-Mail-Adresse ein, um mit einem Passwort fortzufahren.</string>
+    <string name="auth_continue">Mit E-Mail fortfahren</string>
+    <string name="auth_choose">Wähle, wie du fortfahren möchtest.</string>
+    <string name="auth_sign_in">Anmelden</string>
+    <string name="auth_create">Konto erstellen</string>
+    <string name="auth_password_title">Gib dein Passwort ein</string>
+    <string name="auth_password">Passwort</string>
+    <string name="auth_create_title">Erstelle dein Passwort</string>
+    <string name="auth_confirm_password">Passwort bestätigen</string>
+    <string name="auth_legal_required">Für die Registrierung sind aktuelle genehmigte Richtlinien erforderlich. Melde dich an, wenn du bereits ein Konto hast.</string>
+    <string name="auth_rule_length">Mindestens 8 Zeichen</string>
+    <string name="auth_rule_bytes">Höchstens 72 UTF-8-Bytes</string>
+    <string name="auth_rule_upper">Ein Großbuchstabe</string>
+    <string name="auth_rule_lower">Ein Kleinbuchstabe</string>
+    <string name="auth_rule_number">Eine Zahl</string>
+    <string name="auth_rule_symbol">Ein Symbol</string>
+    <string name="auth_rule_match">Passwörter stimmen überein</string>
+    <string name="auth_rule_pending">Erforderlich: %1$s</string>
+    <string name="auth_rule_met">Erfüllt: %1$s</string>
+    <string name="auth_verified">Sitzung bestätigt</string>
+    <string name="auth_member_limited">Funktionen für Mitglieder sind derzeit nicht verfügbar.</string>
+    <string name="auth_sign_out">Abmelden</string>
+    <string name="auth_sign_out_all">Auf allen Geräten abmelden</string>
+    <string name="auth_sign_out_confirm">Alle Sitzungen für dieses Konto beenden?</string>
+    <string name="auth_signout_uncertain">Auf diesem Gerät abgemeldet. Die Abmeldung auf dem Server konnte nicht bestätigt werden.</string>
+    <string name="auth_no_methods">Zurzeit sind keine Anmeldemethoden verfügbar.</string>
+    <string name="auth_retry">Erneut versuchen</string>
+    <string name="auth_timeout">Die Anfrage hat zu lange gedauert. Versuche es erneut.</string>
+    <string name="auth_network">Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="auth_invalid">Die Antwort konnte nicht überprüft werden. Versuche es erneut.</string>
+    <string name="auth_denied">Anmeldung oder Sitzungsprüfung fehlgeschlagen.</string>
+    <string name="auth_rate_limited">Zu viele Versuche. Warte einen Moment und versuche es erneut.</string>
+    <string name="auth_unavailable">Dieser Dienst ist vorübergehend nicht verfügbar.</string>
+</resources>

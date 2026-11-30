@@ -23,3 +23,7 @@ Edit the authoritative Markdown only as authorized, then rebuild `developmentDeb
 One native Compose viewer handles all three documents. It shows draft version, actual content language, headings, paragraphs, ordered and unordered items, emphasis, tables and dividers. Text scales and wraps, and the Cookie Policy table scrolls horizontally within the vertically scrolling viewer. The Markdown renderer interprets only the supported text syntax. Links, HTML, code and image markup remain inert text, with no execution, WebView or remote resource loading. Viewers can be exited at any point.
 
 The registry looks up the requested language first and then English. Only English policy content currently ships. All eight locales have translated controls and explicit content-language or fallback labels. The interface translations and the policy text remain subject to qualified review. [Entry behavior](ANDROID_ENTRY_EXPERIENCE.md).
+
+## P4 Android registration boundary
+
+The bundled verified files remain drafts for the Welcome and Login reader. Android cannot derive the server’s current approved policy references, language, exact digests or required receipt kinds from these drafts. P4-T004 keeps registration submission closed until a separately authorized discovery and presentation contract can establish that evidence. Installation-level Welcome completion, mandatory account receipts and optional consent remain independent. [Android authentication](P4_ANDROID_AUTHENTICATION.md).

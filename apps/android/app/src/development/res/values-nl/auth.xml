@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email_intro">Vul je e-mailadres in om door te gaan met een wachtwoord.</string>
+    <string name="auth_continue">Doorgaan met e-mail</string>
+    <string name="auth_choose">Kies hoe je wilt doorgaan.</string>
+    <string name="auth_sign_in">Inloggen</string>
+    <string name="auth_create">Account aanmaken</string>
+    <string name="auth_password_title">Vul je wachtwoord in</string>
+    <string name="auth_password">Wachtwoord</string>
+    <string name="auth_create_title">Maak je wachtwoord aan</string>
+    <string name="auth_confirm_password">Bevestig je wachtwoord</string>
+    <string name="auth_legal_required">Voor registratie zijn actuele goedgekeurde beleidsdocumenten vereist. Log in als je al een account hebt.</string>
+    <string name="auth_rule_length">Minstens 8 tekens</string>
+    <string name="auth_rule_bytes">Maximaal 72 UTF-8-bytes</string>
+    <string name="auth_rule_upper">Een hoofdletter</string>
+    <string name="auth_rule_lower">Een kleine letter</string>
+    <string name="auth_rule_number">Een cijfer of getal</string>
+    <string name="auth_rule_symbol">Een symbool</string>
+    <string name="auth_rule_match">Wachtwoorden komen overeen</string>
+    <string name="auth_rule_pending">Vereist: %1$s</string>
+    <string name="auth_rule_met">Voldaan: %1$s</string>
+    <string name="auth_verified">Sessie geverifieerd</string>
+    <string name="auth_member_limited">Functies voor leden zijn momenteel niet beschikbaar.</string>
+    <string name="auth_sign_out">Uitloggen</string>
+    <string name="auth_sign_out_all">Uitloggen op alle apparaten</string>
+    <string name="auth_sign_out_confirm">Alle sessies voor dit account beëindigen?</string>
+    <string name="auth_signout_uncertain">Uitgelogd op dit apparaat. Uitloggen op de server kon niet worden bevestigd.</string>
+    <string name="auth_no_methods">Er zijn momenteel geen inlogmethoden beschikbaar.</string>
+    <string name="auth_retry">Opnieuw proberen</string>
+    <string name="auth_timeout">Het verzoek duurde te lang. Probeer het opnieuw.</string>
+    <string name="auth_network">Controleer je verbinding en probeer opnieuw.</string>
+    <string name="auth_invalid">Het antwoord kon niet worden geverifieerd. Probeer het opnieuw.</string>
+    <string name="auth_denied">Inloggen of sessiecontrole is mislukt.</string>
+    <string name="auth_rate_limited">Te veel pogingen. Wacht even en probeer opnieuw.</string>
+    <string name="auth_unavailable">Deze dienst is tijdelijk niet beschikbaar.</string>
+</resources>

@@ -1,7 +1,5 @@
 package com.ibeseech.app.feature.entry
 
-import android.util.Patterns
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -26,9 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -46,8 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,7 +49,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -65,7 +58,6 @@ import com.ibeseech.app.R
 import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
-import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
@@ -125,7 +117,7 @@ internal fun EntryPanel(
 }
 
 @Composable
-private fun EntryVersionFooter() {
+internal fun EntryVersionFooter() {
     val configuration = AppConfiguration.current
     Text(
         stringResource(R.string.entry_app_version, configuration.versionName, configuration.versionCode),
@@ -188,134 +180,7 @@ internal fun WelcomeScreen(
 }
 
 @Composable
-internal fun LoginPreview(
-    documentsAvailable: Boolean,
-    onPolicy: (PolicyId) -> Unit,
-    onOpenPreview: () -> Unit,
-) {
-    var step by remember { mutableStateOf(LoginStep.Method) }
-    var email by remember { mutableStateOf("") }
-    var code by remember { mutableStateOf("") }
-    var showHelp by rememberSaveable { mutableStateOf(false) }
-    val focus = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    val goBack: () -> Unit = {
-        focus.clearFocus()
-        keyboard?.hide()
-        code = ""
-        if (step == LoginStep.Email) email = ""
-        step = if (step == LoginStep.Code) LoginStep.Email else LoginStep.Method
-    }
-    BackHandler(enabled = step != LoginStep.Method, onBack = goBack)
-
-    when (step) {
-        LoginStep.Method -> {
-            EntryPanel(
-                Modifier.testTag("entry-login"),
-                loginLayout = true,
-                header = { EntryToolbar(onOpenPreview = onOpenPreview.takeIf { documentsAvailable }) },
-                footer = { EntryVersionFooter() },
-            ) { compact ->
-                EntryHeading(R.string.entry_login_title, R.string.entry_login_intro, loginHeadingStyle(compact)) {
-                    EntryLogo(compact, Modifier.testTag("entry-login-logo"))
-                }
-                Column(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, entryControlShape),
-                    verticalArrangement = Arrangement.spacedBy(if (compact) DesignTokens.compact else 12.dp),
-                ) {
-                    LoginAction(R.string.entry_login_email, "entry-login-email", R.drawable.entry_email) { step = LoginStep.Email }
-                    if (BuildConfig.PREVIEW_AUTH_FACEBOOK_VISIBLE) {
-                        LoginAction(R.string.entry_login_facebook, "entry-login-facebook", R.drawable.entry_facebook, brandIcon = true)
-                    }
-                    if (BuildConfig.PREVIEW_AUTH_GOOGLE_VISIBLE) {
-                        LoginAction(R.string.entry_login_google, "entry-login-google", R.drawable.entry_google, brandIcon = true)
-                    }
-                    if (BuildConfig.PREVIEW_AUTH_PHONE_VISIBLE) {
-                        LoginAction(R.string.entry_login_phone, "entry-login-phone", R.drawable.entry_phone)
-                    }
-                }
-                LoginPolicyNotice(onPolicy)
-                FoundationTextButton(
-                    stringResource(R.string.entry_login_help),
-                    { showHelp = true },
-                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("entry-login-help"),
-                )
-            }
-        }
-
-        LoginStep.Email -> {
-            EntryPanel(
-                Modifier.testTag("entry-email-page"),
-                header = { EntryBackToolbar(goBack, "entry-login-back") },
-                footer = {
-                    LoginAction(
-                        R.string.entry_login_next,
-                        "entry-login-next",
-                        onClick =
-                            if (Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
-                                {
-                                    focus.clearFocus()
-                                    keyboard?.hide()
-                                    step = LoginStep.Code
-                                }
-                            } else {
-                                null
-                            },
-                    )
-                },
-            ) {
-                EntryHeading(
-                    R.string.entry_email_page_title,
-                    R.string.entry_email_page_intro,
-                    MaterialTheme.typography.headlineMedium,
-                )
-                FoundationTextField(
-                    email,
-                    { email = it },
-                    stringResource(R.string.entry_email),
-                    shape = entryControlShape,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                )
-            }
-        }
-
-        LoginStep.Code -> {
-            EntryPanel(Modifier.testTag("entry-code-page"), header = { EntryBackToolbar(goBack, "entry-login-back") }) {
-                EntryHeading(
-                    R.string.entry_login_code,
-                    R.string.entry_code_preview_notice,
-                    MaterialTheme.typography.headlineMedium,
-                )
-                FoundationTextField(
-                    code,
-                    { code = it.filter { digit -> digit in '0'..'9' }.take(6) },
-                    stringResource(R.string.entry_login_code),
-                    shape = entryControlShape,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
-            }
-        }
-    }
-    if (showHelp) {
-        AlertDialog(
-            onDismissRequest = { showHelp = false },
-            title = { Text(stringResource(R.string.entry_login_help)) },
-            text = { Text(stringResource(R.string.entry_login_help_message)) },
-            confirmButton = {
-                FoundationTextButton(stringResource(R.string.foundation_close), { showHelp = false })
-            },
-        )
-    }
-}
-
-private enum class LoginStep {
-    Method,
-    Email,
-    Code,
-}
-
-@Composable
-private fun LoginAction(
+internal fun LoginAction(
     label: Int,
     tag: String,
     @DrawableRes icon: Int? = null,
@@ -343,7 +208,7 @@ private fun LoginAction(
 }
 
 @Composable
-private fun EntryLogo(
+internal fun EntryLogo(
     compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -361,7 +226,7 @@ private fun EntryLogo(
 }
 
 @Composable
-private fun EntryHeading(
+internal fun EntryHeading(
     title: Int,
     description: Int,
     titleStyle: TextStyle,
@@ -459,5 +324,5 @@ private fun Agreement(
 @Preview(name = "Wide login", widthDp = 768, heightDp = 850)
 @Composable
 private fun LoginAppearancePreview() {
-    IbeseechTheme { LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}) }
+    IbeseechTheme { LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = null) }
 }

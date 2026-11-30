@@ -6,7 +6,7 @@ D137 inserts P3-T021A before the Founder Center foundation. D138 makes Welcome a
 |---|---|
 | First launch or completion cleared | Welcome opens with the age notice, language selector, all three drafts and two unchecked controls. Terms agreement and Privacy acknowledgment plus three verified policies enable Continue. Cookies are informational. |
 | Continue | Writes only the app-private `development_welcome_completed` Boolean in the existing Preferences DataStore. Login replaces Welcome. |
-| Fresh launch after completion | Opens Login. Activity or Android saved-task recreation can restore the current preview route. No route creates a session. |
+| Fresh launch after completion | Resolves session custody and backend eligibility before routing to Login or the verified-session placeholder. Welcome and the Development dashboard preview never create a session. |
 | Read policy | Welcome and Login open the shared viewer by typed policy ID. Back returns to the previous route with its in-progress selections intact. |
 | Open Development preview | A separate action in Login settings opens the existing dashboard at Discover. Tabs retain their individual stacks. Native Back at the Discover root returns to Login. |
 | Development tools reset | Removes only the welcome Boolean and clears the entry stack to Welcome. Language and appearance preferences remain independently persisted. |
@@ -15,7 +15,7 @@ D137 inserts P3-T021A before the Founder Center foundation. D138 makes Welcome a
 
 Login displays the localized notice, “By continuing, you agree to our Terms of Service and acknowledge our Privacy Policy and Cookie Policy.” The three policy names are inline links in the Login notice and open the shared viewer. Welcome keeps its own full-width, tappable policy rows, each with a trailing chevron. This acknowledgment does not grant general processing permission or optional cookie consent. [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md).
 
-The method buttons use “Continue with…” for email, Facebook, Google and phone number, so the same wording covers future registration and sign-in. Only Email opens a flow. Its separate page explains email verification, shows a single email field, and enables the bottom Next button for a valid address format. Next opens the six-digit code page. Both steps use a pinned, direction-aware Back arrow with a localized accessibility label. The toolbar uses the shared Kotlin icon-button component, theme and spacing tokens. Both steps also support Android Back. Facebook, Google and phone are disabled by default and can be hidden independently in a Development build. The separate **Need help?** action opens a placeholder for account recovery and code help. Input is temporary and the preview sends no codes, verifies no credentials and creates no sessions. [Google brand icon](https://developers.google.com/static/identity/images/g-logo.png) · [Facebook site icon](https://www.facebook.com/favicon.ico).
+Login uses Continue with email for the common email entry. The server authorizes the password continuation and whether account creation may be offered. The email screen explains the current password flow. Email, password and password confirmation use the shared responsive page and Back control. Help remains informational. [P4 Android authentication](P4_ANDROID_AUTHENTICATION.md).
 
 ## Entry UI refresh
 
@@ -23,29 +23,13 @@ The Development Welcome and Login screens take layout cues from Ayinou. They use
 
 The shared Kotlin page frame gives the header, form, footer, policy content and dashboard the same responsive left and right margins. The app name, language badge and appearance icon are vertically centered, and the Back arrow uses the same starting edge and header height. The language badge and appearance icon are about 14dp apart. Press, hover and focus feedback stays within the visible shape of the language, appearance and Back controls. Each retains its 48dp touch target. The policy reader scrolls behind the Android status bar. A translucent surface keeps the native icons readable while the Back arrow stays below the system inset. With no manual display preference, the app follows the phone’s light or dark theme and uses its first supported preferred language, with English as the fallback. The language and appearance controls can override either setting independently. [Localization](ANDROID_LOCALIZATION.md) · [Appearance](ANDROID_THEME_MANAGEMENT.md).
 
-## Unavailable method display
+## Authentication availability and routing
 
-These controls describe the existing Android build. D172 supersedes them for T004 functional authentication and requires removing redundant preview presentation inputs during that separately authorized task.
+D172 uses the effective booleans from the backend. Currently email is the only implemented method. Loading, missing, failed and invalid availability leave unavailable methods hidden, with no reserved button slots. Facebook, Google and phone have no functional actions. There are no independent presentation settings.
 
-Each Android Development build accepts `disabled` to show an inactive button or `hidden` to omit it. All three default to `disabled`. An explicit Gradle property takes precedence over its matching process environment variable. Invalid values fail the build.
+An incomplete installation introduction opens Welcome. Login follows when the introduction is completed and there is no verified session. The neutral restoration screen remains visible while the backend evaluates custody. The verified-session destination keeps member features closed during T004. Sign-out returns to Login and preserves Welcome, appearance and language. Policy updates and account-level agreement depend on independently approved versions. D157 sequences restricted Development password before Google, with verified email OTP outside P4 and before Production.
 
-| Method | Gradle property | Process environment variable |
-|---|---|---|
-| Facebook | `ibeseech.preview.auth.facebook` | `IBESEECH_PREVIEW_AUTH_FACEBOOK` |
-| Google | `ibeseech.preview.auth.google` | `IBESEECH_PREVIEW_AUTH_GOOGLE` |
-| Phone number | `ibeseech.preview.auth.phone` | `IBESEECH_PREVIEW_AUTH_PHONE` |
-
-From `apps/android`, run `.\gradlew.bat :app:assembleDevelopmentDebug "-Pibeseech.preview.auth.facebook=hidden"` to hide just Facebook, then install the resulting APK. These settings control Development UI display only. Provider and server availability require separate P4 authorization.
-
-## Future P4 routing
-
-Apply the [T003A Android handoff](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md#android-handoff). Use safe effective booleans to show implemented and authorized methods only. Missing or unverified configuration hides the functional actions. Use explicit sign-in or registration choice within common email continuation to prevent membership disclosure.
-
-When the introduction is incomplete, open Welcome. Once completed, open Login if there is no valid session. Show a neutral loading state while restoring a session. A valid eligible session can route to the appropriate authenticated destination after onboarding, phone confirmation, verification, account restrictions and other access checks. If refresh fails after expiry or the user signs out, route to Login and preserve the installation welcome flag. Mandatory policy changes may require a dedicated agreement screen backed by enforceable server records. D157 sequences restricted Development password, then separately authorized Google, with verified email OTP deferred to a mandatory pre-Production milestone. Production remains passwordless.
-
-Continue with email will enter the approved email/password flow during initial Development. The same entry will support the future verified OTP flow. Preserve the existing code preview without sending OTP requests. Keep Continue with Google, Continue with Facebook and Continue with phone number, the Welcome and legal viewer, approved styling and branding, launcher icons, splash screen, appearance preferences and all eight interface languages. Facebook and phone remain preview-only for P4. The implemented server availability flags remain off by default. The proposed `AUTH_PASSWORD_SIGNIN_AVAILABLE` and `AUTH_OTP_SIGNIN_AVAILABLE` controls require separate P4 authorization and server and provider enforcement. The preview has no dependency on live environment flags. [Owner decisions](OUTSTANDING_DECISION_REGISTER.md) · [Configuration](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md).
-
-## Validation on 2026-11-29
+## Historical P3-T021A validation on 2026-11-29
 
 | Check | Result |
 |---|---|
@@ -56,7 +40,7 @@ Continue with email will enter the approved email/password flow during initial D
 | Localization and Lint | 123 resource keys across eight locales, with key and placeholder parity. The qualifier-specific policy documents are English only. Lint returned zero errors and the same 15 target, SDK and dependency advisories. A new enum preservation finding was corrected with a route keep annotation. ktlint passed. |
 | Backend, security and repository | `npm.cmd test` exited 0 with 66 passing regressions. Signature, merged manifest, HTTPS origin, variant tasks, credential-pattern and source-to-APK checks passed. No authentication client, session keys, consent backend or new permissions were added. |
 
-## Development APK and owner review
+## Historical P3-T021A APK and owner review
 
 The APK is `apps/android/app/build/outputs/apk/development/debug/app-development-debug.apk`.
 
@@ -73,7 +57,3 @@ The APK is `apps/android/app/build/outputs/apk/development/debug/app-development
 ChatGPT completed the repository documentation review and the owner recorded visual review and explicit acceptance under D139. Qualified legal and linguistic review and final branding remain pending. P4 owns actual authentication, eligibility, enforceable acceptance and policy renewal.
 
 The UI refresh rebuilt the Development and instrumentation APKs, passed all 62 JVM tests, and passed all 18 instrumentation tests on the authorized API 36 emulator, including the new toolbar test. Lint reported zero errors and 15 version advisories. ktlint and packaged policy byte comparisons passed.
-
-## Planned method presentation
-
-Retain the existing Android `IBESEECH_PREVIEW_AUTH_FACEBOOK`, `IBESEECH_PREVIEW_AUTH_GOOGLE` and `IBESEECH_PREVIEW_AUTH_PHONE` controls and their hidden and disabled options. Plan independent presentation for every method, including email, with enabled and visible, disabled and visible, or hidden states. A future server-controlled presentation response can permit ordinary presentation changes without an Android rebuild. A presentation override cannot enable an unavailable or unauthorized method. Provider and backend enforcement remain mandatory for visible, disabled and hidden methods. [Intended environment states](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#d157--intended-development-authentication-states).

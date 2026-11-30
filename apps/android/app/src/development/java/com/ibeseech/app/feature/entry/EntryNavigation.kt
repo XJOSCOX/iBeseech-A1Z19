@@ -45,6 +45,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.io.IOException
 
+internal object EntryAuthTestDependencies {
+    @Volatile
+    var transport: EntryAuthApi? = null
+}
+
 @Serializable private data object Welcome
 
 @Serializable private data object Login
@@ -75,7 +80,16 @@ internal fun EntryNavigation(
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
         return
     }
-    EntryGraph(modifier, configuration, preference, library, saved)
+    val api = remember(configuration) { EntryAuthTestDependencies.transport ?: HttpEntryAuthApi.create(configuration) }
+    val sessions =
+        remember(api, context, configuration) {
+            if (EntryAuthTestDependencies.transport == null) {
+                EntrySessions(api, KeystoreSessionStorage(context, configuration.environment.name))
+            } else {
+                null
+            }
+        }
+    EntryGraph(modifier, configuration, preference, library, saved, api, sessions)
 }
 
 @Composable
@@ -85,6 +99,8 @@ private fun EntryGraph(
     preference: WelcomePreference,
     library: PolicyLibrary,
     completed: Boolean,
+    api: EntryAuthApi,
+    sessions: EntrySessions?,
 ) {
     val controller = rememberNavController()
     val current by controller.currentBackStackEntryAsState()
@@ -135,11 +151,11 @@ private fun EntryGraph(
             }
             composable<Login> {
                 if (completed) {
-                    LoginPreview(library.requiredAvailable, openPolicy) {
+                    LoginPreview(library.requiredAvailable, openPolicy, {
                         if (controller.currentDestination?.hasRoute<Login>() == true) {
                             controller.navigate(DashboardPreview) { launchSingleTop = true }
                         }
-                    }
+                    }, api, sessions)
                 }
             }
             composable<ReadPolicy> { entry ->

@@ -1,8 +1,7 @@
 <resources>
     <string name="entry_email_page_title">Voer je e-mailadres in</string>
-    <string name="entry_email_page_intro">Zodra inloggen beschikbaar is, sturen we je een code van zes cijfers om je e-mailadres te verifiëren.</string>
     <string name="entry_login_help">Hulp nodig?</string>
-    <string name="entry_login_help_message">Hier kun je straks je account herstellen en hulp krijgen met inlogcodes. In dit ontwikkelvoorbeeld kun je geen accounts herstellen of codes versturen.</string>
+    <string name="entry_login_help_message">Accountherstel is momenteel niet beschikbaar.</string>
     <string name="entry_welcome_title">Welkom bij iBeseech</string>
     <string name="entry_welcome_description">Lees voordat je doorgaat hoe iBeseech werkt en hoe we met je informatie omgaan.</string>
     <string name="entry_age">Voor volwassenen van 18 jaar en ouder.</string>
@@ -21,8 +20,6 @@
     <string name="entry_login_google">Doorgaan met Google</string>
     <string name="entry_login_phone">Doorgaan met telefoonnummer</string>
     <string name="entry_login_next">Volgende</string>
-    <string name="entry_login_code">6-cijferige code</string>
-    <string name="entry_code_preview_notice">Ontwikkelvoorbeeld. Er wordt geen e-mail verzonden.</string>
     <string name="entry_login_policy_notice">Door verder te gaan, ga je akkoord met onze <annotation policy="terms-of-service">Gebruiksvoorwaarden</annotation> en bevestig je dat je kennis hebt genomen van ons <annotation policy="privacy-policy">Privacybeleid</annotation> en <annotation policy="cookie-policy">Cookiebeleid</annotation>.</string>
     <string name="entry_open_preview">Ontwikkelvoorbeeld openen</string>
     <string name="entry_back">Terug</string>

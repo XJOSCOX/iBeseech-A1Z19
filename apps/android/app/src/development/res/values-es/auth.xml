@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email_intro">Introduce tu correo para continuar con una contraseña.</string>
+    <string name="auth_continue">Continuar con correo electrónico</string>
+    <string name="auth_choose">Elige cómo continuar.</string>
+    <string name="auth_sign_in">Iniciar sesión</string>
+    <string name="auth_create">Crear una cuenta</string>
+    <string name="auth_password_title">Introduce tu contraseña</string>
+    <string name="auth_password">Contraseña</string>
+    <string name="auth_create_title">Crea tu contraseña</string>
+    <string name="auth_confirm_password">Confirma la contraseña</string>
+    <string name="auth_legal_required">El registro requiere políticas vigentes aprobadas. Si ya tienes cuenta, inicia sesión.</string>
+    <string name="auth_rule_length">Al menos 8 caracteres</string>
+    <string name="auth_rule_bytes">Hasta 72 bytes UTF-8</string>
+    <string name="auth_rule_upper">Una letra mayúscula</string>
+    <string name="auth_rule_lower">Una letra minúscula</string>
+    <string name="auth_rule_number">Un número</string>
+    <string name="auth_rule_symbol">Un símbolo</string>
+    <string name="auth_rule_match">Las contraseñas coinciden</string>
+    <string name="auth_rule_pending">Requisito: %1$s</string>
+    <string name="auth_rule_met">Cumplido: %1$s</string>
+    <string name="auth_verified">Sesión verificada</string>
+    <string name="auth_member_limited">Las funciones para miembros no están disponibles por ahora.</string>
+    <string name="auth_sign_out">Cerrar sesión</string>
+    <string name="auth_sign_out_all">Cerrar sesión en todos los dispositivos</string>
+    <string name="auth_sign_out_confirm">¿Cerrar todas las sesiones de esta cuenta?</string>
+    <string name="auth_signout_uncertain">Sesión cerrada en este dispositivo. No pudimos confirmar el cierre en el servidor.</string>
+    <string name="auth_no_methods">En este momento no hay métodos de inicio de sesión disponibles.</string>
+    <string name="auth_retry">Reintentar</string>
+    <string name="auth_timeout">La solicitud tardó demasiado. Inténtalo de nuevo.</string>
+    <string name="auth_network">Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="auth_invalid">No pudimos verificar la respuesta. Inténtalo de nuevo.</string>
+    <string name="auth_denied">No pudimos iniciar sesión o verificar la sesión.</string>
+    <string name="auth_rate_limited">Demasiados intentos. Espera y vuelve a intentarlo.</string>
+    <string name="auth_unavailable">El servicio no está disponible temporalmente.</string>
+</resources>

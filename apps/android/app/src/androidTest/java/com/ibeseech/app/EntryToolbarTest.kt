@@ -35,7 +35,7 @@ class EntryToolbarTest {
                         LocalLanguageControls provides LanguageControls(language.value) { language.value = it },
                         LocalAppearanceControls provides AppearanceControls(appearance.value) { appearance.value = it },
                     ) {
-                        LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {})
+                        LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = SyntheticEntryAuth)
                     }
                 }
             }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_email_intro">Enter your email to continue with a password.</string>
+    <string name="auth_continue">Continue with email</string>
+    <string name="auth_choose">Choose how to continue.</string>
+    <string name="auth_sign_in">Sign in</string>
+    <string name="auth_create">Create an account</string>
+    <string name="auth_password_title">Enter your password</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_create_title">Create your password</string>
+    <string name="auth_confirm_password">Confirm password</string>
+    <string name="auth_legal_required">Registration requires current approved policies. Please sign in if you already have an account.</string>
+    <string name="auth_rule_length">At least 8 characters</string>
+    <string name="auth_rule_bytes">At most 72 UTF-8 bytes</string>
+    <string name="auth_rule_upper">An uppercase letter</string>
+    <string name="auth_rule_lower">A lowercase letter</string>
+    <string name="auth_rule_number">A number</string>
+    <string name="auth_rule_symbol">A symbol</string>
+    <string name="auth_rule_match">Passwords match</string>
+    <string name="auth_rule_pending">Required: %1$s</string>
+    <string name="auth_rule_met">Met: %1$s</string>
+    <string name="auth_verified">Session verified</string>
+    <string name="auth_member_limited">Member features are currently unavailable.</string>
+    <string name="auth_sign_out">Sign out</string>
+    <string name="auth_sign_out_all">Sign out on all devices</string>
+    <string name="auth_sign_out_confirm">End all sessions for this account?</string>
+    <string name="auth_signout_uncertain">Signed out on this device. We could not confirm sign-out on the server.</string>
+    <string name="auth_no_methods">No sign-in methods are available right now.</string>
+    <string name="auth_retry">Try again</string>
+    <string name="auth_timeout">The request took too long. Please try again.</string>
+    <string name="auth_network">Check your connection and try again.</string>
+    <string name="auth_invalid">We could not verify the response. Please try again.</string>
+    <string name="auth_denied">We could not sign you in or verify the session.</string>
+    <string name="auth_rate_limited">Too many attempts. Please wait and try again.</string>
+    <string name="auth_unavailable">This service is temporarily unavailable.</string>
+</resources>
