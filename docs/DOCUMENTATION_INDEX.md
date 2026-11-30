@@ -197,3 +197,8 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 | [docs/legal/Privacy-Policy.md](legal/Privacy-Policy.md) | Privacy Policy | English Development draft | P3-T021A | Draft | [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md) |
 | [docs/legal/Cookie-Policy.md](legal/Cookie-Policy.md) | Cookie and Similar Technologies Policy | English Development draft | P3-T021A | Draft | [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md) |
 | [docs/legal/README-Review-and-Implementation.md](legal/README-Review-and-Implementation.md) | Legal review and implementation guide | Internal owner review and launch gates | P3-T021A | Draft | [Legal integration](LEGAL_DOCUMENT_INTEGRATION.md) |
+
+## Local Founder Center
+
+- [Founder Center foundation](FOUNDER_CENTER_FOUNDATION.md) and [Founder Center design system](FOUNDER_CENTER_DESIGN_SYSTEM.md).
+- [P3-T022](Tasks/In%20Progress/P3-T022.md) and [P3-T023](Tasks/In%20Progress/P3-T023.md) are Awaiting Review.

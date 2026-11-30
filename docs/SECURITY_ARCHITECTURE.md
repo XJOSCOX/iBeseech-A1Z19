@@ -21,3 +21,5 @@ Use separate privileged and personal dating identities. Require staff MFA, recen
 Status: Planning baseline v1.0 — proposals require owner approval.
 
 Threat model: account takeover, scraping, stalking, impersonation, underage access, payment fraud, staff abuse, message leakage and event races. TLS, secure session rotation/revocation, MFA for staff, secrets management, input validation, rate limits, upload scanning, least privilege, dependency checks, audit trails and encrypted storage. No sensitive logs. Test cross-account access, revoked sessions, replay, webhook signatures and backup restoration. Incident response and security release gate required.
+
+D140 restricts the Founder Center foundation to local loopback. Its browser header policy and Development-only live reload exceptions are recorded in the [Founder Center foundation](FOUNDER_CENTER_FOUNDATION.md#security-boundaries). Existing D087 protection and hosted security review gates remain in force.

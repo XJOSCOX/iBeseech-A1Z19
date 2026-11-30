@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { FounderShell } from '@/components/layout/founder-shell';
+import { appearanceBootstrap } from '@/config/appearance';
 import { founderConfig } from '@/config/founder';
 import '@/styles/globals.css';
 
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceBootstrap }} />
+      </head>
       <body>
         <FounderShell name={founderConfig.application}>{children}</FounderShell>
       </body>

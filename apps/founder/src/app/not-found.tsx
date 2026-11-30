@@ -1,10 +1,17 @@
 import Link from 'next/link';
+import { CircleHelp } from 'lucide-react';
+import { EmptyState } from '@/components/ui/surfaces';
+import { text } from '@/config/copy';
 
 export default function NotFound() {
   return (
-    <section aria-labelledby="missing-page">
-      <h1 id="missing-page">Page not found</h1>
-      <Link href="/">Return to Overview</Link>
+    <section className="failure-panel">
+      <EmptyState icon={<CircleHelp />} title={text.states.missing}>
+        {text.states.missingDescription}
+      </EmptyState>
+      <Link className="button button--secondary" href="/">
+        {text.common.back}
+      </Link>
     </section>
   );
 }

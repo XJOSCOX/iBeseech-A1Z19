@@ -21,3 +21,5 @@ Exact role/capability mappings, conflicts, delegation publication rights, sessio
 ## Registration capacity management
 
 D098 assigns operational capacity publication to the applicable P5 Founder Center configuration task. Display the read-only environment maximum, operational/effective capacity, registered members, remaining slots, utilization, registration availability and reached state, revision history and last authorized modification. Require Founder or explicit authorized staff scope, validated integer/environment ceiling and audited before/after revision. The environment maximum cannot be edited here. Govern advisory recipients and thresholds separately as proposed OD-058. AUD-001 bars privileged P4 mutations until tested P5 controls exist, and D087 continues to gate hosted privileged access. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+
+Current local implementation: [Foundation](FOUNDER_CENTER_FOUNDATION.md) and [Design system](FOUNDER_CENTER_DESIGN_SYSTEM.md).
