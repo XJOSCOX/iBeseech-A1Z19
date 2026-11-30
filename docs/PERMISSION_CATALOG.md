@@ -4,6 +4,8 @@ D051 adds candidate authentication and location configuration capabilities below
 
 D035 approves a catalog of registered staff capabilities. The stable IDs below form a planning inventory. Their candidate role eligibility, scope checks, delegation and approval mappings require review before implementation. Entries do not grant rights by themselves. D025 and D036 role limits apply to every assignment, including custom packages. Member accounts are ineligible for all entries.
 
+D200 approves Founder-issued, explicitly scoped Administrator authority for Moderator and Reviewer appointment or removal, grant management and custom package authoring. Those grants are individually scoped and do not allow redelegation. Founder-only Administrator appointment and protected publication retain their existing boundaries. T001 registers the later domain IDs without granting or enabling their authority. [T001 implementation](Tasks/In%20Progress/P5-T001.md)
+
 ## Requirements
 
 - **Candidate roles** use F for Founder, A for Administrator, M for Moderator and R for Reviewer. Multiple letters list independent candidates. A grant must still be authorized, scoped, unexpired and conflict-free. A Moderator needs explicit delegation for moderation actions.
@@ -16,10 +18,10 @@ D035 approves a catalog of registered staff capabilities. The stable IDs below f
 |---|---|---|---|---|---|---|---|---|
 | overview.view | Overview | View authorized operations summary | FAMR | operational | O | Y | R | scope |
 | member.view | Member Management | Read minimum member details for assigned work | FAMR | assigned case | S | Y | C | evidence |
-| staff.role.assign | Staff Management | Assign or revoke staff roles | F | global | H | N | C | self |
+| staff.role.assign | Staff Management | Assign or revoke Moderator and Reviewer roles | FA | global for Founder or explicitly delegated staff scope for Administrator | H | F | C | self |
 | staff.admin.appoint | Staff Management | Appoint or remove Administrators | F | global | H | N | C | self |
 | staff.grant.manage | Staff Management | Assign or revoke package and direct grants | FA | explicitly delegable scope | H | F | C | self |
-| staff.package.draft | Staff Management | Create duplicate modify disable or archive package drafts | F | global | H | N | C | publish |
+| staff.package.draft | Staff Management | Create or edit package drafts, including later governed duplication, disabling or archiving | FA | global for Founder or explicitly delegated scope for Administrator | H | F | C | publish |
 | staff.package.publish | Staff Management | Review impact and publish an authorized package version | F | global | H | N | C | publish |
 | staff.effective.view | Staff Management | Preview effective access and view grant history | FAMR | authorized staff population | S | Y | R | scope |
 | auth.policy.draft | Authentication configuration | Draft scoped sign-in, contact confirmation and registration settings | FAMR | authorized policy and market | H | Y | C | publish |

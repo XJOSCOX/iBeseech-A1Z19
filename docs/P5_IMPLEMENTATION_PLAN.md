@@ -1,10 +1,10 @@
 # P5 implementation proposal — Authorization, roles and permissions
 
-P5 is **Planned and unregistered**. D197 authorizes preparation of this proposal. D196 closed P4 and was pushed to main at `75e2c78db7a0d5d7be70d20078c8234e3a424b1a` before P5 planning. The accepted P4 baseline includes working restricted Development email/password authentication, two admitted accounts, durable member sessions and atomic admission. Preserve the live API revision `c3ccea1637f8c7f49af286c33fd72e1c55a823a9` and both accounts. [P4 acceptance](P4_FINAL_ACCEPTANCE_EVIDENCE.md)
+P5 is **In Progress**. D197 authorized planning and D198 approved this roadmap at acc05cb0ac460c1f132a0acb03be544f4ef77eda. D201 individually authorizes P5-T001. T002–T006 remain unregistered. D196 closed P4 and was pushed to main at `75e2c78db7a0d5d7be70d20078c8234e3a424b1a` before P5 planning. The accepted P4 baseline includes working restricted Development email/password authentication, two admitted accounts, durable member sessions and atomic admission. Preserve the live API revision `c3ccea1637f8c7f49af286c33fd72e1c55a823a9` and both accounts. [P4 acceptance](P4_FINAL_ACCEPTANCE_EVIDENCE.md)
 
 This plan applies D025, D035–D042, D087, D098, D118, D156, D186, D189 and D192. The role ceilings and package inventory are approved policy. Task order, physical models and catalog bindings below are implementation proposals. Implement capabilities with their enforcement and local evidence together. Use the existing infrastructure when separately authorized and technically suitable. Hosted staff access requires independent gateway and security review and explicit authorization. [Authority hierarchy](DOCUMENTATION_AUTHORITY_POLICY.md) · [Roadmap](DEVELOPMENT_ROADMAP.md) · [Founder Center security](PRIVATE_ADMINISTRATION_GATEWAY.md)
 
-## Proposed task inventory
+## Approved task inventory
 
 | Order | Proposed task | Scope and prerequisite | Acceptance evidence |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ This plan applies D025, D035–D042, D087, D098, D118, D156, D186, D189 and D192
 | 5 | P5-T005 — Android authorization integration and authentication polish | Accepted affected backend contracts. Wire approved member routing outcomes to clear Android states and fix the four tracked ktlint findings and applicable lint issues. Distinguish safe credential, session and connection errors. Verify the P4 Android follow-up on an owner-built APK if evidence is available. | Local JVM and applicable navigation/denial checks. Invalid passwords and unknown email addresses remain indistinguishable. Physical-device evidence is recorded separately with the tested Android revision and build provenance. |
 | 6 | P5-T006 — Integrated P5 evidence and acceptance handoff | Passing T001–T005 evidence and applicable decisions. Reconcile migration, audit integrity, role/package decisions, API boundaries, member routing and Founder Center regression. Document the exact baseline and separate hosted/Production gates. | Evidence ties each accepted requirement to a test and records exclusions and unresolved decisions. Independent review and explicit individual and phase acceptance remain required. |
 
-Authorize T001–T004 individually because they change authorization, staff authentication, privileges or protected operational data. T005 and T006 can form one proposed D118 group in that order if review confirms the Android changes are bounded client presentation and evidence work. Keep separate criteria, evidence and acceptance, and stop T006 if T005 fails. Any Android change to session custody or security enforcement requires individual authorization. No task registration follows from this proposal.
+D199 identifies four execution groups in order: T001, T002, T003 with T004 subject to applicable policy decisions and high-risk gates, then T005 with T006. Only T001 is authorized. Execute dependent tasks sequentially and retain separate criteria, evidence, review and acceptance. Keep high-risk operations individually gated within any approved group. Any Android change to session custody or security enforcement requires individual authorization.
 
 ## Role and permission implementation matrix
 
@@ -75,8 +75,8 @@ Implement custom package creation, editing, duplication, draft versions, authori
 
 | Decision or gate | Owner input or evidence required |
 | --- | --- |
-| Roadmap and first implementation authorization | Review this proposed inventory, sequence, scope and grouping. Separately authorize P5-T001 and approve its OD-027 subset before registering it. |
-| OD-027 — Exact grants and delegation | Approve eligible roles and concrete package and direct-grant mappings, scope/resource rules, delegability and conflicts, approval separation, revocation authority and protected resource visibility. Catalog candidates confer no authority. |
+| Roadmap and first implementation authorization | D198–D201 approve the inventory, grouping direction, applicable OD-027 rules and T001. T002 and later work remain individually or group-authorized only when explicitly approved. |
+| OD-027 — Exact grants and delegation | D200 approves the foundation role, delegation, expiry and revocation rules. Remaining domain capability and package mappings, resource relationships, conflicts, approval separation and protected visibility require the applicable later decisions. Catalog candidates confer no authority. |
 | OD-008 and OD-028 — Staff authentication and continuity | Confirm staff provider/factors, enrollment, initial Founder provisioning, recovery and revocation, key custody and separately approved emergency/succession workflow. Preserve protected D087/D042 defaults and keep emergency access subject to its own requirements. |
 | OD-014 and OD-048 — Privileged operations | Approve writable operations, allowed ranges, publication and approval rules, lockout safeguards, monitoring and rollback after enforceable controls and denial evidence. Preserve the P4 read-only/synthetic boundary. |
 | OD-042/043 and OD-025/026 — Audit, privacy and enforcement | Confirm retention, legal holds, authorized audit/evidence access and lawful redaction. Keep extension/automated holds and final appeal authority open for their applicable implementation. P5 proves authority boundaries with synthetic data. |
@@ -85,6 +85,6 @@ Implement custom package creation, editing, duplication, draft versions, authori
 
 Acceptance requires positive and negative matrix results for roles, grants, scopes, ownership and conflicts. Include concurrent grant/publication, expiry and revocation checks, member/staff isolation, staff session and MFA evidence, audited failure paths, role-limit checks, restored database integrity and existing P4 regression. Keep later phases, real evidence, open audit items, paid services and hosted activation behind their standing approvals. [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md) · [Release gates](RELEASE_GATE_SPECIFICATION.md) · [Phase acceptance](PHASE_ACCEPTANCE_FRAMEWORK.md)
 
-**Recommended first task:** P5-T001 — Authorization and audit foundation, using disposable local PostgreSQL and synthetic identities following approval of the applicable OD-027 policy subset and individual task scope. Implementation, migration, hosted changes and deployment remain outside this planning authorization.
+**Authorized first task:** P5-T001 — Authorization and audit foundation, using disposable local PostgreSQL and synthetic identities. Staff session issuance, hosted migration and deployment remain separately gated. [T001 task record](Tasks/In%20Progress/P5-T001.md)
 
-Planning validation checked Markdown links, catalog references, role and package counts, decision IDs, closure and baseline ancestry on main, and task placement. It confirmed zero active tasks and zero registered P5 tasks. These were documentation and repository checks. The application test evidence remains the baseline recorded at P4 acceptance.
+At planning submission, documentation checks confirmed role and package counts, catalog references, closure ancestry and zero registered P5 tasks. The accepted P4 baseline is recorded separately from the T001 implementation evidence.

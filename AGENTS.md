@@ -97,6 +97,8 @@ D106 and D118 allow closing accepted work and starting the next explicitly autho
 
 D118 permits grouping closely related, bounded, low-risk tasks. Keep separate task IDs, documents, scopes, exclusions, acceptance criteria, evidence, reviews and owner acceptances. High-risk operations remain individually gated. No unrelated work or expansion of the group without explicit owner authorization. [Risk classification and gates](docs/Tasks/TASK_WORKFLOW.md#risk-based-grouping).
 
+D199 directs us to consolidate technically related, bounded work when the owner authorizes a D118 group. Execute dependencies in order, resolve ordinary dependencies within scope, and complete implementation, enforcement, local testing, documentation, commit and push in the same execution. Retain separate task evidence and the applicable high-risk and hosted activation gates.
+
 ## Permanent credential handling
 
 D109 establishes this rule. The owner performs external provider authentication manually. Codex must never inspect, retrieve, capture, print or expose credential-bearing browser authentication redirects, authentication URL fragments, OAuth access or refresh tokens, browser session cookies, credential-bearing browser storage, passwords, database credentials or provider secret keys. Authorized integrations may read application credentials programmatically from approved environment configuration. Never display or record the values. Use redacted validation and non-sensitive provider evidence.

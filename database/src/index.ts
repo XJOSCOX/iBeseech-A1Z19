@@ -5,6 +5,11 @@ export {
 } from './development-runtime.js';
 export { classifyDatabaseFailure } from './request-errors.js';
 export {
+  StaffAuthorizationStore,
+  type PlatformRole,
+  type StaffAuthorizationContext,
+} from './authorization.js';
+export {
   admitLocalTester,
   withAuthorizedAccountScope,
   type AdmissionEvidence,

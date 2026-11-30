@@ -42,17 +42,18 @@ enum SessionState {
 }
 
 model Account {
-  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  lifecycle             AccountLifecycle     @default(ACTIVE)
-  onboardingCompletedAt DateTime?            @map("onboarding_completed_at") @db.Timestamptz(6)
-  eligible              Boolean              @default(false)
-  admittedAt            DateTime             @default(now()) @map("admitted_at") @db.Timestamptz(6)
-  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt             DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
-  identities            ProviderIdentity[]
-  restrictions          AccountRestriction[]
-  receipts              LegalReceipt[]
-  admission             AdmissionOperation?
+  id                     String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lifecycle              AccountLifecycle        @default(ACTIVE)
+  onboardingCompletedAt  DateTime?               @map("onboarding_completed_at") @db.Timestamptz(6)
+  eligible               Boolean                 @default(false)
+  admittedAt             DateTime                @default(now()) @map("admitted_at") @db.Timestamptz(6)
+  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                @default(now()) @map("updated_at") @db.Timestamptz(6)
+  identities             ProviderIdentity[]
+  restrictions           AccountRestriction[]
+  receipts               LegalReceipt[]
+  admission              AdmissionOperation?
+  authorizationResources AuthorizationResource[]
 
   @@map("accounts")
   @@schema("ibeseech")
@@ -205,5 +206,185 @@ model AccountSession {
   @@unique([identityId, providerSessionId, environment], map: "account_sessions_provider_binding_key")
   @@index([accountId])
   @@map("account_sessions")
+  @@schema("ibeseech")
+}
+
+// Constraints, RLS and protected operations are defined in the reviewed SQL migration.
+model AuthorizationAudit {
+  id           BigInt   @id @default(autoincrement())
+  environment  String
+  actorId      String?  @map("actor_id") @db.Uuid
+  objectId     String?  @map("object_id") @db.Uuid
+  authorityId  String?  @map("authority_id") @db.Uuid
+  operation    String
+  outcome      String
+  recordedAt   DateTime @default(dbgenerated("clock_timestamp()")) @map("recorded_at") @db.Timestamptz(6)
+  beforeState  Json?    @map("before_state")
+  afterState   Json?    @map("after_state")
+  previousHash Bytes    @map("previous_hash")
+  eventHash    Bytes    @map("event_hash")
+
+  @@index([environment, id], map: "authorization_audit_environment_idx")
+  @@map("authorization_audit")
+  @@schema("ibeseech")
+}
+
+model AuthorizationCapability {
+  id             String               @id
+  enabled        Boolean              @default(false)
+  eligibleRoles  String[]             @map("eligible_roles")
+  recentAuth     Boolean              @map("recent_auth")
+  delegable      Boolean              @default(false)
+  packageAllowed Boolean              @default(false) @map("package_allowed")
+  grants         AuthorizationGrant[]
+
+  @@map("authorization_capabilities")
+  @@schema("ibeseech")
+}
+
+model AuthorizationConflict {
+  environment String
+  resourceId  String                @map("resource_id") @db.Uuid
+  staffId     String                @map("staff_id") @db.Uuid
+  resource    AuthorizationResource @relation(fields: [environment, resourceId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  staff       AuthorizationStaff    @relation(fields: [environment, staffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([environment, resourceId, staffId])
+  @@map("authorization_conflicts")
+  @@schema("ibeseech")
+}
+
+model AuthorizationContext {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  environment      String
+  staffId          String             @map("staff_id") @db.Uuid
+  authorityVersion Int                @map("authority_version")
+  authenticatedAt  DateTime           @map("authenticated_at") @db.Timestamptz(6)
+  expiresAt        DateTime           @map("expires_at") @db.Timestamptz(6)
+  revokedAt        DateTime?          @map("revoked_at") @db.Timestamptz(6)
+  staff            AuthorizationStaff @relation(fields: [environment, staffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("authorization_contexts")
+  @@schema("ibeseech")
+}
+
+model AuthorizationGrant {
+  id                String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  environment       String
+  staffId           String                       @map("staff_id") @db.Uuid
+  capabilityId      String?                      @map("capability_id")
+  packageVersionId  String?                      @map("package_version_id") @db.Uuid
+  scopeKind         String                       @map("scope_kind")
+  scopeId           String?                      @map("scope_id") @db.Uuid
+  startsAt          DateTime                     @default(dbgenerated("clock_timestamp()")) @map("starts_at") @db.Timestamptz(6)
+  expiresAt         DateTime?                    @map("expires_at") @db.Timestamptz(6)
+  revokedAt         DateTime?                    @map("revoked_at") @db.Timestamptz(6)
+  grantedBy         String                       @map("granted_by") @db.Uuid
+  managementGrantId String?                      @map("management_grant_id") @db.Uuid
+  parentGrantId     String?                      @map("parent_grant_id") @db.Uuid
+  mayDelegate       Boolean                      @default(false) @map("may_delegate")
+  capability        AuthorizationCapability?     @relation(fields: [capabilityId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  grantor           AuthorizationStaff           @relation("authorization_grants_environment_granted_byToauthorization_staff", fields: [environment, grantedBy], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  managementGrant   AuthorizationGrant?          @relation("authorization_grants_environment_management_grant_idToauthorization_grants", fields: [environment, managementGrantId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  managedGrants     AuthorizationGrant[]         @relation("authorization_grants_environment_management_grant_idToauthorization_grants")
+  packageVersion    AuthorizationPackageVersion? @relation(fields: [environment, packageVersionId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  parentGrant       AuthorizationGrant?          @relation("authorization_grants_environment_parent_grant_idToauthorization_grants", fields: [environment, parentGrantId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  delegatedGrants   AuthorizationGrant[]         @relation("authorization_grants_environment_parent_grant_idToauthorization_grants")
+  staff             AuthorizationStaff           @relation("authorization_grants_environment_staff_idToauthorization_staff", fields: [environment, staffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([environment, id])
+  @@index([environment, staffId], map: "authorization_grants_principal_idx")
+  @@map("authorization_grants")
+  @@schema("ibeseech")
+}
+
+model AuthorizationPackageVersion {
+  id            String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  environment   String
+  packageId     String                            @map("package_id") @db.Uuid
+  version       Int
+  capabilityIds String[]                          @map("capability_ids")
+  draftedBy     String                            @map("drafted_by") @db.Uuid
+  publishedAt   DateTime?                         @map("published_at") @db.Timestamptz(6)
+  retiredAt     DateTime?                         @map("retired_at") @db.Timestamptz(6)
+  grants        AuthorizationGrant[]
+  author        AuthorizationStaff                @relation(fields: [environment, draftedBy], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  package       AuthorizationPackage              @relation(fields: [environment, packageId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  approval      AuthorizationPublicationApproval?
+
+  @@unique([environment, id])
+  @@unique([packageId, version])
+  @@map("authorization_package_versions")
+  @@schema("ibeseech")
+}
+
+model AuthorizationPackage {
+  id          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  environment String
+  packageKey  String                        @map("package_key")
+  scopeKind   String                        @map("scope_kind")
+  scopeId     String?                       @map("scope_id") @db.Uuid
+  archivedAt  DateTime?                     @map("archived_at") @db.Timestamptz(6)
+  versions    AuthorizationPackageVersion[]
+
+  @@unique([environment, id])
+  @@unique([environment, packageKey])
+  @@map("authorization_packages")
+  @@schema("ibeseech")
+}
+
+model AuthorizationPublicationApproval {
+  id               String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  environment      String
+  packageVersionId String                      @map("package_version_id") @db.Uuid
+  approvedBy       String                      @map("approved_by") @db.Uuid
+  policyReference  String                      @map("policy_reference") @db.Uuid
+  expiresAt        DateTime                    @map("expires_at") @db.Timestamptz(6)
+  packageVersion   AuthorizationPackageVersion @relation(fields: [environment, packageVersionId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction, map: "authorization_publication_app_environment_package_version__fkey")
+  reviewer         AuthorizationStaff          @relation(fields: [environment, approvedBy], references: [environment, id], onDelete: NoAction, onUpdate: NoAction, map: "authorization_publication_approval_environment_approved_by_fkey")
+
+  @@unique([environment, packageVersionId], map: "authorization_publication_approval_version_key")
+  @@map("authorization_publication_approvals")
+  @@schema("ibeseech")
+}
+
+model AuthorizationResource {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  environment           String
+  scopeKind             String                  @map("scope_kind")
+  scopeId               String                  @map("scope_id") @db.Uuid
+  ownerAccountId        String?                 @map("owner_account_id") @db.Uuid
+  assignedStaffId       String?                 @map("assigned_staff_id") @db.Uuid
+  independentReviewerId String?                 @map("independent_reviewer_id") @db.Uuid
+  enforcementStartedAt  DateTime?               @map("enforcement_started_at") @db.Timestamptz(6)
+  conflicts             AuthorizationConflict[]
+  assignedStaff         AuthorizationStaff?     @relation("authorization_resources_environment_assigned_staff_idToauthorization_staff", fields: [environment, assignedStaffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  independentReviewer   AuthorizationStaff?     @relation("authorization_resources_environment_independent_reviewer_idToauthorization_staff", fields: [environment, independentReviewerId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  ownerAccount          Account?                @relation(fields: [ownerAccountId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([environment, id])
+  @@map("authorization_resources")
+  @@schema("ibeseech")
+}
+
+model AuthorizationStaff {
+  id                String                             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  environment       String
+  primaryRole       String                             @map("primary_role")
+  departmentId      String?                            @map("department_id") @db.Uuid
+  active            Boolean                            @default(false)
+  roleUntil         DateTime?                          @map("role_until") @db.Timestamptz(6)
+  authorityVersion  Int                                @default(0) @map("authority_version")
+  conflicts         AuthorizationConflict[]
+  contexts          AuthorizationContext[]
+  issuedGrants      AuthorizationGrant[]               @relation("authorization_grants_environment_granted_byToauthorization_staff")
+  receivedGrants    AuthorizationGrant[]               @relation("authorization_grants_environment_staff_idToauthorization_staff")
+  drafts            AuthorizationPackageVersion[]
+  approvals         AuthorizationPublicationApproval[]
+  assignedResources AuthorizationResource[]            @relation("authorization_resources_environment_assigned_staff_idToauthorization_staff")
+  reviewedResources AuthorizationResource[]            @relation("authorization_resources_environment_independent_reviewer_idToauthorization_staff")
+
+  @@unique([environment, id])
+  @@map("authorization_staff")
   @@schema("ibeseech")
 }

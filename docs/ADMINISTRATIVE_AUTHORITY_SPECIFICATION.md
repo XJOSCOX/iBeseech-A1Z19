@@ -2,6 +2,8 @@
 
 D036 confirms role authority and delegation. Functional grants, emergency access and custom packages remain subject to these boundaries.
 
+D200 approves bounded Administrator authority to appoint and remove Moderators and Reviewers and create or edit custom package drafts when expressly delegated. It preserves Founder appointment and removal authority for all staff roles below Founder, the protected enforcement ceilings and independent approval requirements. Governance rank confers no general permission inheritance.
+
 ## P0.6.2 — Administrative authority and delegation
 
 ### Founder
