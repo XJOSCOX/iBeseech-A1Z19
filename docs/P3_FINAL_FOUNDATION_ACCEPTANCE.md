@@ -1,6 +1,6 @@
 # P3 Final Foundation Acceptance Evidence
 
-D151 authorizes final evidence consolidation after P3-T025A closure under D150. P3 remains Authorized and In Progress under D099. P3-T026 is Awaiting Review. The owner must explicitly accept the task and phase after independent review. The 29-task inventory includes 28 accepted completions and this one active task. [Task inventory](P3_FINAL_TASK_INVENTORY.md) · [Technical baseline](P3_FINAL_TECHNICAL_BASELINE.md) · [Task record](Tasks/In%20Progress/P3-T026.md).
+D151 authorizes final evidence consolidation after P3-T025A closure under D150. At evidence delivery, P3-T026 was Awaiting Review. D152 subsequently completed P3 at 100% after independent review and explicit owner acceptance. The 29-task inventory now records 29 Completed and zero active. [Task inventory](P3_FINAL_TASK_INVENTORY.md) · [Technical baseline](P3_FINAL_TECHNICAL_BASELINE.md) · [Task record](Tasks/Completed/P3-T026.md).
 
 ## Revision identity
 
@@ -8,7 +8,8 @@ D151 authorizes final evidence consolidation after P3-T025A closure under D150. 
 |---|---|
 | Tested repository and application inputs | `7383b2230e5812998de26dcc1e2257fd78ac7927` |
 | Most recent application change included in that revision | `dc3545de985103ca1802022003d479cd7585467f`, Android splash and entry styling |
-| P3-T026 documentation | This evidence commit on main. The documentation commit is distinct from the tested revision. |
+| P3-T026 documentation evidence | `bd4b57fbdc8dbf030f1fd86f02694f70fdeb5b13` |
+| Final P3 closure | D152 closure commit on main containing this acceptance entry. |
 | Deployed backend under D149 | `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2` |
 | Previous historical deployment | `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` |
 
@@ -77,4 +78,12 @@ The 56 open decision rows and the resolved OD-004 and OD-056 records are preserv
 | Open public registration | Not ready | Signup remains disabled. Admission requirements, account workflow, legal approvals and market activation remain open. |
 | Production launch | Not ready | Requires production architecture, provider and release verification, qualified reviews, launch readiness and separately approved markets. |
 
-[P4 handoff](P4_FOUNDATION_HANDOFF.md). P3-T026 remains Awaiting Review. P4 remains Planned and no P4 task was registered.
+[P4 handoff](P4_FOUNDATION_HANDOFF.md). P3-T026 is Completed under D152. P4 remains Planned and no P4 task was registered.
+
+## Final owner acceptance
+
+ChatGPT independently reviewed this report, the technical baseline, 29-task inventory, P4 handoff and P3-T026 task record at `bd4b57fbdc8dbf030f1fd86f02694f70fdeb5b13`. The outcome was Accepted with documented conditions. The owner explicitly accepted P3-T026 and the P3 foundation phase under D152 on 2026-11-29. Evidence includes 166 passing cases with zero failures or skips, local PostgreSQL cancellation and recovery, exact Gradle checksums and the main and instrumented APK signatures. The restricted Development deployment, legal, device, monitoring and activation limitations remain in force.
+
+### Additional Android Lint warning
+
+The additional warning is `VectorRaster`, severity **warning**, at [startup_logo.xml, line 3](../apps/android/app/src/main/res/drawable-v31/startup_logo.xml#L3). It flags the 288 dp intrinsic size against the generic 200 × 200 vector drawing recommendation. The icon uses the documented 288 × 288 dp container for a system splash icon without an icon background. Its artwork remains inset, and the asset is restricted to API 31 and higher. The fresh Android build and light and dark startup checks passed. This is a non-blocking drawing-performance warning, with no demonstrated security or correctness defect. Keep the warning visible and assess cold-start rendering on representative physical devices during separately approved Android release validation. Any asset or lint-rule change requires separate authorization. [Android splash sizing](https://developer.android.com/develop/ui/views/launch/splash-screen#elements).

@@ -129,3 +129,5 @@ Complete owner-supplied Render logs now verify exact D149 checkout, build and De
 D150 closes P3-T025A after independent documentation review and explicit owner acceptance. SEC-P3-001 and SEC-P3-002 are Closed for their original remediations. The closure checkpoint has 28 completed tasks and zero active tasks. [Completed task](Tasks/Completed/P3-T025A.md).
 
 D151 authorizes P3-T026 after the verified D150 closure checkpoint. At final evidence delivery, 28 tasks are Completed and P3-T026 is the sole task Awaiting Review. The current foundation passed 166 unique regression cases. P3 remains In Progress and P4 remains Planned. [Final acceptance evidence](P3_FINAL_FOUNDATION_ACCEPTANCE.md).
+
+D152 records independent P3-T026 review and explicit owner acceptance of P3 at 100%. All 29 P3 tasks are Completed and zero tasks are active. P4 remains Planned and awaits individual implementation authorization. [Final acceptance and warning disposition](P3_FINAL_FOUNDATION_ACCEPTANCE.md#final-owner-acceptance).

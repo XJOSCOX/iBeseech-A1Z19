@@ -1,6 +1,6 @@
 # P2 Final Owner Decision Brief
 
-P2.1–P2.19 are Complete and Owner-Accepted under D093. P3 remains Authorized and In Progress under D099, with no active implementation task after P3-T001 closed. P4–P33 remain Planned. D093 accepts D085–D092. D094 approves the local-first foundation with synthetic data, no staff mutations and no live authentication integration in P3. D095 assigns delivery, independent repository-level review and acceptance responsibilities. D097 makes the approved restricted Render/Supabase Development environment primary for the owner and testing partner, and preserves local implementation/tests. D098 approves capacity controls with new outstanding policy choices. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
+P2.1–P2.19 are Complete and Owner-Accepted under D093. At the P3-T001 checkpoint, P3 was Authorized and In Progress under D099 with no active implementation task. D152 later completed P3. P4–P33 remain Planned. D093 accepts D085–D092. D094 approves the local-first foundation with synthetic data, no staff mutations and no live authentication integration in P3. D095 assigns delivery, independent repository-level review and acceptance responsibilities. D097 makes the approved restricted Render/Supabase Development environment primary for the owner and testing partner, and preserves local implementation/tests. D098 approves capacity controls with new outstanding policy choices. [P2 final approval record](P2_FINAL_APPROVAL_RECORD.md).
 
 ## Remaining authorizations and validation for the foundation
 
