@@ -54,3 +54,5 @@ P3-T011 addresses the overlap and unintended-release cases relevant to RISK-016,
 D129 adds a P4 verification gate to RISK-014 and RISK-023. The two-identity Development password stage must not allow unapproved direct provider access or persistence of password grants after the transition to verified OTP. Production password grants must fail even under misconfiguration. Require provider evidence and session revocation tests before activation. RISK-025 remains open. [Authentication sequence](AUTHENTICATION_SPECIFICATION.md#d129--restricted-development-authentication-sequence).
 
 P3-T025 preserves RISK-025 and the provider TLS uncertainty. The findings register tracks the dashboard evidence gap, current resource-budget controls, build bootstrap version drift and future authentication and staff-gateway barriers. No risk was closed. [P3 findings](P3_SECURITY_FINDINGS_REGISTER.md).
+
+P3-T026 preserved RISK-025, AUD-001–003, provider-internal TLS and all remaining deployment, device, legal and market requirements. [Final residual gates and responsible phases](P3_FINAL_FOUNDATION_ACCEPTANCE.md#security-dispositions-and-unresolved-work).

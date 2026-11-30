@@ -58,3 +58,5 @@ Both tasks were accepted under D126. The owner confirmed dashboard settings and 
 ## D149 security rollout follow-up
 
 The earlier D124 deployment `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` and its checks remain historical known-good evidence. The current Development deployment is `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2` under D149. Complete Render logs supplied by the owner show exact checkout, guarded build, successful Development startup and listener on port 10000, and service live. Independent HTTPS checks on the canonical hostname returned HTTP 200 for all three health endpoints over TLS 1.3. The supplied monitoring period is approximately 78 seconds. A continuous 15-minute interval and independent dashboard telemetry were unavailable. [D149 verification](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).
+
+P3-T026 carried forward the D149 hosted revision and independent point-in-time results without repeating hosted requests. The final technical baseline distinguishes tested application inputs, documentation and deployed backend revisions. [Final hosted baseline](P3_FINAL_TECHNICAL_BASELINE.md#hosted-development).

@@ -219,3 +219,9 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [Database resource protection](DATABASE_RESOURCE_PROTECTION.md)
 
 - [P3 hosted security rollout preparation](P3_HOSTED_SECURITY_ROLLOUT.md)
+
+- [P3-T026 final foundation acceptance task](Tasks/In%20Progress/P3-T026.md)
+- [P3 final acceptance evidence](P3_FINAL_FOUNDATION_ACCEPTANCE.md)
+- [P3 final technical baseline](P3_FINAL_TECHNICAL_BASELINE.md)
+- [P3 final task inventory](P3_FINAL_TASK_INVENTORY.md)
+- [P4 foundation handoff](P4_FOUNDATION_HANDOFF.md)

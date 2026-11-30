@@ -127,3 +127,5 @@ The owner reports manually deploying the D149 candidate. Supplied startup eviden
 Complete owner-supplied Render logs now verify exact D149 checkout, build and Development startup. The available approximately 78-second monitoring interval raised no blocking issue within its scope. P3-T025A remains Awaiting Review for final explicit acceptance. [Final hosted evidence](P3_HOSTED_SECURITY_ROLLOUT.md#hosted-rollout-verification--2026-11-29-central).
 
 D150 closes P3-T025A after independent documentation review and explicit owner acceptance. SEC-P3-001 and SEC-P3-002 are Closed for their original remediations. The closure checkpoint has 28 completed tasks and zero active tasks. [Completed task](Tasks/Completed/P3-T025A.md).
+
+D151 authorizes P3-T026 after the verified D150 closure checkpoint. At final evidence delivery, 28 tasks are Completed and P3-T026 is the sole task Awaiting Review. The current foundation passed 166 unique regression cases. P3 remains In Progress and P4 remains Planned. [Final acceptance evidence](P3_FINAL_FOUNDATION_ACCEPTANCE.md).
