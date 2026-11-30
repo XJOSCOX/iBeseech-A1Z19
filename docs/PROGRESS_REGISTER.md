@@ -169,3 +169,5 @@ D180 individually authorizes [P4-T005](Tasks/Completed/P4-T005.md) after verifie
 D180 execution passed on the dedicated Development database. Three Prisma history entries and eleven empty forced-RLS tables were verified. Backup recovery, role boundaries and post-migration API readiness passed. P4-T005 is Awaiting Review. P4 remains six of thirteen tasks complete, and T006 is unregistered. [Hosted evidence](P4_T005_HOSTED_MIGRATION_EVIDENCE.md).
 
 D181 closes [P4-T005](Tasks/Completed/P4-T005.md) after independent documentation review and explicit owner acceptance. Seven of thirteen P4 tasks are complete, with zero active implementation tasks at closure.
+
+D182 authorizes [P4-T006](Tasks/In%20Progress/P4-T006.md) candidate preparation after verified D181 closure. Exact deployment approval remains pending. P4 has seven of thirteen tasks complete.

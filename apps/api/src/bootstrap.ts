@@ -1,3 +1,4 @@
+import type { EnvironmentInput } from '@ibeseech/configuration/server';
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { IsolatedAuthenticationOptions } from './auth/auth-controller.js';
@@ -20,6 +21,7 @@ export async function createApiApplication(
   connect: DatabaseConnector,
   logger?: BackendLogger,
   authentication?: IsolatedAuthenticationOptions,
+  runtimeInput?: EnvironmentInput,
 ): Promise<NestFastifyApplication> {
   logger?.lifecycle('http.initialization.started');
   const adapter = new FoundationAdapter(
@@ -31,7 +33,13 @@ export async function createApiApplication(
   let failure: Error;
   try {
     app = await NestFactory.create<NestFastifyApplication>(
-      AppModule.configure(configuration, connect, logger, authentication),
+      AppModule.configure(
+        configuration,
+        connect,
+        logger,
+        authentication,
+        runtimeInput,
+      ),
       adapter,
       { logger: false, abortOnError: false },
     );
@@ -70,8 +78,15 @@ export async function startApi(
   configuration: ApiConfiguration,
   connect: DatabaseConnector,
   logger?: BackendLogger,
+  runtimeInput?: EnvironmentInput,
 ): Promise<NestFastifyApplication> {
-  const app = await createApiApplication(configuration, connect, logger);
+  const app = await createApiApplication(
+    configuration,
+    connect,
+    logger,
+    undefined,
+    runtimeInput,
+  );
   try {
     const { port, listenerHost } = app.get<ApiConfiguration>(API_CONFIGURATION);
     await app.listen({ port, host: listenerHost });

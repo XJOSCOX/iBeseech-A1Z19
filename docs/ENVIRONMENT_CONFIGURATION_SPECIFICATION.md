@@ -120,3 +120,7 @@ The private file already had the requested registration and authentication contr
 `DIRECT_URL` is a legacy unsupported alias. The migration accessor uses `DIRECT_DATABASE_URL`. `AUTH_*_DISPLAY` is outside the schema and D172 does not use display overrides. None of these unsupported names were declared in either file. Android preview controls are separate Gradle inputs and remain outside this backend template.
 
 Future live authentication still needs an approved issuer, audience, transport, verified signing-key provenance and separate versioned digest, custody and registration-binding keys per environment. The current normal startup path reads no environment assignments for that wiring. Inventory proposals such as `AUTH_ISSUER`, `AUTH_AUDIENCE`, `SESSION_SIGNING_KEYS` and `DATA_ENCRYPTION_KEYS` are not currently supported inputs and are omitted from the template. The documented hosted process and build markers stay unset locally. [Activation gates](P4_ACTIVATION_GATES.md).
+
+## P4-T006 runtime preparation
+
+The previous 43 centralized controls remain. T006 implements nine optional server-only token and keyring inputs for a total of 52. Normal API loading accepts deliberate process-supplied authentication fields and ignores private dotenv activation fields and custody values. Disabled hosted startup requires no new secrets. [Exact names, encoding and fail-closed behavior](P4_T006_DISABLED_RELEASE_CANDIDATE.md#runtime-inputs-and-key-custody).

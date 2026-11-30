@@ -3,6 +3,8 @@ import { URL } from 'node:url';
 import { parseEnv } from 'node:util';
 import {
   httpResourceVariables,
+  authenticationVariables,
+  runtimeAuthenticationVariables,
   parseServerConfiguration,
   type HttpResourceLimits,
   type EnvironmentInput,
@@ -38,6 +40,27 @@ function applicationFields(input: EnvironmentInput) {
   };
 }
 
+const authenticationInputs = [
+  ...authenticationVariables,
+  ...runtimeAuthenticationVariables,
+  'LIMIT_USER',
+  'EMERGENCY_WRITES_OFF',
+  'SUPABASE_URL',
+  'SUPABASE_PUBLISHABLE_KEY',
+  'SUPABASE_SECRET_KEY',
+] as const;
+
+// Only explicit process inputs can arm isolated authentication. Dotenv cannot
+// enable authentication or supply runtime custody keys.
+function authenticationFields(input: EnvironmentInput): EnvironmentInput {
+  return Object.fromEntries(
+    authenticationInputs.flatMap((key) => {
+      const value = input[key];
+      return value === undefined ? [] : [[key, value]];
+    }),
+  );
+}
+
 export function loadApiEnvironment(
   provided: EnvironmentInput,
   localFile = new URL('../../../../.env', import.meta.url),
@@ -50,6 +73,7 @@ export function loadApiEnvironment(
   const processFields = allowedFields(provided);
   // Local dotenv values cannot opt in to public binding.
   const hostedFields = {
+    ...authenticationFields(provided),
     HOSTED_LISTENER_ENABLED: provided.HOSTED_LISTENER_ENABLED,
     RENDER: provided.RENDER,
   };

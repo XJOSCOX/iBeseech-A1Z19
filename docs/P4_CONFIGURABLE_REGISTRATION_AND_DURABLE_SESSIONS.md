@@ -62,3 +62,5 @@ T004 depends on accepted T003A and individual authorization. Preserve the existi
 D174 records owner acceptance of T003A. D175 authorizes the [Android integration](P4_ANDROID_AUTHENTICATION.md). The current registration contract consumes legal evidence without publishing approved policy references and content. The session contract confirms eligible active sessions and intentionally returns neutral failure for denied or ineligible sessions. These limits are recorded in the Android handoff.
 
 T004A extends isolated discovery and routing while preserving the durable session and registration controls. [Scoped contract](P4_LEGAL_DISCOVERY_AND_ELIGIBILITY.md) · [Migration handoff](P4_T005_MIGRATION_HANDOFF.md).
+
+T006 prepares the normal API composition and retains the previous contracts and approved database schema. Candidate hosted mode exposes safe disabled availability without provider traffic. The existing provider, legal, key custody and activation dependencies remain. [Runtime and release evidence](P4_T006_DISABLED_RELEASE_CANDIDATE.md).

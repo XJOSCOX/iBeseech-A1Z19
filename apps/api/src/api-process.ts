@@ -38,7 +38,7 @@ export async function runApiProcess(
   logger.lifecycle('application.started');
   let app: Awaited<ReturnType<typeof startApi>>;
   try {
-    app = await startApi(configuration, connect, logger);
+    app = await startApi(configuration, connect, logger, input);
   } catch (error) {
     if (!(
       error instanceof ApiDatabaseStartupError ||

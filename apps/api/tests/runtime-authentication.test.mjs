@@ -1,0 +1,433 @@
+import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
+import { randomBytes, randomUUID } from 'node:crypto';
+import test from 'node:test';
+import {
+  parseServerConfiguration,
+  runtimeAuthenticationVariables,
+} from '@ibeseech/configuration/server';
+import { createApiApplication } from '../dist/bootstrap.js';
+import { readApiConfiguration } from '../dist/config/api-configuration.js';
+import { HttpSupabaseTransport } from '../dist/auth/http-supabase-transport.js';
+import { SupabasePasswordAdapter } from '../dist/auth/supabase-password-adapter.js';
+import { createRuntimeAuthentication } from '../dist/auth/runtime-authentication.js';
+import { SessionCredentials } from '../dist/auth/session-credentials.js';
+import {
+  fixtureClaims,
+  keyPair,
+  signedJwt,
+} from './fixtures/password-fixture.mjs';
+
+const origin = 'https://fixture.supabase.co';
+const publishable = 'sb_publishable_fixture';
+const secret = 'sb_secret_fixture';
+const bytes = () => randomBytes(32).toString('base64url');
+const local = {
+  APP_NAME: 'iBeseech',
+  APP_ENV: 'local',
+  PORT: '3100',
+  AUTH_EMAIL_AVAILABLE: 'true',
+  AUTH_PASSWORD_SIGNIN_AVAILABLE: 'true',
+  PUBLIC_REGISTRATION_ALLOWED: 'true',
+  LIMIT_USER: '2',
+  SUPABASE_URL: origin,
+  SUPABASE_PUBLISHABLE_KEY: publishable,
+  SUPABASE_SECRET_KEY: secret,
+  AUTH_SUPABASE_ISSUER: origin + '/auth/v1',
+  AUTH_SUPABASE_AUDIENCE: 'authenticated',
+  AUTH_SUPABASE_SIGNING_ALGORITHMS: 'ES256',
+  AUTH_SUPABASE_ENVIRONMENT_CLAIM: 'ibeseech_environment',
+  AUTH_SESSION_KEY_VERSION: 'k2',
+  AUTH_SESSION_DIGEST_KEY: bytes(),
+  AUTH_SESSION_CUSTODY_KEY: bytes(),
+  AUTH_REGISTRATION_BINDING_KEY: bytes(),
+};
+const disabled = {
+  email: false,
+  google: false,
+  facebook: false,
+  phone: false,
+  publicRegistrationAvailable: false,
+};
+const noNetwork = () => assert.fail('No provider transport is permitted.');
+const signal = new globalThis.AbortController().signal;
+const response = (body, status = 200) =>
+  globalThis.Response.json(body, { status });
+const adapterSettings = {
+  origin,
+  publishableKey: publishable,
+  secretKey: secret,
+  allowLoopback: false,
+};
+
+test('validated key inputs stay private, reject missing, malformed, overlapping and ambiguous material', () => {
+  assert.equal(runtimeAuthenticationVariables.length, 9);
+  const valid = parseServerConfiguration(local);
+  assert.equal(valid.status, 'ready');
+  assert.equal(valid.readAuthenticationKeyring().status, 'configured');
+  assert.equal(valid.readSupabaseTokenPolicy().status, 'configured');
+  assert.ok(!JSON.stringify(valid).includes(local.AUTH_SESSION_CUSTODY_KEY));
+  const canonical = 'a'.repeat(42);
+  for (const overrides of [
+    { AUTH_SESSION_DIGEST_KEY: undefined },
+    { AUTH_SESSION_DIGEST_KEY: canonical + 'F' },
+    { AUTH_SESSION_DIGEST_KEY: 'A'.repeat(43) },
+    { AUTH_SESSION_CUSTODY_KEY: local.AUTH_SESSION_DIGEST_KEY },
+    { AUTH_SESSION_PREVIOUS_KEYS: '[invalid' },
+    {
+      AUTH_SESSION_PREVIOUS_KEYS: JSON.stringify([
+        { version: 'k2', digestKey: bytes(), custodyKey: bytes() },
+      ]),
+    },
+    { AUTH_REGISTRATION_BINDING_KEY: local.AUTH_SESSION_CUSTODY_KEY },
+  ]) {
+    const cfg = parseServerConfiguration({ ...local, ...overrides });
+    assert.equal(cfg.status, 'ready');
+    assert.equal(cfg.readAuthenticationKeyring().status, 'unavailable');
+  }
+  for (const overrides of [
+    { AUTH_SUPABASE_AUDIENCE: undefined },
+    { AUTH_SUPABASE_SIGNING_ALGORITHMS: 'ES256,ES256' },
+    { AUTH_SUPABASE_SIGNING_ALGORITHMS: 'HS256' },
+    { AUTH_SUPABASE_ENVIRONMENT_CLAIM: 'email' },
+  ])
+    assert.equal(
+      parseServerConfiguration({
+        ...local,
+        ...overrides,
+      }).readSupabaseTokenPolicy().status,
+      'unavailable',
+    );
+});
+
+test('explicit prior keys decrypt and verify old custody without making them active or crossing environments', () => {
+  const previous = { version: 'k1', digestKey: bytes(), custodyKey: bytes() };
+  const cfg = parseServerConfiguration({
+    ...local,
+    AUTH_SESSION_PREVIOUS_KEYS: JSON.stringify([previous]),
+  }).readAuthenticationKeyring();
+  assert.equal(cfg.status, 'configured');
+  const key = (value) => Buffer.from(value, 'base64url');
+  const active = cfg.value.active;
+  const old = new SessionCredentials(
+    key(previous.digestKey),
+    key(previous.custodyKey),
+    { version: 'k1' },
+  );
+  const previousBytes = {
+    version: 'k1',
+    digestKey: key(previous.digestKey),
+    custodyKey: key(previous.custodyKey),
+  };
+  const fresh = new SessionCredentials(
+    key(active.digestKey),
+    key(active.custodyKey),
+    { version: active.version, previous: [previousBytes] },
+  );
+  const other = new SessionCredentials(
+    key(active.digestKey),
+    key(active.custodyKey),
+    {
+      environment: 'development',
+      version: active.version,
+      previous: [previousBytes],
+    },
+  );
+  const id = randomUUID();
+  const issued = old.create(id, 'refresh');
+  const custody = {
+    accessToken: 'synthetic-access',
+    refreshToken: 'synthetic-refresh',
+  };
+  const envelope = old.seal(id, custody);
+  assert.equal(fresh.matches(issued.token, issued.digest, 'refresh'), true);
+  assert.equal(other.matches(issued.token, issued.digest, 'refresh'), false);
+  assert.deepEqual(fresh.open(id, envelope), custody);
+  assert.throws(() => other.open(id, envelope));
+  assert.match(fresh.create(id, 'refresh').digest, /^k2\./);
+});
+
+test('normal Render runtime is healthy and globally disabled even with fully populated fixture settings', async (t) => {
+  const hosted = {
+    ...local,
+    APP_ENV: 'development',
+    RENDER: 'true',
+    HOSTED_LISTENER_ENABLED: 'true',
+    PORT: '10000',
+  };
+  const network = t.mock.method(globalThis, 'fetch', noNetwork);
+  let connections = 0;
+  let databaseCalls = 0;
+  const open = async () => {
+    connections++;
+    return {
+      client: {
+        $queryRaw: async () => {
+          databaseCalls++;
+          return [{ ready: 1 }];
+        },
+      },
+      close: async () => {},
+    };
+  };
+  const app = await createApiApplication(
+    readApiConfiguration(hosted),
+    open,
+    undefined,
+    undefined,
+    hosted,
+  );
+  t.after(() => app.close());
+  const http = app.getHttpAdapter().getInstance();
+  for (const path of ['/health', '/health/live', '/health/ready'])
+    assert.equal((await http.inject(path)).statusCode, 200);
+  const baseline = databaseCalls;
+  const availability = await http.inject({
+    url: '/auth/availability',
+    headers: { 'x-forwarded-for': '198.51.100.7' },
+  });
+  assert.equal(availability.statusCode, 200);
+  assert.equal(availability.headers['cache-control'], 'no-store');
+  assert.deepEqual(availability.json(), disabled);
+  for (const name of [
+    'password',
+    'register',
+    'session/restore',
+    'session/refresh',
+    'session/sign-out',
+    'session/sign-out-all',
+  ]) {
+    const rejected = await http.inject({
+      method: 'POST',
+      url: '/auth/' + name,
+    });
+    assert.equal(rejected.statusCode, 404);
+    assert.equal(rejected.json().code, 'RESOURCE_NOT_FOUND');
+  }
+  for (const name of ['session', 'legal-requirements'])
+    assert.equal((await http.inject('/auth/' + name)).statusCode, 404);
+  for (let index = 1; index < 60; index++) {
+    const visible = await http.inject({
+      url: '/auth/availability',
+      headers: { 'x-forwarded-for': '198.51.100.' + index },
+    });
+    assert.equal(visible.statusCode, 200);
+  }
+  const limited = await http.inject({
+    url: '/auth/availability',
+    headers: { 'x-forwarded-for': '203.0.113.8' },
+  });
+  assert.equal(limited.statusCode, 429);
+  assert.equal(limited.json().code, 'RATE_LIMIT_EXCEEDED');
+  assert.equal((await http.inject('/health/ready')).statusCode, 200);
+  assert.equal(connections, 1);
+  assert.equal(databaseCalls, baseline);
+  assert.equal(network.mock.callCount(), 0);
+  assert.equal(
+    createRuntimeAuthentication(
+      readApiConfiguration(hosted),
+      hosted,
+      noNetwork,
+      noNetwork,
+    ).policy.password,
+    false,
+  );
+  for (const input of [
+    { ...local, APP_ENV: 'production' },
+    { ...local, AUTH_SESSION_KEY_VERSION: undefined },
+    { ...local, AUTH_SUPABASE_ISSUER: 'https://wrong.supabase.co/auth/v1' },
+    { ...local, AUTH_SUPABASE_AUDIENCE: undefined },
+  ])
+    assert.equal(
+      createRuntimeAuthentication(
+        readApiConfiguration(input),
+        input,
+        noNetwork,
+        noNetwork,
+      ).policy.password,
+      false,
+    );
+  const isolated = createRuntimeAuthentication(
+    readApiConfiguration(local),
+    local,
+    noNetwork,
+    noNetwork,
+  );
+  assert.equal(isolated.policy.password, true);
+});
+
+test('fixed-origin Supabase requests separate public, administrative and user credentials', async () => {
+  const pair = keyPair();
+  const reference = randomUUID();
+  const subject = randomUUID();
+  const token = signedJwt(
+    pair,
+    fixtureClaims(Date.now(), {
+      iss: origin + '/auth/v1',
+      sub: subject,
+      role: 'authenticated',
+      ibeseech_environment: 'local',
+    }),
+  );
+  const calls = [];
+  const transport = new HttpSupabaseTransport(
+    adapterSettings,
+    async (url, init) => {
+      const headers = new globalThis.Headers(init.headers);
+      assert.equal(url.origin, origin);
+      assert.equal(init.redirect, 'error');
+      assert.equal(init.cache, 'no-store');
+      assert.ok(init.signal instanceof globalThis.AbortSignal);
+      const body = init.body ? JSON.parse(init.body) : undefined;
+      calls.push([url.pathname, url.search, init.method]);
+      if (url.pathname.endsWith('/admin/users')) {
+        assert.equal(headers.get('apikey'), secret);
+        assert.equal(headers.get('authorization'), null);
+        assert.deepEqual(body, {
+          email: 'user@example.invalid',
+          password: 'synthetic-password',
+          email_confirm: true,
+          app_metadata: { ibeseech_registration_reference: reference },
+        });
+        return response(
+          {
+            id: subject,
+            email: 'user@example.invalid',
+            is_anonymous: false,
+            app_metadata: { ibeseech_registration_reference: reference },
+          },
+          201,
+        );
+      }
+      assert.equal(headers.get('apikey'), publishable);
+      if (url.pathname.endsWith('/logout')) {
+        assert.equal(headers.get('authorization'), 'Bearer ' + token);
+        return new globalThis.Response(null, { status: 204 });
+      }
+      assert.equal(headers.get('authorization'), null);
+      if (url.pathname.endsWith('/jwks.json'))
+        return response({ keys: [pair.jwk] });
+      assert.ok(!Object.hasOwn(body, 'grant_type'));
+      return response({
+        access_token: token,
+        refresh_token: 'synthetic-refresh',
+      });
+    },
+  );
+  const adapter = new SupabasePasswordAdapter(
+    {
+      issuer: origin + '/auth/v1',
+      audience: 'authenticated',
+      algorithms: ['ES256'],
+      environment: 'local',
+      environmentClaim: 'ibeseech_environment',
+      requiredRole: 'authenticated',
+      clockSkewSeconds: 5,
+    },
+    transport,
+  );
+  const proof = await adapter.register(
+    'user@example.invalid',
+    'synthetic-password',
+    reference,
+  );
+  assert.equal(proof.identity.subject, subject);
+  const grant = await adapter.password(
+    'user@example.invalid',
+    'synthetic-password',
+    reference,
+  );
+  assert.equal(
+    grant.identity.providerSessionId,
+    proof.identity.providerSessionId,
+  );
+  await adapter.refresh('synthetic-refresh', reference);
+  assert.deepEqual(calls, [
+    ['/auth/v1/admin/users', '', 'POST'],
+    ['/auth/v1/token', '?grant_type=password', 'POST'],
+    ['/auth/v1/.well-known/jwks.json', '', 'GET'],
+    ['/auth/v1/logout', '?scope=local', 'POST'],
+    ['/auth/v1/token', '?grant_type=password', 'POST'],
+    ['/auth/v1/token', '?grant_type=refresh_token', 'POST'],
+  ]);
+});
+
+test('transport bounds failures and never retries uncertain writes', async () => {
+  assert.throws(
+    () =>
+      new HttpSupabaseTransport(
+        { ...adapterSettings, origin: 'https://malicious.example.invalid' },
+        noNetwork,
+      ),
+  );
+  assert.throws(
+    () =>
+      new HttpSupabaseTransport(
+        { ...adapterSettings, origin: origin + '/extra' },
+        noNetwork,
+      ),
+  );
+  let calls = 0;
+  const error = new HttpSupabaseTransport(adapterSettings, async () => {
+    calls++;
+    return response({ error_code: 'email_exists' }, 422);
+  });
+  assert.deepEqual(
+    await error.provisionPassword(
+      { email: 'user@example.invalid', password: 'fixture' },
+      signal,
+      randomUUID(),
+    ),
+    { outcome: 'duplicate' },
+  );
+  assert.equal(calls, 1);
+  for (const reply of [
+    () =>
+      new globalThis.Response('oversized'.repeat(5000), {
+        headers: { 'content-type': 'application/json' },
+      }),
+    () => response({ error_code: 'unexpected' }, 502),
+    () =>
+      new globalThis.Response('not-json', {
+        headers: { 'content-type': 'application/json' },
+      }),
+  ]) {
+    const broken = new HttpSupabaseTransport(adapterSettings, async () =>
+      reply(),
+    );
+    await assert.rejects(
+      broken.grant(
+        { grant_type: 'refresh_token', refresh_token: 'fixture' },
+        signal,
+      ),
+      { category: 'unavailable', grantMayExist: true },
+    );
+  }
+  const aborted = new globalThis.AbortController();
+  aborted.abort();
+  const pending = new HttpSupabaseTransport(
+    adapterSettings,
+    async (_url, init) => init.signal.throwIfAborted(),
+  );
+  await assert.rejects(
+    pending.grant(
+      { grant_type: 'refresh_token', refresh_token: 'fixture' },
+      aborted.signal,
+    ),
+    { category: 'timeout', grantMayExist: true },
+  );
+  const denied = new HttpSupabaseTransport(adapterSettings, async () =>
+    response({ error_code: 'invalid_credentials' }, 400),
+  );
+  await assert.rejects(
+    denied.grant(
+      {
+        grant_type: 'password',
+        email: 'user@example.invalid',
+        password: 'fixture',
+      },
+      signal,
+    ),
+    { category: 'denied', grantMayExist: false },
+  );
+});

@@ -64,3 +64,5 @@ P3-T026 carried forward the D149 hosted revision and independent point-in-time r
 ## T006 handoff after P4-T005
 
 The owner-confirmed Render revision `bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2` passed all three canonical health probes before and after the D180 database migration. T006 remains unregistered pending accepted T005 and exact disabled deployment authorization. Keep the current revision as the known-good rollback point. Hosted composition and provider transport, issuer/audience and JWKS verification, refresh compatibility, secure key custody, attribution and authentication-specific limits remain pending. [Evidence and remaining gates](P4_T005_HOSTED_MIGRATION_EVIDENCE.md#validation-retries-and-t006-handoff).
+
+D182 authorized T006 candidate preparation only. The exact disabled deployment still requires owner approval and an independent review. Retain the last verified rollback revision and current Render settings until separately authorized. [Candidate environment inventory and rollback](P4_T006_DISABLED_RELEASE_CANDIDATE.md#render-inventory-and-release-procedure).

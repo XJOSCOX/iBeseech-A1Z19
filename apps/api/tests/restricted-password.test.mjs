@@ -3,6 +3,9 @@ import { Buffer } from 'node:buffer';
 import { withAuthorizedAccountScope } from '@ibeseech/database';
 import { randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { URL } from 'node:url';
 import { createApiApplication } from '../dist/bootstrap.js';
 import { BackendLogger } from '../dist/common/logging/backend-logger.js';
 import { readApiConfiguration } from '../dist/config/api-configuration.js';
@@ -74,7 +77,7 @@ test('availability and account-concealing email entry are fail closed', async (t
   const unbound = await client(t);
   assert.equal(
     (await unbound.http.inject('/auth/availability')).statusCode,
-    404,
+    200,
   );
   const production = await client(
     t,
@@ -85,7 +88,7 @@ test('availability and account-concealing email entry are fail closed', async (t
   );
   assert.equal(
     (await production.http.inject('/auth/availability')).statusCode,
-    404,
+    200,
   );
   const disabled = await client(t, {}, baseConfig);
   const availability = await disabled.http.inject('/auth/availability');
@@ -1220,6 +1223,180 @@ test(
             "UPDATE ibeseech.admission_policy SET environment='local'",
           );
         }
+      },
+    );
+    await t.test(
+      'normal Nest runtime composes mocked HTTP auth and durable scoped PostgreSQL sessions',
+      async (scope) => {
+        const subject = randomUUID();
+        const providerSession = randomUUID();
+        const pair = keyPair();
+        const providerRequests = [];
+        let issuer;
+        const server = createServer((request, reply) => {
+          const uri = new URL(request.url, 'http://127.0.0.1');
+          providerRequests.push(uri.pathname + uri.search);
+          if (request.headers.apikey !== 'sb_publishable_fixture') {
+            reply.writeHead(403).end();
+            return;
+          }
+          if (
+            uri.pathname === '/auth/v1/logout' &&
+            uri.search === '?scope=local'
+          ) {
+            if (!request.headers.authorization?.startsWith('Bearer ')) {
+              reply.writeHead(400).end();
+              return;
+            }
+            reply.writeHead(204).end();
+            return;
+          }
+          request.resume();
+          reply.setHeader('content-type', 'application/json');
+          if (uri.pathname === '/auth/v1/.well-known/jwks.json') {
+            reply.end(JSON.stringify({ keys: [pair.jwk] }));
+            return;
+          }
+          if (uri.pathname === '/auth/v1/token') {
+            const jwt = signedJwt(
+              pair,
+              fixtureClaims(Date.now(), {
+                iss: issuer,
+                sub: subject,
+                session_id: providerSession,
+                role: 'authenticated',
+                ibeseech_environment: 'local',
+              }),
+            );
+            reply.end(
+              JSON.stringify({
+                access_token: jwt,
+                refresh_token: randomUUID(),
+              }),
+            );
+            return;
+          }
+          reply.writeHead(404).end();
+        });
+        server.listen(0, '127.0.0.1');
+        await once(server, 'listening');
+        scope.after(() => {
+          server.closeAllConnections();
+          return new Promise((resolve) => server.close(resolve));
+        });
+        const origin = 'http://127.0.0.1:' + server.address().port;
+        issuer = origin + '/auth/v1';
+        const {
+          rows: [newIdentity],
+        } = await admin.query(
+          "INSERT INTO ibeseech.provider_identities(account_id,issuer,subject,verified_method) VALUES ($1,$2,$3,'PASSWORD') RETURNING id",
+          [accounts[testerEmail], issuer, subject],
+        );
+        scope.after(async () => {
+          await admin.query(
+            'DELETE FROM ibeseech.account_sessions WHERE identity_id=$1',
+            [newIdentity.id],
+          );
+          await admin.query(
+            'DELETE FROM ibeseech.provider_identities WHERE id=$1',
+            [newIdentity.id],
+          );
+        });
+        const input = {
+          ...fixtureConfig,
+          SUPABASE_URL: origin,
+          AUTH_SUPABASE_ISSUER: issuer,
+          AUTH_SUPABASE_AUDIENCE: 'authenticated',
+          AUTH_SUPABASE_SIGNING_ALGORITHMS: 'ES256',
+          AUTH_SUPABASE_ENVIRONMENT_CLAIM: 'ibeseech_environment',
+          AUTH_SESSION_KEY_VERSION: 'runtime-fixture-v1',
+          AUTH_SESSION_DIGEST_KEY: randomBytes(32).toString('base64url'),
+          AUTH_SESSION_CUSTODY_KEY: randomBytes(32).toString('base64url'),
+        };
+        const app = await createApiApplication(
+          readApiConfiguration(input),
+          async () => ({ client: fixture.db.client, close: async () => {} }),
+          undefined,
+          undefined,
+          input,
+        );
+        scope.after(() => app.close());
+        const natural = app.getHttpAdapter().getInstance();
+        const request = (url, method = 'GET', payload, token) =>
+          natural.inject({
+            url,
+            method,
+            ...(payload ? { payload } : {}),
+            ...(token ? { headers: { authorization: 'Bearer ' + token } } : {}),
+          });
+        assert.equal((await request('/auth/availability')).json().email, true);
+        assert.equal(
+          (await request('/auth/availability')).json()
+            .publicRegistrationAvailable,
+          false,
+        );
+        assert.equal(
+          (await request('/auth/register', 'POST', {})).statusCode,
+          403,
+        );
+        assert.deepEqual(providerRequests, []);
+        const signed = await request('/auth/password', 'POST', {
+          email: testerEmail,
+          password: existingPassword,
+        });
+        assert.equal(signed.statusCode, 200);
+        const credentials = signed.json();
+        const restored = await request(
+          '/auth/session/restore',
+          'POST',
+          undefined,
+          credentials.accessToken,
+        );
+        assert.equal(restored.statusCode, 200);
+        assert.equal(restored.json().routing, 'member_eligible');
+        const rotated = await request('/auth/session/refresh', 'POST', {
+          refreshToken: credentials.refreshToken,
+        });
+        assert.equal(rotated.statusCode, 200);
+        assert.equal(
+          (
+            await request(
+              '/auth/session',
+              'GET',
+              undefined,
+              credentials.accessToken,
+            )
+          ).statusCode,
+          401,
+        );
+        assert.equal(
+          (
+            await request(
+              '/auth/session/sign-out-all',
+              'POST',
+              undefined,
+              rotated.json().accessToken,
+            )
+          ).statusCode,
+          204,
+        );
+        assert.equal(
+          (
+            await request(
+              '/auth/session',
+              'GET',
+              undefined,
+              rotated.json().accessToken,
+            )
+          ).statusCode,
+          401,
+        );
+        assert.deepEqual(providerRequests, [
+          '/auth/v1/token?grant_type=password',
+          '/auth/v1/.well-known/jwks.json',
+          '/auth/v1/token?grant_type=refresh_token',
+          '/auth/v1/logout?scope=local',
+        ]);
       },
     );
   },

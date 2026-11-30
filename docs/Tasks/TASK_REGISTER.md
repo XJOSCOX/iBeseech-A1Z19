@@ -8,14 +8,14 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 0 |
+| Active tasks | 1 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
 | Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 36 |
 
-Overall task completion is **100%** (36 of 36 registered tasks). P4 roadmap progress is seven of thirteen tasks. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. P4-T006 through P4-T011 remain unregistered. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Overall task completion is **97.3%** (36 of 37 registered tasks). P4 roadmap progress is seven of thirteen tasks. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](In%20Progress/P4-T006.md) is authorized for candidate preparation under D182. P4-T007 through P4-T011 remain unregistered. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -61,6 +61,7 @@ Overall task completion is **100%** (36 of 36 registered tasks). P4 roadmap prog
 | P4 | Native Android authentication | P4-T004 | Native Android Login, Registration and Session Integration | 4 | D174 verified closure | Completed | [Task](Completed/P4-T004.md) | D175, 2026-11-29 | [Android implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/cfd99c1953de4a44ee8379aee256337ea3c64c2f) | [Local validation](Completed/P4-T004.md#local-validation) | Accepted within reviewed documentation | Explicit, D176 | 2026-11-30 | Approved-policy discovery blocks registration submission. Hosted activation remains gated. |
 | P4 | Legal policy discovery and eligibility | P4-T004A | Legal Policy Discovery and Authenticated Eligibility Routing | 4A | D176 verified closure | Completed | [Task](Completed/P4-T004A.md) | D178, 2026-11-30 | [Implementation](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/7dfb119cbfdfb4263cb1a128c01ab99ce2a49a04) | [Local validation](Completed/P4-T004A.md#local-validation) | Accepted within reviewed scope | Explicit, D179 | 2026-11-30 | T005 remains unregistered. Hosted policy approval, transport and activation stay gated. |
 | P4 | Hosted Development database | P4-T005 | Authorized Hosted Development Database Migration Execution | 5 | D179 verified closure, safety and backup gates | Completed | [Task](Completed/P4-T005.md) | D180, 2026-11-30 | [Hosted migration evidence](../P4_T005_HOSTED_MIGRATION_EVIDENCE.md) | Exact history, backup restoration, roles, 11 forced-RLS empty tables and postflight health verified | Accepted within documented evidence | Explicit, D181 | 2026-11-30 | T006 remains unregistered. |
+| P4 | Hosted disabled release | P4-T006 | Exact Hosted Disabled Release | 6 | D181 verified closure | In Progress | [Task](In%20Progress/P4-T006.md) | D182, 2026-11-30 | Pending | Pending | Pending | Pending | — | Exact deployment approval required. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

@@ -16,6 +16,7 @@ export interface LocalTokenPolicy {
   readonly clockSkewSeconds: number;
   readonly environment?: AuthenticationEnvironment;
   readonly environmentClaim?: string;
+  readonly requiredRole?: 'authenticated';
 }
 
 const encoded = /^[A-Za-z0-9_-]+$/;
@@ -210,6 +211,8 @@ export class LocalProviderTokenVerifier {
         claims[this.policy.environmentClaim] !==
           (this.policy.environment ?? 'local')) ||
       claims.is_anonymous !== false ||
+      (this.policy.requiredRole !== undefined &&
+        claims.role !== this.policy.requiredRole) ||
       typeof exp !== 'number' ||
       !Number.isSafeInteger(exp) ||
       exp <= now ||

@@ -14,7 +14,6 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { ApplicationError } from '../common/errors/application-error.js';
 import {
   authEmail,
-  authConfiguration,
   effectiveAvailability,
   passwordCreationIssues,
   type AuthenticationConfiguration,
@@ -29,7 +28,13 @@ import type {
   RegistrationService,
 } from './registration-service.js';
 
-export const ISOLATED_AUTH = Symbol('ISOLATED_AUTH');
+export const AUTHENTICATION = Symbol('AUTHENTICATION');
+export interface AuthenticationOptions {
+  readonly policy: AuthenticationConfiguration;
+  readonly sessions?: MemberSessionService;
+  readonly registration?: RegistrationService;
+}
+
 export interface IsolatedAuthenticationOptions {
   readonly configuration: EnvironmentInput;
   readonly sessions: MemberSessionService;
@@ -133,22 +138,28 @@ export class AuthController {
   >();
 
   constructor(
-    @Inject(ISOLATED_AUTH)
-    private readonly options: IsolatedAuthenticationOptions,
+    @Inject(AUTHENTICATION)
+    private readonly options: AuthenticationOptions,
   ) {
-    this.policy = authConfiguration(options.configuration);
+    this.policy = options.policy;
+  }
+
+  private sessions(): MemberSessionService {
+    const sessions = this.options.sessions;
+    if (!sessions) throw new ApplicationError('AUTHENTICATION_REQUIRED');
+    return sessions;
   }
 
   private registration() {
     const { policy } = this;
-    const service = this.options.registration;
     if (
-      policy.password &&
-      policy.registrationRequested &&
-      policy.limit !== undefined &&
-      service?.appliesTo(policy.environment, policy.limit)
+      !policy.password ||
+      !policy.registrationRequested ||
+      policy.limit === undefined
     )
-      return service;
+      return;
+    const service = this.options.registration;
+    if (service?.appliesTo(policy.environment, policy.limit)) return service;
   }
 
   private async registrationAvailable() {
@@ -318,7 +329,7 @@ export class AuthController {
         Buffer.byteLength(password) > 4096
       )
         throw new ApplicationError('AUTHENTICATION_REQUIRED');
-      return this.options.sessions.signIn(email, password);
+      return this.sessions().signIn(email, password);
     });
   }
 
@@ -329,7 +340,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     return this.execute('restore', request, reply, () =>
-      this.options.sessions.routingStatus(bearer(request)),
+      this.sessions().routingStatus(bearer(request)),
     );
   }
 
@@ -344,7 +355,7 @@ export class AuthController {
       const { refreshToken } = exactBody(body, ['refreshToken']);
       if (typeof refreshToken !== 'string')
         throw new ApplicationError('AUTHENTICATION_REQUIRED');
-      return this.options.sessions.refresh(refreshToken);
+      return this.sessions().refresh(refreshToken);
     });
   }
 
@@ -354,7 +365,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     return this.execute('status', request, reply, () =>
-      this.options.sessions.routingStatus(bearer(request)),
+      this.sessions().routingStatus(bearer(request)),
     );
   }
 
@@ -365,7 +376,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     return this.execute('signout', request, reply, () =>
-      this.options.sessions.signOut(bearer(request), false),
+      this.sessions().signOut(bearer(request), false),
     );
   }
 
@@ -376,7 +387,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     return this.execute('revoke', request, reply, () =>
-      this.options.sessions.signOut(bearer(request), true),
+      this.sessions().signOut(bearer(request), true),
     );
   }
 }

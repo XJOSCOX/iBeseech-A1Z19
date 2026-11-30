@@ -15,7 +15,7 @@ export type SupabaseGrant =
   | { grant_type: 'password'; email: string; password: string }
   | { grant_type: 'refresh_token'; refresh_token: string };
 
-/** Only synthetic implementations are bound by P4-T003. */
+/** Provider I/O is implemented by a fixed-origin transport or an isolated fixture. */
 export interface SupabaseTransport {
   grant(
     input: SupabaseGrant,
@@ -138,10 +138,24 @@ export class SupabasePasswordAdapter
     if (reply.outcome === 'duplicate') return { outcome: 'duplicate' as const };
     if (reply.outcome !== 'candidate' || typeof reply.access_token !== 'string')
       throw new ProviderFailure('unavailable', true);
-    return {
-      outcome: 'verified' as const,
-      identity: await this.verifier.verify(reply.access_token),
-    };
+    try {
+      const identity = await this.verifier.verify(reply.access_token);
+      if (reply.subject !== undefined && reply.subject !== identity.subject) {
+        throw new ProviderFailure('denied', true);
+      }
+      if (reply.revokeAfterVerification === true) {
+        const token = reply.access_token;
+        await this.run((signal) =>
+          this.transport.revokeLocal(token, signal, reference),
+        );
+      }
+      return { outcome: 'verified' as const, identity };
+    } catch (error) {
+      throw new ProviderFailure(
+        error instanceof ProviderFailure ? error.category : 'unavailable',
+        true,
+      );
+    }
   }
 
   refresh(refreshToken: string, reference: string) {

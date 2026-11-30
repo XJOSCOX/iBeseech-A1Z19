@@ -1,6 +1,12 @@
 import { readAdministration } from './administration.js';
 import { readApplication } from './application.js';
 import { readAuthentication } from './authentication.js';
+import { readRuntimeAuthentication } from './auth-runtime.js';
+export {
+  runtimeAuthenticationVariables,
+  type RuntimeTokenPolicy,
+  type RuntimeSessionKeyring,
+} from './auth-runtime.js';
 import { type DatabaseRole, readDatabase } from './database.js';
 import { readAvailability } from './feature-flags.js';
 import { readHttpResources } from './http-resources.js';
@@ -54,6 +60,7 @@ export function parseServerConfiguration(
     availability.emergencyWritesOff,
   );
   const administration = readAdministration(reader);
+  const runtimeAuthentication = readRuntimeAuthentication(reader);
 
   if (reader.issues.some((issue) => issue.severity === 'fatal')) {
     return { status: 'invalid' as const, issues: reader.issues };
@@ -68,6 +75,7 @@ export function parseServerConfiguration(
     administration: administration.availability,
     availability,
     issues: reader.issues,
+    ...runtimeAuthentication,
     readDatabase: database,
     readSupabasePublishable: supabase.publishable,
     readSupabaseServer: supabase.server,

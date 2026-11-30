@@ -11,7 +11,7 @@ import { DatabaseService } from '../dist/database/database.service.js';
 
 const valid = { APP_NAME: 'iBeseech', APP_ENV: 'development', PORT: '3100' };
 
-test('selects only the runtime URL and prefers explicit process configuration', () => {
+test('selects the runtime database role and keeps explicit auth inputs out of application diagnostics', () => {
   const runtime = ['private', 'runtime', 'fixture'].join('-');
   const unreadable = new URL('https://example.invalid/.env');
   const selected = loadApiEnvironment(
@@ -25,7 +25,11 @@ test('selects only the runtime URL and prefers explicit process configuration', 
   );
   assert.equal(selected.DATABASE_URL, runtime);
   assert.equal(Object.hasOwn(selected, 'DIRECT_DATABASE_URL'), false);
-  assert.equal(Object.hasOwn(selected, 'SUPABASE_SECRET_KEY'), false);
+  assert.equal(selected.SUPABASE_SECRET_KEY, 'provider-fixture');
+  assert.equal(
+    Object.hasOwn(readApiConfiguration(selected), 'SUPABASE_SECRET_KEY'),
+    false,
+  );
   assert.equal(
     Object.hasOwn(readApiConfiguration(selected), 'DATABASE_URL'),
     false,

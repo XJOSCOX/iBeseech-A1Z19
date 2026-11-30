@@ -63,7 +63,7 @@ test('hosted listener requires explicit Render Development inputs and a permitte
   }
 });
 
-test('dotenv cannot enable public binding and Render inputs stay isolated from dotenv and activation settings', (t) => {
+test('dotenv cannot enable public binding or supply authentication inputs to the process', (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'ibeseech-hosted-fixture-'));
   const file = join(directory, '.env');
   t.after(() => {
@@ -72,9 +72,17 @@ test('dotenv cannot enable public binding and Render inputs stay isolated from d
   });
   writeFileSync(
     file,
-    'APP_NAME=iBeseech\nAPP_ENV=development\nPORT=3100\nHOSTED_LISTENER_ENABLED=true\nRENDER=true\nDATABASE_URL=private-local-fixture',
+    'APP_NAME=iBeseech\nAPP_ENV=development\nPORT=3100\nHOSTED_LISTENER_ENABLED=true\nRENDER=true\nDATABASE_URL=private-local-fixture\nAUTH_EMAIL_AVAILABLE=true\nAUTH_SESSION_KEY_VERSION=fixture-only',
   );
   const localUrl = pathToFileURL(file);
+  assert.equal(
+    loadApiEnvironment({}, localUrl).AUTH_EMAIL_AVAILABLE,
+    undefined,
+  );
+  assert.equal(
+    loadApiEnvironment({}, localUrl).AUTH_SESSION_KEY_VERSION,
+    undefined,
+  );
   assert.equal(
     readApiConfiguration(loadApiEnvironment({}, localUrl)).listenerHost,
     '127.0.0.1',
@@ -104,6 +112,9 @@ test('dotenv cannot enable public binding and Render inputs stay isolated from d
     ...hosted,
     PORT: '4222',
     DATABASE_URL: 'runtime-fixture',
+    SUPABASE_SECRET_KEY: 'provider-fixture',
+    PUBLIC_REGISTRATION_ALLOWED: 'true',
+    AUTH_EMAIL_AVAILABLE: 'true',
   });
   assert.equal(readApiConfiguration(projected).port, 4222);
 });
@@ -128,7 +139,7 @@ test('approved listener passes the configured host and port to Fastify', async (
   assert.equal(capture.mock.calls[0].arguments[0].port, 4187);
 });
 
-test('hosted transport exposes only health and standardized unknown routes without CORS', async (t) => {
+test('hosted transport preserves health, disabled availability and standardized unknown routes without CORS', async (t) => {
   const app = await createApiApplication(readApiConfiguration(hosted), fixture);
   t.after(() => app.close());
   const http = app.getHttpAdapter().getInstance();
