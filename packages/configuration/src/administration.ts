@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { runtimeKey } from './auth-runtime.js';
 import {
   type ConfigurationAccess,
   decimalInteger,
+  parsedUrl,
   type EnvironmentReader,
 } from './validation.js';
 
@@ -33,8 +35,14 @@ const privatePath = z.string().refine((value) => {
   return segment !== undefined && !reservedPrefixes.has(segment.toLowerCase());
 });
 
-export function readAdministration(reader: EnvironmentReader) {
-  reader.permittedFlag('ADMIN_GATEWAY_ENABLED', false);
+export function readAdministration(
+  reader: EnvironmentReader,
+  environment: string,
+) {
+  const requested = reader.permittedFlag(
+    'ADMIN_GATEWAY_ENABLED',
+    environment === 'local',
+  );
 
   const readSeconds = (variable: string, ceiling: number) =>
     reader.read(variable, decimalInteger.pipe(z.int().min(1).max(ceiling)), {
@@ -56,6 +64,27 @@ export function readAdministration(reader: EnvironmentReader) {
   const path = reader.read('ADMIN_GATEWAY_PATH', privatePath, {
     emptyIsMissing: true,
   });
+  const staffDatabaseUrl = reader.read(
+    'ADMIN_STAFF_DATABASE_URL',
+    z.string().refine((value) => {
+      const url = parsedUrl(value);
+      return (
+        !!url &&
+        ['postgres:', 'postgresql:'].includes(url.protocol) &&
+        url.hostname === '127.0.0.1' &&
+        url.port !== '' &&
+        url.username === 'ibeseech_staff_runtime' &&
+        !!url.password &&
+        /^\/[A-Za-z0-9_-]+$/.test(url.pathname) &&
+        !url.search &&
+        !url.hash
+      );
+    }),
+    { emptyIsMissing: true },
+  );
+  const staffKey = reader.read('ADMIN_STAFF_CRYPTO_KEY', runtimeKey, {
+    emptyIsMissing: true,
+  });
 
   const consistent =
     accessTokenTtlSeconds !== undefined &&
@@ -71,9 +100,15 @@ export function readAdministration(reader: EnvironmentReader) {
     reader.addIssue('ADMIN_SESSION_IDLE_TIMEOUT_SECONDS', 'invalid');
   }
 
+  const gatewayAvailable =
+    requested === true &&
+    consistent &&
+    path !== undefined &&
+    staffDatabaseUrl !== undefined &&
+    staffKey !== undefined;
   return {
     availability: {
-      gatewayAvailable: false as const,
+      gatewayAvailable,
       sessionLimits: consistent
         ? {
             accessTokenTtlSeconds,
@@ -89,6 +124,18 @@ export function readAdministration(reader: EnvironmentReader) {
             issues: [reader.unavailable('ADMIN_GATEWAY_PATH')],
           }
         : { status: 'configured', value: path };
+    },
+    staffGateway() {
+      return gatewayAvailable
+        ? {
+            path,
+            databaseUrl: staffDatabaseUrl,
+            key: staffKey,
+            tokenSeconds: accessTokenTtlSeconds,
+            idleSeconds: sessionIdleTimeoutSeconds,
+            lifetimeSeconds: sessionMaxDurationSeconds,
+          }
+        : undefined;
     },
   };
 }

@@ -22,7 +22,6 @@ const day = 86_400_000;
 const absoluteMs = 90 * day;
 const idleMs = 30 * day;
 const accessMs = 900_000;
-const refreshReservationMs = 5_000;
 
 export interface AuthAuditEvent {
   readonly reference: string;
@@ -91,6 +90,7 @@ export class MemberSessionService {
       operation: AccountOperation,
       accountId: string,
     ) => void,
+    private readonly refreshReservationMs = 5_000,
   ) {}
 
   private validGrant(grant: VerifiedGrant) {
@@ -286,7 +286,7 @@ export class MemberSessionService {
         ...record,
         refreshReservation: {
           id: reservationId,
-          until: this.now() + refreshReservationMs,
+          until: this.now() + this.refreshReservationMs,
         },
       });
       return { record, custody: record.sealedProvider };

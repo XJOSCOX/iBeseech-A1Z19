@@ -1,6 +1,9 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import process from 'node:process';
+import { parseEnv } from 'node:util';
+import { URL } from 'node:url';
 import { founderConfig } from '../src/config/founder.ts';
 
 const mode = process.argv[2];
@@ -11,6 +14,32 @@ if (!['build', 'dev', 'start'].includes(mode) || process.argv.length !== 3) {
 }
 
 const next = createRequire(import.meta.url).resolve('next/dist/bin/next');
+let privateSettings = {};
+try {
+  privateSettings = parseEnv(
+    readFileSync(new URL('../../../.env', import.meta.url), 'utf8'),
+  );
+} catch (error) {
+  if (error?.code !== 'ENOENT') {
+    process.stderr.write('Founder Center configuration file is unavailable.\n');
+    process.exit(1);
+  }
+}
+const adminFields = [
+  'ADMIN_GATEWAY_ENABLED',
+  'ADMIN_GATEWAY_PATH',
+  'ADMIN_STAFF_DATABASE_URL',
+  'ADMIN_STAFF_CRYPTO_KEY',
+  'ADMIN_ACCESS_TOKEN_TTL_SECONDS',
+  'ADMIN_SESSION_IDLE_TIMEOUT_SECONDS',
+  'ADMIN_SESSION_MAX_DURATION_SECONDS',
+];
+const adminSettings = Object.fromEntries(
+  adminFields.flatMap((key) => {
+    const value = process.env[key] ?? privateSettings[key];
+    return value === undefined ? [] : [[key, value]];
+  }),
+);
 const { host, port } = founderConfig.address;
 const args =
   mode === 'build'
@@ -18,7 +47,7 @@ const args =
     : [next, mode, '--hostname', host, '--port', String(port)];
 const child = spawn(process.execPath, args, {
   stdio: 'inherit',
-  env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
+  env: { ...process.env, ...adminSettings, NEXT_TELEMETRY_DISABLED: '1' },
 });
 child.on('error', () => {
   process.exitCode = 1;

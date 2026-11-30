@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./staff": {
+      "browser": null,
+      "node": {
+        "types": "./dist/src/staff.d.ts",
+        "default": "./dist/src/staff.js"
+      }
+    },
     ".": {
       "browser": null,
       "node": {
@@ -19,6 +26,7 @@
     "prisma:version": "prisma version",
     "prisma:validate": "prisma validate",
     "prisma:generate": "node scripts/generate-client.mjs",
+    "staff:bootstrap": "node dist/src/staff-bootstrap.js",
     "inspect:development": "npm run build && node dist/src/inspect-development.js"
   },
   "dependencies": {

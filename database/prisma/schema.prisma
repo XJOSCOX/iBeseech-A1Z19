@@ -263,6 +263,7 @@ model AuthorizationContext {
   expiresAt        DateTime           @map("expires_at") @db.Timestamptz(6)
   revokedAt        DateTime?          @map("revoked_at") @db.Timestamptz(6)
   staff            AuthorizationStaff @relation(fields: [environment, staffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  staffSession     StaffSession?
 
   @@map("authorization_contexts")
   @@schema("ibeseech")
@@ -383,8 +384,102 @@ model AuthorizationStaff {
   approvals         AuthorizationPublicationApproval[]
   assignedResources AuthorizationResource[]            @relation("authorization_resources_environment_assigned_staff_idToauthorization_staff")
   reviewedResources AuthorizationResource[]            @relation("authorization_resources_environment_independent_reviewer_idToauthorization_staff")
+  staffCredentials  StaffCredential[]
+  staffInvitations  StaffInvitation[]
+  staffChallenges   StaffChallenge[]
+  staffSessions     StaffSession[]
 
   @@unique([environment, id])
   @@map("authorization_staff")
+  @@schema("ibeseech")
+}
+
+// Staff authentication uses protected SQL entry points and a separate executor.
+model StaffCredential {
+  staffId       String              @id @map("staff_id") @db.Uuid
+  environment   String
+  emailKey      String              @map("email_key")
+  passwordHash  String              @map("password_hash")
+  totpSealed    String              @map("totp_sealed")
+  enrolledAt    DateTime?           @map("enrolled_at") @db.Timestamptz(6)
+  disabledAt    DateTime?           @map("disabled_at") @db.Timestamptz(6)
+  lastStep      BigInt              @default(-1) @map("last_step")
+  staff         AuthorizationStaff  @relation(fields: [environment, staffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+  recoveryCodes StaffRecoveryCode[]
+
+  @@unique([environment, emailKey])
+  @@map("staff_credentials")
+  @@schema("ibeseech")
+}
+
+model StaffInvitation {
+  digest        String              @id
+  environment   String
+  emailKey      String              @map("email_key")
+  initialRole   String              @map("initial_role")
+  issuerId      String?             @map("issuer_id") @db.Uuid
+  issuerVersion Int?                @map("issuer_version")
+  departmentId  String?             @map("department_id") @db.Uuid
+  expiresAt     DateTime            @map("expires_at") @db.Timestamptz(6)
+  usedAt        DateTime?           @map("used_at") @db.Timestamptz(6)
+  revokedAt     DateTime?           @map("revoked_at") @db.Timestamptz(6)
+  issuer        AuthorizationStaff? @relation(fields: [environment, issuerId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("staff_invitations")
+  @@schema("ibeseech")
+}
+
+model StaffChallenge {
+  digest           String             @id
+  environment      String
+  staffId          String             @map("staff_id") @db.Uuid
+  browserKey       String             @map("browser_key")
+  authorityVersion Int                @map("authority_version")
+  stage            String
+  replacementTotp  String?            @map("replacement_totp")
+  verifiedAt       DateTime?          @map("verified_at") @db.Timestamptz(6)
+  expiresAt        DateTime           @map("expires_at") @db.Timestamptz(6)
+  usedAt           DateTime?          @map("used_at") @db.Timestamptz(6)
+  staff            AuthorizationStaff @relation(fields: [environment, staffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([environment, expiresAt], map: "staff_challenges_deadline_idx")
+  @@map("staff_challenges")
+  @@schema("ibeseech")
+}
+
+model StaffRecoveryCode {
+  staffId    String          @map("staff_id") @db.Uuid
+  digest     String
+  usedAt     DateTime?       @map("used_at") @db.Timestamptz(6)
+  credential StaffCredential @relation(fields: [staffId], references: [staffId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([staffId, digest])
+  @@map("staff_recovery_codes")
+  @@schema("ibeseech")
+}
+
+model StaffSession {
+  contextId    String               @id @map("context_id") @db.Uuid
+  digest       String               @unique
+  environment  String
+  staffId      String               @map("staff_id") @db.Uuid
+  lastActivity DateTime             @map("last_activity") @db.Timestamptz(6)
+  idleSeconds  Int                  @map("idle_seconds")
+  context      AuthorizationContext @relation(fields: [contextId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff        AuthorizationStaff   @relation(fields: [environment, staffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([environment, staffId], map: "staff_sessions_principal_idx")
+  @@map("staff_sessions")
+  @@schema("ibeseech")
+}
+
+model StaffRateWindow {
+  environment String
+  bucket      String
+  resetAt     DateTime @map("reset_at") @db.Timestamptz(6)
+  attempts    Int
+
+  @@id([environment, bucket])
+  @@map("staff_rate_windows")
   @@schema("ibeseech")
 }

@@ -1,4 +1,7 @@
-import type { EnvironmentInput } from '@ibeseech/configuration/server';
+import {
+  parseServerConfiguration,
+  type EnvironmentInput,
+} from '@ibeseech/configuration/server';
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { IsolatedAuthenticationOptions } from './auth/auth-controller.js';
@@ -24,10 +27,14 @@ export async function createApiApplication(
   runtimeInput?: EnvironmentInput,
 ): Promise<NestFastifyApplication> {
   logger?.lifecycle('http.initialization.started');
+  const parsed = runtimeInput && parseServerConfiguration(runtimeInput);
   const adapter = new FoundationAdapter(
     logger,
     configuration.listenerHost === '0.0.0.0',
     configuration.httpResources,
+    parsed?.status === 'ready' && parsed.authentication.passwordSigninAvailable
+      ? parsed.authDeadlines
+      : undefined,
   );
   let app: NestFastifyApplication | undefined;
   let failure: Error;

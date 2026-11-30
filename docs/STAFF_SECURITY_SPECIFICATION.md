@@ -4,6 +4,8 @@ D087 confirms the [private gateway](PRIVATE_ADMINISTRATION_GATEWAY.md) flow, app
 
 D042 approves these requirements. Independent approval design, production recovery procedures and succession still need legal and security review.
 
+D203 approves initial local staff email/password followed by mandatory TOTP, invitation-only staff enrollment, protected Founder bootstrap and single-use hashed recovery codes. Non-Founder recovery requires a new TOTP proof before staff session issuance. Emergency access, hosted isolation, Founder continuity and qualified review retain their separate approval requirements. [T002 local validation](Tasks/In%20Progress/P5-T002.md)
+
 ## P0.6.7 — Staff security and emergency access
 
 Require:

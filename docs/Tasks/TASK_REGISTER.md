@@ -8,14 +8,14 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 0 |
+| Active tasks | 1 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 41 |
 
-Overall task completion is **100%** (41 of 41 registered tasks). P4 is 100% complete with eleven in-scope tasks completed and two deferred under D194 and D196. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 and P4-T009 are deferred and unregistered. D196 closed the D195 group after individual acceptance of T010 and T011. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Overall task completion is **98%** (41 of 42 registered tasks). P4 is 100% complete with eleven in-scope tasks completed and two deferred under D194 and D196. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 and P4-T009 are deferred and unregistered. D196 closed the D195 group after individual acceptance of T010 and T011. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -66,7 +66,8 @@ Overall task completion is **100%** (41 of 41 registered tasks). P4 is 100% comp
 
 | P4 | Authentication regression | P4-T010 | Final Authentication Regression Testing | 10 | D193 closure verified on main | Completed | [Task](Completed/P4-T010.md) | D195, 2026-11-30 | Restricted Development email/password baseline | [126 backend and 75 Android JVM tests passed](Completed/P4-T010.md#results-on-2026-11-30) | ChatGPT documentation review accepted at 9e3048c09c87fa3d1fd2028f022ff65845f1dab1 | Explicit, D196 | 2026-11-30 | Android formatting findings documented. First task of the authorized D118 group. |
 | P4 | Phase acceptance evidence | P4-T011 | Final P4 Acceptance Evidence | 11 | Passing T010 evidence verified on main | Completed | [Task](Completed/P4-T011.md) | D195, 2026-11-30 | [Final P4 acceptance package](../P4_FINAL_ACCEPTANCE_EVIDENCE.md) | Reviewed baseline, evidence inventory, deferrals and P5 handoff | ChatGPT documentation review accepted at 9e3048c09c87fa3d1fd2028f022ff65845f1dab1 | Explicit, D196 | 2026-11-30 | Second task of the D118 group. P4 is Completed. |
-| P5 | Authorization and audit | P5-T001 | Authorization and Audit Foundation | 1 | D196 and D198–D200 | Completed | [Task](Completed/P5-T001.md) | D201, 2026-11-30 | Local database and server enforcement | 11 T001 and 126 P4 regression tests passed | Local scope reviewed and accepted by owner | Explicit, D202 | 2026-11-30 | T002 remains unregistered. |
+| P5 | Authorization and audit | P5-T001 | Authorization and Audit Foundation | 1 | D196 and D198–D200 | Completed | [Task](Completed/P5-T001.md) | D201, 2026-11-30 | Local database and server enforcement | 11 T001 and 126 P4 regression tests passed | Local scope reviewed and accepted by owner | Explicit, D202 | 2026-11-30 | T002 followed the verified closure. |
+| P5 | Staff authentication | P5-T002 | Staff Identity, Session and Private Gateway | 2 | D202 verified closure | Awaiting Review | [Task](In%20Progress/P5-T002.md) | D203/D204, 2026-11-30 | Local staff lifecycle, Founder Center and member timeout configuration | 12 local staff and browser, 131 backend and 11 T001 regression tests passed | Pending | Pending | — | T003 and T004 remain unregistered. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

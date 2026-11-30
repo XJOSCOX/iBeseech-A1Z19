@@ -35,6 +35,7 @@ export function createRuntimeAuthentication(
   if (
     !policy.password ||
     config.status !== 'ready' ||
+    !config.authDeadlines ||
     application.environment !== config.application.environment ||
     application.listenerHost !== config.application.listenerHost ||
     config.authentication.otpSigninAvailable ||
@@ -120,6 +121,8 @@ export function createRuntimeAuthentication(
         },
         fetcher,
       ),
+      Date.now,
+      config.authDeadlines.provider,
     );
     const { active, previous } = ring.value;
     const limits = new AuthRequestLimits(keyBytes(active.digestKey));
@@ -169,6 +172,7 @@ export function createRuntimeAuthentication(
             policy.environment,
             (operation, accountId) =>
               limits.consume(operation, 'identity', accountId),
+            config.authDeadlines?.refreshReservationMs,
           );
         }
         return sessions;

@@ -14,7 +14,11 @@ import {
 
 const migrationsDir = new URL('../migrations/', import.meta.url);
 const migrations = readdirSync(migrationsDir)
-  .filter((name) => /^\d{14}_/.test(name))
+  .filter(
+    (name) =>
+      /^\d{14}_/.test(name) &&
+      name <= '20261130000200_authorization_foundation',
+  )
   .sort()
   .map((name) =>
     readFileSync(new URL(`${name}/migration.sql`, migrationsDir), 'utf8'),

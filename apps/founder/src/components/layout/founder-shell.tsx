@@ -33,6 +33,7 @@ function Navigation({
           <Link
             key={href}
             href={href}
+            prefetch={false}
             aria-current={path === href ? 'page' : undefined}
             onClick={onNavigate}
             title={label}
@@ -100,7 +101,7 @@ export function FounderShell({
           >
             <Menu aria-hidden="true" />
           </IconButton>
-          <Link href="/" className="brand">
+          <Link href="/" prefetch={false} className="brand">
             <span className="brand-mark">
               <LayoutGrid aria-hidden="true" />
             </span>
@@ -146,7 +147,9 @@ export function FounderShell({
       <main id="main-content" tabIndex={-1} className="shell-main">
         {current?.slug && (
           <nav aria-label={text.shell.breadcrumb} className="breadcrumb">
-            <Link href="/">{text.overview.title}</Link>
+            <Link href="/" prefetch={false}>
+              {text.overview.title}
+            </Link>
             <ChevronRight aria-hidden="true" />
             <span aria-current="page">{current.label}</span>
           </nav>

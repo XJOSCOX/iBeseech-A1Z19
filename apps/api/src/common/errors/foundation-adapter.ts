@@ -1,6 +1,7 @@
 import {
   httpResourceDefaults,
   type HttpResourceLimits,
+  type AuthenticationDeadlines,
 } from '@ibeseech/configuration/server';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -17,6 +18,7 @@ export class FoundationAdapter extends FastifyAdapter {
     logger?: BackendLogger,
     noIndex = false,
     limits: HttpResourceLimits = httpResourceDefaults,
+    auth?: AuthenticationDeadlines,
   ) {
     const complete = logger && requestCompletion(logger);
     super({
@@ -27,7 +29,10 @@ export class FoundationAdapter extends FastifyAdapter {
         connectionsCheckingInterval: 500,
       },
       requestTimeout: limits.HTTP_RECEIPT_TIMEOUT_MS,
-      connectionTimeout: limits.HTTP_CONNECTION_TIMEOUT_MS,
+      connectionTimeout: Math.max(
+        limits.HTTP_CONNECTION_TIMEOUT_MS,
+        auth ? auth.refreshHandlerMs + 1_000 : 0,
+      ),
       keepAliveTimeout: limits.HTTP_KEEP_ALIVE_TIMEOUT_MS,
       handlerTimeout: limits.HTTP_HANDLER_TIMEOUT_MS,
       bodyLimit: limits.HTTP_MAX_BODY_BYTES,
@@ -48,6 +53,19 @@ export class FoundationAdapter extends FastifyAdapter {
         sendHttpError(error, request, reply, true);
       },
     });
+    if (auth) {
+      const handlerBudgets: Readonly<Record<string, number>> = {
+        '/auth/password': auth.passwordHandlerMs,
+        '/auth/session/refresh': auth.refreshHandlerMs,
+        '/auth/session/sign-out': auth.signOutHandlerMs,
+        '/auth/session/sign-out-all': auth.signOutHandlerMs,
+      };
+      this.getInstance().addHook('onRoute', (route) => {
+        const budget = handlerBudgets[route.url];
+        if (route.method === 'POST' && budget !== undefined)
+          route.handlerTimeout = budget;
+      });
+    }
     const admit = createRequestBudget(limits);
     this.getInstance().addHook('onRequest', (request, reply, done) => {
       reply.header(requestIdHeader, request.id);

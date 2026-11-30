@@ -4,6 +4,7 @@ import { parseEnv } from 'node:util';
 import {
   httpResourceVariables,
   authenticationVariables,
+  authDeadlineVariables,
   runtimeAuthenticationVariables,
   ingressDiagnosticsVariables,
   parseServerConfiguration,
@@ -43,6 +44,7 @@ function applicationFields(input: EnvironmentInput) {
 
 const processOnlyInputs = [
   ...authenticationVariables,
+  ...authDeadlineVariables,
   ...runtimeAuthenticationVariables,
   ...ingressDiagnosticsVariables,
   'LIMIT_USER',

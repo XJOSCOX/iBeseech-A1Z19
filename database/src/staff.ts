@@ -1,0 +1,262 @@
+import { Pool } from 'pg';
+import {
+  hashStaffPassword,
+  staffEmail,
+  staffToken,
+  StaffCrypto,
+  validStaffPassword,
+  verifyStaffPassword,
+} from './staff-crypto.js';
+
+export { staffToken } from './staff-crypto.js';
+const opaque = /^[A-Za-z0-9_-]{43}$/;
+const staffRole = /^(administrator|moderator|reviewer)$/;
+const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+const denied = { ok: false } as const;
+
+interface StaffOptions {
+  readonly databaseUrl: string;
+  readonly key: string;
+  readonly tokenSeconds: number;
+  readonly idleSeconds: number;
+  readonly lifetimeSeconds: number;
+}
+
+interface Reply {
+  readonly ok: boolean;
+  readonly limited?: boolean;
+  readonly role?: string;
+  readonly staff?: string;
+  readonly recent?: boolean;
+  readonly setup?: boolean;
+  readonly sealed?: string;
+  readonly password_hash?: string;
+  readonly stage?: string;
+}
+
+export class StaffGateway {
+  private readonly pool: Pool;
+  readonly crypto: StaffCrypto;
+  private dummy?: Promise<string>;
+  private passwordJobs = 0;
+
+  constructor(private readonly options: StaffOptions) {
+    this.crypto = new StaffCrypto(options.key);
+    this.pool = new Pool({
+      connectionString: options.databaseUrl,
+      max: 4,
+      connectionTimeoutMillis: 2_000,
+      statement_timeout: 3_000,
+      lock_timeout: 1_000,
+      idle_in_transaction_session_timeout: 3_000,
+    });
+    this.pool.on('error', () => undefined);
+  }
+
+  close() {
+    return this.pool.end();
+  }
+
+  private async call(operation: string, input: Record<string, unknown>) {
+    const { rows } = await this.pool.query<{ result: Reply }>(
+      "SELECT ibeseech.staff_api('local', $1, $2::jsonb) AS result",
+      [operation, JSON.stringify(input)],
+    );
+    return rows[0]?.result ?? denied;
+  }
+
+  async enroll(
+    email: string,
+    password: string,
+    invitation: string,
+    browser: string,
+  ) {
+    const address = staffEmail(email);
+    if (
+      !address ||
+      !validStaffPassword(password) ||
+      !opaque.test(invitation) ||
+      this.passwordJobs >= 4
+    )
+      return denied;
+    this.passwordJobs++;
+    try {
+      const identity = {
+        email: this.crypto.digest('email', address),
+        invitation: this.crypto.digest('invitation', invitation),
+      };
+      if (!(await this.call('enroll_lookup', identity)).ok) return denied;
+      const token = staffToken();
+      const factor = this.crypto.factor();
+      const result = await this.call('enroll', {
+        ...identity,
+        password_hash: await hashStaffPassword(password),
+        browser: this.crypto.digest('browser', browser),
+        sealed: factor.sealed,
+        next: this.crypto.digest('challenge', token),
+      });
+      return result.ok
+        ? { ok: true as const, token, setupKey: factor.setupKey }
+        : denied;
+    } finally {
+      this.passwordJobs--;
+    }
+  }
+
+  async password(email: string, password: string, browser: string) {
+    const address = staffEmail(email);
+    if (
+      !address ||
+      !password ||
+      Buffer.byteLength(password) > 128 ||
+      this.passwordJobs >= 4
+    )
+      return denied;
+    this.passwordJobs++;
+    try {
+      const emailKey = this.crypto.digest('email', address);
+      const lookup: Reply = await this.call('password_lookup', {
+        email: emailKey,
+      });
+      if (lookup.limited) return denied;
+      this.dummy ??= hashStaffPassword(staffToken());
+      const hash = lookup.password_hash ?? (await this.dummy);
+      if (!(await verifyStaffPassword(password, hash)) || !lookup.ok) {
+        await this.call('password_failure', {});
+        return denied;
+      }
+      const token = staffToken();
+      const result: Reply = await this.call('password_complete', {
+        email: emailKey,
+        proof: hash,
+        browser: this.crypto.digest('browser', browser),
+        next: this.crypto.digest('challenge', token),
+      });
+      return result.ok
+        ? {
+            ok: true as const,
+            token,
+            setupKey: result.sealed
+              ? this.crypto.setupKey(result.sealed)
+              : undefined,
+          }
+        : denied;
+    } finally {
+      this.passwordJobs--;
+    }
+  }
+
+  private challenge(token: string, browser: string) {
+    return {
+      challenge: this.crypto.digest('challenge', token),
+      browser: this.crypto.digest('browser', browser),
+    };
+  }
+
+  async verify(token: string, browser: string, code: string) {
+    if (!opaque.test(token)) return denied;
+    const challenge = this.challenge(token, browser);
+    const result: Reply = await this.call('factor_lookup', challenge);
+    if (!result.ok || !result.sealed) return denied;
+    const step = this.crypto.verifyFactor(result.sealed, code);
+    if (step === undefined) {
+      await this.call('factor_failure', {});
+      return denied;
+    }
+    const gateway = staffToken();
+    const codes = result.stage === 'mfa' ? [] : this.crypto.recoveryCodes();
+    const complete = await this.call('factor_complete', {
+      ...challenge,
+      step,
+      next: this.crypto.digest('challenge', gateway),
+      codes: codes.map((value) => this.crypto.digest('recovery', value)),
+      ttl: this.options.tokenSeconds,
+    });
+    return complete.ok ? { ok: true as const, gateway, codes } : denied;
+  }
+
+  async recover(token: string, browser: string, code: string) {
+    if (!opaque.test(token) || !/^[A-Za-z0-9_-]{22}$/.test(code)) return denied;
+    const factor = this.crypto.factor();
+    const replacement = staffToken();
+    const result = await this.call('recover', {
+      ...this.challenge(token, browser),
+      code: this.crypto.digest('recovery', code),
+      sealed: factor.sealed,
+      next: this.crypto.digest('challenge', replacement),
+    });
+    return result.ok
+      ? { ok: true as const, token: replacement, setupKey: factor.setupKey }
+      : denied;
+  }
+
+  async redeem(token: string, browser: string) {
+    if (!opaque.test(token)) return denied;
+    const session = staffToken();
+    const result = await this.call('redeem', {
+      ...this.challenge(token, browser),
+      next: this.crypto.digest('session', session),
+      idle: this.options.idleSeconds,
+      lifetime: this.options.lifetimeSeconds,
+    });
+    return result.ok
+      ? { ok: true as const, session, lifetime: this.options.lifetimeSeconds }
+      : denied;
+  }
+
+  private sessionKey(token: string) {
+    return this.crypto.digest('session', token);
+  }
+
+  session(token: string, touch = false): Promise<Reply> {
+    if (!opaque.test(token)) return Promise.resolve(denied);
+    return this.call('session', { session: this.sessionKey(token), touch });
+  }
+
+  signOut(token: string, all: boolean) {
+    if (!opaque.test(token)) return Promise.resolve(denied);
+    return this.call(all ? 'signout_all' : 'signout', {
+      session: this.sessionKey(token),
+    });
+  }
+
+  async invite(
+    token: string,
+    email: string,
+    role: string,
+    department?: string,
+  ) {
+    const address = staffEmail(email);
+    if (
+      !address ||
+      !staffRole.test(role) ||
+      !opaque.test(token) ||
+      (department && !uuid.test(department))
+    )
+      return denied;
+    const invitation = staffToken();
+    const result = await this.call('invite', {
+      session: this.sessionKey(token),
+      email: this.crypto.digest('email', address),
+      role,
+      department,
+      next: this.crypto.digest('invitation', invitation),
+    });
+    return result.ok ? { ok: true as const, invitation } : denied;
+  }
+
+  disable(token: string, target: string) {
+    if (!opaque.test(token) || !uuid.test(target))
+      return Promise.resolve(denied);
+    return this.call('disable', { session: this.sessionKey(token), target });
+  }
+
+  revokeInvitation(token: string, invitation: string) {
+    if (!opaque.test(token) || !opaque.test(invitation))
+      return Promise.resolve(denied);
+    return this.call('revoke_invitation', {
+      session: this.sessionKey(token),
+      invitation: this.crypto.digest('invitation', invitation),
+    });
+  }
+}

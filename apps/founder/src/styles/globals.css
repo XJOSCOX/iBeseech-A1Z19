@@ -1,5 +1,56 @@
 @import 'tailwindcss';
 
+.staff-access {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--space-6);
+}
+.staff-access-panel {
+  width: min(100%, 30rem);
+  padding: var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.staff-access-panel h1 {
+  font-size: 1.75rem;
+  font-weight: 650;
+}
+.staff-access-panel form,
+.staff-access-panel label {
+  display: grid;
+  gap: var(--space-3);
+}
+.staff-access-panel form {
+  margin-block: var(--space-4);
+}
+.staff-access-panel input,
+.staff-access-panel select,
+.staff-access-panel button {
+  min-height: var(--control);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+.staff-access-panel button + button {
+  margin-inline-start: var(--space-2);
+}
+.staff-access-panel button[type='submit'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.staff-access-panel [role='alert'] {
+  color: var(--error);
+}
+.staff-access-panel code {
+  overflow-wrap: anywhere;
+}
+.staff-controls {
+  margin-block-start: var(--space-6);
+}
+
 @theme inline {
   --color-panel: var(--surface);
   --color-canvas: var(--canvas);

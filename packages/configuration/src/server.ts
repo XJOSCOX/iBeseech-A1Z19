@@ -2,6 +2,13 @@ import { readAdministration } from './administration.js';
 import { readApplication } from './application.js';
 import { readAuthentication } from './authentication.js';
 import { readRuntimeAuthentication } from './auth-runtime.js';
+import { readAuthDeadlines } from './auth-deadlines.js';
+export {
+  authDeadlineVariables,
+  defaultProviderDeadline,
+  type ProviderDeadlines,
+  type AuthenticationDeadlines,
+} from './auth-deadlines.js';
 export {
   runtimeAuthenticationVariables,
   type RuntimeTokenPolicy,
@@ -61,8 +68,9 @@ export function parseServerConfiguration(
     reader,
     availability.emergencyWritesOff,
   );
-  const administration = readAdministration(reader);
+  const administration = readAdministration(reader, environment);
   const runtimeAuthentication = readRuntimeAuthentication(reader);
+  const authDeadlines = readAuthDeadlines(reader);
   const ingressDiagnostics = readIngressDiagnostics(
     reader,
     environment === 'development' && application.listenerHost === '0.0.0.0',
@@ -77,6 +85,7 @@ export function parseServerConfiguration(
     application,
     httpResources,
     authentication,
+    authDeadlines,
     registration,
     administration: administration.availability,
     availability,
@@ -87,5 +96,6 @@ export function parseServerConfiguration(
     readSupabasePublishable: supabase.publishable,
     readSupabaseServer: supabase.server,
     readPrivateGatewayPath: administration.privatePath,
+    readStaffGateway: administration.staffGateway,
   };
 }

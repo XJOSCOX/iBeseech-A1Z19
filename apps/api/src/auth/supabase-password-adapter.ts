@@ -1,4 +1,8 @@
 import {
+  defaultProviderDeadline,
+  type ProviderDeadlines,
+} from '@ibeseech/configuration/server';
+import {
   isRecord,
   ProviderFailure,
   uuidPattern,
@@ -17,8 +21,14 @@ export type SupabaseGrant =
   | { grant_type: 'password'; email: string; password: string }
   | { grant_type: 'refresh_token'; refresh_token: string };
 
-// Registration runs after a durable reservation and outside the receipt deadline.
-const registrationProviderDeadlineMs = 5_000;
+const defaultDeadlines: ProviderDeadlines = {
+  provisioning: defaultProviderDeadline,
+  initialPassword: defaultProviderDeadline,
+  password: defaultProviderDeadline,
+  refresh: defaultProviderDeadline,
+  jwks: defaultProviderDeadline,
+  revocation: defaultProviderDeadline,
+};
 
 /** Provider I/O is implemented by a fixed-origin transport or an isolated fixture. */
 export interface SupabaseTransport {
@@ -44,31 +54,47 @@ export class SupabasePasswordAdapter
   implements PasswordProvider, RegistrationProvider
 {
   private readonly verifier: LocalProviderTokenVerifier;
+  private readonly deadlines: ProviderDeadlines;
   private pending = 0;
 
   constructor(
     policy: LocalTokenPolicy,
     private readonly transport: SupabaseTransport,
     now = Date.now,
-    private readonly deadlineMs = 1200,
+    deadlines: ProviderDeadlines | number = defaultDeadlines,
   ) {
+    // Preserve the isolated fixture's existing uniform deadline injection.
+    this.deadlines =
+      typeof deadlines === 'number'
+        ? {
+            ...defaultDeadlines,
+            password: deadlines,
+            refresh: deadlines,
+            jwks: deadlines,
+            revocation: deadlines,
+          }
+        : { ...deadlines };
     if (
-      !Number.isSafeInteger(deadlineMs) ||
-      deadlineMs < 1 ||
-      deadlineMs > 1200
+      Object.values(this.deadlines).some(
+        (value) =>
+          !Number.isSafeInteger(value) ||
+          value < 1 ||
+          value > defaultProviderDeadline,
+      )
     ) {
       throw new Error('Invalid local dependency deadline.');
     }
     this.verifier = new LocalProviderTokenVerifier(
       policy,
-      () => this.run((signal) => this.transport.jwks(signal)),
+      () =>
+        this.run((signal) => this.transport.jwks(signal), this.deadlines.jwks),
       now,
     );
   }
 
   private async run<T>(
     operation: (signal: AbortSignal) => Promise<T>,
-    deadlineMs = this.deadlineMs,
+    deadlineMs: number,
   ): Promise<T> {
     if (this.pending >= 4) throw new ProviderFailure('unavailable');
     this.pending++;
@@ -101,8 +127,11 @@ export class SupabasePasswordAdapter
     input: SupabaseGrant,
     reference: string,
   ): Promise<VerifiedGrant> {
-    const reply = await this.run((signal) =>
-      this.transport.grant(input, signal, reference),
+    const reply = await this.run(
+      (signal) => this.transport.grant(input, signal, reference),
+      input.grant_type === 'password'
+        ? this.deadlines.password
+        : this.deadlines.refresh,
     );
     if (
       !isRecord(reply) ||
@@ -149,7 +178,7 @@ export class SupabasePasswordAdapter
           signal,
           reference,
         ),
-      registrationProviderDeadlineMs,
+      this.deadlines.provisioning,
     );
     if (!isRecord(reply)) throw new ProviderFailure('unavailable', true);
     if (reply.outcome === 'duplicate') return { outcome: 'duplicate' as const };
@@ -168,7 +197,7 @@ export class SupabasePasswordAdapter
             signal,
             reference,
           ),
-        registrationProviderDeadlineMs,
+        this.deadlines.initialPassword,
       );
       if (!isRecord(grant) || typeof grant.access_token !== 'string')
         throw new ProviderFailure('unavailable', true);
@@ -179,8 +208,9 @@ export class SupabasePasswordAdapter
         throw new ProviderFailure('denied', true);
       }
       onStage?.('provider-session-revocation');
-      await this.run((signal) =>
-        this.transport.revokeLocal(token, signal, reference),
+      await this.run(
+        (signal) => this.transport.revokeLocal(token, signal, reference),
+        this.deadlines.revocation,
       );
       return { outcome: 'verified' as const, identity };
     } catch (error) {
@@ -203,8 +233,10 @@ export class SupabasePasswordAdapter
   }
 
   revoke(credentials: ProviderCredentials, reference: string) {
-    return this.run((signal) =>
-      this.transport.revokeLocal(credentials.accessToken, signal, reference),
+    return this.run(
+      (signal) =>
+        this.transport.revokeLocal(credentials.accessToken, signal, reference),
+      this.deadlines.revocation,
     );
   }
 }
