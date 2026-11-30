@@ -53,3 +53,10 @@ The approved Development APK still matches its recorded SHA-256. The hosted read
 
 
 The physical Android phone initially had different APK bytes. The approved signed Development APK was installed in place with app data preserved and the installed bytes were verified against the approved hash. The separately requested login separator uses the shared Android divider in source commit `8b3c238b221acb1f7cbf507dffa619831343c363`. All 74 Development JVM tests passed and the approved device-test artifact remains byte-identical. The email step retains its neutral sign-in and create-account choices to protect membership privacy. The create-account page enforces the existing password requirements.
+
+
+### First physical registration attempt
+
+After the corrected signed Android build was installed, the owner reported the neutral registration receipt and return-to-sign-in option. A Development reservation was recorded at 2026-11-30T19:01:22.128Z and transitioned to `reconcile` at 19:01:23.412Z. The read-only check found one `registration-reconcile` event and zero iBeseech accounts, provider associations or legal receipts. A bounded, complete read-only check of the provider user list found no provisional identity carrying this attempt's operation marker. No provider or app records were changed during the correlation.
+
+The receipt confirms the request was received. Account creation is still unverified and the app counts show no admitted account. Await provider-side evidence for the provisioning request's status and error code. Preserve the reservation evidence and do not replay the request or delete identities while the cause is unknown. Actual sign-in and session lifecycle verification remain gated on successful account creation.
