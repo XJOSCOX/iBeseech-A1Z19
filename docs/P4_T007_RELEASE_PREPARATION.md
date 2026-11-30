@@ -40,6 +40,8 @@ The disabled deployment retains all current settings. Only the future separately
 
 ## Legal inventory requiring owner approval
 
+D188 supplies the scoped owner approval for the exact English Development documents listed below. Non-English registration and Production publication remain outside this approval. [Scoped approval and execution evidence](P4_T007_DEVELOPMENT_LEGAL_AND_ADMISSION_EVIDENCE.md)
+
 The three authoritative files are English drafts at version `0.1`. Hashes below are exact file-byte SHA-256 values verified locally. Owner and applicable qualified legal and linguistic review must approve content, scope and presentation before any restricted Development use. Production readiness remains separate.
 
 | Exact document ID and language | Draft version | SHA-256 | Required receipt and proposed database pointer key |

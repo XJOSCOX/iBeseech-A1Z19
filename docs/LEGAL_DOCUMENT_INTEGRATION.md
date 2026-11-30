@@ -2,6 +2,8 @@
 
 D137 authorizes the three owner-supplied English drafts for the Android Development preview. D138 separates the installation welcome from versioned legal acceptance. Each policy is version 0.1, content language `en`, status Draft. These documents have no effective date or publication approval.
 
+D188 separately approves these exact bytes, versions and receipt kinds for restricted Development testing. The source bytes and draft labels in ordinary builds remain unchanged. Production publication and qualified legal and linguistic review remain separate. [D188 evidence](P4_T007_DEVELOPMENT_LEGAL_AND_ADMISSION_EVIDENCE.md)
+
 | Policy ID | Authoritative Markdown source | SHA-256 |
 |---|---|---|
 | `terms-of-service` | [Terms-of-Service.md](legal/Terms-of-Service.md) | `b496321c5e28640c3e46d8a3b90289c0a7fae395b5996ce1d4032db2020df547` |
