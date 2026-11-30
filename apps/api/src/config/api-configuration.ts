@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { parseEnv } from 'node:util';
 import {
+  httpResourceVariables,
   parseServerConfiguration,
+  type HttpResourceLimits,
   type EnvironmentInput,
 } from '@ibeseech/configuration/server';
 
@@ -10,10 +12,22 @@ export type ApiConfiguration = Readonly<
   Extract<
     ReturnType<typeof parseServerConfiguration>,
     { status: 'ready' }
-  >['application']
+  >['application'] & { httpResources: HttpResourceLimits }
 >;
 
 export const API_CONFIGURATION = Symbol('API_CONFIGURATION');
+
+function resourceFields(
+  provided: EnvironmentInput,
+  fallback?: EnvironmentInput,
+): EnvironmentInput {
+  return Object.fromEntries(
+    httpResourceVariables.flatMap((key) => {
+      const value = provided[key] ?? fallback?.[key];
+      return value === undefined ? [] : [[key, value]];
+    }),
+  );
+}
 
 function applicationFields(input: EnvironmentInput) {
   return {
@@ -30,6 +44,7 @@ export function loadApiEnvironment(
 ): EnvironmentInput {
   const allowedFields = (input: EnvironmentInput) => ({
     ...applicationFields(input),
+    ...resourceFields(input),
     DATABASE_URL: input.DATABASE_URL,
   });
   const processFields = allowedFields(provided);
@@ -65,6 +80,7 @@ export function loadApiEnvironment(
   if (!local) throw new Error('API environment file could not be loaded.');
   return {
     ...hostedFields,
+    ...resourceFields(provided, local),
     APP_NAME: processFields.APP_NAME ?? local.APP_NAME,
     APP_ENV: processFields.APP_ENV ?? local.APP_ENV,
     PORT: processFields.PORT ?? local.PORT,
@@ -78,11 +94,15 @@ export function readApiConfiguration(
 ): ApiConfiguration {
   const result = parseServerConfiguration({
     ...applicationFields(input),
+    ...resourceFields(input),
     HOSTED_LISTENER_ENABLED: input.HOSTED_LISTENER_ENABLED,
     RENDER: input.RENDER,
   });
   if (result.status !== 'ready') {
     throw new Error('API application configuration is invalid.');
   }
-  return Object.freeze(result.application);
+  return Object.freeze({
+    ...result.application,
+    httpResources: result.httpResources,
+  });
 }

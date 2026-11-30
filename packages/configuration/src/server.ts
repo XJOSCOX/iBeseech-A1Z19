@@ -3,6 +3,12 @@ import { readApplication } from './application.js';
 import { readAuthentication } from './authentication.js';
 import { type DatabaseRole, readDatabase } from './database.js';
 import { readAvailability } from './feature-flags.js';
+import { readHttpResources } from './http-resources.js';
+export {
+  httpResourceDefaults,
+  httpResourceVariables,
+  type HttpResourceLimits,
+} from './http-resources.js';
 import { readSupabase, type SupabaseAccess } from './providers.js';
 import { readRegistration } from './registration.js';
 import { type EnvironmentInput, EnvironmentReader } from './validation.js';
@@ -32,6 +38,7 @@ export function parseServerConfiguration(
   if (application === undefined)
     return { status: 'invalid' as const, issues: reader.issues };
 
+  const httpResources = readHttpResources(reader);
   const environment = application.environment;
   const database = readDatabase(reader, environment, requirements.database);
   const supabase = readSupabase(reader, environment, requirements.supabase);
@@ -55,6 +62,7 @@ export function parseServerConfiguration(
   return {
     status: 'ready' as const,
     application,
+    httpResources,
     authentication,
     registration,
     administration: administration.availability,

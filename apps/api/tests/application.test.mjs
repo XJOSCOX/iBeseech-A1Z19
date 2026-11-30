@@ -53,7 +53,7 @@ test('loads local defaults, preserves explicit process values and discards unrel
   const file = join(directory, '.env');
   writeFileSync(
     file,
-    'APP_NAME=iBeseech\nAPP_ENV=local\nPORT=3000\nLOG_LEVEL=warn\nEXTRA=fixture\n',
+    'APP_NAME=iBeseech\nAPP_ENV=local\nPORT=3000\nLOG_LEVEL=warn\nHTTP_MAX_URL_BYTES=1024\nEXTRA=fixture\n',
   );
   const local = pathToFileURL(file);
   assert.deepEqual(
@@ -62,12 +62,19 @@ test('loads local defaults, preserves explicit process values and discards unrel
       ...valid,
       PORT: '4311',
       LOG_LEVEL: 'warn',
+      HTTP_MAX_URL_BYTES: '1024',
       DATABASE_URL: undefined,
       HOSTED_LISTENER_ENABLED: undefined,
       RENDER: undefined,
     },
   );
   assert.equal(loadApiEnvironment({ PORT: '' }, local).PORT, '');
+  assert.equal(
+    readApiConfiguration(
+      loadApiEnvironment({ HTTP_MAX_URL_BYTES: '256' }, local),
+    ).httpResources.HTTP_MAX_URL_BYTES,
+    256,
+  );
   assert.equal(
     loadApiEnvironment({}, pathToFileURL(join(directory, 'absent'))).APP_NAME,
     undefined,
@@ -108,6 +115,7 @@ test('initializes the real Nest module with Fastify, no listener, and no provide
   assert.equal(app.get(API_CONFIGURATION), configuration);
   assert.deepEqual(Object.keys(configuration).sort(), [
     'environment',
+    'httpResources',
     'listenerHost',
     'logLevel',
     'name',

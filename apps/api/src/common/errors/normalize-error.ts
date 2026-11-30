@@ -23,6 +23,7 @@ const statusCodes: Readonly<Partial<Record<number, ErrorCode>>> = {
 };
 
 const transportCodes: Readonly<Partial<Record<string, ErrorCode>>> = {
+  FST_ERR_HANDLER_TIMEOUT: 'SERVICE_UNAVAILABLE',
   FST_ERR_VALIDATION: 'VALIDATION_FAILED',
   FST_ERR_BAD_URL: 'INVALID_REQUEST',
   FST_ERR_INVALID_URL: 'INVALID_REQUEST',

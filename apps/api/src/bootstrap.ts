@@ -23,6 +23,7 @@ export async function createApiApplication(
   const adapter = new FoundationAdapter(
     logger,
     configuration.listenerHost === '0.0.0.0',
+    configuration.httpResources,
   );
   let app: NestFastifyApplication | undefined;
   let failure: Error;

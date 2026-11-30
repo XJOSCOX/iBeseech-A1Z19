@@ -1,16 +1,36 @@
+import {
+  httpResourceDefaults,
+  type HttpResourceLimits,
+} from '@ibeseech/configuration/server';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { BackendLogger } from '../logging/backend-logger.js';
+import { healthPaths } from '../../health/health-paths.js';
+import { createRequestBudget } from '../request-budget.js';
+import { ApplicationError } from './application-error.js';
 import { requestCompletion } from '../logging/request-logging.js';
 import { createRequestId, requestIdHeader } from '../request-correlation.js';
 import { sendHttpError, sendNotFound } from './http-error-handler.js';
 
 export class FoundationAdapter extends FastifyAdapter {
-  constructor(logger?: BackendLogger, noIndex = false) {
+  constructor(
+    logger?: BackendLogger,
+    noIndex = false,
+    limits: HttpResourceLimits = httpResourceDefaults,
+  ) {
     const complete = logger && requestCompletion(logger);
     super({
       logger: false,
       trustProxy: false,
+      http: {
+        headersTimeout: limits.HTTP_RECEIPT_TIMEOUT_MS,
+        connectionsCheckingInterval: 500,
+      },
+      requestTimeout: limits.HTTP_RECEIPT_TIMEOUT_MS,
+      connectionTimeout: limits.HTTP_CONNECTION_TIMEOUT_MS,
+      keepAliveTimeout: limits.HTTP_KEEP_ALIVE_TIMEOUT_MS,
+      handlerTimeout: limits.HTTP_HANDLER_TIMEOUT_MS,
+      bodyLimit: limits.HTTP_MAX_BODY_BYTES,
       requestIdHeader: false,
       genReqId: createRequestId,
       frameworkErrors(
@@ -28,9 +48,29 @@ export class FoundationAdapter extends FastifyAdapter {
         sendHttpError(error, request, reply, true);
       },
     });
+    const admit = createRequestBudget(limits);
     this.getInstance().addHook('onRequest', (request, reply, done) => {
       reply.header(requestIdHeader, request.id);
       if (noIndex) reply.header('x-robots-tag', 'noindex, nofollow');
+      const admission = admit(
+        request.method === 'GET' && request.url === healthPaths.ready,
+      );
+      if (!admission.release) {
+        return done(
+          new ApplicationError('RATE_LIMIT_EXCEEDED', {
+            retryAfterSeconds: admission.retryAfterSeconds,
+          }),
+        );
+      }
+      reply.raw.once('close', admission.release);
+      if (Buffer.byteLength(request.url) > limits.HTTP_MAX_URL_BYTES) {
+        return done(new ApplicationError('URI_TOO_LONG'));
+      }
+      if (
+        Number(request.headers['content-length']) > limits.HTTP_MAX_BODY_BYTES
+      ) {
+        return done(new ApplicationError('PAYLOAD_TOO_LARGE'));
+      }
       done();
     });
     if (complete) {
