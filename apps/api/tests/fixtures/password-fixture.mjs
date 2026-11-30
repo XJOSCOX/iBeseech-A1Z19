@@ -122,9 +122,12 @@ export function providerFixture(now) {
         signal.throwIfAborted();
         controls.references.add(reference);
         if (input.grant_type === 'password') {
-          controls.passwordCalls++;
-          await controls.beforePassword?.();
           const testAccount = provisioned.get(input.email);
+          const registration = testAccount?.reference === reference;
+          if (!registration) {
+            controls.passwordCalls++;
+            await controls.beforePassword?.();
+          }
           if (
             (!Object.hasOwn(subjects, input.email) && !testAccount) ||
             input.password !== (testAccount?.password ?? existingPassword)
@@ -135,7 +138,9 @@ export function providerFixture(now) {
               sub: testAccount?.subject ?? subjects[input.email],
               session_id: randomUUID(),
             },
-            controls.passwordClaims,
+            registration
+              ? controls.registrationClaims
+              : controls.passwordClaims,
           );
         }
         controls.refreshCalls++;
@@ -160,15 +165,13 @@ export function providerFixture(now) {
         )
           return { outcome: 'duplicate' };
         const subject = randomUUID();
-        provisioned.set(input.email, { subject, password: input.password });
+        provisioned.set(input.email, {
+          subject,
+          password: input.password,
+          reference,
+        });
         await controls.afterRegistration?.();
-        return {
-          outcome: 'candidate',
-          ...rotate(
-            { sub: subject, session_id: randomUUID() },
-            controls.registrationClaims,
-          ),
-        };
+        return { outcome: 'candidate', subject };
       },
       async jwks() {
         return { keys: [pair.jwk] };

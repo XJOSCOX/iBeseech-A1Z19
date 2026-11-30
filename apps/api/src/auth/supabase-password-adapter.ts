@@ -1,6 +1,7 @@
 import {
   isRecord,
   ProviderFailure,
+  uuidPattern,
   type PasswordProvider,
   type ProviderCredentials,
   type RegistrationProvider,
@@ -28,7 +29,6 @@ export interface SupabaseTransport {
     input: { email: string; password: string },
     signal: AbortSignal,
     reference: string,
-    onPasswordGrant?: () => void,
   ): Promise<unknown>;
   revokeLocal(
     accessToken: string,
@@ -136,35 +136,40 @@ export class SupabasePasswordAdapter
     reference: string,
     onStage?: (stage: RegistrationProviderStage) => void,
   ) {
-    // The future transport may use only an approved controlled provisioning
-    // path. A successful administrative write alone is not identity proof.
+    // Provisioning and the initial grant each get a fresh bounded I/O window.
+    // A successful administrative write alone is not identity proof.
     const reply = await this.run((signal) =>
-      this.transport.provisionPassword(
-        { email, password },
-        signal,
-        reference,
-        () => {
-          onStage?.('provider-password-grant');
-        },
-      ),
+      this.transport.provisionPassword({ email, password }, signal, reference),
     );
     if (!isRecord(reply)) throw new ProviderFailure('unavailable', true);
     if (reply.outcome === 'duplicate') return { outcome: 'duplicate' as const };
-    if (reply.outcome !== 'candidate' || typeof reply.access_token !== 'string')
+    if (
+      reply.outcome !== 'candidate' ||
+      typeof reply.subject !== 'string' ||
+      !uuidPattern.test(reply.subject)
+    )
       throw new ProviderFailure('unavailable', true);
     try {
+      onStage?.('provider-password-grant');
+      const grant = await this.run((signal) =>
+        this.transport.grant(
+          { grant_type: 'password', email, password },
+          signal,
+          reference,
+        ),
+      );
+      if (!isRecord(grant) || typeof grant.access_token !== 'string')
+        throw new ProviderFailure('unavailable', true);
+      const token = grant.access_token;
       onStage?.('provider-token-verification');
-      const identity = await this.verifier.verify(reply.access_token);
-      if (reply.subject !== undefined && reply.subject !== identity.subject) {
+      const identity = await this.verifier.verify(token);
+      if (reply.subject !== identity.subject) {
         throw new ProviderFailure('denied', true);
       }
-      if (reply.revokeAfterVerification === true) {
-        onStage?.('provider-session-revocation');
-        const token = reply.access_token;
-        await this.run((signal) =>
-          this.transport.revokeLocal(token, signal, reference),
-        );
-      }
+      onStage?.('provider-session-revocation');
+      await this.run((signal) =>
+        this.transport.revokeLocal(token, signal, reference),
+      );
       return { outcome: 'verified' as const, identity };
     } catch (error) {
       throw new ProviderFailure(

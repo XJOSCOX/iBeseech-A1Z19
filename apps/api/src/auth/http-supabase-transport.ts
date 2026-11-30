@@ -73,7 +73,6 @@ export class HttpSupabaseTransport implements SupabaseTransport {
     input: { email: string; password: string },
     signal: AbortSignal,
     reference: string,
-    onPasswordGrant?: () => void,
   ): Promise<unknown> {
     if (!uuidPattern.test(reference) || !this.settings.secretKey) {
       throw new ProviderFailure('unavailable');
@@ -102,34 +101,7 @@ export class HttpSupabaseTransport implements SupabaseTransport {
     ) {
       throw new ProviderFailure('unavailable', true);
     }
-    try {
-      onPasswordGrant?.();
-      const grant = await this.grant(
-        { grant_type: 'password', ...input },
-        signal,
-      );
-      if (!isRecord(grant) || typeof grant.access_token !== 'string') {
-        throw new ProviderFailure('unavailable', true);
-      }
-      return {
-        outcome: 'candidate',
-        subject: result.id,
-        access_token: grant.access_token,
-        revokeAfterVerification: true,
-      };
-    } catch (error) {
-      throw new ProviderFailure(
-        error instanceof ProviderFailure && error.category === 'timeout'
-          ? 'timeout'
-          : 'unavailable',
-        true,
-        error instanceof ProviderFailure && error.category === 'denied'
-          ? 'provider-http'
-          : error instanceof ProviderFailure
-            ? error.diagnosticCategory
-            : undefined,
-      );
-    }
+    return { outcome: 'candidate', subject: result.id };
   }
 
   async revokeLocal(accessToken: string, signal: AbortSignal): Promise<void> {

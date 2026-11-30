@@ -669,7 +669,7 @@ test('restricted hosted Development shares endpoint budgets without any client a
   assert.equal(fetchSpy.mock.callCount(), 0);
 });
 
-test('fixed-origin Supabase requests separate public, administrative and user credentials', async () => {
+test('registration separates provider credentials and tolerates two steps that exceed one shared deadline', async () => {
   const pair = keyPair();
   const reference = randomUUID();
   const subject = randomUUID();
@@ -683,6 +683,7 @@ test('fixed-origin Supabase requests separate public, administrative and user cr
     }),
   );
   const calls = [];
+  let provisioningSignal;
   const transport = new HttpSupabaseTransport(
     adapterSettings,
     async (url, init) => {
@@ -694,6 +695,8 @@ test('fixed-origin Supabase requests separate public, administrative and user cr
       const body = init.body ? JSON.parse(init.body) : undefined;
       calls.push([url.pathname, url.search, init.method]);
       if (url.pathname.endsWith('/admin/users')) {
+        provisioningSignal = init.signal;
+        await wait(675, undefined, { signal: init.signal });
         assert.equal(headers.get('apikey'), secret);
         assert.equal(headers.get('authorization'), null);
         assert.deepEqual(body, {
@@ -720,6 +723,10 @@ test('fixed-origin Supabase requests separate public, administrative and user cr
       assert.equal(headers.get('authorization'), null);
       if (url.pathname.endsWith('/jwks.json'))
         return response({ keys: [pair.jwk] });
+      if (calls.length === 2) {
+        assert.notEqual(init.signal, provisioningSignal);
+        await wait(675, undefined, { signal: init.signal });
+      }
       assert.ok(!Object.hasOwn(body, 'grant_type'));
       return response({
         access_token: token,
