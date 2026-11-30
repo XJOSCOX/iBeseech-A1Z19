@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is eight of thirteen tasks. D165 completes T002. D169 completes T003. D174 completes T003A. D176 closes [P4-T004](Tasks/Completed/P4-T004.md) after the D175 authorization. D177 expands P4 to thirteen tasks. [P4-T004A](Tasks/Completed/P4-T004A.md) is Completed under D179. [P4-T005](Tasks/Completed/P4-T005.md) is Completed under D181. [P4-T006](Tasks/Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Tasks/Completed/P4-T007.md) is In Progress under D185, with the D187 Development candidate prepared for owner review. P4-T008 through P4-T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. The D177 roadmap contained thirteen tasks. The D194 acceptance scope retains eleven in-scope tasks, nine now Completed. D165 completes T002. D169 completes T003. D174 completes T003A. D176 closes [P4-T004](Tasks/Completed/P4-T004.md) after the D175 authorization. D177 expands P4 to thirteen tasks. [P4-T004A](Tasks/Completed/P4-T004A.md) is Completed under D179. [P4-T005](Tasks/Completed/P4-T005.md) is Completed under D181. [P4-T006](Tasks/Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Tasks/Completed/P4-T007.md) is Completed under D193. D194 defers T008 and T009 until the core dating application is substantially developed. D195 authorizes T010 and T011 sequentially. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -15,9 +15,9 @@ D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P
 | P4-T005 | Authorized Restricted Development Migration Execution | Accepted T004A, local clean/upgrade/restore evidence for the reviewed migrations, and standalone owner authorization |
 | P4-T006 | Exact Hosted Disabled Release | Accepted T003A and T004, T005 where required, and exact approval with authentication and registration disabled |
 | P4-T007 | Development Registration and Password Authentication Activation and Lifecycle Proof | T001–T006 including T003A and separate authorization for application registration, configured capacity, password authentication and session lifecycle |
-| P4-T008 | Google Identity Integration in Isolation | Accepted T007 and approved OD-011 and OD-012 contracts |
-| P4-T009 | Restricted Google Activation Acceptance | Accepted T008, confirmed safe provider-side linking and separately authorized rollout and activation |
-| P4-T010 | Local Authentication Regression Evidence | Accepted in-scope T003–T009 evidence |
+| P4-T008 | Google Identity Integration in Isolation | Deferred and unregistered under D194. Original prerequisites: accepted T007 and approved OD-011 and OD-012 contracts |
+| P4-T009 | Restricted Google Activation Acceptance | Deferred and unregistered under D194. Original prerequisites: accepted T008, confirmed safe provider-side linking and separately authorized rollout and activation |
+| P4-T010 | Final Authentication Regression Testing | D193 T007 closure and D195 group authorization |
 | P4-T011 | Final P4 Acceptance Evidence | Passing T010 evidence and all required task evidence |
 
 ## P4-T001 — Authentication Provider Feasibility and Trust Boundaries
@@ -100,9 +100,9 @@ Verify end-to-end denial of unmanaged provider signup, capacity bypass, unauthor
 - **Acceptance and tests.** Confirm actual provider in-scope verified claims, ownership proof before approved linking, immutable issuer/subject reconciliation, no unsafe linking or duplicate admission, revoked and unapproved subject denial, expected redirect handling and safe rollback. Document the deployed exact candidate if code changed and acceptance evidence.
 - **Security and approval.** Approve OAuth configuration separately from activation and deploy. Provider claims and linking must meet the accepted policy, including denial of unsafe automatic linking. Individual activation task.
 
-## P4-T010 — Local Authentication Regression Evidence
+## P4-T010 — Final Authentication Regression Testing
 
-- **Objective and dependencies.** Consolidate and rerun isolated regression across the accepted scoped auth stages after T003–T009 and any additional separately authorized prerequisites.
+- **Objective and dependencies.** Consolidate and rerun isolated regression across the accepted scoped auth stages after the accepted restricted Development password baseline through T007. The deferred Google tasks are outside the D194 acceptance scope.
 - **Scope and exclusions.** Execute local synthetic account, auth, security, lifecycle and Android cases and reconcile previously captured authorized hosted evidence. No live provider calls, accounts, source remediation, configuration, migrations or deployment.
 - **Acceptance and tests.** Record current test revision, exact commands and exit codes, regression counts, failures, retries, outstanding security gaps and tracked limitations. Cover registration contention, idempotency, provider failure recovery, token/session revocation, device routing, legal agreement and method boundaries.
 - **Security and approval.** Evidence-only task. If a material defect appears, stop affected progression and seek a separately authorized correction. Eligible to group with T011 only as explicitly approved under D118, with T010 passing prerequisite evidence first.
@@ -114,4 +114,4 @@ Verify end-to-end denial of unmanaged provider signup, capacity bypass, unauthor
 - **Acceptance and tests.** Validate traceability, task records, documentation links, status consistency and owner decision references. Preserve P3 findings and residual gates, RISK-025, AUD-001–003, the tester restriction and Disabled markets.
 - **Security and approval.** Owner explicitly accepts final P4 scope and limitations after independent review. Eligible as the second task of the narrowly scoped D118 evidence group with T010. Review and acceptance remain individual and phase closure remains explicit.
 
-The only proposed D118 group is T010 followed by T011. A failed evidence prerequisite stops the group. Every security-sensitive implementation, migration, deployment, provider configuration and activation requires individual authorization. Verified email OTP, delivery setup and password retirement are a separate mandatory pre-Production milestone outside P4. No future phase number is assigned. [Task workflow](Tasks/TASK_WORKFLOW.md#risk-based-grouping).
+D195 authorizes the D118 group of T010 followed by T011. A failed evidence prerequisite stops the group. Every security-sensitive implementation, migration, deployment, provider configuration and activation requires individual authorization. Verified email OTP, delivery setup and password retirement are a separate mandatory pre-Production milestone outside P4. No future phase number is assigned. [Task workflow](Tasks/TASK_WORKFLOW.md#risk-based-grouping).

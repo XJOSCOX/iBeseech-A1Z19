@@ -8,14 +8,14 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 0 |
-| Active task groups | 0 |
+| Active tasks | 2 |
+| Active task groups | 1 |
 | Blocked tasks | 0 |
 | Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 38 |
 
-Overall task completion is **100%** (38 of 38 registered tasks). P4 roadmap progress is nine of thirteen tasks. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 through P4-T011 remain unregistered. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Overall task completion is **95%** (38 of 40 registered tasks). P4 roadmap progress is nine of eleven in-scope tasks under D194. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 and P4-T009 are deferred and unregistered. P4-T010 and P4-T011 are one D195 group. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -63,6 +63,9 @@ Overall task completion is **100%** (38 of 38 registered tasks). P4 roadmap prog
 | P4 | Hosted Development database | P4-T005 | Authorized Hosted Development Database Migration Execution | 5 | D179 verified closure, safety and backup gates | Completed | [Task](Completed/P4-T005.md) | D180, 2026-11-30 | [Hosted migration evidence](../P4_T005_HOSTED_MIGRATION_EVIDENCE.md) | Exact history, backup restoration, roles, 11 forced-RLS empty tables and postflight health verified | Accepted within documented evidence | Explicit, D181 | 2026-11-30 | T006 remains unregistered. |
 | P4 | Hosted disabled release | P4-T006 | Exact Hosted Disabled Release | 6 | D181 verified closure | Completed | [Task](Completed/P4-T006.md) | D182 and D183, 2026-11-30 | [Exact candidate](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/db83d02835e4fc000638c6266355962ab177e7d1) | [118 backend and 74 Android JVM passes](Completed/P4-T006.md#candidate-and-local-validation), [four hosted checks and Android visual evidence](../P4_T006_HOSTED_DEPLOYMENT_EVIDENCE.md) | Accepted at `f5294973537962ac7f634dec8b4d06caeb328e0a` | D184 accepted | 2026-11-30 | Disabled deployment scope. P4-T007 remains unregistered at closure. |
 | P4 | Development authentication | P4-T007 | Development Registration and Password Authentication Activation and Lifecycle Proof | 7 | D184 verified closure | Completed | [Task](Completed/P4-T007.md) | D185–D192, 2026-11-30 | [Hosted lifecycle evidence](../P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md#hosted-sign-out-on-all-devices) | Registration, sign-in, restart, rotation, revocation and capacity verified. | [Ready for restricted Development acceptance](Completed/P4-T007.md#final-repository-level-review) | Explicit, D193 | 2026-11-30 | D192 defers client attribution to Production readiness. T008 remains unregistered. |
+
+| P4 | Authentication regression | P4-T010 | Final Authentication Regression Testing | 10 | D193 closure verified on main | In Progress | [Task](In%20Progress/P4-T010.md) | D195, 2026-11-30 | Restricted Development email/password baseline | In progress | Pending | Pending | — | First task of the authorized D118 group. |
+| P4 | Phase acceptance evidence | P4-T011 | Final P4 Acceptance Evidence | 11 | Passing T010 evidence | In Progress | [Task](In%20Progress/P4-T011.md) | D195, 2026-11-30 | Revised D194 scope | Waiting for T010 | Pending | Pending | — | Second task of the authorized D118 group. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

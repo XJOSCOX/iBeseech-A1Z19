@@ -254,6 +254,8 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P4-T007 operational ingress diagnostics](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md)
 - [P4-T007 Development authentication activation](P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md)
 - [P4-T007 task record](Tasks/Completed/P4-T007.md)
+- [P4-T010 regression task](Tasks/In%20Progress/P4-T010.md)
+- [P4-T011 acceptance evidence task](Tasks/In%20Progress/P4-T011.md)
 - [P4-T006 task record](Tasks/Completed/P4-T006.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
 - [Restricted password backend and secure sessions](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md)
