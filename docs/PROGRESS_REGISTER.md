@@ -203,3 +203,6 @@ The owner manually deployed the approved T007 functional candidate with authenti
 After the Supabase cooldown, managed recovery and email change both reached the installed hook and returned its exact denial. Visible identity state stayed unchanged, the test identity and refresh credential were removed, and the application and admission state remained unchanged. [Managed follow-up results](P4_T007_FUNCTIONAL_DEPLOYMENT_EVIDENCE.md#managed-recovery-and-email-change-follow-up)
 
 T007 recorded the owner’s scoped acceptance of the previous deployment and provider verification. D190 adds locally validated reusable operator diagnostics for the remaining Render ingress evidence. The current deployed SHA and admission state are unchanged. The new candidate, live verification and restricted activation are gated. [Operational diagnostics](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md)
+
+
+D191 authorizes the exact diagnostic candidate, its bounded two-network verification, restricted Development residual acceptance, and conditional activation and lifecycle testing. The private Render profile was prepared. Owner manual deployment and live ingress evidence remain pending. [Authorized rollout](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md#authorized-rollout)
