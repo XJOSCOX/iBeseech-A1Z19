@@ -29,12 +29,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
-import com.ibeseech.app.core.designsystem.components.FoundationCard
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationPasswordField
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
@@ -284,20 +284,29 @@ internal fun LoginPreview(
                     registration = result.registrationAvailable
                     step = if (registration) LoginStep.Choices else LoginStep.Password
                 }
-            }) {
-                FoundationCard(subtle = true) {
-                    EntryHeading(R.string.entry_email_page_title, R.string.auth_email_intro, MaterialTheme.typography.headlineMedium)
-                    FoundationTextField(
-                        email,
-                        { email = it },
-                        stringResource(R.string.entry_email),
-                        enabled = !busy,
-                        shape = entryControlShape,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        autofill = ContentType.EmailAddress,
+            }, showBackdrop = false) {
+                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                    Text(
+                        stringResource(R.string.entry_email_page_title),
+                        modifier = Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.headlineMedium,
                     )
-                    error?.let { AuthMessage(it) }
+                    Text(
+                        stringResource(R.string.auth_email_intro),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
+                FoundationTextField(
+                    email,
+                    { email = it },
+                    stringResource(R.string.entry_email),
+                    enabled = !busy,
+                    shape = entryControlShape,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    autofill = ContentType.EmailAddress,
+                )
+                error?.let { AuthMessage(it) }
             }
         }
 
@@ -518,6 +527,7 @@ private fun AuthPage(
     submit: () -> Unit,
     scrollState: ScrollState? = null,
     showAction: Boolean = true,
+    showBackdrop: Boolean = true,
     actionNotice: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -525,6 +535,7 @@ private fun AuthPage(
         Modifier.testTag(tag),
         header = { EntryBackToolbar(back, "entry-login-back") },
         scrollState = scrollState,
+        showBackdrop = showBackdrop,
         footer =
             if (showAction) {
                 {

@@ -72,6 +72,7 @@ internal fun EntryPanel(
     header: @Composable () -> Unit = {},
     footer: (@Composable () -> Unit)? = null,
     scrollState: ScrollState? = null,
+    showBackdrop: Boolean = true,
     content: @Composable ColumnScope.(compact: Boolean) -> Unit,
 ) {
     MaterialTheme(typography = entryTypography, shapes = entryShapes) {
@@ -80,7 +81,7 @@ internal fun EntryPanel(
             modifier
                 .fillMaxSize()
                 .background(colors.surface)
-                .entryBackdrop(colors.primary)
+                .then(if (showBackdrop) Modifier.entryBackdrop(colors.primary) else Modifier)
                 .imePadding()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
         ) {

@@ -1,6 +1,5 @@
 package com.ibeseech.app.core.designsystem.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -12,34 +11,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 
 @Composable
-internal fun FoundationCard(
-    subtle: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
+internal fun FoundationCard(content: @Composable () -> Unit) {
     Card(
-        elevation = CardDefaults.cardElevation(defaultElevation = if (subtle) 0.dp else DesignTokens.cardElevation),
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    if (subtle) {
-                        // Blend over the solid surface so the page pattern stays outside the card.
-                        colors.surfaceContainer.copy(alpha = 0.3f).compositeOver(colors.surface)
-                    } else {
-                        colors.surfaceContainer
-                    },
-            ),
-        border = if (subtle) BorderStroke(DesignTokens.borderWidth, colors.outlineVariant.copy(alpha = 0.35f)) else null,
+        elevation = CardDefaults.cardElevation(defaultElevation = DesignTokens.cardElevation),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(DesignTokens.gap), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
             content()
