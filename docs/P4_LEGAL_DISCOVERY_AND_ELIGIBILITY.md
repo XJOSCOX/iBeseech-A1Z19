@@ -1,6 +1,6 @@
 # P4 Legal Discovery and Eligibility Routing
 
-[D177 and D178](DECISION_REGISTER.md) add [P4-T004A](Tasks/In%20Progress/P4-T004A.md) before hosted migration review. These contracts are mounted only in the existing isolated authentication composition. Hosted deployment and activation remain separately gated.
+[D177 and D178](DECISION_REGISTER.md) add [P4-T004A](Tasks/Completed/P4-T004A.md) before hosted migration review. These contracts are mounted only in the existing isolated authentication composition. Hosted deployment and activation remain separately gated.
 
 ## Legal discovery and registration
 

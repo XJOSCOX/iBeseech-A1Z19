@@ -158,6 +158,8 @@ P4-T004 is Awaiting Review under D175. Android now uses effective backend availa
 
 D176 records explicit scoped acceptance of [P4-T004](Tasks/Completed/P4-T004.md) on 2026-11-30. P4 has five of twelve tasks completed. Zero implementation tasks are active at the closure checkpoint. Hosted activation gates and remaining Android integration limitations continue.
 
-D177 inserts [P4-T004A](Tasks/In%20Progress/P4-T004A.md) before T005. D178 authorizes isolated implementation after verified D176 closure. Five of thirteen P4 tasks are completed. T005 remains unregistered.
+D177 inserts [P4-T004A](Tasks/Completed/P4-T004A.md) before T005. D178 authorizes isolated implementation after verified D176 closure. Five of thirteen P4 tasks are completed. T005 remains unregistered.
 
-P4-T004A is Awaiting Review under D178. Local fixtures verify legal discovery, neutral Android registration receipts, restricted account routing and synthetic session recovery across an Android process boundary. The current drafts remain informational. T005 is unregistered and requires T004A acceptance and individual owner authorization. [Evidence](Tasks/In%20Progress/P4-T004A.md#local-validation) · [Migration handoff](P4_T005_MIGRATION_HANDOFF.md).
+P4-T004A is Awaiting Review under D178. Local fixtures verify legal discovery, neutral Android registration receipts, restricted account routing and synthetic session recovery across an Android process boundary. The current drafts remain informational. T005 is unregistered and requires T004A acceptance and individual owner authorization. [Evidence](Tasks/Completed/P4-T004A.md#local-validation) · [Migration handoff](P4_T005_MIGRATION_HANDOFF.md).
+
+D179 records independent review and explicit acceptance of [P4-T004A](Tasks/Completed/P4-T004A.md). P4 is six of thirteen tasks completed, with zero active tasks at closure.

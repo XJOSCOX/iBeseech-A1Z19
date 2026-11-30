@@ -236,7 +236,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P4-T003A task record](Tasks/Completed/P4-T003A.md)
 - [P4 Android authentication](P4_ANDROID_AUTHENTICATION.md)
 - [P4-T004 task record](Tasks/Completed/P4-T004.md)
-- [P4-T004A task record](Tasks/In%20Progress/P4-T004A.md)
+- [P4-T004A task record](Tasks/Completed/P4-T004A.md)
 - [P4 legal discovery and eligibility](P4_LEGAL_DISCOVERY_AND_ELIGIBILITY.md)
 - [P4-T005 migration handoff](P4_T005_MIGRATION_HANDOFF.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
