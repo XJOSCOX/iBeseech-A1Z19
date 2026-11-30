@@ -64,3 +64,7 @@ The original settings above record the D124/D125 foundation. The owner confirmed
 ## T006 disabled candidate
 
 The earlier public surface and capacity above describe the P3 deployment. The prepared T006 candidate adds safe disabled availability. The intended disabled deployment includes `LIMIT_USER=2` and all authentication and public registration flags false, after exact separate approval. The current configuration has no changes from this preparation task. [Candidate and exact release procedure](P4_T006_DISABLED_RELEASE_CANDIDATE.md#render-inventory-and-release-procedure).
+
+## T007 disabled startup preparation
+
+The locally validated T007 candidate has a separate [Render environment inventory](P4_T007_SUPABASE_EXECUTION_PLAN.md#render-environment-inventory) for individually transferring the Development provider and custody settings. Review the pinned SHA, private source fields and initial disabled flags before using it. Render setup and deployment evidence remain unchanged at this checkpoint.

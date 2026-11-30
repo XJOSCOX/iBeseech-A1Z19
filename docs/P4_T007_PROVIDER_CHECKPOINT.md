@@ -4,6 +4,8 @@ D185 authorizes preparation. This is a read-only checklist for the owner of the 
 
 The owner completed the dashboard inspection and confirmed the Free settings, current ES256 and the separate OTP and magic-link toggle. The table below preserves the original checklist. See the [current owner-observed values and proposed configuration](P4_T007_SUPABASE_EXECUTION_PLAN.md#managed-dashboard-and-intended-state).
 
+The owner subsequently reported completion of the Email settings, verification of global signup settings, successful execution of the Development hook SQL and enablement of the Custom Access Token hook. These are owner-confirmed setup actions. The effective signup, recovery, token issuance, refresh and data access behavior still require managed evidence. [Owner confirmation and verification sequence](P4_T007_SUPABASE_EXECUTION_PLAN.md#owner-confirmed-setup)
+
 ## Dashboard inspection
 
 | Dashboard area | Read-only evidence requested |
