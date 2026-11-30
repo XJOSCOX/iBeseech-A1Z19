@@ -246,6 +246,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P4-T007 activation handoff](P4_T007_ACTIVATION_HANDOFF.md)
 - [P4-T007 provider checklist and checkpoint](P4_T007_PROVIDER_CHECKPOINT.md)
 - [P4-T007 release preparation](P4_T007_RELEASE_PREPARATION.md)
+- [P4-T007 Supabase and deployment execution plan](P4_T007_SUPABASE_EXECUTION_PLAN.md)
 - [P4-T007 task record](Tasks/In%20Progress/P4-T007.md)
 - [P4-T006 task record](Tasks/Completed/P4-T006.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
