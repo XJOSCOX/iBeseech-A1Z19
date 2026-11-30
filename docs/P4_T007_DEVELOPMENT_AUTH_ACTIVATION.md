@@ -12,6 +12,8 @@ Supabase authority, the iBeseech account/session boundary, existing permissions 
 
 ## One functional deployment
 
+**Exact functional candidate:** `69c3742c70d0bad4e6a1b54a70e4996369ed71e0`. The validated private Render profile pins this SHA.
+
 1. Use the private `.env.render` on **ibeseech-api-dev → Environment → Add variable → Import from .env**. Review privately. Keep `AUTH_TRUSTED_INGRESS` and `AUTH_TRUSTED_PROXY_CIDRS` absent. Leave diagnostic expiry and the operator secret absent, with diagnostics false. Keep the correctly mounted CA and Auto-Deploy Off. Select **Save only** so the currently running disabled build does not restart with the new settings.
 2. Select **Manual Deploy → Deploy a specific commit** and use the exact candidate SHA recorded below. Its private `APPROVED_DEPLOY_SHA` matches the candidate. After the exact release is Live, verify readiness and email and registration availability. OTP, Google, Facebook and phone stay disabled. This deploy starts with the intended Development functionality. No additional source revision or intermediate disabled deployment is part of the procedure.
 3. Use the previously approved signed Development APK on the authorized physical phone. The approved APK hash remains `ce1827c8ca3b8d7daef20bb74566dccf2198f2a03353a49acc0cd6462d211d0e`. For registration, select English so the app requests the exact D188 legal references. Use only the authorized two-account scope. Enter credentials on-device and record outcomes without sharing them. Verify Continue with email, password creation and confirmation, exact legal receipts, a neutral registration response without a session, then password sign-in and restricted onboarding. Verify restart restoration, refresh rotation, current-session sign-out, account-wide revocation, capacity at two, and existing-account sign-in when registration is full or closed. [Approved legal references and APK](P4_T007_DEVELOPMENT_LEGAL_AND_ADMISSION_EVIDENCE.md)
@@ -36,3 +38,8 @@ The private local profile and tracked templates preserve their disabled defaults
 ## Release evidence
 
 The local suite passed 21 configuration, 24 database and 80 API tests. The new coverage proved exact service scoping, rejection of conflicting configuration, shared quotas across both hosts despite changed forwarding headers, and independent identity quotas. The disposable PostgreSQL and mocked-provider test exercised shared-mode legal discovery, registration, capacity, sign-in at capacity, rotation and revocation. Migration and recovery fixture checks, lint and formatting passed. No successful managed Supabase test was repeated.
+
+
+The D189 private profile validation confirmed 54 hosted fields, template parity, valid shared-mode runtime composition, unchanged provider and database credentials and v1 keys, and disabled Local authentication. The private diagnostic operator value was cleared in the functional profile. Both profiles remain ignored and untracked.
+
+The authorized Development admission transaction enabled only the existing `enabled` and `password_enabled` switches. A separate read-only connection verified both switches, the unchanged 10,000 ceiling and unchanged D188 legal references. There were zero accounts, app sessions or capacity reservations at readback. The runtime cap remains two. The owner must deploy the exact candidate before actual registration or lifecycle testing can start.
