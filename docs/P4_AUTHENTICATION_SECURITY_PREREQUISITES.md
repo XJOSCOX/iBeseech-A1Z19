@@ -16,3 +16,5 @@ P4 remains separately authorized. The current application has an installation-le
 ## Future privileged access
 
 AUD-001 gates any hosted staff interface. Require separate privileged identities and MFA, server-enforced role and scoped access packages, Founder-only protected authority, recent authentication, session expiry and immediate revocation, conflict checks, separation of duties, tamper-resistant independent audit and a reviewed private gateway. Keep D140 loopback-only and prohibit privileged mutations until those controls are enforceable and reviewed. AUD-002 and AUD-003 remain separate safety-screening and biometric review requirements. [Staff security](STAFF_SECURITY_SPECIFICATION.md) · [Administration specification](ADMINISTRATION_SPECIFICATION.md).
+
+P3-T025A locally implements HTTP and PostgreSQL resource protection. Before activation, verify the approved hosted revision and effective edge and database settings, and authorize method-specific limits. The process budget cannot identify or individually throttle authenticated or anonymous clients. [Rollout plan](P3_FOUNDATION_SECURITY_HARDENING.md#controlled-render-rollout-plan).

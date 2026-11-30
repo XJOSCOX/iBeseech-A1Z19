@@ -150,6 +150,8 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D144 | Accept and complete P3-T024 | Owner-approved 2026-11-29 after ChatGPT accepted the integration report, matrix and task record within the reviewed documentation scope at evidence revision 1ba4352dc15ae5fc03a2ae6ac370be8eed15a95f. Preserve all recorded verification and review limitations. |
 | D145 | Authorize P3-T025 Comprehensive Foundation Security Review | Owner-approved 2026-11-29 under D106 after the verified P3-T024 closure. Assessment and reporting only. Remediation, activation and later tasks require separate authorization. |
 | D146 | Accept and complete P3-T025 | Owner-approved 2026-11-29 after independent documentation review at a2ae896ea12744442aa8aae2ec47a748ece5cd5a. Assessment accepted. Its eight individual findings and their gates remain open. |
+| D147 | Insert P3-T025A between P3-T025 and P3-T026 | Owner-approved roadmap amendment 2026-11-29. Keep existing task identifiers and require separate authorization for P3-T026. |
+| D148 | Authorize P3-T025A Foundation Security Hardening | Owner-approved 2026-11-29. Remediate SEC-P3-001, SEC-P3-002 and SEC-P3-004 only. Validate locally. Hosted deployment and role changes require separate authorization. |
 
 Record approver, date, rationale and superseded decision for each change.
 

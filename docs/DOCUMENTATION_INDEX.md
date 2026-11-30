@@ -212,3 +212,8 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P3 threat model](P3_THREAT_MODEL.md)
 - [P4 authentication security prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md)
 - [Foundation integration report](P3_FOUNDATION_INTEGRATION_TESTING.md) and [integration matrix](P3_FOUNDATION_INTEGRATION_MATRIX.md).
+
+- [P3-T025A task](Tasks/In%20Progress/P3-T025A.md)
+- [P3 foundation hardening](P3_FOUNDATION_SECURITY_HARDENING.md)
+- [HTTP resource protection](HTTP_RESOURCE_PROTECTION.md)
+- [Database resource protection](DATABASE_RESOURCE_PROTECTION.md)

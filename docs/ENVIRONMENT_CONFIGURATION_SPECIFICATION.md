@@ -88,3 +88,5 @@ D129 records two proposed independent P4 email controls, `AUTH_PASSWORD_SIGNIN_A
 P3-T021A uses separate nonsecret Android build inputs to hide or display each unavailable Facebook, Google and phone method independently. Both supported values keep the method inactive. These inputs come from Gradle properties or process environment variables, and they control only the Development preview. [Android method display configuration](ANDROID_ENTRY_EXPERIENCE.md#unavailable-method-display).
 
 D140 keeps the separate Founder Center at 127.0.0.1:3200 for both local commands. Its validated build configuration exposes only the Local preview identity. The server API and database are disconnected; no browser credential configuration applies. [Founder Center configuration](FOUNDER_CENTER_FOUNDATION.md).
+
+D148 adds server-only optional HTTP resource overrides with strict bounds. The defaults apply when omitted. Render values are process-owned. [HTTP resource protection](HTTP_RESOURCE_PROTECTION.md).

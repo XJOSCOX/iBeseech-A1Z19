@@ -117,3 +117,5 @@ D144 closes P3-T024 after ChatGPT repository documentation review and explicit o
 D145 authorizes P3-T025 as a standalone assessment after the verified P3-T024 closure. At assessment delivery P3-T025 was Awaiting Review, with 26 completed tasks and one active. The review records 154 passing cases, eight findings and activation gates. Remediation and P3-T026 or P4 require separate authorization. [Security review](P3_SECURITY_REVIEW.md).
 
 D146 closes P3-T025 after independent documentation review and explicit owner acceptance. The verified closure checkpoint has 27 completed tasks and zero active tasks. All eight findings remain open.
+
+D147 adds P3-T025A before P3-T026 and D148 individually authorizes its three corrections after the verified P3-T025 closure. The task is Awaiting Review with 27 completed tasks and one active. Local regression passed 164 cases. The hosted service remains unchanged. Independent review, explicit owner acceptance and any future rollout authorization remain pending. [Hardening evidence](P3_FOUNDATION_SECURITY_HARDENING.md).

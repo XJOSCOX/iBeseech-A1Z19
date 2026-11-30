@@ -50,3 +50,5 @@ A rollback-only hosted fixture verified migration ownership, owner-only defaults
 ## Backend verification
 
 P3-T007 verified the live runtime login, search path and schema USAGE without CREATE before serving HTTP. The API's startup probe reads only these facts and leaves the role, grants and schema unchanged. Client-to-pooler TLS and pool cleanup were verified. Provider-internal TLS and RISK-025 remain open. [Backend integration](BACKEND_DATABASE_INTEGRATION.md).
+
+D148 installs and verifies runtime deadlines on each pool connection. The hosted role settings and migration controls remain unchanged. [Database resource protection](DATABASE_RESOURCE_PROTECTION.md).

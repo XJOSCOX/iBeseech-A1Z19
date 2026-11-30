@@ -51,3 +51,5 @@ Start the API with the same `npm run dev --workspace @ibeseech/api` command. The
 Prisma initializes its own terminal styling. The database workspace runs the installed Prisma generator with color disabled in that process. The base TypeScript configuration uses plain diagnostics. Build failures still return their normal nonzero status, and application events remain structured JSON.
 
 The original spinner and Prisma styling were both reproduced under Git Bash and Command Prompt when run from interactive PowerShell. npm continues to use the configured script shell. A Windows terminal may still use its own cursor and title controls to render the session. [Terminal correction evidence](Tasks/Completed/P3-T010.md#terminal-output-correction)
+
+D148 adds process-wide admission and explicit HTTP budgets while keeping proxy trust off. Preserve the rate and deadline contract and shared health probe. [HTTP protection](HTTP_RESOURCE_PROTECTION.md).
