@@ -7,3 +7,182 @@ datasource db {
   provider = "postgresql"
   schemas  = ["ibeseech"]
 }
+
+enum AccountLifecycle {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  DEACTIVATED
+  PENDING_DELETION
+
+  @@schema("ibeseech")
+}
+
+enum LegalReceiptKind {
+  ACCEPTANCE
+  ACKNOWLEDGMENT
+
+  @@schema("ibeseech")
+}
+
+enum AuthenticationMethod {
+  PASSWORD
+  GOOGLE
+  EMAIL_OTP
+
+  @@schema("ibeseech")
+}
+
+enum SessionState {
+  ACTIVE
+  EXPIRED
+  REVOKED
+
+  @@schema("ibeseech")
+}
+
+model Account {
+  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lifecycle             AccountLifecycle     @default(ACTIVE)
+  onboardingCompletedAt DateTime?            @map("onboarding_completed_at") @db.Timestamptz(6)
+  eligible              Boolean              @default(false)
+  admittedAt            DateTime             @default(now()) @map("admitted_at") @db.Timestamptz(6)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  identities            ProviderIdentity[]
+  restrictions          AccountRestriction[]
+  receipts              LegalReceipt[]
+  admission             AdmissionOperation?
+
+  @@map("accounts")
+  @@schema("ibeseech")
+}
+
+model AccountRestriction {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  scope     String
+  startsAt  DateTime  @default(now()) @map("starts_at") @db.Timestamptz(6)
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz(6)
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([accountId])
+  @@map("account_restrictions")
+  @@schema("ibeseech")
+}
+
+model ProviderIdentity {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId      String               @map("account_id") @db.Uuid
+  issuer         String
+  subject        String
+  verifiedAt     DateTime             @default(now()) @map("verified_at") @db.Timestamptz(6)
+  verifiedMethod AuthenticationMethod @map("verified_method")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  account        Account              @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  sessions       AccountSession[]
+
+  @@unique([issuer, subject])
+  @@unique([id, accountId])
+  @@index([accountId])
+  @@map("provider_identities")
+  @@schema("ibeseech")
+}
+
+model TesterAuthorization {
+  slot      Int                 @id @db.SmallInt
+  issuer    String
+  subject   String
+  enabled   Boolean             @default(false)
+  admission AdmissionOperation?
+
+  @@unique([issuer, subject])
+  @@map("tester_authorizations")
+  @@schema("ibeseech")
+}
+
+model AdmissionPolicy {
+  id                 Boolean  @id @default(true)
+  enabled            Boolean  @default(false)
+  passwordEnabled    Boolean  @default(false) @map("password_enabled")
+  operationalMaximum BigInt?  @map("operational_maximum")
+  requiredPolicyKeys String[] @default([]) @map("required_policy_keys")
+
+  @@map("admission_policy")
+  @@schema("ibeseech")
+}
+
+model AdmissionOperation {
+  id           String              @id @db.Uuid
+  accountId    String              @unique @map("account_id") @db.Uuid
+  provisioning String?             @unique @db.Uuid
+  testerSlot   Int                 @unique @map("tester_slot") @db.SmallInt
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  account      Account             @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tester       TesterAuthorization @relation(fields: [testerSlot], references: [slot], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("admission_operations")
+  @@schema("ibeseech")
+}
+
+model LegalPolicyReference {
+  id           String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  policyKey    String                @map("policy_key")
+  version      String
+  language     String
+  digest       String
+  kind         LegalReceiptKind
+  createdAt    DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  requirements RequiredLegalPolicy[]
+  receipts     LegalReceipt[]
+
+  @@unique([policyKey, version, language])
+  @@unique([id, policyKey, language])
+  @@map("legal_policy_references")
+  @@schema("ibeseech")
+}
+
+model RequiredLegalPolicy {
+  policyKey   String               @map("policy_key")
+  language    String
+  referenceId String               @map("reference_id") @db.Uuid
+  reference   LegalPolicyReference @relation(fields: [referenceId, policyKey, language], references: [id, policyKey, language], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([policyKey, language])
+  @@unique([referenceId, policyKey, language])
+  @@map("required_legal_policies")
+  @@schema("ibeseech")
+}
+
+model LegalReceipt {
+  accountId   String               @map("account_id") @db.Uuid
+  referenceId String               @map("reference_id") @db.Uuid
+  recordedAt  DateTime             @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  account     Account              @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  reference   LegalPolicyReference @relation(fields: [referenceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([accountId, referenceId])
+  @@index([referenceId])
+  @@map("legal_receipts")
+  @@schema("ibeseech")
+}
+
+model AccountSession {
+  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId         String               @map("account_id") @db.Uuid
+  identityId        String               @map("identity_id") @db.Uuid
+  providerSessionId String               @map("provider_session_id")
+  originalMethod    AuthenticationMethod @map("original_method")
+  environment       String
+  state             SessionState
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt        DateTime?            @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt         DateTime?            @map("expires_at") @db.Timestamptz(6)
+  revokedAt         DateTime?            @map("revoked_at") @db.Timestamptz(6)
+  identity          ProviderIdentity     @relation(fields: [identityId, accountId], references: [id, accountId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([identityId, providerSessionId, environment], map: "account_sessions_provider_binding_key")
+  @@index([accountId])
+  @@map("account_sessions")
+  @@schema("ibeseech")
+}

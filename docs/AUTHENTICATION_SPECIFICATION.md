@@ -8,6 +8,8 @@ D086 prefers Supabase Auth conditionally. The [authentication architecture](AUTH
 
 D044 approves this member flow. The three primary methods are email OTP, Google and phone SMS OTP. Passkeys, MFA and recovery are separate security capabilities. Keep contact confirmations separate from public verification and from method availability. Providers and production configuration await approval.
 
+D161 establishes the admission order: display legal documents, authenticate the provider identity, validate authorization and capacity, capture applicable explicit acceptance and acknowledgment, atomically create account, identity and legal records, begin onboarding and grant access only after eligibility. Welcome completion and independently verified inbox ownership remain distinct. [Local foundation](P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md).
+
 ## P0.7.2 — Authentication and account lifecycle
 
 Support exactly three ordinary member sign-in methods:

@@ -1,6 +1,6 @@
 # P4 Authentication and Registration Implementation Plan
 
-P4 is **Authorized and In Progress** under D154. D157 supersedes D154's original roadmap with eleven tasks and preserves D156. See the [historical roadmap](P4_D154_HISTORICAL_TASK_INVENTORY.md). [P4-T001](Tasks/Completed/P4-T001.md) is Completed under D158. P4 progress is one of eleven tasks. P4-T002 through P4-T011 remain unregistered. Implementation, deployment and activation require applicable individual approvals. [Task inventory](P4_PROPOSED_TASK_INVENTORY.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+P4 is **Authorized and In Progress** under D154. D157 supersedes D154's original roadmap with eleven tasks and preserves D156. See the [historical roadmap](P4_D154_HISTORICAL_TASK_INVENTORY.md). [P4-T001](Tasks/Completed/P4-T001.md) is Completed under D158. P4 progress is one of eleven tasks. D164 individually authorizes [P4-T002](Tasks/In%20Progress/P4-T002.md) for isolated local work. P4-T003 through P4-T011 remain unregistered. Implementation, deployment and activation require applicable individual approvals. [Task inventory](P4_PROPOSED_TASK_INVENTORY.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Foundation and objective
 
@@ -23,7 +23,9 @@ The starting preference is the existing Supabase Development project under D086.
 
 A capability matrix must mark each requirement as documented, candidate mechanism, unverified, unsupported on the approved plan, or verified under later authorized test evidence. If the hosted provider cannot meet D129, stop the affected progression before activation and obtain an explicit owner architecture decision. Evaluate an approved provider-supported mediation or isolation boundary only if it demonstrably controls every required grant, recovery, refresh and direct-access route, a different approved deployment/provider with equivalent controls, or an explicit amendment to the affected product requirement. Retain backend enforcement in each option. Free-tier restrictions authorize no purchasing, provider configuration change or exception.
 
-## Proposed account and identity foundation
+## Account and identity foundation
+
+D159–D163 approve scoped contracts for the isolated [P4-T002 implementation](P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md). The table retains the roadmap context. Hosted integration, broader contracts and activation remain gated.
 
 D156 fixes the portable account, provider identity and session security boundaries. Keep records in the Prisma-managed ibeseech schema with no direct foreign keys to provider-managed tables. A future independently authorized Supabase adapter translates provider behavior into the NestJS contract. Exact fields, migration contents, session contracts and owner decisions retain their existing gates. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
 
