@@ -43,3 +43,13 @@ The local suite passed 21 configuration, 24 database and 80 API tests. The new c
 The D189 private profile validation confirmed 54 hosted fields, template parity, valid shared-mode runtime composition, unchanged provider and database credentials and v1 keys, and disabled Local authentication. The private diagnostic operator value was cleared in the functional profile. Both profiles remain ignored and untracked.
 
 The authorized Development admission transaction enabled only the existing `enabled` and `password_enabled` switches. A separate read-only connection verified both switches, the unchanged 10,000 ceiling and unchanged D188 legal references. There were zero accounts, app sessions or capacity reservations at readback. The runtime cap remains two. The owner must deploy the exact candidate before actual registration or lifecycle testing can start.
+
+
+### Live functional deployment and device baseline
+
+The owner confirmed that the exact approved candidate `69c3742c70d0bad4e6a1b54a70e4996369ed71e0` is Live at Render. Independent checks on both the canonical and fallback hostnames returned HTTP 200 for health, liveness, readiness, auth availability and English legal discovery. Both hosts reported email and public registration enabled, with Google, Facebook and phone disabled. All three English v0.1 policy identifiers, references, exact digests and receipt kinds matched the D188 approval. Request IDs were distinct, with no redirects or cookies. The first comparison used the wrong JSON property for the policy identifier. The source-confirmed `policyId` comparison passed on both hosts.
+
+The approved Development APK still matches its recorded SHA-256. The hosted read-only baseline confirmed both admission switches on, the 10,000 ceiling and zero app accounts, provider associations, legal receipts, sessions or reservations. The owner was asked to register the first authorized account through the physical Android app, accepting the approved English legal items and keeping credentials on the device. Actual registration, sign-in and session lifecycle evidence remain pending.
+
+
+The physical Android phone initially had different APK bytes. The approved signed Development APK was installed in place with app data preserved and the installed bytes were verified against the approved hash. The separately requested login separator uses the shared Android divider in source commit `8b3c238b221acb1f7cbf507dffa619831343c363`. All 74 Development JVM tests passed and the approved device-test artifact remains byte-identical. The email step retains its neutral sign-in and create-account choices to protect membership privacy. The create-account page enforces the existing password requirements.
