@@ -285,7 +285,7 @@ internal fun LoginPreview(
                     step = if (registration) LoginStep.Choices else LoginStep.Password
                 }
             }) {
-                FoundationCard {
+                FoundationCard(subtle = true) {
                     EntryHeading(R.string.entry_email_page_title, R.string.auth_email_intro, MaterialTheme.typography.headlineMedium)
                     FoundationTextField(
                         email,
