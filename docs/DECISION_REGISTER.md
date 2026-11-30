@@ -149,6 +149,7 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 | D143 | Authorize P3-T024 Foundation Integration Testing | Owner-approved 2026-11-29. Validate the accepted foundation with local fixtures, scoped read-only database checks and exactly three bounded HTTPS health requests. Corrections remain limited to validated foundation defects. Later tasks require separate authorization. |
 | D144 | Accept and complete P3-T024 | Owner-approved 2026-11-29 after ChatGPT accepted the integration report, matrix and task record within the reviewed documentation scope at evidence revision 1ba4352dc15ae5fc03a2ae6ac370be8eed15a95f. Preserve all recorded verification and review limitations. |
 | D145 | Authorize P3-T025 Comprehensive Foundation Security Review | Owner-approved 2026-11-29 under D106 after the verified P3-T024 closure. Assessment and reporting only. Remediation, activation and later tasks require separate authorization. |
+| D146 | Accept and complete P3-T025 | Owner-approved 2026-11-29 after independent documentation review at a2ae896ea12744442aa8aae2ec47a748ece5cd5a. Assessment accepted. Its eight individual findings and their gates remain open. |
 
 Record approver, date, rationale and superseded decision for each change.
 

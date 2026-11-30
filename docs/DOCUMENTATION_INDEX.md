@@ -206,7 +206,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 ## Foundation integration
 
 - [P3-T024 task](Tasks/Completed/P3-T024.md) is Completed under D144.
-- [P3-T025 task](Tasks/In%20Progress/P3-T025.md) is Awaiting Review under D145.
+- [P3-T025 task](Tasks/Completed/P3-T025.md) is Completed under D146.
 - [P3 foundation security review](P3_SECURITY_REVIEW.md)
 - [P3 security findings register](P3_SECURITY_FINDINGS_REGISTER.md)
 - [P3 threat model](P3_THREAT_MODEL.md)

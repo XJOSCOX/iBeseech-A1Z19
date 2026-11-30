@@ -1,6 +1,6 @@
 # P3 Foundation Security Review
 
-Assessed application, configuration and build content at `1356ac968da8fb8e90302c8db567976594a7af1d` on 2026-11-29. Its application tree is identical to the P3-T024 evidence revision. D145 authorizes the assessment and reporting. No application behavior, dependency, database, production permission or provider setting changed. No additional hosted requests were needed. [Task](Tasks/In%20Progress/P3-T025.md) · [Findings](P3_SECURITY_FINDINGS_REGISTER.md) · [Threat model](P3_THREAT_MODEL.md) · [P4 prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md).
+Assessed application, configuration and build content at `1356ac968da8fb8e90302c8db567976594a7af1d` on 2026-11-29. Its application tree is identical to the P3-T024 evidence revision. D145 authorizes the assessment and reporting. No application behavior, dependency, database, production permission or provider setting changed. No additional hosted requests were needed. [Task](Tasks/Completed/P3-T025.md) · [Findings](P3_SECURITY_FINDINGS_REGISTER.md) · [Threat model](P3_THREAT_MODEL.md) · [P4 prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md).
 
 ## Method and inventory
 
