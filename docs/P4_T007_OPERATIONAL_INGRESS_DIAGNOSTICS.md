@@ -2,6 +2,8 @@
 
 The owner accepted the previously recorded functional deployment and managed Supabase evidence within its documented scope. The current deployed Development revision remains `d425094c27128fdc5703db3f78cdb5884be367d5`. P4-T007 remains In Progress. This checkpoint authorizes local implementation and validation. Hosted deployment, diagnostic configuration and application activation still require their applicable approvals. [Accepted verification evidence](P4_T007_FUNCTIONAL_DEPLOYMENT_EVIDENCE.md)
 
+D192 later deferred the live client IP and two-network matrix to Production readiness. This record preserves the diagnostic procedure and historical evidence. Use the [current Development activation procedure](P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md#one-functional-deployment).
+
 ## Provider residuals for restricted Development acceptance
 
 Preserve the managed password and password-derived refresh, verified issuer and audience, ES256, JWT hook, OTP, magic-link, recovery and email-change denials, current-password enforcement and disposable identity cleanup. No successful provider tests were repeated for this checkpoint.

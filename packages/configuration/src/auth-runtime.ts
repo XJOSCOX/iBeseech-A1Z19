@@ -17,6 +17,7 @@ export const runtimeAuthenticationVariables = [
   'AUTH_REGISTRATION_BINDING_KEY',
   'AUTH_TRUSTED_PROXY_CIDRS',
   'AUTH_TRUSTED_INGRESS',
+  'AUTH_DEVELOPMENT_SHARED_RATE_LIMIT',
 ] as const;
 
 const proxyNetworks = z
@@ -155,6 +156,9 @@ export function readRuntimeAuthentication(reader: EnvironmentReader) {
     z.literal('render-free-edge'),
     optional,
   );
+  const developmentSharedRateLimit = reader.flag(
+    'AUTH_DEVELOPMENT_SHARED_RATE_LIMIT',
+  );
   const firstMissing = (fields: Readonly<Record<string, unknown>>) =>
     Object.keys(fields)
       .filter((name) => fields[name] === undefined)
@@ -220,5 +224,6 @@ export function readRuntimeAuthentication(reader: EnvironmentReader) {
     readAuthenticationKeyring,
     trustedProxyCidrs,
     trustedIngress,
+    developmentSharedRateLimit,
   };
 }

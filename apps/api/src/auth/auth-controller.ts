@@ -23,9 +23,11 @@ import {
   safeAuthError,
 } from './member-session-service.js';
 import { isRecord, uuidPattern } from './provider-contract.js';
-import type {
-  AuthClientResolver,
-  AuthRequestLimits,
+import {
+  type AuthClientResolver,
+  type AuthRequestLimits,
+  headerFieldCount,
+  isRenderAuthHost,
 } from './auth-request-limits.js';
 import type {
   RegistrationInput,
@@ -38,6 +40,7 @@ export interface AuthenticationOptions {
   readonly sessions?: MemberSessionService;
   readonly registration?: RegistrationService;
   readonly clientAddress?: AuthClientResolver;
+  readonly sharedDevelopmentBudget?: true;
   readonly limits?: AuthRequestLimits;
 }
 
@@ -216,13 +219,21 @@ export class AuthController {
     const normalizeDenial = operation === 'password';
     try {
       const client = this.options.clientAddress?.(request);
+      const shared = this.options.sharedDevelopmentBudget;
       const enabled =
         this.policy.password &&
-        (!this.options.clientAddress || client !== undefined);
+        (shared
+          ? isRenderAuthHost(request.headers.host) &&
+            headerFieldCount(request, 'host') === 1
+          : !this.options.clientAddress || client !== undefined);
       if (!enabled && operation !== 'availability' && operation !== 'email')
         throw new ApplicationError('RESOURCE_NOT_FOUND');
-      if (enabled && client && operation !== 'availability')
-        this.options.limits?.consume(operation, 'client', client);
+      if (enabled && operation !== 'availability') {
+        if (shared)
+          this.options.limits?.consume(operation, 'development-shared', '');
+        else if (client)
+          this.options.limits?.consume(operation, 'client', client);
+      }
       return await work(enabled);
     } catch (error) {
       const safe = safeAuthError(error);

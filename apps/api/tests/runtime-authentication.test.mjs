@@ -65,7 +65,11 @@ const adapterSettings = {
 };
 
 test('validated key inputs stay private, reject missing, malformed, overlapping and ambiguous material', () => {
-  assert.equal(runtimeAuthenticationVariables.length, 11);
+  assert.ok(
+    runtimeAuthenticationVariables.includes(
+      'AUTH_DEVELOPMENT_SHARED_RATE_LIMIT',
+    ),
+  );
   const valid = parseServerConfiguration(local);
   assert.equal(valid.status, 'ready');
   assert.equal(valid.readAuthenticationKeyring().status, 'configured');
@@ -438,6 +442,107 @@ test('Render Free edge mode is explicit, scoped and fails closed on ambiguous in
     );
   }
   assert.equal(network.mock.callCount(), 0);
+});
+
+test('restricted hosted Development shares endpoint budgets without any client attribution', async (t) => {
+  const hosted = {
+    ...local,
+    APP_ENV: 'development',
+    HOSTED_LISTENER_ENABLED: 'true',
+    RENDER: 'true',
+    RENDER_SERVICE_TYPE: 'web',
+    RENDER_EXTERNAL_HOSTNAME: 'ibeseech-api-dev.onrender.com',
+    AUTH_DEVELOPMENT_SHARED_RATE_LIMIT: 'true',
+    PUBLIC_REGISTRATION_ALLOWED: 'false',
+  };
+  const runtime = (input) => {
+    const loaded = loadApiEnvironment(input);
+    return createRuntimeAuthentication(
+      readApiConfiguration(loaded),
+      loaded,
+      noNetwork,
+      noNetwork,
+    );
+  };
+  const shared = runtime(hosted);
+  assert.equal(shared.policy.password, true);
+  assert.equal(shared.sharedDevelopmentBudget, true);
+  assert.equal(shared.clientAddress, undefined);
+  for (const patch of [
+    { AUTH_DEVELOPMENT_SHARED_RATE_LIMIT: 'false' },
+    { AUTH_DEVELOPMENT_SHARED_RATE_LIMIT: 'yes' },
+    { AUTH_TRUSTED_INGRESS: 'render-free-edge' },
+    { AUTH_TRUSTED_PROXY_CIDRS: '192.0.2.5/32' },
+    { RENDER_SERVICE_TYPE: 'worker' },
+    { RENDER_EXTERNAL_HOSTNAME: 'preview.onrender.com' },
+    { AUTH_SUPABASE_SIGNING_ALGORITHMS: 'RS256' },
+    { AUTH_PHONE_AVAILABLE: 'true' },
+    { EMERGENCY_WRITES_OFF: 'true' },
+    {
+      APP_ENV: 'production',
+      HOSTED_LISTENER_ENABLED: 'false',
+      RENDER: 'false',
+    },
+    { APP_ENV: 'local', HOSTED_LISTENER_ENABLED: 'false', RENDER: 'false' },
+  ]) {
+    assert.equal(runtime({ ...hosted, ...patch }).policy.password, false);
+  }
+  const fetchSpy = t.mock.method(globalThis, 'fetch', noNetwork);
+  const app = await createApiApplication(
+    readApiConfiguration(hosted),
+    async () => ({ client: {}, close: async () => {} }),
+    undefined,
+    undefined,
+    hosted,
+  );
+  t.after(() => app.close());
+  const http = app.getHttpAdapter().getInstance();
+  const hosts = ['api-dev.ibeseech.com', 'ibeseech-api-dev.onrender.com'];
+  for (const host of hosts) {
+    const availability = await http.inject({
+      url: '/auth/availability',
+      headers: { host },
+    });
+    assert.deepEqual(availability.json(), { ...disabled, email: true });
+  }
+  assert.deepEqual(
+    (
+      await http.inject({
+        url: '/auth/availability',
+        headers: { host: 'unapproved.example' },
+      })
+    ).json(),
+    disabled,
+  );
+  for (let index = 0; index < 13; index++) {
+    const response = await http.inject({
+      url: '/auth/email',
+      method: 'POST',
+      headers: {
+        host: hosts[index % 2],
+        ...(index === 0
+          ? {}
+          : {
+              'cf-connecting-ip': [`192.0.2.${index + 1}`, '198.51.100.19'],
+              'x-forwarded-for': '203.0.113.10',
+              forwarded: 'for=203.0.113.11',
+            }),
+      },
+      payload: {
+        email:
+          index < 7 ? 'same@example.invalid' : `other${index}@example.invalid`,
+      },
+    });
+    if (index === 6 || index === 12) {
+      assert.equal(response.statusCode, 429);
+      assert.equal(response.json().code, 'RATE_LIMIT_EXCEEDED');
+      assert.ok(Number(response.headers['retry-after']) > 0);
+    } else {
+      assert.equal(response.statusCode, 200);
+      assert.equal(response.json().signInAvailable, true);
+    }
+  }
+  assert.equal(fetchSpy.mock.callCount(), 0);
 });
 
 test('fixed-origin Supabase requests separate public, administrative and user credentials', async () => {

@@ -1224,7 +1224,7 @@ test(
       },
     );
     await t.test(
-      'hosted Development runtime enforces admission and durable sessions with mocked Supabase',
+      'shared-budget hosted Development enforces admission and durable sessions with mocked Supabase',
       async (scope) => {
         const subject = randomUUID();
         const providerSession = randomUUID();
@@ -1306,7 +1306,9 @@ test(
           APP_ENV: 'development',
           HOSTED_LISTENER_ENABLED: 'true',
           RENDER: 'true',
-          AUTH_TRUSTED_PROXY_CIDRS: '192.0.2.5/32',
+          RENDER_SERVICE_TYPE: 'web',
+          RENDER_EXTERNAL_HOSTNAME: 'ibeseech-api-dev.onrender.com',
+          AUTH_DEVELOPMENT_SHARED_RATE_LIMIT: 'true',
           SUPABASE_URL: origin,
           AUTH_SUPABASE_ISSUER: issuer,
           AUTH_SUPABASE_AUDIENCE: 'authenticated',
@@ -1336,10 +1338,10 @@ test(
           http.inject({
             url,
             method,
-            remoteAddress: '192.0.2.5',
             ...(payload ? { payload } : {}),
             headers: {
-              'cf-connecting-ip': clientIp,
+              host: 'api-dev.ibeseech.com',
+              'x-forwarded-for': clientIp,
               ...(token ? { authorization: 'Bearer ' + token } : {}),
             },
           });
@@ -1444,9 +1446,8 @@ test(
         const registrationHttp = registrationApp.getHttpAdapter().getInstance();
         const discover = await registrationHttp.inject({
           url: '/auth/legal-requirements',
-          remoteAddress: '192.0.2.5',
           headers: {
-            'cf-connecting-ip': '198.51.100.9',
+            host: 'ibeseech-api-dev.onrender.com',
             'accept-language': 'en',
           },
         });
@@ -1491,8 +1492,26 @@ test(
               '198.51.100.12',
             )
           ).statusCode,
-          409,
+          429,
         );
+        // A fresh process isolates the persisted capacity check from the
+        // already-exhausted shared registration budget.
+        const fresh = await createApiApplication(
+          readApiConfiguration(registrationConfig),
+          async () => ({ client: fixture.db.client, close: async () => {} }),
+          undefined,
+          undefined,
+          registrationConfig,
+        );
+        scope.after(() => fresh.close());
+        const fullIntent = registrationInput('full@example.invalid');
+        const full = await send(
+          fresh.getHttpAdapter().getInstance(),
+          '/auth/register',
+          'POST',
+          { ...fullIntent, confirmation: fullIntent.password },
+        );
+        assert.equal(full.statusCode, 409);
         const newSignIn = await send(
           registrationHttp,
           '/auth/password',

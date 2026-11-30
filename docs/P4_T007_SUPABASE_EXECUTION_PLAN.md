@@ -66,6 +66,7 @@ Use the existing `ibeseech-api-dev` Oregon service with Auto-Deploy Off, `api-de
 | `AUTH_SUPABASE_SIGNING_ALGORITHMS`, `AUTH_SUPABASE_ENVIRONMENT_CLAIM` | `ES256`, `ibeseech_environment`. Verify actual claims in the managed validation window. |
 | `AUTH_SUPABASE_AUDIENCE` | `authenticated`, verified against signed password and refresh tokens. |
 | `AUTH_TRUSTED_PROXY_CIDRS`, `AUTH_TRUSTED_INGRESS` | Both blank while live verification is pending. Use authoritative peer CIDRs or the reviewed `render-free-edge` mode, according to the verified environment. Select only one. |
+| `AUTH_DEVELOPMENT_SHARED_RATE_LIMIT` | Default false. True only for the approved D192 restricted Development functional deployment. Both trusted-ingress inputs stay blank there. |
 | HTTP resource settings | Retain the approved `HTTP_*` limits, if explicitly set. Otherwise the candidate uses the protected defaults in the template. |
 | Protected capability and emergency inputs | Keep `ADMIN_GATEWAY_ENABLED` and unrelated feature availability false. Preserve the approved `EMERGENCY_ADMIN_OFF` and `EMERGENCY_WRITES_OFF` settings. |
 | `PORT`, `RENDER`, `RENDER_GIT_COMMIT`, `RENDER_SERVICE_TYPE`, `RENDER_EXTERNAL_HOSTNAME` | Render provides these. |
@@ -73,6 +74,8 @@ Use the existing `ibeseech-api-dev` Oregon service with Auto-Deploy Off, `api-de
 Keep the complete `.env`, `DIRECT_DATABASE_URL`, bootstrap and migration credentials, and Founder Center variables out of Render. Keep unrelated capability flags disabled. The protected emergency kill switches remain available under existing operating procedures.
 
 ## Remaining managed verification procedure
+
+D192 supersedes the trusted-ingress dependency below for restricted Development. The remaining provider and diagnostic entries are historical where already executed. Follow the [shared-budget functional activation](P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md#one-functional-deployment).
 
 Perform these checks only in the separately authorized verification window. Record timestamps, status, comparison outcomes and independent request IDs where available. Keep tokens, credential values, raw IP addresses and test participant details out of the evidence.
 

@@ -61,7 +61,7 @@ The historical finding descriptions above record P3-T025 observations. D148 auth
 
 | Finding | Hosted evidence and recommendation | Residual gates |
 |---|---|---|
-| SEC-P3-001 | Local remediation accepted under D149. Owner-supplied Render checkout and startup evidence confirms the exact implementation was deployed. Three independent HTTPS probes verified normal public behavior. The supplied log interval showed no unexpected 429, 503 or readiness failure. Closed under D150 for the original foundation finding. | Effective provider-edge limits and authentication-specific rate limits with trusted per-client attribution remain activation requirements. Hosted thresholds and a continuous 15-minute observation window were not verified. [Authentication prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md). |
+| SEC-P3-001 | Local remediation accepted under D149. Owner-supplied Render checkout and startup evidence confirms the exact implementation was deployed. Three independent HTTPS probes verified normal public behavior. The supplied log interval showed no unexpected 429, 503 or readiness failure. Closed under D150 for the original foundation finding. | Effective provider-edge limits and authentication-specific rates with trusted per-client attribution remain Production readiness requirements. D192 allows the bounded shared and identity-based controls for restricted Development. Hosted thresholds and a continuous 15-minute observation window were not verified. [Authentication prerequisites](P4_AUTHENTICATION_SECURITY_PREREQUISITES.md). |
 | SEC-P3-002 | Local server-side cancellation, hosted session-pooler initialization on two simultaneous connections and a replacement, and fail-closed startup of the exact deployed candidate were verified at their respective scopes. Closed under D150 for the original runtime deadline finding. | Deployed sessions were not directly queried and provider-internal TLS remains unknown. Existing authentication activation and provider verification gates stay in force. [Database controls](DATABASE_RESOURCE_PROTECTION.md). |
 | SEC-P3-004 | Closed under D149. | Other release gates remain. |
 
@@ -71,7 +71,7 @@ SEC-P3-003 and SEC-P3-005 through SEC-P3-008 retain their existing gates, includ
 
 | Requirement | Tracking and gate |
 |---|---|
-| Provider-edge resource limits and reliable client attribution | SEC-P3-007 and the P4 prerequisites. Verify actual edge limits and trusted attribution before restricted authentication activation. Preserve process-local limits. |
-| Authentication endpoint rate limits | SEC-P3-008 and the P4 prerequisites. Establish endpoint-specific and per-client abuse controls before a real authentication request. |
+| Provider-edge resource limits and reliable client attribution | SEC-P3-007 and the P4 prerequisites. Verify actual edge limits and trusted attribution before Production readiness. D192 permits restricted Development testing with shared and identity-based limits. Preserve process-local limits. |
+| Authentication endpoint rate limits | SEC-P3-008 and the P4 prerequisites. Require endpoint-specific shared and identity controls for restricted Development under D192. Preserve verified per-client abuse controls for Production. |
 | Direct deployed database session inspection and provider-internal TLS | SEC-P3-007 and the database protection record. Obtain separate authorization as applicable. Preserve the transport uncertainty and the difference between preflight and deployed startup evidence. |
 | Extended readiness and operational monitoring | SEC-P3-007 and rollout evidence. The supplied monitoring interval was approximately 78 seconds. Verify a defined longer window as part of activation readiness. |

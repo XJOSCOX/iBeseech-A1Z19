@@ -117,7 +117,7 @@ export class AuthRequestLimits {
 
   consume(
     operation: RateOperation,
-    dimension: 'client' | 'identity',
+    dimension: 'client' | 'identity' | 'development-shared',
     value: string,
   ) {
     const now = this.now();
@@ -129,7 +129,7 @@ export class AuthRequestLimits {
       .update(`ibeseech.auth-rate.v1\0${operation}\0${dimension}\0${value}`)
       .digest('base64url');
     const count = this.counts.get(digest);
-    const limit = budgets[operation][dimension === 'client' ? 0 : 1];
+    const limit = budgets[operation][dimension === 'identity' ? 1 : 0];
     if (
       (count ?? 0) >= limit ||
       (count === undefined && this.counts.size >= 16_384)

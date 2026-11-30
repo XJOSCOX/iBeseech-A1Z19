@@ -71,6 +71,8 @@ The owner imported the reviewed profile and manually deployed the exact T007 fun
 
 ## Dedicated Render environment profile
 
+For the approved D192 functional deployment, use the [one functional deployment procedure](P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md#one-functional-deployment). The initial disabled and diagnostic startup directions below remain historical for their respective revisions.
+
 The private root `.env.render` is the local import profile for the existing Render Development API. The tracked [safe template](../.env.render.example) uses the same variable names. The root `.env` remains the private source for the verified Development runtime connection, Supabase settings, v1 keyring and existing operational values. Transfer only the hosted profile. Keep both private files ignored and untracked. D189 requires updating every applicable profile, template, schema and operating guide in the same task as an environment variable change.
 
 The profile covers application identity and listener, HTTP protection, capacity, authentication flags, the runtime database and provider, session trust and custody, the disabled administrative gateway, feature availability, emergency controls and deployment inputs. It excludes the Local port, Render-supplied process variables such as `PORT`, `RENDER` and `RENDER_GIT_COMMIT`, `DIRECT_DATABASE_URL`, all migration or bootstrap credentials, the private staff gateway path, Founder Center session limits, and unsupported or obsolete variables. Leave the existing `supabase-ca.pem` mounted separately at `/etc/secrets/supabase-ca.pem`.

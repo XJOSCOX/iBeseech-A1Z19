@@ -206,3 +206,5 @@ T007 recorded the owner’s scoped acceptance of the previous deployment and pro
 
 
 D191 authorizes the exact diagnostic candidate, its bounded two-network verification, restricted Development residual acceptance, and conditional activation and lifecycle testing. The private Render profile was prepared. Owner manual deployment and live ingress evidence remain pending. [Authorized rollout](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md#authorized-rollout)
+
+D192 defers live client attribution to Production readiness. The owner directed a single functional restricted Development candidate using a shared endpoint budget with per-identity protections. [Current activation procedure](P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md#one-functional-deployment)

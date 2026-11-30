@@ -48,17 +48,25 @@ export function createRuntimeAuthentication(
     config.issues.some(
       ({ variable }) =>
         variable === 'AUTH_TRUSTED_PROXY_CIDRS' ||
-        variable === 'AUTH_TRUSTED_INGRESS',
+        variable === 'AUTH_TRUSTED_INGRESS' ||
+        variable === 'AUTH_DEVELOPMENT_SHARED_RATE_LIMIT',
     )
   )
     return disabled;
   const renderEdge = hosted && config.trustedIngress === 'render-free-edge';
+  const approvedRenderService =
+    hosted &&
+    input.RENDER === 'true' &&
+    input.RENDER_SERVICE_TYPE === 'web' &&
+    input.RENDER_EXTERNAL_HOSTNAME === 'ibeseech-api-dev.onrender.com';
+  const sharedDevelopmentBudget = config.developmentSharedRateLimit;
   if (
-    renderEdge &&
-    (config.trustedProxyCidrs ||
-      input.RENDER !== 'true' ||
-      input.RENDER_SERVICE_TYPE !== 'web' ||
-      input.RENDER_EXTERNAL_HOSTNAME !== 'ibeseech-api-dev.onrender.com')
+    (renderEdge && (config.trustedProxyCidrs || !approvedRenderService)) ||
+    (sharedDevelopmentBudget &&
+      (!approvedRenderService ||
+        policy.environment !== 'development' ||
+        config.trustedIngress ||
+        config.trustedProxyCidrs))
   )
     return disabled;
   const connection = config.readSupabasePublishable();
@@ -69,7 +77,7 @@ export function createRuntimeAuthentication(
     token.status !== 'configured' ||
     ring.status !== 'configured' ||
     (hosted &&
-      ((!config.trustedProxyCidrs && !renderEdge) ||
+      ((!config.trustedProxyCidrs && !renderEdge && !sharedDevelopmentBudget) ||
         token.value.algorithms.length !== 1 ||
         token.value.algorithms[0] !== 'ES256' ||
         token.value.environmentClaim !== 'ibeseech_environment'))
@@ -113,13 +121,6 @@ export function createRuntimeAuthentication(
     );
     const { active, previous } = ring.value;
     const limits = new AuthRequestLimits(keyBytes(active.digestKey));
-    const clientAddress = authClientResolver(
-      renderEdge
-        ? { kind: 'render-free-edge' }
-        : config.trustedProxyCidrs && hosted
-          ? { kind: 'proxy', networks: config.trustedProxyCidrs }
-          : { kind: 'local' },
-    );
     const custody = new SessionCredentials(
       keyBytes(active.digestKey),
       keyBytes(active.custodyKey),
@@ -141,7 +142,17 @@ export function createRuntimeAuthentication(
     return {
       policy,
       limits,
-      clientAddress,
+      ...(sharedDevelopmentBudget
+        ? { sharedDevelopmentBudget: true as const }
+        : {
+            clientAddress: authClientResolver(
+              renderEdge
+                ? { kind: 'render-free-edge' }
+                : config.trustedProxyCidrs && hosted
+                  ? { kind: 'proxy', networks: config.trustedProxyCidrs }
+                  : { kind: 'local' },
+            ),
+          }),
       get sessions() {
         if (!sessions) {
           const client = database();

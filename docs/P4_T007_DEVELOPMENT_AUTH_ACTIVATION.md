@@ -1,0 +1,38 @@
+# P4-T007 Development authentication activation
+
+D192 distinguishes restricted Development functional testing from Production infrastructure readiness. It supersedes the D191 live client IP and two-network prerequisites solely for the two-account Development deployment. The existing diagnostic closure evidence at `d7aaa8b6b5c557fbec678bb2b7c4af3a9ddc402e` and accepted Supabase evidence carry forward. P4-T007 stays In Progress. [Prior ingress and containment evidence](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md#live-result-and-containment)
+
+## Development rate controls
+
+The explicit `AUTH_DEVELOPMENT_SHARED_RATE_LIMIT=true` mode applies only to the approved public Render Development service and its two hostnames. It is off by default and fails closed for an invalid control, either trusted-ingress selector combined with it, mismatched Render service metadata, or an ineligible environment. The mode does not construct a client-address resolver or read forwarding headers. Fastify proxy trust remains disabled.
+
+Existing HTTP resource protection, per-endpoint ten-second and concurrency limits, global per-operation minute budgets and identity limits remain in force. In the shared mode all callers on either hostname count against the same minute budget for each operation. Examples are five password attempts, two registration attempts and twelve email discovery requests per minute. Submitted emails and verified account identities retain their existing, separate budgets where applicable. The shared budget can throttle both testers when one consumes it. Process restart resets its in-memory counters. This is confined to restricted Development; Production readiness still requires verified client attribution on all allowed paths, provider-edge controls, anti-spoofing and ambiguity evidence from two networks, and topology-appropriate limits.
+
+Supabase authority, the iBeseech account/session boundary, existing permissions and RLS, opaque sessions with encrypted custody and rotation, password validation, legal receipts, atomic admission, eligibility restrictions and immediate revocation remain under the existing implementations. Production password authentication remains prohibited.
+
+## One functional deployment
+
+1. Use the private `.env.render` on **ibeseech-api-dev → Environment → Add variable → Import from .env**. Review privately. Keep `AUTH_TRUSTED_INGRESS` and `AUTH_TRUSTED_PROXY_CIDRS` absent. Leave diagnostic expiry and the operator secret absent, with diagnostics false. Keep the correctly mounted CA and Auto-Deploy Off. Select **Save only** so the currently running disabled build does not restart with the new settings.
+2. Select **Manual Deploy → Deploy a specific commit** and use the exact candidate SHA recorded below. Its private `APPROVED_DEPLOY_SHA` matches the candidate. After the exact release is Live, verify readiness and email and registration availability. OTP, Google, Facebook and phone stay disabled. This deploy starts with the intended Development functionality. No additional source revision or intermediate disabled deployment is part of the procedure.
+3. Use the previously approved signed Development APK on the authorized physical phone. The approved APK hash remains `ce1827c8ca3b8d7daef20bb74566dccf2198f2a03353a49acc0cd6462d211d0e`. For registration, select English so the app requests the exact D188 legal references. Use only the authorized two-account scope. Enter credentials on-device and record outcomes without sharing them. Verify Continue with email, password creation and confirmation, exact legal receipts, a neutral registration response without a session, then password sign-in and restricted onboarding. Verify restart restoration, refresh rotation, current-session sign-out, account-wide revocation, capacity at two, and existing-account sign-in when registration is full or closed. [Approved legal references and APK](P4_T007_DEVELOPMENT_LEGAL_AND_ADMISSION_EVIDENCE.md)
+4. If a security or data-integrity checkpoint fails, close the two admission switches and the enabled runtime flags, or restore the known disabled release `4e1d8e0264e8a5276704429da567d3a06fd027ce` with disabled settings as needed. Revoke affected sessions within scope and preserve reconciliation evidence. Do not remove the approved legal references or change the ceiling.
+
+```ini
+AUTH_DEVELOPMENT_SHARED_RATE_LIMIT=true
+LIMIT_USER=2
+PUBLIC_REGISTRATION_ALLOWED=true
+AUTH_EMAIL_AVAILABLE=true
+AUTH_PASSWORD_SIGNIN_AVAILABLE=true
+AUTH_OTP_SIGNIN_AVAILABLE=false
+AUTH_GOOGLE_AVAILABLE=false
+AUTH_FACEBOOK_AVAILABLE=false
+AUTH_PHONE_AVAILABLE=false
+PHONE_CONFIRMATION_AVAILABLE=false
+INGRESS_DIAGNOSTICS_ENABLED=false
+```
+
+The private local profile and tracked templates preserve their disabled defaults. The functional Render profile carries the enabled Development settings. D189 preserves the existing v1 keys, provider and database credentials, and uses no new secret. The existing Development singleton keeps its 10,000 operational ceiling and all three D188 legal references. The runtime cap remains two.
+
+## Release evidence
+
+The local suite passed 21 configuration, 24 database and 80 API tests. The new coverage proved exact service scoping, rejection of conflicting configuration, shared quotas across both hosts despite changed forwarding headers, and independent identity quotas. The disposable PostgreSQL and mocked-provider test exercised shared-mode legal discovery, registration, capacity, sign-in at capacity, rotation and revocation. Migration and recovery fixture checks, lint and formatting passed. No successful managed Supabase test was repeated.
