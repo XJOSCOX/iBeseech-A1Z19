@@ -162,7 +162,7 @@ internal fun WelcomeScreen(
             modifier =
                 Modifier
                     .align(Alignment.CenterHorizontally)
-                    .size(if (compact) 52.dp else 72.dp)
+                    .size(if (compact) 60.dp else 84.dp)
                     .testTag("entry-welcome-logo"),
         )
         EntryHeading(
