@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationCard
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationPasswordField
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
@@ -284,17 +285,19 @@ internal fun LoginPreview(
                     step = if (registration) LoginStep.Choices else LoginStep.Password
                 }
             }) {
-                EntryHeading(R.string.entry_email_page_title, R.string.auth_email_intro, MaterialTheme.typography.headlineMedium)
-                FoundationTextField(
-                    email,
-                    { email = it },
-                    stringResource(R.string.entry_email),
-                    enabled = !busy,
-                    shape = entryControlShape,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    autofill = ContentType.EmailAddress,
-                )
-                error?.let { AuthMessage(it) }
+                FoundationCard {
+                    EntryHeading(R.string.entry_email_page_title, R.string.auth_email_intro, MaterialTheme.typography.headlineMedium)
+                    FoundationTextField(
+                        email,
+                        { email = it },
+                        stringResource(R.string.entry_email),
+                        enabled = !busy,
+                        shape = entryControlShape,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        autofill = ContentType.EmailAddress,
+                    )
+                    error?.let { AuthMessage(it) }
+                }
             }
         }
 
