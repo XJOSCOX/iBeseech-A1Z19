@@ -1,6 +1,6 @@
 # Progress Register
 
-**D129 records the restricted future P4 authentication sequence.** The two authorized Development identities may test email/password before verified OTP and then Google. Provider-level restrictions and Production password denial require proof before activation. P3 runtime settings are unchanged. [Authentication sequence](AUTHENTICATION_SPECIFICATION.md#d129--restricted-development-authentication-sequence).
+**D129 originally recorded the restricted future P4 authentication sequence.** Its original order was password, email OTP and Google. D157 amends that order. Provider-level restrictions and Production password denial require proof before activation. P3 runtime settings are unchanged. [Authentication sequence](AUTHENTICATION_SPECIFICATION.md#d129--restricted-development-authentication-sequence).
 
 **P3-T013 and P3-T014 are Completed under D128.** Fifteen tasks were completed and zero were active at closure. The owner accepted the scoped review and confirmed the modified Development build installed and launched on a physical phone. Native API connectivity and instrumentation execution remain pending. [Android environment evidence](ANDROID_ENVIRONMENT_CONFIGURATION.md).
 
@@ -134,6 +134,8 @@ D152 records independent P3-T026 review and explicit owner acceptance of P3 at 1
 
 After the verified D152 closure, D153 authorized P4 planning only. At that checkpoint, P4 was Planned and the thirteen proposed tasks were unregistered. [P4 implementation plan](P4_IMPLEMENTATION_PLAN.md).
 
-D154 approves the P4 roadmap after the independent plan review. D155 individually authorizes [P4-T001](Tasks/In%20Progress/P4-T001.md), the sole active task and Awaiting Review. P4 is Authorized and In Progress. P3 remains 100% complete. P4-T002 through P4-T013 remain unregistered and P5–P33 remain Planned. Provider behavior remains unverified and activation stays gated. [Feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md) · [Owner decision brief](P4_AUTH_OWNER_DECISIONS.md).
+D154 approves the P4 roadmap after the independent plan review. D155 individually authorizes [P4-T001](Tasks/In%20Progress/P4-T001.md), the sole active task and Awaiting Review. P4 is Authorized and In Progress. P3 remains 100% complete. At that checkpoint P4-T002 through P4-T013 were unregistered and P5–P33 remained Planned. Provider behavior remains unverified and activation stays gated. [Feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md) · [Owner decision brief](P4_AUTH_OWNER_DECISIONS.md).
 
 D156 makes provider independence a permanent architecture requirement. The existing Development providers and security gates remain in place. P4-T001 is Awaiting Review and P4-T002 remains unregistered. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
+
+D157 approves the revised eleven-task P4 roadmap and keeps P4-T001 Awaiting Review. P4-T002 through P4-T011 remain unregistered. Restricted Development password precedes Google. Verified OTP and password retirement remain mandatory before Production launch and outside P4 completion. [Current roadmap](P4_PROPOSED_TASK_INVENTORY.md).

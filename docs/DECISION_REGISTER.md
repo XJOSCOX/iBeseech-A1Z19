@@ -162,6 +162,8 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 
 | D156 | Establish permanent provider independence | Owner-approved 2026-11-29. Keep existing Supabase PostgreSQL Development and conditional Supabase Auth. Require portable PostgreSQL/Prisma application data, independent account and session security state, issuer/subject identity associations, isolated provider integrations and separately authorized migration and restoration proofs. Existing security controls, phase gates and outstanding decisions continue. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md). |
 
+| D157 | Prioritize restricted Development password, then Google, and defer verified email OTP | Owner-approved 2026-11-29. Amends D129's sequence and supersedes D154's thirteen-task proposal with an eleven-task roadmap. Google can coexist with password for the same two authorized Development testers only after successful password and session lifecycle proof, approved ownership and linking, and separate activation. Verified OTP and approved password retirement remain mandatory before passwordless Production and are outside P4 completion. Preserve D156, direct-provider enforcement and all activation gates. [Authentication specification](AUTHENTICATION_SPECIFICATION.md#d157--current-authentication-sequence) · [Current roadmap](P4_PROPOSED_TASK_INVENTORY.md) · [Superseded roadmap](P4_D154_HISTORICAL_TASK_INVENTORY.md). |
+
 Record approver, date, rationale and superseded decision for each change.
 
 ## Revised governance confirmation

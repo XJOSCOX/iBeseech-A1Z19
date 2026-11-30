@@ -15,7 +15,7 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 29 |
 
-Overall task completion is **96.7%** (29 of 30 registered tasks). P3 remains 100% complete under D152. P4-T002 through P4-T013 remain unregistered. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Overall task completion is **96.7%** (29 of 30 registered tasks). P3 remains 100% complete under D152. P4-T002 through P4-T011 remain unregistered under D157. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 

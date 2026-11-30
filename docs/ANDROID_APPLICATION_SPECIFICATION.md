@@ -2,7 +2,7 @@
 
 The [Android architecture](ANDROID_ARCHITECTURE.md) records D085 native implementation direction and outstanding device, library and store validation. Android-first independent release is unchanged.
 
-Build an installable Android shell with authorized development connectivity in P3 and functional legal-first authentication in P4, sequenced under D129 from two-account Development email/password to verified OTP and then Google. Deliver applicable Android screens in every vertical feature phase. P20 integrates and optimizes them and P28 is the independently gated launch. [Development Milestones](DEVELOPMENT_MILESTONES.md).
+Build an installable Android shell with authorized development connectivity in P3 and functional legal-first authentication in P4, sequenced under D157 from two-account Development email/password to separately authorized Google, with verified email OTP and password retirement required at a later pre-Production milestone. Deliver applicable Android screens in every vertical feature phase. P20 integrates and optimizes them and P28 is the independently gated launch. [Development Milestones](DEVELOPMENT_MILESTONES.md).
 
 D125 sets `https://api-dev.ibeseech.com` as the future `developmentDebug` API base URL. Centralize it in validated variant configuration. The Render hostname is for operator troubleshooting and `api.ibeseech.com` is reserved for future Production. [Environment variants](ANDROID_ARCHITECTURE.md#environment-build-variants).
 

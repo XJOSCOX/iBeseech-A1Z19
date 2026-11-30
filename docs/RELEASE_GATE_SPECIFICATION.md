@@ -56,7 +56,7 @@ No real-user dating before applicable safety requirements are operational.
 | P25 | Applicable security, privacy and performance audit evidence. Record findings and remediation, recovery and retest evidence. |
 | P26 | Closed alpha scope, applicable operational controls, controlled access and separate approval for any real-user activity or protected processing. |
 | P27 | Regional beta scope, P26 evidence, market readiness and explicit approval for the region and capabilities involved. |
-| P28 | Android production readiness, P26/P27 evidence, verified release gates, approved market activation and explicit owner activation approval. P21 and P22 are post-launch. |
+| P28 | Android production readiness, P26/P27 evidence, verified release gates, approved market activation and explicit owner activation approval. Before Production launch, D157 requires verified email OTP, approved password credential and grant retirement, and password session revocation. P21 and P22 are post-launch. |
 
 Exact thresholds, acceptance criteria, provider selection and legal clearance remain open. Sandbox billing, synthetic verification and test events confer no activation. [Market activation](MARKET_ACTIVATION_SPECIFICATION.md) · [Launch scope](LAUNCH_FEATURE_SCOPE.md).
 

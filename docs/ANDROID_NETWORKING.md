@@ -15,7 +15,7 @@ Retrofit 3.0.0, OkHttp 4.12.1, Kotlin serialization JSON 1.9.0 with compiler plu
 
 `GET /health` and `GET /health/live` return `{"status":"alive"}`. `GET /health/ready` returns `{"status":"ready"}` on 200. A backend 503 service-unavailable envelope on readiness indicates the server responded and is not ready. A reachable server alone never yields Available. See the [server contracts](BACKEND_HEALTH_ENDPOINTS.md).
 
-T018 added INTERNET. T019 also adds ACCESS_NETWORK_STATE for offline classification. [Localized errors](ANDROID_ERROR_HANDLING.md). Cleartext and backup remain disabled. Shared app networking can expose a future authenticated-request integration seam at client setup after P4 policy is enforced. D129 still requires the two-account Development password stage followed by verified email OTP and Google, and passwordless Production. No authentication or token storage is active.
+T018 added INTERNET. T019 also adds ACCESS_NETWORK_STATE for offline classification. [Localized errors](ANDROID_ERROR_HANDLING.md). Cleartext and backup remain disabled. Shared app networking can expose a future authenticated-request integration seam at client setup after P4 policy is enforced. D157 requires two-account Development password validation before separately approved Google. Verified email OTP and password retirement are deferred to a pre-Production milestone. Production is passwordless. No authentication or token storage is active.
 
 ## P3-T018 validation
 

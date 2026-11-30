@@ -20,7 +20,7 @@ Production remains passwordless. D129 approves a temporary exception for the two
 
 Preserve separately approved passkey, MFA and account security capabilities without introducing additional primary registration methods.
 
-The initial Development sequence and its separate provider validation are governed by D129.
+D157 establishes the current Development sequence and retains D129's separate provider enforcement and Production protections.
 
 Future production:
 
@@ -36,9 +36,13 @@ Phone sign-in and phone confirmation must be independently configurable.
 
 ## D129 — Restricted Development authentication sequence
 
-Future authorized P4 work starts with Supabase Auth email and password for the owner and one authorized testing partner. Public registration, Google sign-in, phone sign-in and phone confirmation remain disabled. Initially use no custom SMTP. Email ownership confirmation may be deferred for these two identities only. Supabase Auth manages passwords. The application must not store passwords.
+D129 established the two-tester password exception, direct-provider enforcement and passwordless Production. Its original ordering was restricted password, verified email OTP, then Google. D157 supersedes that order and retains the exception and enforcement requirements.
 
-The following flags are a future configuration example. The two email method controls are independent proposals whose implementation and provider settings require P4 authorization.
+## D157 — Current authentication sequence
+
+Future authorized P4 work starts with Supabase Auth email and password for the owner and one authorized testing partner. Public registration, anonymous sign-in, Google sign-in, email OTP, unapproved recovery, phone sign-in and phone confirmation remain disabled during the initial password stage. Initially use no custom SMTP. Email ownership confirmation may be deferred for these two identities only. Supabase Auth manages passwords. The application must not store passwords.
+
+These are intended initial Development values following separate activation approval. The password and OTP availability controls remain independent implementation proposals. The [configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#d157--intended-development-authentication-states) records the subsequent Google stage.
 
 ```dotenv
 AUTH_EMAIL_AVAILABLE=true
@@ -50,7 +54,11 @@ PHONE_CONFIRMATION_AVAILABLE=false
 PUBLIC_REGISTRATION_ALLOWED=false
 ```
 
-After authorized registration, sign-in, session restoration, token refresh, sign-out and account lifecycle tests pass, introduce six-digit email OTP with required email ownership verification and configure custom SMTP when needed. Validate the approved ten-minute expiration, 60-second resend cooldown, five-attempt cap and code replacement. Preserve existing application account identities and data. Remove or disable password access and revoke affected sessions as appropriate. Introduce Google only after email authentication is validated, with secure linking and duplicate-account prevention.
+After successful restricted password authentication and session lifecycle validation, including restoration, refresh, sign-out and revocation, Google may coexist with password for the same two testers after separate authorization. Temporary password accounts may lack independent inbox verification. Administrative email confirmation cannot establish inbox ownership. Require separately approved ownership verification and immutable identity reconciliation before linking Google to an existing account. Block Google activation unless safe provider-side linking is established and duplicate account creation is prevented. Keep OTP and unapproved recovery paths unavailable at both provider and backend boundaries throughout P4.
+
+### Deferred verified email OTP milestone
+
+Verified OTP, email delivery configuration and password retirement are outside P4 completion and require a separately authorized future milestone before Production launch. No phase number is assigned and SMTP selection, purchase and configuration require separate approval. Retain the verified inbox-ownership requirement, six-digit codes, ten-minute expiry, a 60-second resend cooldown, at most five verification attempts, single use, replacement invalidation, replay protection, neutral responses and enumeration protection. Enforce the policy across every permitted provider path. Preserve application account IDs, retire password credentials and grants, prevent recovery-driven password recreation and revoke affected password sessions. The provider capability gaps remain open. [Provider feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md).
 
 Production remains passwordless regardless of configuration values. Validate Supabase's actual enforcement capabilities under OD-008 before selecting a mechanism. Both the backend and provider must enforce the authorized identities, authentication-method restrictions and D098 admission. Validate that direct Supabase requests cannot bypass these controls. Hiding a control or removing an application endpoint is insufficient to disable the provider grant. Stop before activation if provider-level enforcement cannot be established. Founder Center settings cannot override these boundaries.
 

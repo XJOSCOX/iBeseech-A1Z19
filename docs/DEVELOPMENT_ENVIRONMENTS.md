@@ -25,7 +25,7 @@ Development defaults during authorized implementation phases:
 
 Enabled or permitted:
 
-- Email authentication only in the separately authorized D129 sequence. Google follows successful email validation.
+- Under D157, authorize restricted Development email/password first. Google may coexist for the same two testers after successful password and session lifecycle validation and its own authorization. Verified email OTP is deferred and unapproved OTP and recovery paths remain disabled.
 - The two initially authorized Development member test accounts, the owner and testing partner.
 - Synthetic dating profiles.
 - Sandbox payment testing.

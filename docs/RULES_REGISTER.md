@@ -69,7 +69,7 @@ RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified.
 | Rule ID | Protected commitment | Decision |
 |---|---|---|
 | RUL-030 | Android can launch independently of iOS and member web dating. All clients apply shared server authority. | D043, D052 |
-| RUL-031 | The three primary member methods are passwordless email OTP, Google and phone SMS OTP. Keep passkeys, MFA and recovery in their separate security roles. D129 permits a temporary P4 Development password exception for the two authorized test identities only. Production remains passwordless. | D044,D129 |
+| RUL-031 | The three primary member methods are passwordless email OTP, Google and phone SMS OTP. Keep passkeys, MFA and recovery in their separate security roles. D129 permits a temporary Development password exception for the two authorized test identities only. D157 sequences password before Google and defers verified OTP and password retirement to a mandatory pre-Production milestone outside P4 completion. Production remains passwordless. | D044,D129,D157 |
 | RUL-032 | Provide legal documents before authentication, record versioned acknowledgment after successful authentication, and distinguish required agreement, privacy acknowledgment and optional cookie consent. | D044 |
 | RUL-033 | Create a new account only after successful authentication and eligibility and registration checks. Keep existing sign-in independent of new registration. Require ownership proof for linking. | D044, D051 |
 | RUL-034 | Configure phone sign-in separately from phone confirmation. Production email and phone confirmation requirements apply at their approved gates. Phone confirmation deferral applies only to authorized development test accounts. | D044, D051, D053 |

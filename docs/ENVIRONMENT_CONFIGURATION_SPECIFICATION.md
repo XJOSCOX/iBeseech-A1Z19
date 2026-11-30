@@ -1,5 +1,21 @@
 # Environment Configuration Specification
 
+## D157 — Intended Development authentication states
+
+These values apply after separate authorization of the named stage. Current environment values remain unchanged, and the independent password and OTP controls still require implementation approval.
+
+| Server control | Initial restricted Development | After separately authorized Google activation |
+|---|---|---|
+| `AUTH_EMAIL_AVAILABLE` | `true` | `true` |
+| `AUTH_PASSWORD_SIGNIN_AVAILABLE` | `true` | `true` |
+| `AUTH_OTP_SIGNIN_AVAILABLE` | `false` | `false` |
+| `AUTH_GOOGLE_AVAILABLE` | `false` | `true` |
+| `AUTH_PHONE_AVAILABLE` | `false` | `false` |
+| `PHONE_CONFIRMATION_AVAILABLE` | `false` | `false` |
+| `PUBLIC_REGISTRATION_ALLOWED` | `false` | `false` |
+
+Production prohibits password grants and password enrollment independently of all flags. Unapproved OTP and recovery paths remain blocked at the provider and backend. Android presentation is independent of server method availability. [Entry experience](ANDROID_ENTRY_EXPERIENCE.md#future-p4-routing).
+
 P3-T004 documents how to use the existing configuration contract with the dedicated hosted Development project. Keep TLS on both database roles and place live values only in the ignored local file. Redacted validation passed for both database roles and both Supabase key profiles. [Local credential handling](SUPABASE_DEVELOPMENT_SETUP.md#local-credentials-after-creation).
 
 D097 keeps one primary hosted Development backend/database restricted to the owner test account and testing partner. Implementation and required automated, integration and regression tests remain local. Use non-sensitive test content and real authorized development identities. Staging and Production infrastructure remain deferred. Use separate Development database, auth project, credentials, storage, endpoints, and deploy revisions. Validate Android API and WebSocket endpoints per variant. Public registration, real-user operations, live payments, real biometrics, real targeted safety screening, phone authentication and privileged hosted Founder Center access remain disabled. Before authentication is implemented, expose only explicitly approved minimal development endpoints with no sensitive data or privileged capabilities. No remote development authentication bypass. [Development infrastructure](INFRASTRUCTURE_ARCHITECTURE.md#restricted-hosted-development).
@@ -83,7 +99,7 @@ P3-T010 health endpoints introduce no environment variables. Readiness uses the 
 
 P3-T011 requires strict `HOSTED_LISTENER_ENABLED=true` together with explicit `APP_ENV=development` and provider `RENDER=true` for `0.0.0.0`. All other valid configurations bind loopback. An unauthorized opt-in, invalid flag or Render-reserved hosted port fails startup. Hosted opt-in never reads the local environment file. The approved Node extra CA must be loaded at process startup. The provider build checks `APPROVED_DEPLOY_SHA` against `RENDER_GIT_COMMIT` before running repository commands. [Render configuration](RENDER_DEVELOPMENT_SETUP.md#settings-and-certificate).
 
-D129 records two proposed independent P4 email controls, `AUTH_PASSWORD_SIGNIN_AVAILABLE` and `AUTH_OTP_SIGNIN_AVAILABLE`. Initial authorized Development would enable email/password, with OTP, Google, phone, phone confirmation and public registration disabled. Production must deny password grants independently of configuration values. These examples add no implemented controls or current activation. [Method and provider enforcement gates](AUTHENTICATION_SPECIFICATION.md#d129--restricted-development-authentication-sequence).
+D157 defines the [intended Development states](#d157--intended-development-authentication-states) and retains independent password and OTP control. [Method and provider enforcement gates](AUTHENTICATION_SPECIFICATION.md#d157--current-authentication-sequence).
 
 P3-T021A uses separate nonsecret Android build inputs to hide or display each unavailable Facebook, Google and phone method independently. Both supported values keep the method inactive. These inputs come from Gradle properties or process environment variables, and they control only the Development preview. [Android method display configuration](ANDROID_ENTRY_EXPERIENCE.md#unavailable-method-display).
 
