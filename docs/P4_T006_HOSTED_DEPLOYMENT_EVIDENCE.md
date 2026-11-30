@@ -1,6 +1,6 @@
 # P4-T006 — Hosted Disabled Deployment Evidence
 
-On 2026-11-30 the owner approved deployment of the exact candidate under D183, manually deployed it to Render, and confirmed that Render showed it live. The canonical Development API is [api-dev.ibeseech.com](https://api-dev.ibeseech.com). [Decision register](DECISION_REGISTER.md) · [Task record](Tasks/In%20Progress/P4-T006.md)
+On 2026-11-30 the owner approved deployment of the exact candidate under D183, manually deployed it to Render, and confirmed that Render showed it live. The canonical Development API is [api-dev.ibeseech.com](https://api-dev.ibeseech.com). [Decision register](DECISION_REGISTER.md) · [Task record](Tasks/Completed/P4-T006.md)
 
 | Revision | Full SHA |
 |---|---|
@@ -54,4 +54,4 @@ PHONE_CONFIRMATION_AVAILABLE=false
 
 These are the approved deployment settings. The hosted candidate also hard-gates operational authentication and registration. The public endpoint verifies the effective availability response. Dashboard settings and revision were not independently inspected, the endpoints do not identify the revision, and four requests provide point-in-time evidence only. Provider-internal TLS, effective direct-provider enforcement, and live lifecycle behavior remain unverified. No authentication or registration requests were sent and no provider configuration, database state or runtime revision was changed during verification.
 
-P4-T006 is **Awaiting Review**. Final independent review and explicit owner acceptance are pending. P4-T007 remains unregistered and requires separate authorization. [Activation gates](P4_ACTIVATION_GATES.md) · [T007 handoff](P4_T007_ACTIVATION_HANDOFF.md)
+P4-T006 is **Completed** under D184. ChatGPT accepted the repository evidence at `f5294973537962ac7f634dec8b4d06caeb328e0a` within the documented disabled deployment scope, and the owner explicitly accepted on 2026-11-30. P4-T007 remains unregistered and requires separate authorization. [Activation gates](P4_ACTIVATION_GATES.md) · [T007 handoff](P4_T007_ACTIVATION_HANDOFF.md)
