@@ -1,6 +1,6 @@
 # P4 Android Authentication
 
-[P4-T004](Tasks/In%20Progress/P4-T004.md) was authorized under D175 after D174 closed T003A. This is scoped to the existing Development debug application. The hosted Development API remains at bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2. Hosted authentication and registration remain gated.
+[P4-T004](Tasks/Completed/P4-T004.md) was authorized under D175 after D174 closed T003A. This is scoped to the existing Development debug application. The hosted Development API remains at bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2. Hosted authentication and registration remain gated.
 
 ## Entry and availability
 
@@ -26,4 +26,4 @@ Sign-out discards local credentials before contacting the backend. Account-wide 
 
 Open the existing Android project in Android Studio with the established JBR and choose `developmentDebug`. Check Welcome, layout, policy links, language, appearance, logo, footer and the restricted Login state. The hosted candidate currently has no authentication routes. To inspect email and password screens, debug the Android instrumentation case `EntryExperienceTest.syntheticEmailOpensPasswordWithClosedRegistration` on the authorized emulator. Pause after the password screen assertion to inspect the layout. The `EntryAuthUiTest.syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences` case shows password creation with synthetic availability and the legal gate. The custom instrumentation runner injects replies into the test process and bypasses ordinary persistent application credential storage. The separate Keystore test uses a disposable alias. Use only synthetic input in these cases.
 
-T004 awaits independent review, owner visual testing and explicit acceptance. A discovery contract for approved policies and any richer eligibility response require separate authorization. T005 remains unregistered. No migration, activation, Android Production variant or hosted deployment is authorized here.
+D176 accepts T004 within the documented scope. The closure records the limits of the owner’s Login screenshot inspection. A discovery contract for approved policies and any richer eligibility response require separate authorization. T005 remains unregistered. No migration, activation, Android Production variant or hosted deployment is authorized here.
