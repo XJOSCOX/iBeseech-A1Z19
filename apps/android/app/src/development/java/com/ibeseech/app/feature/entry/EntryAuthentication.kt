@@ -285,18 +285,7 @@ internal fun LoginPreview(
                     step = if (registration) LoginStep.Choices else LoginStep.Password
                 }
             }, showBackdrop = false) {
-                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                    Text(
-                        stringResource(R.string.entry_email_page_title),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        stringResource(R.string.auth_email_intro),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                AuthFormHeading(R.string.entry_email_page_title, stringResource(R.string.auth_email_intro))
                 FoundationTextField(
                     email,
                     { email = it },
@@ -340,9 +329,9 @@ internal fun LoginPreview(
                         }
                     }
                 },
+                showBackdrop = false,
             ) {
-                Text(stringResource(R.string.auth_password_title), style = MaterialTheme.typography.headlineMedium)
-                Text(email)
+                AuthFormHeading(R.string.auth_password_title, email.trim())
                 FoundationPasswordField(
                     password,
                     { password = it },
@@ -513,6 +502,25 @@ internal fun LoginPreview(
             dismissButton = {
                 if (confirmAll) FoundationTextButton(stringResource(R.string.foundation_close), { confirmAll = false })
             },
+        )
+    }
+}
+
+@Composable
+private fun AuthFormHeading(
+    title: Int,
+    detail: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+        Text(
+            stringResource(title),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Text(
+            detail,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }
