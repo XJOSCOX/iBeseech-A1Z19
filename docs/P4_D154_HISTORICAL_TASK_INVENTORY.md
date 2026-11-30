@@ -24,7 +24,7 @@ D154 approves the thirteen-task roadmap and dependencies. D155 individually auth
 
 ## P4-T001 — Provider feasibility and trust boundary
 
-[Registered task](Tasks/In%20Progress/P4-T001.md) is Awaiting Review under D155.
+[Registered task](Tasks/Completed/P4-T001.md) is Awaiting Review under D155.
 
 - **Objective and dependencies.** Establish whether the approved provider and plan can meet D129, D098 and the session and eligibility rules. Depends on D152 closure and new individual authorization.
 - **Scope and exclusions.** Review provider documentation, source contracts and sanitized owner-supplied configuration categories. Map sign-in, independent methods, signup, anonymous access, recovery, token issuance, refresh, retirement and direct provider access. No credentials, live authentication requests, accounts, migrations, provider changes or deployment.

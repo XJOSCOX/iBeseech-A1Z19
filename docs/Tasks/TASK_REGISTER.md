@@ -8,14 +8,14 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 1 |
+| Active tasks | 0 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
-| Completed tasks | 29 |
+| Completed tasks | 30 |
 
-Overall task completion is **96.7%** (29 of 30 registered tasks). P3 remains 100% complete under D152. P4-T002 through P4-T011 remain unregistered under D157. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Overall task completion is **100%** (30 of 30 registered tasks). P4 roadmap progress is one of eleven tasks. P3 remains 100% complete under D152. P4-T002 through P4-T011 remain unregistered under D157. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -54,7 +54,7 @@ Overall task completion is **96.7%** (29 of 30 registered tasks). P3 remains 100
 | P3 | Security | P3-T025 | Comprehensive Foundation Security Review | 25 | P3-T024 Completed under D144 | Completed | [Task](Completed/P3-T025.md) | D145, 2026-11-29 | [Assessment evidence](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/a2ae896ea12744442aa8aae2ec47a748ece5cd5a) | 154 unique regressions passed, zero npm advisories | Accepted within reviewed documentation | Explicit, D146 | 2026-11-29 | Eight open findings. Remediation requires separate approval. |
 | P3 | Security | P3-T025A | Foundation Security Hardening | 25A | P3-T025 Completed under D146 | Completed | [Task](Completed/P3-T025A.md) | D148, 2026-11-29 | [Implementation candidate](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/bcaa8caad1a2a4de5d8a200d3cac737b25bc1ed2) | 164 local regressions passed, zero npm advisories, hosted database preflight and three live health checks passed | ChatGPT accepted restricted Development evidence at a69555f | Explicit, D150 | 2026-11-29 | Residual provider and activation gates remain. |
 | P3 | Acceptance | P3-T026 | Final Foundation Acceptance | 26 | P3-T025A Completed under D150 | Completed | [Task](Completed/P3-T026.md) | D151, 2026-11-29 | [Final evidence](../P3_FINAL_FOUNDATION_ACCEPTANCE.md) | 166 fresh regressions passed and zero npm advisories | ChatGPT accepted with documented conditions at bd4b57f | Explicit, D152 | 2026-11-29 | Preserve restricted Development and activation gates. |
-| P4 | Authentication | P4-T001 | Supabase Authentication Feasibility and Trust Boundaries | 1 | D152 closure and D154 roadmap | Awaiting Review | [Task](In%20Progress/P4-T001.md) | D155, 2026-11-29 | [Documentation evidence](../P4_AUTH_PROVIDER_FEASIBILITY.md) | Local documentation validation only | Pending | Pending | — | [Architecture and admission decisions](../P4_AUTH_OWNER_DECISIONS.md) and separately authorized provider proof. |
+| P4 | Authentication | P4-T001 | Authentication Provider Feasibility and Trust Boundaries | 1 | D152 and D154 | Completed | [Task](Completed/P4-T001.md) | D155, 2026-11-29 | [Documentation evidence](../P4_AUTH_PROVIDER_FEASIBILITY.md) | Local documentation validation only | Accepted within documentation scope | Explicit, D158 | 2026-11-29 | Managed provider behavior and live activation remain unverified. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

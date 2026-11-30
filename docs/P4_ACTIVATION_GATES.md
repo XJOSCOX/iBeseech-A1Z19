@@ -1,6 +1,6 @@
 # P4 Activation Gates
 
-D154 approves the roadmap and moves P4 to Authorized and In Progress. D155 authorizes the documentation assessment only. [P4-T001](Tasks/In%20Progress/P4-T001.md) is Awaiting Review. Evidence recommendations do not confer activation authority. The P3 baseline has disabled public registration, two authorized Development testers, twelve Disabled markets, a local-only Founder Center and disabled Android Production. Apply D157's restricted password then Google sequence and preserve passwordless Production and D156. Each sensitive operation requires its own explicit authority and evidence. D106 and D118 remain in force. [Task inventory](P4_PROPOSED_TASK_INVENTORY.md).
+D154 approves the roadmap and moves P4 to Authorized and In Progress. D155 authorizes the documentation assessment only. [P4-T001](Tasks/Completed/P4-T001.md) is Completed under D158. Evidence recommendations do not confer activation authority. The P3 baseline has disabled public registration, two authorized Development testers, twelve Disabled markets, a local-only Founder Center and disabled Android Production. Apply D157's restricted password then Google sequence and preserve passwordless Production and D156. Each sensitive operation requires its own explicit authority and evidence. D106 and D118 remain in force. [Task inventory](P4_PROPOSED_TASK_INVENTORY.md).
 
 ## Approval checkpoints
 

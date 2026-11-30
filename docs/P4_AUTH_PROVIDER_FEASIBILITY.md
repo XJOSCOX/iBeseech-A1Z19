@@ -1,6 +1,6 @@
 # P4 Authentication Provider Feasibility
 
-Reviewed 2026-11-29 under [P4-T001](Tasks/In%20Progress/P4-T001.md). Evidence consists of current public Supabase documentation, Supabase Auth [v2.198.0](https://github.com/supabase/auth/releases/tag/v2.198.0) source, repository configuration and the historical Development setup. The managed project’s deployed Auth version, effective settings, signing keys, grants, rollback behavior and quotas were outside this review. The upstream tag is a reproducible reference. P3 recorded the project as Free and Auth providers disabled. [Supabase Development setup](SUPABASE_DEVELOPMENT_SETUP.md).
+Reviewed 2026-11-29 under [P4-T001](Tasks/Completed/P4-T001.md). Evidence consists of current public Supabase documentation, Supabase Auth [v2.198.0](https://github.com/supabase/auth/releases/tag/v2.198.0) source, repository configuration and the historical Development setup. The managed project’s deployed Auth version, effective settings, signing keys, grants, rollback behavior and quotas were outside this review. The upstream tag is a reproducible reference. P3 recorded the project as Free and Auth providers disabled. [Supabase Development setup](SUPABASE_DEVELOPMENT_SETUP.md).
 
 D157 moves Google ahead of the deferred verified email OTP and password retirement milestone. The P4 evidence must show OTP and unapproved recovery are unavailable through direct provider operations, including during password and Google coexistence. The underlying provider feasibility gaps and D156 boundaries remain in force.
 

@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D155 individually authorizes only P4-T001, Awaiting Review. T002–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. P4 progress is one of eleven tasks. T002–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -20,7 +20,7 @@ D157 supersedes D154's thirteen-task roadmap with eleven tasks. D155 individuall
 
 ## P4-T001 — Authentication Provider Feasibility and Trust Boundaries
 
-[Registered task](Tasks/In%20Progress/P4-T001.md) is Awaiting Review under D155.
+[Registered task](Tasks/Completed/P4-T001.md) is Completed under D158.
 
 - **Objective and dependencies.** Establish whether the approved provider and plan can meet D157, D129's retained protections, D098 and the session and eligibility rules. Depends on D152 closure and new individual authorization.
 - **Scope and exclusions.** Review provider documentation, source contracts and sanitized owner-supplied configuration categories. Map sign-in, independent methods, signup, anonymous access, recovery, token issuance, refresh, retirement and direct provider access. No credentials, live authentication requests, accounts, migrations, provider changes or deployment.
