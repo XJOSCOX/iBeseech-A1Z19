@@ -3,8 +3,6 @@ import { Buffer } from 'node:buffer';
 import { withAuthorizedAccountScope } from '@ibeseech/database';
 import { randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
-import { createServer } from 'node:http';
-import { once } from 'node:events';
 import { URL } from 'node:url';
 import { createApiApplication } from '../dist/bootstrap.js';
 import { BackendLogger } from '../dist/common/logging/backend-logger.js';
@@ -188,9 +186,9 @@ test('availability and account-concealing email entry are fail closed', async (t
 test('creation policy validates composition and UTF-8 bytes without changing existing passwords', () => {
   const long = 'Aa1!' + 'a'.repeat(60);
   assert.deepEqual(passwordCreationIssues(long, long), []);
-  assert.deepEqual(passwordCreationIssues('Aa1!éééé', 'Aa1!éééé'), []);
+  assert.deepEqual(passwordCreationIssues('Aa1!Ã©Ã©Ã©Ã©', 'Aa1!Ã©Ã©Ã©Ã©'), []);
   assert(
-    passwordCreationIssues('Aa1!' + 'é'.repeat(35), 'different').includes(
+    passwordCreationIssues('Aa1!' + 'Ã©'.repeat(35), 'different').includes(
       'provider_byte_limit',
     ),
   );
@@ -1174,7 +1172,7 @@ test(
           });
         const invalid = await post(
           registrationInput('too-many-bytes@example.invalid', {
-            password: 'Aa1!' + 'é'.repeat(35),
+            password: 'Aa1!' + 'Ã©'.repeat(35),
           }),
         );
         assert.equal(invalid.statusCode, 400);
@@ -1226,66 +1224,67 @@ test(
       },
     );
     await t.test(
-      'normal Nest runtime composes mocked HTTP auth and durable scoped PostgreSQL sessions',
+      'hosted Development runtime enforces admission and durable sessions with mocked Supabase',
       async (scope) => {
         const subject = randomUUID();
         const providerSession = randomUUID();
+        const newSubject = randomUUID();
+        const newSession = randomUUID();
         const pair = keyPair();
         const providerRequests = [];
-        let issuer;
-        const server = createServer((request, reply) => {
-          const uri = new URL(request.url, 'http://127.0.0.1');
+        const origin = 'https://fixture.supabase.co';
+        const issuer = origin + '/auth/v1';
+        const registrationEmail = 'hosted-registration@example.invalid';
+        const providerToken = (registered = false) =>
+          signedJwt(
+            pair,
+            fixtureClaims(Date.now(), {
+              iss: issuer,
+              sub: registered ? newSubject : subject,
+              session_id: registered ? newSession : providerSession,
+              role: 'authenticated',
+              ibeseech_environment: 'development',
+            }),
+          );
+        scope.mock.method(globalThis, 'fetch', async (url, options) => {
+          const uri = new URL(url);
+          assert.equal(uri.origin, origin);
           providerRequests.push(uri.pathname + uri.search);
-          if (request.headers.apikey !== 'sb_publishable_fixture') {
-            reply.writeHead(403).end();
-            return;
+          const body = options.body ? JSON.parse(options.body) : undefined;
+          if (uri.pathname === '/auth/v1/admin/users') {
+            assert.equal(options.headers.get('apikey'), 'sb_secret_fixture');
+            assert.equal(body.email, registrationEmail);
+            return globalThis.Response.json({
+              id: newSubject,
+              email: body.email,
+              is_anonymous: false,
+              app_metadata: body.app_metadata,
+            });
           }
-          if (
-            uri.pathname === '/auth/v1/logout' &&
-            uri.search === '?scope=local'
-          ) {
-            if (!request.headers.authorization?.startsWith('Bearer ')) {
-              reply.writeHead(400).end();
-              return;
-            }
-            reply.writeHead(204).end();
-            return;
-          }
-          request.resume();
-          reply.setHeader('content-type', 'application/json');
-          if (uri.pathname === '/auth/v1/.well-known/jwks.json') {
-            reply.end(JSON.stringify({ keys: [pair.jwk] }));
-            return;
-          }
-          if (uri.pathname === '/auth/v1/token') {
-            const jwt = signedJwt(
-              pair,
-              fixtureClaims(Date.now(), {
-                iss: issuer,
-                sub: subject,
-                session_id: providerSession,
-                role: 'authenticated',
-                ibeseech_environment: 'local',
-              }),
+          assert.equal(options.headers.get('apikey'), 'sb_publishable_fixture');
+          if (uri.pathname === '/auth/v1/logout') {
+            assert.ok(
+              options.headers.get('authorization')?.startsWith('Bearer '),
             );
-            reply.end(
-              JSON.stringify({
-                access_token: jwt,
-                refresh_token: randomUUID(),
-              }),
-            );
-            return;
+            return new globalThis.Response(null, { status: 204 });
           }
-          reply.writeHead(404).end();
+          if (uri.pathname === '/auth/v1/.well-known/jwks.json')
+            return globalThis.Response.json({ keys: [pair.jwk] });
+          if (uri.pathname === '/auth/v1/token')
+            return globalThis.Response.json({
+              access_token: providerToken(body?.email === registrationEmail),
+              refresh_token: randomUUID(),
+            });
+          return globalThis.Response.json({}, { status: 404 });
         });
-        server.listen(0, '127.0.0.1');
-        await once(server, 'listening');
-        scope.after(() => {
-          server.closeAllConnections();
-          return new Promise((resolve) => server.close(resolve));
-        });
-        const origin = 'http://127.0.0.1:' + server.address().port;
-        issuer = origin + '/auth/v1';
+        await admin.query(
+          "UPDATE ibeseech.admission_policy SET environment='development'",
+        );
+        scope.after(() =>
+          admin.query(
+            "UPDATE ibeseech.admission_policy SET environment='local'",
+          ),
+        );
         const {
           rows: [newIdentity],
         } = await admin.query(
@@ -1304,6 +1303,10 @@ test(
         });
         const input = {
           ...fixtureConfig,
+          APP_ENV: 'development',
+          HOSTED_LISTENER_ENABLED: 'true',
+          RENDER: 'true',
+          AUTH_TRUSTED_PROXY_CIDRS: '192.0.2.5/32',
           SUPABASE_URL: origin,
           AUTH_SUPABASE_ISSUER: issuer,
           AUTH_SUPABASE_AUDIENCE: 'authenticated',
@@ -1322,13 +1325,25 @@ test(
         );
         scope.after(() => app.close());
         const natural = app.getHttpAdapter().getInstance();
-        const request = (url, method = 'GET', payload, token) =>
-          natural.inject({
+        const send = (
+          http,
+          url,
+          method = 'GET',
+          payload,
+          token,
+          clientIp = '198.51.100.9',
+        ) =>
+          http.inject({
             url,
             method,
+            remoteAddress: '192.0.2.5',
             ...(payload ? { payload } : {}),
-            ...(token ? { headers: { authorization: 'Bearer ' + token } } : {}),
+            headers: {
+              'cf-connecting-ip': clientIp,
+              ...(token ? { authorization: 'Bearer ' + token } : {}),
+            },
           });
+        const request = (...args) => send(natural, ...args);
         assert.equal((await request('/auth/availability')).json().email, true);
         assert.equal(
           (await request('/auth/availability')).json()
@@ -1339,6 +1354,18 @@ test(
           (await request('/auth/register', 'POST', {})).statusCode,
           403,
         );
+        for (const token of [providerToken(), providerToken(true)]) {
+          for (const [route, method, payload] of [
+            ['/auth/session', 'GET'],
+            ['/auth/session/restore', 'POST'],
+            ['/auth/session/refresh', 'POST', { refreshToken: token }],
+            ['/auth/session/sign-out-all', 'POST'],
+          ])
+            assert.equal(
+              (await request(route, method, payload, token)).statusCode,
+              401,
+            );
+        }
         assert.deepEqual(providerRequests, []);
         const signed = await request('/auth/password', 'POST', {
           email: testerEmail,
@@ -1397,6 +1424,106 @@ test(
           '/auth/v1/token?grant_type=refresh_token',
           '/auth/v1/logout?scope=local',
         ]);
+
+        const admittedBefore = await count();
+        const registrationConfig = {
+          ...input,
+          LIMIT_USER: String(admittedBefore + 1),
+          PUBLIC_REGISTRATION_ALLOWED: 'true',
+          AUTH_REGISTRATION_BINDING_KEY: randomBytes(32).toString('base64url'),
+          SUPABASE_SECRET_KEY: 'sb_secret_fixture',
+        };
+        const registrationApp = await createApiApplication(
+          readApiConfiguration(registrationConfig),
+          async () => ({ client: fixture.db.client, close: async () => {} }),
+          undefined,
+          undefined,
+          registrationConfig,
+        );
+        scope.after(() => registrationApp.close());
+        const registrationHttp = registrationApp.getHttpAdapter().getInstance();
+        const discover = await registrationHttp.inject({
+          url: '/auth/legal-requirements',
+          remoteAddress: '192.0.2.5',
+          headers: {
+            'cf-connecting-ip': '198.51.100.9',
+            'accept-language': 'en',
+          },
+        });
+        assert.equal(discover.statusCode, 200);
+        assert.ok(
+          discover
+            .json()
+            .policies.some((policy) => policy.digest === fixture.policy.digest),
+        );
+        const signup = registrationInput(registrationEmail);
+        const post = (intent, ip) =>
+          send(
+            registrationHttp,
+            '/auth/register',
+            'POST',
+            {
+              ...intent,
+              confirmation: intent.password,
+            },
+            undefined,
+            ip,
+          );
+        const [first, second] = await Promise.all([
+          post(signup, '198.51.100.10'),
+          post(signup, '198.51.100.11'),
+        ]);
+        assert.equal(first.statusCode, 202);
+        assert.equal(second.statusCode, 202);
+        assert.deepEqual(first.json(), {
+          messageKey: 'auth.registration_received',
+        });
+        assert.equal(await count(), admittedBefore + 1);
+        assert.equal(
+          providerRequests.filter((path) => path === '/auth/v1/admin/users')
+            .length,
+          1,
+        );
+        assert.equal(
+          (
+            await post(
+              registrationInput('full@example.invalid'),
+              '198.51.100.12',
+            )
+          ).statusCode,
+          409,
+        );
+        const newSignIn = await send(
+          registrationHttp,
+          '/auth/password',
+          'POST',
+          {
+            email: registrationEmail,
+            password: signup.password,
+          },
+        );
+        assert.equal(newSignIn.statusCode, 200);
+        const newStatus = await send(
+          registrationHttp,
+          '/auth/session',
+          'GET',
+          undefined,
+          newSignIn.json().accessToken,
+        );
+        assert.equal(newStatus.json().routing, 'onboarding_required');
+        assert.notEqual(newStatus.json().accountId, newSubject);
+        assert.equal(
+          (
+            await send(
+              registrationHttp,
+              '/auth/session/sign-out',
+              'POST',
+              undefined,
+              newSignIn.json().accessToken,
+            )
+          ).statusCode,
+          204,
+        );
       },
     );
   },

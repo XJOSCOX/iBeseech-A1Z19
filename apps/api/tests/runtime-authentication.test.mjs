@@ -12,6 +12,7 @@ import { HttpSupabaseTransport } from '../dist/auth/http-supabase-transport.js';
 import { SupabasePasswordAdapter } from '../dist/auth/supabase-password-adapter.js';
 import { createRuntimeAuthentication } from '../dist/auth/runtime-authentication.js';
 import { SessionCredentials } from '../dist/auth/session-credentials.js';
+import { AuthRequestLimits } from '../dist/auth/auth-request-limits.js';
 import {
   fixtureClaims,
   keyPair,
@@ -61,7 +62,7 @@ const adapterSettings = {
 };
 
 test('validated key inputs stay private, reject missing, malformed, overlapping and ambiguous material', () => {
-  assert.equal(runtimeAuthenticationVariables.length, 9);
+  assert.equal(runtimeAuthenticationVariables.length, 10);
   const valid = parseServerConfiguration(local);
   assert.equal(valid.status, 'ready');
   assert.equal(valid.readAuthenticationKeyring().status, 'configured');
@@ -147,7 +148,7 @@ test('explicit prior keys decrypt and verify old custody without making them act
   assert.match(fresh.create(id, 'refresh').digest, /^k2\./);
 });
 
-test('normal Render runtime is healthy and globally disabled even with fully populated fixture settings', async (t) => {
+test('normal Render runtime is healthy and disabled without verified proxy configuration', async (t) => {
   const hosted = {
     ...local,
     APP_ENV: 'development',
@@ -237,6 +238,17 @@ test('normal Render runtime is healthy and globally disabled even with fully pop
     { ...local, AUTH_SESSION_KEY_VERSION: undefined },
     { ...local, AUTH_SUPABASE_ISSUER: 'https://wrong.supabase.co/auth/v1' },
     { ...local, AUTH_SUPABASE_AUDIENCE: undefined },
+    { ...hosted, AUTH_TRUSTED_PROXY_CIDRS: '0.0.0.0/0' },
+    {
+      ...hosted,
+      AUTH_TRUSTED_PROXY_CIDRS: '192.0.2.5/32',
+      AUTH_EMAIL_AVAILABLE: 'false',
+    },
+    {
+      ...hosted,
+      AUTH_TRUSTED_PROXY_CIDRS: '192.0.2.5/32',
+      AUTH_SUPABASE_SIGNING_ALGORITHMS: 'RS256',
+    },
   ])
     assert.equal(
       createRuntimeAuthentication(
@@ -254,6 +266,95 @@ test('normal Render runtime is healthy and globally disabled even with fully pop
     noNetwork,
   );
   assert.equal(isolated.policy.password, true);
+});
+
+test('hosted auth requires a trusted peer and one valid edge address', async (t) => {
+  const hosted = {
+    ...local,
+    APP_ENV: 'development',
+    RENDER: 'true',
+    HOSTED_LISTENER_ENABLED: 'true',
+    AUTH_TRUSTED_PROXY_CIDRS: '192.0.2.5/32,2001:db8::5/128',
+    PUBLIC_REGISTRATION_ALLOWED: 'false',
+  };
+  const network = t.mock.method(globalThis, 'fetch', noNetwork);
+  const app = await createApiApplication(
+    readApiConfiguration(hosted),
+    async () => ({ client: {}, close: async () => {} }),
+    undefined,
+    undefined,
+    hosted,
+  );
+  t.after(() => app.close());
+  const http = app.getHttpAdapter().getInstance();
+  const edge = { 'cf-connecting-ip': '198.51.100.9' };
+  for (const [remoteAddress, headers] of [
+    ['192.0.2.6', edge],
+    ['192.0.2.5', { 'x-forwarded-for': '198.51.100.9' }],
+    ['192.0.2.5', { 'cf-connecting-ip': '198.51.100.9, 198.51.100.10' }],
+    ['192.0.2.5', { 'cf-connecting-ip': ['198.51.100.9', '198.51.100.10'] }],
+  ]) {
+    assert.deepEqual(
+      (
+        await http.inject({
+          url: '/auth/availability',
+          remoteAddress,
+          headers,
+        })
+      ).json(),
+      disabled,
+    );
+    assert.equal(
+      (
+        await http.inject({
+          url: '/auth/password',
+          method: 'POST',
+          remoteAddress,
+          headers,
+          payload: { email: 'fixture@example.invalid', password: 'fixture' },
+        })
+      ).statusCode,
+      404,
+    );
+  }
+  for (const remoteAddress of [
+    '192.0.2.5',
+    '::ffff:192.0.2.5',
+    '2001:db8::5',
+  ]) {
+    assert.equal(
+      (
+        await http.inject({
+          url: '/auth/availability',
+          remoteAddress,
+          headers: edge,
+        })
+      ).json().email,
+      true,
+    );
+  }
+  assert.equal(network.mock.callCount(), 0);
+});
+
+test('auth budgets isolate clients, verified identities and operations and renew after the window', () => {
+  let now = 0;
+  const limits = new AuthRequestLimits(randomBytes(32), () => now);
+  for (let i = 0; i < 5; i++) {
+    limits.consume('password', 'client', 'client-a');
+    limits.consume('password', 'identity', 'identity-a');
+  }
+  for (const [dimension, value] of [
+    ['client', 'client-a'],
+    ['identity', 'identity-a'],
+  ])
+    assert.throws(() => limits.consume('password', dimension, value), {
+      code: 'RATE_LIMIT_EXCEEDED',
+    });
+  limits.consume('password', 'client', 'client-b');
+  limits.consume('password', 'identity', 'identity-b');
+  limits.consume('signout', 'identity', 'identity-a');
+  now = 60_000;
+  limits.consume('password', 'client', 'client-a');
 });
 
 test('fixed-origin Supabase requests separate public, administrative and user credentials', async () => {

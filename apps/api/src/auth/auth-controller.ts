@@ -24,6 +24,10 @@ import {
 } from './member-session-service.js';
 import { isRecord, uuidPattern } from './provider-contract.js';
 import type {
+  AuthClientResolver,
+  AuthRequestLimits,
+} from './auth-request-limits.js';
+import type {
   RegistrationInput,
   RegistrationService,
 } from './registration-service.js';
@@ -33,6 +37,8 @@ export interface AuthenticationOptions {
   readonly policy: AuthenticationConfiguration;
   readonly sessions?: MemberSessionService;
   readonly registration?: RegistrationService;
+  readonly clientAddress?: AuthClientResolver;
+  readonly limits?: AuthRequestLimits;
 }
 
 export interface IsolatedAuthenticationOptions {
@@ -173,7 +179,7 @@ export class AuthController {
     operation: Operation,
     request: FastifyRequest,
     reply: FastifyReply,
-    work: () => T | Promise<T>,
+    work: (enabled: boolean) => T | Promise<T>,
   ): Promise<T> {
     reply.header('cache-control', 'no-store');
     if (request.url.includes('?'))
@@ -209,13 +215,15 @@ export class AuthController {
     counter.active++;
     const normalizeDenial = operation === 'password';
     try {
-      if (
-        !this.policy.password &&
-        operation !== 'availability' &&
-        operation !== 'email'
-      )
+      const client = this.options.clientAddress?.(request);
+      const enabled =
+        this.policy.password &&
+        (!this.options.clientAddress || client !== undefined);
+      if (!enabled && operation !== 'availability' && operation !== 'email')
         throw new ApplicationError('RESOURCE_NOT_FOUND');
-      return await work();
+      if (enabled && client && operation !== 'availability')
+        this.options.limits?.consume(operation, 'client', client);
+      return await work(enabled);
     } catch (error) {
       const safe = safeAuthError(error);
       const remaining = 200 - (performance.now() - now);
@@ -237,9 +245,10 @@ export class AuthController {
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    return this.execute('availability', request, reply, () =>
-      this.registrationAvailable().then((available) =>
-        effectiveAvailability(this.policy.password, available),
+    return this.execute('availability', request, reply, async (enabled) =>
+      effectiveAvailability(
+        enabled,
+        enabled && (await this.registrationAvailable()),
       ),
     );
   }
@@ -272,13 +281,16 @@ export class AuthController {
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    return this.execute('email', request, reply, async () => {
-      if (!authEmail(exactBody(body, ['email']).email)) {
+    return this.execute('email', request, reply, async (enabled) => {
+      const email = authEmail(exactBody(body, ['email']).email);
+      if (!email) {
         throw new ApplicationError('VALIDATION_FAILED', {
           validationSection: 'body',
         });
       }
-      return this.policy.password
+      if (enabled)
+        this.options.limits?.consume('email', 'identity', email.toLowerCase());
+      return enabled
         ? {
             next: 'credentials',
             signInAvailable: true,
@@ -300,6 +312,11 @@ export class AuthController {
       const service = this.registration();
       if (!service) throw new ApplicationError('REGISTRATION_UNAVAILABLE');
       const input = parseRegistration(body);
+      this.options.limits?.consume(
+        'register',
+        'identity',
+        input.email.toLowerCase(),
+      );
       const start = performance.now();
       const { completion } = await service.start(input);
       // A committed reservation is the receipt boundary. Provider timing
@@ -329,6 +346,7 @@ export class AuthController {
         Buffer.byteLength(password) > 4096
       )
         throw new ApplicationError('AUTHENTICATION_REQUIRED');
+      this.options.limits?.consume('password', 'identity', email.toLowerCase());
       return this.sessions().signIn(email, password);
     });
   }
@@ -340,7 +358,7 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     return this.execute('restore', request, reply, () =>
-      this.sessions().routingStatus(bearer(request)),
+      this.sessions().routingStatus(bearer(request), 'restore'),
     );
   }
 

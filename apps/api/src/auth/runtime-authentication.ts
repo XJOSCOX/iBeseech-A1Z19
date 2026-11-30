@@ -8,6 +8,10 @@ import type { ApiConfiguration } from '../config/api-configuration.js';
 import { AdmissionMemberAuthority } from './admission-member-authority.js';
 import type { AuthenticationOptions } from './auth-controller.js';
 import { authConfiguration } from './auth-policy.js';
+import {
+  AuthRequestLimits,
+  authClientResolver,
+} from './auth-request-limits.js';
 import { HttpSupabaseTransport } from './http-supabase-transport.js';
 import { MemberSessionService } from './member-session-service.js';
 import { PostgresSessionStore } from './postgres-session-store.js';
@@ -24,21 +28,13 @@ export function createRuntimeAuthentication(
   database: () => DatabaseConnection['client'],
   fetcher: typeof fetch = fetch,
 ): AuthenticationOptions {
-  // The reviewed T006 release cannot arm an externally bound listener with
-  // environment flags alone. A separately reviewed release must authorize it.
-  if (
-    application.listenerHost !== '127.0.0.1' ||
-    input.RENDER === 'true' ||
-    input.HOSTED_LISTENER_ENABLED === 'true' ||
-    application.environment !== input.APP_ENV
-  )
-    return disabled;
-
   const policy = authConfiguration(input);
   const config = parseServerConfiguration(input);
   if (
     !policy.password ||
     config.status !== 'ready' ||
+    application.environment !== config.application.environment ||
+    application.listenerHost !== config.application.listenerHost ||
     config.authentication.otpSigninAvailable ||
     config.authentication.googleAvailable ||
     config.authentication.facebookAvailable ||
@@ -46,13 +42,20 @@ export function createRuntimeAuthentication(
     config.authentication.phoneConfirmationAvailable
   )
     return disabled;
+  const hosted = application.listenerHost === '0.0.0.0';
+  if (input.RENDER === 'true' && !hosted) return disabled;
   const connection = config.readSupabasePublishable();
   const token = config.readSupabaseTokenPolicy();
   const ring = config.readAuthenticationKeyring();
   if (
     connection.status !== 'configured' ||
     token.status !== 'configured' ||
-    ring.status !== 'configured'
+    ring.status !== 'configured' ||
+    (hosted &&
+      (!config.trustedProxyCidrs ||
+        token.value.algorithms.length !== 1 ||
+        token.value.algorithms[0] !== 'ES256' ||
+        token.value.environmentClaim !== 'ibeseech_environment'))
   )
     return disabled;
 
@@ -92,6 +95,10 @@ export function createRuntimeAuthentication(
       ),
     );
     const { active, previous } = ring.value;
+    const limits = new AuthRequestLimits(keyBytes(active.digestKey));
+    const clientAddress = authClientResolver(
+      config.trustedProxyCidrs && hosted ? config.trustedProxyCidrs : undefined,
+    );
     const custody = new SessionCredentials(
       keyBytes(active.digestKey),
       keyBytes(active.custodyKey),
@@ -112,6 +119,8 @@ export function createRuntimeAuthentication(
     let registrations: RegistrationService | undefined;
     return {
       policy,
+      limits,
+      clientAddress,
       get sessions() {
         if (!sessions) {
           const client = database();
@@ -124,6 +133,8 @@ export function createRuntimeAuthentication(
             (events) => store.audit(events),
             Date.now,
             policy.environment,
+            (operation, accountId) =>
+              limits.consume(operation, 'identity', accountId),
           );
         }
         return sessions;

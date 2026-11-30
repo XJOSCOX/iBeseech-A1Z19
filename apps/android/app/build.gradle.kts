@@ -55,6 +55,9 @@ androidComponents {
         val policies =
             tasks.register<GenerateDevelopmentPolicies>("generateDevelopmentPolicyAssets") {
                 sources.from(listOf("Terms-of-Service.md", "Privacy-Policy.md", "Cookie-Policy.md").map(policyDirectory::file))
+                approvedDigests.set(
+                    providers.gradleProperty("ibeseechDevelopmentPolicyDigests").orElse(""),
+                )
             }
         variant.sources.assets?.addGeneratedSourceDirectory(policies, GenerateDevelopmentPolicies::outputDirectory)
     }
@@ -97,6 +100,9 @@ abstract class GenerateDevelopmentPolicies : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val sources: ConfigurableFileCollection
 
+    @get:Input
+    abstract val approvedDigests: Property<String>
+
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
 
@@ -109,10 +115,15 @@ abstract class GenerateDevelopmentPolicies : DefaultTask() {
                 "cookie-policy" to "Cookie-Policy.md",
             )
         val files = sources.files.associateBy { it.name }
+        val approval = approvedDigests.get().takeIf(String::isNotEmpty)?.split(',')
+        check(
+            approval == null ||
+                (approval.size == documents.size && approval.all { it.matches(Regex("[0-9a-f]{64}")) }),
+        ) { "Development approval requires three exact SHA-256 digests in Terms, Privacy and Cookie order." }
         val assets = outputDirectory.dir("policies").get().asFile
         check(assets.mkdirs() || assets.isDirectory)
         val manifest =
-            documents.map { (id, name) ->
+            documents.entries.mapIndexed { index, (id, name) ->
                 val input = checkNotNull(files[name]) { "Required policy missing: $name" }
                 check(input.isFile && input.length() in 1..262_144) { "Invalid policy: $name" }
                 val bytes = input.readBytes()
@@ -137,8 +148,10 @@ abstract class GenerateDevelopmentPolicies : DefaultTask() {
                         metadata[2].startsWith("Draft ") && metadata[2].endsWith("**"),
                 ) { "Invalid policy draft metadata: $name" }
                 val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+                check(approval == null || approval[index] == hash) { "Development policy approval mismatch: $name" }
+                val status = if (approval == null) "draft" else "approved"
                 assets.resolve("$id-en.md").writeBytes(bytes)
-                listOf(id, "en", version, "draft", hash, title).joinToString("\t")
+                listOf(id, "en", version, status, hash, title).joinToString("\t")
             }
         assets.resolve("index.tsv").writeText(manifest.joinToString("\n", postfix = "\n"))
     }

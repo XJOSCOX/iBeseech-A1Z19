@@ -43,3 +43,5 @@ The accepted P3 baseline recorded 16 warnings. T004 recorded 22 warnings and two
 | AutoboxingStateCreation | `EntryAuthentication.kt`, `legalAttempt` | Hint in the initial T004A build. Generic state boxes the legal discovery refresh counter. | Local performance only. Use `mutableIntStateOf` and verify the hint is gone. |
 
 [Accepted P3 splash warning](P3_FINAL_FOUNDATION_ACCEPTANCE.md#additional-android-lint-warning).
+
+D187 prepares configuration-driven Development policy packaging. Explicitly supplying the three owner-approved digests to the Development Gradle build allows it to label exactly matching assets as approved. Default builds remain informational. Android still validates exact policy version, language, digest and the current server reference. [Development legal execution plan](P4_T007_SUPABASE_EXECUTION_PLAN.md#ordered-owner-actions-and-checkpoints)

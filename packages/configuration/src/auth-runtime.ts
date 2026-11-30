@@ -15,7 +15,33 @@ export const runtimeAuthenticationVariables = [
   'AUTH_SESSION_CUSTODY_KEY',
   'AUTH_SESSION_PREVIOUS_KEYS',
   'AUTH_REGISTRATION_BINDING_KEY',
+  'AUTH_TRUSTED_PROXY_CIDRS',
 ] as const;
+
+const proxyNetworks = z
+  .string()
+  .max(1024)
+  .transform((value) => value.split(','))
+  .pipe(z.array(z.string()).min(1).max(16))
+  .refine(
+    (entries) =>
+      new Set(entries).size === entries.length &&
+      entries.every((entry) => {
+        const [address, prefix, ...extra] = entry.split('/');
+        if (
+          !address ||
+          !prefix ||
+          extra.length ||
+          !/^[1-9][0-9]{0,2}$/.test(prefix)
+        )
+          return false;
+        return (
+          !address.includes('%') &&
+          (z.cidrv4().safeParse(entry).success ||
+            z.cidrv6().safeParse(entry).success)
+        );
+      }),
+  );
 
 const version = z.string().regex(/^[A-Za-z0-9_-]{1,24}$/);
 // A 32-byte unpadded base64url value has two unused low bits in its last digit.
@@ -117,6 +143,11 @@ export function readRuntimeAuthentication(reader: EnvironmentReader) {
     key,
     optional,
   );
+  const trustedProxyCidrs = reader.read(
+    'AUTH_TRUSTED_PROXY_CIDRS',
+    proxyNetworks,
+    optional,
+  );
   const firstMissing = (fields: Readonly<Record<string, unknown>>) =>
     Object.keys(fields)
       .filter((name) => fields[name] === undefined)
@@ -177,5 +208,9 @@ export function readRuntimeAuthentication(reader: EnvironmentReader) {
     return { status: 'configured', value: { active, previous, bindingKey } };
   }
 
-  return { readSupabaseTokenPolicy, readAuthenticationKeyring };
+  return {
+    readSupabaseTokenPolicy,
+    readAuthenticationKeyring,
+    trustedProxyCidrs,
+  };
 }

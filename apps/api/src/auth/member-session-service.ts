@@ -35,6 +35,7 @@ export interface AuthAuditEvent {
 }
 
 type Audit = (events: readonly AuthAuditEvent[]) => Promise<void>;
+type AccountOperation = 'restore' | 'status' | 'refresh' | 'signout' | 'revoke';
 
 function denied(): never {
   throw new ApplicationError('AUTHENTICATION_REQUIRED');
@@ -86,6 +87,10 @@ export class MemberSessionService {
     private readonly audit: Audit,
     private readonly now = Date.now,
     private readonly environment: AuthenticationEnvironment = 'local',
+    private readonly limitAccount?: (
+      operation: AccountOperation,
+      accountId: string,
+    ) => void,
   ) {}
 
   private validGrant(grant: VerifiedGrant) {
@@ -225,19 +230,24 @@ export class MemberSessionService {
     return this.sessionStatus(token, meaningfulActivity, true);
   }
 
-  async routingStatus(token: string) {
-    return this.sessionStatus(token, false, false);
+  async routingStatus(
+    token: string,
+    operation: 'restore' | 'status' = 'status',
+  ) {
+    return this.sessionStatus(token, false, false, operation);
   }
 
   private async sessionStatus(
     token: string,
     meaningfulActivity: boolean,
     memberOnly: boolean,
+    operation?: 'restore' | 'status',
   ) {
     const record = await this.store.transaction((tx) =>
       this.authenticated(tx, token, 'access'),
     );
     if (!record) denied();
+    if (operation) this.limitAccount?.(operation, record.accountId);
     const route = await this.authority.routingAccount(record.principal);
     if (
       route?.accountId !== record.accountId ||
@@ -270,6 +280,7 @@ export class MemberSessionService {
     const reserved = await this.store.transaction(async (tx) => {
       const record = await this.authenticated(tx, token, 'refresh');
       if (!record || !record.sealedProvider) return;
+      this.limitAccount?.('refresh', record.accountId);
       if (record.refreshReservation) return 'busy' as const;
       await tx.update({
         ...record,
@@ -344,6 +355,7 @@ export class MemberSessionService {
     const records = await this.store.transaction(async (tx) => {
       const current = await this.authenticated(tx, token, 'access');
       if (!current) return;
+      this.limitAccount?.(allDevices ? 'revoke' : 'signout', current.accountId);
       const active = allDevices
         ? (await tx.forAccount(current.accountId)).filter(
             (record) =>

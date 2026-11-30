@@ -1,6 +1,6 @@
 # P4-T007 — Release Prerequisites and Verification Plan
 
-This planning record does not authorize activation. The final runtime depends on resolution and review of the [provider checkpoint](P4_T007_PROVIDER_CHECKPOINT.md). The [execution plan](P4_T007_SUPABASE_EXECUTION_PLAN.md) records the known settings and locally validated hook. The current runtime retains the T006 hosted prohibition. No activation-capable revision is available.
+D186 and D187 govern the functional Development candidate. The [execution plan](P4_T007_SUPABASE_EXECUTION_PLAN.md) records the separate provider and application boundaries and the remaining managed evidence.
 
 ## Runtime and abuse controls
 
@@ -8,15 +8,16 @@ The proposed runtime keeps the shared typed configuration and provider-independe
 
 Render documents Cloudflare and its load balancers in public ingress. Confirm with Render which route overwrites the proposed client header and which peer or ingress boundary can vouch for it across the custom hostname, fallback hostname and any authorized direct or private path. A later approved diagnostic on a controlled deployment should compare the effective attribution from known Wi-Fi and cellular clients, verify hostile caller-provided or ambiguous forwarding fields cannot change the attribution, and record redacted outcomes without retaining raw IP addresses or logging headers. Reject untrusted, ambiguous or unparseable attribution before a hosted auth operation. Local fixtures use loopback transport and synthetic forwarding data. Verify the single-instance assumption and protect against replica or restart resets before activation. [Render ingress guidance](https://render.com/articles/host-pocketbase-on-render)
 
-The table proposes initial application budgets for review. The final column preserves the T006 process route bounds per ten seconds, shown as requests/concurrent operations. Existing HTTP and database protections remain. Identifier budgets use purpose-bound keyed digests of normalized email before authentication and resolved account IDs afterward. Never disclose account existence via throttling. Bound limiter state and use atomic reservations so rejected attempts do not allocate capacity. Process limits alone cannot enforce persistent per-account or replica-wide budgets. Determine whether existing PostgreSQL coordination can supply the needed scope with bounded cost. Any material schema work requires separate authorization. No new external limiter is approved.
+The table records candidate application budgets for owner review. The final column preserves the T006 process route bounds per ten seconds, shown as requests/concurrent operations. Existing HTTP and database protections remain. Identifier budgets use purpose-bound keyed digests of normalized email before authentication and resolved account IDs afterward. Never disclose account existence via throttling. Bound limiter state and use atomic reservations so rejected attempts do not allocate capacity. Process limits alone cannot enforce persistent per-account or replica-wide budgets. Restrict this deployment to one process and verify edge controls and restart behavior before activation. Distributed rate enforcement is required before scaling. No new external limiter is approved.
 
 | Operation | Proposed requests per minute per trusted client | Proposed per email or resolved account per minute | Existing process maximum per 10 s |
 |---|---:|---:|---:|
 | Email entry | 12 | 6 | 20/4 |
 | Password grant | 5 | 5 | 8/2 |
-| Registration submission | 4 | 2 | 10/2 |
-| New capacity reservation | 2 | 1 | 4/2 proposed shared sub-budget within registration |
+| Registration submission and resulting reservation | 2 | 2 | 10/2 |
+| Legal discovery | 12 | Not authenticated | 30/4 |
 | Session restore | 12 | 8 | 30/4 |
+| Session status | 30 | 20 | 30/4 |
 | Refresh | 12 | 8 | 20/4 |
 | Current-session sign-out | 12 | 10 | 15/4 |
 | Account-wide revocation | 6 | 3 | 6/2 |
@@ -27,6 +28,7 @@ Before approval, verify legitimate restore/retry behavior and preserve access to
 
 | Inputs | Authority and validation |
 |---|---|
+| `AUTH_TRUSTED_PROXY_CIDRS` | Comma-separated verified dedicated immediate Render peer CIDRs. Confirm header overwrite and no reachable path that permits caller-controlled attribution. |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Existing dedicated Development project API origin and matching project keys. Grant the provisioning secret only to the authorized server. Keep all values out of evidence. |
 | `AUTH_SUPABASE_ISSUER`, `AUTH_SUPABASE_AUDIENCE`, `AUTH_SUPABASE_SIGNING_ALGORITHMS`, `AUTH_SUPABASE_ENVIRONMENT_CLAIM` | Exact matching Auth issuer and audience, current approved asymmetric algorithm allowlist, and reviewed signed top-level claim. Match the trusted environment to `development`. Verify the actual contract separately before applying. |
 | `AUTH_SESSION_KEY_VERSION`, `AUTH_SESSION_DIGEST_KEY`, `AUTH_SESSION_CUSTODY_KEY`, `AUTH_REGISTRATION_BINDING_KEY` | Unique active version and three independent 32-byte keys per environment. Digest, encrypted provider custody and registration binding have distinct purposes. |
@@ -46,7 +48,7 @@ The three authoritative files are English drafts at version `0.1`. Hashes below 
 | `privacy-policy`, `en` | `0.1` | `fc32bb2a4f162a51e9b317982268f6e69724df20b254bebc9c0e660ab36517d7` | `ACKNOWLEDGMENT`, `privacy-policy/en` |
 | `cookie-policy`, `en` | `0.1` | `ce76ae6911041c5a0e3e5b03ce4c504717e44e233ce7d60d9e69f6ae0f4ad194` | `ACKNOWLEDGMENT`, `cookie-policy/en` |
 
-Each approved immutable record needs a `legal_policy_references.id` UUID and matching `policy_key`, approved version, language, digest and receipt kind. The operator must explicitly publish the exact language's `required_legal_policies.reference_id` pointer under separate authority. Do not reuse a draft status or fabricate a reference ID. Android can display the bundled drafts informationally. Registration requires an approved content source with bytes matching the discovered release metadata and exact selected language. Non-English registration remains blocked until approved matching content exists or a different policy is expressly approved. An Android change to supply approved bytes or material data changes need separate authorization. [Draft sources and hashes](LEGAL_DOCUMENT_INTEGRATION.md) · [Discovery and receipt binding](P4_LEGAL_DISCOVERY_AND_ELIGIBILITY.md#legal-discovery-and-registration)
+Each approved immutable record needs a `legal_policy_references.id` UUID and matching `policy_key`, approved version, language, digest and receipt kind. The operator must explicitly publish the exact language's `required_legal_policies.reference_id` pointer under separate authority. Do not reuse a draft status or fabricate a reference ID. Android can display the bundled drafts informationally. Registration requires an approved content source with bytes matching the discovered release metadata and exact selected language. Non-English registration remains blocked until approved matching content exists or a different policy is expressly approved. The explicit Development Gradle digest property packages approved bytes only after separate approval. The existing DB reference and APK checks still apply. [Draft sources and hashes](LEGAL_DOCUMENT_INTEGRATION.md) · [Discovery and receipt binding](P4_LEGAL_DISCOVERY_AND_ELIGIBILITY.md#legal-discovery-and-registration)
 
 ## Proposed separately authorized bootstrap
 
@@ -58,7 +60,7 @@ Each approved immutable record needs a `legal_policy_references.id` UUID and mat
 
 | Checkpoint | Evidence or action |
 |---|---|
-| A. Provider trust and enforcement | Owner inspection complete. Managed direct-provider capability and a separately approved verification plan remain unresolved. |
+| A. Provider trust and enforcement | Owner inspection complete. Direct provider password issuance is allowed under D187. Require managed provider behavior, protected-data isolation, ingress and risk acceptance. |
 | B. Runtime implementation and local validation | Review the locally validated hook and complete the candidate after resolving the provider and ingress architecture. Use mocked transport and disposable PostgreSQL to prove disabled startup, fail-closed configuration, Production prohibition, token and wrong-environment denial, rate and attribution logic, atomic admission with simultaneous requests, exact legal receipts, uncertain provisioning and reconciliation, encrypted custody, restore, refresh, revocation and eligibility. Run backend and Android compatibility regressions locally. Use controlled clocks for 15-minute access, 30-day inactivity and 90-day maximum. |
 | C. Legal approval | Owner approves exact policy bytes and receipt types, authorizes publication separately and resolves Android content delivery if needed. |
 | D. Secrets and admission | Provision the reviewed private inputs and execute the separately authorized disabled bootstrap with legal references. Owner handles provider and Render dashboard inputs under their own approval. |
