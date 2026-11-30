@@ -31,7 +31,6 @@ private val passwordChips =
 @Composable
 internal fun RegistrationPasswordGuidance(
     unmet: Set<PasswordRequirement>,
-    confirmationEntered: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
@@ -63,9 +62,6 @@ internal fun RegistrationPasswordGuidance(
         }
         if (PasswordRequirement.Bytes in unmet) {
             Text(stringResource(R.string.auth_rule_bytes), color = colors.error, style = MaterialTheme.typography.bodySmall)
-        }
-        if (confirmationEntered && PasswordRequirement.Match in unmet) {
-            Text(stringResource(R.string.auth_password_mismatch), color = colors.error, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

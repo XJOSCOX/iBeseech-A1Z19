@@ -62,3 +62,10 @@ The existing design, eight interface languages, automatic availability, secure c
 ## Remaining gates
 
 Render settings and deployment remain untouched. Hosted JWT and protected-data verification, trusted ingress attribution, controlled exact deployment with authentication and registration disabled, and subsequent authorization and physical-phone testing remain pending. The existing private `v1` keys and `LIMIT_USER=2` remain in place. [Render inventory](P4_T007_SUPABASE_EXECUTION_PLAN.md#render-environment-inventory) · [Managed verification procedure](P4_T007_SUPABASE_EXECUTION_PLAN.md#remaining-managed-verification-procedure)
+
+
+## Default Development packaging follow-up
+
+A Development build installed on the physical phone contained the three English policies marked as drafts. The welcome screen could use those documents, while registration correctly withheld the Create an account action because the assets lacked approved status. Read-only application counts were zero and both admission switches were enabled.
+
+The default Development build now marks the three exact D188-approved English document digests as approved. A document with different bytes remains draft. The optional stricter policy-digest build argument accepts only the D188 tuple and still checks the actual document bytes. Welcome completion remains installation-level, and the registration receipt continues to require the server’s current verified policy references and the user's affirmative signup action.

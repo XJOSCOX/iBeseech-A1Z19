@@ -9,7 +9,7 @@
     <string name="auth_password">Password</string>
     <string name="auth_create_title">Create your password</string>
     <string name="auth_confirm_password">Confirm password</string>
-    <string name="auth_legal_required">Registration requires current approved policies. Please sign in if you already have an account.</string>
+    <string name="auth_legal_required">Registration needs the current approved policies. Update iBeseech to create an account.</string>
     <string name="auth_rule_length">8+ characters</string>
     <string name="auth_rule_bytes">At most 72 UTF-8 bytes</string>
     <string name="auth_rule_upper">Uppercase</string>
@@ -17,6 +17,8 @@
     <string name="auth_rule_number">Number</string>
     <string name="auth_rule_symbol">Symbol</string>
     <string name="auth_password_mismatch">Passwords do not match.</string>
+    <string name="auth_password_match">Passwords match</string>
+    <string name="auth_password_requirements_met">Password meets requirements</string>
     <string name="auth_rule_pending">Required: %1$s</string>
     <string name="auth_rule_met">Met: %1$s</string>
     <string name="auth_verified">Session verified</string>

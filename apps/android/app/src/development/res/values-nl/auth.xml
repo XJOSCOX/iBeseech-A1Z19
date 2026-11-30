@@ -9,7 +9,7 @@
     <string name="auth_password">Wachtwoord</string>
     <string name="auth_create_title">Maak je wachtwoord aan</string>
     <string name="auth_confirm_password">Bevestig je wachtwoord</string>
-    <string name="auth_legal_required">Voor registratie zijn actuele goedgekeurde beleidsdocumenten vereist. Log in als je al een account hebt.</string>
+    <string name="auth_legal_required">Registratie vereist het actuele goedgekeurde beleid. Werk iBeseech bij om een account aan te maken.</string>
     <string name="auth_rule_length">8+ tekens</string>
     <string name="auth_rule_bytes">Maximaal 72 UTF-8-bytes</string>
     <string name="auth_rule_upper">Hoofdletter</string>
@@ -17,6 +17,8 @@
     <string name="auth_rule_number">Cijfer</string>
     <string name="auth_rule_symbol">Symbool</string>
     <string name="auth_password_mismatch">De wachtwoorden komen niet overeen.</string>
+    <string name="auth_password_match">De wachtwoorden komen overeen</string>
+    <string name="auth_password_requirements_met">Het wachtwoord voldoet aan de eisen</string>
     <string name="auth_rule_pending">Vereist: %1$s</string>
     <string name="auth_rule_met">Voldaan: %1$s</string>
     <string name="auth_verified">Sessie geverifieerd</string>

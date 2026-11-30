@@ -340,6 +340,8 @@ internal fun LoginPreview(
 
         LoginStep.Create -> {
             val unmet = unmetPasswordRequirements(password, confirmation)
+            val passwordAccepted = unmet.none { it != PasswordRequirement.Match }
+            val passwordsMatch = confirmation.isNotEmpty() && PasswordRequirement.Match !in unmet
             val canSubmit =
                 unmet.isEmpty() && legalError == null && loadedPolicies.isNotEmpty() &&
                     loadedPolicies.all { it.document.language == language }
@@ -374,29 +376,43 @@ internal fun LoginPreview(
             }) {
                 Text(stringResource(R.string.auth_create_title), style = MaterialTheme.typography.headlineMedium)
                 error?.let { AuthMessage(it) }
-                FoundationPasswordField(
-                    password,
-                    {
-                        password = it
-                        operationId = null
-                    },
-                    stringResource(R.string.auth_password),
-                    enabled = !busy,
-                    shape = entryControlShape,
-                    autofill = ContentType.NewPassword,
-                )
-                FoundationPasswordField(
-                    confirmation,
-                    {
-                        confirmation = it
-                        operationId = null
-                    },
-                    stringResource(R.string.auth_confirm_password),
-                    enabled = !busy,
-                    shape = entryControlShape,
-                    autofill = ContentType.NewPassword,
-                )
-                RegistrationPasswordGuidance(unmet, confirmation.isNotEmpty())
+                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                    FoundationPasswordField(
+                        password,
+                        {
+                            password = it
+                            operationId = null
+                        },
+                        stringResource(R.string.auth_password),
+                        enabled = !busy,
+                        shape = entryControlShape,
+                        autofill = ContentType.NewPassword,
+                        successDescription = if (passwordAccepted) stringResource(R.string.auth_password_requirements_met) else null,
+                    )
+                    RegistrationPasswordGuidance(unmet)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                    FoundationPasswordField(
+                        confirmation,
+                        {
+                            confirmation = it
+                            operationId = null
+                        },
+                        stringResource(R.string.auth_confirm_password),
+                        enabled = !busy,
+                        error = if (confirmation.isNotEmpty() && !passwordsMatch) stringResource(R.string.auth_password_mismatch) else null,
+                        shape = entryControlShape,
+                        autofill = ContentType.NewPassword,
+                    )
+                    if (passwordsMatch) {
+                        Text(
+                            stringResource(R.string.auth_password_match),
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
                 val policyFailure = legalError
                 if (policyFailure != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {

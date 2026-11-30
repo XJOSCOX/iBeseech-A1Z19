@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -77,13 +78,16 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("entry-create-page").assertExists()
         compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
         compose.onAllNodes(hasSetTextAction() and hasText("Password"))[0].performScrollTo().performTextReplacement("Example1!")
+        compose.onNodeWithContentDescription("Password meets requirements").assertExists()
         compose.onAllNodes(hasContentDescription("Show password"))[0].performScrollTo().performClick()
         val confirmation = compose.onNode(hasSetTextAction() and hasText("Confirm password"))
         confirmation.performScrollTo().performTextReplacement("Different1!")
         compose.onNodeWithText("Passwords do not match.").assertExists()
+        compose.onNodeWithText("Passwords match").assertDoesNotExist()
         confirmation.performTextReplacement("Example1!")
+        compose.onNodeWithText("Passwords match").assertExists()
         compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
-        compose.onNodeWithText("Registration requires current approved policies.", substring = true).assertExists()
+        compose.onNodeWithText("Registration needs the current approved policies.", substring = true).assertExists()
         compose.onNodeWithText("Try again").assertDoesNotExist()
         for ((index, id) in PolicyId.entries.withIndex()) {
             openPolicy(id)
@@ -98,7 +102,7 @@ class EntryAuthUiTest {
 
     @Test
     fun signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount() {
-        val library = policyLibrary(approveFixtures = true)
+        val library = policyLibrary()
         val submitted = AtomicReference<RegistrationSubmission?>(null)
         val policies =
             PolicyId.entries.map { id ->
@@ -181,16 +185,9 @@ class EntryAuthUiTest {
             .performFirstLinkClick { (it.item as? LinkAnnotation.Clickable)?.tag == id.identifier }
     }
 
-    private fun policyLibrary(approveFixtures: Boolean = false): PolicyLibrary {
+    private fun policyLibrary(): PolicyLibrary {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
-        return PolicyLibrary.load { path ->
-            val bytes = assets.open(path).use { it.readBytes() }
-            if (approveFixtures && path == "policies/index.tsv") {
-                bytes.decodeToString().replace("\tdraft\t", "\tapproved\t").encodeToByteArray()
-            } else {
-                bytes
-            }
-        }
+        return PolicyLibrary.load { path -> assets.open(path).use { it.readBytes() } }
     }
 
     private fun launch(

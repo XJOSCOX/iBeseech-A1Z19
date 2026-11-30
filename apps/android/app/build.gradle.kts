@@ -115,11 +115,17 @@ abstract class GenerateDevelopmentPolicies : DefaultTask() {
                 "cookie-policy" to "Cookie-Policy.md",
             )
         val files = sources.files.associateBy { it.name }
+        // D188 approves these exact English bytes for Development account creation.
+        val ownerApprovedDigests =
+            mapOf(
+                "terms-of-service" to "b496321c5e28640c3e46d8a3b90289c0a7fae395b5996ce1d4032db2020df547",
+                "privacy-policy" to "fc32bb2a4f162a51e9b317982268f6e69724df20b254bebc9c0e660ab36517d7",
+                "cookie-policy" to "ce76ae6911041c5a0e3e5b03ce4c504717e44e233ce7d60d9e69f6ae0f4ad194",
+            )
         val approval = approvedDigests.get().takeIf(String::isNotEmpty)?.split(',')
         check(
-            approval == null ||
-                (approval.size == documents.size && approval.all { it.matches(Regex("[0-9a-f]{64}")) }),
-        ) { "Development approval requires three exact SHA-256 digests in Terms, Privacy and Cookie order." }
+            approval == null || approval == documents.keys.map(ownerApprovedDigests::getValue),
+        ) { "Development approval requires the D188 digests in Terms, Privacy and Cookie order." }
         val assets = outputDirectory.dir("policies").get().asFile
         check(assets.mkdirs() || assets.isDirectory)
         val manifest =
@@ -149,7 +155,7 @@ abstract class GenerateDevelopmentPolicies : DefaultTask() {
                 ) { "Invalid policy draft metadata: $name" }
                 val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
                 check(approval == null || approval[index] == hash) { "Development policy approval mismatch: $name" }
-                val status = if (approval == null) "draft" else "approved"
+                val status = if (hash == ownerApprovedDigests.getValue(id)) "approved" else "draft"
                 assets.resolve("$id-en.md").writeBytes(bytes)
                 listOf(id, "en", version, status, hash, title).joinToString("\t")
             }
