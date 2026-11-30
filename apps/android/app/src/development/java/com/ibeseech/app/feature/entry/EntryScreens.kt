@@ -3,6 +3,7 @@ package com.ibeseech.app.feature.entry
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,6 +71,7 @@ internal fun EntryPanel(
     loginLayout: Boolean = false,
     header: @Composable () -> Unit = {},
     footer: (@Composable () -> Unit)? = null,
+    scrollState: ScrollState? = null,
     content: @Composable ColumnScope.(compact: Boolean) -> Unit,
 ) {
     MaterialTheme(typography = entryTypography, shapes = entryShapes) {
@@ -98,7 +100,7 @@ internal fun EntryPanel(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(scrollState ?: rememberScrollState())
                             .heightIn(min = maxHeight)
                             .padding(top = top, bottom = DesignTokens.inset),
                         verticalArrangement = spacing,
@@ -254,7 +256,7 @@ internal fun EntryHeading(
 }
 
 @Composable
-private fun PolicyLinks(onPolicy: (PolicyId) -> Unit) {
+internal fun PolicyLinks(onPolicy: (PolicyId) -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.medium,
@@ -263,31 +265,41 @@ private fun PolicyLinks(onPolicy: (PolicyId) -> Unit) {
         Column(Modifier.fillMaxWidth()) {
             PolicyId.entries.forEachIndexed { index, id ->
                 if (index > 0) FoundationDivider()
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = DesignTokens.touchTarget)
-                        .testTag("entry-policy-" + id.identifier)
-                        .clickable(role = Role.Button) { onPolicy(id) }
-                        .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                ) {
-                    Text(
-                        stringResource(id.label),
-                        modifier = Modifier.weight(1f),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    Icon(
-                        painterResource(R.drawable.entry_chevron_end),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                PolicyLinkRow(id) { onPolicy(id) }
             }
         }
+    }
+}
+
+@Composable
+internal fun PolicyLinkRow(
+    id: PolicyId,
+    enabled: Boolean = true,
+    onOpen: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = DesignTokens.touchTarget)
+            .testTag("entry-policy-" + id.identifier)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
+            .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
+        val color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        Text(
+            stringResource(id.label),
+            modifier = Modifier.weight(1f),
+            color = color,
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Icon(
+            painterResource(R.drawable.entry_chevron_end),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = color,
+        )
     }
 }
 

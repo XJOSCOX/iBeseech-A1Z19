@@ -1,13 +1,16 @@
 package com.ibeseech.app.feature.entry
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -80,8 +83,9 @@ internal fun LoginPreview(
     var legalError by remember { mutableStateOf<AuthFailure?>(null) }
     var accepted by remember { mutableStateOf<Set<PolicyId>>(emptySet()) }
     var viewed by remember { mutableStateOf<Set<PolicyId>>(emptySet()) }
-    var openDocument by remember { mutableStateOf<RegistrationPolicy?>(null) }
+    var openDocument by remember { mutableStateOf<PolicyId?>(null) }
     var operationId by remember { mutableStateOf<String?>(null) }
+    val registrationScroll = rememberScrollState()
     val language = LocalConfiguration.current.locales[0]?.language ?: "en"
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -112,7 +116,10 @@ internal fun LoginPreview(
     }
 
     LaunchedEffect(step, legalAttempt, language) {
-        if (step != LoginStep.Create) return@LaunchedEffect
+        if (step != LoginStep.Create) {
+            registrationScroll.scrollTo(0)
+            return@LaunchedEffect
+        }
         loadedPolicies = emptyList()
         legalError = null
         accepted = emptySet()
@@ -128,6 +135,12 @@ internal fun LoginPreview(
         } catch (failure: AuthException) {
             legalError = failure.reason
         }
+    }
+
+    fun showRegistrationPolicy(id: PolicyId) {
+        focus.clearFocus()
+        keyboard?.hide()
+        openDocument = id
     }
 
     fun clearInput() {
@@ -208,8 +221,10 @@ internal fun LoginPreview(
         EntryPanel(Modifier.testTag("entry-restoring")) { LoadingIndicator() }
         return
     }
-    openDocument?.let {
-        LegalViewer(it.id, null, authorizedPolicy = it.document) { openDocument = null }
+    openDocument?.let { id ->
+        LegalViewer(id, library, authorizedPolicy = loadedPolicies.firstOrNull { it.id == id }?.document) {
+            openDocument = null
+        }
         return
     }
     when (step) {
@@ -354,38 +369,8 @@ internal fun LoginPreview(
                         throw failure
                     }
                 }
-            }) {
+            }, scrollState = registrationScroll) {
                 Text(stringResource(R.string.auth_create_title), style = MaterialTheme.typography.headlineMedium)
-                when {
-                    legalError != null -> {
-                        AuthMessage(legalError?.message() ?: R.string.auth_legal_required)
-                        FoundationTextButton(stringResource(R.string.auth_retry), { legalAttempt++ }, enabled = !busy)
-                        PolicyId.entries.forEach {
-                            FoundationTextButton(stringResource(it.label), { onPolicy(it) }, enabled = !busy)
-                        }
-                    }
-
-                    loadedPolicies.isEmpty() -> {
-                        LoadingIndicator()
-                    }
-
-                    else -> {
-                        loadedPolicies.forEach { policy ->
-                            FoundationTextButton(stringResource(policy.id.label), {
-                                viewed = viewed + policy.id
-                                openDocument = policy
-                            }, enabled = !busy)
-                            val label = if (policy.id == PolicyId.TERMS) R.string.auth_accept_document else R.string.auth_ack_document
-                            Agreement(
-                                stringResource(label, stringResource(policy.id.label)),
-                                policy.id in accepted,
-                                { if (viewed.contains(policy.id)) accepted = if (it) accepted + policy.id else accepted - policy.id },
-                                "entry-register-agree-" + policy.id.identifier,
-                                enabled = policy.id in viewed && !busy,
-                            )
-                        }
-                    }
-                }
                 error?.let { AuthMessage(it) }
                 FoundationPasswordField(
                     password,
@@ -419,8 +404,58 @@ internal fun LoginPreview(
                         R.string.auth_rule_symbol,
                         R.string.auth_rule_match,
                     )
-                PasswordRequirement.entries.zip(labels).forEach { (rule, label) ->
-                    Text(stringResource(if (rule in unmet) R.string.auth_rule_pending else R.string.auth_rule_met, stringResource(label)))
+                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                    PasswordRequirement.entries.zip(labels).forEach { (rule, label) ->
+                        Text(
+                            stringResource(if (rule in unmet) R.string.auth_rule_pending else R.string.auth_rule_met, stringResource(label)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                FoundationDivider()
+                when {
+                    legalError != null -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                            Text(
+                                stringResource(legalError?.message() ?: R.string.auth_legal_required),
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            FoundationTextButton(stringResource(R.string.auth_retry), { legalAttempt++ }, enabled = !busy)
+                            PolicyLinks(::showRegistrationPolicy)
+                        }
+                    }
+
+                    loadedPolicies.isEmpty() -> {
+                        LoadingIndicator()
+                    }
+
+                    else -> {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = MaterialTheme.shapes.medium,
+                        ) {
+                            Column(Modifier.fillMaxWidth()) {
+                                loadedPolicies.forEachIndexed { index, policy ->
+                                    if (index > 0) FoundationDivider()
+                                    val id = policy.id
+                                    PolicyLinkRow(id, enabled = !busy) {
+                                        viewed = viewed + id
+                                        showRegistrationPolicy(id)
+                                    }
+                                    val label = if (id == PolicyId.TERMS) R.string.auth_accept_document else R.string.auth_ack_document
+                                    Agreement(
+                                        stringResource(label, stringResource(id.label)),
+                                        id in accepted,
+                                        { if (id in viewed) accepted = if (it) accepted + id else accepted - id },
+                                        "entry-register-agree-" + id.identifier,
+                                        enabled = id in viewed && !busy,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -484,11 +519,13 @@ private fun AuthPage(
     action: Int,
     enabled: Boolean,
     submit: () -> Unit,
+    scrollState: ScrollState? = null,
     content: @Composable () -> Unit,
 ) {
     EntryPanel(
         Modifier.testTag(tag),
         header = { EntryBackToolbar(back, "entry-login-back") },
+        scrollState = scrollState,
         footer = {
             PrimaryButton(
                 stringResource(action),
