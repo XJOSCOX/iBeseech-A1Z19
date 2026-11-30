@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is eight of thirteen tasks. D165 completes T002. D169 completes T003. D174 completes T003A. D176 closes [P4-T004](Tasks/Completed/P4-T004.md) after the D175 authorization. D177 expands P4 to thirteen tasks. [P4-T004A](Tasks/Completed/P4-T004A.md) is Completed under D179. [P4-T005](Tasks/Completed/P4-T005.md) is Completed under D181. [P4-T006](Tasks/Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. P4-T007 through P4-T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is eight of thirteen tasks. D165 completes T002. D169 completes T003. D174 completes T003A. D176 closes [P4-T004](Tasks/Completed/P4-T004.md) after the D175 authorization. D177 expands P4 to thirteen tasks. [P4-T004A](Tasks/Completed/P4-T004A.md) is Completed under D179. [P4-T005](Tasks/Completed/P4-T005.md) is Completed under D181. [P4-T006](Tasks/Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Tasks/In%20Progress/P4-T007.md) is In Progress under D185 at the provider trust and enforcement checkpoint. P4-T008 through P4-T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -14,7 +14,7 @@ D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P
 | P4-T004A | Legal Policy Discovery and Authenticated Eligibility Routing | Accepted T004 and D178 |
 | P4-T005 | Authorized Restricted Development Migration Execution | Accepted T004A, local clean/upgrade/restore evidence for the reviewed migrations, and standalone owner authorization |
 | P4-T006 | Exact Hosted Disabled Release | Accepted T003A and T004, T005 where required, and exact approval with authentication and registration disabled |
-| P4-T007 | Restricted Password Activation and Lifecycle Proof | T001–T006 including T003A and separate authorization for application registration, configured capacity, password authentication and session lifecycle |
+| P4-T007 | Development Registration and Password Authentication Activation and Lifecycle Proof | T001–T006 including T003A and separate authorization for application registration, configured capacity, password authentication and session lifecycle |
 | P4-T008 | Google Identity Integration in Isolation | Accepted T007 and approved OD-011 and OD-012 contracts |
 | P4-T009 | Restricted Google Activation Acceptance | Accepted T008, confirmed safe provider-side linking and separately authorized rollout and activation |
 | P4-T010 | Local Authentication Regression Evidence | Accepted in-scope T003–T009 evidence |
@@ -78,7 +78,7 @@ D177 inserts T004A before T005. D178 authorizes isolated legal discovery, synthe
 - **Acceptance and tests.** Validate local release and rollback evidence, approved staged settings and exact SHA. After separately approved deployment, verify bounded health, startup, effective disabled controls and sanitized observation. Stop if a release path could enable auth implicitly.
 - **Security and approval.** Owner approves exact commit and rollout window with disabled settings and known-good rollback. Confirm registration and authentication remain disabled. Repeat individual review for later Google, OTP or registration activation. No grouping with migration, provider changes or activation.
 
-## P4-T007 — Restricted Password Activation and Lifecycle Proof
+## P4-T007 — Development Registration and Password Authentication Activation and Lifecycle Proof
 
 The [activation handoff](P4_T007_ACTIVATION_HANDOFF.md) specifies the proposed gate order, responsibilities and evidence needed for individual authorization.
 
