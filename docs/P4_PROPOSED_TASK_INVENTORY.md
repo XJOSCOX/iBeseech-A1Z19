@@ -1,6 +1,6 @@
 # P4 Task Inventory
 
-D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. P4 progress is three of eleven tasks. D165 completes T002. D169 completes T003. T004–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
+D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P4-T001. D173 inserts T003A before T004. P4 progress is three of twelve tasks. D165 completes T002. D169 completes T003. T004–T011 remain unregistered. The earlier proposals appear in the [historical D154 snapshot](P4_D154_HISTORICAL_TASK_INVENTORY.md). Existing task IDs and records are preserved. Individual authorization applies to every sensitive task and operation. [Plan](P4_IMPLEMENTATION_PLAN.md) · [Activation gates](P4_ACTIVATION_GATES.md).
 
 ## Dependency order
 
@@ -9,10 +9,11 @@ D157 supersedes D154's thirteen-task roadmap with eleven tasks. D158 completes P
 | P4-T001 | Authentication Provider Feasibility and Trust Boundaries | D152 closure and D155 individual authorization |
 | P4-T002 | Account, Identity and Admission Foundation | Accepted T001 and dependent data, admission and legal decisions |
 | P4-T003 | Restricted Password Backend and Secure Sessions | T001 and T002, with approved contracts for restricted password and session security |
-| P4-T004 | Native Android Authentication Integration | T003 and approved Android security and routing contract |
-| P4-T005 | Authorized Restricted Development Migration Execution | T002 local migration and recovery evidence and standalone owner authorization |
-| P4-T006 | Exact Hosted Disabled Release | T003, T004 and T005 when required, plus exact deployment approval |
-| P4-T007 | Restricted Password Activation and Lifecycle Proof | T001–T006 at applicable gates and separate authorization for activation and first request |
+| P4-T003A | Configurable Registration and Production-Ready Authentication Foundation | Accepted T003 and D170–D173 scoped approval |
+| P4-T004 | Native Android Authentication Integration | Accepted T003A and individual Android authorization |
+| P4-T005 | Authorized Restricted Development Migration Execution | Accepted T003A, local clean/upgrade/restore evidence for both migrations, and standalone owner authorization |
+| P4-T006 | Exact Hosted Disabled Release | Accepted T003A and T004, T005 where required, and exact approval with authentication and registration disabled |
+| P4-T007 | Restricted Password Activation and Lifecycle Proof | T001–T006 including T003A and separate authorization for application registration, configured capacity, password authentication and session lifecycle |
 | P4-T008 | Google Identity Integration in Isolation | Accepted T007 and approved OD-011 and OD-012 contracts |
 | P4-T009 | Restricted Google Activation Acceptance | Accepted T008, confirmed safe provider-side linking and separately authorized rollout and activation |
 | P4-T010 | Local Authentication Regression Evidence | Accepted in-scope T003–T009 evidence |
@@ -45,18 +46,22 @@ D156 requires portable Prisma/PostgreSQL application data in the ibeseech schema
 - **Acceptance and tests.** Verify issuer, audience, signature, expiry and subject checks, provider/backend denial for unapproved methods and subjects, blocked direct access in the approved test model, refresh race and replay behavior, restore and sign-out transitions, revoked sessions and safe logs. Add separate provider proof requirements; synthetic denial cannot prove managed-project behavior.
 - **Security and approval.** Apply D159, D160 and D157/D129 protections, applicable recovery restrictions and separate approval of real rate limits, identity attribution and revocation policy before use. Preserve the common email entry and prevent a public email-existence lookup. Use a privacy-preserving generic response when registration is unavailable. Route an eligible existing user to password entry and an eligible new user to password creation only after separately authorized registration and approved anti-enumeration proof. Password creation requirements requested for the future flow are at least eight characters including upper and lower case, a number and a symbol, plus confirmation, paste and password-manager support. Review the final length bounds and any stronger minimum with the owner before implementation. Highest scope includes local implementation only. No grouping due to authentication sensitivity.
 
+## P4-T003A — Configurable Registration and Production-Ready Authentication Foundation
+
+[Registered task](Tasks/In%20Progress/P4-T003A.md) under D173. Amend the accepted schema with configurable admission, durable session state and effective backend availability. Verify on disposable PostgreSQL with synthetic providers. Hosted migration, provider configuration, activation and Android remain individually gated. [Current architecture](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).
+
 ## P4-T004 — Native Android Authentication Integration
 
-Follow the [backend endpoint and presentation handoff](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md#api-contract-for-t004) after standalone authorization. Keep existing Android visuals and use Keystore-backed credential protection, independent button visibility with no empty gaps, common email entry, password visibility, and approved restoration. Future registration and password creation remain gated.
+Follow the [T003A backend handoff](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md#android-handoff) after acceptance and standalone authorization. Keep existing Android visuals and use Keystore-backed credential protection, independent button visibility with no empty gaps, common email entry, password visibility, and approved restoration. Future registration and password creation remain gated.
 
-- **Objective and dependencies.** Connect the authorized Android auth experience to the isolated backend contract from T003.
-- **Scope and exclusions.** Add the temporary Development password step to shared email entry under the approved disabled-development controls. Add Keystore-backed storage, session restoration and sign-out UX, and enforce eligibility, legal and failure routing. Preserve the current OTP preview, approved design assets, locales and four Continue with methods for email, Facebook, Google and phone number. Keep Android preview configuration. Each method supports visible enabled, visible disabled or hidden presentation. Hidden controls leave no gaps. Presentation cannot grant authentication. Preserve the common email entry, separate existing-user password entry and separately gated password creation. No real network authentication, provider change, hosted migration, release or Production variant.
+- **Objective and dependencies.** Connect the authorized Android auth experience to the isolated backend contract from accepted T003A.
+- **Scope and exclusions.** Add the temporary Development password step to shared email entry under the approved disabled-development controls. Add Keystore-backed storage, session restoration and sign-out UX, and enforce eligibility, legal and failure routing. Preserve the current OTP preview, approved design assets, locales and four Continue with methods for email, Facebook, Google and phone number. Remove redundant Android preview presentation inputs. Show only effectively available methods, with no empty gaps. If availability cannot be verified, hide functional buttons. Preserve the common email entry, separate existing-user password entry and separately gated password creation. No real network authentication, provider change, hosted migration, release or Production variant.
 - **Acceptance and tests.** Run JVM and emulator fixtures for launch restoration, refresh serialization, credential retention boundaries, expired or revoked session, denied member access, sign-out and recovery placeholders. Verify all eight locales, layout, accessibility, networking, build variant and backup boundaries.
 - **Security and approval.** Approve the Development password transition UI and verified Android storage and routing behavior. Readiness for live use requires T007 activation evidence and separate owner authority. Security-sensitive Android integration is individual.
 
 ## P4-T005 — Authorized Restricted Development Migration Execution
 
-- **Objective and dependencies.** Establish the reviewed Development schema after T002's local migration and recovery evidence and standalone owner authorization. T003/T004 can finish isolated validation without this hosted action.
+- **Objective and dependencies.** Establish the reviewed Development schema after T003A acceptance, both migrations' clean/upgrade and recovery evidence, and standalone owner authorization. T003/T004 can finish isolated validation without this hosted action.
 - **Scope and exclusions.** Execute only the reviewed migration package and explicit approved grants in the dedicated Development schema. Keep separate runtime and migration identities. No bootstrap shortcut, user creation, provider activation, runtime deployment or unrelated schema changes.
 - **Acceptance and tests.** Verify exact artifacts, approved target, recovery procedure, ownership, grant and RLS assertions, schema consistency and restricted runtime metadata after application. Staging must preserve denied access and omit product data. Stop on drift, uncertain backup or failed privilege checks.
 - **Security and approval.** Approve exact environment, migrations, any privilege changes, operator, maintenance window and rollback. Migration execution is individual and may never be grouped with provider activation or hosted deploy.
@@ -66,14 +71,13 @@ Follow the [backend endpoint and presentation handoff](P4_RESTRICTED_PASSWORD_AN
 - **Objective and dependencies.** Release the reviewed candidate with all auth and signup routes unavailable for real use. Depends on T003/T004 passing isolated tests, T005 if required, and exact deployment approval.
 - **Scope and exclusions.** Prepare and verify a restricted Development backend release using the approved SHA gate, owner-controlled rollout and rollback. Keep auto-deploy off and private runtime config limited. No auth provider enablement, accounts, execution of migrations or new external services.
 - **Acceptance and tests.** Validate local release and rollback evidence, approved staged settings and exact SHA. After separately approved deployment, verify bounded health, startup, effective disabled controls and sanitized observation. Stop if a release path could enable auth implicitly.
-- **Security and approval.** Owner approves exact commit and rollout window with disabled settings and known-good rollback. Repeat equivalent individual review and authorization for later Google revisions and any future OTP revision. No grouping with migration, provider changes or activation.
+- **Security and approval.** Owner approves exact commit and rollout window with disabled settings and known-good rollback. Confirm registration and authentication remain disabled. Repeat individual review for later Google, OTP or registration activation. No grouping with migration, provider changes or activation.
 
 ## P4-T007 — Restricted Password Activation and Lifecycle Proof
 
-- **Objective and dependencies.** Demonstrate the first restricted password request under D157 and the permitted two-tester lifecycle after T001–T006 and sign-off on the relevant activation gates.
-- **Scope and exclusions.** Verify the exact provider configuration and controlled identity enrollment, then perform only independently authorized restricted password validation. Provider changes, actual account provisioning and first activation each require separate explicit owner approval. Keep public signup, anonymous, OTP, Google and phone disabled. No migration, deploy, SMTP or tester expansion under this task.
-- **Acceptance and tests.** Verify previously approved provider denial scenarios and independently enforced backend denials before real use through authorized test boundaries. Exercise only the two test identities for permitted sign-in, restoration, refresh, sign-out, revocation, restriction and recovery behavior. Confirm no unauthorized accounts, exploitable direct grant path or secret logging. Document approval and rollback or shutoff evidence.
-- **Security and approval.** Gate logs, telemetry, RISK-025, role/session, app admission and legal decisions. Approve the exact identities and permitted first test separately. Complete restricted password and session lifecycle proof and obtain acceptance before dependent Google implementation. Individual activation work.
+Separately authorize actual Development application registration, password authentication, configured capacity and session lifecycle testing after T005/T006 evidence and all applicable security, legal and operational gates. Exercise ordinary application registration with verified provider principals and approved receipts. D171 makes two the initial configurable ceiling. It supersedes mandatory fixed identities and preprovisioning.
+
+Verify end-to-end denial of unmanaged provider signup, capacity bypass, unauthorized identity and credential changes, anonymous access, OTP and recovery. Verify the real transport, durable custody, cleanup and incident controls before provider configuration or activation. An unadvertised endpoint remains publicly reachable. Preserve passwordless Production and obtain explicit owner approval of the intended development exposure and exact configuration.
 
 ## P4-T008 — Google Identity Integration in Isolation
 

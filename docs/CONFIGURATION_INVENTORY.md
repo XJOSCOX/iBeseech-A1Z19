@@ -1,5 +1,7 @@
 # Configuration Inventory
 
+D171 allows independently gated Development application registration with a configurable initial ceiling of two. D172 derives visibility from effective authentication and retires separate presentation state for T004. [Current configuration](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md#configuration-and-release).
+
 P3-T004 maps the existing nine core, database and Supabase settings to the hosted Development profile. The Oregon pooler settings passed redacted validation in the ignored local file. OD-057 and protected controls retain their existing status. [Setup guide](SUPABASE_DEVELOPMENT_SETUP.md).
 
 P3-T003 implements the [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md#p3-t003-implemented-contract). This is a runtime parsing contract only. It grants no staff settings changes, admissions, provider readiness or market authorization.

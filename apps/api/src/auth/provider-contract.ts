@@ -2,10 +2,12 @@ export interface ProviderIdentity {
   readonly issuer: string;
   readonly subject: string;
   readonly providerSessionId: string;
-  readonly environment: 'local';
+  readonly environment: AuthenticationEnvironment;
   readonly method: 'PASSWORD';
   readonly expiresAt: number;
 }
+
+export type AuthenticationEnvironment = 'local' | 'development';
 
 export interface ProviderCredentials {
   readonly accessToken: string;
@@ -34,6 +36,17 @@ export interface PasswordProvider {
   ): Promise<VerifiedGrant>;
   refresh(refreshToken: string, reference: string): Promise<VerifiedGrant>;
   revoke(credentials: ProviderCredentials, reference: string): Promise<void>;
+}
+
+export interface RegistrationProvider {
+  register(
+    email: string,
+    password: string,
+    reference: string,
+  ): Promise<
+    | { outcome: 'verified'; identity: ProviderIdentity }
+    | { outcome: 'duplicate' }
+  >;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

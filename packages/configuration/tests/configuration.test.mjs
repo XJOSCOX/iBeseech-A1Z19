@@ -135,6 +135,7 @@ test('every malformed activation flag disables itself and strict false stays fal
     'AUTH_PASSWORD_SIGNIN_AVAILABLE',
     'AUTH_OTP_SIGNIN_AVAILABLE',
     'AUTH_GOOGLE_AVAILABLE',
+    'AUTH_FACEBOOK_AVAILABLE',
     'AUTH_PHONE_AVAILABLE',
     'PHONE_CONFIRMATION_AVAILABLE',
     'ADMIN_GATEWAY_ENABLED',
@@ -170,7 +171,7 @@ test('every malformed activation flag disables itself and strict false stays fal
   }
 });
 
-test('restricted Development never opens public or sensitive capabilities through environment values', () => {
+test('restricted Development configures registration without enabling other protected capabilities', () => {
   for (const environment of ['local', 'development']) {
     const result = ready({
       ...local,
@@ -192,14 +193,14 @@ test('restricted Development never opens public or sensitive capabilities throug
       emailAvailable: true,
       passwordSigninAvailable: false,
       otpSigninAvailable: false,
+      facebookAvailable: false,
       googleAvailable: true,
       phoneAvailable: false,
       phoneConfirmationAvailable: false,
     });
     issue(result, 'AUTH_PHONE_AVAILABLE', 'protected');
     issue(result, 'PHONE_CONFIRMATION_AVAILABLE', 'protected');
-    issue(result, 'PUBLIC_REGISTRATION_ALLOWED', 'protected');
-    assert.equal(result.registration.publicRegistrationAvailable, false);
+    assert.equal(result.registration.publicRegistrationAvailable, true);
     assert(Object.values(result.availability).every((flag) => flag === false));
   }
 });
@@ -212,6 +213,7 @@ test('phone authentication and confirmation remain independent environment setti
       emailAvailable: false,
       passwordSigninAvailable: false,
       otpSigninAvailable: false,
+      facebookAvailable: false,
       googleAvailable: false,
       phoneAvailable: false,
       phoneConfirmationAvailable: true,
@@ -223,6 +225,7 @@ test('phone authentication and confirmation remain independent environment setti
       emailAvailable: false,
       passwordSigninAvailable: false,
       otpSigninAvailable: false,
+      facebookAvailable: false,
       googleAvailable: false,
       phoneAvailable: true,
       phoneConfirmationAvailable: false,

@@ -51,7 +51,6 @@ export function parseServerConfiguration(
   );
   const registration = readRegistration(
     reader,
-    environment,
     availability.emergencyWritesOff,
   );
   const administration = readAdministration(reader);

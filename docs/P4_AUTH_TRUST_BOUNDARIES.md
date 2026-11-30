@@ -1,5 +1,7 @@
 # P4 Authentication Trust Boundaries
 
+D171 replaces the fixed tester policy for separately authorized Development self-registration. Preserve direct-provider enforcement, immutable identities and D156. D172 uses effective backend availability for visibility. [Current registration and session contract](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).
+
 P4-T001 recommendation for owner review. No changes to the agreed [P4 activation gates](P4_ACTIVATION_GATES.md).
 
 ```mermaid

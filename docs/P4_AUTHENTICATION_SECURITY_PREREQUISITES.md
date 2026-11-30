@@ -1,5 +1,7 @@
 # P4 Authentication Security Prerequisites
 
+D171 replaces the historical fixed Development tester identities and preprovisioning requirement for separately authorized application registration. The initial intended environment ceiling is two through configuration. Registration and authentication remain disabled in hosted environments until their explicit gates. [Current architecture](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).
+
 [P4-T001 feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md) assesses current provider evidence. [Enforcement and verification matrix](P4_AUTH_ENFORCEMENT_MATRIX.md) records required test evidence. Activation remains separately gated.
 
 P4 remains separately authorized. The current application has an installation-level Welcome flag and a Development UI preview. It sends no credentials, starts no real sessions and generates no enforceable acceptance record. D157 sequences restricted Development email/password, then Google for the same two testers after accepted password lifecycle evidence. Verified OTP and password retirement are deferred until a separate pre-Production milestone. Production stays passwordless. Facebook is a preview-only method, and phone and other providers require separate authorization. D132, D137, D138 and D140 remain in force. [Authentication specification](AUTHENTICATION_SPECIFICATION.md) · [Entry experience](ANDROID_ENTRY_EXPERIENCE.md).

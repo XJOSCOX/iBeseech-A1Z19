@@ -3,6 +3,7 @@ import { ApplicationError } from '../common/errors/application-error.js';
 import type { MemberAuthority } from './admission-member-authority.js';
 import {
   ProviderFailure,
+  type AuthenticationEnvironment,
   type PasswordProvider,
   type ProviderIdentity,
   type VerifiedGrant,
@@ -84,12 +85,13 @@ export class MemberSessionService {
     private readonly credentials: SessionCredentials,
     private readonly audit: Audit,
     private readonly now = Date.now,
+    private readonly environment: AuthenticationEnvironment = 'local',
   ) {}
 
   private validGrant(grant: VerifiedGrant) {
     const { identity } = grant;
     if (
-      identity.environment !== 'local' ||
+      identity.environment !== this.environment ||
       identity.method !== 'PASSWORD' ||
       !Number.isFinite(identity.expiresAt) ||
       identity.expiresAt <= this.now()
@@ -198,7 +200,7 @@ export class MemberSessionService {
     if (
       !record ||
       record.state !== 'active' ||
-      record.principal.environment !== 'local' ||
+      record.principal.environment !== this.environment ||
       !this.credentials.matches(
         token,
         purpose === 'access' ? record.accessDigest : record.refreshDigest,
@@ -326,16 +328,15 @@ export class MemberSessionService {
       if (!current) return;
       const active = allDevices
         ? (await tx.forAccount(current.accountId)).filter(
-            (record) => record.state === 'active',
+            (record) =>
+              record.state === 'active' &&
+              record.principal.environment === this.environment,
           )
         : [current];
       for (const record of active) await tx.update(revoked(record));
       return active;
     });
     if (!records) denied();
-    await this.audit(
-      records.map(({ id }) => ({ reference: id, reason: 'local-revocation' })),
-    );
     const pending = await Promise.all(
       records.map(async (record): Promise<AuthAuditEvent | undefined> => {
         try {

@@ -1,5 +1,7 @@
 # P4 Authentication Enforcement and Verification Matrix
 
+This matrix preserves the original feasibility evidence. D171 supersedes fixed testers and adds separately authorized configurable application registration. Before any managed activation, apply the [current direct-provider, capacity and reconciliation gates](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md#managed-provider-enforcement).
+
 Proposed enforcement responsibilities and expected outcomes for later individually authorized tasks. “Synthetic” refers to local fixtures and controlled failures. “Provider” requires separate authority for use of a suitable isolated or managed environment, test identities and any state changes. P4-T001 executed documentation checks only. D157 applies password and then Google checks to P4. Positive OTP and password retirement evidence belongs to the separate mandatory pre-Production milestone. [Trust boundaries](P4_AUTH_TRUST_BOUNDARIES.md) · [Provider feasibility](P4_AUTH_PROVIDER_FEASIBILITY.md).
 
 | Operation | Supabase responsibility | NestJS responsibility | Future synthetic evidence | Future provider evidence |

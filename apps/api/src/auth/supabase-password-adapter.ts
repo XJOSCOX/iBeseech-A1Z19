@@ -3,6 +3,7 @@ import {
   ProviderFailure,
   type PasswordProvider,
   type ProviderCredentials,
+  type RegistrationProvider,
   type VerifiedGrant,
 } from './provider-contract.js';
 import {
@@ -22,6 +23,11 @@ export interface SupabaseTransport {
     reference: string,
   ): Promise<unknown>;
   jwks(signal: AbortSignal): Promise<unknown>;
+  provisionPassword(
+    input: { email: string; password: string },
+    signal: AbortSignal,
+    reference: string,
+  ): Promise<unknown>;
   revokeLocal(
     accessToken: string,
     signal: AbortSignal,
@@ -29,7 +35,9 @@ export interface SupabaseTransport {
   ): Promise<void>;
 }
 
-export class SupabasePasswordAdapter implements PasswordProvider {
+export class SupabasePasswordAdapter
+  implements PasswordProvider, RegistrationProvider
+{
   private readonly verifier: LocalProviderTokenVerifier;
   private pending = 0;
 
@@ -118,6 +126,22 @@ export class SupabasePasswordAdapter implements PasswordProvider {
 
   password(email: string, password: string, reference: string) {
     return this.grant({ grant_type: 'password', email, password }, reference);
+  }
+
+  async register(email: string, password: string, reference: string) {
+    // The future transport may use only an approved controlled provisioning
+    // path. A successful administrative write alone is not identity proof.
+    const reply = await this.run((signal) =>
+      this.transport.provisionPassword({ email, password }, signal, reference),
+    );
+    if (!isRecord(reply)) throw new ProviderFailure('unavailable', true);
+    if (reply.outcome === 'duplicate') return { outcome: 'duplicate' as const };
+    if (reply.outcome !== 'candidate' || typeof reply.access_token !== 'string')
+      throw new ProviderFailure('unavailable', true);
+    return {
+      outcome: 'verified' as const,
+      identity: await this.verifier.verify(reply.access_token),
+    };
   }
 
   refresh(refreshToken: string, reference: string) {

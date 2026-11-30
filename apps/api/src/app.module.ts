@@ -24,8 +24,10 @@ export class AppModule {
     authentication?: IsolatedAuthenticationOptions,
   ): DynamicModule {
     const isolated =
-      configuration.environment === 'local' &&
-      configuration.listenerHost === '127.0.0.1'
+      (configuration.environment === 'local' ||
+        configuration.environment === 'development') &&
+      configuration.listenerHost === '127.0.0.1' &&
+      authentication?.configuration.APP_ENV === configuration.environment
         ? authentication
         : undefined;
     return {

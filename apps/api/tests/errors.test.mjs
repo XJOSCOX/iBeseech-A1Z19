@@ -193,7 +193,7 @@ test('classifies actual Prisma and PostgreSQL exception types without exposing t
   }
 });
 
-test('preserves allowed HTTP status and reserves the unimplemented capacity code', () => {
+test('preserves allowed HTTP status and normalizes the registration capacity error', () => {
   for (const [status, code] of [
     [403, 'FORBIDDEN_OPERATION'],
     [405, 'INVALID_REQUEST'],
@@ -223,4 +223,10 @@ test('preserves allowed HTTP status and reserves the unimplemented capacity code
   );
   assert.equal(delay.retryAfterSeconds, undefined);
   assert.equal(registrationCapacityCode, 'REGISTRATION_CAPACITY_REACHED');
+  const capacity = normalizeError(
+    new ApplicationError(registrationCapacityCode),
+    'fixture-id',
+  );
+  assert.equal(capacity.statusCode, 409);
+  assert.equal(capacity.messageKey, 'error.registration_capacity_reached');
 });

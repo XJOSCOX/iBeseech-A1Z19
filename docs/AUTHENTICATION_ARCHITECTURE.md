@@ -1,5 +1,7 @@
 # Authentication Architecture
 
+D171 replaces the historical fixed Development tester identities and preprovisioning requirement for separately authorized application registration. The initial intended environment ceiling is two through configuration. Registration and authentication remain disabled in hosted environments until their explicit gates. [Current architecture](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).
+
 D097 limits initial Development application access to exactly the authorized owner and testing partner accounts without public enrollment or a remote authentication bypass. Functional identity integration begins in its authorized authentication phase. D098 applies the global capacity check to every new account creation path after safe identity proof and before completion. Existing-account routes stay independent of the capacity gate. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
 
 D086 prefers Supabase Auth subject to compatibility. Exactly three ordinary member methods remain passwordless email OTP, Google and phone SMS OTP. Optional member MFA is additional assurance. Staff use pre-provisioned separate identities and mandatory non-SMS-only MFA through D087. Credentials used for provider administration never leave the server. The D129 two-account exception cannot enable passwords in Production. [Development sequence](AUTHENTICATION_SPECIFICATION.md#d157--current-authentication-sequence).

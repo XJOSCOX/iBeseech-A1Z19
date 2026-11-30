@@ -92,6 +92,40 @@ SELECT concat_ws('|',
             throw 'Restored fixture counts or forced RLS differ from the source fixture.'
         }
         Write-Output 'Disposable pg_dump/pg_restore preserved 10000 accounts, 2 identities, 4 receipts and forced RLS on 10 tables.'
+        if ($IncludeRestrictedPassword) {
+            docker exec $fixtureId createdb -U postgres ibeseech_clean_upgrade
+            if ($LASTEXITCODE -ne 0) { throw 'Disposable clean database initialization failed.' }
+            $setup = 'CREATE SCHEMA ibeseech AUTHORIZATION ibeseech_migrator; SET ROLE ibeseech_migrator;'
+            $base = Get-Content -LiteralPath 'database/migrations/20261129000100_account_admission_foundation/migration.sql' -Raw
+            $upgrade = Get-Content -LiteralPath 'database/migrations/20261129000200_configurable_registration_sessions/migration.sql' -Raw
+            @($setup, $base, $upgrade) | docker exec -i $fixtureId psql -X -q -U postgres -d ibeseech_clean_upgrade -v ON_ERROR_STOP=1
+            if ($LASTEXITCODE -ne 0) { throw 'Clean application of both migrations failed.' }
+            $catalog = @'
+SELECT concat_ws('|',
+  (SELECT count(*) FROM ibeseech.accounts),
+  (SELECT count(*) FROM ibeseech.provider_identities),
+  (SELECT count(*) FROM ibeseech.legal_receipts),
+  (SELECT count(*) FROM ibeseech.registration_attempts),
+  (SELECT count(*) FROM ibeseech.auth_security_events),
+  (SELECT count(*) FROM ibeseech.account_sessions WHERE access_digest IS NOT NULL),
+  (SELECT count(*) FROM pg_class WHERE relnamespace='ibeseech'::regnamespace
+    AND relkind='r' AND relrowsecurity AND relforcerowsecurity)
+);
+'@
+            $clean = docker exec $fixtureId psql -X -At -U postgres -d ibeseech_clean_upgrade -v ON_ERROR_STOP=1 -c $catalog
+            if ($LASTEXITCODE -ne 0 -or $clean -ne '0|0|0|0|0|0|11') { throw 'Unexpected clean upgraded schema.' }
+            docker exec $fixtureId pg_dump -U postgres -d ibeseech_p4_t003 --schema=ibeseech -Fc -f /tmp/p4-t003a.dump
+            if ($LASTEXITCODE -ne 0) { throw 'Upgraded disposable snapshot failed.' }
+            docker exec $fixtureId createdb -U postgres ibeseech_upgraded_restore
+            if ($LASTEXITCODE -ne 0) { throw 'Upgraded disposable restore target could not be created.' }
+            docker exec $fixtureId pg_restore -U postgres --single-transaction --exit-on-error -d ibeseech_upgraded_restore /tmp/p4-t003a.dump
+            if ($LASTEXITCODE -ne 0) { throw 'Upgraded disposable restoration failed.' }
+            $source = docker exec $fixtureId psql -X -At -U postgres -d ibeseech_p4_t003 -v ON_ERROR_STOP=1 -c $catalog
+            if ($LASTEXITCODE -ne 0) { throw 'Could not read source data counts.' }
+            $target = docker exec $fixtureId psql -X -At -U postgres -d ibeseech_upgraded_restore -v ON_ERROR_STOP=1 -c $catalog
+            if ($LASTEXITCODE -ne 0 -or $target -ne $source) { throw 'Upgraded restored data inventory differs.' }
+            Write-Output "Clean apply and upgraded restore passed (accounts|identities|receipts|attempts|audit|sessions|forced-RLS tables: $target)."
+        }
     }
 } finally {
     Remove-Item Env:IBESEECH_P4_T002_FIXTURE_PORT, Env:IBESEECH_LOCAL_PG_FIXTURE_PORT, Env:IBESEECH_P4_T002_FIXTURE_ADMIN, Env:IBESEECH_P4_T003_FIXTURE_PORT -ErrorAction SilentlyContinue

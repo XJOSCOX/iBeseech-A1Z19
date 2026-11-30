@@ -25,6 +25,8 @@ The shared Kotlin page frame gives the header, form, footer, policy content and 
 
 ## Unavailable method display
 
+These controls describe the existing Android build. D172 supersedes them for T004 functional authentication and requires removing redundant preview presentation inputs during that separately authorized task.
+
 Each Android Development build accepts `disabled` to show an inactive button or `hidden` to omit it. All three default to `disabled`. An explicit Gradle property takes precedence over its matching process environment variable. Invalid values fail the build.
 
 | Method | Gradle property | Process environment variable |
@@ -36,6 +38,8 @@ Each Android Development build accepts `disabled` to show an inactive button or 
 From `apps/android`, run `.\gradlew.bat :app:assembleDevelopmentDebug "-Pibeseech.preview.auth.facebook=hidden"` to hide just Facebook, then install the resulting APK. These settings control Development UI display only. Provider and server availability require separate P4 authorization.
 
 ## Future P4 routing
+
+Apply the [T003A Android handoff](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md#android-handoff). Use safe effective booleans to show implemented and authorized methods only. Missing or unverified configuration hides the functional actions. Use explicit sign-in or registration choice within common email continuation to prevent membership disclosure.
 
 When the introduction is incomplete, open Welcome. Once completed, open Login if there is no valid session. Show a neutral loading state while restoring a session. A valid eligible session can route to the appropriate authenticated destination after onboarding, phone confirmation, verification, account restrictions and other access checks. If refresh fails after expiry or the user signs out, route to Login and preserve the installation welcome flag. Mandatory policy changes may require a dedicated agreement screen backed by enforceable server records. D157 sequences restricted Development password, then separately authorized Google, with verified email OTP deferred to a mandatory pre-Production milestone. Production remains passwordless.
 

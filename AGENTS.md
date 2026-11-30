@@ -108,3 +108,7 @@ Use the dedicated application schema and distinct runtime and migration roles fo
 ## Android environment boundary
 
 D132 limits the Android application to Development and future Production. The backend environment definitions and isolated release testing requirements remain in force. Exercise Android network regressions with isolated fixtures. Production requires separate authorization.
+
+## Shared application and configurable registration
+
+D170 requires production-quality application logic shared across environments, typed server configuration, isolated provider settings and separate activation authority. D171 supersedes historical fixed Development testers, preprovisioning and two-slot logic for separately authorized registration. The initial intended Development ceiling is two through configuration, with D098 and D167 still controlling. D172 makes effective backend availability the source of functional button visibility. Keep hosted registration and authentication disabled until independently accepted and separately authorized. [Current architecture](docs/P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).

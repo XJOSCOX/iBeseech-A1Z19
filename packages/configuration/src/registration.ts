@@ -1,15 +1,11 @@
-import { isRestrictedDevelopment } from './application.js';
-import type { ApplicationEnvironment } from './client.js';
 import { decimalInteger, type EnvironmentReader } from './validation.js';
 
 export function readRegistration(
   reader: EnvironmentReader,
-  environment: ApplicationEnvironment,
   emergencyWritesOff: boolean,
 ) {
-  const publicRegistrationRequested = reader.permittedFlag(
+  const publicRegistrationRequested = reader.flag(
     'PUBLIC_REGISTRATION_ALLOWED',
-    !isRestrictedDevelopment(environment),
   );
   const environmentMaximum = reader.read('LIMIT_USER', decimalInteger, {
     required: publicRegistrationRequested,
@@ -17,6 +13,7 @@ export function readRegistration(
   });
 
   return {
+    publicRegistrationRequested,
     environmentMaximum,
     publicRegistrationAvailable:
       publicRegistrationRequested &&

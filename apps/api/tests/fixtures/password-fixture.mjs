@@ -14,6 +14,8 @@ import { admitLocalTester, openDatabaseClient } from '@ibeseech/database';
 import { AdmissionMemberAuthority } from '../../dist/auth/admission-member-authority.js';
 import { MemberSessionService } from '../../dist/auth/member-session-service.js';
 import { ProviderFailure } from '../../dist/auth/provider-contract.js';
+import { PostgresSessionStore } from '../../dist/auth/postgres-session-store.js';
+import { RegistrationService } from '../../dist/auth/registration-service.js';
 import { SessionCredentials } from '../../dist/auth/session-credentials.js';
 import { SupabasePasswordAdapter } from '../../dist/auth/supabase-password-adapter.js';
 
@@ -23,6 +25,7 @@ export const tokenPolicy = {
   audience: 'authenticated',
   algorithms: ['ES256', 'RS256'],
   clockSkewSeconds: 5,
+  environmentClaim: 'fixture_environment',
 };
 export const existingPassword = ' old-fixture ';
 export const testerEmail = 'first@example.invalid';
@@ -93,11 +96,13 @@ export function fixtureClaims(now, values = {}) {
 export function providerFixture(now) {
   const pair = keyPair();
   const validRefresh = new Map();
+  const provisioned = new Map();
   const controls = {
     refreshCalls: 0,
     passwordCalls: 0,
     revokeCalls: 0,
     references: new Set(),
+    registrationCalls: 0,
   };
   const rotate = (identity, extra = {}) => {
     const refresh = randomBytes(32).toString('base64url');
@@ -119,13 +124,17 @@ export function providerFixture(now) {
         if (input.grant_type === 'password') {
           controls.passwordCalls++;
           await controls.beforePassword?.();
+          const testAccount = provisioned.get(input.email);
           if (
-            !Object.hasOwn(subjects, input.email) ||
-            input.password !== existingPassword
+            (!Object.hasOwn(subjects, input.email) && !testAccount) ||
+            input.password !== (testAccount?.password ?? existingPassword)
           )
             throw new ProviderFailure('denied');
           return rotate(
-            { sub: subjects[input.email], session_id: randomUUID() },
+            {
+              sub: testAccount?.subject ?? subjects[input.email],
+              session_id: randomUUID(),
+            },
             controls.passwordClaims,
           );
         }
@@ -140,6 +149,27 @@ export function providerFixture(now) {
         }
         return rotate(identity, controls.refreshClaims);
       },
+      async provisionPassword(input, signal, reference) {
+        signal.throwIfAborted();
+        controls.registrationCalls++;
+        controls.references.add(reference);
+        await controls.beforeRegistration?.();
+        if (
+          Object.hasOwn(subjects, input.email) ||
+          provisioned.has(input.email)
+        )
+          return { outcome: 'duplicate' };
+        const subject = randomUUID();
+        provisioned.set(input.email, { subject, password: input.password });
+        await controls.afterRegistration?.();
+        return {
+          outcome: 'candidate',
+          ...rotate(
+            { sub: subject, session_id: randomUUID() },
+            controls.registrationClaims,
+          ),
+        };
+      },
       async jwks() {
         return { keys: [pair.jwk] };
       },
@@ -150,60 +180,6 @@ export function providerFixture(now) {
       },
     },
   };
-}
-
-class FixturePgStore {
-  constructor(pool) {
-    this.pool = pool;
-  }
-
-  async transaction(work) {
-    const connection = await this.pool.connect();
-    try {
-      await connection.query('BEGIN');
-      await connection.query("SET LOCAL lock_timeout='750ms'");
-      await connection.query("SET LOCAL statement_timeout='1500ms'");
-      // All fixture instances share this PostgreSQL lock. No provider I/O
-      // runs in a transaction. This private test schema never ships as DDL.
-      await connection.query('SELECT pg_advisory_xact_lock(4003, 9)');
-      const result = await work({
-        find: async (id) =>
-          (
-            await connection.query(
-              'SELECT record FROM password_fixture.sessions WHERE id=$1',
-              [id],
-            )
-          ).rows[0]?.record,
-        forAccount: async (id) =>
-          (
-            await connection.query(
-              'SELECT record FROM password_fixture.sessions WHERE account_id=$1',
-              [id],
-            )
-          ).rows.map(({ record }) => record),
-        insert: async (record) => {
-          await connection.query(
-            'INSERT INTO password_fixture.sessions VALUES ($1,$2,$3)',
-            [record.id, record.accountId, record],
-          );
-        },
-        update: async (record) => {
-          const updated = await connection.query(
-            'UPDATE password_fixture.sessions SET record=$2 WHERE id=$1',
-            [record.id, record],
-          );
-          assert.equal(updated.rowCount, 1);
-        },
-      });
-      await connection.query('COMMIT');
-      return result;
-    } catch (error) {
-      await connection.query('ROLLBACK');
-      throw error;
-    } finally {
-      connection.release();
-    }
-  }
 }
 
 export const passwordFixturePort = process.env.IBESEECH_P4_T003_FIXTURE_PORT;
@@ -239,14 +215,7 @@ export async function createPasswordFixture(t) {
     await admin.query('ROLLBACK');
     await admin.query('RESET ROLE');
   }
-  await admin.query(`CREATE SCHEMA password_fixture;
-    REVOKE ALL ON SCHEMA password_fixture FROM PUBLIC;
-    GRANT USAGE ON SCHEMA password_fixture TO ibeseech_runtime;
-    CREATE TABLE password_fixture.sessions (id uuid PRIMARY KEY, account_id uuid NOT NULL, record jsonb NOT NULL);
-    CREATE TABLE password_fixture.audit (reference uuid NOT NULL, reason text NOT NULL);
-    GRANT SELECT, INSERT, UPDATE ON password_fixture.sessions TO ibeseech_runtime;
-    GRANT INSERT ON password_fixture.audit TO ibeseech_runtime;
-    INSERT INTO ibeseech.admission_policy
+  await admin.query(`INSERT INTO ibeseech.admission_policy
       (enabled,password_enabled,operational_maximum,required_policy_keys)
       VALUES (true,true,10000,ARRAY['terms']);`);
   const policy = {
@@ -300,47 +269,62 @@ export async function createPasswordFixture(t) {
       [result.accountId],
     );
   }
-  // T003 only resolves existing accounts. Turn off new admission at its source.
-  await admin.query(
-    'UPDATE ibeseech.admission_policy SET enabled=false, operational_maximum=0',
+  const upgrade = await readFile(
+    new URL(
+      '../../../../database/migrations/20261129000200_configurable_registration_sessions/migration.sql',
+      import.meta.url,
+    ),
+    'utf8',
   );
+  const applyUpgrade = async (sql) => {
+    await admin.query('SET ROLE ibeseech_migrator');
+    try {
+      await admin.query(sql);
+    } finally {
+      await admin.query('ROLLBACK');
+      await admin.query('RESET ROLE');
+    }
+  };
+  assert.match(upgrade, /COMMIT;\s*$/);
+  await assert.rejects(
+    applyUpgrade(upgrade.replace(/COMMIT;\s*$/, 'SELECT 1/0; COMMIT;')),
+    { code: '22012' },
+  );
+  const before = await admin.query(
+    "SELECT count(*)::int AS accounts, to_regclass('ibeseech.tester_authorizations')::text AS old_slots FROM ibeseech.accounts",
+  );
+  assert.equal(before.rows[0].accounts, 2);
+  assert.ok(before.rows[0].old_slots);
+  await applyUpgrade(upgrade);
+  await admin.query(
+    "UPDATE ibeseech.admission_policy SET enabled=false, environment='local', operational_maximum=10000",
+  );
+  const peer = await openDatabaseClient({
+    ...baseConfig,
+    DATABASE_URL: url.href,
+  });
+  t.after(() => peer.close());
   let clock = Date.now();
   const now = () => clock;
   const provider = providerFixture(now);
-  let required = [policy.referenceId];
-  const authority = new AdmissionMemberAuthority(
-    db.client,
-    async () => required,
-    now,
-  );
   const credentials = new SessionCredentials(randomBytes(32), randomBytes(32));
+  const binding = randomBytes(32);
+  let serviceIndex = 0;
   const makeService = (deadline) => {
-    const pool = new pg.Pool({
-      connectionString: url.href,
-      max: 2,
-      connectionTimeoutMillis: 3000,
-    });
-    t.after(() => pool.end());
+    const dbClient = serviceIndex++ % 2 === 0 ? db.client : peer.client;
     const adapter = new SupabasePasswordAdapter(
       tokenPolicy,
       provider.transport,
       now,
       deadline,
     );
+    const store = new PostgresSessionStore(dbClient);
     return new MemberSessionService(
       adapter,
-      authority,
-      new FixturePgStore(pool),
+      new AdmissionMemberAuthority(dbClient),
+      store,
       credentials,
-      async (events) => {
-        await pool.query(
-          'INSERT INTO password_fixture.audit SELECT * FROM unnest($1::uuid[],$2::text[])',
-          [
-            events.map(({ reference }) => reference),
-            events.map(({ reason }) => reason),
-          ],
-        );
-      },
+      (events) => store.audit(events),
       now,
     );
   };
@@ -350,12 +334,34 @@ export async function createPasswordFixture(t) {
     provider,
     makeService,
     now,
+    policy,
+    db,
+    makeRegistration: (limit, candidate = db.client, options = {}) =>
+      new RegistrationService(
+        candidate,
+        new SupabasePasswordAdapter(
+          { ...tokenPolicy, environment: options.environment },
+          provider.transport,
+          now,
+          options.timeout,
+        ),
+        binding,
+        options.environment ?? 'local',
+        limit,
+        now,
+      ),
     setTime: (value) => {
       clock = value;
     },
-    setRequired: (refs) => {
-      required = refs;
-    },
+    setRequired: (refs) =>
+      admin.query(
+        'UPDATE ibeseech.admission_policy SET required_policy_keys=$1::text[]',
+        [
+          refs.includes(policy.referenceId)
+            ? ['terms']
+            : ['unmatched-fixture-key'],
+        ],
+      ),
     validPolicy: policy.referenceId,
   };
 }

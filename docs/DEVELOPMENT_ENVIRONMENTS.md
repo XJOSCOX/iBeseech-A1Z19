@@ -1,5 +1,7 @@
 # Development Environments
 
+D171 replaces the historical fixed Development tester identities and preprovisioning requirement for separately authorized application registration. The initial intended environment ceiling is two through configuration. Registration and authentication remain disabled in hosted environments until their explicit gates. [Current architecture](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).
+
 D097 supersedes routine local database requirements under D094 and preserves D096 deployment review. Supabase is the primary Development database and Render is the primary Development backend. One restricted Development environment supports the owner test account and the testing partner account. Local development, emulator use and applicable automated tests remain required. A temporary database or Docker is used only for technically necessary work. P3 remains without live authentication integration or privileged administrative mutations. No hosted service may be provisioned before individual task authorization. Staging and Production remain deferred. [P2 final approval](P2_FINAL_APPROVAL_RECORD.md).
 
 D088 requires the [environment configuration specification](ENVIRONMENT_CONFIGURATION_SPECIFICATION.md) and dual-layer activation. Local first, with separately approved remote need and procurement. Keep independent iBeseech data, credentials and identity projects.

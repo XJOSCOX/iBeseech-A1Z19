@@ -1,5 +1,7 @@
 # Authentication and Account Lifecycle Specification
 
+D170–D172 supersede fixed tester identities, mandatory preprovisioned ordinary identities and independent three-state functional presentation. D171 permits separately authorized configurable Development self-registration with initial capacity two. D172 derives visibility solely from verified effective backend availability. D157 still controls sequencing and passwordless Production. The [current contract](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md) distinguishes existing authentication, provider provisioning, legal admission and eligibility.
+
 D156 requires a provider-independent NestJS authentication contract with only the authorized Supabase adapter planned. The application owns account IDs, session security state, authorization, eligibility, restrictions, legal acceptance and admission. Provider token, hook, SDK and session behavior remains within the integration boundary. Supabase Free is a conditional candidate pending provider enforcement proof. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
 
 D097 limits initial Development to the owner and testing partner accounts. D098 applies PostgreSQL-backed capacity checks only to new member creation, preserves otherwise authorized existing-member access, and leaves public registration disabled. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).

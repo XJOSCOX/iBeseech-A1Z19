@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
+import { withAuthorizedAccountScope } from '@ibeseech/database';
 import { randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { createApiApplication } from '../dist/bootstrap.js';
 import { BackendLogger } from '../dist/common/logging/backend-logger.js';
 import { readApiConfiguration } from '../dist/config/api-configuration.js';
 import {
-  localPasswordAvailable,
+  authConfiguration,
   passwordCreationIssues,
 } from '../dist/auth/auth-policy.js';
 import { LocalProviderTokenVerifier } from '../dist/auth/provider-token-verifier.js';
@@ -35,7 +36,7 @@ async function client(
   t,
   sessions,
   input = fixtureConfig,
-  settings = {},
+  registration,
   apiInput = baseConfig,
 ) {
   const logs = [];
@@ -44,16 +45,14 @@ async function client(
     config,
     openTestDatabase,
     new BackendLogger(config, (line) => logs.push(line)),
-    sessions
-      ? { configuration: input, sessions, presentation: settings }
-      : undefined,
+    sessions ? { configuration: input, sessions, registration } : undefined,
   );
   t.after(() => app.close());
   return { http: app.getHttpAdapter().getInstance(), logs };
 }
 
 test('availability and account-concealing email entry are fail closed', async (t) => {
-  assert.equal(localPasswordAvailable(fixtureConfig), true);
+  assert.equal(authConfiguration(fixtureConfig).password, true);
   for (const values of [
     baseConfig,
     { ...fixtureConfig, AUTH_EMAIL_AVAILABLE: 'false' },
@@ -61,13 +60,16 @@ test('availability and account-concealing email entry are fail closed', async (t
     { ...fixtureConfig, APP_ENV: 'production' },
     { ...fixtureConfig, APP_ENV: 'unknown' },
     { ...fixtureConfig, AUTH_OTP_SIGNIN_AVAILABLE: 'true' },
-    { ...fixtureConfig, AUTH_GOOGLE_AVAILABLE: 'true' },
     { ...fixtureConfig, AUTH_PHONE_AVAILABLE: 'true' },
-    { ...fixtureConfig, PUBLIC_REGISTRATION_ALLOWED: 'true' },
     { ...fixtureConfig, EMERGENCY_WRITES_OFF: 'invalid' },
     { ...fixtureConfig, SUPABASE_URL: 'invalid' },
   ])
-    assert.equal(localPasswordAvailable(values), false);
+    assert.equal(authConfiguration(values).password, false);
+  assert.equal(
+    authConfiguration({ ...fixtureConfig, AUTH_GOOGLE_AVAILABLE: 'true' })
+      .password,
+    true,
+  );
 
   const unbound = await client(t);
   assert.equal(
@@ -85,18 +87,15 @@ test('availability and account-concealing email entry are fail closed', async (t
     (await production.http.inject('/auth/availability')).statusCode,
     404,
   );
-  const disabled = await client(t, {}, baseConfig, {
-    email: 'enabled',
-    google: 'hidden',
-  });
+  const disabled = await client(t, {}, baseConfig);
   const availability = await disabled.http.inject('/auth/availability');
   assert.equal(availability.statusCode, 200);
   assert.equal(availability.headers['cache-control'], 'no-store');
   assert.deepEqual(availability.json(), {
-    email: { available: false, presentation: 'disabled' },
-    facebook: { available: false, presentation: 'disabled' },
-    google: { available: false, presentation: 'hidden' },
-    phone: { available: false, presentation: 'disabled' },
+    email: false,
+    facebook: false,
+    google: false,
+    phone: false,
     publicRegistrationAvailable: false,
   });
   for (const email of [testerEmail, unknownEmail]) {
@@ -120,18 +119,14 @@ test('availability and account-concealing email entry are fail closed', async (t
     ).statusCode,
     404,
   );
-  const active = await client(t, {}, fixtureConfig, {
-    email: 'hidden',
-    facebook: 'enabled',
+  const active = await client(t, {}, fixtureConfig);
+  assert.deepEqual((await active.http.inject('/auth/availability')).json(), {
+    email: true,
+    facebook: false,
+    google: false,
+    phone: false,
+    publicRegistrationAvailable: false,
   });
-  assert.deepEqual(
-    (await active.http.inject('/auth/availability')).json().email,
-    { available: true, presentation: 'hidden' },
-  );
-  assert.deepEqual(
-    (await active.http.inject('/auth/availability')).json().facebook,
-    { available: false, presentation: 'disabled' },
-  );
   for (const email of [testerEmail, unknownEmail]) {
     assert.deepEqual(
       (
@@ -141,10 +136,15 @@ test('availability and account-concealing email entry are fail closed', async (t
           payload: { email },
         })
       ).json(),
-      { next: 'password', messageKey: 'auth.continue_with_password' },
+      {
+        next: 'credentials',
+        signInAvailable: true,
+        registrationAvailable: false,
+        messageKey: 'auth.continue_with_email',
+      },
     );
   }
-  for (const path of ['register', 'otp', 'google', 'facebook', 'phone']) {
+  for (const path of ['otp', 'google', 'facebook', 'phone']) {
     assert.equal(
       (await active.http.inject({ method: 'POST', url: `/auth/${path}` }))
         .statusCode,
@@ -206,6 +206,24 @@ test('creation policy validates composition and UTF-8 bytes without changing exi
   );
   const same = randomBytes(32);
   assert.throws(() => new SessionCredentials(same, same));
+  const id = randomUUID();
+  const v1Digest = randomBytes(32);
+  const v1Custody = randomBytes(32);
+  const old = new SessionCredentials(v1Digest, v1Custody);
+  const keyring = new SessionCredentials(randomBytes(32), randomBytes(32), {
+    version: 'v2',
+    previous: [{ version: 'v1', digestKey: v1Digest, custodyKey: v1Custody }],
+  });
+  const cred = old.create(id, 'refresh');
+  assert.equal(keyring.matches(cred.token, cred.digest, 'refresh'), true);
+  assert.equal(keyring.matches(cred.token, cred.digest, 'access'), false);
+  assert.match(keyring.create(id, 'access').digest, /^v2[.]/);
+  const sealed = old.seal(id, {
+    accessToken: 'synthetic-access',
+    refreshToken: 'synthetic-refresh',
+  });
+  assert.equal(keyring.open(id, sealed).refreshToken, 'synthetic-refresh');
+  assert.throws(() => keyring.open(randomUUID(), sealed));
 });
 
 test('token verifier pins signing policy and validates claims before returning identity', async () => {
@@ -334,12 +352,12 @@ test(
         const {
           rows: [stored],
         } = await admin.query(
-          'SELECT record FROM password_fixture.sessions WHERE id=$1',
+          'SELECT to_jsonb(s) AS record FROM ibeseech.account_sessions s WHERE id=$1',
           [credentials.sessionId],
         );
         assert(!JSON.stringify(stored).includes(credentials.accessToken));
         assert(!JSON.stringify(stored).includes(credentials.refreshToken));
-        assert.equal(typeof stored.record.sealedProvider, 'string');
+        assert.equal(typeof stored.record.sealed_provider, 'string');
         assert(!activeClient.logs.join('\n').includes(existingPassword));
         assert(!activeClient.logs.join('\n').includes(credentials.accessToken));
         assert.equal(answer.headers['cache-control'], 'no-store');
@@ -369,7 +387,7 @@ test(
         );
         assert.equal(census.rows[0].total, 2);
         const notes = await admin.query(
-          'SELECT reason FROM password_fixture.audit',
+          'SELECT reason FROM ibeseech.auth_security_events',
         );
         assert(
           notes.rows.some(
@@ -383,13 +401,13 @@ test(
       'a current receipt and eligible unrestricted account are checked on every request',
       async () => {
         const session = await signIn();
-        fixture.setRequired([randomUUID()]);
+        await fixture.setRequired([randomUUID()]);
         await assert.rejects(
           first.status(session.accessToken),
           code('AUTHENTICATION_REQUIRED'),
         );
         await assert.rejects(signIn(), code('AUTHENTICATION_REQUIRED'));
-        fixture.setRequired([fixture.validPolicy]);
+        await fixture.setRequired([fixture.validPolicy]);
         for (const lifecycle of ['SUSPENDED', 'BANNED']) {
           await admin.query(
             'UPDATE ibeseech.accounts SET lifecycle=$1 WHERE id=$2',
@@ -457,6 +475,11 @@ test(
         assert.equal(provider.controls.refreshCalls - originalCalls, 1);
         assert.equal(rotated.sessionId, session.sessionId);
         assert.notEqual(rotated.refreshToken, session.refreshToken);
+        const version = await admin.query(
+          'SELECT refresh_version FROM ibeseech.account_sessions WHERE id=$1',
+          [session.sessionId],
+        );
+        assert.equal(version.rows[0].refresh_version, 1);
         await assert.rejects(
           second.refresh(session.refreshToken),
           code('AUTHENTICATION_REQUIRED'),
@@ -529,7 +552,7 @@ test(
         assert.equal(outage.json().code, 'DEPENDENCY_UNAVAILABLE');
         assert(!outage.body.includes('fixture-private-provider-error'));
         await admin.query(
-          'REVOKE INSERT ON password_fixture.sessions FROM ibeseech_runtime',
+          'REVOKE EXECUTE ON FUNCTION ibeseech.save_session(jsonb,boolean) FROM ibeseech_runtime',
         );
         try {
           const failure = await send('password', {
@@ -540,11 +563,11 @@ test(
           assert(!failure.body.includes('permission denied'));
         } finally {
           await admin.query(
-            'GRANT INSERT ON password_fixture.sessions TO ibeseech_runtime',
+            'GRANT EXECUTE ON FUNCTION ibeseech.save_session(jsonb,boolean) TO ibeseech_runtime',
           );
         }
         const notes = await admin.query(
-          'SELECT reference,reason FROM password_fixture.audit',
+          'SELECT reference,reason FROM ibeseech.auth_security_events',
         );
         assert(
           notes.rows.some(({ reason }) => reason === 'provider-uncertain'),
@@ -594,7 +617,7 @@ test(
           code('AUTHENTICATION_REQUIRED'),
         );
         const notes = await admin.query(
-          "SELECT count(*)::int AS total FROM password_fixture.audit WHERE reason='provider-revoke-pending'",
+          "SELECT count(*)::int AS total FROM ibeseech.auth_security_events WHERE reason='provider-revoke-pending'",
         );
         assert(notes.rows[0].total > 0);
       },
@@ -662,6 +685,336 @@ test(
           first.refresh(long.refreshToken),
           code('AUTHENTICATION_REQUIRED'),
         );
+      },
+    );
+
+    const newPassword = 'Fixture-Password1';
+    const registrationInput = (email, overrides = {}) => ({
+      email,
+      password: newPassword,
+      language: 'en',
+      evidence: [fixture.policy],
+      operationId: randomUUID(),
+      ...overrides,
+    });
+    const count = async () =>
+      (
+        await admin.query(
+          'SELECT count(*)::int AS total FROM ibeseech.accounts',
+        )
+      ).rows[0].total;
+    const attempt = async (operationId) =>
+      (
+        await admin.query(
+          'SELECT state, binding FROM ibeseech.registration_attempts WHERE id=$1',
+          [operationId],
+        )
+      ).rows[0];
+
+    await t.test(
+      'upgrade removes the fixed objects and keeps admitted accounts, forced RLS and narrow grants',
+      async () => {
+        assert.equal(await count(), 2);
+        const {
+          rows: [row],
+        } = await admin.query(`SELECT
+        to_regclass('ibeseech.tester_authorizations')::text AS tester_table,
+        to_regprocedure('ibeseech.admit_local_tester(uuid,bigint,text,jsonb,uuid)')::text AS tester_function,
+        (SELECT count(*)::int FROM pg_class WHERE relnamespace='ibeseech'::regnamespace
+          AND relkind='r' AND relrowsecurity AND relforcerowsecurity) AS protected_tables,
+        has_function_privilege('fixture_public','ibeseech.save_session(jsonb,boolean)','EXECUTE') AS public_write`);
+        assert.deepEqual(row, {
+          tester_table: null,
+          tester_function: null,
+          protected_tables: 11,
+          public_write: false,
+        });
+        await assert.rejects(
+          fixture.db.client.$queryRawUnsafe(
+            'SELECT sealed_provider FROM ibeseech.account_sessions',
+          ),
+        );
+        await assert.rejects(
+          fixture.db.client.$queryRawUnsafe(
+            'SELECT * FROM ibeseech.registration_attempts',
+          ),
+        );
+        const visible = await withAuthorizedAccountScope(
+          fixture.db.client,
+          accounts[testerEmail],
+          (tx) => tx.account.findMany({ select: { id: true } }),
+        );
+        assert.deepEqual(visible, [{ id: accounts[testerEmail] }]);
+        const countBindings = await admin.query(
+          'SELECT count(*)::int AS total FROM ibeseech.admission_operations',
+        );
+        assert.equal(countBindings.rows[0].total, 2);
+      },
+    );
+
+    await t.test(
+      'configurable ceilings, lower-of rule and closed registration leave existing sign-in available',
+      async () => {
+        await assert.rejects(
+          fixture
+            .makeRegistration(10)
+            .register(registrationInput('closed@example.invalid')),
+          code('REGISTRATION_UNAVAILABLE'),
+        );
+        assert.ok((await signIn()).accessToken);
+        await admin.query(
+          "UPDATE ibeseech.admission_policy SET enabled=true, environment='local'",
+        );
+        for (const [limit, room] of [
+          [0, false],
+          [2, false],
+          [10, true],
+          [100, true],
+          [10_000, true],
+        ]) {
+          assert.equal(await fixture.makeRegistration(limit).available(), room);
+        }
+        await assert.rejects(
+          fixture
+            .makeRegistration(2)
+            .register(registrationInput('full@example.invalid')),
+          code('REGISTRATION_CAPACITY_REACHED'),
+        );
+        assert.ok((await signIn()).accessToken);
+        await admin.query(
+          'UPDATE ibeseech.admission_policy SET operational_maximum=2',
+        );
+        assert.equal(await fixture.makeRegistration(100).available(), false);
+        await admin.query(
+          'UPDATE ibeseech.admission_policy SET operational_maximum=NULL',
+        );
+        assert.equal(await fixture.makeRegistration(100).available(), false);
+        await assert.rejects(
+          fixture
+            .makeRegistration(100)
+            .register(registrationInput('unknown-cap@example.invalid')),
+          code('REGISTRATION_UNAVAILABLE'),
+        );
+        assert.ok((await signIn()).accessToken);
+        await admin.query(
+          'UPDATE ibeseech.admission_policy SET operational_maximum=10000',
+        );
+        assert.equal(
+          await fixture
+            .makeRegistration(10, undefined, { environment: 'development' })
+            .available(),
+          false,
+        );
+      },
+    );
+
+    await t.test(
+      'final-slot contention, durable retry and duplicate identities cannot create extra members',
+      async () => {
+        const registration = fixture.makeRegistration(3);
+        const firstInput = registrationInput('third@example.invalid');
+        const secondInput = registrationInput('fourth@example.invalid');
+        const gate = Promise.withResolvers();
+        const entered = Promise.withResolvers();
+        provider.controls.beforeRegistration = async () => {
+          entered.resolve();
+          await gate.promise;
+        };
+        const calls = provider.controls.registrationCalls;
+        const pending = registration.register(firstInput);
+        await entered.promise;
+        try {
+          await assert.rejects(
+            registration.register(secondInput),
+            code('REGISTRATION_CAPACITY_REACHED'),
+          );
+          await registration.register(firstInput);
+          assert.equal(provider.controls.registrationCalls, calls + 1);
+        } finally {
+          gate.resolve();
+          delete provider.controls.beforeRegistration;
+        }
+        await pending;
+        assert.equal(await count(), 3);
+        assert.equal((await attempt(firstInput.operationId)).state, 'complete');
+        await registration.register(firstInput);
+        assert.equal(provider.controls.registrationCalls, calls + 1);
+        await assert.rejects(
+          registration.register({
+            ...firstInput,
+            email: 'changed@example.invalid',
+          }),
+          code('CONFLICT'),
+        );
+        await fixture
+          .makeRegistration(10)
+          .register(registrationInput(firstInput.email));
+        assert.equal(await count(), 3);
+        await assert.rejects(
+          first.signIn(firstInput.email, newPassword),
+          code('AUTHENTICATION_REQUIRED'),
+        );
+        const data = await admin.query(
+          'SELECT a.eligible, a.onboarding_completed_at, count(r.*)::int AS receipts FROM ibeseech.admission_operations o JOIN ibeseech.accounts a ON a.id=o.account_id JOIN ibeseech.legal_receipts r ON r.account_id=a.id WHERE o.id=$1 GROUP BY a.id',
+          [firstInput.operationId],
+        );
+        assert.deepEqual(data.rows, [
+          { eligible: false, onboarding_completed_at: null, receipts: 1 },
+        ]);
+      },
+    );
+
+    await t.test(
+      'registration reconciles ambiguous, failed and expired provider outcomes without cleanup or oversubscription',
+      async () => {
+        const reg = fixture.makeRegistration(10);
+        const ambiguous = registrationInput('ambiguous@example.invalid');
+        provider.controls.afterRegistration = () => {
+          throw new Error('fixture lost provider response');
+        };
+        try {
+          await reg.register(ambiguous);
+        } finally {
+          delete provider.controls.afterRegistration;
+        }
+        assert.equal((await attempt(ambiguous.operationId)).state, 'reconcile');
+        assert.equal(await count(), 3);
+        const writeFailure = registrationInput('write-failure@example.invalid');
+        await admin.query(
+          `ALTER TABLE ibeseech.admission_operations ADD CONSTRAINT fixture_completion_failure CHECK (id <> '${writeFailure.operationId}')`,
+        );
+        try {
+          await reg.register(writeFailure);
+        } finally {
+          await admin.query(
+            'ALTER TABLE ibeseech.admission_operations DROP CONSTRAINT fixture_completion_failure',
+          );
+        }
+        assert.equal(
+          (await attempt(writeFailure.operationId)).state,
+          'reconcile',
+        );
+        assert.equal(await count(), 3);
+        const expired = registrationInput('abandoned@example.invalid');
+        const entered = Promise.withResolvers();
+        const gate = Promise.withResolvers();
+        provider.controls.beforeRegistration = async () => {
+          entered.resolve();
+          await gate.promise;
+        };
+        const pending = reg.register(expired);
+        await entered.promise;
+        try {
+          await admin.query(
+            "UPDATE ibeseech.registration_attempts SET created_at=now()-interval '60 seconds',reserved_until=now()-interval '1 second' WHERE id=$1",
+            [expired.operationId],
+          );
+          delete provider.controls.beforeRegistration;
+          await fixture
+            .makeRegistration(4)
+            .register(registrationInput('replacement@example.invalid'));
+          assert.equal(await count(), 4);
+        } finally {
+          gate.resolve();
+          delete provider.controls.beforeRegistration;
+        }
+        await pending;
+        assert.equal((await attempt(expired.operationId)).state, 'reconcile');
+        assert.equal(await count(), 4);
+        assert.equal(provider.controls.revokeCalls >= 1, true);
+        const evidence = await admin.query(
+          "SELECT count(*)::int AS total FROM ibeseech.auth_security_events WHERE reason='registration-reconcile'",
+        );
+        assert(evidence.rows[0].total >= 3);
+      },
+    );
+
+    await t.test(
+      'HTTP registration is neutral for membership and rejects malformed policy and passwords',
+      async () => {
+        const options = {
+          ...fixtureConfig,
+          PUBLIC_REGISTRATION_ALLOWED: 'true',
+          LIMIT_USER: '10',
+          AUTH_FACEBOOK_AVAILABLE: 'true',
+        };
+        const registration = fixture.makeRegistration(10);
+        const web = await client(t, first, options, registration);
+        const availability = await web.http.inject('/auth/availability');
+        assert.deepEqual(availability.json(), {
+          email: true,
+          facebook: false,
+          google: false,
+          phone: false,
+          publicRegistrationAvailable: true,
+        });
+        const browseEmail = (email) =>
+          web.http.inject({
+            method: 'POST',
+            url: '/auth/email',
+            payload: { email },
+          });
+        assert.deepEqual(
+          (await browseEmail(testerEmail)).json(),
+          (await browseEmail('no-record@example.invalid')).json(),
+        );
+        const post = (input) =>
+          web.http.inject({
+            method: 'POST',
+            url: '/auth/register',
+            payload: { ...input, confirmation: input.password },
+          });
+        const invalid = await post(
+          registrationInput('too-many-bytes@example.invalid', {
+            password: 'Aa1!' + 'é'.repeat(35),
+          }),
+        );
+        assert.equal(invalid.statusCode, 400);
+        const invalidPolicy = await post(
+          registrationInput('invalid-evidence@example.invalid', {
+            evidence: [{ ...fixture.policy, digest: 'f'.repeat(64) }],
+          }),
+        );
+        assert.equal(invalidPolicy.statusCode, 400);
+        const [duplicate, fresh] = await Promise.all([
+          post(registrationInput(testerEmail)),
+          post(registrationInput('new-http@example.invalid')),
+        ]);
+        assert.equal(duplicate.statusCode, 202);
+        assert.equal(fresh.statusCode, 202);
+        assert.deepEqual(duplicate.json(), fresh.json());
+        assert.deepEqual(fresh.json(), {
+          messageKey: 'auth.registration_received',
+        });
+        assert.equal(await count(), 5);
+      },
+    );
+
+    await t.test(
+      'the same service honors an authorized Development environment and rejects stale cross-environment requests',
+      async () => {
+        await admin.query(
+          "UPDATE ibeseech.admission_policy SET environment='development'",
+        );
+        provider.controls.registrationClaims = {
+          fixture_environment: 'development',
+        };
+        try {
+          assert.equal(await fixture.makeRegistration(10).available(), false);
+          const development = fixture.makeRegistration(10, undefined, {
+            environment: 'development',
+          });
+          assert.equal(await development.available(), true);
+          const input = registrationInput('development-flow@example.invalid');
+          await development.register(input);
+          assert.equal((await attempt(input.operationId)).state, 'complete');
+          assert.equal(await count(), 6);
+        } finally {
+          delete provider.controls.registrationClaims;
+          await admin.query(
+            "UPDATE ibeseech.admission_policy SET environment='local'",
+          );
+        }
       },
     );
   },

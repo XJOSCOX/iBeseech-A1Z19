@@ -10,6 +10,16 @@ export const errors = {
   FORBIDDEN_OPERATION: [403, 'forbidden_operation', 'Operation forbidden.'],
   RESOURCE_NOT_FOUND: [404, 'resource_not_found', 'Resource not found.'],
   CONFLICT: [409, 'conflict', 'Request conflicts with the current state.'],
+  REGISTRATION_UNAVAILABLE: [
+    403,
+    'registration_unavailable',
+    'Registration is unavailable right now.',
+  ],
+  REGISTRATION_CAPACITY_REACHED: [
+    409,
+    'registration_capacity_reached',
+    'We cannot accept new registrations right now.',
+  ],
   PAYLOAD_TOO_LARGE: [
     413,
     'payload_too_large',
@@ -50,7 +60,7 @@ export const errors = {
   ],
 } as const;
 
-// D098 reserves the code. Its HTTP status and authorized P4 use remain pending.
+// Standardized local contract. Hosted exposure remains separately authorized.
 export const registrationCapacityCode = 'REGISTRATION_CAPACITY_REACHED';
 export type ErrorCode = keyof typeof errors;
 export const requestSections = ['body', 'query', 'params', 'headers'] as const;

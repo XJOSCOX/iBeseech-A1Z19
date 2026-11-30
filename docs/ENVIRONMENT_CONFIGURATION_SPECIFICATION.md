@@ -1,5 +1,7 @@
 # Environment Configuration Specification
 
+D171 and D172 supersede the historical D157 configuration examples for initial Development registration and visibility. Intended future values are PUBLIC_REGISTRATION_ALLOWED=true and LIMIT_USER=2, email and password true, and OTP, Google, Facebook, phone and phone confirmation false. All methods and registration default disabled. Password and OTP cannot be enabled together. See the [effective contract](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md).
+
 ## D157 — Intended Development authentication states
 
 These values apply after separate authorization of the named stage. Current environment values remain unchanged, and the independent password and OTP controls default to false and are parsed centrally as of P4-T003. The backend is configured for isolated Local fixture injection only.

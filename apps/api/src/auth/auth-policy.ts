@@ -3,63 +3,61 @@ import {
   parseServerConfiguration,
   type EnvironmentInput,
 } from '@ibeseech/configuration/server';
+import type { AuthenticationEnvironment } from './provider-contract.js';
 
-export type AuthMethod = 'email' | 'facebook' | 'google' | 'phone';
-export type AuthPresentation = 'enabled' | 'disabled' | 'hidden';
-const allowedPresentation = new Set<AuthPresentation>([
-  'enabled',
-  'disabled',
-  'hidden',
-]);
+export type AuthenticationConfiguration =
+  | { password: false }
+  | {
+      password: true;
+      environment: AuthenticationEnvironment;
+      registrationRequested: boolean;
+      limit?: number;
+    };
 
-export function localPasswordAvailable(input: EnvironmentInput): boolean {
+export function authConfiguration(
+  input: EnvironmentInput,
+): AuthenticationConfiguration {
   const config = parseServerConfiguration(input);
   if (
     config.status !== 'ready' ||
-    config.application.environment !== 'local' ||
+    (config.application.environment !== 'local' &&
+      config.application.environment !== 'development') ||
     config.availability.emergencyWritesOff ||
-    input.PUBLIC_REGISTRATION_ALLOWED === 'true' ||
     config.issues.some(
       ({ variable }) =>
-        authenticationVariables.some((name) => name === variable) ||
+        authenticationVariables.some(
+          (name) => name !== 'PUBLIC_REGISTRATION_ALLOWED' && name === variable,
+        ) ||
         variable === 'SUPABASE_URL' ||
         variable === 'SUPABASE_PUBLISHABLE_KEY',
     )
   )
-    return false;
+    return { password: false };
   const auth = config.authentication;
-  return (
-    auth.emailAvailable &&
-    auth.passwordSigninAvailable &&
-    !auth.otpSigninAvailable &&
-    !auth.googleAvailable &&
-    !auth.phoneAvailable &&
-    !auth.phoneConfirmationAvailable
-  );
+  if (
+    !auth.emailAvailable ||
+    !auth.passwordSigninAvailable ||
+    auth.otpSigninAvailable
+  )
+    return { password: false };
+  return {
+    password: true,
+    environment: config.application.environment,
+    registrationRequested: config.registration.publicRegistrationRequested,
+    limit: config.registration.environmentMaximum,
+  };
 }
 
-export function presentation(
-  passwordAvailable: boolean,
-  requested: Readonly<Partial<Record<AuthMethod, AuthPresentation>>>,
+export function effectiveAvailability(
+  password: boolean,
+  registration: boolean,
 ) {
-  const describe = (method: AuthMethod, available: boolean) => {
-    const choice = requested[method] ?? (available ? 'enabled' : 'disabled');
-    return {
-      available,
-      presentation:
-        !allowedPresentation.has(choice) || choice === 'hidden'
-          ? 'hidden'
-          : choice === 'enabled' && available
-            ? 'enabled'
-            : 'disabled',
-    };
-  };
   return {
-    email: describe('email', passwordAvailable),
-    facebook: describe('facebook', false),
-    google: describe('google', false),
-    phone: describe('phone', false),
-    publicRegistrationAvailable: false,
+    email: password,
+    facebook: false,
+    google: false,
+    phone: false,
+    publicRegistrationAvailable: registration,
   };
 }
 

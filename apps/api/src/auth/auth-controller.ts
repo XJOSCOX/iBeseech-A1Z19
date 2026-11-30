@@ -14,30 +14,33 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { ApplicationError } from '../common/errors/application-error.js';
 import {
   authEmail,
-  localPasswordAvailable,
-  presentation,
-  type AuthMethod,
-  type AuthPresentation,
+  authConfiguration,
+  effectiveAvailability,
+  passwordCreationIssues,
+  type AuthenticationConfiguration,
 } from './auth-policy.js';
 import {
   MemberSessionService,
   safeAuthError,
 } from './member-session-service.js';
-import { isRecord } from './provider-contract.js';
+import { isRecord, uuidPattern } from './provider-contract.js';
+import type {
+  RegistrationInput,
+  RegistrationService,
+} from './registration-service.js';
 
 export const ISOLATED_AUTH = Symbol('ISOLATED_AUTH');
 export interface IsolatedAuthenticationOptions {
   readonly configuration: EnvironmentInput;
   readonly sessions: MemberSessionService;
-  readonly presentation?: Readonly<
-    Partial<Record<AuthMethod, AuthPresentation>>
-  >;
+  readonly registration?: RegistrationService;
 }
 
 const budgets = {
   availability: [60, 8],
   email: [20, 4],
   password: [8, 2],
+  register: [10, 2],
   restore: [30, 4],
   refresh: [20, 4],
   status: [30, 4],
@@ -70,9 +73,59 @@ function bearer(request: FastifyRequest): string {
   return match[1];
 }
 
+function parseRegistration(body: unknown): RegistrationInput {
+  if (!isRecord(body) || Object.keys(body).length !== 6) {
+    throw new ApplicationError('VALIDATION_FAILED', {
+      validationSection: 'body',
+    });
+  }
+  const { operationId, password, confirmation, language, evidence } = body;
+  const email = authEmail(body.email);
+  if (
+    typeof operationId !== 'string' ||
+    !uuidPattern.test(operationId) ||
+    !email ||
+    typeof password !== 'string' ||
+    typeof confirmation !== 'string' ||
+    passwordCreationIssues(password, confirmation).length ||
+    typeof language !== 'string' ||
+    !/^[a-zA-Z0-9-]{2,35}$/.test(language) ||
+    !Array.isArray(evidence) ||
+    evidence.length === 0 ||
+    evidence.length > 16
+  ) {
+    throw new ApplicationError('VALIDATION_FAILED', {
+      validationSection: 'body',
+    });
+  }
+  const receipts = evidence.map<RegistrationInput['evidence'][number]>(
+    (value: unknown) => {
+      if (
+        !isRecord(value) ||
+        Object.keys(value).length !== 3 ||
+        typeof value.referenceId !== 'string' ||
+        !uuidPattern.test(value.referenceId) ||
+        typeof value.digest !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(value.digest) ||
+        (value.kind !== 'ACCEPTANCE' && value.kind !== 'ACKNOWLEDGMENT')
+      ) {
+        throw new ApplicationError('VALIDATION_FAILED', {
+          validationSection: 'body',
+        });
+      }
+      return {
+        referenceId: value.referenceId,
+        digest: value.digest,
+        kind: value.kind,
+      };
+    },
+  );
+  return { operationId, email, password, language, evidence: receipts };
+}
+
 @Controller('auth')
 export class AuthController {
-  private readonly enabled: boolean;
+  private readonly policy: AuthenticationConfiguration;
   private readonly counters = new Map<
     Operation,
     { until: number; used: number; active: number }
@@ -82,9 +135,28 @@ export class AuthController {
     @Inject(ISOLATED_AUTH)
     private readonly options: IsolatedAuthenticationOptions,
   ) {
-    this.enabled = localPasswordAvailable(options.configuration);
+    this.policy = authConfiguration(options.configuration);
   }
 
+  private registration() {
+    const { policy } = this;
+    const service = this.options.registration;
+    if (
+      policy.password &&
+      policy.registrationRequested &&
+      policy.limit !== undefined &&
+      service?.appliesTo(policy.environment, policy.limit)
+    )
+      return service;
+  }
+
+  private async registrationAvailable() {
+    return (
+      (await this.registration()
+        ?.offered()
+        .catch(() => false)) ?? false
+    );
+  }
   private async execute<T>(
     operation: Operation,
     request: FastifyRequest,
@@ -98,6 +170,7 @@ export class AuthController {
       request.body !== undefined &&
       operation !== 'email' &&
       operation !== 'password' &&
+      operation !== 'register' &&
       operation !== 'refresh'
     )
       throw new ApplicationError('VALIDATION_FAILED', {
@@ -125,7 +198,7 @@ export class AuthController {
     const normalizeDenial = operation === 'password';
     try {
       if (
-        !this.enabled &&
+        !this.policy.password &&
         operation !== 'availability' &&
         operation !== 'email'
       )
@@ -153,7 +226,9 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     return this.execute('availability', request, reply, () =>
-      presentation(this.enabled, this.options.presentation ?? {}),
+      this.registrationAvailable().then((available) =>
+        effectiveAvailability(this.policy.password, available),
+      ),
     );
   }
 
@@ -164,15 +239,42 @@ export class AuthController {
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    return this.execute('email', request, reply, () => {
+    return this.execute('email', request, reply, async () => {
       if (!authEmail(exactBody(body, ['email']).email)) {
         throw new ApplicationError('VALIDATION_FAILED', {
           validationSection: 'body',
         });
       }
-      return this.enabled
-        ? { next: 'password', messageKey: 'auth.continue_with_password' }
+      return this.policy.password
+        ? {
+            next: 'credentials',
+            signInAvailable: true,
+            registrationAvailable: await this.registrationAvailable(),
+            messageKey: 'auth.continue_with_email',
+          }
         : { next: 'unavailable', messageKey: 'auth.registration_unavailable' };
+    });
+  }
+
+  @Post('register')
+  @HttpCode(202)
+  register(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute('register', request, reply, async () => {
+      const service = this.registration();
+      if (!service) throw new ApplicationError('REGISTRATION_UNAVAILABLE');
+      const input = parseRegistration(body);
+      const start = performance.now();
+      const { completion } = await service.start(input);
+      // A committed reservation is the receipt boundary. Provider timing
+      // and identity outcomes never choose the HTTP success path.
+      void completion?.catch(() => undefined);
+      const remaining = 3000 - (performance.now() - start);
+      if (remaining > 0) await wait(remaining);
+      return { messageKey: 'auth.registration_received' };
     });
   }
 

@@ -1,3 +1,5 @@
 # Database migrations
 
 This directory is the authoritative history for reviewed iBeseech database migrations. P4-T002 introduces the account, identity and admission migration. It has only been applied in a disposable local fixture. Hosted application requires a separate task and approval. [Schema and recovery](../../docs/P4_ACCOUNT_IDENTITY_ADMISSION_FOUNDATION.md). Follow the [database workflow](../../docs/PRISMA_DATABASE_SETUP.md#migration-workflow).
+
+P4-T003A appends `20261129000200_configurable_registration_sessions`. Preserve the accepted T002 migration. This upgrade removes fixed admission slots and adds reservation, audit and durable session state. Hosted execution needs separately approved T005 scope. [Upgrade and recovery](../../docs/P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md#database-upgrade).

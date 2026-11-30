@@ -181,6 +181,11 @@ Status: Planning baseline v1.0 — P0.1–P0.10 owner confirmations recorded 202
 
 | D169 | Accept and close P4-T003 | Explicit owner acceptance on 2026-11-29 after ChatGPT accepted the task documentation within its original isolated scope at 6693fda52b133e3b837fd8fa8a0dcf7d7e1dc789. Managed provider enforcement remains unverified. [Completed task](Tasks/Completed/P4-T003.md). |
 
+| D170 | Require production-oriented shared application logic | Owner-approved 2026-11-29. Build once, configure per environment, activate when ready. Use typed server configuration, shared business logic and isolated provider infrastructure. Preserve protected rules, D156 and D157. No deployment or activation follows. |
+| D171 | Supersede fixed tester identities and slots with configurable registration | Owner-approved 2026-11-29. Allow separately authorized Development application self-registration with initial PUBLIC_REGISTRATION_ALLOWED=true and LIMIT_USER=2. Supersedes fixed identity, two-slot and ordinary preprovisioning requirements in D097, D129, D159, D163 and their related specifications where applicable. Preserve D098, D167 and live activation gates. |
+| D172 | Use effective authentication availability for automatic visibility | Owner-approved 2026-11-29. Supersede independent three-state and preview presentation requirements for the future T004 integration. Show only implemented, authorized and effectively available methods. Email password and OTP are mutually exclusive until explicitly approved otherwise. Keep D157 Production password prohibition. |
+| D173 | Individually authorize P4-T003A and insert it before T004 | Owner-approved 2026-11-29. After verified D169 closure, authorize isolated backend and migration changes for configurable registration and durable application session custody on disposable PostgreSQL. P4 has twelve tasks and T004 depends on accepted T003A. No hosted access, activation, Android work or T004 registration. [Task](Tasks/In%20Progress/P4-T003A.md). |
+
 Record approver, date, rationale and superseded decision for each change.
 
 ## Revised governance confirmation

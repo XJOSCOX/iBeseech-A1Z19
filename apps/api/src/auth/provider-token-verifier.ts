@@ -3,6 +3,7 @@ import {
   isRecord,
   ProviderFailure,
   uuidPattern,
+  type AuthenticationEnvironment,
   type ProviderIdentity,
 } from './provider-contract.js';
 
@@ -13,6 +14,8 @@ export interface LocalTokenPolicy {
   readonly audience: string;
   readonly algorithms: readonly Algorithm[];
   readonly clockSkewSeconds: number;
+  readonly environment?: AuthenticationEnvironment;
+  readonly environmentClaim?: string;
 }
 
 const encoded = /^[A-Za-z0-9_-]+$/;
@@ -203,7 +206,9 @@ export class LocalProviderTokenVerifier {
     if (
       iss !== this.policy.issuer ||
       audience !== this.policy.audience ||
-      claims.fixture_environment !== 'local' ||
+      (this.policy.environmentClaim !== undefined &&
+        claims[this.policy.environmentClaim] !==
+          (this.policy.environment ?? 'local')) ||
       claims.is_anonymous !== false ||
       typeof exp !== 'number' ||
       !Number.isSafeInteger(exp) ||
@@ -232,7 +237,7 @@ export class LocalProviderTokenVerifier {
       issuer: this.policy.issuer,
       subject: sub,
       providerSessionId: session_id,
-      environment: 'local',
+      environment: this.policy.environment ?? 'local',
       method: 'PASSWORD',
       expiresAt: exp * 1000,
     };
