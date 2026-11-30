@@ -70,3 +70,19 @@ No diagnostic probes were sent in the initial window. The remaining time did not
 The owner supplied logs showing a successful TypeScript build, Prisma Client 7.10.1 generation, `WEB_CONCURRENCY=1`, Development startup, database connection and a live listener. The excerpt contains no checkout line. The owner confirmed the Windows workstation is on Wi-Fi and the cellular hotspot is ready. The refreshed private profile preserves the exact approved SHA and all existing values except the diagnostic deadline, now 2026-11-30T18:14:28Z. Application flags and ingress remain disabled. The previous window consumed zero probes.
 
 For this refresh, edit only `INGRESS_DIAGNOSTICS_EXPIRES_AT` on the existing service and select **Save and deploy**. This applies the environment update using the existing build. **Restart service** preserves the currently deployed environment, even after **Save only**. Verify the exact deploy card and refreshed deadline before releasing the staged runner. No Render environment change or live diagnostic result was independently observed at this checkpoint. [Render environment save options](https://render.com/docs/configure-environment-variables#setting-environment-variables) · [Render service restart semantics](https://render.com/docs/deploys#restarting-a-service)
+
+
+### Live result and containment
+
+The owner confirmed that the environment-only deployment showed the exact approved SHA and refreshed expiry. The supplied logs showed `WEB_CONCURRENCY=1`, Development startup at 18:03:08.436 UTC, database connected at 18:03:11.459 UTC, HTTP listening at 18:03:11.528 UTC, and a Live service. Independent HTTPS health, liveness, readiness and disabled availability checks passed on both approved hostnames.
+
+| Diagnostic request | Actual result |
+| --- | --- |
+| Wi-Fi, canonical hostname, clean request | HTTP 200 with one trusted edge field, accepted attribution and a match to independently checked Wi-Fi egress. |
+| Wi-Fi, canonical hostname, conflicting caller-supplied forwarding fields | HTTP 403 with no application request ID or process marker. The runner could not independently attribute the rejection to the managed edge. |
+
+The runner stopped after two of the 18 authorized requests, as required for an uncorrelated rejection. No fallback attribution, duplicate or list-header checks, cellular probes or shared per-client rate-limit checks ran. Treat the 403 as an unresolved correlation result. Live verification of managed overwrite and fail-closed handling remains incomplete.
+
+The private Render profile was returned to diagnostics disabled with the expiry cleared. Its protected credentials, approved revision and disabled application flags were preserved. The operator credential remains private locally. The owner was asked to set diagnostics false, explicitly remove the hosted expiry and operator credential, then use **Save and deploy** on the same build. Until that owner operation is confirmed, the previous absolute expiration remains the automatic shutdown boundary. No ingress selector, hosted admission flag or application activation flag was changed. P4-T007 remains In Progress.
+
+A subsequent bounded verification should retain non-sensitive provider correlation identifiers for an upstream rejection and corroborate that it did not reach the application. Continue only with a fully attributable test matrix. The earlier clean result is useful evidence for one hostname and one network.
