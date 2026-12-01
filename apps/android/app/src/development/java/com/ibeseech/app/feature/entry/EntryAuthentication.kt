@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,10 +97,16 @@ internal fun LoginPreview(
     val keyboard = LocalSoftwareKeyboardController.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
+    val expectedSessionId = sessionId
     val onboarding =
-        remember(sessions, sessionId) {
-            if (sessions != null && sessionId != null) OnboardingEditor(sessions::onboarding) else null
+        remember(sessions, expectedSessionId) {
+            if (sessions != null && expectedSessionId != null) {
+                OnboardingEditor { mutation -> sessions.onboarding(expectedSessionId, mutation) }
+            } else {
+                null
+            }
         }
+    val onboardingScope = key(onboarding) { rememberCoroutineScope() }
 
     fun verified(session: ActiveSession) {
         if (sessionId != session.sessionId) openOnboarding = true
@@ -288,7 +295,7 @@ internal fun LoginPreview(
                 restoring = true
                 restoreAttempt++
             },
-            scope = scope,
+            scope = onboardingScope,
         )
         return
     }

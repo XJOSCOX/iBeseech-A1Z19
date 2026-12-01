@@ -156,9 +156,13 @@ internal class EntrySessions(
             }
         }
 
-    suspend fun onboarding(mutation: OnboardingMutation? = null): OnboardingDraft =
+    suspend fun onboarding(
+        expectedSessionId: String,
+        mutation: OnboardingMutation? = null,
+    ): OnboardingDraft =
         serialized {
-            val stored = storage.read() ?: throw AuthException(AuthFailure.SessionEnded)
+            val stored = storage.read()
+            if (stored == null || stored.sessionId != expectedSessionId) throw AuthException(AuthFailure.SessionEnded)
             val credentials =
                 try {
                     current(stored)

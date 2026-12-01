@@ -1,66 +1,17 @@
-import { createHash } from 'node:crypto';
 import type { DatabaseConnection } from '@ibeseech/database';
 import { ApplicationError } from '../common/errors/application-error.js';
 import { isRecord, uuidPattern } from './provider-contract.js';
 
 const requirementsVersion = 1;
-const text = (key: string, max: number, required = false) => ({
-  key,
-  max,
-  required,
-});
-const choice = (key: string, options: readonly string[], required = false) => ({
-  ...text(key, 64, required),
-  options,
-});
-const fields: readonly {
+const unsupportedJsonbText = (value: string) =>
+  value.includes('\0') || /[\uD800-\uDFFF]/u.test(value);
+interface FieldDefinition {
   key: string;
   max: number;
   required: boolean;
   options?: readonly string[];
-}[] = [
-  text('firstName', 80, true),
-  text('sex', 80, true),
-  text('birthDate', 10, true),
-  choice('datingPreference', ['men', 'women', 'both'], true),
-  text('religion', 100),
-  choice(
-    'relationshipIntentions',
-    [
-      'marriage',
-      'life_partner',
-      'long_term',
-      'short_term',
-      'casual',
-      'friendship',
-      'exploring',
-      'undecided',
-    ],
-    true,
-  ),
-  text('educationLevel', 100),
-  text('school', 160),
-  text('occupation', 160),
-  text('smoking', 80),
-  text('drinking', 80),
-  choice('relationshipStructure', [
-    'monogamous',
-    'non_monogamous',
-    'open',
-    'polyamorous',
-    'undecided',
-  ]),
-  text('height', 30),
-  text('children', 100),
-  text('familyPlans', 100),
-  text('languages', 240),
-  text('interests', 400),
-  text('biography', 1500),
-  ...Array.from({ length: 5 }, (_, index) => text('prompt' + (index + 1), 350)),
-  text('preferredAgeRange', 24),
-  text('preferredDistance', 40),
-];
-const byKey = new Map(fields.map((field) => [field.key, field]));
+}
+
 type Answers = Record<string, string | null>;
 
 export function ageOn(birthday: string, now: Date): number | null {
@@ -85,7 +36,7 @@ function invalid(): never {
   });
 }
 
-export function parseDraftMutation(body: unknown, now: Date = new Date()) {
+export function parseDraftMutation(body: unknown) {
   if (!isRecord(body) || Object.keys(body).length !== 5) invalid();
   const { operationId, revision, version, field, value } = body;
   if (
@@ -99,46 +50,15 @@ export function parseDraftMutation(body: unknown, now: Date = new Date()) {
     typeof field !== 'string'
   )
     invalid();
-  const definition = byKey.get(field);
+  if (value !== null && typeof value !== 'string') invalid();
+  // Reject transport values PostgreSQL cannot represent as JSONB strings.
+  const answer = value?.trim() ?? null;
   if (
-    !definition ||
-    (value === null && definition.required) ||
-    (value !== null && typeof value !== 'string')
+    unsupportedJsonbText(field) ||
+    (answer !== null && unsupportedJsonbText(answer))
   )
     invalid();
-  const answer = value?.trim() ?? null;
-  if (answer !== null) {
-    if (
-      !answer ||
-      Array.from(answer).length > definition.max ||
-      Array.from(answer).some((character) => {
-        const code = character.charCodeAt(0);
-        return (
-          (code < 32 && !['\t', '\n', '\r'].includes(character)) || code === 127
-        );
-      }) ||
-      (definition.options && !definition.options.includes(answer))
-    )
-      invalid();
-    if (field === 'birthDate') {
-      const age = ageOn(answer, now);
-      if (age === null) invalid();
-      if (age < 18) throw new ApplicationError('ONBOARDING_AGE_REQUIRED');
-    }
-    if (field === 'preferredAgeRange') {
-      const bounds = /^(\d{2,4})\s*-\s*(\d{2,4})$/.exec(answer);
-      if (
-        !bounds ||
-        Number(bounds[1]) < 18 ||
-        Number(bounds[1]) > Number(bounds[2])
-      )
-        invalid();
-    }
-  }
-  const fingerprint = createHash('sha256')
-    .update(JSON.stringify([version, revision, field, answer]))
-    .digest('hex');
-  return { operationId, revision, fingerprint, patch: { [field]: answer } };
+  return { operationId, revision, patch: { [field]: answer } };
 }
 
 interface Owner {
@@ -155,27 +75,36 @@ export class OnboardingDrafts {
     const [row] = await this.client().$queryRaw<
       {
         result:
-          | { outcome: 'ok'; revision: number; answers: Answers }
-          | { outcome: 'denied' | 'conflict' };
+          | {
+              outcome: 'ok';
+              revision: number;
+              answers: Answers;
+              fields: FieldDefinition[];
+            }
+          | { outcome: 'denied' | 'conflict' | 'invalid' | 'age_required' };
       }[]
     >`
       SELECT ibeseech.onboarding_draft(
         ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
         ${requirementsVersion}::integer,${mutation?.operationId ?? null}::uuid,${mutation?.revision ?? null}::integer,
-        ${mutation?.fingerprint ?? null}::text,${mutation ? JSON.stringify(mutation.patch) : null}::jsonb
+        ${mutation ? JSON.stringify(mutation.patch) : null}::jsonb
       ) AS result
     `;
     const result = row?.result;
     if (!result || result.outcome === 'denied')
       throw new ApplicationError('AUTHENTICATION_REQUIRED');
+    if (result.outcome === 'invalid') invalid();
+    if (result.outcome === 'age_required')
+      throw new ApplicationError('ONBOARDING_AGE_REQUIRED');
     if (result.outcome !== 'ok') throw new ApplicationError('CONFLICT');
-    return draftView(result.revision, result.answers);
+    return draftView(result.revision, result.answers, result.fields);
   }
 }
 
 export function draftView(
   revision: number,
   answers: Answers,
+  fields: readonly FieldDefinition[],
   now: Date = new Date(),
 ) {
   const age = answers.birthDate ? ageOn(answers.birthDate, now) : null;

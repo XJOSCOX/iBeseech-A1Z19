@@ -8,11 +8,16 @@ import com.ibeseech.app.feature.entry.Availability
 import com.ibeseech.app.feature.entry.EmailContinuation
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.OnboardingDraft
+import com.ibeseech.app.feature.entry.OnboardingField
+import com.ibeseech.app.feature.entry.OnboardingMutation
+import com.ibeseech.app.feature.entry.OnboardingProgress
 import com.ibeseech.app.feature.entry.PasswordRequirement
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.unmetPasswordRequirements
 import com.ibeseech.app.feature.entry.validEntryEmail
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -134,6 +139,53 @@ class EntryAuthTest {
     }
 
     @Test
+    fun delayedOnboardingReadAndWriteCannotUseReplacementSession() =
+        runBlocking {
+            val api = AuthFixture()
+            val first = api.current
+            val storage = MemoryStorage(first)
+            val sessions = EntrySessions(api, storage)
+            val delayed = CompletableDeferred<Unit>()
+            val change =
+                OnboardingMutation(UUID.randomUUID().toString(), version = 1, revision = 0, field = "firstName", value = "Synthetic")
+            val oldEditor =
+                async {
+                    delayed.await()
+                    listOf(null, change).map { mutation ->
+                        (runCatching { sessions.onboarding(first.sessionId, mutation) }.exceptionOrNull() as AuthException).reason
+                    }
+                }
+            api.current =
+                first.copy(
+                    sessionId = UUID.randomUUID().toString(),
+                    accessToken = "replacement-access",
+                    refreshToken = "replacement-refresh",
+                )
+            sessions.signIn("other@example.test", "Synthetic")
+            delayed.complete(Unit)
+
+            assertEquals(listOf(AuthFailure.SessionEnded, AuthFailure.SessionEnded), oldEditor.await())
+            assertTrue(api.onboardingCalls.isEmpty())
+            assertEquals(0, api.refreshes)
+            assertEquals(api.current, storage.record)
+            sessions.onboarding(api.current.sessionId, change)
+            assertEquals(listOf(api.current.accessToken to change), api.onboardingCalls)
+        }
+
+    @Test
+    fun onboardingUsesRotatedAccessForTheSameSession() =
+        runBlocking {
+            val api = AuthFixture()
+            val initial = api.current
+            val storage = MemoryStorage(initial.copy(accessExpiresAt = Instant.now().minusSeconds(2).toString()))
+            val sessions = EntrySessions(api, storage)
+            sessions.onboarding(initial.sessionId)
+            assertEquals(1, api.refreshes)
+            assertEquals(listOf(api.current.accessToken to null), api.onboardingCalls)
+            assertEquals(initial.sessionId, storage.record?.sessionId)
+        }
+
+    @Test
     fun backendOutagePreservesExpiredAccessUntilSafeRotation() =
         runBlocking {
             val api = AuthFixture().apply { outage = AuthFailure.Unavailable }
@@ -192,6 +244,25 @@ class EntryAuthTest {
         var routing = AccountRouting.Member
         var refreshes = 0
         val signOuts = mutableListOf<Boolean>()
+        val onboardingCalls = mutableListOf<Pair<String, OnboardingMutation?>>()
+
+        override fun onboarding(access: String): OnboardingDraft = onboardingResult(access, null)
+
+        override fun saveOnboarding(
+            access: String,
+            mutation: OnboardingMutation,
+        ): OnboardingDraft = onboardingResult(access, mutation)
+
+        private fun onboardingResult(
+            access: String,
+            mutation: OnboardingMutation?,
+        ): OnboardingDraft {
+            onboardingCalls.add(access to mutation)
+            val fields = listOf(OnboardingField("firstName", 80, true))
+            val answers = if (mutation == null) emptyMap() else mapOf(mutation.field to mutation.value)
+            val next = fields.firstOrNull { it.key !in answers }?.key
+            return OnboardingDraft(1, answers.size, fields, answers, OnboardingProgress(answers.size, fields.size, next, false))
+        }
 
         override fun availability() = Availability(true, false, false, false, false)
 

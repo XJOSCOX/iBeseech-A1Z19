@@ -12,6 +12,11 @@ import { versionPayload } from '../dist/version.js';
 import { fixtureConfig } from './fixtures/password-fixture.mjs';
 
 const now = new Date('2026-03-01T00:00:00Z');
+const fields = [
+  { key: 'firstName', max: 80, required: true },
+  { key: 'birthDate', max: 10, required: true },
+  { key: 'religion', max: 100, required: false },
+];
 const edit = (field, value, extra = {}) => ({
   operationId: randomUUID(),
   revision: 0,
@@ -28,51 +33,32 @@ test('age uses server UTC dates, rejects impossible dates and handles leap-day b
   assert.equal(ageOn('2007-02-29', now), null);
   assert.equal(ageOn('2026-03-02', now), null);
   assert.equal(ageOn('1900-01-01', now), 126);
-  assert.throws(
-    () => parseDraftMutation(edit('birthDate', '2009-03-01'), now),
-    { code: 'ONBOARDING_AGE_REQUIRED' },
-  );
 });
 
-test('only declared fields can change and publication remains blocked after answering every question', () => {
+test('validates the mutation envelope and projects only the server-provided field policy', () => {
   assert.deepEqual(parseDraftMutation(edit('religion', null)).patch, {
     religion: null,
   });
-  assert.throws(() => parseDraftMutation(edit('firstName', null)), {
+  assert.deepEqual(parseDraftMutation(edit('firstName', ' Synthetic ')).patch, {
+    firstName: 'Synthetic',
+  });
+  assert.throws(() => parseDraftMutation(edit('firstName', 42)), {
     code: 'VALIDATION_FAILED',
   });
-  assert.throws(() => parseDraftMutation(edit('datingPreference', 'invalid')), {
-    code: 'VALIDATION_FAILED',
-  });
-  for (const field of [
-    'accountId',
-    'eligible',
-    'genderIdentity',
-    'verification',
-    'datingLocation',
-  ]) {
-    assert.throws(() => parseDraftMutation(edit(field, 'synthetic')), {
+  assert.throws(
+    () => parseDraftMutation(edit('firstName', 'x' + String.fromCharCode(0))),
+    {
       code: 'VALIDATION_FAILED',
-    });
-  }
+    },
+  );
   assert.throws(
     () => parseDraftMutation(edit('firstName', 'A', { version: 0 })),
     { code: 'VALIDATION_FAILED' },
   );
-  const payload = edit('firstName', 'Synthetic');
-  assert.equal(
-    parseDraftMutation(payload).fingerprint,
-    parseDraftMutation(payload).fingerprint,
-  );
-  const first = draftView(0, {}, now);
   const complete = draftView(
-    1,
-    Object.fromEntries(
-      first.fields.map(({ key, required }) => [
-        key,
-        key === 'birthDate' ? '2008-02-29' : required ? 'synthetic' : null,
-      ]),
-    ),
+    3,
+    { birthDate: '2008-02-29', firstName: 'Synthetic', religion: null },
+    fields,
     now,
   );
   assert.equal(complete.progress.nextField, null);
@@ -139,6 +125,7 @@ test('version is public without database work and reports only trusted Developme
 
 test('authenticated onboarding forwards only the verified owner session and never accepts an account selector', async (t) => {
   const queries = [];
+  let outcome = 'ok';
   const owner = {
     accountId: randomUUID(),
     id: randomUUID(),
@@ -155,9 +142,10 @@ test('authenticated onboarding forwards only the verified owner session and neve
           return [
             {
               result: {
-                outcome: 'ok',
+                outcome,
                 revision: 1,
                 answers: { firstName: 'Synthetic' },
+                fields,
               },
             },
           ];
@@ -202,4 +190,19 @@ test('authenticated onboarding forwards only the verified owner session and neve
   });
   assert.equal(wrong.statusCode, 400);
   assert.equal(queries.length, 1);
+  assert.equal(queries[0].length, 8);
+  for (const [rejected, statusCode] of [
+    ['invalid', 400],
+    ['age_required', 400],
+    ['conflict', 409],
+  ]) {
+    outcome = rejected;
+    const response = await http.inject({
+      method: 'POST',
+      url: '/auth/onboarding',
+      headers,
+      payload: edit('firstName', 'Synthetic'),
+    });
+    assert.equal(response.statusCode, statusCode);
+  }
 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawn } from 'node:child_process';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import process from 'node:process';
 import { test } from 'node:test';
@@ -36,6 +36,11 @@ const databaseMigrations = new URL(
   '../../../database/migrations/',
   import.meta.url,
 );
+const legacyOperation = randomUUID();
+const legacyAnswer = 'Synthetic \u201clegacy\u201d "quoted"';
+const legacyFingerprint = createHash('sha256')
+  .update(JSON.stringify([1, 0, 'firstName', legacyAnswer]))
+  .digest('hex');
 const migrations = readdirSync(databaseMigrations)
   .filter((name) => /^\d{14}_/.test(name))
   .sort()
@@ -163,7 +168,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 8);
+        assert.equal(migrations.length, 9);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -254,8 +259,27 @@ test(
           const before = psql(upgrade, existingData);
           psql(
             upgrade,
-            'SET ROLE ibeseech_migrator;\n' + migrations.slice(3).join('\n'),
+            'SET ROLE ibeseech_migrator;\n' +
+              migrations.slice(3, -1).join('\n'),
           );
+          psql(
+            upgrade,
+            `
+            SET ROLE ibeseech_migrator;
+            WITH seeded_profile AS (
+              INSERT INTO ibeseech.member_profiles(account_id)
+              SELECT account_id FROM ibeseech.account_sessions ORDER BY id DESC LIMIT 1
+              RETURNING id
+            ), seeded_draft AS (
+              INSERT INTO ibeseech.onboarding_drafts(profile_id,revision,requirements_version,answers)
+              SELECT id,1,1,jsonb_build_object('firstName','${legacyAnswer}'::text) FROM seeded_profile
+              RETURNING profile_id
+            )
+            INSERT INTO ibeseech.onboarding_writes(profile_id,operation_id,fingerprint,revision)
+            SELECT profile_id,'${legacyOperation}','${legacyFingerprint}',1 FROM seeded_draft;
+            `,
+          );
+          psql(upgrade, 'SET ROLE ibeseech_migrator;\n' + migrations.at(-1));
           assert.equal(psql(upgrade, existingData), before);
           assert.equal(
             psql(
@@ -331,28 +355,94 @@ test(
               operation = null,
               revision = null,
               patch = null,
-              fingerprint = 'a'.repeat(64),
               connection = client,
+              version = 1,
             ) => {
               const { rows } = await connection.query(
-                "SELECT ibeseech.onboarding_draft($1,$2,$3,'development',1,$4,$5,$6,$7) AS draft",
+                "SELECT ibeseech.onboarding_draft($1,$2,$3,'development',$4,$5,$6,$7) AS draft",
                 [
                   account,
                   session.id,
                   session.access_digest,
+                  version,
                   operation,
                   revision,
-                  fingerprint,
-                  patch,
+                  patch === null ? null : JSON.stringify(patch),
                 ],
               );
               return rows[0].draft;
             };
-            assert.deepEqual(await call(one), {
-              outcome: 'ok',
-              revision: 0,
-              answers: {},
-            });
+            const initial = await call(one);
+            assert.equal(initial.outcome, 'ok');
+            assert.equal(initial.revision, 0);
+            assert.deepEqual(initial.answers, {});
+            assert.equal(initial.fields.length, 25);
+            assert.equal(initial.fields[0].key, 'firstName');
+
+            // Exercise the trusted SQL entry point directly as the runtime role.
+            assert.equal(
+              (
+                await call(one, one.account_id, null, 0, {
+                  firstName: 'Invalid',
+                })
+              ).outcome,
+              'invalid',
+            );
+            assert.equal(
+              (
+                await call(one, one.account_id, randomUUID(), -1, {
+                  firstName: 'Invalid',
+                })
+              ).outcome,
+              'invalid',
+            );
+            assert.equal(
+              (await call(one, one.account_id, null, null, null, client, 2))
+                .outcome,
+              'invalid',
+            );
+            for (const patch of [
+              null,
+              [],
+              {},
+              { firstName: 'Synthetic', religion: null },
+              { eligibility: 'complete' },
+              { firstName: null },
+              { firstName: true },
+              { firstName: ' ' },
+              { firstName: 'x'.repeat(81) },
+              { firstName: 'Invalid' + String.fromCharCode(1) },
+              { datingPreference: 'unknown' },
+              { preferredAgeRange: '17-30' },
+              { preferredAgeRange: '45-25' },
+              { birthDate: '2007-02-29' },
+            ]) {
+              assert.equal(
+                (await call(one, one.account_id, randomUUID(), 0, patch))
+                  .outcome,
+                'invalid',
+              );
+            }
+            const underage = new Date(Date.now() - 86_400_000)
+              .toISOString()
+              .slice(0, 10);
+            assert.equal(
+              (
+                await call(one, one.account_id, randomUUID(), 0, {
+                  birthDate: underage,
+                })
+              ).outcome,
+              'age_required',
+            );
+            assert.deepEqual(await call(one), initial);
+            assert.equal(
+              (
+                await call(two, two.account_id, legacyOperation, 0, {
+                  firstName: legacyAnswer,
+                })
+              ).revision,
+              1,
+            );
             await assert.rejects(
               client.query('SELECT answers FROM ibeseech.onboarding_drafts'),
               { code: '42501' },
@@ -365,6 +455,7 @@ test(
               outcome: 'ok',
               revision: 1,
               answers: { firstName: 'Synthetic' },
+              fields: initial.fields,
             });
             assert.deepEqual(
               await call(one, one.account_id, operation, 0, {
@@ -374,14 +465,17 @@ test(
             );
             assert.equal(
               (
-                await call(
-                  one,
-                  one.account_id,
-                  operation,
-                  0,
-                  { firstName: 'Changed' },
-                  'c'.repeat(64),
-                )
+                await call(one, one.account_id, operation, 1, {
+                  firstName: 'Synthetic',
+                })
+              ).outcome,
+              'conflict',
+            );
+            assert.equal(
+              (
+                await call(one, one.account_id, operation, 0, {
+                  firstName: 'Changed',
+                })
               ).outcome,
               'conflict',
             );
@@ -394,15 +488,12 @@ test(
               'conflict',
             );
             assert.equal((await call(one, two.account_id)).outcome, 'denied');
-            assert.deepEqual((await call(two)).answers, {});
-            const second = await call(
-              one,
-              one.account_id,
-              randomUUID(),
-              1,
-              { religion: null },
-              'b'.repeat(64),
-            );
+            assert.deepEqual((await call(two)).answers, {
+              firstName: legacyAnswer,
+            });
+            const second = await call(one, one.account_id, randomUUID(), 1, {
+              religion: null,
+            });
             assert.equal(second.revision, 2);
             assert.deepEqual(await call(one), second);
             assert.equal(
@@ -434,7 +525,6 @@ test(
                 randomUUID(),
                 2,
                 { school: 'Concurrent edit' },
-                'd'.repeat(64),
                 competing,
               );
               await delay(25);
@@ -449,6 +539,14 @@ test(
               await competing.end();
             }
             await client.query('RESET ROLE');
+            const {
+              rows: [state],
+            } = await client.query(
+              `SELECT count(*)::integer AS profiles,
+                (SELECT count(*)::integer FROM ibeseech.onboarding_writes) AS receipts
+                FROM ibeseech.member_profiles`,
+            );
+            assert.deepEqual(state, { profiles: 2, receipts: 4 });
             await client.query(
               "UPDATE ibeseech.accounts SET lifecycle='SUSPENDED' WHERE id=$1",
               [one.account_id],
