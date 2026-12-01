@@ -1,6 +1,6 @@
 # P6 Development rollout preflight
 
-Status as of November 30, 2026 (America/Chicago). This records read-only hosted verification and disposable local rehearsal under D219, D221 and D223. Hosted execution approval remains pending. No migration, provider setting, media activation, deploy or purchase took place in the hosted environment.
+Status as of November 30, 2026 (America/Chicago). The historical preflight evidence below records the review baseline. The [D227 execution record](#d227-database-rollout-results) records the completed database rollout. Render deployment and physical-device verification remain pending.
 
 ## Exact revisions and hosted state
 
@@ -65,9 +65,9 @@ A disposable Debian 12 amd64 container installed Debian FFmpeg `7:5.1.9-0+deb12u
 
 ### Before hosted changes
 
-ChatGPT completed the independent implementation review of `96251561a0160144d09cc89fc71f15eb9e3607d9` and recommended acceptance within its reviewed scope. The owner will execute the dashboard steps in order during the consolidated rollout. Retain the owner-confirmed Render settings. [Review scope](Tasks/In%20Progress/P6-T006A.md#independent-implementation-review)
+ChatGPT completed the independent implementation review of `96251561a0160144d09cc89fc71f15eb9e3607d9` and recommended acceptance within its reviewed scope. The owner completed the Supabase dashboard setup before the D227 database rollout. The Render dashboard changes are prepared for the deployment window. Retain the owner-confirmed Render settings. [Review scope](Tasks/In%20Progress/P6-T006A.md#independent-implementation-review)
 
-### Supabase after review and explicit rollout authorization
+### Supabase procedure executed under D227
 
 1. Open **ibeseech-dev → Database → Extensions**, search for `postgis`, enable it, and select the existing `extensions` schema. If the UI cannot target that schema, the maintenance operator uses the SQL Editor with the exact `CREATE EXTENSION postgis WITH SCHEMA extensions;` command. Do not relocate an already-installed extension without review. Verify installed schema, version and enumerated privileges. The maintenance operator grants only `USAGE ON SCHEMA extensions TO ibeseech_migrator` if still absent. The member runtime uses the protected database functions. [Supabase PostGIS](https://supabase.com/docs/guides/database/extensions/postgis)
 2. The authorized maintenance operator creates `ibeseech_staff_runtime` using the NOLOGIN declaration in the [role prerequisite](../database/security/staff-runtime.sql). Leave its login, passwords, memberships and hosted Founder Center access disabled. Supply no staff or migration credential to Render.
@@ -109,3 +109,20 @@ Edit individual entries in **Environment**. Use **Save only**, where available, 
 | `LIMIT_USER`, `ADMIN_GATEWAY_ENABLED`, ingress diagnostics | Retain two, disabled and disabled respectively. Keep existing credentials and CA mount. |
 
 Set the Start Command to the [native media startup check](#ffmpeg-and-ffprobe) once configuration changes are authorized. Follow the [specific-commit rollout order](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md#verification-window-and-handoff) and check the deploy logs for both versions and the success line. Verify the new version/build and revision, health, protected account and media behavior, and physical Android scenarios in the consolidated checklist. If verification fails, clear the location pin, disable media and use the previous approved revision with its matching build guard and original Start Command. Rehearse and separately authorize any restore that would rewind application state. [Render Environment](https://render.com/docs/configure-environment-variables) · [Specific-commit deploys](https://render.com/docs/deploys#deploying-a-specific-commit)
+
+## D227 database rollout results
+
+Owner acceptance applies to exact candidate `96251561a0160144d09cc89fc71f15eb9e3607d9`, Version 1, Build 1. The following execution evidence is dated November 30, 2026 in America/Chicago. The machine timestamps below are UTC.
+
+| Check | Result |
+| --- | --- |
+| Supabase prerequisites | PostGIS 3.3.7 in `extensions`. Verified migration role ownership, TLS, schema usage and temporary table permission. The separate runtime role cannot read sealed custody or catalog tables directly. The NOLOGIN staff role has no usable role membership or direct account reads. Its only membership record is the automatic admin-only grant to `postgres`, with no inheritance or `SET ROLE`. The migration role can read the default extension reference and statistics metadata and has no provider-data table grants. |
+| Private Storage | Verified private bucket, 25 MiB limit, all five approved MIME types, no client policies on Storage objects or buckets, and authenticated S3 listing. The S3 project inventory showed only the approved empty bucket. An unauthenticated client listing returned no rows. No test objects were written. |
+| Encrypted recovery | DPAPI archive from a consistent snapshot at `2026-12-01T04:07:00.133Z`, 86,614 encrypted bytes, digest `4c8e826d30735a1cf281493633ea37573303026ec7c5424462a2f27fe014392d`. The network-isolated restore reproduced the original ledger and account aggregates. The application-only archive excluded provider schemas, current device location and location challenges. |
+| Prisma ledger | All 14 artifacts matched the exact candidate. Scoped pre-status reported three matching entries and eleven pending. One `migrate deploy` ran from `04:07:58.967Z` to `04:08:09.120Z` and exited 0. Post-status exited 0. The live ledger contains all 14 matching checksums, each with one applied step, completed and without rollback. |
+| Worldwide catalog | Imported as inactive, validated and activated in one transaction as `world-geonames-ne512-r1`. Verified 237,572 places across 246 geographic codes and 250 valid boundaries. Public coarse cells resolved in Austin, Tokyo and Hamilton. Auckland coastline and Pacific Ocean samples remained unresolved. Search returned targeted results for six cities on six continents. These were database checks using public reference samples. |
+| Database size | PostgreSQL reported 93,361,843 bytes for the database and 70,934,528 bytes for the three catalog relations, including indexes. |
+| Existing data | Preserved two active accounts, two separately verified Supabase Auth associations, six legal receipts and eleven session records, including three with sealed custody. Effective registration capacity remains two. Both current-location tables are empty, unlogged and under forced RLS. |
+| D189 and handoff | Set the catalog pin in both applicable private profiles and prepared the exact candidate guard in `.env.render`. The six owner-supplied media settings and all unrelated values were preserved. Both tracked templates already contain the matching names and safe defaults. The private files remain ignored and untracked. No Render configuration or deployment was changed. |
+
+The database is ready for the [Render dashboard sequence](#render-configuration-and-verification-after-prerequisites-pass). Use **Save only** for environment edits. Apply the FFmpeg and FFprobe Start Command in the deployment window. Leave Auto-Deploy Off and use the reviewed SHA when the owner proceeds with deployment. Real-device onboarding and hosted API/media verification remain pending.

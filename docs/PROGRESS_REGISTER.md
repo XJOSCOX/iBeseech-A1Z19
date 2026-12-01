@@ -270,3 +270,5 @@ The owner confirmed `LIMIT_USER=2` and Auto-Deploy Off in Render. ChatGPT accept
 Group C is Completed under D224. The owner accepted the independently reviewed T005 and T006 local baseline and its 304 passing checks. D225 establishes the standing functional engineering direction. D226 rejects Austin-only coverage and authorizes the worldwide P6 rollout correction before hosted review.
 
 D226 replaces the Austin-only proposal with worldwide reference coverage. ChatGPT recommended acceptance of the exact Version 1, Build 1 candidate within the reviewed scope. The consolidated rollout is ready to begin with owner-led Supabase prerequisites. [Worldwide correction and rollout evidence](Tasks/In%20Progress/P6-T006A.md) · [Consolidated preflight](P6_DEVELOPMENT_PREFLIGHT.md)
+
+Under D227 the owner accepted the worldwide candidate and authorized the Development database rollout. Prisma verified all 14 migration checksums. The worldwide catalog is active, and the two accounts, provider associations, legal receipts and session records were preserved. Render still awaits deployment. [Hosted database evidence](P6_DEVELOPMENT_PREFLIGHT.md#d227-database-rollout-results)
