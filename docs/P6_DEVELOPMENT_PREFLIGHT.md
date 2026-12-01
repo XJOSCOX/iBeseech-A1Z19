@@ -1,6 +1,6 @@
 # P6 Development rollout preflight
 
-Status as of November 30, 2026 (America/Chicago). This records read-only hosted verification and disposable local rehearsal under D219, D221 and D223. Final independent implementation review and hosted execution approval remain pending. No migration, provider setting, media activation, deploy or purchase took place in the hosted environment.
+Status as of November 30, 2026 (America/Chicago). This records read-only hosted verification and disposable local rehearsal under D219, D221 and D223. Hosted execution approval remains pending. No migration, provider setting, media activation, deploy or purchase took place in the hosted environment.
 
 ## Exact revisions and hosted state
 
@@ -9,11 +9,17 @@ Status as of November 30, 2026 (America/Chicago). This records read-only hosted 
 | T005 and functional candidate | `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`, iBeseech backend Version 1, Build 1. Authenticated GitHub lookup succeeded. [T005 commit](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/4c7a6fd3601cf2cec412ab6313d6cf2669373a48) |
 | T006 evidence | `3e114bc75e1e1a83c5f6847a79154e27c99fda7e`. Authenticated GitHub lookup succeeded, and the remote main reference matched this revision at preflight. The evidence commit carries documentation. [T006 commit](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/3e114bc75e1e1a83c5f6847a79154e27c99fda7e) |
 | Render | The authenticated Deploys dashboard showed `c4ce501e0863cddbd91307412ffe9e222844e141` Live, on Node Free. Canonical health, liveness, readiness and auth availability returned HTTP 200. `/version` returned HTTP 404 on the existing revision. Email was enabled and Google, Facebook and phone were disabled. [Render deployments](https://render.com/docs/deploys) |
-| Capacity | The private Render profile has `LIMIT_USER=2` and matches the verified runtime connection and Live deploy guard. The hosted admission row is Development with registration and password switches enabled and an operational maximum of 10,000. The effective cap is two with the intended Render value, and both slots are occupied. The live dashboard contained a masked `LIMIT_USER` entry. Its value remains to be confirmed by the owner. |
+| Capacity and deploy policy | The owner directly confirmed `LIMIT_USER=2` and Auto-Deploy **Off** in the Render dashboard. The private profile matches the verified runtime connection and Live deploy guard. The hosted admission row enables Development registration and passwords with an operational maximum of 10,000. The effective cap is two, and both slots are occupied. |
 | Accounts, associations and legal receipts | Two active accounts and two provider associations. Both associations matched existing Auth users in the expected project through two read-only Auth responses. Six legal receipts and three required references were present, with all current required receipts covered for both accounts. |
 | Session custody | Eleven session records, eight revoked and three marked active with sealed custody. One met all application and provider expiry bounds at the snapshot. A certificate-verified read-only runtime connection worked and was denied access to sealed custody. No password, session refresh, credential change, account operation or protected values were needed. |
 | Migration ledger | SHA-256 was recomputed from the exact tracked candidate bytes for all 13 migrations. The live ledger contained exactly the first three entries, all completed with one applied step each and matching hashes. Ten entries remain pending. [Full checksum inventory](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md#preflight-and-migrations) |
 | Database prerequisites | Certificate and hostname verification succeeded with the existing trusted Supabase CA on both dedicated connections. The migrator owns the application schema and lacks superuser, RLS bypass and provider-data access. The runtime is separate, cannot create app objects or read sealed custody, and uses the approved search path. The staff runtime role is absent. PostGIS 3.3.7 is available and is currently uninstalled. The migrator currently has no `extensions` schema usage. |
+
+## Independent Group C review
+
+ChatGPT accepted T005 at `4c7a6fd3601cf2cec412ab6313d6cf2669373a48` and T006 at `3e114bc75e1e1a83c5f6847a79154e27c99fda7e` within their approved local implementation scope. No new blocking findings were identified in the reviewed areas. Review covered the relevant database migrations, API authorization, Android location and privacy, session binding, Founder Center projection, integrated validation evidence and rollout runbook. The review was a source and evidence review, without an independent test rerun or exhaustive security audit.
+
+The original **304 passing checks** remain recorded as 140 backend, configuration and database tests, 11 authorization checks, 25 database/browser checks, 92 Android JVM tests and 36 emulator checks. Physical-device evidence, owner acceptance and hosted execution retain their respective gates.
 
 ## Encrypted backup and migration rehearsal
 
@@ -29,21 +35,60 @@ The [Austin catalog](../database/reference-data/p6-austin/README.md) includes 61
 
 ## FFmpeg and FFprobe
 
-Both tools run in the local validation environment. The Render dashboard confirms the target uses the native Node Free runtime. The current deployment does not publish codec diagnostics, and Render Free does not offer a runtime shell or SSH. **Availability on the intended Render instance is unverified.** Obtain same-runtime proof before enabling media and resolve the media prerequisite before authorizing this consolidated rollout. If the approved mechanism is a fail-fast check on the exact release artifact, confirm both programs and the `libx264`, `mjpeg` and `aac` encoders before the app process can start. A failed check must keep the previous artifact serving and media disabled. A verified binary installation, if needed, is a separate reviewed functional dependency. D221 retains the documented near-limit video timeout as a temporary constraint and does not require additional Free-tier tuning. [Render shell support](https://render.com/docs/ssh)
+Render documents FFmpeg as available during builds and at runtime on its native Debian 12 stack. Debian's FFmpeg package ships FFprobe alongside FFmpeg. Use the existing native Node service and the startup check below. It runs against the exact candidate in Render's runtime environment before handing off to the existing API start command. No application source, build command, dependencies, environment-variable schema or version/build metadata change is required. The exact reviewed candidate remains `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`, Version 1, Build 1. [Render native runtime tools](https://render.com/docs/native-runtimes#tools-and-utilities) · [Debian FFmpeg package contents](https://packages.debian.org/bookworm/amd64/ffmpeg/filelist)
+
+Use this **Start Command** only in the authorized rollout window. Keep the existing guarded **Build Command** and the `/health/ready` health check. The startup check runs in all configurations of this P6 release so the same revision can support authorized media enablement later.
+
+```sh
+set -eu
+ffmpeg_version="$(ffmpeg -version)"
+ffprobe_version="$(ffprobe -version)"
+encoders="$(ffmpeg -hide_banner -encoders)"
+printf '%s\n' "$encoders" | awk '
+  $2 == "libx264" { video = 1 }
+  $2 == "mjpeg"   { photo = 1 }
+  $2 == "aac"     { audio = 1 }
+  END { exit !(video && photo && audio) }
+' || { printf '%s\n' 'P6 media runtime is missing a required encoder.' >&2; exit 1; }
+printf '%s\n' "$ffmpeg_version" "$ffprobe_version" | awk '/^ff(mpeg|probe) version /'
+printf '%s\n' 'P6 media runtime checks passed.'
+exec npm start --workspace @ibeseech/api
+```
+
+The authorized deploy must show both versions and the success line in the start logs before the new API can pass readiness. A missing binary, failing probe or missing encoder stops startup. The current instance remains the rollback baseline. Once private storage is verified and activation is approved, the guarded launch can receive `PROFILE_MEDIA_STORAGE=supabase` within the same deploy. It cannot serve media until the runtime check passes. Until that authorized launch, retain the existing disabled state. D221 preserves the existing near-limit timeout as a temporary Development resource constraint. [Render deploy failure and readiness behavior](https://render.com/docs/deploys) · [Render Free shell availability](https://render.com/docs/ssh#compatible-service-types)
+
+A disposable Debian 12 amd64 container installed Debian FFmpeg `7:5.1.9-0+deb12u1`. Both programs reported version `5.1.9-0+deb12u1`. The exact shell check handed off to the expected API command with the three encoders present. Controlled runs with FFprobe missing and with AAC removed both stopped before the handoff. The API command was stubbed for these shell checks. The actual processor then passed both existing tests via `node --test apps/api/tests/profile-media.test.mjs`, including photo and video encoding and metadata removal, using the same binaries. This rehearses the native package and guard locally. The actual Render process check happens only at authorized startup.
 
 ## Owner actions and exact order
 
-### Read-only confirmation now
+### Before hosted changes
 
-1. In Render, open **ibeseech-api-dev → Environment** and confirm the single existing `LIMIT_USER` entry is `2`. Leave all entries unchanged. In **Settings → Build & Deploy**, confirm Auto-Deploy is Off. Share only the non-secret status. Confirm the FFmpeg/FFprobe prerequisite through approved runtime evidence.
-2. Review the exact T005 and T006 revisions and the Austin coverage. Complete the independent implementation review and authorize the exact rollout before proceeding with the steps below.
+Retain the owner-confirmed Render settings. Review the Austin coverage and the dashboard startup check, then authorize the exact rollout before proceeding with the steps below.
 
 ### Supabase after review and explicit rollout authorization
 
 1. Open **ibeseech-dev → Database → Extensions**, search for `postgis`, enable it, and select the existing `extensions` schema. If the UI cannot target that schema, the maintenance operator uses the SQL Editor with the exact `CREATE EXTENSION postgis WITH SCHEMA extensions;` command. Do not relocate an already-installed extension without review. Verify installed schema, version and enumerated privileges. The maintenance operator grants only `USAGE ON SCHEMA extensions TO ibeseech_migrator` if still absent. The member runtime uses the protected database functions. [Supabase PostGIS](https://supabase.com/docs/guides/database/extensions/postgis)
 2. The authorized maintenance operator creates `ibeseech_staff_runtime` using the NOLOGIN declaration in the [role prerequisite](../database/security/staff-runtime.sql). Leave its login, passwords, memberships and hosted Founder Center access disabled. Supply no staff or migration credential to Render.
-3. Open **Storage → Files → New bucket**. Use the proposed name `ibeseech-profile-media-dev`, leave Public off, set the bucket size ceiling to 25 MB and allow only `image/jpeg`, `image/png`, `image/webp`, `video/mp4` and `video/quicktime`. The application imposes its separate 15 MB photo and 25 MB video byte limits. Do not add anonymous or member list, read or write policies. Confirm the project contains only authorized test storage before accepting project-wide server custody. Only then use **Storage → S3 configuration → Generate new access key** and transfer its settings privately. Supabase project S3 keys bypass Storage RLS and can reach all buckets. If this scope cannot be accepted, keep media disabled until an approved isolation mechanism is available. [Private buckets](https://supabase.com/docs/guides/storage/buckets/fundamentals) · [S3 credential scope](https://supabase.com/docs/guides/storage/s3/authentication)
+3. Open **Storage → Files → New bucket**. Use the proposed name `ibeseech-profile-media-dev`, leave Public off, set the bucket size ceiling to 25 MB and allow only `image/jpeg`, `image/png`, `image/webp`, `video/mp4` and `video/quicktime`. The application imposes its separate 15 MB photo and 25 MB video byte limits. In **Storage → Policies**, verify that neither bucket-specific policies nor broader `storage.objects` policies give anonymous or member clients list, read or write access to this bucket. Confirm the project contains only authorized test storage before accepting project-wide server custody. Only then open **Storage → S3 configuration**, enable the S3 protocol if it is off, and select **Generate new access key**. Transfer the endpoint, region and key pair privately. Supabase project S3 keys bypass Storage RLS and can reach all buckets. If this scope cannot be accepted, keep media disabled until an approved isolation mechanism is available. [Private buckets](https://supabase.com/docs/guides/storage/buckets/fundamentals) · [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) · [S3 credential scope](https://supabase.com/docs/guides/storage/s3/authentication)
 4. Freeze unrelated operations, refresh the encrypted backup and compare the live role checks, counts, and ledger against this record. Use the [scoped Prisma procedure](P4_T005_HOSTED_MIGRATION_EVIDENCE.md#execution-and-history) from the maintenance context with the dedicated migration connection, trusted TLS and exact LF files from candidate `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`. Run `migrate status`, verify exactly ten pending, run `migrate deploy` once, and verify status and all 13 ledger checksums. Recheck accounts, associations, legal receipts, custody, forced RLS and denied privileged reads. Import the pinned catalog as inactive. Select the catalog for use only after its scope is approved and the environment pin may be applied.
+
+The maintenance operator can verify the role and PostGIS setup with these read-only checks before starting the migration:
+
+```sql
+SELECT n.nspname AS installed_schema,
+       e.extversion,
+       has_schema_privilege('ibeseech_migrator', n.oid, 'USAGE') AS migrator_usage
+FROM pg_extension AS e
+JOIN pg_namespace AS n ON n.oid = e.extnamespace
+WHERE e.extname = 'postgis';
+
+SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+       rolinherit, rolreplication, rolbypassrls
+FROM pg_roles
+WHERE rolname = 'ibeseech_staff_runtime';
+```
+
+Expect one PostGIS row in `extensions` with migrator usage true, and one staff runtime role row with each listed attribute false. The operator keeps the existing application migration and runtime logins separate.
 
 ### Render configuration and verification after prerequisites pass
 
@@ -53,9 +98,9 @@ Edit individual entries in **Environment**. Use **Save only**, where available, 
 | --- | --- |
 | `APPROVED_DEPLOY_SHA` | Set the existing entry to `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`. |
 | `DATING_LOCATION_CATALOG_VERSION` | Set `austin-cbsa12420-acs2025-r1` only when the same database catalog is approved and active. |
-| `PROFILE_MEDIA_STORAGE` | Set `supabase` only when the private bucket, runtime toolchain and credential boundaries are verified. Retain `disabled` while unresolved. |
+| `PROFILE_MEDIA_STORAGE` | In the approved guarded launch, set `supabase` only with the verified private bucket and credential boundaries. The startup check verifies the runtime toolchain before the API starts. Otherwise retain `disabled`. |
 | `PROFILE_MEDIA_S3_ENDPOINT`, `PROFILE_MEDIA_S3_REGION`, `PROFILE_MEDIA_S3_BUCKET` | Use the provider-issued direct storage S3 endpoint and its region. Use `ibeseech-profile-media-dev` if approved. |
 | `PROFILE_MEDIA_S3_ACCESS_KEY_ID`, `PROFILE_MEDIA_S3_SECRET_ACCESS_KEY` | Transfer only through existing private approved channels. |
 | `LIMIT_USER`, `ADMIN_GATEWAY_ENABLED`, ingress diagnostics | Retain two, disabled and disabled respectively. Keep existing credentials and CA mount. |
 
-Select **Deploys → Manual Deploy → Deploy a specific commit** with the same full SHA after the gates pass. Verify the new version/build and revision, health, protected account and media behavior, and physical Android scenarios in the [consolidated rollout checklist](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md#verification-window-and-handoff). If verification fails, clear the location pin, disable media and use the previous approved revision with its matching guard. Rehearse and separately authorize any restore that would rewind application state. [Render Environment](https://render.com/docs/configure-environment-variables) · [Specific-commit deploys](https://render.com/docs/deploys#deploying-a-specific-commit)
+Set the Start Command to the [native media startup check](#ffmpeg-and-ffprobe) once configuration changes are authorized. Follow the [specific-commit rollout order](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md#verification-window-and-handoff) and check the deploy logs for both versions and the success line. Verify the new version/build and revision, health, protected account and media behavior, and physical Android scenarios in the consolidated checklist. If verification fails, clear the location pin, disable media and use the previous approved revision with its matching build guard and original Start Command. Rehearse and separately authorize any restore that would rewind application state. [Render Environment](https://render.com/docs/configure-environment-variables) · [Specific-commit deploys](https://render.com/docs/deploys#deploying-a-specific-commit)
