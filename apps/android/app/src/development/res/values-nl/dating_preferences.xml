@@ -2,7 +2,7 @@
 <resources>
     <string name="dating_preferences_title">Datingvoorkeuren</string>
     <string name="dating_location_title">Datinglocatie</string>
-    <string name="dating_location_pending">Locatie wacht op goedkeuring.</string>
+    <string name="dating_location_pending">Locatie is nu niet beschikbaar. Probeer het opnieuw.</string>
     <string name="dating_location_explanation">Gebruik de geschatte locatie zolang dit scherm open is. Deze preview accepteert alleen gesimuleerde locaties.</string>
     <string name="dating_location_empty">Geen stad geselecteerd.</string>
     <string name="dating_location_selected">Huidige stad: %1$s</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="dating_preferences_title">Preferências de encontros</string>
     <string name="dating_location_title">Local de encontros</string>
-    <string name="dating_location_pending">A localização aguarda aprovação.</string>
+    <string name="dating_location_pending">A localização está indisponível no momento. Tente novamente.</string>
     <string name="dating_location_explanation">Use a localização aproximada enquanto esta tela estiver aberta. Esta prévia aceita apenas localizações simuladas.</string>
     <string name="dating_location_empty">Nenhuma cidade selecionada.</string>
     <string name="dating_location_selected">Cidade atual: %1$s</string>

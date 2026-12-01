@@ -103,6 +103,7 @@ test('dotenv cannot enable public binding or supply authentication inputs to the
       SUPABASE_SECRET_KEY: 'provider-fixture',
       PUBLIC_REGISTRATION_ALLOWED: 'true',
       AUTH_EMAIL_AVAILABLE: 'true',
+      DATING_LOCATION_CATALOG_VERSION: 'world-geonames-ne512-r1',
       ADMIN_GATEWAY_ENABLED: 'true',
       REAL_USER_OPERATIONS_ALLOWED: 'true',
     },
@@ -115,6 +116,7 @@ test('dotenv cannot enable public binding or supply authentication inputs to the
     SUPABASE_SECRET_KEY: 'provider-fixture',
     PUBLIC_REGISTRATION_ALLOWED: 'true',
     AUTH_EMAIL_AVAILABLE: 'true',
+    DATING_LOCATION_CATALOG_VERSION: 'world-geonames-ne512-r1',
   });
   assert.equal(readApiConfiguration(projected).port, 4222);
 });

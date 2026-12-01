@@ -2,7 +2,7 @@
 <resources>
     <string name="dating_preferences_title">Preferencias de citas</string>
     <string name="dating_location_title">Ciudad para citas</string>
-    <string name="dating_location_pending">La ubicación está pendiente de aprobación.</string>
+    <string name="dating_location_pending">La ubicación no está disponible. Inténtalo de nuevo.</string>
     <string name="dating_location_explanation">Usa la ubicación aproximada mientras esta pantalla esté abierta. Esta vista previa solo acepta ubicaciones simuladas.</string>
     <string name="dating_location_empty">Ninguna ciudad seleccionada.</string>
     <string name="dating_location_selected">Ciudad actual: %1$s</string>

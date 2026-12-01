@@ -2,7 +2,7 @@
 <resources>
     <string name="dating_preferences_title">Dating preferences</string>
     <string name="dating_location_title">Dating location</string>
-    <string name="dating_location_pending">Location is pending approval.</string>
+    <string name="dating_location_pending">Location is unavailable right now. Try again.</string>
     <string name="dating_location_explanation">Use approximate location while this screen is open. This preview accepts only simulated locations.</string>
     <string name="dating_location_empty">No city selected.</string>
     <string name="dating_location_selected">Current city: %1$s</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="dating_preferences_title">Preferenze di incontro</string>
     <string name="dating_location_title">Luogo degli incontri</string>
-    <string name="dating_location_pending">La posizione è in attesa di approvazione.</string>
+    <string name="dating_location_pending">La posizione non è disponibile. Riprova.</string>
     <string name="dating_location_explanation">Usa la posizione approssimativa mentre questa schermata è aperta. Questa anteprima accetta solo posizioni simulate.</string>
     <string name="dating_location_empty">Nessuna città selezionata.</string>
     <string name="dating_location_selected">Città attuale: %1$s</string>

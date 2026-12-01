@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="profile_media_title">Profile photos and video</string>
-    <string name="profile_media_notice">Add at least two photos. You can also add one video lasting 5–10 seconds.</string>
+    <string name="profile_media_notice">Add %1$d–%2$d photos. You can also add one video lasting %3$d–%4$d seconds.</string>
     <string name="profile_media_progress">Required photos ready: %1$d/%2$d</string>
     <string name="profile_media_review_pending">Your media is ready for profile review. Verification is a separate step.</string>
     <string name="profile_media_gallery">Choose a photo</string>
@@ -26,4 +26,7 @@
     <string name="profile_media_close">Close</string>
     <string name="profile_media_upload">Upload</string>
     <string name="profile_media_crop">Crop square</string>
+    <string name="profile_media_add_photo">Add photo</string>
+    <string name="profile_media_gallery_multiple">Choose photos</string>
+    <string name="profile_media_review">Review profile media</string>
 </resources>

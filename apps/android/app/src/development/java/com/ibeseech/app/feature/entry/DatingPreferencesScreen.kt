@@ -1,7 +1,6 @@
 package com.ibeseech.app.feature.entry
 
 import android.Manifest
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,7 +38,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.ibeseech.app.R
@@ -77,6 +75,9 @@ internal fun DatingPreferencesScreen(
     val back = { if (distanceStep) distanceStep = false else onBack() }
     BackHandler(onBack = back)
     LaunchedEffect(editor) { scope.launch { editor.resume() } }
+    LaunchedEffect(locationOnly, snapshot?.usableDatingLocation) {
+        if (locationOnly && snapshot?.usableDatingLocation == true) onNext?.invoke()
+    }
     EntryPanel(
         header = {
             EntryBackToolbar(back, "dating-preferences-back")
@@ -126,7 +127,6 @@ internal fun DatingPreferencesScreen(
             val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
             if (locationOnly) {
                 DatingLocationFields(snapshot, editor, update)
-                if (onNext != null && snapshot.usableDatingLocation) OnboardingNext(editor.canEdit, onNext)
             } else {
                 val title = if (distanceStep) R.string.onboarding_distance else R.string.onboarding_age_range
                 Text(
@@ -162,9 +162,15 @@ private fun DatingLocationFields(
     editor: DatingPreferenceEditor,
     update: (String, JsonElement) -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     Text(stringResource(R.string.dating_location_title), style = MaterialTheme.typography.titleMedium)
     if (!snapshot.syntheticLocation && !snapshot.realLocation) {
         Text(stringResource(R.string.dating_location_pending))
+        FoundationTextButton(
+            stringResource(R.string.auth_retry),
+            { scope.launch { editor.retry() } },
+            enabled = !editor.busy,
+        )
         snapshot.manualCity?.let { city ->
             Text(stringResource(R.string.dating_location_selected, city.label))
             FoundationTextButton(
@@ -177,10 +183,7 @@ private fun DatingLocationFields(
     }
     Text(stringResource(if (snapshot.realLocation) R.string.dating_location_real_explanation else R.string.dating_location_explanation))
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val enabled = editor.canEdit
-    val permissionHistory =
-        remember(context) { context.getSharedPreferences("dating-location-permission", Context.MODE_PRIVATE) }
     val location = snapshot.location
     val selectedCity = if (snapshot.realLocation) snapshot.manualCity else location
     Text(
@@ -223,11 +226,8 @@ private fun DatingLocationFields(
         {
             if (hasDatingLocationPermission(context)) {
                 acquire()
-            } else if (!permissionHistory.getBoolean("requested", false)) {
-                permissionHistory.edit { putBoolean("requested", true) }
-                permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             } else {
-                problem = true
+                permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             }
         },
         enabled = enabled && !acquiring,

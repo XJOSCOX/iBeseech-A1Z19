@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="profile_media_title">Profielfoto’s en video</string>
-    <string name="profile_media_notice">Voeg minstens twee foto’s toe. Je kunt ook één video van 5–10 seconden toevoegen.</string>
+    <string name="profile_media_notice">Voeg %1$d–%2$d foto’s toe. Je kunt ook één video van %3$d–%4$d seconden toevoegen.</string>
     <string name="profile_media_progress">Vereiste foto’s klaar: %1$d/%2$d</string>
     <string name="profile_media_review_pending">Je media zijn klaar voor profielcontrole. Verificatie is een afzonderlijke stap.</string>
     <string name="profile_media_gallery">Kies een foto</string>
@@ -26,4 +26,7 @@
     <string name="profile_media_close">Sluiten</string>
     <string name="profile_media_upload">Uploaden</string>
     <string name="profile_media_crop">Vierkant bijsnijden</string>
+    <string name="profile_media_add_photo">Foto toevoegen</string>
+    <string name="profile_media_gallery_multiple">Foto’s kiezen</string>
+    <string name="profile_media_review">Profielmedia bekijken</string>
 </resources>

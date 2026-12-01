@@ -26,16 +26,29 @@ import com.ibeseech.app.feature.entry.ActiveSession
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.Availability
+import com.ibeseech.app.feature.entry.DatingCity
+import com.ibeseech.app.feature.entry.DatingPreferenceMutation
+import com.ibeseech.app.feature.entry.DatingPreferencePolicy
+import com.ibeseech.app.feature.entry.DatingPreferences
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
 import com.ibeseech.app.feature.entry.LegalRequirement
 import com.ibeseech.app.feature.entry.LegalRequirements
 import com.ibeseech.app.feature.entry.LoginPreview
+import com.ibeseech.app.feature.entry.MediaMutation
+import com.ibeseech.app.feature.entry.OnboardingDraft
+import com.ibeseech.app.feature.entry.OnboardingField
+import com.ibeseech.app.feature.entry.OnboardingProgress
+import com.ibeseech.app.feature.entry.ProfileAsset
+import com.ibeseech.app.feature.entry.ProfileMediaPolicy
+import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
 import com.ibeseech.app.feature.entry.RegistrationSubmission
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -48,6 +61,104 @@ import java.util.concurrent.atomic.AtomicReference
 class EntryAuthUiTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun restoredQuestionnaireContinuesThroughCitySelectionToSavedMediaReview() {
+        val expires = Instant.now().plusSeconds(1200).toString()
+        val credentials = SessionCredentials("synthetic-access", "synthetic-refresh", UUID.randomUUID().toString(), expires, expires)
+        val storage =
+            object : SessionStorage {
+                override fun read() = credentials
+
+                override fun replace(credentials: SessionCredentials) = error("Unexpected rotation")
+
+                override fun clear() = error("Unexpected sign-out")
+            }
+        val city = DatingCity("4718711", "Pflugerville", source = "manual")
+        val preferencesPolicy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
+        val mediaPolicy =
+            ProfileMediaPolicy(
+                2,
+                10,
+                1,
+                15_000_000,
+                25_000_000,
+                500_000,
+                1920,
+                1080,
+                5000,
+                10000,
+                listOf("image/jpeg"),
+                listOf("video/mp4"),
+            )
+        val first = ProfileAsset("synthetic-first", "photo", "review", 0, "image/jpeg", 32_000)
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                private var selectedCity: DatingCity? = null
+
+                override fun restore(access: String) =
+                    ActiveSession("active", UUID.randomUUID().toString(), credentials.sessionId, expires, AccountRouting.Onboarding)
+
+                override fun onboarding(access: String) =
+                    OnboardingDraft(
+                        1,
+                        1,
+                        listOf(OnboardingField("firstName", 80, true)),
+                        mapOf("firstName" to "Synthetic"),
+                        OnboardingProgress(1, 1, null, false),
+                    )
+
+                override fun datingPreferences(
+                    access: String,
+                    mutation: DatingPreferenceMutation?,
+                ): DatingPreferences {
+                    if (mutation?.field == "manualCity") {
+                        assertEquals(JsonPrimitive(4718711), mutation.value)
+                        selectedCity = city
+                    }
+                    return DatingPreferences(
+                        0,
+                        preferencesPolicy,
+                        emptyMap(),
+                        JsonObject(emptyMap()),
+                        false,
+                        selectedCity,
+                        selectedCity != null,
+                        listOf(city),
+                        false,
+                        realLocation = true,
+                        manualCity = selectedCity,
+                    )
+                }
+
+                override fun profileMedia(
+                    access: String,
+                    mutation: MediaMutation?,
+                ): ProfileMediaSnapshot {
+                    checkNotNull(selectedCity)
+                    return ProfileMediaSnapshot(
+                        listOf(first, first.copy(id = "synthetic-second", position = 1)),
+                        mediaPolicy,
+                        2,
+                        true,
+                        false,
+                    )
+                }
+            }
+        launch(api, sessions = EntrySessions(api, storage))
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-continue-onboarding") }
+        compose.onNodeWithTag("entry-continue-onboarding").performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
+        compose.onNodeWithTag("onboarding-next").performClick()
+        compose.onNodeWithTag("onboarding-next").performClick()
+        compose.onNodeWithText("Use device location").assertExists()
+        compose.onNodeWithText("Pflugerville").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
+        compose.onNodeWithText("Required photos ready: 2/2").assertExists()
+        compose.onNodeWithText("Add photo").assertExists()
+        compose.onNodeWithText("Review profile media").performScrollTo().performClick()
+        compose.onNodeWithText("Close").assertExists()
+    }
 
     @Test
     fun temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds() {

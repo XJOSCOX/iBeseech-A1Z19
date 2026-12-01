@@ -2,7 +2,7 @@
 <resources>
     <string name="dating_preferences_title">Preferans pou rankont</string>
     <string name="dating_location_title">Kote pou rankont</string>
-    <string name="dating_location_pending">Otorizasyon pou kote a annatant.</string>
+    <string name="dating_location_pending">Kote a pa disponib pou kounye a. Eseye ankò.</string>
     <string name="dating_location_explanation">Sèvi ak pozisyon apwoksimatif pandan ekran sa a ouvè. Vèsyon sa a aksepte pozisyon simile sèlman.</string>
     <string name="dating_location_empty">Ou poko chwazi vil.</string>
     <string name="dating_location_selected">Vil aktyèl: %1$s</string>

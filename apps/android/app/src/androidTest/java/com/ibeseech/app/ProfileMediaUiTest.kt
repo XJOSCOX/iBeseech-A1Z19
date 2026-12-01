@@ -81,7 +81,7 @@ class ProfileMediaUiTest {
         var snapshot = ProfileMediaSnapshot(listOf(first, second), policy, 2, true, false)
         val editor =
             ProfileMediaEditor(api = { mutation ->
-                if (mutation != null) {
+                if (mutation?.action == "reorder") {
                     assertEquals("reorder", mutation.action)
                     assertEquals(listOf(first.id, second.id), mutation.expectedOrder)
                     assertEquals(listOf(second.id, first.id), mutation.order)
@@ -97,6 +97,7 @@ class ProfileMediaUiTest {
         compose.waitUntil(10_000) { editor.snapshot != null }
         compose.onNodeWithText("Required photos ready: 2/2").assertExists()
         compose.onNodeWithText("Your media is ready for profile review. Verification is a separate step.").assertExists()
+        compose.onNodeWithText("Profile photo").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("Make primary").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) {
             editor.snapshot

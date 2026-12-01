@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="profile_media_title">Fotos e vídeo de perfil</string>
-    <string name="profile_media_notice">Adicione pelo menos duas fotos. Você também pode adicionar um vídeo de 5 a 10 segundos.</string>
+    <string name="profile_media_notice">Adicione %1$d–%2$d fotos. Você também pode adicionar um vídeo de %3$d–%4$d segundos.</string>
     <string name="profile_media_progress">Fotos obrigatórias prontas: %1$d/%2$d</string>
     <string name="profile_media_review_pending">Sua mídia está pronta para revisão do perfil. A verificação é uma etapa separada.</string>
     <string name="profile_media_gallery">Escolher uma foto</string>
@@ -26,4 +26,7 @@
     <string name="profile_media_close">Fechar</string>
     <string name="profile_media_upload">Enviar</string>
     <string name="profile_media_crop">Recortar em quadrado</string>
+    <string name="profile_media_add_photo">Adicionar foto</string>
+    <string name="profile_media_gallery_multiple">Escolher fotos</string>
+    <string name="profile_media_review">Revisar mídia do perfil</string>
 </resources>

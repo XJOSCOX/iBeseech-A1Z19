@@ -49,6 +49,7 @@ const processOnlyInputs = [
   ...runtimeAuthenticationVariables,
   ...ingressDiagnosticsVariables,
   ...profileMediaVariables,
+  'DATING_LOCATION_CATALOG_VERSION',
   'LIMIT_USER',
   'EMERGENCY_WRITES_OFF',
   'SUPABASE_URL',
