@@ -152,6 +152,8 @@ test(
       CREATE DATABASE ${database};
       CREATE DATABASE staff_clean;
       CREATE DATABASE staff_restore;
+      CREATE DATABASE p5_upgrade;
+      CREATE DATABASE p5_upgrade_restore;
     `,
       );
       const provision = `
@@ -163,12 +165,12 @@ test(
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
         assert.equal(migrations.length, 7);
         psql('staff_clean', provision + migrations.join('\n'));
-        psql(database, provision + migrations.slice(0, 4).join('\n'));
+        psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
         const before = psql(database, 'SELECT id FROM ibeseech.accounts');
         psql(
           database,
-          'SET ROLE ibeseech_migrator;\n' + migrations.slice(4).join('\n'),
+          'SET ROLE ibeseech_migrator;\n' + migrations.slice(3).join('\n'),
         );
         assert.equal(
           psql(database, 'SELECT id FROM ibeseech.accounts'),
@@ -197,6 +199,111 @@ test(
           'f|f|f|f|f|f|f|f',
         );
       });
+      await t.test(
+        'accepted P4 data survives all four P5 migrations and restoration',
+        () => {
+          const upgrade = 'p5_upgrade';
+          psql(upgrade, provision + migrations.slice(0, 3).join('\n'));
+          psql(
+            upgrade,
+            `
+          SET ROLE ibeseech_migrator;
+          BEGIN;
+          INSERT INTO ibeseech.admission_policy (id,environment,enabled,password_enabled,operational_maximum,required_policy_keys)
+            VALUES (true,'development',true,true,10000,ARRAY['terms']);
+          INSERT INTO ibeseech.legal_policy_references (policy_key,version,language,digest,kind)
+            VALUES ('terms','fixture','en',repeat('a',64),'ACCEPTANCE');
+          INSERT INTO ibeseech.required_legal_policies SELECT policy_key,language,id FROM ibeseech.legal_policy_references;
+          INSERT INTO ibeseech.accounts (eligible,onboarding_completed_at) VALUES (true,now()), (true,now());
+          INSERT INTO ibeseech.provider_identities (account_id,issuer,subject,verified_method)
+            SELECT id,'fixture-issuer',id::text,'PASSWORD' FROM ibeseech.accounts;
+          INSERT INTO ibeseech.legal_receipts (account_id,reference_id)
+            SELECT a.id,r.id FROM ibeseech.accounts a CROSS JOIN ibeseech.legal_policy_references r;
+          INSERT INTO ibeseech.admission_operations (id,account_id,provisioning)
+            SELECT gen_random_uuid(),id,gen_random_uuid() FROM ibeseech.accounts;
+          INSERT INTO ibeseech.account_sessions
+            (account_id,identity_id,provider_session_id,original_method,environment,state,created_at,last_seen_at,expires_at,
+             access_digest,refresh_digest,sealed_provider,provider_expires_at,absolute_deadline,idle_deadline,refresh_version)
+            SELECT w.account_id,w.id,w.id::text,'PASSWORD','development','ACTIVE',now(),now(),now()+interval '15 minutes',
+              'v1.'||repeat('b',64),'v1.'||repeat('c',64),'v1.fixture',now()+interval '1 hour',
+              now()+interval '2160 hours',now()+interval '720 hours',1
+            FROM ibeseech.provider_identities w;
+          COMMIT;
+        `,
+          );
+          // Fingerprint data inside PostgreSQL. Return no credentials or personal records.
+          const existingData = `
+          SET ROLE ibeseech_migrator;
+          SELECT md5(jsonb_build_array(
+            (SELECT jsonb_agg(a ORDER BY a.id) FROM ibeseech.accounts a),
+            (SELECT jsonb_agg(i ORDER BY i.id) FROM ibeseech.provider_identities i),
+            (SELECT jsonb_agg(l ORDER BY l.account_id,l.reference_id) FROM ibeseech.legal_receipts l),
+            (SELECT jsonb_agg(o ORDER BY o.id) FROM ibeseech.admission_operations o),
+            (SELECT jsonb_agg(s ORDER BY s.id) FROM ibeseech.account_sessions s),
+            (SELECT to_jsonb(p) - ARRAY['revision','published_at','published_by'] FROM ibeseech.admission_policy p),
+            (SELECT jsonb_agg(r ORDER BY r.policy_key,r.language) FROM ibeseech.required_legal_policies r)
+          )::text);
+        `;
+          const counts = `
+          SELECT (SELECT count(*) FROM ibeseech.accounts),
+            (SELECT count(*) FROM ibeseech.provider_identities),
+            (SELECT count(*) FROM ibeseech.legal_receipts),
+            (SELECT count(*) FROM ibeseech.account_sessions WHERE state='ACTIVE' AND refresh_version=1);
+        `;
+          assert.equal(psql(upgrade, counts), '2|2|2|2');
+          const before = psql(upgrade, existingData);
+          psql(
+            upgrade,
+            'SET ROLE ibeseech_migrator;\n' + migrations.slice(3).join('\n'),
+          );
+          assert.equal(psql(upgrade, existingData), before);
+          assert.equal(
+            psql(
+              upgrade,
+              `
+            SELECT (SELECT count(*) FROM ibeseech.authorization_staff),
+              (SELECT count(*) FROM ibeseech.registration_policy_proposals),
+              (SELECT count(*) FROM pg_class AS c JOIN pg_namespace AS n ON n.oid=c.relnamespace
+                WHERE n.nspname='ibeseech' AND c.relkind='r' AND NOT (c.relrowsecurity AND c.relforcerowsecurity));
+          `,
+            ),
+            '0|0|0',
+          );
+          docker(
+            'pg_dump',
+            '-U',
+            'postgres',
+            '-d',
+            upgrade,
+            '--schema=ibeseech',
+            '-Fc',
+            '-f',
+            '/tmp/p5_upgrade.dump',
+          );
+          docker(
+            'pg_restore',
+            '-U',
+            'postgres',
+            '--exit-on-error',
+            '--single-transaction',
+            '-d',
+            'p5_upgrade_restore',
+            '/tmp/p5_upgrade.dump',
+          );
+          assert.equal(psql('p5_upgrade_restore', existingData), before);
+          assert.equal(psql('p5_upgrade_restore', counts), '2|2|2|2');
+          assert.equal(
+            psql(
+              'p5_upgrade_restore',
+              `
+            SELECT has_table_privilege('ibeseech_staff_runtime','ibeseech.account_sessions','SELECT'),
+              has_column_privilege('ibeseech_runtime','ibeseech.account_sessions','sealed_provider','SELECT');
+          `,
+            ),
+            'f|f',
+          );
+        },
+      );
       gateway = new StaffGateway({
         ...config,
         databaseUrl: databaseUrl.href,

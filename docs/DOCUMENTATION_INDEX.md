@@ -260,6 +260,8 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [Approved P5 implementation plan](P5_IMPLEMENTATION_PLAN.md)
 - [P5-T001 authorization and audit](Tasks/Completed/P5-T001.md)
 - [P5-T002 staff identity and gateway](Tasks/Completed/P5-T002.md)
+- [P5 final acceptance evidence](P5_FINAL_ACCEPTANCE_EVIDENCE.md)
+- [P5 Development deployment plan](P5_DEVELOPMENT_DEPLOYMENT_PLAN.md)
 - [P4-T006 task record](Tasks/Completed/P4-T006.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
 - [Restricted password backend and secure sessions](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md)
