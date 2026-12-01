@@ -1,6 +1,6 @@
 # P6 Group C planning
 
-Group C is **unregistered**. D218 supplies the profile visibility and location privacy direction. Group B remains Awaiting Review and retains its existing implementation SHA. D219 sets a single consolidated Development rollout after Group C. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Location change set](P6_LOCATION_PRIVACY_PLAN.md)
+Group C is **unregistered**. D218 supplies the profile visibility and location privacy direction. Group B remains Awaiting Review and retains its existing implementation SHA. D219 sets a single consolidated Development rollout after Group C. D221 directs functional validation on adequate local resources and treats Free-tier media performance as a temporary infrastructure constraint. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Location change set](P6_LOCATION_PRIVACY_PLAN.md)
 
 ## Proposed T005 scope and evidence
 
@@ -14,7 +14,7 @@ Group C is **unregistered**. D218 supplies the profile visibility and location p
 
 - Review T005 before integration. Validate P4, P5 and both earlier P6 groups with synthetic data. Prove additive migration, upgrade and restore, private profile/media data, complete and pending onboarding projections, revocation, and Android screen and locale regressions. Carry forward the independent implementation review and final owner acceptance gates.
 - Record any separately authorized restricted Development candidate and rehearse the exact migration, environment, provider readiness, storage, processing and rollback sequence locally. Keep real location and public profile exposure closed while policies remain unsettled. Retain physical-device validation and real verification as separate activities. The existing hosted service and two accounts remain in place.
-- Hand P7 the approved projection contract, privacy and market deny matrix, current-location lifecycle, and location band and anti-enumeration cases. Preserve versioned state suitable for future authenticated synchronization. Keep WebSockets and other distributed delivery outside this scope.
+- Record the approved projection contract, privacy and market deny matrix, current-location lifecycle, and location band and anti-enumeration cases for P7. Pass the supported onboarding configuration and versioned draft requirements to planned P6.1 after P6 implementation and physical-device onboarding validation. [P6.1 plan](P6_1_DYNAMIC_ONBOARDING_PLAN.md) Preserve versioned state suitable for future authenticated synchronization. Keep WebSockets and other distributed delivery outside this scope.
 
 ## Readiness
 
