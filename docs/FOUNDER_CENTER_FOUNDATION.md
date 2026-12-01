@@ -6,12 +6,28 @@ D140 keeps the private Founder Center in the existing iBeseech repository. The l
 
 D203 and D204 add the local staff gateway alongside the existing navigation and appearance system. Only the approved loopback address serves this runtime. Protected pages require a current staff session. D206 and D207 authorize local staff, packages, audit, members and registration administration. [T002 scope and controls](Tasks/Completed/P5-T002.md)
 
+### Standing local service operation
+
+D248 applies in every development phase. From the repository root in the VS Code PowerShell terminal, run this once to register and start the Windows task:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-founder-center.ps1
+```
+
+Open [Founder Center](http://localhost:3200). The localhost alias forwards browser navigation to `127.0.0.1:3200` so saved bookmarks and existing staff sessions use the same origin. The normal private entry is still required for staff sign-in. Keep approved staff credentials and PostgreSQL settings in the private Local profile.
+
+The task keeps running after VS Code closes. It registers for Windows boot and sign-in where Windows allows a limited noninteractive task. If Windows denies boot registration, it starts automatically at sign-in. The launcher prints the result. Running the same command again starts the existing task only when needed. Leave the managed services running after task work and use separate fixtures for tests. The supervisor leaves occupied ports to their existing owners and retries. Founder source edits use Next.js reloading. Changes to the Local profile, API or shared dependencies trigger a rebuild and managed restart. When the approved Local profile configures a loopback member database, the member API also runs on its configured loopback port. Founder staff routes themselves run in the Founder Center web process.
+
+The supervisor records startup, health, build and conflict events in `.tmp/founder-service/service.log` with one rotated copy. It omits request paths and private settings. Windows Task Scheduler shows the managed task state. Use the workspace launch commands below for separate diagnostics when the managed port is free.
+
+Local validation passed the Founder production build, the three foundation tests, lint for the changed JavaScript and TypeScript, and the PowerShell parser check. Task registration and live service startup are pending the owner's initial terminal command.
+
 ### Local staff setup
 
 1. Use authorized disposable local PostgreSQL. Provision the [dedicated staff executor role](../database/security/staff-runtime.sql) locally, assign its unique login password privately, and apply the reviewed migration through the dedicated migration role. Keep staff, member runtime and migration connections separate.
 2. Configure the private Local profile with the existing `ADMIN_GATEWAY_ENABLED` and `ADMIN_GATEWAY_PATH` and the local-only `ADMIN_STAFF_DATABASE_URL` and `ADMIN_STAFF_CRYPTO_KEY`. Use a loopback connection for `ibeseech_staff_runtime` and an independently generated canonical unpadded 32-byte base64url key. The safe template uses empty credential placeholders and leaves the gateway disabled.
 3. Build from the repository root. The local operator invokes `node --env-file=.env database/dist/src/staff-bootstrap.js` with private standard input containing the Founder email and a CSPRNG-generated 32-byte base64url invitation in the fields `email` and `invitation`. Keep this input outside Git, shell history and logs. Bootstrap requires the dedicated loopback migration connection. It returns status only.
-4. Start Founder Center with the workspace command, privately navigate to the configured entry and accept the invitation. Establish TOTP before attempting to redeem the gateway entry. The UI displays recovery codes once. Founder continuity and emergency recovery remain separately gated. To reestablish recent authentication for an authorized action, reopen the private entry and complete sign-in again.
+4. Start Founder Center through the managed launcher, privately navigate to the configured entry and accept the invitation. Establish TOTP before attempting to redeem the gateway entry. The UI displays recovery codes once. Founder continuity and emergency recovery remain separately gated. To reestablish recent authentication for an authorized action, reopen the private entry and complete sign-in again.
 5. In the same Local profile, use the existing `LIMIT_USER` and `PUBLIC_REGISTRATION_ALLOWED` settings for the member API and Founder Center. The ceiling and environment gate are read-only in Founder Center. Configuration publishes separately approved changes to the existing operational policy row. Protected publication requires a distinct reviewer, recent MFA and an up-to-date policy revision. Test proposed changes only against the disposable Local database.
 
 Staff includes the directory, invitations, role and session actions, grants and effective access. Packages includes the fifteen predefined packages plus custom drafts, review, publication and version history. Audit Logs displays scoped records and integrity verification. Members provides an ID-based directory and minimum necessary account details. Configuration shows registration counts, the environment ceiling, operational capacity and policy history.
@@ -33,7 +49,7 @@ The private workspace owns an App Router shell in `src/app`, layout under `src/c
 
 ## Security boundaries
 
-The unauthenticated local preview identifies the environment as Local and contains static scope information. The backend is disconnected. No staff identity, session, role, permission, privileged endpoint, database client, public signup or operational action exists in this workspace. Future administrative operations must use authenticated and server-authorized NestJS endpoints. The lifecycle wrapper disables Next.js telemetry in all supported modes. The application imports local assets and makes no third-party requests.
+The unauthenticated local view requires staff access. Staff identity, MFA, session and authorization checks are enforced through the local gateway and the dedicated staff database role. The lifecycle wrapper disables Next.js telemetry in all supported modes. The application imports local assets.
 
 Local responses carry a CSP, frame denial, MIME-sniffing protections, no-referrer policy, same-origin opener isolation and camera, microphone, geolocation and payment denial. The local build permits Next.js inline hydration and styles. Only Development permits eval and the explicit loopback WebSocket for hot reload. Future hosting must review a nonce or comparable stricter CSP, HTTPS, origin isolation, cookies, exposure and operational logging.
 

@@ -26,6 +26,8 @@ Require Codex to:
 
 Do not begin subsequent phases without owner approval.
 
+D248 keeps the Founder Center and its required local services running across development tasks. Use the [managed Windows launcher](docs/FOUNDER_CENTER_FOUNDATION.md#standing-local-service-operation), preserve localhost binding and the existing staff security controls, and leave the managed services running after task work. Keep disposable test fixtures separate. The owner runs the initial startup command from VS Code.
+
 Do not use GitHub Actions as a substitute for local testing.
 
 Apply local testing, migration recovery evidence and independent review as appropriate. Report review or acceptance that is still pending. Production activation, infrastructure provisioning, real-user data, verification and payments require their separate approvals. Use the [workflow](docs/DEVELOPMENT_WORKFLOW.md), [acceptance framework](docs/PHASE_ACCEPTANCE_FRAMEWORK.md) and [release gates](docs/RELEASE_GATE_SPECIFICATION.md).
