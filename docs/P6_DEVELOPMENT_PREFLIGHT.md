@@ -1,6 +1,6 @@
 # P6 Development rollout preflight
 
-Status as of November 30, 2026 (America/Chicago). The historical preflight evidence below records the review baseline. The [D227 execution record](#d227-database-rollout-results) records the completed database rollout. Render deployment and physical-device verification remain pending.
+Status as of November 30, 2026 (America/Chicago). The historical preflight evidence below records the review baseline. The [D227 execution record](#d227-database-rollout-results) records the completed database rollout. The [post-deployment record](#hosted-post-deployment-validation) documents the successful Render deployment. Physical-device verification remains pending.
 
 ## Exact revisions and hosted state
 
@@ -39,22 +39,10 @@ The first preflight ledger and backup describe the observed baseline. The D226 c
 
 Render documents FFmpeg as available during builds and at runtime on its native Debian 12 stack. Debian's FFmpeg package ships FFprobe alongside FFmpeg. Use the existing native Node service and the startup check below. It runs against the exact candidate in Render's runtime environment before handing off to the existing API start command. No application source, build command, dependencies, environment-variable schema or version/build metadata change is required. The media startup check also applies to the updated D226 candidate at Version 1, Build 1. [Render native runtime tools](https://render.com/docs/native-runtimes#tools-and-utilities) · [Debian FFmpeg package contents](https://packages.debian.org/bookworm/amd64/ffmpeg/filelist)
 
-Use this **Start Command** only in the authorized rollout window. Keep the existing guarded **Build Command** and the `/health/ready` health check. The startup check runs in all configurations of this P6 release so the same revision can support authorized media enablement later.
+Paste this **Start Command** as a single line. Render flattened the initial multiline entry without adding separators. The explicit semicolons keep each command separate. Keep the existing guarded **Build Command** and the `/health/ready` health check. The startup check runs in all configurations of this P6 release so the same revision can support authorized media enablement later.
 
 ```sh
-set -eu
-ffmpeg_version="$(ffmpeg -version)"
-ffprobe_version="$(ffprobe -version)"
-encoders="$(ffmpeg -hide_banner -encoders)"
-printf '%s\n' "$encoders" | awk '
-  $2 == "libx264" { video = 1 }
-  $2 == "mjpeg"   { photo = 1 }
-  $2 == "aac"     { audio = 1 }
-  END { exit !(video && photo && audio) }
-' || { printf '%s\n' 'P6 media runtime is missing a required encoder.' >&2; exit 1; }
-printf '%s\n' "$ffmpeg_version" "$ffprobe_version" | awk '/^ff(mpeg|probe) version /'
-printf '%s\n' 'P6 media runtime checks passed.'
-exec npm start --workspace @ibeseech/api
+set -eu; ffmpeg_version="$(ffmpeg -version)"; ffprobe_version="$(ffprobe -version)"; encoders="$(ffmpeg -hide_banner -encoders)"; printf '%s\n' "$encoders" | awk '$2 == "libx264" { video = 1 } $2 == "mjpeg" { photo = 1 } $2 == "aac" { audio = 1 } END { exit !(video && photo && audio) }' || { printf '%s\n' 'P6 media runtime is missing a required encoder.' >&2; exit 1; }; printf '%s\n' "$ffmpeg_version" "$ffprobe_version" | awk '/^ff(mpeg|probe) version /'; printf '%s\n' 'P6 media runtime checks passed.'; exec npm start --workspace @ibeseech/api
 ```
 
 The authorized deploy must show both versions and the success line in the start logs before the new API can pass readiness. A missing binary, failing probe or missing encoder stops startup. The current instance remains the rollback baseline. Once private storage is verified and activation is approved, the guarded launch can receive `PROFILE_MEDIA_STORAGE=supabase` within the same deploy. It cannot serve media until the runtime check passes. Until that authorized launch, retain the existing disabled state. D221 preserves the existing near-limit timeout as a temporary Development resource constraint. [Render deploy failure and readiness behavior](https://render.com/docs/deploys) · [Render Free shell availability](https://render.com/docs/ssh#compatible-service-types)
@@ -123,6 +111,20 @@ Owner acceptance applies to exact candidate `96251561a0160144d09cc89fc71f15eb9e3
 | Worldwide catalog | Imported as inactive, validated and activated in one transaction as `world-geonames-ne512-r1`. Verified 237,572 places across 246 geographic codes and 250 valid boundaries. Public coarse cells resolved in Austin, Tokyo and Hamilton. Auckland coastline and Pacific Ocean samples remained unresolved. Search returned targeted results for six cities on six continents. These were database checks using public reference samples. |
 | Database size | PostgreSQL reported 93,361,843 bytes for the database and 70,934,528 bytes for the three catalog relations, including indexes. |
 | Existing data | Preserved two active accounts, two separately verified Supabase Auth associations, six legal receipts and eleven session records, including three with sealed custody. Effective registration capacity remains two. Both current-location tables are empty, unlogged and under forced RLS. |
-| D189 and handoff | Set the catalog pin in both applicable private profiles and prepared the exact candidate guard in `.env.render`. The six owner-supplied media settings and all unrelated values were preserved. Both tracked templates already contain the matching names and safe defaults. The private files remain ignored and untracked. No Render configuration or deployment was changed. |
+| D189 and handoff | Set the catalog pin in both applicable private profiles and prepared the exact candidate guard in `.env.render`. The six owner-supplied media settings and all unrelated values were preserved. Both tracked templates already contain the matching names and safe defaults. The private files remain ignored and untracked. The database rollout made no Render changes. The owner later deployed the approved release. |
 
-The database is ready for the [Render dashboard sequence](#render-configuration-and-verification-after-prerequisites-pass). Use **Save only** for environment edits. Apply the FFmpeg and FFprobe Start Command in the deployment window. Leave Auto-Deploy Off and use the reviewed SHA when the owner proceeds with deployment. Real-device onboarding and hosted API/media verification remain pending.
+The database is ready for the [Render dashboard sequence](#render-configuration-and-verification-after-prerequisites-pass). Use **Save only** for environment edits. Apply the FFmpeg and FFprobe Start Command in the deployment window. Leave Auto-Deploy Off and use the reviewed SHA when the owner proceeds with deployment. The [post-deployment record](#hosted-post-deployment-validation) covers the hosted checks. Authenticated physical-device onboarding remains pending.
+
+## Hosted post-deployment validation
+
+The owner confirmed that Render's initial launch failed when it flattened the multiline Start Command. The owner saved the single-line command with explicit separators and manually redeployed the same approved candidate `96251561a0160144d09cc89fc71f15eb9e3607d9`. The owner reported FFmpeg and FFprobe `5.1.9-0+deb12u1`, all three encoders, the startup check success line, the established database connection, the HTTP listener and Live status. Local shell validation of the documented command reached the API handoff with complete fixture binaries and stopped when AAC or FFprobe was unavailable.
+
+| Check | Result |
+| --- | --- |
+| Release and health | The canonical and fallback hostnames both returned HTTP 200 from `/version`, with the exact candidate, Version 1, Build 1 and Development. Both returned alive from `/health` and `/health/live`, and ready from `/health/ready`. |
+| Auth and capacity | Both hosts advertised email, with Facebook, Google and phone off. The email continuation returned `credentials` with sign-in available. Both hosts returned `REGISTRATION_CAPACITY_REACHED` (409) from registration legal requirements. Session, preference and media routes returned `AUTHENTICATION_REQUIRED` (401) without a session on both hosts. |
+| Worldwide catalog | Verified the active catalog and both manifest hashes in hosted PostgreSQL. The 237,572 places, 246 geographic codes and 250 valid boundaries matched. Six public city searches and inland resolution passed. Coastal and ocean cases fell back as expected. No member location was used. |
+| Private media | The checked-out S3 adapter used the actual private Development bucket to upload one synthetic image with a signed URL (200). Unsigned access was denied (403). A signed read returned the matching bytes (200). The test object was deleted and its absence verified. This check exercised the adapter and hosted bucket directly. |
+| Existing accounts and custody | Two active accounts, two provider associations matched in Supabase Auth, six legal receipts, 11 sessions and three sealed custody records. `LIMIT_USER=2` remains effective. Runtime access to sealed custody and catalog tables remained denied. |
+
+The owner will build the `developmentDebug` APK in Android Studio. Expected APK output is `apps/android/app/build/outputs/apk/development/debug/app-development-debug.apk`. Authenticated sign-in to an existing account, Android foreground location and manual city selection, and member media upload, processing and preview through the deployed API remain part of the physical-device onboarding pass. D221, D225 and D226 remain in force. P6.1 remains planned and unregistered.
