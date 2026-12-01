@@ -129,7 +129,7 @@ internal fun DatingPreferencesScreen(
                 }
                 PreferenceMode(snapshot, field, editor.canEdit, saved != null, update)
             }
-            if (onNext != null && (snapshot.usableDatingLocation || (snapshot.realLocation && snapshot.location != null))) {
+            if (onNext != null && snapshot.usableDatingLocation) {
                 FoundationTextButton(stringResource(R.string.entry_login_next), onNext, enabled = editor.canEdit)
             }
         }

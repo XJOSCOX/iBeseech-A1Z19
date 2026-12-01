@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
+import { gunzipSync } from 'node:zlib';
 
 const [manifestPath, citiesPath, boundariesPath] = process.argv.slice(2);
 if (!manifestPath || !citiesPath || !boundariesPath) {
   throw new Error(
-    'Usage: node prepare-location-catalog.mjs manifest.json cities.tsv boundaries.geojson',
+    'Usage: node prepare-location-catalog.mjs manifest.json cities.tsv[.gz] boundaries.geojson[.gz]',
   );
 }
 
@@ -15,20 +16,8 @@ const boundariesBytes = readFileSync(boundariesPath);
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const hasControl = (value) =>
   [...value].some((character) => character < ' ' || character === '\x7f');
-const allowedCountries = new Set([
-  'US',
-  'CA',
-  'GB',
-  'FR',
-  'HT',
-  'AU',
-  'DO',
-  'MX',
-  'ES',
-  'BE',
-  'CH',
-  'NZ',
-]);
+const decompress = (path, bytes) =>
+  (path.endsWith('.gz') ? gunzipSync(bytes) : bytes).toString('utf8');
 const marketPattern = /^[A-Z]{2}(?:-[A-Z0-9-]{1,40})?$/;
 if (
   !/^[a-zA-Z0-9.-]{1,80}$/.test(manifest.version) ||
@@ -42,14 +31,13 @@ if (
   !manifest.scope.length ||
   new Set(manifest.scope).size !== manifest.scope.length ||
   manifest.scope.some(
-    (code) =>
-      !marketPattern.test(code) || !allowedCountries.has(code.slice(0, 2)),
+    (code) => typeof code !== 'string' || !marketPattern.test(code),
   )
 ) {
   throw new Error('Catalog provenance or reviewed scope is invalid');
 }
 
-const boundaries = JSON.parse(boundariesBytes.toString('utf8'));
+const boundaries = JSON.parse(decompress(boundariesPath, boundariesBytes));
 const markets = new Map();
 if (
   boundaries.type !== 'FeatureCollection' ||
@@ -64,12 +52,12 @@ for (const feature of boundaries.features) {
     markets.has(market) ||
     !['Polygon', 'MultiPolygon'].includes(feature.geometry?.type)
   ) {
-    throw new Error('Invalid or duplicate reviewed market boundary');
+    throw new Error('Invalid or duplicate reviewed geographic boundary');
   }
   markets.set(market, feature.geometry);
 }
 if (markets.size !== manifest.scope.length) {
-  throw new Error('Every reviewed market needs exactly one boundary');
+  throw new Error('Every reviewed reference code needs exactly one boundary');
 }
 
 const literal = (value) => "'" + value.replaceAll("'", "''") + "'";
@@ -83,15 +71,21 @@ const statements = [
 for (const [market, geometry] of markets) {
   statements.push(
     `INSERT INTO ibeseech.location_market_reference VALUES (${version},${literal(market)},
-     extensions.st_multi(extensions.st_geomfromgeojson(${literal(JSON.stringify(geometry))})));`,
+     extensions.st_multi(extensions.st_collectionextract(
+       extensions.st_makevalid(extensions.st_geomfromgeojson(${literal(JSON.stringify(geometry))})),3)));`,
   );
 }
 const cityIds = new Set();
-for (const row of citiesBytes.toString('utf8').split(/\r?\n/u)) {
+const csvText = (value) => '"' + value.replaceAll('"', '""') + '"';
+statements.push(
+  'CREATE TEMP TABLE catalog_city (id integer PRIMARY KEY, region text, label text, lon double precision, lat double precision) ON COMMIT DROP;',
+  'COPY catalog_city (id, region, label, lon, lat) FROM STDIN WITH (FORMAT csv);',
+);
+for (const row of decompress(citiesPath, citiesBytes).split(/\r?\n/u)) {
   if (!row) continue;
   const [id, name, , , latitude, longitude, feature, , country, , region] =
     row.split('\t');
-  if (feature !== 'P' || !allowedCountries.has(country)) continue;
+  if (feature !== 'P' || !/^[A-Z]{2}$/.test(country)) continue;
   const subdivision = country + '-' + region;
   const market = markets.has(subdivision) ? subdivision : country;
   if (!markets.has(market)) continue;
@@ -112,22 +106,27 @@ for (const row of citiesBytes.toString('utf8').split(/\r?\n/u)) {
       0,
       160,
     );
-  const center = `extensions.st_setsrid(extensions.st_makepoint(${Number(longitude)},${Number(latitude)}),4326)`;
   statements.push(
-    `INSERT INTO ibeseech.location_city_reference
-     SELECT ${version},${id},${literal(market)},${literal(label)},${center}::extensions.geography
-     FROM ibeseech.location_market_reference m WHERE m.version=${version} AND m.market_code=${literal(market)}
-     AND extensions.st_containsproperly(m.boundary,${center});`,
+    [
+      id,
+      csvText(market),
+      csvText(label),
+      Number(longitude),
+      Number(latitude),
+    ].join(','),
   );
   cityIds.add(id);
 }
-if (!cityIds.size)
-  throw new Error('No places fall within the reviewed coverage list');
+if (
+  !cityIds.size ||
+  (manifest.placeCount !== undefined && cityIds.size !== manifest.placeCount)
+)
+  throw new Error('Place count does not match the reviewed catalog');
 statements.push(
-  `DO $$ BEGIN IF EXISTS (
-    SELECT 1 FROM ibeseech.location_market_reference m WHERE m.version=${version}
-    AND NOT EXISTS (SELECT 1 FROM ibeseech.location_city_reference c WHERE c.version=m.version AND c.market_code=m.market_code)
-  ) THEN RAISE EXCEPTION 'A reviewed boundary has no in-scope places'; END IF; END $$;`,
+  '\\.',
+  `INSERT INTO ibeseech.location_city_reference (version,geoname_id,market_code,label,center)
+     SELECT ${version},id,region,label,extensions.st_setsrid(extensions.st_makepoint(lon,lat),4326)::extensions.geography
+     FROM catalog_city;`,
   'COMMIT;',
 );
 process.stdout.write(statements.join('\n') + '\n');

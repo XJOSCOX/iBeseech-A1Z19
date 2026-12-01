@@ -76,16 +76,12 @@ export class AppModule {
         ...(ingressDiagnostics ? [IngressDiagnosticsController] : []),
       ],
       providers: [
-        ...(configuration.environment === 'development'
-          ? [
-              {
-                provide: DEVICE_LOCATION_RETENTION,
-                inject: [DatabaseService],
-                useFactory: (service: DatabaseService) =>
-                  new DeviceLocationRetention(() => service.client),
-              },
-            ]
-          : []),
+        {
+          provide: DEVICE_LOCATION_RETENTION,
+          inject: [DatabaseService],
+          useFactory: (service: DatabaseService) =>
+            new DeviceLocationRetention(() => service.client),
+        },
         ...(ingressDiagnostics
           ? [{ provide: INGRESS_DIAGNOSTICS, useValue: ingressDiagnostics }]
           : []),
@@ -102,6 +98,9 @@ export class AppModule {
               ? new ProfileMedia(
                   () => service.client,
                   new S3MediaStorage(mediaOptions),
+                  parsed.status === 'ready'
+                    ? parsed.locationCatalog
+                    : undefined,
                 )
               : null,
         },

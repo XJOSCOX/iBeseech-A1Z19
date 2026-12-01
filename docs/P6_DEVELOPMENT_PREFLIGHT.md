@@ -31,11 +31,13 @@ A second network-isolated, memory-backed PostgreSQL rehearsal restored that snap
 
 ## Catalog and geographic boundary
 
-The [Austin catalog](../database/reference-data/p6-austin/README.md) includes 61 GeoNames places, including Pflugerville, Austin, Round Rock, Cedar Park, Georgetown and the surrounding metro. It uses Census CBSA 12420, ACS 2025 vintage, and the pinned GeoNames CC BY 4.0 input. The candidate loader imported the staged catalog locally. PostGIS confirmed valid geometry and full containment of the Austin and Pflugerville reference cells. The [manifest](../database/reference-data/p6-austin/manifest.json) records the source and prepared asset SHA-256 values. Use catalog version `austin-cbsa12420-acs2025-r1` after owner approval of this statistical test coverage. Its `US-TX` reference key applies only to this pilot polygon. This reference data grants no market eligibility.
+D226 rejects the Austin-only rollout artifact. The [worldwide catalog](../database/reference-data/p6-world/README.md) preserves Austin metro coverage and adds 237,572 populated places across 246 geographic codes. Its [manifest](../database/reference-data/p6-world/manifest.json) pins 250 Natural Earth geographic boundaries and the GeoNames data. The [D226 validation record](Tasks/In%20Progress/P6-T006A.md#candidate-and-validation) contains the current proof.
+
+The first preflight ledger and backup describe the observed baseline. The D226 candidate adds migration 14, so eleven entries are pending against that baseline. Refresh the ledger and backup before authorized execution. The worldwide reference catalog is staged and selected independently of operational market status.
 
 ## FFmpeg and FFprobe
 
-Render documents FFmpeg as available during builds and at runtime on its native Debian 12 stack. Debian's FFmpeg package ships FFprobe alongside FFmpeg. Use the existing native Node service and the startup check below. It runs against the exact candidate in Render's runtime environment before handing off to the existing API start command. No application source, build command, dependencies, environment-variable schema or version/build metadata change is required. The exact reviewed candidate remains `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`, Version 1, Build 1. [Render native runtime tools](https://render.com/docs/native-runtimes#tools-and-utilities) · [Debian FFmpeg package contents](https://packages.debian.org/bookworm/amd64/ffmpeg/filelist)
+Render documents FFmpeg as available during builds and at runtime on its native Debian 12 stack. Debian's FFmpeg package ships FFprobe alongside FFmpeg. Use the existing native Node service and the startup check below. It runs against the exact candidate in Render's runtime environment before handing off to the existing API start command. No application source, build command, dependencies, environment-variable schema or version/build metadata change is required. The media startup check also applies to the updated D226 candidate at Version 1, Build 1. [Render native runtime tools](https://render.com/docs/native-runtimes#tools-and-utilities) · [Debian FFmpeg package contents](https://packages.debian.org/bookworm/amd64/ffmpeg/filelist)
 
 Use this **Start Command** only in the authorized rollout window. Keep the existing guarded **Build Command** and the `/health/ready` health check. The startup check runs in all configurations of this P6 release so the same revision can support authorized media enablement later.
 
@@ -63,14 +65,14 @@ A disposable Debian 12 amd64 container installed Debian FFmpeg `7:5.1.9-0+deb12u
 
 ### Before hosted changes
 
-Retain the owner-confirmed Render settings. Review the Austin coverage and the dashboard startup check, then authorize the exact rollout before proceeding with the steps below.
+Retain the owner-confirmed Render settings. Complete independent implementation review of the exact D226 candidate and approve the consolidated execution window before proceeding.
 
 ### Supabase after review and explicit rollout authorization
 
 1. Open **ibeseech-dev → Database → Extensions**, search for `postgis`, enable it, and select the existing `extensions` schema. If the UI cannot target that schema, the maintenance operator uses the SQL Editor with the exact `CREATE EXTENSION postgis WITH SCHEMA extensions;` command. Do not relocate an already-installed extension without review. Verify installed schema, version and enumerated privileges. The maintenance operator grants only `USAGE ON SCHEMA extensions TO ibeseech_migrator` if still absent. The member runtime uses the protected database functions. [Supabase PostGIS](https://supabase.com/docs/guides/database/extensions/postgis)
 2. The authorized maintenance operator creates `ibeseech_staff_runtime` using the NOLOGIN declaration in the [role prerequisite](../database/security/staff-runtime.sql). Leave its login, passwords, memberships and hosted Founder Center access disabled. Supply no staff or migration credential to Render.
 3. Open **Storage → Files → New bucket**. Use the proposed name `ibeseech-profile-media-dev`, leave Public off, set the bucket size ceiling to 25 MB and allow only `image/jpeg`, `image/png`, `image/webp`, `video/mp4` and `video/quicktime`. The application imposes its separate 15 MB photo and 25 MB video byte limits. In **Storage → Policies**, verify that neither bucket-specific policies nor broader `storage.objects` policies give anonymous or member clients list, read or write access to this bucket. Confirm the project contains only authorized test storage before accepting project-wide server custody. Only then open **Storage → S3 configuration**, enable the S3 protocol if it is off, and select **Generate new access key**. Transfer the endpoint, region and key pair privately. Supabase project S3 keys bypass Storage RLS and can reach all buckets. If this scope cannot be accepted, keep media disabled until an approved isolation mechanism is available. [Private buckets](https://supabase.com/docs/guides/storage/buckets/fundamentals) · [Storage access control](https://supabase.com/docs/guides/storage/security/access-control) · [S3 credential scope](https://supabase.com/docs/guides/storage/s3/authentication)
-4. Freeze unrelated operations, refresh the encrypted backup and compare the live role checks, counts, and ledger against this record. Use the [scoped Prisma procedure](P4_T005_HOSTED_MIGRATION_EVIDENCE.md#execution-and-history) from the maintenance context with the dedicated migration connection, trusted TLS and exact LF files from candidate `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`. Run `migrate status`, verify exactly ten pending, run `migrate deploy` once, and verify status and all 13 ledger checksums. Recheck accounts, associations, legal receipts, custody, forced RLS and denied privileged reads. Import the pinned catalog as inactive. Select the catalog for use only after its scope is approved and the environment pin may be applied.
+4. Freeze unrelated operations, refresh the encrypted backup and compare the live role checks, counts, and ledger against this record. Use the [scoped Prisma procedure](P4_T005_HOSTED_MIGRATION_EVIDENCE.md#execution-and-history) from the maintenance context with the dedicated migration connection, trusted TLS and LF migration files from the [exact D226 candidate](Tasks/In%20Progress/P6-T006A.md#candidate-and-validation). Run `migrate status`, verify exactly eleven pending against the last observed ledger, run `migrate deploy` once, and verify status and all 14 ledger checksums. Recheck accounts, associations, legal receipts, custody, forced RLS and denied privileged reads. Import and activate the reviewed worldwide catalog using the [separate catalog procedure](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md#pinned-city-catalog).
 
 The maintenance operator can verify the role and PostGIS setup with these read-only checks before starting the migration:
 
@@ -82,13 +84,16 @@ FROM pg_extension AS e
 JOIN pg_namespace AS n ON n.oid = e.extnamespace
 WHERE e.extname = 'postgis';
 
+SELECT has_database_privilege('ibeseech_migrator', current_database(), 'TEMP')
+       AS migrator_can_stage_catalog;
+
 SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
        rolinherit, rolreplication, rolbypassrls
 FROM pg_roles
 WHERE rolname = 'ibeseech_staff_runtime';
 ```
 
-Expect one PostGIS row in `extensions` with migrator usage true, and one staff runtime role row with each listed attribute false. The operator keeps the existing application migration and runtime logins separate.
+Expect one PostGIS row in `extensions` with migrator usage true, TEMP on the Development database for transaction-local catalog staging, and one staff runtime role row with each listed attribute false. The operator keeps the existing application migration and runtime logins separate.
 
 ### Render configuration and verification after prerequisites pass
 
@@ -96,8 +101,8 @@ Edit individual entries in **Environment**. Use **Save only**, where available, 
 
 | Entry | Change in the authorized window |
 | --- | --- |
-| `APPROVED_DEPLOY_SHA` | Set the existing entry to `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`. |
-| `DATING_LOCATION_CATALOG_VERSION` | Set `austin-cbsa12420-acs2025-r1` only when the same database catalog is approved and active. |
+| `APPROVED_DEPLOY_SHA` | Set the existing entry to the [exact D226 candidate](Tasks/In%20Progress/P6-T006A.md#candidate-and-validation). |
+| `DATING_LOCATION_CATALOG_VERSION` | Set `world-geonames-ne512-r1` only when the same database catalog is approved and active. |
 | `PROFILE_MEDIA_STORAGE` | In the approved guarded launch, set `supabase` only with the verified private bucket and credential boundaries. The startup check verifies the runtime toolchain before the API starts. Otherwise retain `disabled`. |
 | `PROFILE_MEDIA_S3_ENDPOINT`, `PROFILE_MEDIA_S3_REGION`, `PROFILE_MEDIA_S3_BUCKET` | Use the provider-issued direct storage S3 endpoint and its region. Use `ibeseech-profile-media-dev` if approved. |
 | `PROFILE_MEDIA_S3_ACCESS_KEY_ID`, `PROFILE_MEDIA_S3_SECRET_ACCESS_KEY` | Transfer only through existing private approved channels. |

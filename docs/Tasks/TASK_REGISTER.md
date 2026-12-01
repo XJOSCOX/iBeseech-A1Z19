@@ -1,6 +1,6 @@
 # Task Register
 
-D078 establishes this register. P3 was authorized under D099 and is Completed under D152. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. P3-T018 and P3-T019 are Completed under D134. P3-T020 and P3-T021 are Completed under D136. P3-T021A is Completed under D139. D142 closes the D141 group, including P3-T022 and P3-T023. P4 is Completed under D196 within the revised restricted Development scope. P5 is Completed under D210 at 100% of the approved local scope. P6 Group A is Completed under D216. Group B is In Progress under D217. P7–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
+D078 establishes this register. P3 was authorized under D099 and is Completed under D152. P3-T001 is Completed under D102. [P3-T002](Completed/P3-T002.md) is Completed under D104. P3-T003 is Completed under D107. P3-T004 is Completed with conditional acceptance under D109. P3-T005 is Completed under D111. P3-T005A is Completed under D113. P3-T006 is Completed under D115. P3-T007 is Completed under D117. P3-T008 and P3-T009 are Completed under D120. P3-T010 is Completed under D122. P3-T011 and P3-T012 are Completed under D126. P3-T013 and P3-T014 are Completed under D128. P3-T015, P3-T016 and P3-T017 are Completed under D131. P3-T018 and P3-T019 are Completed under D134. P3-T020 and P3-T021 are Completed under D136. P3-T021A is Completed under D139. D142 closes the D141 group, including P3-T022 and P3-T023. P4 is Completed under D196 within the revised restricted Development scope. P5 is Completed under D210 at 100% of the approved local scope. P6 Group A is Completed under D216. Groups B and C are Completed under D222 and D224. P7–P33 remain Planned. [P3-T001](Completed/P3-T001.md) completed on 2026-11-29 after independent review and explicit owner acceptance. P2.1–P2.19 remain Complete and Owner-Accepted. [Workflow](TASK_WORKFLOW.md) · [Template](TASK_TEMPLATE.md).
 
 ## Summary
 
@@ -8,14 +8,14 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 |---|---:|
 | Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 2 |
-| Active task groups | 1 |
+| Active tasks | 1 |
+| Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 2 |
+| Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
-| Completed tasks | 48 |
+| Completed tasks | 50 |
 
-Overall task completion is **96%** (48 of 50 registered tasks). P4 is 100% complete with eleven in-scope tasks completed and two deferred under D194 and D196. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 and P4-T009 are deferred and unregistered. D196 closed the D195 group after individual acceptance of T010 and T011. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Overall task completion is **98%** (50 of 51 registered tasks). P4 is 100% complete with eleven in-scope tasks completed and two deferred under D194 and D196. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 and P4-T009 are deferred and unregistered. D196 closed the D195 group after individual acceptance of T010 and T011. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -79,6 +79,7 @@ Overall task completion is **96%** (48 of 50 registered tasks). P4 is 100% compl
 | P6 | Profile privacy and Development location | P6-T005 | Restricted Location, Profile Privacy and Founder Center | 5 | Verified Group B closure at f7b4521 | Completed | [Task](Completed/P6-T005.md) | D223 | Location, backend visibility and local scoped status | 25 database/browser, 24 configuration, 92 Android JVM and 4 focused emulator checks passed. | Accepted by ChatGPT within local implementation scope | Explicit, D224 | 2026-11-30 | Hosted deployment and discovery excluded. |
 | P6 | Integrated validation | P6-T006 | P6 Integrated Validation and Deployment Candidate | 6 | Passing T005 evidence at 4c7a6fd | Completed | [Task](Completed/P6-T006.md) | D223 | Integrated regression, recovery and candidate | 140 backend/config/database, 11 authorization, 25 browser, 92 JVM and 36 emulator checks passed. | Accepted by ChatGPT within local implementation scope | Explicit, D224 | 2026-11-30 | Sequential dependency. No hosted rollout. |
 
+| P6 | Consolidated rollout correction | P6-T006A | Worldwide Location and Rollout Preparation | 6A | Group C closure pushed at bcc3127 | In Progress | [Task](In%20Progress/P6-T006A.md) | D225–D226 | Worldwide coverage, shared enforcement and rollout | 268 local automated checks passed plus encrypted restore and worldwide staging rehearsal. | Pending | — | — | Hosted execution and P6.1 excluded. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

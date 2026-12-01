@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 13);
+        assert.equal(migrations.length, 14);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -628,11 +628,12 @@ test(
               operation = null,
               account = session.account_id,
               environment = 'local',
+              catalog = environment === 'local' ? null : 'fixture-v1',
             ) => {
               const {
                 rows: [row],
               } = await client.query(
-                "SELECT ibeseech.dating_preferences_with_location($1,$2,$3,$4,1,$5,$6,$7,$8,'fixture-v1') AS result",
+                'SELECT ibeseech.dating_preferences_with_location($1,$2,$3,$4,1,$5,$6,$7,$8,$9) AS result',
                 [
                   account,
                   session.id,
@@ -642,6 +643,7 @@ test(
                   revision,
                   field,
                   field ? JSON.stringify(value) : null,
+                  catalog,
                 ],
               );
               return row.result;
@@ -846,7 +848,7 @@ test(
               );
             const manualPreference = await location('manualCity', 102, 7);
             assert.equal(manualPreference.manualCity.code, '102');
-            assert.equal(manualPreference.usableDatingLocation, false);
+            assert.equal(manualPreference.usableDatingLocation, true);
             const request = await location('deviceChallenge', 'automatic', 8);
             assert.ok(request.challenge);
             const fix = {
@@ -907,6 +909,132 @@ test(
               client.query('SELECT * FROM ibeseech.device_dating_location'),
               { code: '42501' },
             );
+            const world = new URL(
+              '../../../database/reference-data/p6-world/',
+              import.meta.url,
+            );
+            const files = [
+              'manifest.json',
+              'cities.tsv.gz',
+              'boundaries.geojson.gz',
+            ].map((name) => fileURLToPath(new URL(name, world)));
+            const worldManifest = JSON.parse(readFileSync(files[0], 'utf8'));
+            const loader = fileURLToPath(
+              new URL(
+                '../../../database/scripts/prepare-location-catalog.mjs',
+                import.meta.url,
+              ),
+            );
+            const sql = execFileSync(process.execPath, [loader, ...files], {
+              encoding: 'utf8',
+              maxBuffer: 40 * 1024 * 1024,
+            });
+            psql('p5_upgrade_restore', 'SET ROLE ibeseech_migrator;\n' + sql);
+            await client.query('RESET ROLE');
+            const {
+              rows: [coverage],
+            } = await client.query(
+              `SELECT count(*)::integer AS places, count(DISTINCT market_code)::integer AS regions
+               FROM ibeseech.location_city_reference WHERE version=$1`,
+              [worldManifest.version],
+            );
+            assert.deepEqual(coverage, { places: 237572, regions: 246 });
+            const worldLocation = (
+              field,
+              value,
+              revision,
+              environment = 'development',
+            ) =>
+              call(
+                one,
+                field,
+                value,
+                revision,
+                field ? randomUUID() : null,
+                one.account_id,
+                environment,
+                worldManifest.version,
+              );
+            await client.query('SET ROLE ibeseech_runtime');
+            assert.equal(
+              (await worldLocation(null, null, null)).realLocation,
+              false,
+            );
+            await client.query('RESET ROLE');
+            await client.query(
+              'UPDATE ibeseech.location_catalog SET active=false WHERE active',
+            );
+            await client.query(
+              'UPDATE ibeseech.location_catalog SET active=true WHERE version=$1',
+              [worldManifest.version],
+            );
+            await client.query('SET ROLE ibeseech_runtime');
+            for (const [name, id] of [
+              ['Pflugerville', '4718711'],
+              ['Nairobi', '184745'],
+              ['Tokyo', '1850147'],
+              ['S\u00e3o Paulo', '3448439'],
+              ['Auckland', '2193733'],
+              ['Paris', '2988507'],
+            ]) {
+              const search = await worldLocation('citySearch', name, 9);
+              assert.ok(
+                search.cities.some((city) => city.code === id),
+                name,
+              );
+              assert.ok(
+                search.cities.every((city) => Object.keys(city).length === 2),
+              );
+              assert.equal(search.discoveryEligible, false);
+            }
+            const manualWorld = await worldLocation('manualCity', 2193733, 9);
+            assert.equal(manualWorld.location.code, '2193733');
+            assert.equal(manualWorld.usableDatingLocation, true);
+            await client.query('RESET ROLE');
+            for (const [environment, latitude, longitude, geoname] of [
+              ['development', 35.68, 139.69, '1850147'],
+              ['local', -37.78, 175.28, '2190324'],
+              ['development', -36.85, 174.76, undefined],
+              ['development', 0, -145, undefined],
+            ]) {
+              await client.query(
+                'UPDATE ibeseech.account_sessions SET environment=$1 WHERE id=$2',
+                [environment, one.id],
+              );
+              await client.query(
+                'UPDATE ibeseech.admission_policy SET environment=$1',
+                [environment],
+              );
+              await client.query(
+                'DELETE FROM ibeseech.device_location_challenge',
+              );
+              await client.query('SET ROLE ibeseech_runtime');
+              const nonce = await worldLocation(
+                'deviceChallenge',
+                'explicit',
+                10,
+                environment,
+              );
+              assert.ok(nonce.challenge);
+              const result = await worldLocation(
+                'deviceFix',
+                {
+                  latitudeCell: Math.floor(latitude * 50),
+                  longitudeCell: Math.floor(longitude * 50),
+                  capturedAtMs: Date.now(),
+                  challenge: nonce.challenge,
+                },
+                10,
+                environment,
+              );
+              assert.equal(result.deviceCity?.code, geoname);
+              assert.equal(result.location.source, 'manual');
+              assert.equal(result.usableDatingLocation, true);
+              assert.equal(result.discoveryEligible, false);
+              assert.equal(result.syntheticLocation, false);
+              await client.query('RESET ROLE');
+            }
+            await client.query('SET ROLE ibeseech_runtime');
           } finally {
             await client.end();
           }
@@ -939,11 +1067,12 @@ test(
               action = 'list',
               id = null,
               parameters = {},
+              catalog = 'world-geonames-ne512-r1',
             ) => {
               const {
                 rows: [row],
               } = await client.query(
-                "SELECT ibeseech.profile_media_command($1,$2,$3,'development',$4,$5,$6) AS result",
+                "SELECT ibeseech.profile_media_command($1,$2,$3,'development',$4,$5,$6,$7) AS result",
                 [
                   owner.account_id,
                   owner.id,
@@ -951,12 +1080,25 @@ test(
                   action,
                   id,
                   parameters,
+                  catalog,
                 ],
               );
               return row.result;
             };
             const owner = sessions[0];
             const other = sessions[1];
+            const eligibility = await Promise.all(
+              sessions.map((session) => command(session)),
+            );
+            assert.equal(
+              eligibility.filter(
+                (result) => result.eligibility.usableDatingLocation,
+              ).length,
+              1,
+            );
+            assert.ok(
+              eligibility.every((result) => result.discoveryEligible === false),
+            );
             const privacy = async (
               identity,
               change = null,

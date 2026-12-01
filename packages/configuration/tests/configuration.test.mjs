@@ -39,10 +39,14 @@ const provider = {
 };
 const pathFixture = '/validation-fixture-only';
 
-test('the location catalog pin enables only restricted Development', () => {
+test('the location catalog pin is shared across isolated environments and respects emergency controls', () => {
   const setting = 'DATING_LOCATION_CATALOG_VERSION';
   assert.equal(ready().locationCatalog, undefined);
-  const development = { ...local, APP_ENV: 'development' };
+  const development = {
+    ...local,
+    APP_ENV: 'development',
+    EMERGENCY_WRITES_OFF: 'false',
+  };
   assert.equal(
     ready({ ...development, [setting]: 'fixture-v1' }).locationCatalog,
     'fixture-v1',
@@ -50,9 +54,21 @@ test('the location catalog pin enables only restricted Development', () => {
   const invalid = ready({ ...development, [setting]: 'fixture/v1' });
   issue(invalid, setting, 'invalid');
   assert.equal(invalid.locationCatalog, undefined);
-  const protectedConfig = ready({ ...production, [setting]: 'fixture-v1' });
-  issue(protectedConfig, setting, 'protected');
-  assert.equal(protectedConfig.locationCatalog, undefined);
+  for (const environment of ['local', 'development', 'staging', 'production']) {
+    assert.equal(
+      ready({ ...development, APP_ENV: environment, [setting]: 'fixture-v1' })
+        .locationCatalog,
+      'fixture-v1',
+    );
+  }
+  assert.equal(
+    ready({
+      ...development,
+      [setting]: 'fixture-v1',
+      EMERGENCY_WRITES_OFF: 'true',
+    }).locationCatalog,
+    undefined,
+  );
 });
 
 function ready(input = local, requirements) {
@@ -635,7 +651,16 @@ test('profile media configuration denies cross-environment and cross-project sto
     PROFILE_MEDIA_S3_ENDPOINT:
       'https://fixture.storage.supabase.co/storage/v1/s3',
   };
-  assert.equal(ready(hosted).readProfileMedia?.().mode, 'supabase');
+  for (const environment of ['development', 'staging', 'production']) {
+    assert.equal(
+      ready({ ...hosted, APP_ENV: environment }).readProfileMedia?.().mode,
+      'supabase',
+    );
+  }
+  assert.equal(
+    ready({ ...hosted, APP_ENV: 'local' }).readProfileMedia,
+    undefined,
+  );
   assert.equal(
     ready({ ...hosted, SUPABASE_URL: 'https://other.supabase.co' })
       .readProfileMedia,

@@ -80,9 +80,6 @@ export function parseServerConfiguration(
     z.string().regex(/^[A-Za-z0-9.-]{1,80}$/),
     { emptyIsMissing: true },
   );
-  if (locationCatalog && environment !== 'development') {
-    reader.addIssue('DATING_LOCATION_CATALOG_VERSION', 'protected');
-  }
   const ingressDiagnostics = readIngressDiagnostics(
     reader,
     environment === 'development' && application.listenerHost === '0.0.0.0',
@@ -105,10 +102,9 @@ export function parseServerConfiguration(
     ...runtimeAuthentication,
     readIngressDiagnostics: ingressDiagnostics,
     readProfileMedia: profileMedia,
-    locationCatalog:
-      environment === 'development' && !availability.emergencyWritesOff
-        ? locationCatalog
-        : undefined,
+    locationCatalog: availability.emergencyWritesOff
+      ? undefined
+      : locationCatalog,
     readDatabase: database,
     readSupabasePublishable: supabase.publishable,
     readSupabaseServer: supabase.server,

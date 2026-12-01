@@ -63,7 +63,7 @@ internal data class DatingPreferences(
             miles in policy.minMiles..policy.maxMiles && unit in setOf("mi", "km") &&
             !discoveryEligible && (!syntheticLocation || !realLocation) &&
             (syntheticLocation || realLocation || (deviceCity == null && cities.isEmpty())) &&
-            usableDatingLocation == (syntheticLocation && location != null)
+            usableDatingLocation == (location != null)
 
     override fun toString() = "DatingPreferences(redacted)"
 }

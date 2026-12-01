@@ -24,10 +24,7 @@ export function readProfileMedia(
   );
   if (!mode || mode === 'disabled') return undefined;
 
-  if (
-    (mode === 'local' && environment !== 'local') ||
-    (mode === 'supabase' && environment !== 'development')
-  ) {
+  if ((mode === 'local') !== (environment === 'local')) {
     reader.addIssue('PROFILE_MEDIA_STORAGE', 'protected');
     return undefined;
   }

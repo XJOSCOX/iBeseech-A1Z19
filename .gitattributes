@@ -25,3 +25,6 @@ apps/android/gradlew text eol=lf
 .gitignore text eol=lf
 .npmrc text eol=lf
 .prettierignore text eol=lf
+
+/database/reference-data/p6-world/*.gz binary
+/database/migrations/20261130001200_worldwide_dating_location/migration.sql text eol=lf

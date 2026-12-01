@@ -22,3 +22,5 @@ D223 authorizes the registered sequential T005–T006 group. Group B closure was
 D223 approves OD-015 and OD-016 within the restricted P6 scope. Preserve OD-017 for identity disclosure and preserve the unresolved portions of OD-018 and OD-027. Contact matching and new staff privilege mappings remain outside this scope. Other authorized work can proceed with these behaviors disabled. Follow the [post-Group-C deployment proposal](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md) after approval of the exact candidate and operational preconditions.
 
 T005 and T006 are Awaiting Acceptance after sequential local validation and independent review. The exact candidate and physical-device checklist are in the [consolidated deployment preparation](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md). The reviewed coverage and boundary artifact and separate hosted authorization remain required.
+
+D224 closes both Group C tasks. The [D226 worldwide rollout correction](Tasks/In%20Progress/P6-T006A.md) replaces the original restricted geographic proposal. Consolidated deployment and physical-device acceptance remain separate.

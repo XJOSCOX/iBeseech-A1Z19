@@ -122,6 +122,7 @@ export class ProfileMedia {
   constructor(
     private readonly database: () => Client,
     private readonly storage: MediaStorage,
+    private readonly locationCatalog?: string,
   ) {
     this.cleaner = setInterval(() => void this.cleanup(), 60_000);
     this.cleaner.unref();
@@ -140,7 +141,7 @@ export class ProfileMedia {
   ) {
     const [row] = await this.database().$queryRaw<{ result: MediaResult }[]>`
       SELECT ibeseech.profile_media_command(${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,
-        ${owner.environment}::text,${action}::text,${id}::uuid,${JSON.stringify(parameters)}::jsonb) AS result
+        ${owner.environment}::text,${action}::text,${id}::uuid,${JSON.stringify(parameters)}::jsonb,${this.locationCatalog ?? null}::text) AS result
     `;
     if (row?.result.outcome !== 'ok') onboardingError(row?.result.outcome);
     return row.result;

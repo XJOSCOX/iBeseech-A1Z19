@@ -1,5 +1,7 @@
 # Austin restricted Development city catalog
 
+Historical preflight only. D226 rejected Austin-only rollout coverage. Use the [worldwide catalog](../p6-world/README.md) for the consolidated rollout.
+
 This is proposed reference coverage for the two authorized Development testers. It includes 61 GeoNames populated places inside Census CBSA 12420, including Pflugerville, Austin, Round Rock, Cedar Park, Georgetown, Leander, Hutto, Buda, Kyle, San Marcos, Bastrop and Lockhart. The boundary covers the Austin-Round Rock-San Marcos metro. The loader's `US-TX` reference key describes this artifact only. The polygon does not cover all of Texas and grants no market eligibility.
 
 ## Provenance and licenses
