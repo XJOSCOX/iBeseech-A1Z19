@@ -142,6 +142,10 @@ The live API reported Version 1, Build 6 at `d9a89b3081669906e55fea6f70c04cd5bb5
 
 The verification used no enrollment request. The hosted database confirmed the Founder code remained unused and no Founder account existed. Owner registration, MFA, recovery-code handling, profile completion and physical browser validation remain pending.
 
+### Owner Founder registration and sign-in
+
+The owner reported successful Founder registration and sign-in on 2026-12-01. A read-only hosted Development check confirmed one Founder account, MFA enrollment, recovery-code acknowledgement, profile completion, a staff session and an audited sign-in. The check returned only aggregate status flags. This records the owner browser evidence for enrollment and sign-in. T000 remains in progress pending explicit owner acceptance.
+
 ## Local startup
 
 From the repository root, run:
