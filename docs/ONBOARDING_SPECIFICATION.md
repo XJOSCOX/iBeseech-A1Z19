@@ -1,55 +1,32 @@
 # Onboarding and Dating Location Specification
 
-D045 approves onboarding and foreground location. Pay particular attention to the distinction between required data and whether a profile field is visible, and to the separation of device, ordinary dating, selected discovery and event locations. The minimum photo count and exact location implementation remain pending.
+D045 approves onboarding and foreground location. D213 revises the opening sequence and profile media limits. Collecting a field does not grant permission to disclose it. Device, ordinary dating, selected discovery and event locations remain separate. Exact location implementation remains pending.
 
 ## P0.7.3 — Registration and onboarding
 
 New members automatically enter onboarding after successful authentication and any enabled mandatory contact confirmation.
 
-Approved onboarding sequence:
+The opening sequence under D213 is:
 
-1. First name.
-2. Date of birth.
-3. Gender identity.
-4. Who the member wants to meet.
-5. Relationship intentions.
-6. Relationship structure.
-7. Phone location permission.
-8. Preferred dating distance.
-9. Languages.
-10. Interests.
-11. Lifestyle preferences.
-12. Education and occupation.
-13. Biography.
-14. Profile prompts.
-15. Profile photographs.
-16. Mandatory Level 1 photo and video verification.
-17. Optional Level 2 government identity verification.
-18. Profile review.
-19. Final eligibility check and entry into iBeseech.
+1. Name.
+2. Sex.
+3. Date of birth.
+4. Dating preference (men, women or both).
+5. Religion.
+6. Relationship intentions.
+7. Education and school.
+8. Occupation.
+9. Smoking habits.
+10. Drinking habits.
+11. Other approved personal information, interests and lifestyle fields. Carry forward relationship structure, dating location and distance, languages, biography and prompts for the remaining sequence.
 
-Required information:
+Name, sex, date of birth and profile photos are mandatory under D213. Enforce the minimum age of 18. Collect the profile media in the final onboarding stage. Complete profile review, Level 1 verification and the server eligibility check before granting access to dating.
 
-- First name.
-- Date of birth.
-- Gender identity.
-- Dating preferences.
-- Relationship intentions.
-- Relationship structure.
-- Usable dating location.
-- Preferred dating distance.
-- Languages.
-- Required profile photographs.
-- Mandatory Level 1 verification.
-- Profile review.
-
-Interests, biography and profile prompts are recommended.
-
-Lifestyle, education and occupation information remain optional.
+Carry forward D045's remaining requirements for gender identity, dating preferences, intentions and structure, usable dating location, preferred distance and languages pending owner review of their required status and placement. Decide separately how sex and gender identity are collected and disclosed. Interests, biography and prompts retain their recommended status. Religion, lifestyle, education and occupation carry forward their optional status pending any explicit change. All optional questions support skipping.
 
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
-The minimum required photograph count remains pending. Preserve the approved maximum of nine photographs and five profile prompts.
+Require two to ten profile photos and allow one optional profile video. The five-prompt maximum still applies. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)
 
 Support:
 

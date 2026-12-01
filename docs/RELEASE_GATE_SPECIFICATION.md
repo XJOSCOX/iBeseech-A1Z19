@@ -6,6 +6,8 @@ Use the [Outstanding Decision Register](OUTSTANDING_DECISION_REGISTER.md) and [P
 
 D061 keeps implementation and activation separate. Readiness evidence and activation approval apply by capability, environment and market as applicable. Prior safety, privacy, verification, legal and market safeguards remain authoritative.
 
+D213 adds a planned backend release identification procedure to P6-T001. Track version and build with the release artifact. A new backend release increments the build once. An explicit release decision is required to change the version. [P6 release identification procedure](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md#backend-release-identification)
+
 ## P0.8.8 — Implementation and activation lifecycle
 
 Maintain independent implementation and activation statuses.

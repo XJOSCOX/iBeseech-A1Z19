@@ -36,7 +36,7 @@ Carry the following recommended technology stack into P2 for final evaluation:
 - Cache: Redis.
 - Background jobs: BullMQ.
 - Real-time communication: WebSockets.
-- Object storage: Cloudflare R2.
+- Object storage: Cloudflare R2 remains a general candidate. D213 selects private Supabase Storage as the initial provider for P6 profile media behind a centralized adapter. [Media storage architecture](MEDIA_STORAGE_ARCHITECTURE.md)
 - Android push notifications: Firebase Cloud Messaging.
 - iOS push notifications: Apple Push Notification service.
 - API documentation: OpenAPI.
