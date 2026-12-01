@@ -266,6 +266,7 @@ model ProfileMedia {
   processedBytes  Int?                  @map("processed_bytes")
   createdAt       DateTime              @default(dbgenerated("statement_timestamp()")) @map("created_at") @db.Timestamptz(6)
   attempts        ProfileMediaAttempt[]
+  configurationRevision Int             @default(1) @map("configuration_revision")
 
   @@index([profileId, kind, state], map: "profile_media_owner_idx")
   @@map("profile_media")

@@ -6,7 +6,15 @@ const runFile = promisify(execFile);
 export class InvalidMedia extends Error {}
 export type MediaKind = 'photo' | 'video';
 
+const compressionPresets = {
+  balanced: { photo: [3, 7, 13, 24], video: 'veryfast' },
+  compact: { photo: [7, 13, 24], video: 'fast' },
+  detail: { photo: [2, 3, 7, 13, 24], video: 'fast' },
+} as const;
+
 export interface MediaPolicy {
+  compressionPreset?: keyof typeof compressionPresets;
+  minVideos?: number;
   minPhotos: number;
   maxPhotos: number;
   maxVideos: number;
@@ -194,8 +202,10 @@ export async function processMedia(
     '-map_chapters',
     '-1',
   ];
+  const compression =
+    compressionPresets[policy.compressionPreset ?? 'balanced'];
   if (kind === 'photo') {
-    for (const quality of [3, 7, 13, 24]) {
+    for (const quality of compression.photo) {
       await mediaCommand(
         'ffmpeg',
         [
@@ -235,7 +245,7 @@ export async function processMedia(
         '-c:v',
         'libx264',
         '-preset',
-        'veryfast',
+        compression.video,
         '-threads',
         '1',
         '-pix_fmt',

@@ -1,6 +1,6 @@
 # P6.1 Dynamic Onboarding Management
 
-**Authorized under D247.** T001 through T004 retain their order and scope. D251 inserts [P6.1-T000 Administration Center Foundation](Tasks/P6.1-T000.md) before further onboarding implementation. The existing T001 draft is preserved. P6 closure was pushed at `3ab66968bcd6ff1d3806200e734b7307388ce4d3`. Publication and external activation retain their own approval boundaries. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Task Register](Tasks/TASK_REGISTER.md)
+**Authorized under D247.** T001 through T004 retain their order and scope. D251 inserts [P6.1-T000 Administration Center Foundation](Tasks/P6.1-T000.md) before further onboarding implementation. D254 closes the accepted T000 group and resumes sequential implementation of T001 through T004 from the preserved draft. P6 closure was pushed at `3ab66968bcd6ff1d3806200e734b7307388ce4d3`. Publication and external activation retain their own approval boundaries. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Task Register](Tasks/TASK_REGISTER.md)
 
 ## Outcome
 
@@ -39,19 +39,19 @@ Acceptance evidence covers clean migration and upgrade, preservation of existing
 
 ### T002 Founder Center onboarding management
 
-Requires accepted T001. Add a scoped Founder Center workspace for draft editing, question reorder and dependencies, fields and choices, text limits, interests and prompts, media policies, dating radius and cohort applicability. Show backend validation, differences from the current revision, structured preview, publication history and rollback preview. Use the same server authorization and audit path for previews and mutations. Keep the ability to edit a draft distinct from approval to publish or roll back.
+Follows local validation of T001 within the owner-authorized implementation sequence. Final acceptance remains explicit. Add a scoped Founder Center workspace for draft editing, question reorder and dependencies, fields and choices, text limits, interests and prompts, media policies, dating radius and cohort applicability. Show backend validation, differences from the current revision, structured preview, publication history and rollback preview. Use the same server authorization and audit path for previews and mutations. Keep the ability to edit a draft distinct from approval to publish or roll back.
 
 Acceptance evidence covers authorized operations, denial of unscoped or recently unauthenticated staff where applicable, conflicts across editors, actionable validation, authorized publication, accessibility and responsive local browser use, and audit records tied to the exact revision and reason.
 
 ### T003 Dynamic Android onboarding integration
 
-Requires accepted T002. Render supported fields, order, controls, choices, required states and limits from the backend configuration. Keep applicable translations, accessible selection and navigation across screen sizes. Preserve the P6 section resume behavior, profile review, media workflow, D243 device-only location and dashboard routing. Reconcile a changed effective revision without dropping saved answers, retained media or recoverable edits. Use the media and radius guidance from the effective policy while keeping final enforcement on the server.
+Follows local validation of T002 within the owner-authorized implementation sequence. Render supported fields, order, controls, choices, required states and limits from the backend configuration. Keep applicable translations, accessible selection and navigation across screen sizes. Preserve the P6 section resume behavior, profile review, media workflow, D243 device-only location and dashboard routing. Reconcile a changed effective revision without dropping saved answers, retained media or recoverable edits. Use the media and radius guidance from the effective policy while keeping final enforcement on the server.
 
 Acceptance evidence covers runtime changes to supported fields, selections, media and radius with the same installed test APK, compatibility responses, resume on the assigned revision, preservation of stored values across field and option changes, and existing completion and privacy regressions.
 
 ### T004 Integrated validation, publication and rollback
 
-Requires accepted T003. Use one local integrated scenario across the protected database, API, Founder Center and Android. Publish field/order/choice, media and radius changes to the authorized test cohorts, observe effective behavior in the running backend and installed APK, and demonstrate rollback as a new auditable event. Cover staff denials, stale revisions, concurrent publication and writes, in-flight uploads, lifetime of existing answers and media, recovery from a backup, and the separate location, privacy, legal and security boundaries. Record exact artifacts and test results for independent review and owner acceptance. Restricted hosted validation and activation require their own authorization.
+Follows local validation of T003 within the owner-authorized implementation sequence. Use one local integrated scenario across the protected database, API, Founder Center and Android. Publish field/order/choice, media and radius changes to the authorized test cohorts, observe effective behavior in the running backend and installed APK, and demonstrate rollback as a new auditable event. Cover staff denials, stale revisions, concurrent publication and writes, in-flight uploads, lifetime of existing answers and media, recovery from a backup, and the separate location, privacy, legal and security boundaries. Record exact artifacts and test results for independent review and owner acceptance. Restricted hosted validation and activation require their own authorization.
 
 Acceptance evidence shows new, incomplete and completed profiles behave according to the explicitly approved cohort policy. Compare profiles and existing media before and after publication and rollback, prove invalid policies are rejected, verify protected ceilings and device-derived location still apply, and demonstrate supported changes through the same backend process and Android APK.
 

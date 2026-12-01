@@ -10,6 +10,9 @@ interface FieldDefinition {
   max: number;
   required: boolean;
   options?: readonly string[];
+  multiple?: boolean;
+  minSelections?: number;
+  maxSelections?: number;
 }
 
 type Answers = Record<string, string | null>;
@@ -37,8 +40,29 @@ function invalid(): never {
 }
 
 export function parseDraftMutation(body: unknown) {
-  if (!isRecord(body) || Object.keys(body).length !== 5) invalid();
-  const { operationId, revision, version, field, value } = body;
+  if (!isRecord(body)) invalid();
+  const {
+    operationId,
+    revision,
+    version,
+    field,
+    value,
+    configurationRevision,
+  } = body;
+  if (
+    Object.keys(body).some(
+      (key) =>
+        ![
+          'operationId',
+          'revision',
+          'version',
+          'field',
+          'value',
+          'configurationRevision',
+        ].includes(key),
+    )
+  )
+    invalid();
   if (
     typeof operationId !== 'string' ||
     !uuidPattern.test(operationId) ||
@@ -46,6 +70,11 @@ export function parseDraftMutation(body: unknown) {
     !Number.isInteger(revision) ||
     revision < 0 ||
     revision >= 2147483647 ||
+    (configurationRevision !== undefined &&
+      (typeof configurationRevision !== 'number' ||
+        !Number.isInteger(configurationRevision) ||
+        configurationRevision < 1 ||
+        configurationRevision > 2147483647)) ||
     version !== requirementsVersion ||
     typeof field !== 'string'
   )
@@ -58,7 +87,12 @@ export function parseDraftMutation(body: unknown) {
     (answer !== null && unsupportedJsonbText(answer))
   )
     invalid();
-  return { operationId, revision, patch: { [field]: answer } };
+  return {
+    operationId,
+    revision,
+    configurationRevision,
+    patch: { [field]: answer },
+  };
 }
 
 export function parseProfileCompletion(body: unknown): string {
@@ -181,11 +215,14 @@ export class OnboardingDrafts {
           | {
               outcome: 'ok';
               revision: number;
+              configurationRevision: number;
               answers: Answers;
               fields: FieldDefinition[];
               missingRequired: string[];
               photoCount: number;
               minPhotos: number;
+              videoCount: number;
+              minVideos: number;
               datingCity: string | null;
               datingRegionCode: string | null;
               locationReady: boolean;
@@ -204,10 +241,15 @@ export class OnboardingDrafts {
     const result = row?.result;
     if (result?.outcome !== 'ok') onboardingError(result?.outcome);
     return {
-      draft: draftView(result.revision, result.answers, result.fields),
+      draft: {
+        ...draftView(result.revision, result.answers, result.fields),
+        configurationRevision: result.configurationRevision,
+      },
       missingRequired: result.missingRequired,
       photoCount: result.photoCount,
       minPhotos: result.minPhotos,
+      videoCount: result.videoCount,
+      minVideos: result.minVideos,
       datingCity: result.datingCity,
       datingRegionCode: result.datingRegionCode,
       locationReady: result.locationReady,
@@ -224,6 +266,7 @@ export class OnboardingDrafts {
           | {
               outcome: 'ok';
               revision: number;
+              configurationRevision: number;
               answers: Answers;
               fields: FieldDefinition[];
             }
@@ -233,12 +276,15 @@ export class OnboardingDrafts {
       SELECT ibeseech.onboarding_draft(
         ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
         ${requirementsVersion}::integer,${mutation?.operationId ?? null}::uuid,${mutation?.revision ?? null}::integer,
-        ${mutation ? JSON.stringify(mutation.patch) : null}::jsonb
+        ${mutation ? JSON.stringify(mutation.patch) : null}::jsonb, ${mutation?.configurationRevision ?? null}::integer
       ) AS result
     `;
     const result = row?.result;
     if (result?.outcome !== 'ok') onboardingError(result?.outcome);
-    return draftView(result.revision, result.answers, result.fields);
+    return {
+      ...draftView(result.revision, result.answers, result.fields),
+      configurationRevision: result.configurationRevision,
+    };
   }
 }
 
@@ -281,6 +327,7 @@ export function draftView(
     .filter(
       ({ key, required }) =>
         required &&
+        (key !== 'school' || answers.school !== null) &&
         (!answers[key] || (key === 'birthDate' && (age === null || age < 18))),
     )
     .map(({ key }) => key);

@@ -239,7 +239,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 31);
+        assert.equal(migrations.length, 32);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -436,13 +436,96 @@ test(
             200,
           );
           assert.equal((await staff.session(staffSession.session)).ok, true);
+          await scenario.test(
+            'signed configuration preserves cohorts and audits rollback',
+            async () => {
+              const signed = (operation, data) =>
+                staff.admin(
+                  staffSession.session,
+                  'onboarding.' + operation,
+                  data,
+                );
+              const state = await signed('state');
+              assert.equal(state.ok, true);
+              assert.equal(state.revision, 1);
+              assert.equal(state.canPublish, true);
+              assert.equal(
+                (await staff.admin(memberToken, 'onboarding.state')).ok,
+                false,
+              );
+              const settings = globalThis.structuredClone(state.published);
+              settings.dating.defaultMiles = 35;
+              settings.fields.find(({ key }) => key === 'occupation').required =
+                true;
+              const preview = await signed('preview', { settings });
+              assert.deepEqual(preview.errors, []);
+              const invalid = globalThis.structuredClone(settings);
+              invalid.fields.find(({ key }) => key === 'birthDate').required =
+                false;
+              assert.deepEqual(
+                (await signed('preview', { settings: invalid })).errors,
+                ['fields.birthDate'],
+              );
+              const saved = await signed('save', { revision: 1, settings });
+              assert.equal(saved.ok, true);
+              const publication = {
+                revision: 1,
+                draftId: saved.draft.id,
+                generation: saved.draft.generation,
+                reason: 'Local configuration fixture',
+                transitionIncomplete: false,
+              };
+              const races = await Promise.all([
+                signed('publish', publication),
+                signed('publish', publication),
+              ]);
+              assert.deepEqual(races.map(({ ok }) => ok).sort(), [false, true]);
+              const after = await signed('state');
+              assert.equal(after.revision, 2);
+              assert.equal(after.published.dating.defaultMiles, 35);
+              const cohort = () =>
+                fixture.admin.query(
+                  'SELECT ibeseech.onboarding_configuration_effective(id) AS revision FROM ibeseech.accounts ORDER BY revision',
+                );
+              assert.deepEqual((await cohort()).rows, [
+                { revision: 1 },
+                { revision: 2 },
+                { revision: 2 },
+              ]);
+              const rolled = await signed('rollback', {
+                revision: 2,
+                restore: 1,
+                reason: 'Restore local baseline',
+                transitionIncomplete: true,
+              });
+              assert.equal(rolled.revision, 3);
+              assert.deepEqual((await cohort()).rows, [
+                { revision: 3 },
+                { revision: 3 },
+                { revision: 3 },
+              ]);
+              const history = (await signed('history')).versions;
+              assert.deepEqual(
+                history.map(({ revision }) => revision),
+                [3, 2, 1],
+              );
+              assert.equal(history[0].restored_from, 1);
+              const checks = await fixture.admin.query(`
+              SELECT has_function_privilege('ibeseech_staff_runtime',
+                'ibeseech.staff_onboarding_configuration_api(text,text,text,jsonb)','EXECUTE') AS direct,
+                has_table_privilege('ibeseech_runtime',
+                'ibeseech.onboarding_configuration_versions','SELECT') AS read
+            `);
+              assert.deepEqual(checks.rows, [{ direct: false, read: false }]);
+            },
+          );
         },
       );
       await t.test(
         'the boundary migration preserves an existing verified Founder and session',
         async () => {
           const target = 'staff_upgrade';
-          psql(target, provision + migrations.slice(0, -2).join('\n'));
+          psql(target, provision + migrations.slice(0, 29).join('\n'));
           const crypto = new StaffCrypto(config.key);
           const email = 'existing-founder@fixture.invalid';
           const invitation = staffToken();
@@ -507,7 +590,8 @@ test(
           );
           psql(
             target,
-            'SET ROLE ibeseech_migrator;\n' + migrations.slice(-2).join('\n'),
+            'SET ROLE ibeseech_migrator;\n' +
+              migrations.slice(29, 31).join('\n'),
           );
           provisionStaffKey(target);
           const upgradeUrl = new URL(databaseUrl);
@@ -832,7 +916,8 @@ test(
             assert.equal(initial.outcome, 'ok');
             assert.equal(initial.revision, 0);
             assert.deepEqual(initial.answers, {});
-            assert.equal(initial.fields.length, 25);
+            assert.equal(initial.fields.length, 18);
+            assert.equal(initial.configurationRevision, 1);
             assert.equal(initial.fields[0].key, 'firstName');
 
             // Exercise the trusted SQL entry point directly as the runtime role.
@@ -912,6 +997,7 @@ test(
               revision: 1,
               answers: { firstName: 'Synthetic' },
               fields: initial.fields,
+              configurationRevision: 1,
             });
             assert.deepEqual(
               await call(one, one.account_id, operation, 0, {
@@ -1285,6 +1371,7 @@ test(
               'invalid',
             );
             const saved = await call(one, 'radius', 30, 0, op);
+            assert.equal(saved.outcome, 'ok', JSON.stringify(saved));
             assert.equal(saved.preferences.radius, 30);
             assert.deepEqual(await call(one, 'radius', 30, 0, op), saved);
             assert.equal(

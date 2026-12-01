@@ -206,7 +206,7 @@ test('authenticated onboarding forwards only the verified owner session and neve
     method: 'POST',
     url: '/auth/onboarding',
     headers,
-    payload: edit('firstName', 'Synthetic'),
+    payload: edit('firstName', 'Synthetic', { configurationRevision: 12 }),
   });
   assert.equal(result.statusCode, 200);
   assert.equal(result.headers['cache-control'], 'no-store');
@@ -224,7 +224,8 @@ test('authenticated onboarding forwards only the verified owner session and neve
   });
   assert.equal(wrong.statusCode, 400);
   assert.equal(queries.length, 1);
-  assert.equal(queries[0].length, 8);
+  assert.equal(queries[0].length, 9);
+  assert.equal(queries[0][8], 12);
   for (const [rejected, statusCode] of [
     ['invalid', 400],
     ['age_required', 400],
