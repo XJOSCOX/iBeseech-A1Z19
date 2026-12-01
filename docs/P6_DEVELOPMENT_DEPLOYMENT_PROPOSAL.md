@@ -2,6 +2,8 @@
 
 D219 approves one consolidated Development rollout after Group C, with no current deployment or provisioning. D223 authorizes Group C local implementation and validation. Backend release identification remains Version 1, Build 1. The exact functional source candidate is `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`. The separately committed T006 evidence does not change the runtime artifact. Preserve the running Render service and both Development accounts. The reviewed exact candidate, passing applicable functional and security checks, and geographic and hosting prerequisites are necessary before execution. D221 treats Free-tier performance as a Development constraint.
 
+The [consolidated preflight report](P6_DEVELOPMENT_PREFLIGHT.md) records the verified live ledger, role checks, encrypted backup, Austin catalog rehearsal, owner dashboard sequence and remaining execution gates.
+
 ## Preflight and migrations
 
 Verify the Live revision, Auto-Deploy Off, the three historically observed P4 ledger entries and the currently expected private runtime connection. Confirm the current live ledger before relying on that snapshot. Retain the previous reviewed artifact and configuration, the Render CA file, the two-account capacity, known admission settings, current legal references, and all authentication and session keys. Keep the staff gateway disabled.
@@ -32,7 +34,7 @@ Create the encrypted application backup with `pg_dump --no-unlogged-table-data`.
 
 ## Pinned city catalog
 
-Use a reviewed GeoNames populated-place extract and separately reviewed GeoJSON boundaries. Keep the exact source dates, coverage list, hashes, licensing and attribution with the approved import. GeoNames is CC BY 4.0. Record provenance for the chosen boundary file separately. The approved approach names GeoNames and requires reviewed boundaries. This candidate includes the loader but carries no real city or boundary import because exact coverage and a reviewed boundary artifact have not been supplied. [GeoNames format and attribution](https://download.geonames.org/export/dump/readme.txt)
+Use the reviewed GeoNames populated-place extract and GeoJSON boundaries. The separate [Austin preflight artifact](../database/reference-data/p6-austin/README.md) pins the coverage, exact source metadata, provenance, licensing and hashes. It remains inactive pending owner approval for hosted use. The exact T005 source candidate includes the loader. [GeoNames format and attribution](https://download.geonames.org/export/dump/readme.txt)
 
 Build an inactive staging transaction with `node database/scripts/prepare-location-catalog.mjs <manifest.json> <cities.tsv> <boundaries.geojson>`. The manifest must carry `version`, `scope` of reviewed market codes, `citySha256`, `boundarySha256`, and `boundarySource`. Each GeoJSON feature must have an approved `properties.marketCode` matching the manifest. Review geographic overlap, ambiguity, resolved places and the import diff in a disposable database. The authorized operator imports a new inactive version without overwriting the prior catalog. A later activation can select that catalog and match the Render setting `DATING_LOCATION_CATALOG_VERSION` to its exact version. Remove the setting or deactivate the version to disable device acquisition. Preserve manual city choices, all market restrictions and the separation of manual selection from market eligibility.
 

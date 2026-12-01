@@ -1,0 +1,13 @@
+{
+  "version": "austin-cbsa12420-acs2025-r1",
+  "scope": [
+    "US-TX"
+  ],
+  "citySha256": "d9f5bc0e6a3fefb73c174ce755929ea924f1cb8ecc803ad8d4a555cbdd8003dc",
+  "boundarySha256": "fdedba42740ddbc1b6facc84a72d811ff77d8855bdde0814f2fed41fff8fb80f",
+  "boundarySource": "U.S. Census Bureau TIGERweb ACS 2025 MSA layer 15, CBSA 12420, output CRS EPSG:4326. US-TX maps this pilot only.",
+  "placeCount": 61,
+  "geonamesLastSourceEdit": "2026-09-17",
+  "geonamesArchiveSha256": "a059822a281aff0e8cf2635d2f31b29a51cd83fd8437b48dad433528d26b5154",
+  "censusResponseSha256": "443cf9b75dbbf9a1f4ede945f63b04c58ea1c24b193636c0a1950b582c683ccf"
+}
