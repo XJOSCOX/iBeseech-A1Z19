@@ -32,6 +32,8 @@ D232 labels the Android sections beside questionnaire progress. About ends at In
 
 D233 presents preferred age range and preferred distance as separate steps in that order. Dating location has its own screen before media when a usable location is needed. Earlier answers and advanced matching controls stay out of these two preference steps, and existing saved settings and server validation continue to apply.
 
+D235 supersedes the approximate-only acquisition limit. Android can use an opt-in precise foreground fix for internal city resolution and distance, with approximate permission and manual city search as alternatives. A successful phone fix selects the resolved city when the member has no manual override. Dating location shows that city and the saved radius before Photos. The radius preview shows coverage only. Member recommendations retain the separate discovery eligibility and privacy gates.
+
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
 Require two to ten profile photos and allow one optional profile video. The five-prompt maximum still applies. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)

@@ -24,4 +24,6 @@
     <string name="profile_privacy_verified_detail">Suas regras também excluem membros não verificados.</string>
     <string name="profile_privacy_paused_detail">Seu perfil fica oculto enquanto estiver pausado.</string>
     <string name="profile_privacy_approximate_distance">Distância aproximada</string>
+    <string name="dating_location_precise_explanation">Escolha a localização precisa ou aproximada enquanto o app estiver aberto. Sua localização exata é privada e a cidade escolhida fica salva separadamente.</string>
+    <string name="dating_location_precise_action">Usar localização precisa</string>
 </resources>

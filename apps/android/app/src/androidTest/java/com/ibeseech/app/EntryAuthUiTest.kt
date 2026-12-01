@@ -153,6 +153,10 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("onboarding-next").performClick()
         compose.onNodeWithText("Use device location").assertExists()
         compose.onNodeWithText("Pflugerville").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
+        compose.onNodeWithText("Discovery radius").assertExists()
+        compose.onNodeWithText("25 mi").assertExists()
+        compose.onNodeWithTag("onboarding-next").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
         compose.onNodeWithText("Required photos ready: 2/2").assertExists()
         compose.onNodeWithText("Add photo").assertExists()

@@ -1,5 +1,13 @@
 # P6 private location policy and rollout
 
+## D235 optional precise foreground location
+
+D235 supersedes the coarse-only implementation details in the historical D218 and D223 sections below. Android requests fine and coarse permissions together for an explicit foreground location action and respects the member's accuracy choice. A fine-permission fix with reported accuracy of 100 meters or better uses integer coordinates at 0.00001-degree resolution. Other accepted fixes retain 0.02-degree cells. The active worldwide catalog resolves the device observation to a city. An explicit manual city stays selected until cleared or changed. The location screen shows the effective city and stored radius before the member continues to Photos.
+
+Only the latest accepted precise point is kept in the existing unlogged, forced-RLS device row. It shares the 24-hour expiry and is replaced or cleared by a newer coarse fix, detected permission downgrade, revocation, or expiration. Raw points and request bodies stay out of member projections, location history, analytics and backup dumps. Hosted validation must verify managed logging and backup settings before collecting precise tester data. The one-use challenge, foreground freshness limits, mock rejection and cooldown continue to apply. Explicit permission is required and the optional precise request is presented in context. [Android runtime location permissions](https://developer.android.com/develop/sensors-and-location/location/permissions/runtime)
+
+Internal radius checks use the latest eligible origin or the city centroid for manual and coarse locations. Publicly visible bands continue to use city reference points, with the existing visibility and anti-triangulation controls. The internal radius check is unavailable to runtime or staff roles and does not open member recommendations. Discovery authorization, reciprocal eligibility, ranking and query-level anti-triangulation remain in their approved scope.
+
 D218 approves approximate foreground location, manual city fallback, no continuous background tracking, no retained movement history, and protection against exact coordinate disclosure. The discovery radius defaults to 25 miles, spans 5 to 200 miles, and changes in five-mile increments. The underlying distance is the same in miles and kilometers. Other members may see approximate distance bands only through an eligible authenticated profile read. Sex and gender identity representation and disclosure remain undecided. [Decision Register](DECISION_REGISTER.md)
 
 ## Approved concrete policy

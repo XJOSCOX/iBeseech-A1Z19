@@ -33,6 +33,7 @@ internal data class DatingCity(
     val source: String? = null,
     val expiresAt: String? = null,
     val observedAt: String? = null,
+    val precision: String? = null,
 )
 
 @Serializable
@@ -51,6 +52,7 @@ internal data class DatingPreferences(
     val deviceCity: DatingCity? = null,
     val challenge: String? = null,
     val automaticRefreshAfter: String? = null,
+    val preciseLocation: Boolean = false,
 ) {
     val miles get() = (preferences["radius"] as? JsonPrimitive)?.intOrNull ?: policy.defaultMiles
     val unit get() = (preferences["unit"] as? JsonPrimitive)?.contentOrNull ?: "mi"
@@ -62,6 +64,7 @@ internal data class DatingPreferences(
             policy.kilometresPerMile.isFinite() && policy.kilometresPerMile > 0.0 &&
             miles in policy.minMiles..policy.maxMiles && unit in setOf("mi", "km") &&
             !discoveryEligible && (!syntheticLocation || !realLocation) &&
+            (!preciseLocation || realLocation) &&
             (syntheticLocation || realLocation || (deviceCity == null && cities.isEmpty())) &&
             usableDatingLocation == (location != null)
 
@@ -139,11 +142,16 @@ internal class DatingPreferenceEditor(
         context: Context,
         explicit: Boolean,
     ): Boolean {
-        val current = snapshot ?: return false
+        var current = snapshot ?: return false
         if (!current.realLocation || !canEdit || locating) return false
         if (!hasDatingLocationPermission(context)) {
             if (current.deviceCity != null) update("clearDevice", JsonPrimitive(true))
             return false
+        }
+        if (current.deviceCity?.precision == "precise" && !hasPreciseDatingLocationPermission(context)) {
+            update("clearDevice", JsonPrimitive(true))
+            if (!canEdit || failure != null) return false
+            current = snapshot ?: return false
         }
         val now = Instant.now()
         if (!explicit && (
@@ -157,7 +165,7 @@ internal class DatingPreferenceEditor(
         try {
             update("deviceChallenge", JsonPrimitive(if (explicit) "explicit" else "automatic"))
             val nonce = snapshot?.challenge ?: return false
-            val fix = foregroundDatingFix(context, nonce) ?: return false
+            val fix = foregroundDatingFix(context, nonce, allowPrecise = current.preciseLocation) ?: return false
             update("deviceFix", fix)
             return failure == null && snapshot?.deviceCity != null
         } finally {

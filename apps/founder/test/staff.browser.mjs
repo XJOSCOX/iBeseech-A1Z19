@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 19);
+        assert.equal(migrations.length, 20);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -1150,6 +1150,126 @@ test(
               assert.equal(result.discoveryEligible, false);
               assert.equal(result.syntheticLocation, false);
               await client.query('RESET ROLE');
+            }
+            await client.query('BEGIN');
+            try {
+              await client.query(
+                'DELETE FROM ibeseech.device_location_challenge',
+              );
+              await client.query('SET LOCAL ROLE ibeseech_runtime');
+              const preciseChallenge = await worldLocation(
+                'deviceChallenge',
+                'explicit',
+                10,
+              );
+              assert.equal(preciseChallenge.preciseLocation, true);
+              const preciseFix = {
+                latitudeE5: 3568000,
+                longitudeE5: 13969000,
+                capturedAtMs: Date.now(),
+                challenge: preciseChallenge.challenge,
+              };
+              const precise = await worldLocation('deviceFix', preciseFix, 10);
+              assert.equal(precise.deviceCity.code, '10866689');
+              assert.equal(precise.deviceCity.precision, 'precise');
+              assert.equal(precise.location.code, '2193733');
+              assert.equal(precise.discoveryEligible, false);
+              assert.doesNotMatch(
+                JSON.stringify(precise),
+                /latitudeE5|longitudeE5|precise_point|13969000/,
+              );
+              assert.equal(
+                (await worldLocation('deviceFix', preciseFix, 10)).outcome,
+                'invalid',
+              );
+              await assert.rejects(
+                async () => {
+                  await client.query('SAVEPOINT protected_location');
+                  try {
+                    await client.query(
+                      'SELECT ibeseech.dating_radius_contains(NULL,NULL,NULL)',
+                    );
+                  } finally {
+                    await client.query(
+                      'ROLLBACK TO SAVEPOINT protected_location',
+                    );
+                  }
+                },
+                { code: '42501' },
+              );
+              const automatic = await worldLocation('manualCity', null, 10);
+              assert.equal(automatic.location.code, '10866689');
+              await worldLocation('radius', 5, 11);
+              await client.query('RESET ROLE');
+              await client.query(
+                'INSERT INTO ibeseech.member_profiles(account_id) VALUES($1) ON CONFLICT (account_id) DO NOTHING',
+                [two.account_id],
+              );
+              const { rows: profiles } = await client.query(
+                'SELECT id,account_id FROM ibeseech.member_profiles WHERE account_id IN ($1,$2)',
+                [one.account_id, two.account_id],
+              );
+              const viewer = profiles.find(
+                (profile) => profile.account_id === one.account_id,
+              ).id;
+              const subject = profiles.find(
+                (profile) => profile.account_id === two.account_id,
+              ).id;
+              await client.query(
+                `INSERT INTO ibeseech.device_dating_location(profile_id,version,city_id,observed_at,expires_at,precise_point)
+                   VALUES($1,$2,1850147,statement_timestamp(),statement_timestamp()+interval '1 hour',
+                     extensions.st_geogfromtext('POINT(139.82 35.68)'))
+                   ON CONFLICT(profile_id) DO UPDATE SET version=excluded.version,city_id=excluded.city_id,
+                     observed_at=excluded.observed_at,expires_at=excluded.expires_at,precise_point=excluded.precise_point`,
+                [subject, worldManifest.version],
+              );
+              const radiusContains = async () =>
+                (
+                  await client.query(
+                    'SELECT ibeseech.dating_radius_contains($1,$2,$3) AS within_radius',
+                    [viewer, subject, worldManifest.version],
+                  )
+                ).rows[0].within_radius;
+              assert.equal(await radiusContains(), false);
+              await client.query('SET LOCAL ROLE ibeseech_runtime');
+              await worldLocation('radius', 25, 12);
+              await client.query('RESET ROLE');
+              assert.equal(await radiusContains(), true);
+              await client.query(
+                'DELETE FROM ibeseech.device_location_challenge',
+              );
+              await client.query('SET LOCAL ROLE ibeseech_runtime');
+              const coarse = await worldLocation(
+                'deviceChallenge',
+                'explicit',
+                13,
+              );
+              const replaced = await worldLocation(
+                'deviceFix',
+                {
+                  latitudeCell: 1784,
+                  longitudeCell: 6984,
+                  capturedAtMs: Date.now(),
+                  challenge: coarse.challenge,
+                },
+                13,
+              );
+              assert.equal(replaced.deviceCity.precision, 'approximate');
+              await client.query('RESET ROLE');
+              const {
+                rows: [latest],
+              } = await client.query(
+                'SELECT precise_point IS NULL AS cleared FROM ibeseech.device_dating_location WHERE profile_id=$1',
+                [viewer],
+              );
+              assert.equal(latest.cleared, true);
+              await client.query(
+                "UPDATE ibeseech.device_dating_location SET observed_at=statement_timestamp()-interval '2 hours',expires_at=statement_timestamp()-interval '1 minute' WHERE profile_id=$1",
+                [viewer],
+              );
+              assert.equal(await radiusContains(), false);
+            } finally {
+              await client.query('ROLLBACK');
             }
             await client.query('SET ROLE ibeseech_runtime');
           } finally {

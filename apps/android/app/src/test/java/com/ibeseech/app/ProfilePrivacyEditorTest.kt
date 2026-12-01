@@ -60,4 +60,13 @@ class ProfilePrivacyEditorTest {
         assertNull(datingLocationCell(Double.NaN, 0.0, 1234L, "fixture"))
         assertNull(datingLocationCell(90.0, 0.0, 1234L, "fixture"))
     }
+
+    @Test
+    fun preciseLocationPayloadUsesOnlyBoundedIntegersAndChallenge() {
+        val payload = checkNotNull(datingLocationCell(35.68012, 139.69123, 1234L, "fixture", precise = true))
+        assertEquals(setOf("latitudeE5", "longitudeE5", "capturedAtMs", "challenge"), payload.keys)
+        assertEquals(JsonPrimitive(3_568_012), payload["latitudeE5"])
+        assertEquals(JsonPrimitive(13_969_123), payload["longitudeE5"])
+        assertNull(datingLocationCell(35.68, 180.0, 1234L, "fixture", precise = true))
+    }
 }

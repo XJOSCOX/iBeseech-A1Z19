@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -75,9 +77,6 @@ internal fun DatingPreferencesScreen(
     val back = { if (distanceStep) distanceStep = false else onBack() }
     BackHandler(onBack = back)
     LaunchedEffect(editor) { scope.launch { editor.resume() } }
-    LaunchedEffect(locationOnly, snapshot?.usableDatingLocation) {
-        if (locationOnly && snapshot?.usableDatingLocation == true) onNext?.invoke()
-    }
     EntryPanel(
         header = {
             EntryBackToolbar(back, "dating-preferences-back")
@@ -87,7 +86,9 @@ internal fun DatingPreferencesScreen(
             }
         },
         footer =
-            if (!locationOnly && !distanceStep && canClearAge) {
+            if (locationOnly && snapshot?.usableDatingLocation == true && onNext != null) {
+                { OnboardingNext(editor.canEdit && error == null, onNext) }
+            } else if (!locationOnly && !distanceStep && canClearAge) {
                 {
                     FoundationTextButton(
                         stringResource(R.string.onboarding_skip),
@@ -181,7 +182,15 @@ private fun DatingLocationFields(
         }
         return
     }
-    Text(stringResource(if (snapshot.realLocation) R.string.dating_location_real_explanation else R.string.dating_location_explanation))
+    Text(
+        stringResource(
+            when {
+                snapshot.preciseLocation -> R.string.dating_location_precise_explanation
+                snapshot.realLocation -> R.string.dating_location_real_explanation
+                else -> R.string.dating_location_explanation
+            },
+        ),
+    )
     val context = LocalContext.current
     val enabled = editor.canEdit
     val location = snapshot.location
@@ -195,6 +204,7 @@ private fun DatingLocationFields(
             stringResource(R.string.dating_location_selected, location.label)
         },
     )
+    if (snapshot.usableDatingLocation) DatingRadiusDiagram(snapshot)
     var acquiring by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf(false) }
     var acquisition by remember { mutableStateOf<Job?>(null) }
@@ -218,20 +228,27 @@ private fun DatingLocationFields(
         Unit
     }
     val permission =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) acquire() else problem = true
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            if (hasDatingLocationPermission(context)) acquire() else problem = true
         }
+    val askForLocation = {
+        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
+        permission.launch(if (snapshot.preciseLocation) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, coarse) else arrayOf(coarse))
+    }
     FoundationTextButton(
         stringResource(if (location == null) R.string.dating_location_device else R.string.dating_location_refresh),
         {
             if (hasDatingLocationPermission(context)) {
                 acquire()
             } else {
-                permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                askForLocation()
             }
         },
         enabled = enabled && !acquiring,
     )
+    if (snapshot.preciseLocation && hasDatingLocationPermission(context) && !hasPreciseDatingLocationPermission(context)) {
+        FoundationTextButton(stringResource(R.string.dating_location_precise_action), askForLocation, enabled = enabled && !acquiring)
+    }
     if (acquiring) LoadingIndicator()
     if (problem) {
         Text(
@@ -279,6 +296,30 @@ private fun DatingLocationFields(
             },
             label = { Text(city.label) },
         )
+    }
+}
+
+@Composable
+private fun DatingRadiusDiagram(snapshot: DatingPreferences) {
+    val policy = snapshot.policy
+    val kilometers = snapshot.unit == "km"
+    val distance = if (kilometers) (snapshot.miles * policy.kilometresPerMile).roundToInt() else snapshot.miles
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
+        Text(stringResource(R.string.dating_radius_title), style = MaterialTheme.typography.titleMedium)
+        Canvas(Modifier.size(104.dp)) {
+            val outer = size.minDimension / 2 - 2.dp.toPx()
+            val radius = (outer * snapshot.miles / policy.maxMiles).coerceAtLeast(6.dp.toPx())
+            drawCircle(colors.outlineVariant, outer, style = Stroke(1.dp.toPx()))
+            drawCircle(colors.primary.copy(alpha = 0.12f), radius)
+            drawCircle(colors.primary, radius, style = Stroke(1.dp.toPx()))
+            drawCircle(colors.primary, 3.dp.toPx())
+        }
+        Text(stringResource(if (kilometers) R.string.dating_radius_km else R.string.dating_radius_mi, distance))
     }
 }
 
