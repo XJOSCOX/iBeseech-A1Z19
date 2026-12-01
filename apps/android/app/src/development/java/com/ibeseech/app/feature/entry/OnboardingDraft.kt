@@ -222,9 +222,9 @@ internal class OnboardingEditor(
 ) {
     private data class Pending(
         val mutation: OnboardingMutation,
+        val source: Int,
         val destination: Int,
-        val direction: Int,
-        val backgroundSave: Boolean,
+        val advanceEarly: Boolean,
     )
 
     var draft by mutableStateOf<OnboardingDraft?>(null)
@@ -238,11 +238,13 @@ internal class OnboardingEditor(
     var failure by mutableStateOf<AuthFailure?>(null)
         private set
     private var pending by mutableStateOf<Pending?>(null)
+    private val unsentEdits = mutableMapOf<String, String>()
 
     val field: OnboardingField? get() = draft?.fields?.getOrNull(position)
     val dirty: Boolean get() = this.field?.let { text.trim() != draft?.answers?.get(it.key).orEmpty() } == true
     val retryPending: Boolean get() = pending != null
-    val canEditText: Boolean get() = pending?.backgroundSave ?: !busy
+    val canEditText: Boolean
+        get() = pending?.let { busy && it.advanceEarly && position != it.source } ?: !busy
     val validText: Boolean
         get() {
             val current = this.field ?: return false
@@ -272,7 +274,7 @@ internal class OnboardingEditor(
         val current = field ?: return
         if (current.key != fieldKey || current.multiple || option !in current.options || busy || pending != null) return
         edit(option)
-        save(move = 1)
+        save()
     }
 
     suspend fun resume() {
@@ -301,17 +303,14 @@ internal class OnboardingEditor(
         }
     }
 
-    suspend fun save(
-        move: Int = 0,
-        skip: Boolean = false,
-    ) {
+    suspend fun save(skip: Boolean = false) {
         val current = field ?: return
         val snapshot = draft ?: return
         if (busy || pending != null || if (skip) current.required else !validText) return
         val answer = if (skip) null else text.trim()
-        val destination = (position + move).coerceAtLeast(0)
+        val destination = position + 1
         if (snapshot.answers.containsKey(current.key) && snapshot.answers[current.key] == answer) {
-            if (move != 0) select(destination, direction = move)
+            select(destination)
             return
         }
         perform(
@@ -323,32 +322,48 @@ internal class OnboardingEditor(
                     current.key,
                     answer,
                 ),
+                position,
                 destination,
-                move,
-                backgroundSave = move == 0 && !skip,
+                advanceEarly =
+                    current.key != "birthDate" && current.key != "educationLevel" &&
+                        questionIndex(snapshot, destination, direction = 1) in snapshot.fields.indices,
             ),
         )
     }
 
     fun back() {
-        if (!busy && pending == null) select((position - 1).coerceAtLeast(0), direction = -1)
+        if (!busy && pending == null) {
+            rememberUnsentEdit()
+            select((position - 1).coerceAtLeast(0), direction = -1)
+        }
     }
 
     fun backToAbout() {
         val lastAbout = draft?.fields?.indexOfLast { !isOnboardingBiographyField(it.key) } ?: return
-        if (!busy && pending == null && lastAbout >= 0) select(lastAbout, direction = -1)
+        if (!busy && pending == null && lastAbout >= 0) {
+            rememberUnsentEdit()
+            select(lastAbout, direction = -1)
+        }
     }
 
     private suspend fun perform(request: Pending) {
         busy = true
         failure = null
         pending = request
+        if (request.advanceEarly) select(request.destination)
         try {
             val result = transport(request.mutation)
+            val displayedField = field?.key
             draft = result.withChoicePolicy()
+            unsentEdits.remove(request.mutation.field)
             pending = null
-            if (!request.backgroundSave) select(request.destination, request.direction)
+            if (!request.advanceEarly || field?.key != displayedField) select(request.destination)
         } catch (error: AuthException) {
+            if (request.advanceEarly) {
+                rememberUnsentEdit()
+                select(request.source)
+                text = request.mutation.value.orEmpty()
+            }
             failure = error.reason
             if (error.reason == AuthFailure.Conflict) {
                 pending = null
@@ -377,13 +392,25 @@ internal class OnboardingEditor(
         direction: Int = 1,
     ) {
         val snapshot = draft ?: return
+        position = questionIndex(snapshot, index, direction)
+        text = field?.let { unsentEdits.remove(it.key) ?: snapshot.answers[it.key] }.orEmpty()
+    }
+
+    private fun rememberUnsentEdit() {
+        field?.let { if (dirty) unsentEdits[it.key] = text }
+    }
+
+    private fun questionIndex(
+        snapshot: OnboardingDraft,
+        index: Int,
+        direction: Int,
+    ): Int {
         val target = snapshot.fields.getOrNull(index)
         val education = snapshot.answers["educationLevel"]
         val skipSchool =
             target?.key == "school" && "educationLevel" in snapshot.answers &&
                 education !in (target.educationLevels ?: degreeChoices)
         val nextIndex = if (skipSchool) index + (if (direction < 0) -1 else 1) else index
-        position = nextIndex.coerceIn(0, snapshot.fields.size)
-        text = field?.let { snapshot.answers[it.key] }.orEmpty()
+        return nextIndex.coerceIn(0, snapshot.fields.size)
     }
 }

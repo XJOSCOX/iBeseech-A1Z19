@@ -55,8 +55,8 @@ class OnboardingEditorTest {
             editor.backToAbout()
             assertEquals("interests", editor.field?.key)
             assertEquals("music", editor.text)
-            editor.save(move = 1)
-            editor.save(move = 1, skip = true)
+            editor.save()
+            editor.save(skip = true)
             assertNull(editor.field)
             assertEquals(2, editor.draft?.progress?.answered)
             assertEquals("26-40", saved["preferredAgeRange"])
@@ -89,16 +89,16 @@ class OnboardingEditorTest {
             for (invalid in listOf("lang_en,lang_en", "lang_en,unknown", "lang_en,")) {
                 editor.edit(invalid)
                 assertFalse(editor.validText)
-                editor.save(move = 1)
+                editor.save()
             }
             assertEquals(2, server.sent.size)
             editor.edit("lang_en,lang_ht")
-            editor.save()
+            assertEquals(2, server.sent.size)
             assertEquals("languages", editor.field?.key)
-            editor.save(move = 1)
+            editor.save()
             assertEquals("interests", editor.field?.key)
             editor.edit("music,pets")
-            editor.save(move = 1)
+            editor.save()
             editor.back()
             assertEquals("music,pets", editor.text)
             editor.back()
@@ -124,14 +124,14 @@ class OnboardingEditorTest {
             first.resume()
             assertFalse(first.validText)
             first.edit("Synthetic")
-            first.save(move = 1)
+            first.save()
             assertEquals("religion", first.field?.key)
             first.back()
             assertEquals("Synthetic", first.text)
             val anotherDevice = OnboardingEditor(server::exchange)
             anotherDevice.resume()
             assertEquals("religion", anotherDevice.field?.key)
-            anotherDevice.save(move = 1, skip = true)
+            anotherDevice.save(skip = true)
             assertNull(anotherDevice.field)
             assertEquals(2, anotherDevice.draft?.progress?.answered)
             assertFalse(checkNotNull(anotherDevice.draft).progress.discoveryEligible)
@@ -145,7 +145,7 @@ class OnboardingEditorTest {
             editor.resume()
             editor.edit("Synthetic")
             server.dropNextReply = true
-            editor.save(move = 1)
+            editor.save()
             assertTrue(editor.retryPending)
             assertEquals(AuthFailure.Network, editor.failure)
             editor.resume()
@@ -168,9 +168,9 @@ class OnboardingEditorTest {
             val second = OnboardingEditor(server::exchange)
             second.resume()
             first.edit("First device")
-            first.save(move = 1)
+            first.save()
             second.edit("Second device")
-            second.save(move = 1)
+            second.save()
             assertEquals(AuthFailure.Conflict, second.failure)
             assertEquals("First device", second.draft?.answers?.get("firstName"))
             assertFalse(second.retryPending)
@@ -192,10 +192,10 @@ class OnboardingEditorTest {
             assertEquals(1, editor.draft?.progress?.answered)
             assertEquals("legacy text", saved["sex"])
             editor.edit("another text")
-            editor.save(move = 1)
+            editor.save()
             assertEquals("legacy text", saved["sex"])
             editor.edit("man")
-            editor.save(move = 1)
+            editor.save()
             assertEquals(mapOf("firstName" to "Synthetic", "sex" to "man"), saved)
             assertNull(editor.field)
         }
@@ -257,20 +257,20 @@ class OnboardingEditorTest {
             samePage.resume()
             assertEquals("school", samePage.field?.key)
             samePage.edit("Synthetic University")
-            samePage.save(move = 1)
+            samePage.save()
             assertEquals("occupation", samePage.field?.key)
             assertEquals("Synthetic University", samePage.draft?.answers?.get("school"))
         }
 
     @Test
-    fun autosaveKeepsTheFieldEditableAndPreservesNewerTyping() =
+    fun nextAdvancesWhileSavingAndRetryPreservesTypingOnTheFollowingPage() =
         runBlocking {
-            val server = DraftServer()
+            val server = DraftServer(listOf(OnboardingField("firstName", 80, true), OnboardingField("occupation", 160, false)))
             val saving = CompletableDeferred<Unit>()
             val finishSave = CompletableDeferred<Unit>()
             val editor =
                 OnboardingEditor { mutation ->
-                    if (mutation?.value == "Sam") {
+                    if (mutation?.field == "firstName" && !saving.isCompleted) {
                         saving.complete(Unit)
                         finishSave.await()
                     }
@@ -278,19 +278,28 @@ class OnboardingEditorTest {
                 }
             editor.resume()
             editor.edit("Sam")
+            assertTrue(server.sent.isEmpty())
+            server.dropNextReply = true
             val save = launch { editor.save() }
             saving.await()
+            assertEquals("occupation", editor.field?.key)
             assertTrue(editor.canEditText)
-            editor.edit("Samantha")
+            editor.edit("Designer")
+            editor.save()
+            assertTrue(server.sent.isEmpty())
             finishSave.complete(Unit)
             save.join()
+            assertEquals("firstName", editor.field?.key)
+            assertEquals("Sam", editor.text)
+            assertEquals(AuthFailure.Network, editor.failure)
+            editor.retry()
+            assertEquals(server.sent[0].operationId, server.sent[1].operationId)
             assertEquals("Sam", editor.draft?.answers?.get("firstName"))
-            assertEquals("Samantha", editor.text)
-            assertTrue(editor.dirty)
-
-            editor.save(move = 1)
-            assertEquals("Samantha", editor.draft?.answers?.get("firstName"))
-            assertEquals("religion", editor.field?.key)
+            assertEquals("occupation", editor.field?.key)
+            assertEquals("Designer", editor.text)
+            editor.save()
+            assertEquals("Designer", editor.draft?.answers?.get("occupation"))
+            assertNull(editor.field)
         }
 
     private class DraftServer(

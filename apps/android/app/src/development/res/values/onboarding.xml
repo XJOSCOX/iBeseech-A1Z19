@@ -6,7 +6,6 @@
     <string name="onboarding_skip">Skip for now</string>
     <string name="onboarding_required">Required</string>
     <string name="onboarding_optional">Optional</string>
-    <string name="onboarding_saving">Saving your progress…</string>
     <string name="onboarding_invalid">Check this answer and try again.</string>
     <string name="onboarding_age_required">You must be at least 18 to continue.</string>
     <string name="onboarding_conflict">Your draft changed on another device. Review the latest answers.</string>
@@ -127,4 +126,5 @@
     <string name="onboarding_device_location_wait">Location was requested recently. Try again in a few minutes.</string>
     <string name="onboarding_device_location_permission">Allow location access in Android settings to use your device location.</string>
     <string name="onboarding_device_location_unavailable">Your phone couldn’t get a fresh location. Check that Location is turned on and try again.</string>
+    <string name="onboarding_photos_next_intro">Next, add photos to your profile.</string>
 </resources>

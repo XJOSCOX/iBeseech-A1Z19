@@ -6,7 +6,6 @@
     <string name="onboarding_skip">Sote pou kounye a</string>
     <string name="onboarding_required">Obligatwa</string>
     <string name="onboarding_optional">Opsyonèl</string>
-    <string name="onboarding_saving">N ap anrejistre pwogrè ou…</string>
     <string name="onboarding_invalid">Verifye repons lan epi eseye ankò.</string>
     <string name="onboarding_age_required">Ou dwe gen omwen 18 an pou kontinye.</string>
     <string name="onboarding_conflict">Bouyon ou chanje sou yon lòt aparèy. Gade dènye repons yo.</string>
@@ -126,4 +125,5 @@
     <string name="onboarding_device_location_wait">Ou te mande kote ou ye a dènyèman. Eseye ankò nan kèk minit.</string>
     <string name="onboarding_device_location_permission">Pèmèt aksè ak kote ou ye a nan paramèt Android pou itilize kote aparèy ou ye a.</string>
     <string name="onboarding_device_location_unavailable">Telefòn ou pa t ka jwenn kote ou ye kounye a. Verifye sèvis lokalizasyon an aktive epi eseye ankò.</string>
+    <string name="onboarding_photos_next_intro">Kounye a, ajoute foto nan pwofil ou.</string>
 </resources>

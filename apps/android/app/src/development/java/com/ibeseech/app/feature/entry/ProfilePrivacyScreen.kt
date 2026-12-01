@@ -1,10 +1,22 @@
 package com.ibeseech.app.feature.entry
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,18 +25,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.LoadingIndicator
+import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -150,19 +166,19 @@ internal fun ProfilePrivacyScreen(
     ObserveSessionConnection(enabled = true, checkOnResume = false) {
         scope.launch { editor.reconcile() }
     }
-    EntryPanel(header = { EntryBackToolbar(back, "profile-privacy-back") }, showBackdrop = false) {
+    EntryPanel(header = { EntryBackToolbar(back, "profile-privacy-back") }, showBackdrop = false) { compact ->
         Text(
             stringResource(if (preview) R.string.profile_privacy_preview else R.string.profile_privacy_title),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
+            Modifier.fillMaxWidth().semantics { heading() },
+            textAlign = TextAlign.Center,
+            style = loginHeadingStyle(compact),
         )
         if (snapshot != null) {
             if (preview) {
-                Text(stringResource(R.string.profile_privacy_preview_notice))
+                Text(stringResource(R.string.profile_privacy_preview_notice), style = MaterialTheme.typography.bodyMedium)
                 snapshot.preview.forEach { (key, value) ->
                     val label = onboardingFieldLabels[key]
                     if (label != null && !value.isNullOrBlank()) {
-                        Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
                         val choices = if (key == "languages" || key == "interests") value.split(',') else listOf(value)
                         val displayValue =
                             if (key in onboardingChoiceFieldKeys && choices.all(::supportedOnboardingChoice)) {
@@ -170,53 +186,103 @@ internal fun ProfilePrivacyScreen(
                             } else {
                                 value
                             }
-                        Text(displayValue)
+                        PrivacyCard {
+                            Text(privacyLabel(key, label), style = MaterialTheme.typography.labelLarge)
+                            Text(displayValue)
+                        }
                     }
                 }
             } else {
-                Text(stringResource(R.string.profile_privacy_explanation))
-                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                Text(stringResource(R.string.profile_privacy_explanation), style = MaterialTheme.typography.bodyMedium)
+                Column(
+                    Modifier.selectableGroup(),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                ) {
                     for ((mode, labels) in privacyModeLabels) {
-                        FilterChip(
-                            selected = snapshot.mode == mode,
-                            enabled = !editor.busy,
-                            onClick = { scope.launch { editor.change { it.copy(mode = mode) } } },
-                            label = { Text(stringResource(labels.first)) },
-                        )
+                        val selected = snapshot.mode == mode
+                        val colors = MaterialTheme.colorScheme
+                        Surface(
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(selected, !editor.busy, Role.RadioButton) {
+                                    if (!selected) scope.launch { editor.change { it.copy(mode = mode) } }
+                                },
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (selected) colors.primaryContainer else colors.surfaceContainerLow,
+                            border =
+                                BorderStroke(
+                                    DesignTokens.borderWidth,
+                                    if (selected) colors.primary else colors.outlineVariant,
+                                ),
+                        ) {
+                            Row(
+                                Modifier.padding(DesignTokens.inset),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact / 2)) {
+                                    Text(stringResource(labels.first), style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(labels.second), style = MaterialTheme.typography.bodyMedium)
+                                }
+                                RadioButton(selected, onClick = null, enabled = !editor.busy)
+                            }
+                        }
                     }
-                    FilterChip(
-                        selected = snapshot.verifiedOnly,
+                }
+                PrivacyCard {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .toggleable(snapshot.verifiedOnly, !editor.busy, Role.Switch) { checked ->
+                                scope.launch { editor.change { it.copy(verifiedOnly = checked) } }
+                            },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact / 2)) {
+                            Text(stringResource(R.string.profile_privacy_verified), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.profile_privacy_verified_detail), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Switch(snapshot.verifiedOnly, onCheckedChange = null, enabled = !editor.busy)
+                    }
+                    if (snapshot.paused) Text(stringResource(R.string.profile_privacy_paused_detail))
+                    FoundationTextButton(
+                        stringResource(if (snapshot.paused) R.string.profile_privacy_resume else R.string.profile_privacy_pause),
+                        { scope.launch { editor.change { it.copy(paused = !it.paused) } } },
                         enabled = !editor.busy,
-                        onClick = { scope.launch { editor.change { it.copy(verifiedOnly = !it.verifiedOnly) } } },
-                        label = { Text(stringResource(R.string.profile_privacy_verified)) },
                     )
                 }
-                Text(stringResource(checkNotNull(privacyModeLabels[snapshot.mode]).second))
-                if (snapshot.verifiedOnly) Text(stringResource(R.string.profile_privacy_verified_detail))
-                if (snapshot.paused) Text(stringResource(R.string.profile_privacy_paused_detail))
-                FoundationTextButton(
-                    stringResource(if (snapshot.paused) R.string.profile_privacy_resume else R.string.profile_privacy_pause),
-                    { scope.launch { editor.change { it.copy(paused = !it.paused) } } },
+                PrivacyCard {
+                    Text(
+                        stringResource(R.string.profile_privacy_optional),
+                        Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                        for (field in snapshot.optionalFields) {
+                            val label = privacyFieldLabels[field] ?: continue
+                            FilterChip(
+                                selected = field in snapshot.shown,
+                                enabled = !editor.busy,
+                                onClick = {
+                                    scope.launch {
+                                        editor.change { it.copy(shown = if (field in it.shown) it.shown - field else it.shown + field) }
+                                    }
+                                },
+                                label = { Text(privacyLabel(field, label)) },
+                            )
+                        }
+                    }
+                }
+                PrimaryButton(
+                    stringResource(R.string.profile_privacy_preview),
+                    { preview = true },
+                    Modifier.fillMaxWidth(),
                     enabled = !editor.busy,
                 )
-                Text(stringResource(R.string.profile_privacy_optional), style = MaterialTheme.typography.titleMedium)
-                for (field in snapshot.optionalFields) {
-                    val label = privacyFieldLabels[field] ?: continue
-                    FilterChip(
-                        selected = field in snapshot.shown,
-                        enabled = !editor.busy,
-                        onClick = {
-                            scope.launch {
-                                editor.change { it.copy(shown = if (field in it.shown) it.shown - field else it.shown + field) }
-                            }
-                        },
-                        label = { Text(stringResource(label)) },
-                    )
-                }
-                FoundationTextButton(stringResource(R.string.profile_privacy_preview), { preview = true })
             }
         }
-        if (editor.busy) LoadingIndicator()
+        if (snapshot == null && editor.busy) LoadingIndicator()
         editor.failure?.let { failure ->
             val message =
                 when (failure) {
@@ -230,4 +296,25 @@ internal fun ProfilePrivacyScreen(
             FoundationTextButton(stringResource(R.string.auth_retry), { scope.launch { editor.reconcile() } }, enabled = !editor.busy)
         }
     }
+}
+
+@Composable
+private fun PrivacyCard(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(DesignTokens.borderWidth, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(DesignTokens.inset), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact), content = content)
+    }
+}
+
+@Composable
+private fun privacyLabel(
+    field: String,
+    label: Int,
+): String {
+    val promptNumber = field.removePrefix("prompt").toIntOrNull()
+    return if (promptNumber == null) stringResource(label) else stringResource(label, promptNumber)
 }

@@ -6,7 +6,6 @@
     <string name="onboarding_skip">Voorlopig overslaan</string>
     <string name="onboarding_required">Verplicht</string>
     <string name="onboarding_optional">Optioneel</string>
-    <string name="onboarding_saving">Je voortgang wordt opgeslagen…</string>
     <string name="onboarding_invalid">Controleer je antwoord en probeer opnieuw.</string>
     <string name="onboarding_age_required">Je moet minstens 18 jaar zijn om verder te gaan.</string>
     <string name="onboarding_conflict">Je concept is gewijzigd op een ander apparaat. Bekijk de nieuwste antwoorden.</string>
@@ -126,4 +125,5 @@
     <string name="onboarding_device_location_wait">Je locatie is onlangs opgevraagd. Probeer het over een paar minuten opnieuw.</string>
     <string name="onboarding_device_location_permission">Sta locatietoegang toe in de Android-instellingen om de locatie van je apparaat te gebruiken.</string>
     <string name="onboarding_device_location_unavailable">Je telefoon kon geen actuele locatie bepalen. Controleer of Locatie is ingeschakeld en probeer het opnieuw.</string>
+    <string name="onboarding_photos_next_intro">Voeg nu foto’s toe aan je profiel.</string>
 </resources>

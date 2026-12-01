@@ -231,6 +231,8 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("onboarding-skip").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-continue-location") }
         compose.onNodeWithText("Your profile details are complete").assertExists()
+        compose.onNodeWithText("Next, add photos to your profile.").assertExists()
+        compose.onNodeWithText("Let others see how beautiful you are.").assertDoesNotExist()
         compose.onNodeWithTag("onboarding-continue-location").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
         compose.onNodeWithText("Dating location").assertDoesNotExist()

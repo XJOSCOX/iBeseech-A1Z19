@@ -45,7 +45,6 @@ import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -176,13 +175,6 @@ internal fun OnboardingScreen(
     val editable = !editor.busy && !editor.retryPending
     val canAdvance = editable && editor.validText && failure != AuthFailure.AgeRequired && failure != AuthFailure.Invalid
     LaunchedEffect(editor) { scope.launch { editor.resume() } }
-    LaunchedEffect(editor, field, editor.text, editable, failure) {
-        val autosaves = field != null && (field.options.isEmpty() || field.multiple)
-        if (autosaves && editable && failure == null && editor.validText && editor.dirty) {
-            delay(900)
-            scope.launch { if (editor.field == field) editor.save() }
-        }
-    }
 
     fun back() {
         if (editor.busy) return
@@ -190,13 +182,12 @@ internal fun OnboardingScreen(
             editor.retryPending -> onExit()
             field?.key == "biography" && onBackToPreferences != null -> onBackToPreferences()
             editor.position == 0 || draft == null -> onExit()
-            editor.dirty && editor.validText && editor.failure == null -> scope.launch { editor.save(move = -1) }
             else -> editor.back()
         }
     }
 
     fun next() {
-        if (canAdvance) scope.launch { if (editor.field == field) editor.save(move = 1) }
+        if (canAdvance) scope.launch { if (editor.field == field) editor.save() }
     }
 
     fun choose(option: String) {
@@ -218,7 +209,9 @@ internal fun OnboardingScreen(
                 style = loginHeadingStyle(compact),
             )
             Text(
-                stringResource(if (locationAlreadySet) R.string.profile_media_photo_intro else R.string.onboarding_location_photos_intro),
+                stringResource(
+                    if (locationAlreadySet) R.string.onboarding_photos_next_intro else R.string.onboarding_location_photos_intro,
+                ),
                 Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -264,7 +257,7 @@ internal fun OnboardingScreen(
                         }
                         FoundationTextButton(
                             stringResource(R.string.onboarding_skip),
-                            { scope.launch { if (editor.field == field) editor.save(move = 1, skip = true) } },
+                            { scope.launch { if (editor.field == field) editor.save(skip = true) } },
                             Modifier.fillMaxWidth().testTag("onboarding-skip"),
                             enabled = editable,
                         )
@@ -346,8 +339,6 @@ internal fun OnboardingScreen(
                     }
                 })
             }
-        } else if (editor.retryPending && !editor.canEditText) {
-            Text(stringResource(R.string.onboarding_saving), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         if (draft == null) {
             if (failure == null) LoadingIndicator()
@@ -574,9 +565,9 @@ private fun OnboardingTextAnswer(
             keyboardOptions =
                 KeyboardOptions(
                     keyboardType = if (birthday) KeyboardType.Number else KeyboardType.Text,
-                    imeAction = if (multiline) ImeAction.Default else ImeAction.Next,
+                    imeAction = if (multiline) ImeAction.Done else ImeAction.Next,
                 ),
-            keyboardActions = KeyboardActions(onNext = { onNext() }),
+            keyboardActions = KeyboardActions(onNext = { onNext() }, onDone = { onNext() }),
             multiline = multiline,
             visualTransformation = if (birthday) birthdayDateFormat else VisualTransformation.None,
         )

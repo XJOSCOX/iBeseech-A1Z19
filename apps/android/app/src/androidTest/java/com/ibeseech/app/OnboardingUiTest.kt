@@ -23,6 +23,7 @@ import com.ibeseech.app.feature.entry.OnboardingEditor
 import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingProgress
 import com.ibeseech.app.feature.entry.OnboardingScreen
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -31,7 +32,7 @@ class OnboardingUiTest {
     val compose = createComposeRule()
 
     @Test
-    fun requiredFieldAutosavesOptionalFieldSkipsAndFutureStagesStayPending() {
+    fun requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped() {
         val fields = listOf(OnboardingField("firstName", 80, true), OnboardingField("religion", 100, false))
         val answers = mutableMapOf<String, String?>()
         val editor =
@@ -55,10 +56,11 @@ class OnboardingUiTest {
         compose.onNodeWithTag("onboarding-skip").assertDoesNotExist()
         val firstName = compose.onNode(hasSetTextAction() and hasText("First name"))
         firstName.performTextReplacement("Synthetic")
-        compose.waitUntil(10_000) { editor.draft?.revision == 1 }
+        compose.mainClock.advanceTimeBy(1_200)
+        compose.runOnIdle { assertEquals(0, editor.draft?.revision) }
         compose.onNodeWithTag("onboarding-next").assertIsEnabled()
         firstName.performImeAction()
-        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-skip") }
+        compose.waitUntil(10_000) { editor.draft?.revision == 1 && compose.hasEntryNode("onboarding-skip") }
         compose.onNodeWithText("Other").performScrollTo().assertIsEnabled()
         compose.onNodeWithTag("onboarding-skip").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { editor.draft?.revision == 2 && editor.field == null }
@@ -112,6 +114,8 @@ class OnboardingUiTest {
         compose.onNodeWithText("Other").performScrollTo().performClick()
         compose.onNodeWithText("Other").assertIsSelected()
         compose.onNodeWithText("English").performScrollTo().assertIsSelected()
+        compose.mainClock.advanceTimeBy(1_200)
+        compose.runOnIdle { assertEquals(0, editor.draft?.revision) }
         compose.onNode(hasTestTag("onboarding-next") and hasText("Next")).performClick()
         compose.waitUntil(10_000) { editor.field == null && editor.draft?.answers?.get("languages") == "lang_en,other" }
     }

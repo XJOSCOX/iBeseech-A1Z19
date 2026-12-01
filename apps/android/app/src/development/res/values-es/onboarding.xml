@@ -6,7 +6,6 @@
     <string name="onboarding_skip">Omitir por ahora</string>
     <string name="onboarding_required">Obligatorio</string>
     <string name="onboarding_optional">Opcional</string>
-    <string name="onboarding_saving">Guardando tu progreso…</string>
     <string name="onboarding_invalid">Revisa la respuesta e inténtalo de nuevo.</string>
     <string name="onboarding_age_required">Debes tener al menos 18 años para continuar.</string>
     <string name="onboarding_conflict">Tu borrador cambió en otro dispositivo. Revisa las respuestas más recientes.</string>
@@ -126,4 +125,5 @@
     <string name="onboarding_device_location_wait">La ubicación se solicitó hace poco. Vuelve a intentarlo en unos minutos.</string>
     <string name="onboarding_device_location_permission">Permite el acceso a la ubicación en los ajustes de Android para usar la ubicación de tu dispositivo.</string>
     <string name="onboarding_device_location_unavailable">Tu teléfono no pudo obtener una ubicación actual. Comprueba que la ubicación esté activada y vuelve a intentarlo.</string>
+    <string name="onboarding_photos_next_intro">Ahora añade fotos a tu perfil.</string>
 </resources>
