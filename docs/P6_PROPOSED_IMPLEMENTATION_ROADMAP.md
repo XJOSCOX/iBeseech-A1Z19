@@ -13,7 +13,7 @@ P6 is In Progress under D214 and D215. Only Group A is registered. Preserve D156
 
 ## Proposed tasks and groups
 
-T001 and T002 are registered under D215. The other IDs remain proposals.
+T001 and T002 are registered under D215. D216 records owner acceptance of both. D217 authorizes T003 and T004 after Group A closure. Group B remains unregistered while independent review of Group A is pending.
 
 | Group | Proposed task | Deliverable and local acceptance |
 | --- | --- | --- |
@@ -25,6 +25,12 @@ T001 and T002 are registered under D215. The other IDs remain proposals.
 | C | P6-T006 — Integrated acceptance and P7 handoff | Prove versioned migrations, data preservation, Android flows, effective privacy projections and complete/blocked synthetic eligibility. Document accepted interface contracts for P7 discovery and later verification, outstanding requirements and rollback. |
 
 Recommend **Group A** first under D118/D199, T001 then T002. It creates the private server-owned draft and Android flow before later location, media and visibility decisions. The final dating/publication gate stays closed for incomplete and ineligible fixtures. Groups B and C follow passing prerequisite evidence. Keep individual criteria, review and acceptance even where work is grouped.
+
+## Group B authorization
+
+- T003 covers preferences and foreground location across Android and the backend. Use a configurable five-mile minimum and five-mile adjustment increments, a 25-mile default and a 200-mile maximum, with miles and kilometers. Support approximate permissions, manual city fallback, location refresh and resumable edits. Keep device location, dating location, radius, selected discovery location and Hot Match region separate. Use synthetic PostGIS fixtures and keep exact coordinates private. Review precision, freshness, retention and anti-triangulation under OD-015 and OD-016. The 15-minute routine refresh and roughly one-mile movement threshold are proposals.
+- T004 covers local and private Supabase Storage adapters, short-lived access, validation, compression, quarantine, moderation states, quota and cleanup. Collect media last. Retain the two-to-ten-photo range, 15 MB original maximum and 200–500 KB compressed target, with an aspect-preserving 1080p target ceiling. Retain one optional 5–10 second video, a 25 MB original maximum, and 720p at a 2–3 MB compressed target. Keep limits centrally configurable and preserve separate location, photo, verification and final-review gates.
+- The consolidated Development proposal covers both migrations, PostGIS, private storage and credentials, D189 configuration synchronization, processing resources, rollback and physical Android validation. The candidate stays at Backend Version 1, Build 1. Hosted deployment and provisioning require separate authorization.
 
 ## Implementation contracts
 
