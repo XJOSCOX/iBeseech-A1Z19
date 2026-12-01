@@ -79,6 +79,19 @@ interface Owner {
   environment: string;
 }
 
+const datingPreferenceCommands = new Set([
+  'radius',
+  'unit',
+  'ageRange',
+  'modes',
+  'smoking',
+  'drinking',
+  'relationshipStructure',
+  'deviceChallenge',
+  'deviceFix',
+  'clearDevice',
+]);
+
 export function parseDatingPreferenceMutation(body: unknown) {
   if (!isRecord(body) || Object.keys(body).length !== 5) invalid();
   const { operationId, revision, version, field, value } = body;
@@ -91,7 +104,7 @@ export function parseDatingPreferenceMutation(body: unknown) {
     revision >= 2147483647 ||
     version !== 1 ||
     typeof field !== 'string' ||
-    !/^[A-Za-z]{2,30}$/.test(field) ||
+    !datingPreferenceCommands.has(field) ||
     !Object.hasOwn(body, 'value')
   )
     invalid();
@@ -174,6 +187,8 @@ export class OnboardingDrafts {
               photoCount: number;
               minPhotos: number;
               datingCity: string | null;
+              datingRegionCode: string | null;
+              locationReady: boolean;
               ready: boolean;
               completed: boolean;
               reviewToken: string;
@@ -194,6 +209,8 @@ export class OnboardingDrafts {
       photoCount: result.photoCount,
       minPhotos: result.minPhotos,
       datingCity: result.datingCity,
+      datingRegionCode: result.datingRegionCode,
+      locationReady: result.locationReady,
       ready: result.ready,
       completed: result.completed,
       reviewToken: result.reviewToken,

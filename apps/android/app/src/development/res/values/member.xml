@@ -8,4 +8,5 @@
     <string name="member_dashboard">Dashboard</string>
     <string name="member_dashboard_ready">Your profile is complete.</string>
     <string name="member_account_settings">Account settings</string>
+    <string name="member_profile_missing_location">Share your device location to complete your profile.</string>
 </resources>

@@ -8,4 +8,5 @@
     <string name="member_dashboard">Dashboard</string>
     <string name="member_dashboard_ready">Il tuo profilo è completo.</string>
     <string name="member_account_settings">Impostazioni account</string>
+    <string name="member_profile_missing_location">Condividi la posizione del dispositivo per completare il profilo.</string>
 </resources>

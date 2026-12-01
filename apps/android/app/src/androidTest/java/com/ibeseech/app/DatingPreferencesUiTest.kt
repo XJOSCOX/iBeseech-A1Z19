@@ -1,18 +1,30 @@
 package com.ibeseech.app
 
 import android.Manifest
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.core.app.ActivityOptionsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
@@ -28,7 +40,6 @@ import com.ibeseech.app.feature.entry.hasDatingLocationPermission
 import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -53,7 +64,6 @@ class DatingPreferencesUiTest {
             assertFalse(hasPreciseDatingLocationPermission(context))
 
             val now = Instant.now()
-            val manualCity = DatingCity("manual-city", "Manual City", source = "manual")
             val deviceCity =
                 DatingCity(
                     "device-city",
@@ -69,13 +79,11 @@ class DatingPreferencesUiTest {
                     answers = emptyMap(),
                     preferences = JsonObject(emptyMap()),
                     syntheticLocation = false,
-                    location = manualCity,
+                    location = deviceCity,
                     usableDatingLocation = true,
-                    cities = emptyList(),
                     discoveryEligible = false,
                     realLocation = true,
                     preciseLocation = true,
-                    manualCity = manualCity,
                     deviceCity = deviceCity,
                     automaticRefreshAfter = now.plusSeconds(900).toString(),
                 )
@@ -87,7 +95,7 @@ class DatingPreferencesUiTest {
                     } else {
                         mutations.add(mutation.field)
                         assertEquals(JsonPrimitive(true), mutation.value)
-                        state.copy(revision = 4, deviceCity = null)
+                        state.copy(revision = 4, deviceCity = null, location = null, usableDatingLocation = false)
                     }
                 }
 
@@ -102,16 +110,15 @@ class DatingPreferencesUiTest {
             assertEquals(DeviceLocationRefresh.Deferred, editor.refreshDevice(context, explicit = false))
             assertEquals(listOf("clearDevice"), mutations)
             assertNull(editor.snapshot?.deviceCity)
-            assertEquals(manualCity, editor.snapshot?.location)
+            assertNull(editor.snapshot?.location)
         }
     }
 
     @Test
-    fun explicitRefreshAdoptsTheSavedDeviceCityDuringCooldownAndKeepsNextEnabled() {
+    fun explicitRefreshKeepsTheSavedDeviceCityDuringCooldown() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
-        val manual = DatingCity("manual-city", "Manual City", source = "manual")
         val device =
             DatingCity(
                 "device-city",
@@ -122,19 +129,17 @@ class DatingPreferencesUiTest {
             )
         val autoContinue = mutableStateOf(false)
         var continued = false
-        var state =
+        val state =
             DatingPreferences(
                 revision = 3,
                 policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), emptyList(), emptyList()),
                 answers = emptyMap(),
                 preferences = JsonObject(emptyMap()),
                 syntheticLocation = false,
-                location = manual,
+                location = device,
                 usableDatingLocation = true,
-                cities = emptyList(),
                 discoveryEligible = false,
                 realLocation = true,
-                manualCity = manual,
                 deviceCity = device,
             )
         val mutations = mutableListOf<String>()
@@ -145,11 +150,6 @@ class DatingPreferencesUiTest {
                     when (mutation.field) {
                         "deviceChallenge" -> {
                             assertEquals(JsonPrimitive("explicit"), mutation.value)
-                        }
-
-                        "manualCity" -> {
-                            assertEquals(JsonNull, mutation.value)
-                            state = state.copy(revision = 4, location = device, manualCity = null)
                         }
 
                         else -> {
@@ -169,22 +169,18 @@ class DatingPreferencesUiTest {
                         onRecheck = {},
                         onNext = { continued = true },
                         locationOnly = true,
-                        deviceOnly = true,
                         continueWhenLocated = autoContinue.value,
                     )
                 }
             }
         }
         compose.waitUntil(10_000) { editor.snapshot != null }
-        compose.onNodeWithText("Current city: Manual City").assertExists()
-        compose.onNodeWithText("Refresh location").performScrollTo().performClick()
-        compose.waitUntil(10_000) { editor.snapshot?.location == device }
-        compose.onNodeWithText("Current city: Device City").assertExists()
+        compose.onNodeWithText("Current location: Device City").assertExists()
         compose.onNodeWithText("Refresh location").performScrollTo().performClick()
         val message = "Your device location is saved. You can continue, or try refreshing again in a few minutes."
         compose.waitUntil(10_000) { compose.onAllNodesWithText(message).fetchSemanticsNodes().size == 1 }
         compose.onNodeWithText("Next").assertIsEnabled()
-        compose.runOnIdle { assertEquals(listOf("deviceChallenge", "manualCity", "deviceChallenge"), mutations) }
+        compose.runOnIdle { assertEquals(listOf("deviceChallenge"), mutations) }
         compose.runOnIdle { autoContinue.value = true }
         compose.onNodeWithText("Refresh location").performScrollTo().performClick()
         compose.runOnIdle { assertTrue(continued) }
@@ -193,7 +189,6 @@ class DatingPreferencesUiTest {
     @Test
     fun onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius() {
         val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), listOf("smoking"), emptyList())
-        val city = DatingCity("fixture-city", "Fixture City")
         var state =
             DatingPreferences(
                 revision = 0,
@@ -203,7 +198,6 @@ class DatingPreferencesUiTest {
                 syntheticLocation = true,
                 location = null,
                 usableDatingLocation = false,
-                cities = listOf(city),
                 discoveryEligible = false,
             )
         var continued = false
@@ -257,29 +251,175 @@ class DatingPreferencesUiTest {
     }
 
     @Test
-    fun manualCityCanBeSetOnTheSeparateLocationScreen() {
-        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), emptyList(), emptyList())
-        val city = DatingCity("fixture-city", "Fixture City")
-        var state = DatingPreferences(0, policy, emptyMap(), JsonObject(emptyMap()), true, null, false, listOf(city), false)
-        val editor =
-            DatingPreferenceEditor { mutation ->
-                if (mutation?.field == "city") {
-                    state = state.copy(revision = state.revision + 1, location = city.copy(source = "manual"), usableDatingLocation = true)
+    fun deniedPermissionOffersAppSettingsAndNoCityOverride() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        var opened: Intent? = null
+        var grantApproximate = false
+        var permissionGranted = false
+        val permissionContext =
+            object : ContextWrapper(app) {
+                override fun checkPermission(
+                    permission: String,
+                    pid: Int,
+                    uid: Int,
+                ): Int = checkSelfPermission(permission)
+
+                override fun checkSelfPermission(permission: String): Int =
+                    if (permissionGranted && permission == Manifest.permission.ACCESS_COARSE_LOCATION) {
+                        PackageManager.PERMISSION_GRANTED
+                    } else {
+                        PackageManager.PERMISSION_DENIED
+                    }
+
+                override fun startActivity(intent: Intent) {
+                    opened = intent
                 }
-                state
+            }
+        val resultOwner =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry =
+                    object : ActivityResultRegistry() {
+                        override fun <I, O> onLaunch(
+                            requestCode: Int,
+                            contract: ActivityResultContract<I, O>,
+                            input: I,
+                            options: ActivityOptionsCompat?,
+                        ) {
+                            assertEquals(
+                                listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                                (input as Array<*>).toList(),
+                            )
+                            permissionGranted = grantApproximate
+                            dispatchResult(
+                                requestCode,
+                                mapOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION to false,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION to grantApproximate,
+                                ),
+                            )
+                        }
+                    }
+            }
+        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), emptyList(), emptyList())
+        val snapshot = DatingPreferences(0, policy, emptyMap(), JsonObject(emptyMap()), false, null, false, false, realLocation = true)
+        val city =
+            DatingCity(
+                "device-city",
+                "Device City",
+                source = "foreground",
+                observedAt = Instant.now().toString(),
+                expiresAt = Instant.now().plusSeconds(3600).toString(),
+                precision = "approximate",
+            )
+        val fix = JsonObject(mapOf("challenge" to JsonPrimitive("fixture-nonce")))
+        val editor =
+            DatingPreferenceEditor(acquireFix = { _, nonce, precise ->
+                assertEquals("fixture-nonce", nonce)
+                assertFalse(precise)
+                fix
+            }) { mutation ->
+                when (mutation?.field) {
+                    null -> snapshot
+                    "deviceChallenge" -> snapshot.copy(challenge = "fixture-nonce")
+                    "deviceFix" -> snapshot.copy(deviceCity = city, location = city, usableDatingLocation = true)
+                    else -> error("Unexpected mutation")
+                }
             }
         compose.setContent {
-            FoundationLocale(AppLanguage.ENGLISH) {
-                IbeseechTheme(dark = true) {
-                    DatingPreferencesScreen(editor, rememberCoroutineScope(), onBack = {}, onRecheck = {}, locationOnly = true)
+            CompositionLocalProvider(LocalContext provides permissionContext, LocalActivityResultRegistryOwner provides resultOwner) {
+                FoundationLocale(AppLanguage.ENGLISH) {
+                    IbeseechTheme(dark = true) {
+                        DatingPreferencesScreen(
+                            editor,
+                            rememberCoroutineScope(),
+                            onBack = {},
+                            onRecheck = {},
+                            onNext = {},
+                            locationOnly = true,
+                        )
+                    }
                 }
             }
         }
         compose.waitUntil(10_000) { editor.snapshot != null }
-        compose.onNodeWithText("Preferred age range").assertDoesNotExist()
-        compose.onNodeWithText("25 mi").assertDoesNotExist()
-        compose.onNodeWithText("Fixture City").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        compose.waitUntil(10_000) { editor.snapshot?.usableDatingLocation == true }
-        compose.onNodeWithText("Current city: Fixture City").assertExists()
+        compose.onNodeWithText("Use device location").performScrollTo().performClick()
+        compose.onNodeWithText("Next").assertDoesNotExist()
+        compose.onNodeWithText("Search cities").assertDoesNotExist()
+        compose.onNodeWithTag("dating-location-permission-settings").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, opened?.action)
+            grantApproximate = true
+        }
+        compose.onNodeWithText("Use device location").performScrollTo().performClick()
+        compose.waitUntil(10_000) { editor.snapshot?.deviceCity == city }
+        compose.onNodeWithTag("dating-location-permission-settings").assertDoesNotExist()
+        compose.onNodeWithText("Next").assertIsEnabled()
     }
+
+    @Test
+    fun staleLocationRequestsADeviceFixAndLeavesAFreshFixAlone() =
+        runBlocking {
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val context = instrumentation.targetContext
+            instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
+            val now = Instant.now()
+            val stale =
+                DatingCity(
+                    "device-city",
+                    "Device City",
+                    "foreground",
+                    now.minusSeconds(1).toString(),
+                    now.minusSeconds(86_401).toString(),
+                    "approximate",
+                )
+            val fresh =
+                stale.copy(expiresAt = now.plusSeconds(82_800).toString(), observedAt = now.minusSeconds(3600).toString())
+            val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), emptyList(), emptyList())
+            var state =
+                DatingPreferences(
+                    0,
+                    policy,
+                    emptyMap(),
+                    JsonObject(emptyMap()),
+                    false,
+                    stale,
+                    true,
+                    false,
+                    realLocation = true,
+                    deviceCity = stale,
+                )
+            val mutations = mutableListOf<String>()
+            val fix = JsonObject(mapOf("challenge" to JsonPrimitive("fixture-nonce")))
+            val editor =
+                DatingPreferenceEditor(acquireFix = { _, nonce, _ ->
+                    assertEquals("fixture-nonce", nonce)
+                    fix
+                }) { mutation ->
+                    if (mutation != null) {
+                        mutations.add(mutation.field)
+                        state =
+                            when (mutation.field) {
+                                "deviceChallenge" -> {
+                                    assertEquals(JsonPrimitive("automatic"), mutation.value)
+                                    state.copy(challenge = "fixture-nonce")
+                                }
+
+                                "deviceFix" -> {
+                                    assertEquals(fix, mutation.value)
+                                    state.copy(location = fresh, deviceCity = fresh, challenge = null)
+                                }
+
+                                else -> {
+                                    error("Unexpected command")
+                                }
+                            }
+                    }
+                    state
+                }
+            editor.resume()
+            assertEquals(DeviceLocationRefresh.Updated, editor.refreshDevice(context, explicit = false))
+            assertEquals(DeviceLocationRefresh.Deferred, editor.refreshDevice(context, explicit = false))
+            assertEquals(listOf("deviceChallenge", "deviceFix"), mutations)
+            assertTrue(editor.snapshot?.hasUsableDeviceLocation(context) == true)
+        }
 }

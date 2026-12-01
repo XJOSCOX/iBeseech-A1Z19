@@ -335,10 +335,16 @@ internal class OnboardingEditor(
         )
     }
 
-    fun openField(key: String) {
-        val index = draft?.fields?.indexOfFirst { it.key == key } ?: return
-        if (busy || pending != null || index < 0) return
+    fun openField(
+        key: String,
+        reviewedDraft: OnboardingDraft? = null,
+    ) {
+        if (busy || pending != null) return
+        val source = reviewedDraft?.withChoicePolicy() ?: draft ?: return
+        val index = source.fields.indexOfFirst { it.key == key }
+        if (index < 0) return
         rememberUnsentEdit()
+        draft = source
         failure = null
         select(index)
     }

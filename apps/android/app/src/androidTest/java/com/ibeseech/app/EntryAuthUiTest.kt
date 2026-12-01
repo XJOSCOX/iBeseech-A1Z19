@@ -102,6 +102,7 @@ class EntryAuthUiTest {
         val allowRecheck = CountDownLatch(1)
         val restoreCalls = AtomicInteger()
         val photosReady = AtomicBoolean(false)
+        val reviewedLocationReady = AtomicBoolean(false)
         val complete = AtomicBoolean(false)
         val token = "a".repeat(64)
         val ownerId = UUID.randomUUID().toString()
@@ -214,7 +215,6 @@ class EntryAuthUiTest {
                         false,
                         city,
                         true,
-                        listOf(city),
                         false,
                         realLocation = true,
                         deviceCity = city,
@@ -246,7 +246,19 @@ class EntryAuthUiTest {
                         assertEquals(token, reviewToken)
                         complete.set(true)
                     }
-                    return ProfileReview(onboarding(access), emptyList(), 2, 2, city.label, true, complete.get(), token)
+                    val located = reviewedLocationReady.get()
+                    return ProfileReview(
+                        onboarding(access),
+                        emptyList(),
+                        2,
+                        2,
+                        city.label.takeIf { located },
+                        null,
+                        located,
+                        located,
+                        complete.get(),
+                        token,
+                    )
                 }
 
                 override fun profilePrivacy(
@@ -387,6 +399,13 @@ class EntryAuthUiTest {
         photosReady.set(true)
         tap("onboarding-continue-location")
         tap("profile-media-review", scroll = true)
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-fix-dating-location") }
+        compose.onNodeWithTag("member-complete-profile").assertDoesNotExist()
+        tap("member-fix-dating-location", scroll = true)
+        compose.onNodeWithText("Current location: Pflugerville").assertExists()
+        reviewedLocationReady.set(true)
+        tap("onboarding-next")
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-complete-profile") }
         compose.onNodeWithText("Pflugerville").assertExists()
         tap("member-complete-profile")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }

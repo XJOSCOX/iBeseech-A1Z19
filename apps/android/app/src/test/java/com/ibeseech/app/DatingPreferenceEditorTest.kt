@@ -2,7 +2,6 @@ package com.ibeseech.app
 
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
-import com.ibeseech.app.feature.entry.DatingCity
 import com.ibeseech.app.feature.entry.DatingPreferenceEditor
 import com.ibeseech.app.feature.entry.DatingPreferenceMutation
 import com.ibeseech.app.feature.entry.DatingPreferencePolicy
@@ -19,7 +18,7 @@ class DatingPreferenceEditorTest {
     private val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), emptyList(), emptyList())
 
     @Test
-    fun lostSaveRetriesTheSameOperationAndRestoresCityOnAnotherEditor() =
+    fun lostSaveRetriesTheSameOperationAndRestoresRadiusOnAnotherEditor() =
         runBlocking {
             val calls = mutableListOf<DatingPreferenceMutation>()
             var saved = draft()
@@ -28,23 +27,22 @@ class DatingPreferenceEditorTest {
                     saved
                 } else {
                     calls.add(mutation)
-                    val city = DatingCity("fixture-east", "Fixture East", "manual")
-                    saved = saved.copy(location = city, usableDatingLocation = true, revision = 1)
+                    saved = saved.copy(preferences = JsonObject(mapOf("radius" to mutation.value)), revision = 1)
                     if (calls.size == 1) throw AuthException(AuthFailure.Timeout)
                     saved
                 }
             }
-            val editor = DatingPreferenceEditor(transport)
+            val editor = DatingPreferenceEditor(transport = transport)
             editor.resume()
             assertEquals(25, editor.snapshot?.miles)
-            editor.update("city", JsonPrimitive("fixture-east"))
+            editor.update("radius", JsonPrimitive(35))
             assertFalse(editor.canEdit)
             editor.retry()
             assertEquals(calls.first(), calls.last())
             assertTrue(editor.canEdit)
-            val resumed = DatingPreferenceEditor(transport)
+            val resumed = DatingPreferenceEditor(transport = transport)
             resumed.resume()
-            assertEquals("fixture-east", resumed.snapshot?.location?.code)
+            assertEquals(35, resumed.snapshot?.miles)
         }
 
     @Test
@@ -73,7 +71,6 @@ class DatingPreferenceEditorTest {
             true,
             null,
             false,
-            listOf(DatingCity("fixture-east", "Fixture East")),
             false,
         )
 }

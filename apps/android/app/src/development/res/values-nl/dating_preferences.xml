@@ -3,13 +3,9 @@
     <string name="dating_preferences_title">Datingvoorkeuren</string>
     <string name="dating_location_title">Datinglocatie</string>
     <string name="dating_location_pending">Locatie is nu niet beschikbaar. Probeer het opnieuw.</string>
-    <string name="dating_location_explanation">Gebruik de geschatte locatie zolang dit scherm open is. Deze preview accepteert alleen gesimuleerde locaties.</string>
-    <string name="dating_location_empty">Geen stad geselecteerd.</string>
-    <string name="dating_location_selected">Huidige stad: %1$s</string>
+    <string name="dating_location_selected">Huidige locatie: %1$s</string>
     <string name="dating_location_device">Apparaatlocatie gebruiken</string>
     <string name="dating_location_refresh">Locatie vernieuwen</string>
-    <string name="dating_location_unavailable">Locatie niet beschikbaar. Kies hieronder een teststad.</string>
-    <string name="dating_location_manual">Kies een teststad</string>
     <string name="dating_radius_title">Zoekstraal</string>
     <string name="dating_radius_km">%1$d km</string>
     <string name="dating_radius_mi">%1$d mi</string>
@@ -20,4 +16,5 @@
     <string name="dating_age_min">Minimumleeftijd</string>
     <string name="dating_age_max">Maximumleeftijd</string>
     <string name="dating_preference_flexible">Flexibel</string>
+    <string name="dating_location_open_settings">Locatie-instellingen openen</string>
 </resources>

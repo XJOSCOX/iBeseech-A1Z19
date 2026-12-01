@@ -336,7 +336,7 @@ internal fun ProfileMediaScreen(
                         enabled = enabled && photoCount >= snapshot.policy.minPhotos,
                     )
                 }
-                if (onReview != null && snapshot.mediaComplete && drafts.isEmpty()) {
+                if (onReview != null && drafts.isEmpty()) {
                     PrimaryButton(
                         stringResource(R.string.member_profile_review),
                         onReview,

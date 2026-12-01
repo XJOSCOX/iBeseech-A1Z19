@@ -8,4 +8,5 @@
     <string name="member_dashboard">Tableau de bord</string>
     <string name="member_dashboard_ready">Votre profil est complet.</string>
     <string name="member_account_settings">Paramètres du compte</string>
+    <string name="member_profile_missing_location">Partagez la position de votre appareil pour terminer votre profil.</string>
 </resources>

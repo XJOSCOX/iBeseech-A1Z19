@@ -8,4 +8,5 @@
     <string name="member_dashboard">Tablo kontwòl</string>
     <string name="member_dashboard_ready">Pwofil ou konplè.</string>
     <string name="member_account_settings">Paramèt kont lan</string>
+    <string name="member_profile_missing_location">Pataje pozisyon aparèy ou pou fini pwofil ou.</string>
 </resources>

@@ -146,13 +146,16 @@ internal fun LoginPreview(
         step,
         routing,
         showDatingPreferences,
-        showDatingLocation,
         datingPreferences?.snapshot?.realLocation,
     ) {
-        if (datingPreferences == null || step != LoginStep.Verified || routing != AccountRouting.Onboarding) return@LaunchedEffect
+        if (datingPreferences == null || step != LoginStep.Verified ||
+            (routing != AccountRouting.Onboarding && !dashboardReady)
+        ) {
+            return@LaunchedEffect
+        }
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             datingPreferences.resume()
-            if (!showDatingLocation) datingPreferences.refreshDevice(locationContext, explicit = false)
+            datingPreferences.refreshDevice(locationContext, explicit = false)
         }
     }
     val privacyEditor =
@@ -412,7 +415,7 @@ internal fun LoginPreview(
                         recheck,
                         onNext = home,
                         locationOnly = memberPage == MemberPage.Location,
-                        deviceOnly = memberPage == MemberPage.Location,
+                        continueWhenLocated = !dashboardReady && memberPage == MemberPage.Location,
                     )
                 }
             }
@@ -427,6 +430,11 @@ internal fun LoginPreview(
                 access = { token -> sessions.profileReview(expectedSessionId, token) },
                 onBack = { showProfileReview = false },
                 onEdit = { memberPage = MemberPage.Details },
+                onEditRequired = { draft, field ->
+                    onboarding.openField(field, draft)
+                    if (onboarding.field?.key == field) memberPage = MemberPage.Field
+                },
+                onLocation = { memberPage = MemberPage.Location },
                 onCompleted = {
                     showProfileReview = false
                     showProfileMedia = false
@@ -457,7 +465,6 @@ internal fun LoginPreview(
                     showProfileMedia = profileMedia != null
                 },
                 locationOnly = true,
-                deviceOnly = true,
                 continueWhenLocated = true,
             )
         } else if ((showDatingPreferences || nextPreferences) && datingPreferences != null) {

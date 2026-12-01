@@ -3,13 +3,9 @@
     <string name="dating_preferences_title">Dating preferences</string>
     <string name="dating_location_title">Dating location</string>
     <string name="dating_location_pending">Location is unavailable right now. Try again.</string>
-    <string name="dating_location_explanation">Use approximate location while this screen is open. This preview accepts only simulated locations.</string>
-    <string name="dating_location_empty">No city selected.</string>
-    <string name="dating_location_selected">Current city: %1$s</string>
+    <string name="dating_location_selected">Current location: %1$s</string>
     <string name="dating_location_device">Use device location</string>
     <string name="dating_location_refresh">Refresh location</string>
-    <string name="dating_location_unavailable">Location unavailable. Choose a test city below.</string>
-    <string name="dating_location_manual">Choose a test city</string>
     <string name="dating_radius_title">Discovery radius</string>
     <string name="dating_radius_km">%1$d km</string>
     <string name="dating_radius_mi">%1$d mi</string>
@@ -20,4 +16,5 @@
     <string name="dating_age_min">Minimum age</string>
     <string name="dating_age_max">Maximum age</string>
     <string name="dating_preference_flexible">Flexible</string>
+    <string name="dating_location_open_settings">Open location settings</string>
 </resources>

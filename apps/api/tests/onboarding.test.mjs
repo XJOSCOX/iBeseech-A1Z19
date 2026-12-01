@@ -83,6 +83,9 @@ test('dating preference mutations use a bounded envelope without a caller-select
   });
   for (const rejected of [
     { ...body, field: 'radius.invalid' },
+    { ...body, field: 'manualCity' },
+    { ...body, field: 'city' },
+    { ...body, field: 'citySearch' },
     { ...body, accountId: randomUUID() },
     { ...body, value: 'x'.repeat(1025) },
     { ...body, revision: -1 },
@@ -172,6 +175,8 @@ test('authenticated onboarding forwards only the verified owner session and neve
                 photoCount: 2,
                 minPhotos: 2,
                 datingCity: null,
+                datingRegionCode: null,
+                locationReady: false,
                 ready: false,
                 completed: false,
                 reviewToken: 'b'.repeat(64),
@@ -244,6 +249,7 @@ test('authenticated onboarding forwards only the verified owner session and neve
   assert.equal(reviewed.statusCode, 200);
   assert.equal(reviewed.headers['cache-control'], 'no-store');
   assert.equal(reviewed.json().ready, false);
+  assert.equal(reviewed.json().locationReady, false);
   assert.equal(reviewed.json().draft.progress.discoveryEligible, false);
   assert.deepEqual(queries.at(-1), [
     owner.accountId,

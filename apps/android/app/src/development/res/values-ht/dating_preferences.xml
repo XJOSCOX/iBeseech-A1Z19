@@ -3,13 +3,9 @@
     <string name="dating_preferences_title">Preferans pou rankont</string>
     <string name="dating_location_title">Kote pou rankont</string>
     <string name="dating_location_pending">Kote a pa disponib pou kounye a. Eseye ankò.</string>
-    <string name="dating_location_explanation">Sèvi ak pozisyon apwoksimatif pandan ekran sa a ouvè. Vèsyon sa a aksepte pozisyon simile sèlman.</string>
-    <string name="dating_location_empty">Ou poko chwazi vil.</string>
-    <string name="dating_location_selected">Vil aktyèl: %1$s</string>
+    <string name="dating_location_selected">Kote ou ye kounye a: %1$s</string>
     <string name="dating_location_device">Sèvi ak pozisyon aparèy la</string>
     <string name="dating_location_refresh">Mete pozisyon an ajou</string>
-    <string name="dating_location_unavailable">Pozisyon an pa disponib. Chwazi yon vil tès anba a.</string>
-    <string name="dating_location_manual">Chwazi yon vil tès</string>
     <string name="dating_radius_title">Reyon rechèch</string>
     <string name="dating_radius_km">%1$d km</string>
     <string name="dating_radius_mi">%1$d mi</string>
@@ -20,4 +16,5 @@
     <string name="dating_age_min">Laj minimòm</string>
     <string name="dating_age_max">Laj maksimòm</string>
     <string name="dating_preference_flexible">Fleksib</string>
+    <string name="dating_location_open_settings">Louvri paramèt lokalizasyon</string>
 </resources>

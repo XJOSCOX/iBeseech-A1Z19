@@ -40,6 +40,8 @@ internal data class ProfileReview(
     val photoCount: Int,
     val minPhotos: Int,
     val datingCity: String?,
+    val datingRegionCode: String?,
+    val locationReady: Boolean,
     val ready: Boolean,
     val completed: Boolean,
     val reviewToken: String,
@@ -48,7 +50,9 @@ internal data class ProfileReview(
         draft.valid() && minPhotos in 1..10 && photoCount in 0..10 &&
             missingRequired.distinct() == missingRequired &&
             missingRequired.all { key -> draft.fields.any { it.key == key && it.required } } &&
-            ready == (missingRequired.isEmpty() && photoCount >= minPhotos) &&
+            ready == (missingRequired.isEmpty() && locationReady && photoCount >= minPhotos) &&
+            locationReady == (datingCity != null) &&
+            (datingRegionCode == null || datingRegionCode.matches(Regex("[A-Z]{2}(-[A-Z0-9-]{1,40})?"))) &&
             (datingCity == null || (datingCity.isNotBlank() && datingCity.length <= 160)) &&
             reviewToken.matches(Regex("[0-9a-f]{64}"))
 
@@ -62,6 +66,8 @@ internal fun ProfileReviewScreen(
     access: suspend (String?) -> ProfileReview,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    onEditRequired: (OnboardingDraft, String) -> Unit,
+    onLocation: () -> Unit,
     onCompleted: () -> Unit,
     onRecheck: () -> Unit,
 ) {
@@ -79,6 +85,13 @@ internal fun ProfileReviewScreen(
             if (snapshot.completed) onCompleted()
         } catch (error: AuthException) {
             failure = error.reason
+            if (token != null && error.reason == AuthFailure.Conflict) {
+                try {
+                    review = access(null)
+                } catch (refreshError: AuthException) {
+                    failure = refreshError.reason
+                }
+            }
         } finally {
             busy = false
         }
@@ -116,11 +129,30 @@ internal fun ProfileReviewScreen(
             Text(stringResource(R.string.member_profile_photos, snapshot.photoCount, snapshot.minPhotos))
             snapshot.datingCity?.let { city ->
                 Text(stringResource(R.string.dating_location_title), style = MaterialTheme.typography.titleSmall)
-                Text(city)
+                Text(deviceLocationLabel(city, snapshot.datingRegionCode))
             }
-            if (snapshot.missingRequired.isNotEmpty()) Text(stringResource(R.string.member_profile_missing))
+            if (!snapshot.locationReady) {
+                Text(stringResource(R.string.member_profile_missing_location))
+                FoundationTextButton(
+                    stringResource(R.string.dating_location_title),
+                    onLocation,
+                    Modifier.testTag("member-fix-dating-location"),
+                    enabled = !busy,
+                )
+            }
+            if (snapshot.missingRequired.isNotEmpty()) {
+                Text(stringResource(R.string.member_profile_missing))
+                snapshot.missingRequired.forEach { key ->
+                    FoundationTextButton(
+                        stringResource(checkNotNull(onboardingFieldLabels[key])),
+                        { onEditRequired(snapshot.draft, key) },
+                        enabled = !busy,
+                    )
+                }
+            }
             if (snapshot.photoCount < snapshot.minPhotos) {
                 Text(stringResource(R.string.profile_media_photo_minimum, snapshot.minPhotos))
+                FoundationTextButton(stringResource(R.string.onboarding_photos_section), leave, enabled = !busy)
             }
             FoundationTextButton(stringResource(R.string.member_profile_edit), onEdit, enabled = !busy)
             FoundationDivider()

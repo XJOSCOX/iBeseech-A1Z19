@@ -26,8 +26,8 @@ internal fun hasPreciseDatingLocationPermission(context: Context): Boolean =
 
 internal suspend fun foregroundDatingFix(
     context: Context,
-    challenge: String? = null,
-    allowPrecise: Boolean = false,
+    challenge: String,
+    allowPrecise: Boolean,
 ): JsonObject? {
     if (!hasDatingLocationPermission(context)) return null
     val manager = context.getSystemService(LocationManager::class.java) ?: return null
@@ -66,26 +66,17 @@ internal suspend fun foregroundDatingFix(
 @Suppress("DEPRECATION")
 private fun fixPayload(
     fix: Location,
-    challenge: String?,
+    challenge: String,
     precise: Boolean,
 ): JsonObject? {
     val mocked = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) fix.isMock else fix.isFromMockProvider
     val age = (SystemClock.elapsedRealtimeNanos() - fix.elapsedRealtimeNanos) / 1_000_000_000
-    if (mocked != (challenge == null) || age !in 0L..900L ||
+    if (mocked || age !in 0L..900L ||
         fix.latitude !in -90.0..<90.0 || fix.longitude !in -180.0..<180.0
     ) {
         return null
     }
-    if (challenge != null) {
-        return datingLocationCell(fix.latitude, fix.longitude, fix.time, challenge, precise)
-    }
-    return JsonObject(
-        mapOf(
-            "latitude" to JsonPrimitive(fix.latitude),
-            "longitude" to JsonPrimitive(fix.longitude),
-            "capturedAtMs" to JsonPrimitive(fix.time),
-        ),
-    )
+    return datingLocationCell(fix.latitude, fix.longitude, fix.time, challenge, precise)
 }
 
 internal fun datingLocationCell(

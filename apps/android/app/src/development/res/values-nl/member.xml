@@ -8,4 +8,5 @@
     <string name="member_dashboard">Dashboard</string>
     <string name="member_dashboard_ready">Je profiel is compleet.</string>
     <string name="member_account_settings">Accountinstellingen</string>
+    <string name="member_profile_missing_location">Deel de locatie van je apparaat om je profiel te voltooien.</string>
 </resources>

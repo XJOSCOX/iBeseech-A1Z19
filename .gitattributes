@@ -35,3 +35,5 @@ apps/android/gradlew text eol=lf
 /database/migrations/20261201000100_profile_media_member_storage/migration.sql text eol=lf
 /database/migrations/20261201000200_precise_foreground_dating_location/migration.sql text eol=lf
 /database/migrations/20261201000300_profile_media_combined_limit/migration.sql text eol=lf
+/database/migrations/20261201000400_profile_completion/migration.sql text eol=lf
+/database/migrations/20261201000500_device_only_profile_location/migration.sql text eol=lf

@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 22);
+        assert.equal(migrations.length, 23);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -793,13 +793,7 @@ test(
                 'undecided',
               ],
             });
-            assert.deepEqual(
-              initial.cities.map((city) => city.code),
-              ['fixture-east', 'fixture-west'],
-            );
-            assert.ok(
-              initial.cities.every((city) => Object.keys(city).length === 2),
-            );
+            assert.deepEqual(initial.cities, []);
             assert.equal(initial.location, null);
             assert.equal(
               (await call(one, null, null, null, null, two.account_id)).outcome,
@@ -841,21 +835,15 @@ test(
               );
             }
             const op = randomUUID();
-            const manual = await call(one, 'city', 'fixture-west', 0, op);
-            assert.equal(manual.outcome, 'ok');
-            assert.equal(manual.usableDatingLocation, true);
-            assert.equal(manual.discoveryEligible, false);
-            assert.deepEqual(manual.location, {
-              code: 'fixture-west',
-              label: 'Fixture West',
-              source: 'manual',
-            });
-            assert.deepEqual(
-              await call(one, 'city', 'fixture-west', 0, op),
-              manual,
-            );
             assert.equal(
-              (await call(one, 'city', 'fixture-east', 0, op)).outcome,
+              (await call(one, 'city', 'fixture-west', 0, op)).outcome,
+              'invalid',
+            );
+            const saved = await call(one, 'radius', 30, 0, op);
+            assert.equal(saved.preferences.radius, 30);
+            assert.deepEqual(await call(one, 'radius', 30, 0, op), saved);
+            assert.equal(
+              (await call(one, 'radius', 35, 0, op)).outcome,
               'conflict',
             );
             assert.equal((await call(two)).location, null);
@@ -963,9 +951,11 @@ test(
                 one.account_id,
                 'development',
               );
-            const manualPreference = await location('manualCity', 102, 7);
-            assert.equal(manualPreference.manualCity.code, '102');
-            assert.equal(manualPreference.usableDatingLocation, true);
+            assert.equal(
+              (await location('manualCity', 102, 7)).outcome,
+              'invalid',
+            );
+            assert.equal((await location('unit', 'mi', 7)).revision, 8);
             const request = await location('deviceChallenge', 'automatic', 8);
             assert.ok(request.challenge);
             const fix = {
@@ -976,7 +966,7 @@ test(
             };
             const resolved = await location('deviceFix', fix, 8);
             assert.equal(resolved.deviceCity.code, '101');
-            assert.equal(resolved.location.code, '102');
+            assert.equal(resolved.location.code, '101');
             assert.equal(resolved.discoveryEligible, false);
             assert.equal(
               JSON.stringify(resolved).includes('latitudeCell'),
@@ -991,9 +981,88 @@ test(
               null,
             );
             assert.equal(
-              (await location('citySearch', 'Fixture West', 8)).cities[0].code,
-              '102',
+              (await location('citySearch', 'Fixture West', 8)).outcome,
+              'invalid',
             );
+            assert.equal(
+              (await location('clearDevice', true, 8)).deviceCity,
+              null,
+            );
+            assert.equal(
+              (await location('manualCity', null, 8)).outcome,
+              'invalid',
+            );
+            await assert.rejects(
+              client.query('SELECT * FROM ibeseech.device_dating_location'),
+              { code: '42501' },
+            );
+            await client.query('RESET ROLE');
+            assert.equal(
+              (
+                await client.query(
+                  "SELECT to_regclass('ibeseech.manual_dating_location') AS retired",
+                )
+              ).rows[0].retired,
+              null,
+            );
+
+            // Exercise coastal and rural fallbacks against a deliberately sparse reference.
+            for (const [latitudeCell, longitudeCell] of [
+              [99, 99],
+              [100, 90],
+              [101, 90],
+            ]) {
+              await client.query(
+                'DELETE FROM ibeseech.device_location_challenge',
+              );
+              await client.query('SET ROLE ibeseech_runtime');
+              const ruralChallenge = await location(
+                'deviceChallenge',
+                'explicit',
+                8,
+              );
+              const rural = await location(
+                'deviceFix',
+                {
+                  latitudeCell,
+                  longitudeCell,
+                  capturedAtMs: Date.now(),
+                  challenge: ruralChallenge.challenge,
+                },
+                8,
+              );
+              assert.equal(rural.deviceCity.regionCode, 'US-FIXTURE');
+              assert.equal(rural.usableDatingLocation, true);
+              assert.doesNotMatch(
+                JSON.stringify(rural),
+                /latitudeCell|longitudeCell|coarse_point/,
+              );
+              await client.query('RESET ROLE');
+            }
+            await client.query(`INSERT INTO ibeseech.location_market_reference VALUES (
+              'fixture-v1','CA-FIXTURE',extensions.st_multi(extensions.st_makeenvelope(2,-2,4,2,4326))
+            )`);
+            await client.query(
+              'DELETE FROM ibeseech.device_location_challenge',
+            );
+            await client.query('SET ROLE ibeseech_runtime');
+            const borderChallenge = await location(
+              'deviceChallenge',
+              'explicit',
+              8,
+            );
+            const ambiguous = await location(
+              'deviceFix',
+              {
+                latitudeCell: 90,
+                longitudeCell: 99,
+                capturedAtMs: Date.now(),
+                challenge: borderChallenge.challenge,
+              },
+              8,
+            );
+            assert.equal(ambiguous.usableDatingLocation, false);
+            await client.query('RESET ROLE');
             const dump = docker(
               'pg_dump',
               '-U',
@@ -1006,26 +1075,13 @@ test(
               'ibeseech.device_dating_location',
               '-t',
               'ibeseech.device_location_challenge',
-              '-t',
-              'ibeseech.manual_dating_location',
             );
-            assert.match(dump, /COPY ibeseech\.manual_dating_location/);
             assert.doesNotMatch(
               dump,
               /COPY ibeseech\.device_(dating_location|location_challenge)/,
             );
-            assert.equal(
-              (await location('clearDevice', true, 8)).deviceCity,
-              null,
-            );
-            assert.equal(
-              (await location('manualCity', null, 8)).manualCity,
-              null,
-            );
-            await assert.rejects(
-              client.query('SELECT * FROM ibeseech.device_dating_location'),
-              { code: '42501' },
-            );
+            await client.query('SET ROLE ibeseech_runtime');
+            assert.equal((await location('radius', 25, 8)).revision, 9);
             const world = new URL(
               '../../../database/reference-data/p6-world/',
               import.meta.url,
@@ -1086,33 +1142,22 @@ test(
               [worldManifest.version],
             );
             await client.query('SET ROLE ibeseech_runtime');
-            for (const [name, id] of [
-              ['Pflugerville', '4718711'],
-              ['Nairobi', '184745'],
-              ['Tokyo', '1850147'],
-              ['S\u00e3o Paulo', '3448439'],
-              ['Auckland', '2193733'],
-              ['Paris', '2988507'],
-            ]) {
-              const search = await worldLocation('citySearch', name, 9);
-              assert.ok(
-                search.cities.some((city) => city.code === id),
-                name,
-              );
-              assert.ok(
-                search.cities.every((city) => Object.keys(city).length === 2),
-              );
-              assert.equal(search.discoveryEligible, false);
-            }
-            const manualWorld = await worldLocation('manualCity', 2193733, 9);
-            assert.equal(manualWorld.location.code, '2193733');
-            assert.equal(manualWorld.usableDatingLocation, true);
+            assert.equal(
+              (await worldLocation('citySearch', 'Tokyo', 9)).outcome,
+              'invalid',
+            );
+            assert.equal(
+              (await worldLocation('manualCity', 2193733, 9)).outcome,
+              'invalid',
+            );
+            assert.equal((await worldLocation('radius', 30, 9)).revision, 10);
             await client.query('RESET ROLE');
             for (const [environment, latitude, longitude, geoname] of [
               ['development', 35.68, 139.69, '1850147'],
               ['local', -37.78, 175.28, '2190324'],
-              ['development', -36.85, 174.76, undefined],
               ['development', 0, -145, undefined],
+              ['development', -36.85, 174.76, 'coastal'],
+              ['development', 35.68, 139.69, '1850147'],
             ]) {
               await client.query(
                 'UPDATE ibeseech.account_sessions SET environment=$1 WHERE id=$2',
@@ -1144,9 +1189,13 @@ test(
                 10,
                 environment,
               );
-              assert.equal(result.deviceCity?.code, geoname);
-              assert.equal(result.location.source, 'manual');
-              assert.equal(result.usableDatingLocation, true);
+              if (geoname !== 'coastal')
+                assert.equal(result.deviceCity?.code, geoname);
+              assert.equal(
+                result.location?.source,
+                geoname ? 'foreground' : undefined,
+              );
+              assert.equal(result.usableDatingLocation, Boolean(geoname));
               assert.equal(result.discoveryEligible, false);
               assert.equal(result.syntheticLocation, false);
               await client.query('RESET ROLE');
@@ -1172,13 +1221,13 @@ test(
               const precise = await worldLocation('deviceFix', preciseFix, 10);
               assert.equal(precise.deviceCity.code, '10866689');
               assert.equal(precise.deviceCity.precision, 'precise');
-              assert.equal(precise.location.code, '2193733');
+              assert.equal(precise.location.code, '10866689');
               assert.equal(precise.discoveryEligible, false);
               await client.query('SAVEPOINT permission_downgrade');
               const cleared = await worldLocation('clearDevice', true, 10);
               assert.equal(cleared.deviceCity, null);
-              assert.equal(cleared.location.code, '2193733');
-              assert.equal(cleared.usableDatingLocation, true);
+              assert.equal(cleared.location, null);
+              assert.equal(cleared.usableDatingLocation, false);
               await client.query('RESET ROLE');
               const {
                 rows: [removed],
@@ -1215,8 +1264,14 @@ test(
                 },
                 { code: '42501' },
               );
-              const automatic = await worldLocation('manualCity', null, 10);
-              assert.equal(automatic.location.code, '10866689');
+              assert.equal(
+                (await worldLocation('manualCity', null, 10)).outcome,
+                'invalid',
+              );
+              assert.equal(
+                (await worldLocation('unit', 'km', 10)).revision,
+                11,
+              );
               await worldLocation('radius', 5, 11);
               await client.query('RESET ROLE');
               await client.query(
@@ -1637,10 +1692,66 @@ test(
                 );
                 await updateBirthday('1995-01-01');
 
+                const shiftExpiry = async (expired) => {
+                  await client.query('RESET ROLE');
+                  await client.query(
+                    `UPDATE ibeseech.device_dating_location l SET observed_at=statement_timestamp()-interval '1 hour',
+                     expires_at=statement_timestamp() + CASE WHEN $2 THEN interval '-1 minute' ELSE interval '23 hours' END
+                     FROM ibeseech.member_profiles p WHERE p.id=l.profile_id AND p.account_id=$1`,
+                    [owner.account_id, expired],
+                  );
+                  await client.query('SET ROLE ibeseech_runtime');
+                };
+                assert.equal(otherReview.locationReady, false);
+                assert.equal(otherReview.photoCount, 0);
+                await client.query('BEGIN');
+                try {
+                  await shiftExpiry(true);
+                  const expired = await review(owner);
+                  assert.equal(expired.photoCount, 2);
+                  assert.equal(expired.locationReady, false);
+                  assert.equal(expired.ready, false);
+                  assert.equal(
+                    (await review(owner, expired.reviewToken)).outcome,
+                    'conflict',
+                  );
+                } finally {
+                  await client.query('ROLLBACK');
+                }
                 const before = await review(owner);
                 assert.equal(before.ready, true);
                 assert.equal(before.completed, false);
                 assert.equal(before.photoCount, 2);
+                await client.query('BEGIN');
+                try {
+                  await client.query('RESET ROLE');
+                  await client.query(
+                    "UPDATE ibeseech.profile_media m SET state='deleted' FROM ibeseech.member_profiles p WHERE p.id=m.profile_id AND p.account_id=$1 AND m.kind='photo'",
+                    [owner.account_id],
+                  );
+                  await client.query('SET ROLE ibeseech_runtime');
+                  const withoutPhotos = await review(owner);
+                  assert.equal(withoutPhotos.locationReady, true);
+                  assert.equal(withoutPhotos.photoCount, 0);
+                  assert.equal(withoutPhotos.ready, false);
+                  assert.equal(
+                    (await review(owner, withoutPhotos.reviewToken)).outcome,
+                    'conflict',
+                  );
+
+                  await client.query('RESET ROLE');
+                  await client.query(
+                    'DELETE FROM ibeseech.legal_receipts WHERE account_id=$1',
+                    [owner.account_id],
+                  );
+                  await client.query('SET ROLE ibeseech_runtime');
+                  assert.equal(
+                    (await review(owner, before.reviewToken)).outcome,
+                    'denied',
+                  );
+                } finally {
+                  await client.query('ROLLBACK');
+                }
                 const edit = async (revision, name) =>
                   (
                     await client.query(
@@ -1705,6 +1816,19 @@ test(
                 );
                 assert.equal((await privacy(owner)).paused, true);
                 assert.equal((await command(owner)).discoveryEligible, false);
+                await shiftExpiry(true);
+                const completedWithStaleLocation = await review(owner);
+                assert.equal(completedWithStaleLocation.locationReady, false);
+                assert.equal(completedWithStaleLocation.completed, true);
+                assert.equal(
+                  (
+                    await client.query(
+                      "SELECT routing FROM ibeseech.password_account_routing('development',$1,$2)",
+                      [identity.issuer, identity.subject],
+                    )
+                  ).rows[0].routing,
+                  'dashboard_ready',
+                );
 
                 await client.query('RESET ROLE');
                 const persisted = (

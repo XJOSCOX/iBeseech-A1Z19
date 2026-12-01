@@ -3,13 +3,9 @@
     <string name="dating_preferences_title">Preferencias de citas</string>
     <string name="dating_location_title">Ciudad para citas</string>
     <string name="dating_location_pending">La ubicación no está disponible. Inténtalo de nuevo.</string>
-    <string name="dating_location_explanation">Usa la ubicación aproximada mientras esta pantalla esté abierta. Esta vista previa solo acepta ubicaciones simuladas.</string>
-    <string name="dating_location_empty">Ninguna ciudad seleccionada.</string>
-    <string name="dating_location_selected">Ciudad actual: %1$s</string>
+    <string name="dating_location_selected">Ubicación actual: %1$s</string>
     <string name="dating_location_device">Usar ubicación del dispositivo</string>
     <string name="dating_location_refresh">Actualizar ubicación</string>
-    <string name="dating_location_unavailable">Ubicación no disponible. Elige una ciudad de prueba abajo.</string>
-    <string name="dating_location_manual">Elige una ciudad de prueba</string>
     <string name="dating_radius_title">Radio de búsqueda</string>
     <string name="dating_radius_km">%1$d km</string>
     <string name="dating_radius_mi">%1$d mi</string>
@@ -20,4 +16,5 @@
     <string name="dating_age_min">Edad mínima</string>
     <string name="dating_age_max">Edad máxima</string>
     <string name="dating_preference_flexible">Flexible</string>
+    <string name="dating_location_open_settings">Abrir ajustes de ubicación</string>
 </resources>

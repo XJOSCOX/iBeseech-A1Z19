@@ -1,6 +1,9 @@
 package com.ibeseech.app.feature.entry
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Slider
@@ -32,7 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -44,19 +48,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
-import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.components.SecondaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -68,19 +71,12 @@ internal fun DatingPreferencesScreen(
     onNext: (() -> Unit)? = null,
     progress: OnboardingProgress? = null,
     locationOnly: Boolean = false,
-    deviceOnly: Boolean = false,
     continueWhenLocated: Boolean = false,
 ) {
     val snapshot = editor.snapshot
     val error = editor.failure
     val context = LocalContext.current
-    val readyToContinue =
-        snapshot?.usableDatingLocation == true &&
-            when {
-                continueWhenLocated -> snapshot.hasUsableDeviceLocation(context)
-                deviceOnly -> snapshot.deviceCity != null
-                else -> true
-            }
+    val readyToContinue = snapshot?.hasUsableDeviceLocation(context) == true
     var distanceStep by rememberSaveable(editor) { mutableStateOf(false) }
     val canClearAge =
         snapshot != null && snapshot.preferences["ageRange"] is JsonArray &&
@@ -111,7 +107,7 @@ internal fun DatingPreferencesScreen(
             } else {
                 null
             },
-        contentAlignment = if (locationOnly && !deviceOnly) Alignment.Top else Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterVertically,
         showBackdrop = false,
         showLoading = (snapshot == null && editor.busy) || (locationOnly && editor.locating),
     ) { compact ->
@@ -138,7 +134,7 @@ internal fun DatingPreferencesScreen(
         if (snapshot != null) {
             val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
             if (locationOnly) {
-                DatingLocationFields(snapshot, editor, update, deviceOnly, compact, onNext.takeIf { continueWhenLocated })
+                DatingLocationFields(snapshot, editor, compact, onNext.takeIf { continueWhenLocated })
             } else {
                 val title = if (distanceStep) R.string.onboarding_distance else R.string.onboarding_age_range
                 Text(
@@ -172,86 +168,61 @@ internal fun DatingPreferencesScreen(
 private fun DatingLocationFields(
     snapshot: DatingPreferences,
     editor: DatingPreferenceEditor,
-    update: (String, JsonElement) -> Unit,
-    deviceOnly: Boolean,
     compact: Boolean,
     onConfirmed: (() -> Unit)?,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     Text(
         stringResource(R.string.dating_location_title),
         Modifier.fillMaxWidth().semantics { heading() },
-        textAlign = if (deviceOnly) TextAlign.Center else TextAlign.Start,
-        style = if (deviceOnly) loginHeadingStyle(compact) else MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+        style = loginHeadingStyle(compact),
     )
-    if (!snapshot.syntheticLocation && !snapshot.realLocation) {
+    if (!snapshot.realLocation) {
         Text(stringResource(R.string.dating_location_pending))
         FoundationTextButton(
             stringResource(R.string.auth_retry),
             { scope.launch { editor.retry() } },
-            enabled = !editor.busy,
+            enabled = editor.canEdit,
         )
-        snapshot.manualCity?.takeUnless { deviceOnly }?.let { city ->
-            Text(stringResource(R.string.dating_location_selected, city.label))
-            FoundationTextButton(
-                stringResource(R.string.dating_location_clear_manual),
-                { update("manualCity", JsonNull) },
-                enabled = editor.canEdit,
-            )
-        }
         return
     }
     Text(
-        stringResource(
-            when {
-                deviceOnly -> R.string.onboarding_device_location_intro
-                snapshot.preciseLocation -> R.string.dating_location_precise_explanation
-                snapshot.realLocation -> R.string.dating_location_real_explanation
-                else -> R.string.dating_location_explanation
-            },
-        ),
+        stringResource(R.string.onboarding_device_location_intro),
         Modifier.fillMaxWidth(),
-        textAlign = if (deviceOnly) TextAlign.Center else TextAlign.Start,
+        textAlign = TextAlign.Center,
     )
-    val context = LocalContext.current
-    val enabled = editor.canEdit
-    val location = snapshot.location.takeIf { !deviceOnly || snapshot.deviceCity != null }
-    val selectedCity = if (snapshot.realLocation) snapshot.manualCity else location
-    if (location != null || !deviceOnly) {
-        Text(
-            if (location ==
-                null
-            ) {
-                stringResource(R.string.dating_location_empty)
-            } else {
-                stringResource(R.string.dating_location_selected, location.label)
-            },
-            Modifier.fillMaxWidth(),
-            textAlign = if (deviceOnly) TextAlign.Center else TextAlign.Start,
-        )
-    }
-    if (location != null && snapshot.usableDatingLocation) DatingRadiusDiagram(snapshot)
+    var authorized by remember { mutableStateOf(hasDatingLocationPermission(context)) }
     var acquiring by remember { mutableStateOf(false) }
     var refreshResult by remember { mutableStateOf<DeviceLocationRefresh?>(null) }
     var acquisition by remember { mutableStateOf<Job?>(null) }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { acquisition?.cancel() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        authorized = hasDatingLocationPermission(context)
+        if (authorized && refreshResult == DeviceLocationRefresh.PermissionDenied) refreshResult = null
+    }
+    val location = snapshot.deviceCity.takeIf { authorized && snapshot.hasUsableDeviceLocation(context) }
+    if (location != null) {
+        Text(
+            stringResource(R.string.dating_location_selected, deviceLocationLabel(location.label, location.regionCode)),
+            Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
+        DatingRadiusDiagram(snapshot)
+    }
     val acquire = {
         acquisition =
             scope.launch {
                 acquiring = true
                 refreshResult = null
                 try {
-                    if (snapshot.realLocation) {
-                        val result = editor.refreshDevice(context, explicit = true, replaceManual = deviceOnly)
-                        refreshResult = result
-                        if ((result == DeviceLocationRefresh.Updated || result == DeviceLocationRefresh.Cooldown) &&
-                            editor.snapshot?.hasUsableDeviceLocation(context) == true
-                        ) {
-                            onConfirmed?.invoke()
-                        }
-                    } else {
-                        val fix = foregroundDatingFix(context)
-                        if (fix == null) refreshResult = DeviceLocationRefresh.NoFix else update("foreground", fix)
+                    val result = editor.refreshDevice(context, explicit = true)
+                    refreshResult = result
+                    if ((result == DeviceLocationRefresh.Updated || result == DeviceLocationRefresh.Cooldown) &&
+                        editor.snapshot?.hasUsableDeviceLocation(context) == true
+                    ) {
+                        onConfirmed?.invoke()
                     }
                 } finally {
                     acquiring = false
@@ -261,34 +232,40 @@ private fun DatingLocationFields(
     }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (hasDatingLocationPermission(context)) acquire() else refreshResult = DeviceLocationRefresh.PermissionDenied
+            authorized = hasDatingLocationPermission(context)
+            if (authorized) acquire() else refreshResult = DeviceLocationRefresh.PermissionDenied
         }
     val askForLocation = {
         refreshResult = null
-        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
-        permission.launch(if (snapshot.preciseLocation) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, coarse) else arrayOf(coarse))
+        permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
     }
-    val useDeviceLocation = {
-        if (hasDatingLocationPermission(context)) acquire() else askForLocation()
-    }
+    val useDeviceLocation = { if (hasDatingLocationPermission(context)) acquire() else askForLocation() }
+    val enabled = editor.canEdit && !acquiring && !editor.locating
     val deviceAction = stringResource(if (location == null) R.string.dating_location_device else R.string.dating_location_refresh)
-    if (deviceOnly && location == null) {
-        PrimaryButton(deviceAction, useDeviceLocation, Modifier.fillMaxWidth(), enabled = enabled && !acquiring)
-    } else if (deviceOnly) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            SecondaryButton(deviceAction, useDeviceLocation, enabled = enabled && !acquiring)
-        }
+    if (location == null) {
+        PrimaryButton(deviceAction, useDeviceLocation, Modifier.fillMaxWidth(), enabled = enabled)
     } else {
-        FoundationTextButton(deviceAction, useDeviceLocation, enabled = enabled && !acquiring)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            SecondaryButton(deviceAction, useDeviceLocation, enabled = enabled)
+        }
     }
-    if (snapshot.preciseLocation && hasDatingLocationPermission(context) && !hasPreciseDatingLocationPermission(context)) {
-        FoundationTextButton(stringResource(R.string.dating_location_precise_action), askForLocation, enabled = enabled && !acquiring)
+    if (!authorized) {
+        FoundationTextButton(
+            stringResource(R.string.dating_location_open_settings),
+            {
+                val uri = Uri.fromParts("package", context.packageName, null)
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri))
+            },
+            Modifier.fillMaxWidth().testTag("dating-location-permission-settings"),
+            enabled = enabled,
+        )
+    } else if (snapshot.preciseLocation && !hasPreciseDatingLocationPermission(context)) {
+        FoundationTextButton(stringResource(R.string.dating_location_precise_action), askForLocation, enabled = enabled)
     }
-    if (acquiring && !snapshot.realLocation) EntryBusyIndicator()
     val refreshMessage =
         when (refreshResult) {
             DeviceLocationRefresh.Cooldown -> {
-                if (snapshot.deviceCity == null) R.string.onboarding_device_location_wait else R.string.onboarding_device_location_saved
+                if (location == null) R.string.onboarding_device_location_wait else R.string.onboarding_device_location_saved
             }
 
             DeviceLocationRefresh.PermissionDenied -> {
@@ -296,11 +273,7 @@ private fun DatingLocationFields(
             }
 
             DeviceLocationRefresh.NoFix -> {
-                when {
-                    deviceOnly -> R.string.onboarding_device_location_unavailable
-                    snapshot.realLocation -> R.string.dating_location_real_unavailable
-                    else -> R.string.dating_location_unavailable
-                }
+                R.string.onboarding_device_location_unavailable
             }
 
             else -> {
@@ -311,56 +284,19 @@ private fun DatingLocationFields(
         Text(
             stringResource(refreshMessage),
             Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-            textAlign = if (deviceOnly) TextAlign.Center else TextAlign.Start,
+            textAlign = TextAlign.Center,
         )
     }
-    if (deviceOnly) {
-        snapshot.deviceCity?.takeIf { it.code != location?.code }?.let {
-            Text(stringResource(R.string.dating_location_device_city, it.label), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        }
-        return
-    }
-    Text(stringResource(if (snapshot.realLocation) R.string.dating_location_real_manual else R.string.dating_location_manual))
-    if (snapshot.realLocation && snapshot.manualCity != null) {
-        FoundationTextButton(
-            stringResource(R.string.dating_location_clear_manual),
-            { update("manualCity", JsonNull) },
-            enabled = enabled && !acquiring,
-        )
-    }
-    if (snapshot.realLocation) {
-        snapshot.deviceCity?.let { Text(stringResource(R.string.dating_location_device_city, it.label)) }
-        var search by remember { mutableStateOf("") }
-        var lastSearch by remember { mutableStateOf("") }
-        FoundationTextField(
-            search,
-            { search = it.take(80) },
-            stringResource(R.string.dating_location_real_manual),
-            enabled = enabled && !acquiring,
-        )
-        LaunchedEffect(search) {
-            val query = search.trim()
-            if (enabled && query != lastSearch) {
-                delay(500)
-                editor.update("citySearch", JsonPrimitive(query))
-                if (editor.failure == null) lastSearch = query
-            }
-        }
-    }
-    snapshot.cities.forEach { city ->
-        FilterChip(
-            selected = selectedCity?.code == city.code,
-            enabled = enabled && !acquiring,
-            onClick = {
-                if (snapshot.realLocation) {
-                    city.code.toIntOrNull()?.let { update("manualCity", JsonPrimitive(it)) }
-                } else {
-                    update("city", JsonPrimitive(city.code))
-                }
-            },
-            label = { Text(city.label) },
-        )
-    }
+}
+
+@Composable
+internal fun deviceLocationLabel(
+    label: String,
+    regionCode: String?,
+): String {
+    if (regionCode == null) return label
+    val language = LocalConfiguration.current.locales[0]
+    return Locale.forLanguageTag("und-${regionCode.substringBefore('-')}").getDisplayCountry(language).ifBlank { label }
 }
 
 @Composable

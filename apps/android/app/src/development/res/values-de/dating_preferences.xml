@@ -3,13 +3,9 @@
     <string name="dating_preferences_title">Dating-Einstellungen</string>
     <string name="dating_location_title">Dating-Standort</string>
     <string name="dating_location_pending">Der Standort ist derzeit nicht verfügbar. Versuche es erneut.</string>
-    <string name="dating_location_explanation">Der ungefähre Standort wird nur auf diesem Bildschirm erfasst. Diese Vorschau akzeptiert nur simulierte Standorte.</string>
-    <string name="dating_location_empty">Keine Stadt ausgewählt.</string>
-    <string name="dating_location_selected">Aktuelle Stadt: %1$s</string>
+    <string name="dating_location_selected">Aktueller Standort: %1$s</string>
     <string name="dating_location_device">Gerätestandort verwenden</string>
     <string name="dating_location_refresh">Standort aktualisieren</string>
-    <string name="dating_location_unavailable">Standort nicht verfügbar. Wähle unten eine Teststadt.</string>
-    <string name="dating_location_manual">Teststadt auswählen</string>
     <string name="dating_radius_title">Suchradius</string>
     <string name="dating_radius_km">%1$d km</string>
     <string name="dating_radius_mi">%1$d mi</string>
@@ -20,4 +16,5 @@
     <string name="dating_age_min">Mindestalter</string>
     <string name="dating_age_max">Höchstalter</string>
     <string name="dating_preference_flexible">Flexibel</string>
+    <string name="dating_location_open_settings">Standorteinstellungen öffnen</string>
 </resources>
