@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Module, type DynamicModule } from '@nestjs/common';
 import {
   parseServerConfiguration,
+  readStaffRegistration,
   type EnvironmentInput,
 } from '@ibeseech/configuration/server';
 import type { BackendLogger } from './common/logging/backend-logger.js';
@@ -76,6 +77,7 @@ export class AppModule {
           new StaffGateway({
             ...staff,
             environment: 'development',
+            staffRegistration: readStaffRegistration(runtimeInput),
             registration: {
               maximum: parsed.registration.environmentMaximum,
               available: parsed.registration.publicRegistrationAvailable,

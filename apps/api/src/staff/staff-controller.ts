@@ -71,6 +71,8 @@ function dispatch(service: StaffGateway, body: unknown) {
   )
     return denied;
   const args: unknown[] = body.args;
+  if (body.method === 'registrationMode' && args.length === 0)
+    return { ok: true, mode: service.registrationMode() };
   const [a, b, c, d] = args;
   if (typeof a !== 'string') return denied;
   if (body.method === 'session' && args.length === 2 && typeof b === 'boolean')
@@ -79,6 +81,7 @@ function dispatch(service: StaffGateway, body: unknown) {
     return service.signOut(a, b);
   if (typeof b !== 'string') return denied;
   if (args.length === 2) {
+    if (body.method === 'applyForStaff') return service.applyForStaff(a, b);
     if (body.method === 'redeem') return service.redeem(a, b);
     if (body.method === 'disable') return service.disable(a, b);
     if (body.method === 'revokeInvitation')

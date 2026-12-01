@@ -1,4 +1,8 @@
 import { Pool } from 'pg';
+import {
+  staffAuthorizationCodeDigest,
+  type StaffRegistrationPolicy,
+} from '@ibeseech/configuration/server';
 import { URL } from 'node:url';
 import { poolOptions } from './configuration.js';
 import { assertDevelopmentStaffTarget } from './development-runtime.js';
@@ -24,6 +28,7 @@ interface StaffOptions {
   readonly tokenSeconds: number;
   readonly idleSeconds: number;
   readonly lifetimeSeconds: number;
+  readonly staffRegistration?: StaffRegistrationPolicy;
   readonly registration?: {
     readonly maximum?: number | undefined;
     readonly available: boolean;
@@ -100,6 +105,7 @@ export class StaffGateway {
   ) {
     const address = staffEmail(email);
     if (
+      this.registrationMode() === 'closed' ||
       !address ||
       !validStaffPassword(password) ||
       !opaque.test(invitation) ||
@@ -108,26 +114,79 @@ export class StaffGateway {
       return denied;
     this.passwordJobs++;
     try {
+      const codeDigest = staffAuthorizationCodeDigest(invitation);
+      const configuredRole =
+        codeDigest && this.options.staffRegistration?.roleForCode(codeDigest);
+      if (configuredRole) {
+        const lookup = await this.pool.query<{ accepted: boolean }>(
+          'SELECT ibeseech.staff_check_registration_code($1,$2) AS accepted',
+          [this.options.environment ?? 'local', codeDigest],
+        );
+        if (lookup.rows[0]?.accepted !== true) return denied;
+      }
       const identity = {
         email: this.crypto.digest('email', address),
-        invitation: this.crypto.digest('invitation', invitation),
+        invitation: this.crypto.digest(
+          'invitation',
+          configuredRole ? staffToken() : invitation,
+        ),
       };
-      if (!(await this.call('enroll_lookup', identity)).ok) return denied;
+      if (!configuredRole && !(await this.call('enroll_lookup', identity)).ok)
+        return denied;
       const token = staffToken();
       const factor = this.crypto.factor();
-      const result = await this.call('enroll', {
+      const input = {
         ...identity,
         password_hash: await hashStaffPassword(password),
         browser: this.crypto.digest('browser', browser),
         sealed: factor.sealed,
         next: this.crypto.digest('challenge', token),
-      });
+      };
+      const result = configuredRole
+        ? ((
+            await this.pool.query<{ result: Reply }>(
+              'SELECT ibeseech.staff_register_with_code($1,$2,$3,$4::jsonb) AS result',
+              [
+                this.options.environment ?? 'local',
+                codeDigest,
+                configuredRole,
+                JSON.stringify(input),
+              ],
+            )
+          ).rows[0]?.result ?? denied)
+        : await this.call('enroll', input);
       return result.ok
         ? { ok: true as const, token, setupKey: factor.setupKey }
         : denied;
     } finally {
       this.passwordJobs--;
     }
+  }
+
+  registrationMode(): StaffRegistrationPolicy['mode'] {
+    return this.options.staffRegistration?.mode ?? 'invite_only';
+  }
+
+  async applyForStaff(name: string, email: string) {
+    const address = staffEmail(email);
+    const displayName = name.trim();
+    if (
+      this.registrationMode() !== 'open' ||
+      !address ||
+      !displayName ||
+      displayName.length > 100 ||
+      /\p{Cc}/u.test(displayName)
+    )
+      return denied;
+    const { rows } = await this.pool.query<{ accepted: boolean }>(
+      'SELECT ibeseech.staff_apply($1,$2,$3) AS accepted',
+      [
+        this.options.environment ?? 'local',
+        this.crypto.digest('email', address),
+        this.crypto.sealApplication({ name: displayName, email: address }),
+      ],
+    );
+    return { ok: rows[0]?.accepted === true };
   }
 
   async password(email: string, password: string, browser: string) {
@@ -291,9 +350,37 @@ export class StaffGateway {
     token: string,
     operation: string,
     input: Record<string, unknown> = {},
-  ) {
+  ): Promise<{ ok: boolean } & Record<string, unknown>> {
     if (!opaque.test(token)) return denied;
     const env = this.options.environment ?? 'local';
+    if (operation === 'staff.applications') {
+      const pageOffset =
+        typeof input.offset === 'number' && Number.isSafeInteger(input.offset)
+          ? Math.min(1_000_000, Math.max(0, input.offset))
+          : 0;
+      const { rows } = await this.pool.query<{
+        result: {
+          ok: boolean;
+          rows?: { id: string; sealed: string; appliedAt: string }[];
+        };
+      }>('SELECT ibeseech.staff_list_applications($1,$2,$3) AS result', [
+        env,
+        this.sessionKey(token),
+        pageOffset,
+      ]);
+      const result = rows[0]?.result;
+      return result?.ok
+        ? {
+            ok: true,
+            rows:
+              result.rows?.map(({ id, sealed, appliedAt }) => ({
+                id,
+                appliedAt,
+                ...this.crypto.openApplication(sealed),
+              })) ?? [],
+          }
+        : denied;
+    }
     if (operation.startsWith('onboarding.')) {
       const { rows } = await this.pool.query<{
         result: { ok: boolean } & Record<string, unknown>;

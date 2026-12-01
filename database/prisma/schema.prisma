@@ -639,6 +639,7 @@ model AuthorizationStaff {
   staffInvitations      StaffInvitation[]
   staffChallenges       StaffChallenge[]
   staffSessions         StaffSession[]
+  staffCodeUses         StaffRegistrationCodeUse[]
   registrationProposals RegistrationPolicyProposal[]       @relation("registration_proposal_author")
   registrationReviews   RegistrationPolicyProposal[]       @relation("registration_proposal_reviewer")
 
@@ -756,5 +757,30 @@ model StaffSigningRevocation {
 
   @@id([clientId, keyId])
   @@map("staff_signing_revocations")
+  @@schema("ibeseech")
+}
+
+model StaffRegistrationCodeUse {
+  environment String
+  digest      String
+  staffId     String?             @map("staff_id") @db.Uuid
+  revokedAt   DateTime?           @map("revoked_at") @db.Timestamptz(6)
+  recordedAt  DateTime            @default(dbgenerated("statement_timestamp()")) @map("recorded_at") @db.Timestamptz(6)
+  staff       AuthorizationStaff? @relation(fields: [staffId], references: [id], onDelete: NoAction)
+
+  @@id([environment, digest])
+  @@map("staff_registration_code_uses")
+  @@schema("ibeseech")
+}
+
+model StaffRegistrationApplication {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  environment   String
+  emailKey      String   @map("email_key")
+  contactSealed String   @map("contact_sealed")
+  appliedAt     DateTime @default(dbgenerated("statement_timestamp()")) @map("applied_at") @db.Timestamptz(6)
+
+  @@unique([environment, emailKey])
+  @@map("staff_registration_applications")
   @@schema("ibeseech")
 }

@@ -9,6 +9,7 @@ import {
   ingressDiagnosticsVariables,
   profileMediaVariables,
   staffGatewayVariables,
+  staffRegistrationInputs,
   parseServerConfiguration,
   type HttpResourceLimits,
   type EnvironmentInput,
@@ -85,6 +86,7 @@ export function loadApiEnvironment(
   // Local dotenv values cannot opt in to public binding.
   const hostedFields = {
     ...protectedProcessFields(provided),
+    ...staffRegistrationInputs(provided),
     HOSTED_LISTENER_ENABLED: provided.HOSTED_LISTENER_ENABLED,
     RENDER: provided.RENDER,
     ...(provided.RENDER_GIT_COMMIT === undefined

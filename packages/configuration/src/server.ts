@@ -1,5 +1,11 @@
 import { z } from 'zod';
 export {
+  readStaffRegistration,
+  staffRegistrationInputs,
+  staffAuthorizationCodeDigest,
+  type StaffRegistrationPolicy,
+} from './staff-registration.js';
+export {
   signStaffRequest,
   verifyStaffRequest,
   type StaffSigningKey,
