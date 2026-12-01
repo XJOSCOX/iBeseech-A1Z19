@@ -18,7 +18,10 @@ import com.ibeseech.app.feature.entry.DatingPreferencePolicy
 import com.ibeseech.app.feature.entry.DatingPreferences
 import com.ibeseech.app.feature.entry.DatingPreferencesScreen
 import com.ibeseech.app.feature.entry.OnboardingProgress
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -35,7 +38,7 @@ class DatingPreferencesUiTest {
                 revision = 0,
                 policy = policy,
                 answers = mapOf("datingPreference" to "women"),
-                preferences = JsonObject(emptyMap()),
+                preferences = JsonObject(mapOf("ageRange" to JsonArray(listOf(JsonPrimitive(24), JsonPrimitive(40))))),
                 syntheticLocation = true,
                 location = null,
                 usableDatingLocation = false,
@@ -73,7 +76,11 @@ class DatingPreferencesUiTest {
         compose.onNodeWithText("Progress 17/23").assertExists()
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).assertCountEquals(2)
         compose.onNodeWithText("25 mi").assertDoesNotExist()
+        val skip = compose.onNodeWithText("Skip for now").fetchSemanticsNode().boundsInRoot
+        val next = compose.onNodeWithText("Next").fetchSemanticsNode().boundsInRoot
+        assertTrue(skip.top >= next.bottom)
         compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Skip for now").assertDoesNotExist()
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).assertCountEquals(1)
         compose.onNodeWithText("Preferred age range").assertDoesNotExist()
         compose.onNodeWithText("Women").assertDoesNotExist()

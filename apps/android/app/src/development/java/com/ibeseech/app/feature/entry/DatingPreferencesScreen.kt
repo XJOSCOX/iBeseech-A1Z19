@@ -71,6 +71,9 @@ internal fun DatingPreferencesScreen(
     val snapshot = editor.snapshot
     val error = editor.failure
     var distanceStep by rememberSaveable(editor) { mutableStateOf(false) }
+    val canClearAge =
+        snapshot != null && snapshot.preferences["ageRange"] is JsonArray &&
+            snapshot.modes["ageRange"] != JsonPrimitive("required")
     val back = { if (distanceStep) distanceStep = false else onBack() }
     BackHandler(onBack = back)
     LaunchedEffect(editor) { scope.launch { editor.resume() } }
@@ -82,6 +85,19 @@ internal fun DatingPreferencesScreen(
                 OnboardingProgressBar(progress, section)
             }
         },
+        footer =
+            if (!locationOnly && !distanceStep && canClearAge) {
+                {
+                    FoundationTextButton(
+                        stringResource(R.string.onboarding_skip),
+                        { scope.launch { editor.update("ageRange", JsonNull) } },
+                        Modifier.fillMaxWidth(),
+                        enabled = editor.canEdit,
+                    )
+                }
+            } else {
+                null
+            },
         contentAlignment = if (locationOnly) Alignment.Top else Alignment.CenterVertically,
         showBackdrop = false,
     ) { compact ->
@@ -365,13 +381,6 @@ private fun DatingAgeFields(
         FoundationTextButton(
             stringResource(R.string.onboarding_age_show_higher),
             { limit = (limit + 25).coerceAtMost(9999) },
-            enabled = enabled,
-        )
-    }
-    if (age != null && snapshot.modes["ageRange"] != JsonPrimitive("required")) {
-        FoundationTextButton(
-            stringResource(R.string.onboarding_skip),
-            { update("ageRange", JsonNull) },
             enabled = enabled,
         )
     }
