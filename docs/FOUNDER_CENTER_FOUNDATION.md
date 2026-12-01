@@ -8,19 +8,19 @@ D203 and D204 add the local staff gateway alongside the existing navigation and 
 
 ### Standing local service operation
 
-D248 applies in every development phase. From the repository root in the VS Code PowerShell terminal, run this once to register and start the Windows task:
+D248 applies in every development phase. When you need Founder Center, run this from the repository root in the VS Code terminal:
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-founder-center.ps1
+```sh
+npm run dev:founder
 ```
 
 Open [Founder Center](http://localhost:3200). The localhost alias forwards browser navigation to `127.0.0.1:3200` so saved bookmarks and existing staff sessions use the same origin. The normal private entry is still required for staff sign-in. Keep approved staff credentials and PostgreSQL settings in the private Local profile.
 
-The task keeps running after VS Code closes. It registers for Windows boot and sign-in where Windows allows a limited noninteractive task. If Windows denies boot registration, it starts automatically at sign-in. The launcher prints the result. Running the same command again starts the existing task only when needed. Leave the managed services running after task work and use separate fixtures for tests. The supervisor leaves occupied ports to their existing owners and retries. Founder source edits use Next.js reloading. Changes to the Local profile, API or shared dependencies trigger a rebuild and managed restart. When the approved Local profile configures a loopback member database, the member API also runs on its configured loopback port. Founder staff routes themselves run in the Founder Center web process.
+Keep the terminal open while you use Founder Center. Press Ctrl+C to stop the services started by that command. Leave the owner's terminal running after development tasks and use separate fixtures for tests. The supervisor allows one instance, leaves occupied ports to their existing owners and retries. Founder source edits use Next.js reloading. Changes to the Local profile, API or shared dependencies trigger a rebuild and managed restart. When the approved Local profile configures a loopback member database, the member API also runs on its configured loopback port. Founder staff routes run in the Founder Center web process.
 
-The supervisor records startup, health, build and conflict events in `.tmp/founder-service/service.log` with one rotated copy. It omits request paths and private settings. Windows Task Scheduler shows the managed task state. Use the workspace launch commands below for separate diagnostics when the managed port is free.
+The supervisor shows startup, health, build and conflict events in the terminal and records them in `.tmp/founder-service/service.log` with one rotated copy. It omits request paths and private settings. Use the workspace launch commands below for separate diagnostics when the managed port is free.
 
-Local validation passed the Founder production build, the three foundation tests, lint for the changed JavaScript and TypeScript, and the PowerShell parser check. Task registration and live service startup are pending the owner's initial terminal command.
+Local validation passed the Founder production build and three foundation tests. The manual startup revision passed the npm command help check and lint for the changed launcher.
 
 ### Local staff setup
 

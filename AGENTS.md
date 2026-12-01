@@ -26,7 +26,7 @@ Require Codex to:
 
 Do not begin subsequent phases without owner approval.
 
-D248 keeps the Founder Center and its required local services running across development tasks. Use the [managed Windows launcher](docs/FOUNDER_CENTER_FOUNDATION.md#standing-local-service-operation), preserve localhost binding and the existing staff security controls, and leave the managed services running after task work. Keep disposable test fixtures separate. The owner runs the initial startup command from VS Code.
+D248 keeps the Founder Center and its required local services running across development tasks after the owner starts them with `npm run dev:founder` from VS Code. Preserve localhost binding and the existing staff security controls. Leave the owner's terminal and services running after task work and keep disposable test fixtures separate. [Local service operation](docs/FOUNDER_CENTER_FOUNDATION.md#standing-local-service-operation)
 
 Do not use GitHub Actions as a substitute for local testing.
 

@@ -26,6 +26,7 @@
     "database"
   ],
   "scripts": {
+    "dev:founder": "node scripts/founder-service.mjs",
     "lint": "node scripts/check-workspaces.mjs && eslint .",
     "build:api": "npm run build --workspace @ibeseech/api",
     "format": "prettier --write .",

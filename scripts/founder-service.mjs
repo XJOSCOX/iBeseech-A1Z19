@@ -31,13 +31,38 @@ const env = {
   npm_config_script_shell: process.env.ComSpec,
 };
 
+if (process.argv.includes('--help')) {
+  process.stdout.write(
+    'Run npm run dev:founder and open http://localhost:3200. Press Ctrl+C to stop.\n',
+  );
+  process.exit(0);
+}
+
+const lock = createServer((socket) => socket.end());
+const locked = await new Promise((resolve, reject) => {
+  lock.once('error', (error) => {
+    if (error.code === 'EADDRINUSE') resolve(false);
+    else reject(error);
+  });
+  lock.listen('\\\\.\\pipe\\ibeseech-founder-center-3200', () => resolve(true));
+});
+if (!locked) {
+  process.stdout.write(
+    'Founder Center is already managed in another terminal. Open http://localhost:3200.\n',
+  );
+  process.exit(0);
+}
+lock.unref();
+
 mkdirSync(logs, { recursive: true });
 function log(message) {
   if ((statSync(logfile, { throwIfNoEntry: false })?.size ?? 0) >= 512 * 1024) {
     rmSync(`${logfile}.1`, { force: true });
     renameSync(logfile, `${logfile}.1`);
   }
-  appendFileSync(logfile, `${new Date().toISOString()} ${message}\n`);
+  const line = `${new Date().toISOString()} ${message}\n`;
+  appendFileSync(logfile, line);
+  process.stdout.write(line);
 }
 
 function fingerprint(paths) {
@@ -154,9 +179,12 @@ async function probe(name, listenPort) {
   let status = 'unreachable';
   try {
     const path = name === 'api' ? '/health/ready' : '/';
-    const response = await globalThis.fetch(`http://${host}:${listenPort}${path}`, {
-      signal: globalThis.AbortSignal.timeout(2000),
-    });
+    const response = await globalThis.fetch(
+      `http://${host}:${listenPort}${path}`,
+      {
+        signal: globalThis.AbortSignal.timeout(2000),
+      },
+    );
     status = `HTTP ${response.status}`;
     await response.body?.cancel();
   } catch {
@@ -194,7 +222,9 @@ let attempted;
 let retryAt = 0;
 let activeApi;
 try {
-  log('Supervisor started.');
+  log(
+    'Starting Founder Center at http://localhost:3200. Press Ctrl+C to stop.',
+  );
   while (!stopping) {
     const nextApi = localApiSettings();
     const nextShared = fingerprint([
@@ -250,5 +280,6 @@ try {
   }
 } finally {
   await Promise.all(Object.values(services).map(stop));
+  lock.close();
   log('Supervisor exited.');
 }
