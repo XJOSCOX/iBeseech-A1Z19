@@ -209,14 +209,23 @@ internal fun OnboardingScreen(
                     field,
                     stringResource(R.string.onboarding_school),
                     editor.text,
-                    editable,
+                    editor.canEditText,
                     canAdvance,
                     multiline = false,
                     onEdit = editor::edit,
                     onNext = ::next,
                 )
             } else {
-                OnboardingQuestion(field, editor.text, editable, canAdvance, compact, editor::edit, ::next, ::choose)
+                OnboardingQuestion(
+                    field,
+                    editor.text,
+                    enabled = if (field.options.isEmpty()) editor.canEditText else editable,
+                    canAdvance = canAdvance,
+                    compact = compact,
+                    onEdit = editor::edit,
+                    onNext = ::next,
+                    onChoice = ::choose,
+                )
             }
         }
         if (failure != null) {
@@ -245,7 +254,7 @@ internal fun OnboardingScreen(
                     }
                 })
             }
-        } else if (editor.retryPending) {
+        } else if (editor.retryPending && !editor.canEditText) {
             Text(stringResource(R.string.onboarding_saving), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         if (draft == null) {

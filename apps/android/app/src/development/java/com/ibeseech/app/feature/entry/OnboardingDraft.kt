@@ -138,6 +138,7 @@ internal class OnboardingEditor(
         val mutation: OnboardingMutation,
         val destination: Int,
         val direction: Int,
+        val backgroundSave: Boolean,
     )
 
     var draft by mutableStateOf<OnboardingDraft?>(null)
@@ -155,6 +156,7 @@ internal class OnboardingEditor(
     val field: OnboardingField? get() = draft?.fields?.getOrNull(position)
     val dirty: Boolean get() = this.field?.let { text.trim() != draft?.answers?.get(it.key).orEmpty() } == true
     val retryPending: Boolean get() = pending != null
+    val canEditText: Boolean get() = pending?.backgroundSave ?: !busy
     val validText: Boolean
         get() {
             val current = this.field ?: return false
@@ -171,9 +173,9 @@ internal class OnboardingEditor(
         }
 
     fun edit(value: String) {
-        if (busy || pending != null) return
+        if (!canEditText) return
         text = value
-        failure = null
+        if (pending == null) failure = null
     }
 
     suspend fun choose(
@@ -222,7 +224,7 @@ internal class OnboardingEditor(
         val answer = if (skip) null else text.trim()
         val destination = (position + move).coerceAtLeast(0)
         if (snapshot.answers.containsKey(current.key) && snapshot.answers[current.key] == answer) {
-            select(destination, direction = move)
+            if (move != 0) select(destination, direction = move)
             return
         }
         perform(
@@ -236,6 +238,7 @@ internal class OnboardingEditor(
                 ),
                 destination,
                 move,
+                backgroundSave = move == 0 && !skip,
             ),
         )
     }
@@ -252,7 +255,7 @@ internal class OnboardingEditor(
             val result = transport(request.mutation)
             draft = result.withChoicePolicy()
             pending = null
-            select(request.destination, request.direction)
+            if (!request.backgroundSave) select(request.destination, request.direction)
         } catch (error: AuthException) {
             failure = error.reason
             if (error.reason == AuthFailure.Conflict) {

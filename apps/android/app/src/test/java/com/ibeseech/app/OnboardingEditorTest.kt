@@ -7,6 +7,8 @@ import com.ibeseech.app.feature.entry.OnboardingEditor
 import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -159,6 +161,37 @@ class OnboardingEditorTest {
             samePage.save(move = 1)
             assertEquals("occupation", samePage.field?.key)
             assertEquals("Synthetic University", samePage.draft?.answers?.get("school"))
+        }
+
+    @Test
+    fun autosaveKeepsTheFieldEditableAndPreservesNewerTyping() =
+        runBlocking {
+            val server = DraftServer()
+            val saving = CompletableDeferred<Unit>()
+            val finishSave = CompletableDeferred<Unit>()
+            val editor =
+                OnboardingEditor { mutation ->
+                    if (mutation?.value == "Sam") {
+                        saving.complete(Unit)
+                        finishSave.await()
+                    }
+                    server.exchange(mutation)
+                }
+            editor.resume()
+            editor.edit("Sam")
+            val save = launch { editor.save() }
+            saving.await()
+            assertTrue(editor.canEditText)
+            editor.edit("Samantha")
+            finishSave.complete(Unit)
+            save.join()
+            assertEquals("Sam", editor.draft?.answers?.get("firstName"))
+            assertEquals("Samantha", editor.text)
+            assertTrue(editor.dirty)
+
+            editor.save(move = 1)
+            assertEquals("Samantha", editor.draft?.answers?.get("firstName"))
+            assertEquals("religion", editor.field?.key)
         }
 
     private class DraftServer(
