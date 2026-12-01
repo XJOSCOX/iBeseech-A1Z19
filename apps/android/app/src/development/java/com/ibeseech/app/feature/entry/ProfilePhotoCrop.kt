@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
+import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CancellationException
@@ -146,45 +147,15 @@ internal fun ProfilePhotoCrop(
                 .padding(vertical = DesignTokens.compact),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                FoundationTextButton(stringResource(R.string.profile_media_cancel), onCancel, enabled = !saving)
-                FoundationTextButton(
-                    stringResource(R.string.profile_media_crop_save),
-                    {
-                        val photo = bitmap ?: return@FoundationTextButton
-                        val bounds = framing.bounds(photo.width, photo.height)
-                        saving = true
-                        saveFailed = false
-                        scope.launch {
-                            try {
-                                val cropped = cropProfilePhoto(source, bounds, maximumBytes)
-                                onSave(cropped)
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (_: IOException) {
-                                saveFailed = true
-                            } catch (_: AuthException) {
-                                saveFailed = true
-                            } finally {
-                                saving = false
-                            }
-                        }
-                    },
-                    enabled = bitmap != null && !saving,
-                )
-            }
             Box(
                 Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                if (bitmap != null) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
-                    ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
+                ) {
+                    if (bitmap != null) {
                         val bounds = framing.bounds(bitmap.width, bitmap.height)
                         val surfaceColor = MaterialTheme.colorScheme.surface
                         val shade = MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)
@@ -237,9 +208,45 @@ internal fun ProfilePhotoCrop(
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (saveFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    } else if (loaded) {
+                        Text(stringResource(R.string.profile_media_invalid), textAlign = TextAlign.Center)
                     }
-                } else if (loaded) {
-                    Text(stringResource(R.string.profile_media_invalid), textAlign = TextAlign.Center)
+                    Row(
+                        Modifier.widthIn(max = 280.dp).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                    ) {
+                        FoundationTextButton(
+                            stringResource(R.string.profile_media_cancel),
+                            onCancel,
+                            Modifier.weight(1f),
+                            enabled = !saving,
+                        )
+                        PrimaryButton(
+                            stringResource(R.string.profile_media_crop_save),
+                            {
+                                val photo = bitmap ?: return@PrimaryButton
+                                val bounds = framing.bounds(photo.width, photo.height)
+                                saving = true
+                                saveFailed = false
+                                scope.launch {
+                                    try {
+                                        val cropped = cropProfilePhoto(source, bounds, maximumBytes)
+                                        onSave(cropped)
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: IOException) {
+                                        saveFailed = true
+                                    } catch (_: AuthException) {
+                                        saveFailed = true
+                                    } finally {
+                                        saving = false
+                                    }
+                                }
+                            },
+                            Modifier.weight(1f),
+                            enabled = bitmap != null && !saving,
+                        )
+                    }
                 }
             }
         }
