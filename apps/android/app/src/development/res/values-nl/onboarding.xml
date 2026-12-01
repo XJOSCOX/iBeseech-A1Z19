@@ -15,9 +15,11 @@
     <string name="onboarding_pending_steps">De datinglocatie, profielfoto’s, verificatie en laatste controle zijn nog nodig.</string>
     <string name="onboarding_account">Terug naar je account</string>
     <string name="onboarding_birthday_statement">Mijn geboortedatum is</string>
+    <string name="onboarding_birthday_note">We gebruiken je geboortedatum om je leeftijd te controleren. Andere leden zien je exacte geboortedatum niet.</string>
     <string name="onboarding_sex_help">Dit antwoord blijft in je privéconcept.</string>
     <string name="onboarding_age_range_help">Scheid de minimum- en maximumleeftijd met een koppelteken.</string>
     <string name="onboarding_first_name_statement">Mijn voornaam is</string>
+    <string name="onboarding_first_name_note">Deze naam zien andere leden op je profiel.</string>
     <string name="onboarding_first_name">Voornaam</string>
     <string name="onboarding_sex">Geslacht</string>
     <string name="onboarding_birth_date">Geboortedatum</string>

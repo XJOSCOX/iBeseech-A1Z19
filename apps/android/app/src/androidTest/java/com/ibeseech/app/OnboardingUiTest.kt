@@ -46,6 +46,7 @@ class OnboardingUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
         compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
         compose.onNodeWithText("My first name is").assertExists()
+        compose.onNodeWithText("This is the name other members will see on your profile.").assertExists()
         compose.onNodeWithText("Set up your profile").assertDoesNotExist()
         compose.onNodeWithTag("onboarding-skip").assertDoesNotExist()
         val firstName = compose.onNode(hasSetTextAction() and hasText("First name"))

@@ -15,9 +15,11 @@
     <string name="onboarding_pending_steps">Dating-Standort, Profilfotos, Verifizierung und abschließende Prüfung stehen noch aus.</string>
     <string name="onboarding_account">Zurück zum Konto</string>
     <string name="onboarding_birthday_statement">Mein Geburtstag ist am</string>
+    <string name="onboarding_birthday_note">Wir verwenden dein Geburtsdatum, um dein Alter zu prüfen. Andere Mitglieder sehen dein genaues Geburtsdatum nicht.</string>
     <string name="onboarding_sex_help">Diese Angabe bleibt in deinem privaten Entwurf.</string>
     <string name="onboarding_age_range_help">Trenne das Mindest- und Höchstalter mit einem Bindestrich.</string>
     <string name="onboarding_first_name_statement">Mein Vorname ist</string>
+    <string name="onboarding_first_name_note">Diesen Namen sehen andere Mitglieder auf deinem Profil.</string>
     <string name="onboarding_first_name">Vorname</string>
     <string name="onboarding_sex">Geschlecht</string>
     <string name="onboarding_birth_date">Geburtsdatum</string>

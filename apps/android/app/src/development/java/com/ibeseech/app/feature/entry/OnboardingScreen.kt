@@ -133,10 +133,10 @@ internal fun OnboardingScreen(
         modifier = Modifier.testTag("onboarding"),
         header = {
             EntryBackToolbar(::back, "onboarding-back")
-            if (inlineEntry && draft != null) OnboardingProgressBar(draft.progress)
+            if (field != null && draft != null) OnboardingProgressBar(draft.progress)
         },
         showBackdrop = false,
-        contentAlignment = if (inlineEntry) Alignment.CenterVertically else Alignment.Top,
+        contentAlignment = if (field != null) Alignment.CenterVertically else Alignment.Top,
         footer =
             if (field != null && !inlineEntry) {
                 {
@@ -170,7 +170,7 @@ internal fun OnboardingScreen(
                 style = MaterialTheme.typography.headlineMedium,
             )
         }
-        if (draft != null && !inlineEntry) OnboardingProgressBar(draft.progress)
+        if (draft != null && field == null) OnboardingProgressBar(draft.progress)
         if (field != null) {
             if (inlineEntry) {
                 OnboardingTextStep(
@@ -306,6 +306,18 @@ private fun OnboardingTextStep(
             )
         }
     }
+    OnboardingNote(if (birthday) R.string.onboarding_birthday_note else R.string.onboarding_first_name_note)
+}
+
+@Composable
+private fun OnboardingNote(message: Int) {
+    Text(
+        stringResource(message),
+        Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Center,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
@@ -319,16 +331,15 @@ private fun OnboardingQuestion(
     val label = checkNotNull(onboardingFieldLabels[field.key])
     val promptNumber = field.key.removePrefix("prompt").toIntOrNull()
     val title = if (promptNumber == null) stringResource(label) else stringResource(label, promptNumber)
-    val help =
-        when (field.key) {
-            "sex" -> R.string.onboarding_sex_help
-            "preferredAgeRange" -> R.string.onboarding_age_range_help
-            else -> null
-        }
-    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
         Text(
             title,
-            Modifier.semantics { heading() },
+            Modifier.fillMaxWidth().semantics { heading() },
+            textAlign = TextAlign.Center,
             style = loginHeadingStyle(compact),
         )
         if (!field.required) {
@@ -338,13 +349,7 @@ private fun OnboardingQuestion(
                 style = MaterialTheme.typography.labelMedium,
             )
         }
-        help?.let {
-            Text(
-                stringResource(it),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+        if (field.key == "preferredAgeRange") OnboardingNote(R.string.onboarding_age_range_help)
     }
     if (field.options.isEmpty()) {
         FoundationTextField(
@@ -357,7 +362,11 @@ private fun OnboardingQuestion(
             multiline = field.key == "biography" || promptNumber != null,
         )
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        ) {
             for (option in field.options) {
                 FilterChip(
                     selected = text == option,
@@ -368,4 +377,5 @@ private fun OnboardingQuestion(
             }
         }
     }
+    if (field.key == "sex") OnboardingNote(R.string.onboarding_sex_help)
 }

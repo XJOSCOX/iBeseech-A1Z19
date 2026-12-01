@@ -15,9 +15,11 @@
     <string name="onboarding_pending_steps">Kote pou rankontre moun, foto pwofil, verifikasyon ak revizyon final yo poko fini.</string>
     <string name="onboarding_account">Retounen nan kont lan</string>
     <string name="onboarding_birthday_statement">Dat nesans mwen se</string>
+    <string name="onboarding_birthday_note">Nou sèvi ak dat nesans ou pou verifye laj ou. Lòt manm yo p ap wè dat egzak la.</string>
     <string name="onboarding_sex_help">Repons sa a rete nan bouyon prive ou.</string>
     <string name="onboarding_age_range_help">Separe laj minimòm ak laj maksimòm nan ak yon tirè.</string>
     <string name="onboarding_first_name_statement">Premye non mwen se</string>
+    <string name="onboarding_first_name_note">Se non sa a lòt manm yo ap wè sou pwofil ou.</string>
     <string name="onboarding_first_name">Prenon</string>
     <string name="onboarding_sex">Sèks</string>
     <string name="onboarding_birth_date">Dat nesans</string>

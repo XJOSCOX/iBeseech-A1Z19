@@ -15,9 +15,11 @@
     <string name="onboarding_pending_steps">Aún faltan la ubicación para citas, las fotos de perfil, la verificación y la revisión final.</string>
     <string name="onboarding_account">Volver a la cuenta</string>
     <string name="onboarding_birthday_statement">Mi cumpleaños es el</string>
+    <string name="onboarding_birthday_note">Usamos tu fecha de nacimiento para comprobar tu edad. Los demás miembros no verán la fecha exacta.</string>
     <string name="onboarding_sex_help">Esta respuesta se queda en tu borrador privado.</string>
     <string name="onboarding_age_range_help">Separa las edades mínima y máxima con un guion.</string>
     <string name="onboarding_first_name_statement">Mi nombre es</string>
+    <string name="onboarding_first_name_note">Este es el nombre que otros miembros verán en tu perfil.</string>
     <string name="onboarding_first_name">Nombre</string>
     <string name="onboarding_sex">Sexo</string>
     <string name="onboarding_birth_date">Fecha de nacimiento</string>
