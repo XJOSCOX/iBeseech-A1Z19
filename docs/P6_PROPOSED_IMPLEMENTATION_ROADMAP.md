@@ -1,6 +1,6 @@
 # P6 proposed implementation roadmap
 
-P6 is In Progress under D214 and D215. Only Group A is registered. Preserve D156 provider independence, D186 integrated enforcement, D189 configuration synchronization, D192 environment boundaries and D199 sequential grouping. [P5 handoff](P5_FINAL_ACCEPTANCE_EVIDENCE.md)
+P6 is In Progress under D214 and D215. Group A is Completed under D216. Preserve D156 provider independence, D186 integrated enforcement, D189 configuration synchronization, D192 environment boundaries and D199 sequential grouping. [P5 handoff](P5_FINAL_ACCEPTANCE_EVIDENCE.md)
 
 ## Approved product baseline
 
@@ -13,7 +13,7 @@ P6 is In Progress under D214 and D215. Only Group A is registered. Preserve D156
 
 ## Proposed tasks and groups
 
-T001 and T002 are registered under D215. D216 records owner acceptance of both. D217 authorizes T003 and T004 after Group A closure. Group B remains unregistered while independent review of Group A is pending.
+T001 and T002 are Completed under D216 after the D092 corrective review. D217 authorizes T003 and T004 after the verified closure push.
 
 | Group | Proposed task | Deliverable and local acceptance |
 | --- | --- | --- |
