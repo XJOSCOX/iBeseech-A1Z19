@@ -126,4 +126,6 @@
     <string name="onboarding_device_location_permission">Consenti l’accesso alla posizione nelle impostazioni di Android per usare la posizione del dispositivo.</string>
     <string name="onboarding_device_location_unavailable">Il telefono non ha potuto ottenere una posizione aggiornata. Verifica che la localizzazione sia attiva e riprova.</string>
     <string name="onboarding_photos_next_intro">Ora aggiungi le foto al tuo profilo.</string>
+    <string name="onboarding_select_exact">Seleziona %1$d</string>
+    <string name="onboarding_select_range">Seleziona da %1$d a %2$d</string>
 </resources>

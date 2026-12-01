@@ -126,4 +126,6 @@
     <string name="onboarding_device_location_permission">Sta locatietoegang toe in de Android-instellingen om de locatie van je apparaat te gebruiken.</string>
     <string name="onboarding_device_location_unavailable">Je telefoon kon geen actuele locatie bepalen. Controleer of Locatie is ingeschakeld en probeer het opnieuw.</string>
     <string name="onboarding_photos_next_intro">Voeg nu foto’s toe aan je profiel.</string>
+    <string name="onboarding_select_exact">Selecteer %1$d</string>
+    <string name="onboarding_select_range">Selecteer %1$d tot %2$d</string>
 </resources>

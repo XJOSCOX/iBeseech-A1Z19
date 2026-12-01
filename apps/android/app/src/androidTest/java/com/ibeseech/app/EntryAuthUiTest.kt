@@ -471,7 +471,8 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("member-profile-details-back").performClick()
 
         compose.onNodeWithText("Profile privacy").performScrollTo().performClick()
-        pressBack()
+        tap("profile-privacy-back")
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         compose.onNodeWithText("Account settings").performScrollTo().performClick()
         compose.onNodeWithText("Sign out").performScrollTo().performClick()
         tap("entry-login-email")

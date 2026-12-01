@@ -313,7 +313,7 @@ private fun DatingRadiusDiagram(snapshot: DatingPreferences) {
         Text(stringResource(R.string.dating_radius_title), style = MaterialTheme.typography.titleMedium)
         Canvas(Modifier.size(104.dp)) {
             val outer = size.minDimension / 2 - 2.dp.toPx()
-            val radius = (outer * snapshot.miles / policy.maxMiles).coerceAtLeast(6.dp.toPx())
+            val radius = (outer * snapshot.miles / policy.maxMiles).coerceAtLeast(6.dp.toPx()).coerceAtMost(outer)
             drawCircle(colors.outlineVariant, outer, style = Stroke(1.dp.toPx()))
             drawCircle(colors.primary.copy(alpha = 0.12f), radius)
             drawCircle(colors.primary, radius, style = Stroke(1.dp.toPx()))
@@ -333,7 +333,7 @@ private fun DatingRadiusFields(
     val policy = snapshot.policy
     val increments = (policy.maxMiles - policy.minMiles) / policy.stepMiles
     val upperMiles = policy.minMiles + increments * policy.stepMiles
-    var miles by remember(snapshot.miles) { mutableStateOf(snapshot.miles.toFloat()) }
+    var miles by remember(snapshot.miles, policy) { mutableStateOf(snapshot.miles.toFloat()) }
     val distance = if (snapshot.unit == "km") (miles * policy.kilometresPerMile).roundToInt() else miles.roundToInt()
     Text(
         stringResource(if (snapshot.unit == "km") R.string.dating_radius_km else R.string.dating_radius_mi, distance),
@@ -342,7 +342,7 @@ private fun DatingRadiusFields(
     if (increments > 0) {
         val colors = preferenceSliderColors()
         Slider(
-            value = miles,
+            value = miles.coerceIn(policy.minMiles.toFloat(), upperMiles.toFloat()),
             onValueChange = { value ->
                 val index = ((value - policy.minMiles) / policy.stepMiles).roundToInt().coerceIn(0, increments)
                 miles = (policy.minMiles + index * policy.stepMiles).toFloat()
@@ -350,7 +350,9 @@ private fun DatingRadiusFields(
             valueRange = policy.minMiles.toFloat()..upperMiles.toFloat(),
             steps = increments - 1,
             enabled = enabled,
-            onValueChangeFinished = { update("radius", JsonPrimitive(miles.roundToInt())) },
+            onValueChangeFinished = {
+                if (miles.roundToInt() != snapshot.miles) update("radius", JsonPrimitive(miles.roundToInt()))
+            },
             thumb = { PreferenceSliderThumb(enabled) },
             track = {
                 SliderDefaults.Track(

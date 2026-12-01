@@ -126,4 +126,6 @@
     <string name="onboarding_device_location_permission">Permita o acesso à localização nas configurações do Android para usar a localização do seu dispositivo.</string>
     <string name="onboarding_device_location_unavailable">Seu celular não conseguiu obter uma localização atual. Confira se a localização está ativada e tente novamente.</string>
     <string name="onboarding_photos_next_intro">Agora, adicione fotos ao seu perfil.</string>
+    <string name="onboarding_select_exact">Selecione %1$d</string>
+    <string name="onboarding_select_range">Selecione de %1$d a %2$d</string>
 </resources>

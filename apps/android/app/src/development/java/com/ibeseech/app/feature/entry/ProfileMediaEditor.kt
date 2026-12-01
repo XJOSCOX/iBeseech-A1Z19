@@ -26,6 +26,7 @@ internal data class ProfileMediaPolicy(
     val photoTypes: List<String>,
     val videoTypes: List<String>,
     val maxItems: Int = maxPhotos,
+    val minVideos: Int = 0,
 )
 
 @Serializable
@@ -65,6 +66,8 @@ internal data class ProfileMediaSnapshot(
     val upload: MediaUpload? = null,
     val preview: MediaPreview? = null,
 ) {
+    val videoCount: Int get() = items.count { it.kind == "video" && it.state == "review" }
+
     val availableSlots: Int
         get() = (policy.maxItems - items.count { it.state != "rejected" }).coerceAtLeast(0)
 
@@ -73,9 +76,11 @@ internal data class ProfileMediaSnapshot(
 
     fun valid() =
         !discoveryEligible && policy.minPhotos in 1..policy.maxPhotos && policy.maxPhotos in 1..10 &&
-            policy.maxItems in policy.minPhotos..10 &&
-            policy.maxVideos == 1 && policy.photoOriginalMax in 1..15_000_000 && policy.videoOriginalMax in 1..25_000_000 &&
-            photoCount in 0..policy.maxPhotos && mediaComplete == (photoCount >= policy.minPhotos)
+            policy.maxItems in (policy.minPhotos + policy.minVideos)..10 && policy.maxPhotos <= policy.maxItems &&
+            policy.maxVideos in 0..1 && policy.minVideos in 0..policy.maxVideos &&
+            policy.photoOriginalMax in 1..15_000_000 && policy.videoOriginalMax in 1..25_000_000 &&
+            photoCount in 0..10 && videoCount in 0..1 &&
+            mediaComplete == (photoCount >= policy.minPhotos && videoCount >= policy.minVideos)
 
     override fun toString() = "ProfileMediaSnapshot(redacted)"
 }

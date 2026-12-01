@@ -59,12 +59,14 @@ internal data class ProfileReview(
     val ready: Boolean,
     val completed: Boolean,
     val reviewToken: String,
+    val videoCount: Int = 0,
+    val minVideos: Int = 0,
 ) {
     fun valid(): Boolean =
-        draft.valid() && minPhotos in 1..10 && photoCount in 0..10 &&
+        draft.valid() && minPhotos in 1..10 && photoCount in 0..10 && minVideos in 0..1 && videoCount in 0..1 &&
             missingRequired.distinct() == missingRequired &&
             missingRequired.all { key -> draft.fields.any { it.key == key && it.required } } &&
-            ready == (missingRequired.isEmpty() && locationReady && photoCount >= minPhotos) &&
+            ready == (missingRequired.isEmpty() && locationReady && photoCount >= minPhotos && videoCount >= minVideos) &&
             locationReady == (datingCity != null) &&
             (datingRegionCode == null || datingRegionCode.matches(Regex("[A-Z]{2}(-[A-Z0-9-]{1,40})?"))) &&
             (datingCity == null || (datingCity.isNotBlank() && datingCity.length <= 160)) &&
@@ -156,7 +158,7 @@ internal fun ProfileReviewScreen(
                     snapshot.missingRequired.forEach { key ->
                         FoundationDivider()
                         ProfileReviewRow(
-                            stringResource(checkNotNull(onboardingFieldLabels[key])),
+                            onboardingFieldLabel(key),
                             stringResource(R.string.onboarding_required),
                             { onEditField(draft, key) },
                             enabled = !busy,
@@ -167,19 +169,20 @@ internal fun ProfileReviewScreen(
             }
 
             val hasPhotos = snapshot.photoCount >= snapshot.minPhotos
+            val hasVideo = snapshot.videoCount >= snapshot.minVideos
             val city = snapshot.datingCity
             ProfileReviewGroup {
                 ProfileReviewRow(
                     stringResource(R.string.onboarding_photos_section),
-                    if (hasPhotos) {
-                        pluralStringResource(R.plurals.member_profile_photos, snapshot.photoCount, snapshot.photoCount)
-                    } else {
-                        stringResource(R.string.profile_media_photo_minimum, snapshot.minPhotos)
+                    when {
+                        !hasPhotos -> stringResource(R.string.profile_media_photo_minimum, snapshot.minPhotos)
+                        !hasVideo -> stringResource(R.string.profile_media_video_required)
+                        else -> pluralStringResource(R.plurals.member_profile_photos, snapshot.photoCount, snapshot.photoCount)
                     },
                     leave,
                     Modifier.testTag("member-review-photos"),
                     enabled = !busy,
-                    needsAttention = !hasPhotos,
+                    needsAttention = !hasPhotos || !hasVideo,
                 )
                 FoundationDivider()
                 ProfileReviewRow(
@@ -196,15 +199,18 @@ internal fun ProfileReviewScreen(
                 )
             }
 
-            val biography = fields.firstOrNull { isOnboardingBiographyField(it.key) }
-            if (biography != null) {
+            val biography = fields.filter { isOnboardingBiographyField(it.key) && it.key !in snapshot.missingRequired }
+            if (biography.isNotEmpty()) {
                 ProfileReviewGroup {
-                    ProfileReviewRow(
-                        stringResource(R.string.onboarding_biography),
-                        draft.answers[biography.key],
-                        { onEditField(draft, biography.key) },
-                        enabled = !busy,
-                    )
+                    biography.forEachIndexed { index, field ->
+                        if (index > 0) FoundationDivider()
+                        ProfileReviewRow(
+                            onboardingFieldLabel(field.key),
+                            draft.answers[field.key],
+                            { onEditField(draft, field.key) },
+                            enabled = !busy,
+                        )
+                    }
                 }
             }
 
@@ -220,7 +226,7 @@ internal fun ProfileReviewScreen(
                         about.forEachIndexed { index, field ->
                             if (index > 0) FoundationDivider()
                             ProfileReviewRow(
-                                stringResource(checkNotNull(onboardingFieldLabels[field.key])),
+                                onboardingFieldLabel(field.key),
                                 draft.answers[field.key]?.let { profileAnswer(field, it) },
                                 { onEditField(draft, field.key) },
                                 Modifier.testTag("member-review-field-" + field.key),
@@ -329,7 +335,7 @@ internal fun MemberProfileDetails(
         editor.draft?.let { draft ->
             draft.fields.visibleDetails(draft).forEach { field ->
                 Column {
-                    FoundationTextButton(stringResource(checkNotNull(onboardingFieldLabels[field.key])), {
+                    FoundationTextButton(onboardingFieldLabel(field.key), {
                         editor.openField(field.key)
                         if (editor.field?.key == field.key) onSelect()
                     }, enabled = !editor.busy && !editor.retryPending)
@@ -413,7 +419,8 @@ private fun MemberProfileError(error: AuthFailure) {
 private fun List<OnboardingField>.visibleDetails(draft: OnboardingDraft) =
     filter { field ->
         field.key in onboardingFieldLabels &&
-            !isOnboardingPromptField(field.key) && field.key !in setOf("preferredAgeRange", "preferredDistance") &&
+            (draft.configurationRevision != null || !isOnboardingPromptField(field.key)) &&
+            field.key !in setOf("preferredAgeRange", "preferredDistance") &&
             (field.key != "school" || draft.answers["educationLevel"] in field.educationLevels.orEmpty())
     }
 

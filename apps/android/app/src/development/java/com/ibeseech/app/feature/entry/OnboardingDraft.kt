@@ -16,7 +16,22 @@ internal data class OnboardingField(
     val options: List<String> = emptyList(),
     val educationLevels: List<String>? = null,
     val multiple: Boolean = false,
-)
+    val minSelections: Int? = null,
+    val maxSelections: Int? = null,
+) {
+    val selectionMinimum: Int get() = minSelections ?: 1
+    val selectionMaximum: Int get() = maxSelections ?: options.size
+
+    fun valid(legacy: Boolean): Boolean =
+        key in onboardingFieldLabels && max in 1..1500 &&
+            options.distinct() == options && options.all(::supportedOnboardingChoice) &&
+            if (multiple) {
+                (legacy && options.isEmpty() && minSelections == null && maxSelections == null) ||
+                    (selectionMinimum in 1..selectionMaximum && selectionMaximum <= options.size)
+            } else {
+                minSelections == null && maxSelections == null
+            }
+}
 
 @Serializable
 internal data class OnboardingProgress(
@@ -33,11 +48,12 @@ internal data class OnboardingDraft(
     val fields: List<OnboardingField>,
     val answers: Map<String, String?>,
     val progress: OnboardingProgress,
+    val configurationRevision: Int? = null,
 ) {
     fun valid(): Boolean =
-        version == 1 && revision >= 0 && fields.isNotEmpty() &&
+        version == 1 && revision >= 0 && fields.isNotEmpty() && (configurationRevision == null || configurationRevision > 0) &&
             fields.map { it.key }.distinct().size == fields.size &&
-            fields.all { it.key in onboardingFieldLabels && it.max in 1..1500 && it.options.all(::supportedOnboardingChoice) } &&
+            fields.all { it.valid(legacy = configurationRevision == null) } &&
             answers.keys.all { key -> fields.any { it.key == key } } &&
             progress.total == fields.size && progress.answered in 0..progress.total && !progress.discoveryEligible &&
             (progress.nextField == null || fields.any { it.key == progress.nextField })
@@ -156,7 +172,8 @@ private fun OnboardingField.acceptsChoice(answer: String): Boolean {
     if (options.isEmpty()) return true
     if (!multiple) return answer in options
     val selections = answer.split(',')
-    return selections.distinct().size == selections.size && selections.all { it in options }
+    return selections.size in selectionMinimum..selectionMaximum &&
+        selections.distinct().size == selections.size && selections.all { it in options }
 }
 
 private val degreeChoices = listOf("associate", "bachelor", "master", "doctorate")
@@ -165,10 +182,11 @@ private val deferredOnboardingFields = onboardingPromptFields + setOf("preferred
 
 internal fun isOnboardingPromptField(key: String): Boolean = key in onboardingPromptFields
 
-internal fun isOnboardingBiographyField(key: String?): Boolean = key == "biography"
+internal fun isOnboardingBiographyField(key: String?): Boolean = key == "biography" || key in onboardingPromptFields
 
 private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
-    // Preserve compatibility with Development responses that still describe text fields.
+    // A revision-aware response contains the complete effective question and choice policy.
+    if (configurationRevision != null) return this
     val definitions =
         fields.filterNot { it.key in deferredOnboardingFields }.map { field ->
             val choices = legacyChoices[field.key]
@@ -215,6 +233,7 @@ internal data class OnboardingMutation(
     val revision: Int,
     val field: String,
     val value: String?,
+    val configurationRevision: Int? = null,
 ) {
     override fun toString() = "OnboardingMutation(redacted)"
 }
@@ -287,6 +306,17 @@ internal class OnboardingEditor(
             retry()
         } else if (draft == null && (failure == null || failure?.recoverableSessionCheck == true)) {
             retry()
+        } else if (pending == null && draft?.configurationRevision != null && failure == null) {
+            val currentKey = field?.key
+            rememberUnsentEdit()
+            busy = true
+            try {
+                install(transport(null), currentKey, atEnd = currentKey == null)
+            } catch (_: AuthException) {
+                // Keep the last verified draft when refresh is unavailable.
+            } finally {
+                busy = false
+            }
         }
     }
 
@@ -328,6 +358,7 @@ internal class OnboardingEditor(
                     snapshot.revision,
                     current.key,
                     answer,
+                    snapshot.configurationRevision,
                 ),
                 position,
                 destination,
@@ -399,9 +430,9 @@ internal class OnboardingEditor(
             failure = error.reason
             if (error.reason == AuthFailure.Conflict) {
                 pending = null
-                draft = null
+                request.mutation.value?.let { unsentEdits[request.mutation.field] = it }
                 try {
-                    install(transport(null))
+                    install(transport(null), request.mutation.field)
                 } catch (refreshFailure: AuthException) {
                     failure = refreshFailure.reason
                 }
@@ -413,13 +444,18 @@ internal class OnboardingEditor(
         }
     }
 
-    private fun install(result: OnboardingDraft) {
+    private fun install(
+        result: OnboardingDraft,
+        currentKey: String? = null,
+        atEnd: Boolean = false,
+    ) {
         val restored = result.withChoicePolicy()
         draft = restored
         val entry = entrySection
         entrySection = null
         val next = restored.fields.indexOfFirst { it.key == restored.progress.nextField }.takeIf { it >= 0 }
-        select(entry?.let { sectionStart(restored, it) } ?: next ?: restored.fields.size)
+        val current = currentKey?.let { key -> restored.fields.indexOfFirst { it.key == key }.takeIf { it >= 0 } }
+        select(entry?.let { sectionStart(restored, it) } ?: current ?: next?.takeUnless { atEnd } ?: restored.fields.size)
     }
 
     private fun sectionStart(

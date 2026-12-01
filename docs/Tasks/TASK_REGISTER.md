@@ -6,12 +6,12 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 
 | Metric | Actual count |
 |---|---:|
-| Planned tasks | 2 |
+| Planned tasks | 1 |
 | Approved tasks | 0 |
-| Active tasks | 2 |
+| Active tasks | 3 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 2 |
+| Tasks awaiting review | 3 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 58 |
 
@@ -88,7 +88,7 @@ Overall task completion is **94%** (58 of 62 registered tasks). P4 is 100% compl
 | P6.1 | Administration Center Foundation | P6.1-T000E | Integrated security validation and deployment preparation | 0.5 | Validated T000D | Completed | [Task](Completed/P6.1-T000E.md) | D251, D252, D253 | `d9a89b3` | 33 integrated and 115 Node checks passed. Hosted ledger, staff login, signed dispatcher and member boundaries verified. | Targeted independent review confirmed under D253 | Explicit, D254 | 2026-12-01 | Development scope accepted. See consolidated closure report. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T001 | Dynamic onboarding configuration and database foundation | 1 | D246 P6 closure and D254 T000 acceptance | Awaiting Review | [Task](In%20Progress/P6.1-T001.md) | D247, D254, D118, D199 | See task | See task | Pending | Pending | — | Versioned effective configuration and protected database foundation. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T002 | Founder Center onboarding management | 2 | Locally validated P6.1-T001 | Awaiting Review | [Task](In%20Progress/P6.1-T002.md) | D247, D254, D118, D199 | See task | 35 local database and browser checks | Pending | Pending | — | Authorized draft editing, preview, publication and rollback. |
-| P6.1 | Dynamic Onboarding Management | P6.1-T003 | Dynamic Android onboarding integration | 3 | Accepted P6.1-T002 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t003-dynamic-android-onboarding-integration) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Android consumes compatible runtime policy and preserves drafts. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T003 | Dynamic Android onboarding integration | 3 | Locally validated P6.1-T002 | Awaiting Review | [Task](In%20Progress/P6.1-T003.md) | D247, D254, D118, D199 | See task | 106 JVM checks, emulator cases, lint and APK assembly | Pending | Pending | — | Android uses the effective revision and preserves member edits and existing media. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T004 | Integrated validation, publication and rollback | 4 | Accepted P6.1-T003 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t004-integrated-validation-publication-and-rollback) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | End-to-end publication, rollback and cohort validation. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.

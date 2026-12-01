@@ -34,4 +34,5 @@
     <string name="profile_media_slide_position">Élément %1$d sur %2$d</string>
     <string name="profile_media_selection_limit">Choisis jusqu’à %1$d fichiers de plus. Tu peux inclure une vidéo au maximum.</string>
     <string name="profile_media_photo_minimum">Ajoute au moins %1$d photos pour continuer.</string>
+    <string name="profile_media_video_required">Ajoutez une vidéo de profil pour continuer.</string>
 </resources>

@@ -292,3 +292,5 @@ Under D254 the owner confirmed successful physical Android validation and accept
 P6.1-T001 resumed after D254. Disposable PostgreSQL and Chromium validated the additive configuration migration, signed publication, cohort rules and rollback. T001 awaits independent review and owner acceptance. T002 follows under the authorized D247 sequence. [T001 evidence](Tasks/In%20Progress/P6.1-T001.md)
 
 P6.1-T002 passed the Founder production build and all 35 local database and browser checks, including draft editing, validation, publication and rollback. T002 awaits independent review and owner acceptance. T003 follows under D247. [T002 evidence](Tasks/In%20Progress/P6.1-T002.md)
+
+P6.1-T003 passed Android JVM checks, lint, APK assembly and the corrected emulator completion and dashboard return flow. T003 awaits independent review and owner acceptance. T004 follows under D247. [T003 evidence](Tasks/In%20Progress/P6.1-T003.md)

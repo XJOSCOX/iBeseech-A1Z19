@@ -62,6 +62,17 @@ class DatingPreferenceEditorTest {
             assertEquals("km", editor.snapshot?.unit)
         }
 
+    @Test
+    fun aNewRadiusPolicyPreservesThePreviouslySavedDistance() {
+        val state =
+            draft().copy(
+                policy = policy.copy(minMiles = 30, maxMiles = 100, defaultMiles = 35),
+                preferences = JsonObject(mapOf("radius" to JsonPrimitive(25))),
+            )
+        assertTrue(state.valid())
+        assertEquals(25, state.miles)
+    }
+
     private fun draft() =
         DatingPreferences(
             0,

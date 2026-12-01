@@ -126,4 +126,6 @@
     <string name="onboarding_device_location_permission">Pèmèt aksè ak kote ou ye a nan paramèt Android pou itilize kote aparèy ou ye a.</string>
     <string name="onboarding_device_location_unavailable">Telefòn ou pa t ka jwenn kote ou ye kounye a. Verifye sèvis lokalizasyon an aktive epi eseye ankò.</string>
     <string name="onboarding_photos_next_intro">Kounye a, ajoute foto nan pwofil ou.</string>
+    <string name="onboarding_select_exact">Chwazi %1$d</string>
+    <string name="onboarding_select_range">Chwazi ant %1$d ak %2$d</string>
 </resources>

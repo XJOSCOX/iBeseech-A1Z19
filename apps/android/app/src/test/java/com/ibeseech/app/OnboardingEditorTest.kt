@@ -106,6 +106,51 @@ class OnboardingEditorTest {
         }
 
     @Test
+    fun publishedQuestionsUseConfiguredOrderAndKeepTheEditAfterARevisionConflict() =
+        runBlocking {
+            val languages =
+                OnboardingField(
+                    "languages",
+                    240,
+                    true,
+                    listOf("lang_fr", "lang_en", "lang_ht"),
+                    multiple = true,
+                    minSelections = 2,
+                    maxSelections = 2,
+                )
+            val prompt = OnboardingField("prompt1", 100, false)
+            var revision = 2
+            var fields = listOf(languages, prompt)
+            var seen: OnboardingMutation? = null
+            val editor =
+                OnboardingEditor { mutation ->
+                    if (mutation != null) {
+                        seen = mutation
+                        fields = listOf(OnboardingField("occupation", 60, false), languages, prompt)
+                        revision = 3
+                        throw AuthException(AuthFailure.Conflict)
+                    }
+                    OnboardingDraft(1, 1, fields, emptyMap(), OnboardingProgress(0, fields.size, fields.first().key, false), revision)
+                }
+            editor.resume()
+            assertEquals("languages", editor.field?.key)
+            assertEquals(listOf("lang_fr", "lang_en", "lang_ht"), editor.field?.options)
+            assertEquals("prompt1", checkNotNull(editor.draft).fields.last().key)
+            editor.edit("lang_en")
+            assertFalse(editor.validText)
+            editor.edit("lang_fr,lang_en,lang_ht")
+            assertFalse(editor.validText)
+            editor.edit("lang_fr,lang_en")
+            assertTrue(editor.validText)
+            editor.save()
+            assertEquals(2, seen?.configurationRevision)
+            assertEquals(3, editor.draft?.configurationRevision)
+            assertEquals("languages", editor.field?.key)
+            assertEquals("lang_fr,lang_en", editor.text)
+            assertEquals("occupation", checkNotNull(editor.draft).fields.first().key)
+        }
+
+    @Test
     fun heightUsesWholeCentimetersAndNormalizesFeetAndInches() {
         assertEquals(175, imperialHeight("5", "9"))
         assertEquals(5 to 9, heightInFeetAndInches(175))

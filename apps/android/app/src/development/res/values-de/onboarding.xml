@@ -126,4 +126,6 @@
     <string name="onboarding_device_location_permission">Erlaube den Standortzugriff in den Android-Einstellungen, um deinen Gerätestandort zu verwenden.</string>
     <string name="onboarding_device_location_unavailable">Dein Smartphone konnte keinen aktuellen Standort ermitteln. Prüfe, ob die Standortfunktion aktiviert ist, und versuche es erneut.</string>
     <string name="onboarding_photos_next_intro">Füge als Nächstes Fotos zu deinem Profil hinzu.</string>
+    <string name="onboarding_select_exact">%1$d auswählen</string>
+    <string name="onboarding_select_range">%1$d bis %2$d auswählen</string>
 </resources>

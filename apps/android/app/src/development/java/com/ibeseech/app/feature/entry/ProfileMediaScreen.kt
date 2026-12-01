@@ -222,11 +222,13 @@ internal fun ProfileMediaScreen(
     val photoCount =
         snapshot?.items.orEmpty().count { it.kind == "photo" && it.state != "rejected" } +
             drafts.count { it.media.kind == "photo" }
+    val photoSlots = ((snapshot?.policy?.maxPhotos ?: 0) - photoCount).coerceAtLeast(0)
     val acceptSelection: (List<Uri>) -> Unit = { uris ->
         val current = editor.snapshot
         if (current != null && uris.isNotEmpty()) {
             val selected = uris.distinct().map { uri -> uri to (context.contentResolver.getType(uri)?.startsWith("video/") == true) }
-            selectionLimit = selected.size > slots || selected.count { it.second } > videoSlots
+            val selectedVideos = selected.count { it.second }
+            selectionLimit = selected.size > slots || selectedVideos > videoSlots || selected.size - selectedVideos > photoSlots
             if (!selectionLimit) {
                 minimumNotice = true
                 preparing = true
@@ -260,10 +262,10 @@ internal fun ProfileMediaScreen(
         selectionLimit = false
         selectionError = false
         val mediaType =
-            if (videoSlots > 0) {
-                ActivityResultContracts.PickVisualMedia.ImageAndVideo
-            } else {
-                ActivityResultContracts.PickVisualMedia.ImageOnly
+            when {
+                photoSlots == 0 -> ActivityResultContracts.PickVisualMedia.VideoOnly
+                videoSlots > 0 -> ActivityResultContracts.PickVisualMedia.ImageAndVideo
+                else -> ActivityResultContracts.PickVisualMedia.ImageOnly
             }
         val request = PickVisualMediaRequest(mediaType)
         if (slots == 1) single.launch(request) else batch.launch(request)
@@ -298,7 +300,7 @@ internal fun ProfileMediaScreen(
                     editor,
                     previewSlots,
                     thumbnails,
-                    onAdd = openGallery.takeIf { slots > 0 },
+                    onAdd = openGallery.takeIf { slots > 0 && (photoSlots > 0 || videoSlots > 0) },
                     onManage = { selectedPhoto = it.id },
                     drafts = drafts,
                     onDraft = { selectedDraft = it.id },
@@ -306,6 +308,14 @@ internal fun ProfileMediaScreen(
                 if (minimumNotice && photoCount < snapshot.policy.minPhotos) {
                     Text(
                         stringResource(R.string.profile_media_photo_minimum, snapshot.policy.minPhotos),
+                        Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (onReview != null && snapshot.videoCount < snapshot.policy.minVideos && drafts.none { it.media.kind == "video" }) {
+                    Text(
+                        stringResource(R.string.profile_media_video_required),
                         Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

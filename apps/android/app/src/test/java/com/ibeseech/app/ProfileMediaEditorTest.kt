@@ -23,6 +23,21 @@ internal fun testProfileMediaPolicy() =
 
 class ProfileMediaEditorTest {
     @Test
+    fun tighterPolicyRetainsExistingPhotosAndRecognizesRequiredVideo() {
+        val photos =
+            List(3) { index ->
+                ProfileAsset("photo-$index", "photo", "review", index, "image/jpeg", 1_000)
+            }
+        val video = ProfileAsset("video", "video", "review", 0, "video/mp4", 1_000)
+        val policy = testProfileMediaPolicy().copy(maxPhotos = 2, maxItems = 3, minVideos = 1)
+        val review = ProfileMediaSnapshot(photos, policy, 3, false, false)
+        assertTrue(review.valid())
+        assertEquals(0, review.availableSlots)
+        assertTrue(review.copy(items = photos + video, mediaComplete = true).valid())
+        assertFalse(review.copy(mediaComplete = true).valid())
+    }
+
+    @Test
     fun aBusyProcessorRetriesOnlyTheSecondFinalizationAndHonorsItsRetryDelay() =
         runBlocking {
             val firstFile = File.createTempFile("ibeseech-batch-first-", ".jpg")

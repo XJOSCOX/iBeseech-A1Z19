@@ -127,4 +127,6 @@
     <string name="onboarding_device_location_permission">Allow location access in Android settings to use your device location.</string>
     <string name="onboarding_device_location_unavailable">Your phone couldn’t get a fresh location. Check that Location is turned on and try again.</string>
     <string name="onboarding_photos_next_intro">Next, add photos to your profile.</string>
+    <string name="onboarding_select_exact">Select %1$d</string>
+    <string name="onboarding_select_range">Select %1$d to %2$d</string>
 </resources>

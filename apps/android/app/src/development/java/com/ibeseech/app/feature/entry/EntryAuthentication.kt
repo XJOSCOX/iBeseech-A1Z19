@@ -366,7 +366,7 @@ internal fun LoginPreview(
         busy = true
         focus.clearFocus()
         keyboard?.hide()
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             try {
                 operation()
             } catch (failure: AuthException) {

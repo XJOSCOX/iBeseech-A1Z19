@@ -423,6 +423,13 @@ private fun OnboardingNote(message: Int) {
 }
 
 @Composable
+internal fun onboardingFieldLabel(key: String): String {
+    val resource = checkNotNull(onboardingFieldLabels[key])
+    val promptNumber = key.removePrefix("prompt").toIntOrNull()
+    return if (promptNumber == null) stringResource(resource) else stringResource(resource, promptNumber)
+}
+
+@Composable
 private fun OnboardingQuestion(
     field: OnboardingField,
     text: String,
@@ -433,9 +440,7 @@ private fun OnboardingQuestion(
     onNext: () -> Unit,
     onChoice: (String) -> Unit,
 ) {
-    val labelResource = checkNotNull(onboardingFieldLabels[field.key])
-    val promptNumber = field.key.removePrefix("prompt").toIntOrNull()
-    val label = if (promptNumber == null) stringResource(labelResource) else stringResource(labelResource, promptNumber)
+    val label = onboardingFieldLabel(field.key)
     val title =
         when (field.key) {
             "firstName" -> stringResource(R.string.onboarding_first_name_statement)
@@ -462,6 +467,19 @@ private fun OnboardingQuestion(
         }
         if (field.key == "preferredAgeRange") OnboardingNote(R.string.onboarding_age_range_help)
     }
+    if (field.multiple && (field.minSelections != null || field.maxSelections != null)) {
+        Text(
+            if (field.selectionMinimum == field.selectionMaximum) {
+                stringResource(R.string.onboarding_select_exact, field.selectionMaximum)
+            } else {
+                stringResource(R.string.onboarding_select_range, field.selectionMinimum, field.selectionMaximum)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
     if (field.key == "height") {
         OnboardingHeightAnswer(text, enabled, canAdvance, onEdit, onNext)
     } else if (field.options.isEmpty()) {
@@ -471,12 +489,12 @@ private fun OnboardingQuestion(
             text,
             enabled,
             canAdvance,
-            multiline = field.key == "biography" || promptNumber != null,
+            multiline = isOnboardingBiographyField(field.key),
             onEdit = onEdit,
             onNext = onNext,
         )
     } else {
-        val selections = if (field.multiple) text.split(',').toSet() else setOf(text)
+        val selections = if (field.multiple) text.split(',').filter { it in field.options }.toSet() else setOf(text)
         OnboardingChoices(field, selections, enabled) { option ->
             if (field.multiple) {
                 val updated = if (option in selections) selections - option else selections + option
@@ -516,7 +534,7 @@ private fun OnboardingChoices(
                             selected = option in selections,
                             onClick = { onChoice(option) },
                             modifier = Modifier.weight(1f),
-                            enabled = enabled,
+                            enabled = enabled && (!field.multiple || option in selections || selections.size < field.selectionMaximum),
                         )
                     }
                 }

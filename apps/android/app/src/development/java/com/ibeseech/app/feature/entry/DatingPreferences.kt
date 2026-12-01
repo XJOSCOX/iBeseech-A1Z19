@@ -68,7 +68,7 @@ internal data class DatingPreferences(
         revision >= 0 && policy.version == 1 && policy.minMiles > 0 && policy.maxMiles >= policy.minMiles &&
             policy.stepMiles > 0 && policy.defaultMiles in policy.minMiles..policy.maxMiles &&
             policy.kilometresPerMile.isFinite() && policy.kilometresPerMile > 0.0 &&
-            miles in policy.minMiles..policy.maxMiles && unit in setOf("mi", "km") &&
+            miles in 5..200 && unit in setOf("mi", "km") &&
             !discoveryEligible && (!syntheticLocation || !realLocation) &&
             (!preciseLocation || realLocation) &&
             (realLocation || deviceCity == null) &&
