@@ -23,4 +23,4 @@ D223 approves OD-015 and OD-016 within the restricted P6 scope. Preserve OD-017 
 
 T005 and T006 are Awaiting Acceptance after sequential local validation and independent review. The exact candidate and physical-device checklist are in the [consolidated deployment preparation](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md). The reviewed coverage and boundary artifact and separate hosted authorization remain required.
 
-D224 closes both Group C tasks. The [D226 worldwide rollout correction](Tasks/In%20Progress/P6-T006A.md) replaces the original restricted geographic proposal. Consolidated deployment and physical-device acceptance remain separate.
+D224 closes both Group C tasks. The [D226 worldwide rollout correction](Tasks/Completed/P6-T006A.md) replaces the original restricted geographic proposal. Consolidated deployment and physical-device acceptance remain separate.

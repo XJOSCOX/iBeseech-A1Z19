@@ -1,6 +1,6 @@
 # P6 consolidated Development deployment proposal
 
-D219 approves a single consolidated Development rollout. D224 accepts Group C at baseline `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`, and D226 authorizes the worldwide correction. Use the [exact D226 candidate](Tasks/In%20Progress/P6-T006A.md#candidate-and-validation), still Version 1, Build 1, only after independent review. Preserve the running service and both Development accounts until execution. D221 treats Free-tier performance as a Development constraint.
+D219 approves a single consolidated Development rollout. D224 accepts Group C at baseline `4c7a6fd3601cf2cec412ab6313d6cf2669373a48`, and D226 authorizes the worldwide correction. Use the [exact D226 candidate](Tasks/Completed/P6-T006A.md#candidate-and-validation), still Version 1, Build 1, only after independent review. Preserve the running service and both Development accounts until execution. D221 treats Free-tier performance as a Development constraint.
 
 The [consolidated preflight report](P6_DEVELOPMENT_PREFLIGHT.md) records the verified live ledger, role checks, encrypted backup, worldwide catalog rehearsal, owner dashboard sequence and remaining execution gates.
 
