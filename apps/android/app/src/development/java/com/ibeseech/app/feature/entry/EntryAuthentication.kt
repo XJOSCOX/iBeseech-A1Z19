@@ -84,6 +84,7 @@ internal fun LoginPreview(
     api: EntryAuthApi?,
     sessions: EntrySessions? = null,
     library: PolicyLibrary? = null,
+    onboardingSections: OnboardingSectionStore? = null,
 ) {
     var step by remember { mutableStateOf(LoginStep.Methods) }
     var availability by remember { mutableStateOf<Availability?>(null) }
@@ -103,6 +104,8 @@ internal fun LoginPreview(
     var confirmAll by remember { mutableStateOf(false) }
     var routing by remember { mutableStateOf<AccountRouting?>(null) }
     var sessionId by remember { mutableStateOf<String?>(null) }
+    var accountId by remember { mutableStateOf<String?>(null) }
+    var openingOnboarding by remember { mutableStateOf(false) }
     var openOnboarding by remember { mutableStateOf(false) }
     var legalAttempt by remember { mutableIntStateOf(0) }
     var loadedPolicies by remember { mutableStateOf<List<RegistrationPolicy>>(emptyList()) }
@@ -178,9 +181,60 @@ internal fun LoginPreview(
     var showProfileMedia by remember(profileMedia) { mutableStateOf(false) }
     var showProfileReview by remember(onboarding) { mutableStateOf(false) }
 
+    val nextPreferences =
+        onboarding?.draft != null && (onboarding.field == null || isOnboardingBiographyField(onboarding.field?.key)) &&
+            !preferencesVisited
+    val activeSection =
+        when {
+            !openOnboarding || routing != AccountRouting.Onboarding || onboarding == null -> null
+            showProfileReview -> OnboardingSection.Review
+            showPrivacy -> OnboardingSection.Privacy
+            showProfileMedia -> OnboardingSection.Photos
+            showDatingLocation -> OnboardingSection.Location
+            showDatingPreferences || nextPreferences -> OnboardingSection.Preferences
+            onboarding.draft == null -> null
+            onboarding.field == null -> OnboardingSection.Details
+            isOnboardingBiographyField(onboarding.field?.key) -> OnboardingSection.Biography
+            else -> OnboardingSection.About
+        }
+    LaunchedEffect(onboardingSections, accountId, activeSection, dashboardReady) {
+        val owner = accountId ?: return@LaunchedEffect
+        if (dashboardReady) {
+            withContext(Dispatchers.IO) { onboardingSections?.clear(owner) }
+        } else if (activeSection != null) {
+            onboardingSections?.save(owner, activeSection)
+        }
+    }
+
+    fun continueOnboarding() {
+        val owner = accountId ?: return
+        val editor = onboarding ?: return
+        if (openingOnboarding) return
+        openingOnboarding = true
+        scope.launch {
+            try {
+                val section = onboardingSections?.let { withContext(Dispatchers.IO) { it.read(owner) } }
+                if (accountId != owner || routing != AccountRouting.Onboarding || sessionId != expectedSessionId) return@launch
+                if (section != null) {
+                    editor.startAt(section)
+                    preferencesVisited = section != OnboardingSection.About && section != OnboardingSection.Preferences
+                    showDatingPreferences = section == OnboardingSection.Preferences
+                    showDatingLocation = section == OnboardingSection.Location
+                    showProfileMedia = section == OnboardingSection.Photos || section == OnboardingSection.Review
+                    showProfileReview = section == OnboardingSection.Review
+                    showPrivacy = section == OnboardingSection.Privacy
+                }
+                openOnboarding = true
+            } finally {
+                openingOnboarding = false
+            }
+        }
+    }
+
     fun verified(session: ActiveSession) {
-        if (sessionId != session.sessionId) openOnboarding = false
+        if (sessionId != session.sessionId || accountId != session.accountId) openOnboarding = false
         sessionId = session.sessionId
+        accountId = session.accountId
         routing = session.routing
         step = LoginStep.Verified
     }
@@ -209,6 +263,7 @@ internal fun LoginPreview(
                 verified(session)
             } else if (step == LoginStep.Verified) {
                 sessionId = null
+                accountId = null
                 step = LoginStep.Methods
             }
         } catch (failure: AuthException) {
@@ -216,6 +271,7 @@ internal fun LoginPreview(
             restoreFailure = failure.reason
             if (failure.reason == AuthFailure.SessionEnded) {
                 sessionId = null
+                accountId = null
                 step = LoginStep.Methods
             }
         } finally {
@@ -325,6 +381,7 @@ internal fun LoginPreview(
         submit {
             val confirmed = sessions?.signOut(all) == true
             sessionId = null
+            accountId = null
             routing = null
             logoutError = !confirmed
             restoreFailure = null
@@ -424,8 +481,6 @@ internal fun LoginPreview(
         return
     }
     if (step == LoginStep.Verified && routing == AccountRouting.Onboarding && openOnboarding && onboarding != null) {
-        val pastAbout = onboarding.draft != null && (onboarding.field == null || isOnboardingBiographyField(onboarding.field?.key))
-        val nextPreferences = pastAbout && !preferencesVisited
         if (showProfileReview && sessions != null && expectedSessionId != null) {
             ProfileReviewScreen(
                 access = { token -> sessions.profileReview(expectedSessionId, token) },
@@ -815,7 +870,7 @@ internal fun LoginPreview(
                             label = "onboarding arrow press",
                         )
                         Button(
-                            onClick = { openOnboarding = true },
+                            onClick = ::continueOnboarding,
                             modifier =
                                 Modifier
                                     .align(Alignment.CenterHorizontally)
@@ -825,7 +880,7 @@ internal fun LoginPreview(
                                         scaleX = arrowScale
                                         scaleY = arrowScale
                                     }.testTag("entry-continue-onboarding"),
-                            enabled = !busy,
+                            enabled = !busy && !openingOnboarding,
                             interactionSource = arrowInteraction,
                             shape = CircleShape,
                             contentPadding = PaddingValues(0.dp),

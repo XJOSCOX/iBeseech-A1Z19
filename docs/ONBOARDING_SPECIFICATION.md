@@ -49,7 +49,7 @@ Require at least two profile photos. D238 caps profile media at ten total items,
 Support:
 
 - Automatic onboarding progress saving.
-- Resume incomplete onboarding.
+- Resume incomplete onboarding. D245 keeps the welcome-back handoff, then Continue opens the first page of the last section reached on that device. The checkpoint is scoped to the verified account. It covers About, Preferences, Biography, profile-details confirmation, Privacy, Dating location, Photos and Review. A missing checkpoint falls back to the server draft.
 - Back navigation.
 - Skipping optional steps.
 - Clear explanations of requested information.

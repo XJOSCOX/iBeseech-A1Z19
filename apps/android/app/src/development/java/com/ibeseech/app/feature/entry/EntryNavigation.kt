@@ -1,5 +1,6 @@
 package com.ibeseech.app.feature.entry
 
+import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -88,7 +89,13 @@ internal fun EntryNavigation(
                 null
             }
         }
-    EntryGraph(modifier, configuration, preference, library, saved, api, sessions)
+    val onboardingSections =
+        remember(context, configuration.environment) {
+            OnboardingSectionStore(
+                context.getSharedPreferences("onboarding.sections.v1." + configuration.environment.name, Context.MODE_PRIVATE),
+            )
+        }
+    EntryGraph(modifier, configuration, preference, library, saved, api, sessions, onboardingSections)
 }
 
 @Composable
@@ -100,6 +107,7 @@ private fun EntryGraph(
     completed: Boolean,
     api: EntryAuthApi,
     sessions: EntrySessions?,
+    onboardingSections: OnboardingSectionStore,
 ) {
     val controller = rememberNavController()
     val current by controller.currentBackStackEntryAsState()
@@ -160,7 +168,7 @@ private fun EntryGraph(
                         if (controller.currentDestination?.hasRoute<Login>() == true) {
                             controller.navigate(DashboardPreview) { launchSingleTop = true }
                         }
-                    }, api, sessions, library)
+                    }, api, sessions, library, onboardingSections)
                 }
             }
             composable<ReadPolicy> { entry ->

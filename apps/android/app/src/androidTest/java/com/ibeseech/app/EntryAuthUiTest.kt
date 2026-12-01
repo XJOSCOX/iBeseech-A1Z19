@@ -8,6 +8,8 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -63,6 +65,8 @@ import com.ibeseech.app.feature.entry.OnboardingDraft
 import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
+import com.ibeseech.app.feature.entry.OnboardingSection
+import com.ibeseech.app.feature.entry.OnboardingSectionStore
 import com.ibeseech.app.feature.entry.PrivacyChange
 import com.ibeseech.app.feature.entry.ProfileAsset
 import com.ibeseech.app.feature.entry.ProfileMediaPolicy
@@ -183,7 +187,7 @@ class EntryAuthUiTest {
                     )
 
                 override fun restore(access: String): ActiveSession {
-                    if (restoreCalls.incrementAndGet() == 2) check(allowRecheck.await(20, TimeUnit.SECONDS))
+                    if (restoreCalls.incrementAndGet() == 3) check(allowRecheck.await(20, TimeUnit.SECONDS))
                     return ActiveSession(
                         "active",
                         ownerId,
@@ -297,13 +301,18 @@ class EntryAuthUiTest {
         val sessions = EntrySessions(api, storage)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
+        val preferences = context.getSharedPreferences("test-onboarding-$ownerId", 0)
+        val sections = OnboardingSectionStore(preferences)
+        val launchNumber = mutableIntStateOf(0)
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
         compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED }
         compose.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner, LocalActivityResultRegistryOwner provides pickerOwner) {
                 FoundationLocale(AppLanguage.ENGLISH) {
                     IbeseechTheme(dark = true) {
-                        LoginPreview(true, {}, {}, api, sessions)
+                        key(launchNumber.intValue) {
+                            LoginPreview(true, {}, {}, api, sessions, onboardingSections = OnboardingSectionStore(preferences))
+                        }
                     }
                 }
             }
@@ -328,6 +337,12 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Progress", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Let others see how beautiful you are.").assertExists()
         compose.onNodeWithText("Select").assertExists()
+        compose.waitUntil(10_000) { sections.read(ownerId) == OnboardingSection.Photos }
+        compose.runOnIdle { launchNumber.intValue++ }
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-continue-onboarding") }
+        compose.onNodeWithTag("profile-media-back").assertDoesNotExist()
+        compose.onNodeWithTag("entry-continue-onboarding").performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
         val image = File.createTempFile("gallery-test-", ".jpg", profileMediaCache(context))
         val secondImage = File.createTempFile("gallery-test-", ".jpg", profileMediaCache(context))
         try {
@@ -348,7 +363,7 @@ class EntryAuthUiTest {
                     picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked))
                     lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
                 }
-                compose.waitUntil(10_000) { restoreCalls.get() >= 2 }
+                compose.waitUntil(10_000) { restoreCalls.get() >= 3 }
                 compose.waitForIdle()
             } finally {
                 allowRecheck.countDown()
@@ -417,6 +432,9 @@ class EntryAuthUiTest {
         photosReady.set(true)
         tap("onboarding-continue-location")
         tap("profile-media-review", scroll = true)
+        compose.waitUntil(10_000) { sections.read(ownerId) == OnboardingSection.Review }
+        compose.runOnIdle { launchNumber.intValue++ }
+        tap("entry-continue-onboarding")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-fix-dating-location") }
         compose.onNodeWithTag("member-complete-profile").assertDoesNotExist()
         tap("member-fix-dating-location", scroll = true)
@@ -519,6 +537,93 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("onboarding").assertDoesNotExist()
         compose.onNodeWithTag("entry-continue-onboarding").assertIsEnabled().performClick()
         compose.onNodeWithTag("onboarding").assertExists()
+    }
+
+    @Test
+    fun handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount() {
+        val expires = Instant.now().plusSeconds(1200).toString()
+        val credentials = SessionCredentials("synthetic-access", "synthetic-refresh", UUID.randomUUID().toString(), expires, expires)
+        val storage =
+            object : SessionStorage {
+                override fun read() = credentials
+
+                override fun replace(credentials: SessionCredentials) = error("Unexpected rotation")
+
+                override fun clear() = error("Unexpected sign-out")
+            }
+        val owner = UUID.randomUUID().toString()
+        val differentOwner = UUID.randomUUID().toString()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val preferences = context.getSharedPreferences("test-onboarding-$owner", 0)
+        val sections = OnboardingSectionStore(preferences)
+        val activeOwner = AtomicReference(owner)
+        val launchNumber = mutableIntStateOf(0)
+        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override fun restore(access: String): ActiveSession =
+                    ActiveSession("active", activeOwner.get(), credentials.sessionId, expires, AccountRouting.Onboarding)
+
+                override fun onboarding(access: String) =
+                    OnboardingDraft(
+                        1,
+                        2,
+                        listOf(OnboardingField("firstName", 80, true), OnboardingField("biography", 1500, false)),
+                        mapOf("firstName" to "Fixture name"),
+                        OnboardingProgress(1, 2, "biography", false),
+                    )
+
+                override fun datingPreferences(
+                    access: String,
+                    mutation: DatingPreferenceMutation?,
+                ) = DatingPreferences(0, policy, emptyMap(), JsonObject(emptyMap()), false, null, false, false, realLocation = true)
+
+                override fun profilePrivacy(
+                    access: String,
+                    change: PrivacyChange?,
+                ) = ProfilePrivacy(1, 0, "standard", false, false, emptySet(), emptyList(), emptyMap(), false)
+            }
+        val sessions = EntrySessions(api, storage)
+        sections.save(owner, OnboardingSection.About)
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme(dark = true) {
+                    key(launchNumber.intValue) {
+                        LoginPreview(true, {}, {}, api, sessions, onboardingSections = OnboardingSectionStore(preferences))
+                    }
+                }
+            }
+        }
+
+        fun continueFromHandoff(expectedText: String) {
+            compose.waitUntil(10_000) { compose.hasEntryNode("entry-continue-onboarding") }
+            compose.onNodeWithText(expectedText).assertDoesNotExist()
+            compose.onNodeWithTag("entry-continue-onboarding").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithText(expectedText).fetchSemanticsNodes().isNotEmpty() }
+        }
+        continueFromHandoff("My name is")
+        compose.onNodeWithText("Fixture name").assertExists()
+        val checkpoints =
+            mapOf(
+                OnboardingSection.Preferences to "Preferred age range",
+                OnboardingSection.Biography to "Biography",
+                OnboardingSection.Details to "Your profile details are complete",
+                OnboardingSection.Privacy to "Profile privacy",
+                OnboardingSection.Location to "Dating location",
+            )
+        for ((section, heading) in checkpoints) {
+            compose.runOnIdle {
+                sections.save(owner, section)
+                launchNumber.intValue++
+            }
+            continueFromHandoff(heading)
+        }
+        compose.runOnIdle {
+            activeOwner.set(differentOwner)
+            launchNumber.intValue++
+        }
+        continueFromHandoff("Preferred age range")
+        compose.runOnIdle { assertEquals(OnboardingSection.Location, sections.read(owner)) }
     }
 
     @Test

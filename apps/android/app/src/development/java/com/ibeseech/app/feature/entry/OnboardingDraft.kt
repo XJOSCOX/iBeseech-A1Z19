@@ -241,6 +241,7 @@ internal class OnboardingEditor(
         private set
     private var pending by mutableStateOf<Pending?>(null)
     private val unsentEdits = mutableMapOf<String, String>()
+    private var entrySection: OnboardingSection? = null
 
     val field: OnboardingField? get() = draft?.fields?.getOrNull(position)
     val dirty: Boolean get() = this.field?.let { text.trim() != draft?.answers?.get(it.key).orEmpty() } == true
@@ -337,6 +338,17 @@ internal class OnboardingEditor(
         )
     }
 
+    fun startAt(section: OnboardingSection) {
+        if (busy || pending != null) return
+        val snapshot = draft
+        if (snapshot == null) {
+            entrySection = section
+        } else {
+            rememberUnsentEdit()
+            select(sectionStart(snapshot, section))
+        }
+    }
+
     fun openField(
         key: String,
         reviewedDraft: OnboardingDraft? = null,
@@ -404,8 +416,29 @@ internal class OnboardingEditor(
     private fun install(result: OnboardingDraft) {
         val restored = result.withChoicePolicy()
         draft = restored
-        select(restored.fields.indexOfFirst { it.key == restored.progress.nextField }.takeIf { it >= 0 } ?: restored.fields.size)
+        val entry = entrySection
+        entrySection = null
+        val next = restored.fields.indexOfFirst { it.key == restored.progress.nextField }.takeIf { it >= 0 }
+        select(entry?.let { sectionStart(restored, it) } ?: next ?: restored.fields.size)
     }
+
+    private fun sectionStart(
+        snapshot: OnboardingDraft,
+        section: OnboardingSection,
+    ): Int =
+        when (section) {
+            OnboardingSection.About -> {
+                0
+            }
+
+            OnboardingSection.Preferences, OnboardingSection.Biography -> {
+                snapshot.fields.indexOfFirst { isOnboardingBiographyField(it.key) }.takeIf { it >= 0 } ?: snapshot.fields.size
+            }
+
+            else -> {
+                snapshot.fields.size
+            }
+        }
 
     private fun select(
         index: Int,
