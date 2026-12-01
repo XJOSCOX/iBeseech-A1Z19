@@ -62,8 +62,12 @@ import com.ibeseech.app.feature.entry.OnboardingDraft
 import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
+import com.ibeseech.app.feature.entry.PrivacyChange
+import com.ibeseech.app.feature.entry.ProfileAsset
 import com.ibeseech.app.feature.entry.ProfileMediaPolicy
 import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
+import com.ibeseech.app.feature.entry.ProfilePrivacy
+import com.ibeseech.app.feature.entry.ProfileReview
 import com.ibeseech.app.feature.entry.RegistrationSubmission
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
@@ -80,6 +84,7 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -96,6 +101,10 @@ class EntryAuthUiTest {
             }
         val allowRecheck = CountDownLatch(1)
         val restoreCalls = AtomicInteger()
+        val photosReady = AtomicBoolean(false)
+        val complete = AtomicBoolean(false)
+        val token = "a".repeat(64)
+        val ownerId = UUID.randomUUID().toString()
         var pickerRequest: Int? = null
         val picker =
             object : ActivityResultRegistry() {
@@ -112,14 +121,19 @@ class EntryAuthUiTest {
             object : ActivityResultRegistryOwner {
                 override val activityResultRegistry = picker
             }
-        val credentials = SessionCredentials("synthetic-access", "synthetic-refresh", UUID.randomUUID().toString(), expires, expires)
+        var credentials = SessionCredentials("synthetic-access", "synthetic-refresh", UUID.randomUUID().toString(), expires, expires)
+        val stored = AtomicReference<SessionCredentials?>(credentials)
         val storage =
             object : SessionStorage {
-                override fun read() = credentials
+                override fun read() = stored.get()
 
-                override fun replace(credentials: SessionCredentials) = error("Unexpected rotation")
+                override fun replace(credentials: SessionCredentials) {
+                    stored.set(credentials)
+                }
 
-                override fun clear() = error("Unexpected sign-out")
+                override fun clear() {
+                    stored.set(null)
+                }
             }
         val city =
             DatingCity(
@@ -155,17 +169,24 @@ class EntryAuthUiTest {
                         OnboardingField("prompt1", 350, false),
                         OnboardingField("prompt2", 350, false),
                     )
+                private var revision = 1
                 private var draftAnswers = mapOf<String, String?>("firstName" to "Synthetic", "prompt1" to "Saved prompt")
 
                 override fun restore(access: String): ActiveSession {
                     if (restoreCalls.incrementAndGet() == 2) check(allowRecheck.await(20, TimeUnit.SECONDS))
-                    return ActiveSession("active", UUID.randomUUID().toString(), credentials.sessionId, expires, AccountRouting.Onboarding)
+                    return ActiveSession(
+                        "active",
+                        ownerId,
+                        credentials.sessionId,
+                        expires,
+                        if (complete.get()) AccountRouting.Dashboard else AccountRouting.Onboarding,
+                    )
                 }
 
                 override fun onboarding(access: String) =
                     OnboardingDraft(
                         1,
-                        1,
+                        revision,
                         fields,
                         draftAnswers,
                         OnboardingProgress(draftAnswers.size, fields.size, fields.firstOrNull { it.key !in draftAnswers }?.key, false),
@@ -175,9 +196,10 @@ class EntryAuthUiTest {
                     access: String,
                     mutation: OnboardingMutation,
                 ): OnboardingDraft {
-                    assertEquals("biography", mutation.field)
+                    assertEquals(if (complete.get()) "firstName" else "biography", mutation.field)
                     draftAnswers = draftAnswers + (mutation.field to mutation.value)
-                    return onboarding(access).copy(revision = 2)
+                    revision++
+                    return onboarding(access)
                 }
 
                 override fun datingPreferences(
@@ -203,12 +225,48 @@ class EntryAuthUiTest {
                     mutation: MediaMutation?,
                 ): ProfileMediaSnapshot =
                     ProfileMediaSnapshot(
-                        emptyList(),
+                        if (photosReady.get()) {
+                            List(2) { position ->
+                                ProfileAsset("fixture-photo-$position", "photo", "review", position, "image/jpeg", 1000)
+                            }
+                        } else {
+                            emptyList()
+                        },
                         mediaPolicy,
-                        0,
-                        false,
+                        if (photosReady.get()) 2 else 0,
+                        photosReady.get(),
                         false,
                     )
+
+                override fun profileReview(
+                    access: String,
+                    reviewToken: String?,
+                ): ProfileReview {
+                    if (reviewToken != null) {
+                        assertEquals(token, reviewToken)
+                        complete.set(true)
+                    }
+                    return ProfileReview(onboarding(access), emptyList(), 2, 2, city.label, true, complete.get(), token)
+                }
+
+                override fun profilePrivacy(
+                    access: String,
+                    change: PrivacyChange?,
+                ) = ProfilePrivacy(1, 0, "standard", false, false, emptySet(), emptyList(), emptyMap(), false)
+
+                override fun signOut(
+                    access: String,
+                    all: Boolean,
+                ) = Unit
+
+                override fun signIn(
+                    address: String,
+                    password: String,
+                ): SessionCredentials {
+                    check(complete.get())
+                    credentials = credentials.copy(sessionId = UUID.randomUUID().toString())
+                    return credentials
+                }
             }
         val sessions = EntrySessions(api, storage)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -315,6 +373,44 @@ class EntryAuthUiTest {
         }
         compose.onNodeWithTag("profile-media-back").performClick()
         compose.onNodeWithText("Your profile details are complete").assertExists()
+
+        fun tap(
+            tag: String,
+            scroll: Boolean = false,
+        ) {
+            compose.waitUntil(10_000) { compose.hasEntryNode(tag) }
+            val node = compose.onNodeWithTag(tag)
+            if (scroll) node.performScrollTo()
+            node.performClick()
+        }
+
+        photosReady.set(true)
+        tap("onboarding-continue-location")
+        tap("profile-media-review", scroll = true)
+        compose.onNodeWithText("Pflugerville").assertExists()
+        tap("member-complete-profile")
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
+        compose.onNodeWithText("Edit profile").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
+        compose.onNodeWithText("First name").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction()).performTextReplacement("Updated fixture")
+        tap("onboarding-next")
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
+        compose.onNodeWithText("Updated fixture").assertExists()
+        compose.onNodeWithTag("member-profile-details-back").performClick()
+
+        compose.onNodeWithText("Profile privacy").performScrollTo().performClick()
+        pressBack()
+        compose.onNodeWithText("Account settings").performScrollTo().performClick()
+        compose.onNodeWithText("Sign out").performScrollTo().performClick()
+        tap("entry-login-email")
+        compose.onNode(hasSetTextAction() and hasText("Email address")).performTextReplacement("fixture@example.test")
+        tap("entry-login-next")
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-password-page") }
+        compose.onNode(hasSetTextAction() and hasText("Password")).performTextReplacement("Fixture1!")
+        tap("entry-login-next")
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
+        compose.onNodeWithTag("entry-continue-onboarding").assertDoesNotExist()
     }
 
     @Test

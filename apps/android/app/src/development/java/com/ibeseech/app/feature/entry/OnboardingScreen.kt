@@ -167,6 +167,7 @@ internal fun OnboardingScreen(
     onBackToPreferences: (() -> Unit)? = null,
     onLocation: (() -> Unit)? = null,
     locationAlreadySet: Boolean = false,
+    onFieldSaved: (() -> Unit)? = null,
 ) {
     val draft = editor.draft
     val field = editor.field
@@ -178,6 +179,7 @@ internal fun OnboardingScreen(
     fun back() {
         if (editor.busy) return
         when {
+            onFieldSaved != null -> onExit()
             editor.retryPending -> onExit()
             field?.key == "biography" && onBackToPreferences != null -> onBackToPreferences()
             editor.position == 0 || draft == null -> onExit()
@@ -185,13 +187,32 @@ internal fun OnboardingScreen(
         }
     }
 
+    fun returnAfterSave() {
+        if (editor.failure == null && !editor.retryPending) onFieldSaved?.invoke()
+    }
+
+    fun save(skip: Boolean = false) {
+        val current = field ?: return
+        scope.launch {
+            if (editor.field == current && !editor.busy && !editor.retryPending) {
+                editor.save(skip = skip, advance = onFieldSaved == null)
+                returnAfterSave()
+            }
+        }
+    }
+
     fun next() {
-        if (canAdvance) scope.launch { if (editor.field == field) editor.save() }
+        if (canAdvance) save()
     }
 
     fun choose(option: String) {
         val fieldKey = field?.key ?: return
-        scope.launch { editor.choose(fieldKey, option) }
+        scope.launch {
+            if (editor.field?.key == fieldKey && !editor.busy && !editor.retryPending) {
+                editor.choose(fieldKey, option, advance = onFieldSaved == null)
+                returnAfterSave()
+            }
+        }
     }
 
     BackHandler(onBack = ::back)
@@ -236,7 +257,7 @@ internal fun OnboardingScreen(
         modifier = Modifier.testTag("onboarding"),
         header = {
             EntryBackToolbar(::back, "onboarding-back")
-            if (field != null && draft != null) {
+            if (field != null && draft != null && onFieldSaved == null) {
                 val section =
                     if (isOnboardingBiographyField(field.key)) R.string.onboarding_biography else R.string.onboarding_about_section
                 OnboardingProgressBar(draft.progress, section)
@@ -257,7 +278,7 @@ internal fun OnboardingScreen(
                         }
                         FoundationTextButton(
                             stringResource(R.string.onboarding_skip),
-                            { scope.launch { if (editor.field == field) editor.save(skip = true) } },
+                            { save(skip = true) },
                             Modifier.fillMaxWidth().testTag("onboarding-skip"),
                             enabled = editable,
                         )
@@ -335,7 +356,11 @@ internal fun OnboardingScreen(
                     if (failure == AuthFailure.Denied || failure == AuthFailure.SessionEnded) {
                         onRecheck()
                     } else {
-                        scope.launch { editor.retry() }
+                        scope.launch {
+                            val retryingAnswer = editor.retryPending
+                            editor.retry()
+                            if (retryingAnswer) returnAfterSave()
+                        }
                     }
                 })
             }

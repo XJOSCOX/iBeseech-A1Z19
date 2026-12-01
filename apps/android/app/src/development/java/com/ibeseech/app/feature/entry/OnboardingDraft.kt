@@ -270,11 +270,12 @@ internal class OnboardingEditor(
     suspend fun choose(
         fieldKey: String,
         option: String,
+        advance: Boolean = true,
     ) {
         val current = field ?: return
         if (current.key != fieldKey || current.multiple || option !in current.options || busy || pending != null) return
         edit(option)
-        save()
+        save(advance = advance)
     }
 
     suspend fun resume() {
@@ -303,12 +304,15 @@ internal class OnboardingEditor(
         }
     }
 
-    suspend fun save(skip: Boolean = false) {
+    suspend fun save(
+        skip: Boolean = false,
+        advance: Boolean = true,
+    ) {
         val current = field ?: return
         val snapshot = draft ?: return
         if (busy || pending != null || if (skip) current.required else !validText) return
         val answer = if (skip) null else text.trim()
-        val destination = position + 1
+        val destination = if (advance) position + 1 else position
         if (snapshot.answers.containsKey(current.key) && snapshot.answers[current.key] == answer) {
             select(destination)
             return
@@ -325,10 +329,18 @@ internal class OnboardingEditor(
                 position,
                 destination,
                 advanceEarly =
-                    current.key != "birthDate" && current.key != "educationLevel" &&
+                    advance && current.key != "birthDate" && current.key != "educationLevel" &&
                         questionIndex(snapshot, destination, direction = 1) in snapshot.fields.indices,
             ),
         )
+    }
+
+    fun openField(key: String) {
+        val index = draft?.fields?.indexOfFirst { it.key == key } ?: return
+        if (busy || pending != null || index < 0) return
+        rememberUnsentEdit()
+        failure = null
+        select(index)
     }
 
     fun back() {

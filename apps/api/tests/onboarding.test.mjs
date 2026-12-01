@@ -102,7 +102,7 @@ test('version is public without database work and reports only trusted Developme
   const expected = {
     application: 'iBeseech',
     version: 1,
-    build: 4,
+    build: 5,
     environment: 'local',
   };
   const app = await createApiApplication(config, async () => ({
@@ -168,6 +168,13 @@ test('authenticated onboarding forwards only the verified owner session and neve
                 revision: 1,
                 answers: { firstName: 'Synthetic' },
                 fields,
+                missingRequired: ['birthDate'],
+                photoCount: 2,
+                minPhotos: 2,
+                datingCity: null,
+                ready: false,
+                completed: false,
+                reviewToken: 'b'.repeat(64),
               },
             },
           ];
@@ -227,4 +234,43 @@ test('authenticated onboarding forwards only the verified owner session and neve
     });
     assert.equal(response.statusCode, statusCode);
   }
+
+  outcome = 'ok';
+  assert.equal((await http.inject('/auth/onboarding/review')).statusCode, 401);
+  const reviewed = await http.inject({
+    url: '/auth/onboarding/review',
+    headers,
+  });
+  assert.equal(reviewed.statusCode, 200);
+  assert.equal(reviewed.headers['cache-control'], 'no-store');
+  assert.equal(reviewed.json().ready, false);
+  assert.equal(reviewed.json().draft.progress.discoveryEligible, false);
+  assert.deepEqual(queries.at(-1), [
+    owner.accountId,
+    owner.id,
+    owner.accessDigest,
+    'local',
+    null,
+    null,
+  ]);
+  const queryCount = queries.length;
+  const submit = (payload) =>
+    http.inject({
+      method: 'POST',
+      url: '/auth/onboarding/review',
+      headers,
+      payload,
+    });
+  assert.equal((await submit({ reviewToken: 'bad' })).statusCode, 400);
+  assert.equal(
+    (await submit({ reviewToken: 'b'.repeat(64), completed: true })).statusCode,
+    400,
+  );
+  assert.equal(queries.length, queryCount);
+  outcome = 'conflict';
+  assert.equal(
+    (await submit({ reviewToken: reviewed.json().reviewToken })).statusCode,
+    409,
+  );
+  assert.equal(queries.at(-1).at(-1), reviewed.json().reviewToken);
 });

@@ -116,6 +116,8 @@ internal fun LoginPreview(
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
     val expectedSessionId = sessionId
+    val dashboardReady = routing == AccountRouting.Dashboard || routing == AccountRouting.Member
+    var memberPage by remember(sessions, expectedSessionId) { mutableStateOf(MemberPage.Dashboard) }
     val onboarding =
         remember(sessions, expectedSessionId) {
             if (sessions != null && expectedSessionId != null) {
@@ -171,6 +173,7 @@ internal fun LoginPreview(
             }
         }
     var showProfileMedia by remember(profileMedia) { mutableStateOf(false) }
+    var showProfileReview by remember(onboarding) { mutableStateOf(false) }
 
     fun verified(session: ActiveSession) {
         if (sessionId != session.sessionId) openOnboarding = false
@@ -331,8 +334,11 @@ internal fun LoginPreview(
 
     BackHandler(step != LoginStep.Methods && step != LoginStep.Verified, onBack = ::back)
     val editingProfileMedia =
-        step == LoginStep.Verified && routing == AccountRouting.Onboarding && openOnboarding &&
-            showProfileMedia && profileMedia != null
+        step == LoginStep.Verified && profileMedia != null &&
+            (
+                (routing == AccountRouting.Onboarding && openOnboarding && showProfileMedia) ||
+                    (dashboardReady && memberPage == MemberPage.Photos)
+            )
     // Returning from the picker rechecks the session while the media screen holds its result.
     if (restoring && !editingProfileMedia) {
         EntryPanel(Modifier.testTag("entry-restoring"), showLoading = true) {}
@@ -355,14 +361,81 @@ internal fun LoginPreview(
         }
         return
     }
-    if (step == LoginStep.Verified && routing == AccountRouting.Onboarding && openOnboarding && onboarding != null) {
-        val recheck: () -> Unit = {
-            restoring = true
-            restoreAttempt++
+    val recheck: () -> Unit = {
+        restoring = true
+        restoreAttempt++
+    }
+    if (step == LoginStep.Verified && onboarding != null && (
+            dashboardReady ||
+                (routing == AccountRouting.Onboarding && openOnboarding && showProfileReview && memberPage != MemberPage.Dashboard)
+        )
+    ) {
+        val home = { memberPage = MemberPage.Dashboard }
+        val details = { memberPage = MemberPage.Details }
+        when (memberPage) {
+            MemberPage.Dashboard -> {
+                MemberDashboard { memberPage = it }
+            }
+
+            MemberPage.Details -> {
+                MemberProfileDetails(onboarding, home, { memberPage = MemberPage.Field }, recheck)
+            }
+
+            MemberPage.Field -> {
+                OnboardingScreen(
+                    onboarding,
+                    details,
+                    recheck,
+                    scope = onboardingScope,
+                    onFieldSaved = details,
+                )
+            }
+
+            MemberPage.Photos -> {
+                if (profileMedia != null) ProfileMediaScreen(profileMedia, home, recheck)
+            }
+
+            MemberPage.Privacy -> {
+                if (privacyEditor != null) ProfilePrivacyScreen(privacyEditor, home)
+            }
+
+            MemberPage.Account -> {
+                MemberAccountSettings(home, ::signOut, busy, error)
+            }
+
+            MemberPage.Preferences, MemberPage.Location -> {
+                if (datingPreferences != null) {
+                    DatingPreferencesScreen(
+                        datingPreferences,
+                        onboardingScope,
+                        home,
+                        recheck,
+                        onNext = home,
+                        locationOnly = memberPage == MemberPage.Location,
+                        deviceOnly = memberPage == MemberPage.Location,
+                    )
+                }
+            }
         }
+        return
+    }
+    if (step == LoginStep.Verified && routing == AccountRouting.Onboarding && openOnboarding && onboarding != null) {
         val pastAbout = onboarding.draft != null && (onboarding.field == null || isOnboardingBiographyField(onboarding.field?.key))
         val nextPreferences = pastAbout && !preferencesVisited
-        if (showPrivacy && privacyEditor != null) {
+        if (showProfileReview && sessions != null && expectedSessionId != null) {
+            ProfileReviewScreen(
+                access = { token -> sessions.profileReview(expectedSessionId, token) },
+                onBack = { showProfileReview = false },
+                onEdit = { memberPage = MemberPage.Details },
+                onCompleted = {
+                    showProfileReview = false
+                    showProfileMedia = false
+                    openOnboarding = false
+                    recheck()
+                },
+                onRecheck = recheck,
+            )
+        } else if (showPrivacy && privacyEditor != null) {
             ProfilePrivacyScreen(privacyEditor) { showPrivacy = false }
         } else if (showProfileMedia && profileMedia != null) {
             ProfileMediaScreen(
@@ -371,6 +444,7 @@ internal fun LoginPreview(
                     showProfileMedia = false
                 },
                 onRecheck = recheck,
+                onReview = { showProfileReview = true },
             )
         } else if (showDatingLocation && datingPreferences != null) {
             DatingPreferencesScreen(
@@ -762,7 +836,7 @@ internal fun LoginPreview(
                             AccountRouting.Legal -> R.string.auth_route_legal
                             AccountRouting.Ineligible -> R.string.auth_route_ineligible
                             AccountRouting.Onboarding -> R.string.auth_route_onboarding
-                            AccountRouting.Member, null -> R.string.auth_member_limited
+                            AccountRouting.Dashboard, AccountRouting.Member, null -> R.string.auth_member_limited
                         }
                     AuthFormHeading(R.string.auth_verified, stringResource(message))
                     FoundationTextButton(stringResource(R.string.auth_sign_out), { signOut(false) }, enabled = !busy)

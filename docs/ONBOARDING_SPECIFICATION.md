@@ -20,7 +20,7 @@ The opening sequence under D214 is:
 10. Drinking habits.
 11. Other approved personal information, interests and lifestyle fields. Carry forward relationship structure, dating location and distance, languages, biography and prompts for the remaining sequence.
 
-First name, sex, date of birth, dating preference and relationship intentions are mandatory. Require a dating location before discovery and at least two profile photos. Enforce the minimum age of 18 with no platform maximum. Collect profile media in the final information collection stage. Complete profile review, Level 1 verification and the server eligibility check before granting access to dating.
+First name, sex, date of birth, dating preference and relationship intentions are mandatory. Require a dating location before discovery and at least two profile photos. Enforce the minimum age of 18 with no platform maximum. Collect profile media in the final information collection stage. Complete profile review, Level 1 verification and the server eligibility check before granting access to dating. D242 separates the member’s onboarding review and private dashboard from those dating eligibility checks.
 
 Religion, relationship structure, education level, school or university, occupation, smoking, drinking, height, children, future family plans, languages spoken, interests and hobbies, biography, profile prompts, preferred age range, preferred distance and profile video are optional and skippable. D214 resolves their required status. OD-017 still governs how sex and gender identity are represented and disclosed. D228 makes Man and Woman the two choices for the required private sex response. Gender identity taxonomy, representation, and public disclosure remain separate under OD-017.
 
@@ -63,6 +63,9 @@ Do not publish incomplete or ineligible profiles.
 Prevent underage participation.
 
 Prevent ordinary dating access before mandatory eligibility and verification requirements are satisfied.
+
+
+D242 adds **Review profile** after the minimum ready photos and **Complete profile** on the private review. The server checks the mandatory answers, age and ready photo count against the member's current protected data. Editing an answer or changing the reviewed selection invalidates a stale review. Completion persists across sessions and routes the member to the private dashboard, which provides profile, photo, dating preference, location, privacy and account settings access. Dating location is still required before discovery. Level 1 and future discovery authorization remain independent of dashboard access.
 
 ## Location-based dating
 

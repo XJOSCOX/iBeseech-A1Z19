@@ -166,6 +166,16 @@ internal class EntrySessions(
             result
         }
 
+    suspend fun profileReview(
+        expectedSessionId: String,
+        reviewToken: String?,
+    ): ProfileReview =
+        onboardingAccess(expectedSessionId) { access ->
+            api.profileReview(access, reviewToken).also {
+                if (!it.valid() || (reviewToken != null && !it.completed)) throw AuthException(AuthFailure.Unavailable)
+            }
+        }
+
     suspend fun datingPreferences(
         expectedSessionId: String,
         mutation: DatingPreferenceMutation?,

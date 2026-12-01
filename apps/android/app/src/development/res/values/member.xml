@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_profile_review">Review profile</string>
+    <string name="member_profile_complete">Complete profile</string>
+    <string name="member_profile_edit">Edit profile</string>
+    <string name="member_profile_photos">Photos ready: %1$d · Minimum: %2$d</string>
+    <string name="member_profile_missing">Fill in the remaining required profile details.</string>
+    <string name="member_dashboard">Dashboard</string>
+    <string name="member_dashboard_ready">Your profile is complete.</string>
+    <string name="member_account_settings">Account settings</string>
+</resources>

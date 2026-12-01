@@ -2,7 +2,11 @@ import type { DatabaseConnection } from '@ibeseech/database';
 import type { ProviderIdentity } from './provider-contract.js';
 
 export type AccountRouting =
-  'legal_required' | 'onboarding_required' | 'ineligible' | 'member_eligible';
+  | 'legal_required'
+  | 'onboarding_required'
+  | 'ineligible'
+  | 'dashboard_ready'
+  | 'member_eligible';
 
 interface AccountRoute {
   readonly accountId: string;
@@ -44,6 +48,7 @@ export class AdmissionMemberAuthority implements MemberAuthority {
       case 'legal_required':
       case 'onboarding_required':
       case 'ineligible':
+      case 'dashboard_ready':
       case 'member_eligible':
         return result;
     }

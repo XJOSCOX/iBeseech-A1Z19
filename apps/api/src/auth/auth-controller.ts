@@ -40,6 +40,7 @@ import type {
 import {
   parseDatingPreferenceMutation,
   parseDraftMutation,
+  parseProfileCompletion,
   type OnboardingDrafts,
 } from './onboarding-drafts.js';
 
@@ -443,6 +444,45 @@ export class AuthController {
         if (!this.options.onboarding)
           throw new ApplicationError('RESOURCE_NOT_FOUND');
         return this.options.onboarding.access(owner, parseDraftMutation(body));
+      },
+      true,
+    );
+  }
+
+  @Get('onboarding/review')
+  profileReview(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute('onboarding', request, reply, async () => {
+      const owner = await this.sessions().onboardingOwner(bearer(request));
+      this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+      if (!this.options.onboarding)
+        throw new ApplicationError('RESOURCE_NOT_FOUND');
+      return this.options.onboarding.completion(owner);
+    });
+  }
+
+  @Post('onboarding/review')
+  @HttpCode(200)
+  completeProfile(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'onboarding',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+        if (!this.options.onboarding)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.onboarding.completion(
+          owner,
+          parseProfileCompletion(body),
+        );
       },
       true,
     );

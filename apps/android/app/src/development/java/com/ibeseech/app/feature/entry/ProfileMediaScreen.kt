@@ -103,6 +103,7 @@ internal fun ProfileMediaScreen(
     editor: ProfileMediaEditor,
     onBack: () -> Unit,
     onRecheck: () -> Unit,
+    onReview: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -333,6 +334,14 @@ internal fun ProfileMediaScreen(
                         },
                         Modifier.align(Alignment.CenterHorizontally),
                         enabled = enabled && photoCount >= snapshot.policy.minPhotos,
+                    )
+                }
+                if (onReview != null && snapshot.mediaComplete && drafts.isEmpty()) {
+                    PrimaryButton(
+                        stringResource(R.string.member_profile_review),
+                        onReview,
+                        Modifier.fillMaxWidth().testTag("profile-media-review"),
+                        enabled = enabled,
                     )
                 }
                 val readyPhotos = snapshot.items.filter { it.kind == "photo" && it.state == "review" }

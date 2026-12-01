@@ -61,6 +61,17 @@ export function parseDraftMutation(body: unknown) {
   return { operationId, revision, patch: { [field]: answer } };
 }
 
+export function parseProfileCompletion(body: unknown): string {
+  if (
+    !isRecord(body) ||
+    Object.keys(body).length !== 1 ||
+    typeof body.reviewToken !== 'string' ||
+    !/^[0-9a-f]{64}$/.test(body.reviewToken)
+  )
+    invalid();
+  return body.reviewToken;
+}
+
 interface Owner {
   accountId: string;
   id: string;
@@ -148,6 +159,45 @@ export class OnboardingDrafts {
     const { outcome, ...snapshot } = row?.result ?? {};
     if (outcome !== 'ok') onboardingError(outcome);
     return snapshot;
+  }
+
+  async completion(owner: Owner, reviewedToken?: string) {
+    const [row] = await this.client().$queryRaw<
+      {
+        result:
+          | {
+              outcome: 'ok';
+              revision: number;
+              answers: Answers;
+              fields: FieldDefinition[];
+              missingRequired: string[];
+              photoCount: number;
+              minPhotos: number;
+              datingCity: string | null;
+              ready: boolean;
+              completed: boolean;
+              reviewToken: string;
+            }
+          | { outcome: 'denied' | 'conflict' | 'invalid' };
+      }[]
+    >`
+      SELECT ibeseech.profile_completion(
+        ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
+        ${this.locationCatalog ?? null}::text,${reviewedToken ?? null}::text
+      ) AS result
+    `;
+    const result = row?.result;
+    if (result?.outcome !== 'ok') onboardingError(result?.outcome);
+    return {
+      draft: draftView(result.revision, result.answers, result.fields),
+      missingRequired: result.missingRequired,
+      photoCount: result.photoCount,
+      minPhotos: result.minPhotos,
+      datingCity: result.datingCity,
+      ready: result.ready,
+      completed: result.completed,
+      reviewToken: result.reviewToken,
+    };
   }
 
   async access(owner: Owner, mutation?: ReturnType<typeof parseDraftMutation>) {

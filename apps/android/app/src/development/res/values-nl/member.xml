@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_profile_review">Profiel bekijken</string>
+    <string name="member_profile_complete">Profiel voltooien</string>
+    <string name="member_profile_edit">Profiel bewerken</string>
+    <string name="member_profile_photos">Fotos klaar: %1$d · Minimum: %2$d</string>
+    <string name="member_profile_missing">Vul de ontbrekende verplichte gegevens in.</string>
+    <string name="member_dashboard">Dashboard</string>
+    <string name="member_dashboard_ready">Je profiel is compleet.</string>
+    <string name="member_account_settings">Accountinstellingen</string>
+</resources>

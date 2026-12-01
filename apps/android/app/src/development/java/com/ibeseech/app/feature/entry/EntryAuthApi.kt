@@ -84,6 +84,9 @@ internal enum class AccountRouting {
     @kotlinx.serialization.SerialName("ineligible")
     Ineligible,
 
+    @kotlinx.serialization.SerialName("dashboard_ready")
+    Dashboard,
+
     @kotlinx.serialization.SerialName("member_eligible")
     Member,
 }
@@ -166,6 +169,11 @@ internal interface EntryAuthApi {
     fun restore(access: String): ActiveSession
 
     fun onboarding(access: String): OnboardingDraft = throw AuthException(AuthFailure.Unavailable)
+
+    fun profileReview(
+        access: String,
+        reviewToken: String?,
+    ): ProfileReview = throw AuthException(AuthFailure.Unavailable)
 
     fun datingPreferences(
         access: String,
@@ -261,6 +269,18 @@ internal class HttpEntryAuthApi(
     override fun restore(access: String): ActiveSession = decode(request("session/restore", access = access, emptyPost = true))
 
     override fun onboarding(access: String): OnboardingDraft = decode(request("onboarding", access = access))
+
+    override fun profileReview(
+        access: String,
+        reviewToken: String?,
+    ): ProfileReview =
+        decode(
+            request(
+                "onboarding/review",
+                body = reviewToken?.let { json.encodeToString(mapOf("reviewToken" to it)) },
+                access = access,
+            ),
+        )
 
     override fun datingPreferences(
         access: String,

@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 21);
+        assert.equal(migrations.length, 22);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -1297,7 +1297,7 @@ test(
       );
       await t.test(
         'profile media custody, quotas, leases and eligible photo count stay owner scoped',
-        async () => {
+        async (mediaTest) => {
           const client = new pg.Client({
             host: '127.0.0.1',
             port,
@@ -1591,6 +1591,133 @@ test(
             assert.equal(twoReady.photoCount, 2);
             assert.equal(twoReady.mediaComplete, true);
             assert.equal(twoReady.discoveryEligible, false);
+            await mediaTest.test(
+              'profile completion validates the reviewed snapshot and only opens the private dashboard',
+              async () => {
+                const review = async (
+                  identity,
+                  token = null,
+                  account = identity.account_id,
+                ) =>
+                  (
+                    await client.query(
+                      "SELECT ibeseech.profile_completion($1,$2,$3,'development','world-geonames-ne512-r1',$4) AS result",
+                      [account, identity.id, identity.access_digest, token],
+                    )
+                  ).rows[0].result;
+                const updateBirthday = async (birthday) => {
+                  await client.query('RESET ROLE');
+                  await client.query(
+                    "UPDATE ibeseech.onboarding_drafts d SET answers=jsonb_set(d.answers,'{birthDate}',to_jsonb($2::text)) FROM ibeseech.member_profiles p WHERE p.id=d.profile_id AND p.account_id=$1",
+                    [owner.account_id, birthday],
+                  );
+                  await client.query('SET ROLE ibeseech_runtime');
+                };
+                const otherReview = await review(other);
+                assert.equal(otherReview.ready, false);
+                assert.equal(
+                  (await review(other, otherReview.reviewToken)).outcome,
+                  'conflict',
+                );
+                assert.equal(
+                  (await review(other, null, owner.account_id)).outcome,
+                  'denied',
+                );
+                assert.equal(
+                  (await review(owner, 'invalid')).outcome,
+                  'invalid',
+                );
+                await updateBirthday('2099-01-01');
+                const underage = await review(owner);
+                assert.equal(underage.ready, false);
+                assert.deepEqual(underage.missingRequired, ['birthDate']);
+                assert.equal(
+                  (await review(owner, underage.reviewToken)).outcome,
+                  'conflict',
+                );
+                await updateBirthday('1995-01-01');
+
+                const before = await review(owner);
+                assert.equal(before.ready, true);
+                assert.equal(before.completed, false);
+                assert.equal(before.photoCount, 2);
+                const edit = async (revision, name) =>
+                  (
+                    await client.query(
+                      "SELECT ibeseech.onboarding_draft($1,$2,$3,'development',1,$4,$5,$6) AS result",
+                      [
+                        owner.account_id,
+                        owner.id,
+                        owner.access_digest,
+                        randomUUID(),
+                        revision,
+                        { firstName: name },
+                      ],
+                    )
+                  ).rows[0].result;
+                const changed = await edit(before.revision, 'Updated fixture');
+                assert.equal(changed.outcome, 'ok');
+                assert.equal(
+                  (await review(owner, before.reviewToken)).outcome,
+                  'conflict',
+                );
+
+                // Start with the same eligibility state as a newly admitted member.
+                await client.query('RESET ROLE');
+                await client.query(
+                  'UPDATE ibeseech.accounts SET eligible=false WHERE id=$1',
+                  [owner.account_id],
+                );
+                const identity = (
+                  await client.query(
+                    'SELECT issuer,subject FROM ibeseech.provider_identities WHERE account_id=$1',
+                    [owner.account_id],
+                  )
+                ).rows[0];
+                await client.query('SET ROLE ibeseech_runtime');
+                const current = await review(owner);
+                const completed = await review(owner, current.reviewToken);
+                assert.equal(completed.completed, true);
+                assert.equal(
+                  (await review(owner, current.reviewToken)).completed,
+                  true,
+                );
+                assert.equal((await review(other)).completed, false);
+                const route = (
+                  await client.query(
+                    "SELECT routing FROM ibeseech.password_account_routing('development',$1,$2)",
+                    [identity.issuer, identity.subject],
+                  )
+                ).rows[0];
+                assert.equal(route.routing, 'dashboard_ready');
+                assert.equal(
+                  (
+                    await client.query(
+                      "SELECT ibeseech.find_password_account('development',$1,$2) AS id",
+                      [identity.issuer, identity.subject],
+                    )
+                  ).rows[0].id,
+                  null,
+                );
+                assert.equal(
+                  (await edit(completed.revision, 'Fixture')).outcome,
+                  'ok',
+                );
+                assert.equal((await privacy(owner)).paused, true);
+                assert.equal((await command(owner)).discoveryEligible, false);
+
+                await client.query('RESET ROLE');
+                const persisted = (
+                  await client.query(
+                    'SELECT onboarding_completed_at,eligible FROM ibeseech.accounts WHERE id=$1',
+                    [owner.account_id],
+                  )
+                ).rows[0];
+                assert.ok(persisted.onboarding_completed_at);
+                assert.equal(persisted.eligible, false);
+                await client.query('SET ROLE ibeseech_runtime');
+              },
+            );
             assert.deepEqual((await command(other)).items, []);
             assert.equal(
               (await command(owner, 'preview', first)).outcome,

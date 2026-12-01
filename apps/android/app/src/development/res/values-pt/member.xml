@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_profile_review">Rever perfil</string>
+    <string name="member_profile_complete">Completar perfil</string>
+    <string name="member_profile_edit">Editar perfil</string>
+    <string name="member_profile_photos">Fotos prontas: %1$d · Mínimo: %2$d</string>
+    <string name="member_profile_missing">Preencha os dados obrigatórios em falta.</string>
+    <string name="member_dashboard">Painel</string>
+    <string name="member_dashboard_ready">O seu perfil está completo.</string>
+    <string name="member_account_settings">Definições da conta</string>
+</resources>
