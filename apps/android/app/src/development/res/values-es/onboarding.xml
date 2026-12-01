@@ -17,6 +17,7 @@
     <string name="onboarding_date_help">Usa AAAA-MM-DD.</string>
     <string name="onboarding_sex_help">Esta respuesta se queda en tu borrador privado.</string>
     <string name="onboarding_age_range_help">Separa las edades mínima y máxima con un guion.</string>
+    <string name="onboarding_first_name_question">¿Cuál es tu nombre?</string>
     <string name="onboarding_first_name">Nombre</string>
     <string name="onboarding_sex">Sexo</string>
     <string name="onboarding_birth_date">Fecha de nacimiento</string>

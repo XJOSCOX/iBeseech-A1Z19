@@ -17,6 +17,7 @@
     <string name="onboarding_date_help">Use YYYY-MM-DD.</string>
     <string name="onboarding_sex_help">This answer stays in your private draft.</string>
     <string name="onboarding_age_range_help">Separate the lower and upper ages with a hyphen.</string>
+    <string name="onboarding_first_name_question">What’s your first name?</string>
     <string name="onboarding_first_name">First name</string>
     <string name="onboarding_sex">Sex</string>
     <string name="onboarding_birth_date">Date of birth</string>

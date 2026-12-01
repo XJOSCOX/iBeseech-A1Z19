@@ -17,6 +17,7 @@
     <string name="onboarding_date_help">Utilize AAAA-MM-DD.</string>
     <string name="onboarding_sex_help">Esta resposta fica no seu rascunho privado.</string>
     <string name="onboarding_age_range_help">Separe as idades mínima e máxima com um hífen.</string>
+    <string name="onboarding_first_name_question">Qual é o seu primeiro nome?</string>
     <string name="onboarding_first_name">Nome próprio</string>
     <string name="onboarding_sex">Sexo</string>
     <string name="onboarding_birth_date">Data de nascimento</string>

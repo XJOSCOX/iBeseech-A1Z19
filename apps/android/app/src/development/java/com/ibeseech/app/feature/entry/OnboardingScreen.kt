@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
@@ -12,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -20,6 +22,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
@@ -125,6 +128,7 @@ internal fun OnboardingScreen(
                             Modifier.fillMaxWidth().testTag("onboarding-next"),
                             enabled = canAdvance,
                             loading = editor.busy,
+                            shape = entryControlShape,
                         )
                         if (!field.required) {
                             FoundationTextButton(
@@ -139,19 +143,37 @@ internal fun OnboardingScreen(
             } else {
                 null
             },
-    ) {
-        Text(
-            stringResource(R.string.onboarding_title),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
+    ) { compact ->
+        if (field == null) {
+            Text(
+                stringResource(R.string.onboarding_title),
+                Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineMedium,
+            )
+        }
         if (draft != null) {
             val progress = draft.progress
-            LinearProgressIndicator(
-                progress = { progress.answered.toFloat() / progress.total },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(stringResource(R.string.onboarding_progress, progress.answered, progress.total))
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+            ) {
+                Text(
+                    stringResource(R.string.onboarding_progress, progress.answered, progress.total),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                LinearProgressIndicator(
+                    progress = { progress.answered.toFloat() / progress.total },
+                    modifier = Modifier.fillMaxWidth().height(4.dp),
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                )
+            }
+        }
+        if (field != null) {
+            OnboardingQuestion(field, editor.text, editable, compact, editor::edit)
         }
         if (failure != null) {
             val message =
@@ -182,26 +204,18 @@ internal fun OnboardingScreen(
         } else if (editor.retryPending) {
             Text(stringResource(R.string.onboarding_saving), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
-        when {
-            draft == null -> {
-                if (failure == null) LoadingIndicator()
+        if (draft == null) {
+            if (failure == null) LoadingIndicator()
+        } else if (field == null) {
+            Text(stringResource(R.string.onboarding_pending_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.onboarding_pending_steps))
+            if (onPreferences != null) {
+                FoundationTextButton(stringResource(R.string.dating_preferences_title), onPreferences)
             }
-
-            field == null -> {
-                Text(stringResource(R.string.onboarding_pending_title), style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.onboarding_pending_steps))
-                if (onPreferences != null) {
-                    FoundationTextButton(stringResource(R.string.dating_preferences_title), onPreferences)
-                }
-                if (onPrivacy != null) {
-                    FoundationTextButton(stringResource(R.string.profile_privacy_title), onPrivacy)
-                }
-                FoundationTextButton(stringResource(R.string.onboarding_account), onExit)
+            if (onPrivacy != null) {
+                FoundationTextButton(stringResource(R.string.profile_privacy_title), onPrivacy)
             }
-
-            else -> {
-                OnboardingQuestion(field, editor.text, editable, editor::edit)
-            }
+            FoundationTextButton(stringResource(R.string.onboarding_account), onExit)
         }
     }
 }
@@ -211,6 +225,7 @@ private fun OnboardingQuestion(
     field: OnboardingField,
     text: String,
     enabled: Boolean,
+    compact: Boolean,
     onEdit: (String) -> Unit,
 ) {
     val label = checkNotNull(onboardingFieldLabels[field.key])
@@ -223,15 +238,34 @@ private fun OnboardingQuestion(
             "preferredAgeRange" -> R.string.onboarding_age_range_help
             else -> null
         }
-    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-    Text(stringResource(if (field.required) R.string.onboarding_required else R.string.onboarding_optional))
-    help?.let { Text(stringResource(it)) }
+    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+        Text(
+            if (field.key == "firstName") stringResource(R.string.onboarding_first_name_question) else title,
+            Modifier.semantics { heading() },
+            style = loginHeadingStyle(compact),
+        )
+        if (!field.required) {
+            Text(
+                stringResource(R.string.onboarding_optional),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+        help?.let {
+            Text(
+                stringResource(it),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
     if (field.options.isEmpty()) {
         FoundationTextField(
             text,
             onEdit,
             title,
             enabled = enabled,
+            shape = entryControlShape,
             error = if (text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
             keyboardOptions = KeyboardOptions(keyboardType = if (field.key == "birthDate") KeyboardType.Ascii else KeyboardType.Text),
             multiline = field.key == "biography" || promptNumber != null,

@@ -43,6 +43,8 @@ class OnboardingUiTest {
         }
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
         compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
+        compose.onNodeWithText("What’s your first name?").assertExists()
+        compose.onNodeWithText("Set up your profile").assertDoesNotExist()
         compose.onNodeWithTag("onboarding-skip").assertDoesNotExist()
         compose.onNode(hasSetTextAction() and hasText("First name")).performTextReplacement("Synthetic")
         compose.waitUntil(10_000) { editor.draft?.revision == 1 }
