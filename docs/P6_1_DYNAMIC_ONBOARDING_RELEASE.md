@@ -8,7 +8,7 @@ T001–T004 implement the D247 roadmap in dependency order. Existing account ide
 
 ## Hosted baseline and candidate
 
-Hosted Development still serves Backend Version 1, Build 6 at `d9a89b3081669906e55fea6f70c04cd5bb5dcd1f`, now with 32 applied migrations under D255. Render, staff settings and the owner’s Founder account remain as accepted under D254. The staff website remains at `http://localhost:3200` with manual startup through `npm run dev:founder`.
+Hosted Development serves Backend Version 1, Build 7 at `862a7e2f5c5ee49adbe7a9cd02f0fe327b6079f0` with 32 applied migrations under D255. The staff website remains local at `http://localhost:3200` with manual startup through `npm run dev:founder`.
 
 The consolidated candidate is Backend Version 1, Build 7 at `862a7e2f5c5ee49adbe7a9cd02f0fe327b6079f0`. It uses the existing hosted API, private staff environment settings and private media storage. No runtime environment key was added. Migration `20261201000700_dynamic_onboarding_configuration` is now applied and the migration ledger is up to date.
 
@@ -70,4 +70,14 @@ The owner supplied the independent D092/D255 review of runtime `862a7e2f5c5ee49a
 4. Smoke-test an existing member and the local Founder Center. Start with published revision 1 and verify the Development APK against the hosted API before any non-baseline publication. Publish a revised configuration only under the existing staff authorization and approved cohort scope.
 5. Recover a policy by publishing an older compatible revision as a new audited event. Preserve configuration history, member data and media. A failed migration, database restore or compiled backend rollback requires its own approved recovery procedure. Retain Build 6 and the verified backup as the known-good release artifacts, and review renderer and database compatibility together before a binary rollback.
 
-Database execution is complete. Render deployment remains an owner action. Final acceptance of T001–T004 remains pending hosted Administration Center and physical Android validation.
+## D255 postdeployment verification
+
+The owner deployed Build 7. On 2026-12-01 both the canonical API and Render service alias returned HTTP 200 for version, readiness and member authentication availability. Both origins reported Backend Version 1, Build 7, Development, at `862a7e2f5c5ee49adbe7a9cd02f0fe327b6079f0`. [Canonical version](https://api-dev.ibeseech.com/version) · [Readiness](https://api-dev.ibeseech.com/health/ready) · [Member authentication availability](https://api-dev.ibeseech.com/auth/availability)
+
+- The read-only hosted ledger check matched all 32 migration entries and SHA-256 checksums to the exact candidate Git artifacts. Each entry completed with one applied step. There are zero pending, failed or rolled-back migrations. Baseline revision 1 remains the only published version with zero drafts.
+- All ten protected record fingerprints matched the verified prerollout backup. Both existing members resolve to revision 1, including one assigned incomplete member and one completed member. All 13 existing media records retain the baseline revision. The member runtime retained access to its onboarding database entry point and lacked staff dispatcher access. The public onboarding and media routes each returned HTTP 401 without a member session. Authenticated member use remains part of physical Android validation.
+- A signed request using the existing Local Founder server configuration returned HTTP 200 and `invite_only` from the live staff registration-mode operation. The database still has one active Founder. The signed dispatcher remains the staff runtime's sole callable application routine, with no direct onboarding handler or configuration table read access.
+- Local HTTP probes found no listener on port 3200. The checked-out `/onboarding` route renders the management workspace for an authorized staff session. Local integration evidence is recorded above. The owner will start the site and verify signed-in access with the hosted backend. No staff sign-in, account change, configuration publication or rollback was performed.
+- The final Development APK on disk matched the SHA-256 in the artifacts table. Verification used PowerShell `Invoke-WebRequest` and `Get-FileHash`, and the private `node .tmp/p6.1/live-build7-ledger.mjs` and `node .tmp/p6.1/live-build7-staff.mjs` checks.
+
+T001–T004 remain open pending the owner's Administration Center and physical Android validation.
