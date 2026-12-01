@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_media_title">Fotos y video de perfil</string>
+    <string name="profile_media_notice">Añade al menos dos fotos. También puedes añadir un video de 5–10 segundos.</string>
+    <string name="profile_media_progress">Fotos requeridas listas: %1$d/%2$d</string>
+    <string name="profile_media_review_pending">Tu contenido está listo para la revisión del perfil. La verificación es un paso aparte.</string>
+    <string name="profile_media_gallery">Elegir una foto</string>
+    <string name="profile_media_camera">Tomar una foto</string>
+    <string name="profile_media_video">Elegir un video</string>
+    <string name="profile_media_video_label">Video de perfil</string>
+    <string name="profile_media_primary">Foto principal</string>
+    <string name="profile_media_photo">Foto de perfil</string>
+    <string name="profile_media_preview">Vista previa</string>
+    <string name="profile_media_replace">Reemplazar</string>
+    <string name="profile_media_make_primary">Hacer principal</string>
+    <string name="profile_media_move_up">Subir</string>
+    <string name="profile_media_move_down">Bajar</string>
+    <string name="profile_media_processing">Procesando contenido…</string>
+    <string name="profile_media_pending">Carga pendiente</string>
+    <string name="profile_media_check">Comprobar carga</string>
+    <string name="profile_media_resume">Reanudar con el archivo original</string>
+    <string name="profile_media_invalid">No se pudo usar este archivo. Comprueba el formato, el tamaño o la duración.</string>
+    <string name="profile_media_remove">Eliminar</string>
+    <string name="profile_media_remove_confirm">¿Eliminar este elemento de tu perfil?</string>
+    <string name="profile_media_cancel">Cancelar</string>
+    <string name="profile_media_close">Cerrar</string>
+    <string name="profile_media_upload">Subir</string>
+    <string name="profile_media_crop">Recortar en cuadrado</string>
+</resources>

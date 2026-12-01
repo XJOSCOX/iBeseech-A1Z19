@@ -116,6 +116,15 @@ internal fun LoginPreview(
             }
         }
     var showDatingPreferences by remember(datingPreferences) { mutableStateOf(false) }
+    val profileMedia =
+        remember(sessions, expectedSessionId) {
+            if (sessions != null && expectedSessionId != null) {
+                ProfileMediaEditor(api = { mutation -> sessions.profileMedia(expectedSessionId, mutation) })
+            } else {
+                null
+            }
+        }
+    var showProfileMedia by remember(profileMedia) { mutableStateOf(false) }
 
     fun verified(session: ActiveSession) {
         if (sessionId != session.sessionId) openOnboarding = true
@@ -301,8 +310,16 @@ internal fun LoginPreview(
             restoring = true
             restoreAttempt++
         }
-        if (showDatingPreferences && datingPreferences != null) {
-            DatingPreferencesScreen(datingPreferences, onboardingScope, { showDatingPreferences = false }, recheck)
+        if (showProfileMedia && profileMedia != null) {
+            ProfileMediaScreen(profileMedia, { showProfileMedia = false }, recheck)
+        } else if (showDatingPreferences && datingPreferences != null) {
+            DatingPreferencesScreen(
+                datingPreferences,
+                onboardingScope,
+                { showDatingPreferences = false },
+                recheck,
+                onNext = { showProfileMedia = true }.takeIf { profileMedia != null },
+            )
         } else {
             OnboardingScreen(
                 onboarding,

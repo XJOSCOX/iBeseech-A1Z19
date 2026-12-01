@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_media_title">Photos et vidéo de profil</string>
+    <string name="profile_media_notice">Ajoutez au moins deux photos. Vous pouvez aussi ajouter une vidéo de 5 à 10 secondes.</string>
+    <string name="profile_media_progress">Photos requises prêtes : %1$d/%2$d</string>
+    <string name="profile_media_review_pending">Vos médias sont prêts pour la revue du profil. La vérification est une étape distincte.</string>
+    <string name="profile_media_gallery">Choisir une photo</string>
+    <string name="profile_media_camera">Prendre une photo</string>
+    <string name="profile_media_video">Choisir une vidéo</string>
+    <string name="profile_media_video_label">Vidéo de profil</string>
+    <string name="profile_media_primary">Photo principale</string>
+    <string name="profile_media_photo">Photo de profil</string>
+    <string name="profile_media_preview">Aperçu</string>
+    <string name="profile_media_replace">Remplacer</string>
+    <string name="profile_media_make_primary">Définir comme principale</string>
+    <string name="profile_media_move_up">Monter</string>
+    <string name="profile_media_move_down">Descendre</string>
+    <string name="profile_media_processing">Traitement du média…</string>
+    <string name="profile_media_pending">Envoi en attente</string>
+    <string name="profile_media_check">Vérifier le transfert</string>
+    <string name="profile_media_resume">Reprendre avec le fichier original</string>
+    <string name="profile_media_invalid">Ce fichier ne peut pas être utilisé. Vérifiez son format, sa taille ou sa durée.</string>
+    <string name="profile_media_remove">Supprimer</string>
+    <string name="profile_media_remove_confirm">Supprimer cet élément de votre profil ?</string>
+    <string name="profile_media_cancel">Annuler</string>
+    <string name="profile_media_close">Fermer</string>
+    <string name="profile_media_upload">Envoyer</string>
+    <string name="profile_media_crop">Recadrer en carré</string>
+</resources>

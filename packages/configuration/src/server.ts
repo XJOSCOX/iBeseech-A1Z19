@@ -26,6 +26,8 @@ export {
 } from './http-resources.js';
 import { readSupabase, type SupabaseAccess } from './providers.js';
 import { readRegistration } from './registration.js';
+import { readProfileMedia } from './profile-media.js';
+export { profileMediaVariables } from './profile-media.js';
 import { type EnvironmentInput, EnvironmentReader } from './validation.js';
 
 export {
@@ -71,6 +73,7 @@ export function parseServerConfiguration(
   const administration = readAdministration(reader, environment);
   const runtimeAuthentication = readRuntimeAuthentication(reader);
   const authDeadlines = readAuthDeadlines(reader);
+  const profileMedia = readProfileMedia(reader, environment);
   const ingressDiagnostics = readIngressDiagnostics(
     reader,
     environment === 'development' && application.listenerHost === '0.0.0.0',
@@ -92,6 +95,7 @@ export function parseServerConfiguration(
     issues: reader.issues,
     ...runtimeAuthentication,
     readIngressDiagnostics: ingressDiagnostics,
+    readProfileMedia: profileMedia,
     readDatabase: database,
     readSupabasePublishable: supabase.publishable,
     readSupabaseServer: supabase.server,

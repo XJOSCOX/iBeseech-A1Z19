@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 10);
+        assert.equal(migrations.length, 11);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -820,6 +820,268 @@ test(
                 )
               ).outcome,
               'invalid',
+            );
+          } finally {
+            await client.end();
+          }
+        },
+      );
+      await t.test(
+        'profile media custody, quotas, leases and eligible photo count stay owner scoped',
+        async () => {
+          const client = new pg.Client({
+            host: '127.0.0.1',
+            port,
+            user: 'postgres',
+            password: administratorPassword,
+            database: 'p5_upgrade_restore',
+          });
+          await client.connect();
+          try {
+            await client.query(`
+            UPDATE ibeseech.onboarding_drafts SET answers=answers||'{"firstName":"Fixture","sex":"synthetic","birthDate":"1995-01-01","datingPreference":"both","relationshipIntentions":"long_term"}';
+          `);
+            const sessions = (
+              await client.query(
+                'SELECT id,account_id,access_digest FROM ibeseech.account_sessions ORDER BY id',
+              )
+            ).rows;
+            assert.equal(sessions.length, 2);
+            await client.query('SET ROLE ibeseech_runtime');
+            const command = async (
+              owner,
+              action = 'list',
+              id = null,
+              parameters = {},
+            ) => {
+              const {
+                rows: [row],
+              } = await client.query(
+                "SELECT ibeseech.profile_media_command($1,$2,$3,'development',$4,$5,$6) AS result",
+                [
+                  owner.account_id,
+                  owner.id,
+                  owner.access_digest,
+                  action,
+                  id,
+                  parameters,
+                ],
+              );
+              return row.result;
+            };
+            const owner = sessions[0];
+            const other = sessions[1];
+            const photo = { kind: 'photo', mime: 'image/jpeg', bytes: 40000 };
+            const video = { kind: 'video', mime: 'video/mp4', bytes: 70000 };
+            const first = randomUUID();
+            const second = randomUUID();
+            assert.equal((await command(owner)).mediaComplete, false);
+            await assert.rejects(
+              client.query('SELECT * FROM ibeseech.profile_media'),
+              { code: '42501' },
+            );
+            assert.equal(
+              (
+                await command(owner, 'init', first, {
+                  ...photo,
+                  bytes: 15_000_001,
+                })
+              ).outcome,
+              'invalid',
+            );
+            assert.equal(
+              (
+                await command(owner, 'init', first, {
+                  ...photo,
+                  mime: 'image/gif',
+                })
+              ).outcome,
+              'invalid',
+            );
+            assert.equal(
+              (await command(owner, 'init', first, photo)).selected.state,
+              'pending',
+            );
+            assert.equal(
+              (await command(owner, 'init', first, photo)).selected.id,
+              first,
+            );
+            assert.equal(
+              (await command(owner, 'init', first, { ...photo, bytes: 40001 }))
+                .outcome,
+              'conflict',
+            );
+            assert.equal(
+              (await command(other, 'preview', first)).outcome,
+              'denied',
+            );
+            assert.equal(
+              (await command(other, 'grant', first)).outcome,
+              'denied',
+            );
+            assert.equal(
+              (await command(owner, 'preview', first)).outcome,
+              'denied',
+            );
+            assert.equal(
+              (await command(other, 'delete', first)).outcome,
+              'denied',
+            );
+            const finishPhoto = async (id) => {
+              const claim = await command(owner, 'claim', id);
+              assert.equal(claim.selected.state, 'processing');
+              assert.equal(
+                (await command(owner, 'claim', id)).outcome,
+                'conflict',
+              );
+              const attemptId = claim.selected.attempt_id;
+              assert.equal(
+                (
+                  await command(owner, 'complete', id, {
+                    attemptId: randomUUID(),
+                    width: 100,
+                    height: 100,
+                    bytes: 1000,
+                  })
+                ).outcome,
+                'conflict',
+              );
+              assert.equal(
+                (
+                  await command(owner, 'complete', id, {
+                    attemptId,
+                    width: 2500,
+                    height: 100,
+                    bytes: 1000,
+                  })
+                ).outcome,
+                'invalid',
+              );
+              return command(owner, 'complete', id, {
+                attemptId,
+                width: 100,
+                height: 100,
+                bytes: 1000,
+                durationMs: null,
+              });
+            };
+            const oneReady = await finishPhoto(first);
+            assert.equal(oneReady.photoCount, 1);
+            assert.equal(oneReady.mediaComplete, false);
+            await command(owner, 'init', second, photo);
+            const twoReady = await finishPhoto(second);
+            assert.equal(twoReady.photoCount, 2);
+            assert.equal(twoReady.mediaComplete, true);
+            assert.equal(twoReady.discoveryEligible, false);
+            assert.deepEqual((await command(other)).items, []);
+            assert.equal(
+              (await command(owner, 'preview', first)).outcome,
+              'ok',
+            );
+            assert.equal(
+              (
+                await command(owner, 'reorder', null, {
+                  order: [second, first],
+                  expectedOrder: [first, second],
+                })
+              ).items[0].id,
+              second,
+            );
+            assert.equal(
+              (
+                await command(owner, 'reorder', null, {
+                  order: [first, second],
+                  expectedOrder: [],
+                })
+              ).outcome,
+              'conflict',
+            );
+            const replacement = randomUUID();
+            await command(owner, 'init', replacement, {
+              ...photo,
+              replaceId: second,
+            });
+            const final = await finishPhoto(replacement);
+            assert.equal(final.photoCount, 2);
+            assert.equal(final.items[0].id, replacement);
+            assert.equal(
+              (await command(owner, 'preview', second)).outcome,
+              'denied',
+            );
+            const movie = randomUUID();
+            assert.equal(
+              (await command(owner, 'init', movie, video)).selected.state,
+              'pending',
+            );
+            assert.equal(
+              (await command(owner, 'init', randomUUID(), video)).outcome,
+              'conflict',
+            );
+            const pendingMovie = await command(owner, 'claim', movie);
+            assert.equal(
+              (
+                await command(owner, 'complete', movie, {
+                  attemptId: pendingMovie.selected.attempt_id,
+                  width: 600,
+                  height: 400,
+                  bytes: 1000,
+                  durationMs: 4999,
+                })
+              ).outcome,
+              'invalid',
+            );
+            await command(owner, 'reject', movie, {
+              attemptId: pendingMovie.selected.attempt_id,
+            });
+            assert.equal(
+              (await command(owner, 'delete', first)).mediaComplete,
+              false,
+            );
+            await client.query(`
+            RESET ROLE;
+            UPDATE ibeseech.profile_media SET expires_at=statement_timestamp()-interval '5 minutes';
+            UPDATE ibeseech.profile_media_attempts SET deadline=statement_timestamp()-interval '5 minutes';
+            SET ROLE ibeseech_runtime;
+          `);
+            const gc = (
+              await client.query(
+                'SELECT ibeseech.profile_media_cleanup() AS jobs',
+              )
+            ).rows[0].jobs;
+            assert.ok(gc.originals.includes(movie));
+            assert.ok(
+              gc.derivatives.includes(pendingMovie.selected.attempt_id),
+            );
+            assert.ok(!gc.derivatives.includes(final.selected.attempt_id));
+            for (let count = 0; count < 9; count++) {
+              assert.equal(
+                (await command(owner, 'init', randomUUID(), photo)).outcome,
+                'ok',
+              );
+            }
+            assert.equal(
+              (await command(owner, 'init', randomUUID(), photo)).outcome,
+              'conflict',
+            );
+            for (let count = 0; count < 10; count++) {
+              assert.equal(
+                (
+                  await command(other, 'init', randomUUID(), {
+                    ...photo,
+                    bytes: 15_000_000,
+                  })
+                ).outcome,
+                'ok',
+              );
+            }
+            assert.equal(
+              (
+                await command(other, 'init', randomUUID(), {
+                  ...video,
+                  bytes: 25_000_000,
+                })
+              ).outcome,
+              'conflict',
             );
           } finally {
             await client.end();

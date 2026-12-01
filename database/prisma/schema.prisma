@@ -70,6 +70,7 @@ model MemberProfile {
   preferences      DatingPreferences?
   datingLocation   DatingLocation?
   preferenceWrites DatingPreferenceWrite[]
+  media            ProfileMedia[]
 
   @@map("member_profiles")
   @@schema("ibeseech")
@@ -140,6 +141,44 @@ model DatingPreferenceWrite {
 
   @@id([profileId, operationId])
   @@map("dating_preference_writes")
+  @@schema("ibeseech")
+}
+
+model ProfileMedia {
+  id              String                @id @db.Uuid
+  profileId       String                @map("profile_id") @db.Uuid
+  profile         MemberProfile         @relation(fields: [profileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  kind            String
+  originalMime    String                @map("original_mime")
+  declaredBytes   Int                   @map("declared_bytes")
+  replaceId       String?               @map("replace_id") @db.Uuid
+  replaced        ProfileMedia?         @relation("media_replacement", fields: [replaceId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  replacements    ProfileMedia[]        @relation("media_replacement")
+  position        Int?
+  state           String
+  expiresAt       DateTime              @map("expires_at") @db.Timestamptz(6)
+  originalCleaned Boolean               @default(false) @map("original_cleaned")
+  attemptId       String?               @map("attempt_id") @db.Uuid
+  width           Int?
+  height          Int?
+  durationMs      Int?                  @map("duration_ms")
+  processedBytes  Int?                  @map("processed_bytes")
+  createdAt       DateTime              @default(dbgenerated("statement_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  attempts        ProfileMediaAttempt[]
+
+  @@index([profileId, kind, state], map: "profile_media_owner_idx")
+  @@map("profile_media")
+  @@schema("ibeseech")
+}
+
+model ProfileMediaAttempt {
+  id       String       @id @db.Uuid
+  mediaId  String       @map("media_id") @db.Uuid
+  media    ProfileMedia @relation(fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  deadline DateTime     @db.Timestamptz(6)
+  cleaned  Boolean      @default(false)
+
+  @@map("profile_media_attempts")
   @@schema("ibeseech")
 }
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_media_title">Fotos e vídeo de perfil</string>
+    <string name="profile_media_notice">Adicione pelo menos duas fotos. Você também pode adicionar um vídeo de 5 a 10 segundos.</string>
+    <string name="profile_media_progress">Fotos obrigatórias prontas: %1$d/%2$d</string>
+    <string name="profile_media_review_pending">Sua mídia está pronta para revisão do perfil. A verificação é uma etapa separada.</string>
+    <string name="profile_media_gallery">Escolher uma foto</string>
+    <string name="profile_media_camera">Tirar uma foto</string>
+    <string name="profile_media_video">Escolher um vídeo</string>
+    <string name="profile_media_video_label">Vídeo de perfil</string>
+    <string name="profile_media_primary">Foto principal</string>
+    <string name="profile_media_photo">Foto de perfil</string>
+    <string name="profile_media_preview">Prévia</string>
+    <string name="profile_media_replace">Substituir</string>
+    <string name="profile_media_make_primary">Definir como principal</string>
+    <string name="profile_media_move_up">Mover para cima</string>
+    <string name="profile_media_move_down">Mover para baixo</string>
+    <string name="profile_media_processing">Processando mídia…</string>
+    <string name="profile_media_pending">Envio pendente</string>
+    <string name="profile_media_check">Verificar envio</string>
+    <string name="profile_media_resume">Retomar com o arquivo original</string>
+    <string name="profile_media_invalid">Não foi possível usar este arquivo. Confira o formato, o tamanho ou a duração.</string>
+    <string name="profile_media_remove">Remover</string>
+    <string name="profile_media_remove_confirm">Remover este item do perfil?</string>
+    <string name="profile_media_cancel">Cancelar</string>
+    <string name="profile_media_close">Fechar</string>
+    <string name="profile_media_upload">Enviar</string>
+    <string name="profile_media_crop">Recortar em quadrado</string>
+</resources>

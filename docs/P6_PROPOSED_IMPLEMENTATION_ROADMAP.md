@@ -13,7 +13,7 @@ P6 is In Progress under D214 and D215. Group A is Completed under D216. Preserve
 
 ## Proposed tasks and groups
 
-T001 and T002 are Completed under D216 after the D092 corrective review. T003 and T004 are registered under D217 after the verified closure push. T003 passed local validation before T004 began. Group C remains unregistered.
+T001 and T002 are Completed under D216 after the D092 corrective review. T003 and T004 are registered under D217 after the verified closure push. T003 passed local validation before T004 began. Both Group B tasks are Awaiting Review. Group C remains unregistered.
 
 | Group | Proposed task | Deliverable and local acceptance |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Recommend **Group A** first under D118/D199, T001 then T002. It creates the priv
 
 - T003 covers preferences and foreground location across Android and the backend. Use a configurable five-mile minimum and five-mile adjustment increments, a 25-mile default and a 200-mile maximum, with miles and kilometers. Support approximate permissions, manual city fallback, location refresh and resumable edits. Keep device location, dating location, radius, selected discovery location and Hot Match region separate. Use synthetic PostGIS fixtures and keep exact coordinates private. Review precision, freshness, retention and anti-triangulation under OD-015 and OD-016. The 15-minute routine refresh and roughly one-mile movement threshold are proposals.
 - T004 covers local and private Supabase Storage adapters, short-lived access, validation, compression, quarantine, moderation states, quota and cleanup. Collect media last. Retain the two-to-ten-photo range, 15 MB original maximum and 200–500 KB compressed target, with an aspect-preserving 1080p target ceiling. Retain one optional 5–10 second video, a 25 MB original maximum, and 720p at a 2–3 MB compressed target. Keep limits centrally configurable and preserve separate location, photo, verification and final-review gates.
-- The consolidated Development proposal covers both migrations, PostGIS, private storage and credentials, D189 configuration synchronization, processing resources, rollback and physical Android validation. The candidate stays at Backend Version 1, Build 1. Hosted deployment and provisioning require separate authorization.
+- The consolidated Development proposal covers both migrations, PostGIS, private storage and credentials, D189 configuration synchronization, processing resources, rollback and physical Android validation. The candidate stays at Backend Version 1, Build 1. Hosted deployment and provisioning require separate authorization. [Consolidated Development proposal](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md)
 
 ## Implementation contracts
 

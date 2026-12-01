@@ -583,3 +583,51 @@ test('tracked example validates for local startup with credentials blank and no 
   assert.equal(result.readSupabaseServer().status, 'unavailable');
   assert.equal(result.readPrivateGatewayPath().status, 'unavailable');
 });
+
+test('profile media configuration denies cross-environment and cross-project storage', () => {
+  const fixture = {
+    PROFILE_MEDIA_STORAGE: 'local',
+    PROFILE_MEDIA_S3_ENDPOINT: 'http://127.0.0.1:9123',
+    PROFILE_MEDIA_S3_REGION: 'us-east-1',
+    PROFILE_MEDIA_S3_BUCKET: 'fixture-private',
+    PROFILE_MEDIA_S3_ACCESS_KEY_ID: 'fixture-key-id-only',
+    PROFILE_MEDIA_S3_SECRET_ACCESS_KEY: 'synthetic-placeholder-only-value',
+  };
+  assert.equal(ready().readProfileMedia, undefined);
+  assert.equal(
+    ready({ ...local, ...fixture }).readProfileMedia?.().mode,
+    'local',
+  );
+  assert.equal(
+    ready({ ...production, ...fixture }).readProfileMedia,
+    undefined,
+  );
+  assert.equal(
+    ready({
+      ...local,
+      ...fixture,
+      PROFILE_MEDIA_S3_ENDPOINT: 'http://private.invalid:9123',
+    }).readProfileMedia,
+    undefined,
+  );
+  const hosted = {
+    ...local,
+    ...fixture,
+    APP_ENV: 'development',
+    SUPABASE_URL: 'https://fixture.supabase.co',
+    PROFILE_MEDIA_STORAGE: 'supabase',
+    PROFILE_MEDIA_S3_ENDPOINT:
+      'https://fixture.storage.supabase.co/storage/v1/s3',
+  };
+  assert.equal(ready(hosted).readProfileMedia?.().mode, 'supabase');
+  assert.equal(
+    ready({ ...hosted, SUPABASE_URL: 'https://other.supabase.co' })
+      .readProfileMedia,
+    undefined,
+  );
+  assert.equal(
+    ready({ ...hosted, PROFILE_MEDIA_S3_SECRET_ACCESS_KEY: '' })
+      .readProfileMedia,
+    undefined,
+  );
+});

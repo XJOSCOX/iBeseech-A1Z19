@@ -13,6 +13,10 @@ import type { EnvironmentInput } from '@ibeseech/configuration/server';
 import { setTimeout as wait } from 'node:timers/promises';
 import { ApplicationError } from '../common/errors/application-error.js';
 import {
+  parseMediaCommand,
+  type ProfileMedia,
+} from '../media/profile-media.js';
+import {
   authEmail,
   effectiveAvailability,
   passwordCreationIssues,
@@ -48,6 +52,7 @@ export interface AuthenticationOptions {
   readonly sharedDevelopmentBudget?: true;
   readonly limits?: AuthRequestLimits;
   readonly onboarding?: OnboardingDrafts;
+  readonly profileMedia?: ProfileMedia;
 }
 
 export interface IsolatedAuthenticationOptions {
@@ -477,6 +482,42 @@ export class AuthController {
           owner,
           parseDatingPreferenceMutation(body),
         );
+      },
+      true,
+    );
+  }
+
+  @Get('onboarding/media')
+  media(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute('onboarding', request, reply, async () => {
+      const owner = await this.sessions().onboardingOwner(bearer(request));
+      this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+      if (!this.options.profileMedia)
+        throw new ApplicationError('RESOURCE_NOT_FOUND');
+      return this.options.profileMedia.access(owner);
+    });
+  }
+
+  @Post('onboarding/media')
+  @HttpCode(200)
+  commandMedia(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'onboarding',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+        if (!this.options.profileMedia)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.profileMedia.access(owner, parseMediaCommand(body));
       },
       true,
     );

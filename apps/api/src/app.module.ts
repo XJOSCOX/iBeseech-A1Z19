@@ -1,6 +1,9 @@
 import 'reflect-metadata';
 import { Module, type DynamicModule } from '@nestjs/common';
-import type { EnvironmentInput } from '@ibeseech/configuration/server';
+import {
+  parseServerConfiguration,
+  type EnvironmentInput,
+} from '@ibeseech/configuration/server';
 import type { BackendLogger } from './common/logging/backend-logger.js';
 import {
   API_CONFIGURATION,
@@ -22,6 +25,8 @@ import {
 
 import { authConfiguration } from './auth/auth-policy.js';
 import { createRuntimeAuthentication } from './auth/runtime-authentication.js';
+import { PROFILE_MEDIA, ProfileMedia } from './media/profile-media.js';
+import { S3MediaStorage } from './media/s3-media-storage.js';
 import {
   createIngressDiagnostics,
   INGRESS_DIAGNOSTICS,
@@ -46,6 +51,13 @@ export class AppModule {
         ? authentication
         : undefined;
     const database = DatabaseModule.configure(connect, logger);
+    const parsed = parseServerConfiguration(runtimeInput);
+    const mediaOptions =
+      parsed.status === 'ready' &&
+      !parsed.availability.emergencyWritesOff &&
+      parsed.application.environment === configuration.environment
+        ? parsed.readProfileMedia?.()
+        : undefined;
     const ingressDiagnostics =
       configuration.environment === 'development' &&
       configuration.listenerHost === '0.0.0.0'
@@ -69,23 +81,40 @@ export class AppModule {
           useValue: versionPayload(configuration, runtimeInput),
         },
         {
-          provide: AUTHENTICATION,
+          provide: PROFILE_MEDIA,
           inject: [DatabaseService],
           useFactory: (service: DatabaseService) =>
-            isolated
-              ? {
-                  policy: authConfiguration(isolated.configuration),
-                  sessions: isolated.sessions,
-                  registration: isolated.registration,
-                  onboarding: new OnboardingDrafts(() => service.client),
-                }
-              : createRuntimeAuthentication(
-                  configuration,
-                  runtimeInput,
+            mediaOptions
+              ? new ProfileMedia(
                   () => service.client,
-                  undefined,
-                  logger,
-                ),
+                  new S3MediaStorage(mediaOptions),
+                )
+              : null,
+        },
+        {
+          provide: AUTHENTICATION,
+          inject: [DatabaseService, PROFILE_MEDIA],
+          useFactory: (
+            service: DatabaseService,
+            profileMedia: ProfileMedia | null,
+          ) =>
+            Object.assign(
+              isolated
+                ? {
+                    policy: authConfiguration(isolated.configuration),
+                    sessions: isolated.sessions,
+                    registration: isolated.registration,
+                    onboarding: new OnboardingDrafts(() => service.client),
+                  }
+                : createRuntimeAuthentication(
+                    configuration,
+                    runtimeInput,
+                    () => service.client,
+                    undefined,
+                    logger,
+                  ),
+              { profileMedia: profileMedia ?? undefined },
+            ),
         },
       ],
       exports: [API_CONFIGURATION],

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_media_title">Foto ak videyo pwofil</string>
+    <string name="profile_media_notice">Ajoute omwen de foto. Ou kapab ajoute yon videyo ki dire 5–10 segonn tou.</string>
+    <string name="profile_media_progress">Foto obligatwa pare: %1$d/%2$d</string>
+    <string name="profile_media_review_pending">Medya ou pare pou revizyon pwofil. Verifikasyon se yon etap apa.</string>
+    <string name="profile_media_gallery">Chwazi yon foto</string>
+    <string name="profile_media_camera">Pran yon foto</string>
+    <string name="profile_media_video">Chwazi yon videyo</string>
+    <string name="profile_media_video_label">Videyo pwofil</string>
+    <string name="profile_media_primary">Foto prensipal</string>
+    <string name="profile_media_photo">Foto pwofil</string>
+    <string name="profile_media_preview">Aperçu</string>
+    <string name="profile_media_replace">Ranplase</string>
+    <string name="profile_media_make_primary">Mete kòm prensipal</string>
+    <string name="profile_media_move_up">Monte</string>
+    <string name="profile_media_move_down">Desann</string>
+    <string name="profile_media_processing">Ap trete medya…</string>
+    <string name="profile_media_pending">Transfè annatant</string>
+    <string name="profile_media_check">Tcheke transfè a</string>
+    <string name="profile_media_resume">Kontinye ak fichye orijinal la</string>
+    <string name="profile_media_invalid">Fichye sa a pa ka sèvi. Tcheke fòma, gwosè oswa dire li.</string>
+    <string name="profile_media_remove">Retire</string>
+    <string name="profile_media_remove_confirm">Retire eleman sa a nan pwofil ou?</string>
+    <string name="profile_media_cancel">Anile</string>
+    <string name="profile_media_close">Fèmen</string>
+    <string name="profile_media_upload">Voye</string>
+    <string name="profile_media_crop">Koupe an kare</string>
+</resources>

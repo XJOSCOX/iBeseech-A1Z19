@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_media_title">Profielfoto’s en video</string>
+    <string name="profile_media_notice">Voeg minstens twee foto’s toe. Je kunt ook één video van 5–10 seconden toevoegen.</string>
+    <string name="profile_media_progress">Vereiste foto’s klaar: %1$d/%2$d</string>
+    <string name="profile_media_review_pending">Je media zijn klaar voor profielcontrole. Verificatie is een afzonderlijke stap.</string>
+    <string name="profile_media_gallery">Kies een foto</string>
+    <string name="profile_media_camera">Maak een foto</string>
+    <string name="profile_media_video">Kies een video</string>
+    <string name="profile_media_video_label">Profielvideo</string>
+    <string name="profile_media_primary">Hoofdfoto</string>
+    <string name="profile_media_photo">Profielfoto</string>
+    <string name="profile_media_preview">Voorbeeld</string>
+    <string name="profile_media_replace">Vervangen</string>
+    <string name="profile_media_make_primary">Instellen als hoofdfoto</string>
+    <string name="profile_media_move_up">Omhoog</string>
+    <string name="profile_media_move_down">Omlaag</string>
+    <string name="profile_media_processing">Media verwerken…</string>
+    <string name="profile_media_pending">Upload in afwachting</string>
+    <string name="profile_media_check">Upload controleren</string>
+    <string name="profile_media_resume">Doorgaan met origineel bestand</string>
+    <string name="profile_media_invalid">Dit bestand kan niet worden gebruikt. Controleer het formaat, de grootte of de duur.</string>
+    <string name="profile_media_remove">Verwijderen</string>
+    <string name="profile_media_remove_confirm">Dit item uit je profiel verwijderen?</string>
+    <string name="profile_media_cancel">Annuleren</string>
+    <string name="profile_media_close">Sluiten</string>
+    <string name="profile_media_upload">Uploaden</string>
+    <string name="profile_media_crop">Vierkant bijsnijden</string>
+</resources>

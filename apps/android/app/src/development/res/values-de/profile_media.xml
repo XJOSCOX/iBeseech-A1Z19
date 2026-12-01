@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_media_title">Profilfotos und Video</string>
+    <string name="profile_media_notice">Füge mindestens zwei Fotos hinzu. Du kannst auch ein Video von 5–10 Sekunden hinzufügen.</string>
+    <string name="profile_media_progress">Erforderliche Fotos bereit: %1$d/%2$d</string>
+    <string name="profile_media_review_pending">Deine Medien sind zur Profilprüfung bereit. Die Verifizierung ist ein eigener Schritt.</string>
+    <string name="profile_media_gallery">Foto auswählen</string>
+    <string name="profile_media_camera">Foto aufnehmen</string>
+    <string name="profile_media_video">Video auswählen</string>
+    <string name="profile_media_video_label">Profilvideo</string>
+    <string name="profile_media_primary">Hauptfoto</string>
+    <string name="profile_media_photo">Profilfoto</string>
+    <string name="profile_media_preview">Vorschau</string>
+    <string name="profile_media_replace">Ersetzen</string>
+    <string name="profile_media_make_primary">Als Hauptfoto festlegen</string>
+    <string name="profile_media_move_up">Nach oben</string>
+    <string name="profile_media_move_down">Nach unten</string>
+    <string name="profile_media_processing">Medien werden verarbeitet…</string>
+    <string name="profile_media_pending">Upload ausstehend</string>
+    <string name="profile_media_check">Upload prüfen</string>
+    <string name="profile_media_resume">Mit Originaldatei fortfahren</string>
+    <string name="profile_media_invalid">Diese Datei konnte nicht verwendet werden. Prüfe Format, Größe oder Dauer.</string>
+    <string name="profile_media_remove">Entfernen</string>
+    <string name="profile_media_remove_confirm">Dieses Element aus deinem Profil entfernen?</string>
+    <string name="profile_media_cancel">Abbrechen</string>
+    <string name="profile_media_close">Schließen</string>
+    <string name="profile_media_upload">Hochladen</string>
+    <string name="profile_media_crop">Quadratisch zuschneiden</string>
+</resources>

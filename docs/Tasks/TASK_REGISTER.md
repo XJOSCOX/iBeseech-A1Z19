@@ -11,7 +11,7 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Active tasks | 2 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 2 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 48 |
 
@@ -75,7 +75,7 @@ Overall task completion is **96%** (48 of 50 registered tasks). P4 is 100% compl
 | P6 | Profile foundation | P6-T001 | Private Profile and Release Identification | 1 | D214 roadmap approval | Completed | [Task](Completed/P6-T001.md) | D215 | Private drafts, eligibility and version endpoint | 135 backend, 23 database/browser and 11 authorization checks passed | ChatGPT accepted corrective diff at 883eb824b1519d63a0c7297993f6da5fabac16cf. | Explicit, D216 | 2026-11-30 | T002 prerequisite passed. |
 | P6 | Android onboarding | P6-T002 | Android Resumable Onboarding | 2 | Passing T001 validation | Completed | [Task](Completed/P6-T002.md) | D215 | Android onboarding integration | 84 JVM and 32 emulator tests passed after correction. Lint and ktlint passed. | ChatGPT accepted corrective diff at 883eb824b1519d63a0c7297993f6da5fabac16cf. | Explicit, D216 | 2026-11-30 | D217 authorizes Group B after verified closure. Later groups remain unregistered. |
 | P6 | Dating preferences and location | P6-T003 | Dating Preferences and Foreground Location | 3 | Verified Group A closure at c7284ba | Awaiting Review | [Task](In%20Progress/P6-T003.md) | D217 | Local PostGIS, preference policy and Android location | 136 backend, 24 database/browser, 86 Android JVM and 33 emulator checks passed. | Pending | Pending | — | Synthetic locations pending OD-015 and OD-016. |
-| P6 | Profile media | P6-T004 | Profile Photos and Video | 4 | Passing T003 validation | In Progress | [Task](In%20Progress/P6-T004.md) | D217 | Private media pipeline and final Android collection stage | Pending | Pending | Pending | — | No hosted storage provisioning. |
+| P6 | Profile media | P6-T004 | Profile Photos and Video | 4 | Passing T003 validation at 9f1cf04 | Awaiting Review | [Task](In%20Progress/P6-T004.md) | D217 | Private media pipeline and final Android collection stage | 139 backend, 25 database/browser, 11 authorization, 87 JVM and 34 emulator checks passed. Private object store fixture passed. | Pending | Pending | — | No hosted storage provisioning. |
 
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.

@@ -176,6 +176,16 @@ internal class EntrySessions(
             }
         }
 
+    suspend fun profileMedia(
+        expectedSessionId: String,
+        mutation: MediaMutation?,
+    ): ProfileMediaSnapshot =
+        onboardingAccess(expectedSessionId) { access ->
+            api.profileMedia(access, mutation).also {
+                if (!it.valid()) throw AuthException(AuthFailure.Unavailable)
+            }
+        }
+
     private suspend fun <T> onboardingAccess(
         expectedSessionId: String,
         action: (String) -> T,

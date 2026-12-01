@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_media_title">Foto e video del profilo</string>
+    <string name="profile_media_notice">Aggiungi almeno due foto. Puoi anche aggiungere un video di 5–10 secondi.</string>
+    <string name="profile_media_progress">Foto richieste pronte: %1$d/%2$d</string>
+    <string name="profile_media_review_pending">I contenuti sono pronti per la revisione del profilo. La verifica è un passaggio separato.</string>
+    <string name="profile_media_gallery">Scegli una foto</string>
+    <string name="profile_media_camera">Scatta una foto</string>
+    <string name="profile_media_video">Scegli un video</string>
+    <string name="profile_media_video_label">Video del profilo</string>
+    <string name="profile_media_primary">Foto principale</string>
+    <string name="profile_media_photo">Foto del profilo</string>
+    <string name="profile_media_preview">Anteprima</string>
+    <string name="profile_media_replace">Sostituisci</string>
+    <string name="profile_media_make_primary">Imposta come principale</string>
+    <string name="profile_media_move_up">Sposta su</string>
+    <string name="profile_media_move_down">Sposta giù</string>
+    <string name="profile_media_processing">Elaborazione del contenuto…</string>
+    <string name="profile_media_pending">Caricamento in sospeso</string>
+    <string name="profile_media_check">Controlla caricamento</string>
+    <string name="profile_media_resume">Riprendi con il file originale</string>
+    <string name="profile_media_invalid">Impossibile usare questo file. Controlla formato, dimensione o durata.</string>
+    <string name="profile_media_remove">Rimuovi</string>
+    <string name="profile_media_remove_confirm">Rimuovere questo elemento dal profilo?</string>
+    <string name="profile_media_cancel">Annulla</string>
+    <string name="profile_media_close">Chiudi</string>
+    <string name="profile_media_upload">Carica</string>
+    <string name="profile_media_crop">Ritaglia in quadrato</string>
+</resources>

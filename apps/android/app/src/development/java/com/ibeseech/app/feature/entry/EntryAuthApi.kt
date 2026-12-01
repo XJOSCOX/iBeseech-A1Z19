@@ -171,6 +171,11 @@ internal interface EntryAuthApi {
         mutation: DatingPreferenceMutation?,
     ): DatingPreferences = throw AuthException(AuthFailure.Unavailable)
 
+    fun profileMedia(
+        access: String,
+        mutation: MediaMutation?,
+    ): ProfileMediaSnapshot = throw AuthException(AuthFailure.Unavailable)
+
     fun saveOnboarding(
         access: String,
         mutation: OnboardingMutation,
@@ -255,6 +260,11 @@ internal class HttpEntryAuthApi(
         access: String,
         mutation: DatingPreferenceMutation?,
     ): DatingPreferences = decode(request("onboarding/preferences", body = mutation?.let { json.encodeToString(it) }, access = access))
+
+    override fun profileMedia(
+        access: String,
+        mutation: MediaMutation?,
+    ): ProfileMediaSnapshot = decode(request("onboarding/media", body = mutation?.let { json.encodeToString(it) }, access = access))
 
     override fun saveOnboarding(
         access: String,

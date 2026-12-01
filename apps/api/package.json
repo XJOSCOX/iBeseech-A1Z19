@@ -12,6 +12,8 @@
     "test": "npm run build && node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1181.0",
+    "@aws-sdk/s3-request-presigner": "3.1181.0",
     "@ibeseech/configuration": "0.0.0",
     "@ibeseech/database": "0.0.0",
     "@nestjs/common": "11.2.12",
