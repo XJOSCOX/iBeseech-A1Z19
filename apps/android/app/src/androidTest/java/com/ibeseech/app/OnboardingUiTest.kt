@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -111,7 +112,7 @@ class OnboardingUiTest {
         compose.onNodeWithText("Other").performScrollTo().performClick()
         compose.onNodeWithText("Other").assertIsSelected()
         compose.onNodeWithText("English").performScrollTo().assertIsSelected()
-        compose.onNodeWithTag("onboarding-next").performClick()
+        compose.onNode(hasTestTag("onboarding-next") and hasText("Next")).performClick()
         compose.waitUntil(10_000) { editor.field == null && editor.draft?.answers?.get("languages") == "lang_en,other" }
     }
 

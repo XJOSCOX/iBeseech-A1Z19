@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,21 +78,19 @@ internal fun OnboardingHeightAnswer(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact, Alignment.CenterHorizontally)) {
-            FilterChip(
+            OnboardingChoiceChip(
                 selected = imperial,
                 onClick = { changeUnit(true) },
-                label = { Text(stringResource(R.string.onboarding_height_imperial)) },
+                label = stringResource(R.string.onboarding_height_imperial),
                 enabled = enabled,
-                shape = entryControlShape,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
             )
-            FilterChip(
+            OnboardingChoiceChip(
                 selected = !imperial,
                 onClick = { changeUnit(false) },
-                label = { Text(stringResource(R.string.onboarding_height_metric)) },
+                label = stringResource(R.string.onboarding_height_metric),
                 enabled = enabled,
-                shape = entryControlShape,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
             )
         }
         Row(

@@ -26,7 +26,7 @@ Religion, relationship structure, education level, school or university, occupat
 
 D230 uses one-tap choices for smoking, children and future family plans. Languages and interests and hobbies offer scrollable lists with multiple selections and an Other choice. Height accepts numeric feet and inches or centimeters. US device locales start with feet and inches and other locales start with centimeters. Members can switch units while editing. Both displays use the same saved whole-centimeter value. These fields retain Skip and their existing disclosure controls.
 
-D231 adds one-tap drinking choices for Never, Sometimes and Regularly. Religion and languages use two columns when the available width and font size allow, with a compact scrolling column in tighter layouts. All choices and optional skips remain available. Onboarding questions with a Next arrow center it below the answer controls.
+D231 adds one-tap drinking choices for Never, Sometimes and Regularly. Religion, languages and interests use two columns when the available width and font size allow, with a compact scrolling column in tighter layouts. Selected answers use a checkmark and an outline in the existing theme accent. All choices and optional skips remain available. Questions that need explicit advancement show a labeled Next button below the answer controls.
 
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 

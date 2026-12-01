@@ -2,19 +2,19 @@ package com.ibeseech.app.feature.entry
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,12 +23,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +42,7 @@ import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.components.LoadingIndicator
+import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -214,7 +216,9 @@ internal fun OnboardingScreen(
                         Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        if (field.multiple) OnboardingNext(canAdvance, ::next)
+                        if (field.multiple) {
+                            OnboardingNext(canAdvance, ::next, Modifier.padding(top = DesignTokens.compact))
+                        }
                         FoundationTextButton(
                             stringResource(R.string.onboarding_skip),
                             { scope.launch { if (editor.field == field) editor.save(move = 1, skip = true) } },
@@ -430,36 +434,66 @@ private fun OnboardingChoices(
     onChoice: (String) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val compactList = field.key == "religion" || field.key == "languages"
+        val compactList = field.key == "religion" || field.multiple
         val gridFits = maxWidth >= 320.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = if (compactList && gridFits) 2 else 1
-        val rowSpacing = if (compactList) 0.dp else DesignTokens.compact
-        Column(verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
             for (row in field.options.chunked(columns)) {
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
                     for (option in row) {
-                        FilterChip(
+                        OnboardingChoiceChip(
+                            label = onboardingChoiceLabel(option),
                             selected = option in selections,
                             onClick = { onChoice(option) },
-                            label = {
-                                Text(
-                                    onboardingChoiceLabel(option),
-                                    Modifier.fillMaxWidth(),
-                                    textAlign = TextAlign.Center,
-                                )
-                            },
-                            modifier = Modifier.weight(1f).heightIn(min = DesignTokens.touchTarget),
+                            modifier = Modifier.weight(1f),
                             enabled = enabled,
-                            shape = entryControlShape,
                         )
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+internal fun OnboardingChoiceChip(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = DesignTokens.touchTarget),
+        shape = MaterialTheme.shapes.small,
+        colors =
+            FilterChipDefaults.filterChipColors(
+                selectedContainerColor = Color.Transparent,
+                disabledSelectedContainerColor = Color.Transparent,
+                selectedLabelColor = colors.primary,
+                selectedLeadingIconColor = colors.primary,
+            ),
+        border =
+            FilterChipDefaults.filterChipBorder(
+                enabled = enabled,
+                selected = selected,
+                selectedBorderColor = colors.primary,
+                selectedBorderWidth = 1.dp,
+            ),
+        leadingIcon = {
+            Box(Modifier.size(DesignTokens.iconSize), contentAlignment = Alignment.Center) {
+                if (selected) Text("✓", Modifier.clearAndSetSemantics {})
+            }
+        },
+        label = { Text(label) },
+    )
 }
 
 @Composable
@@ -505,16 +539,11 @@ internal fun OnboardingNext(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(
-        onClick = onClick,
+    PrimaryButton(
+        stringResource(R.string.entry_login_next),
+        onClick,
+        modifier.fillMaxWidth().testTag("onboarding-next"),
         enabled = enabled,
-        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-        modifier = modifier.size(DesignTokens.touchTarget).testTag("onboarding-next"),
-    ) {
-        Icon(
-            painterResource(R.drawable.entry_chevron_end),
-            contentDescription = stringResource(R.string.entry_login_next),
-            modifier = Modifier.size(DesignTokens.iconSize),
-        )
-    }
+        shape = MaterialTheme.shapes.small,
+    )
 }
