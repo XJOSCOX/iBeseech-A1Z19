@@ -1,6 +1,7 @@
 package com.ibeseech.app
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -22,11 +23,24 @@ class ProfilePrivacyUiTest {
 
     @Test
     fun pauseAndOptionalFieldsAreReflectedInPrivatePreview() {
-        var server = ProfilePrivacy(1, 0, "standard", false, false, emptySet(), listOf("occupation"), emptyMap(), false)
+        val prompts = (1..5).map { "prompt$it" }.toSet()
+        var server =
+            ProfilePrivacy(
+                1,
+                0,
+                "standard",
+                false,
+                false,
+                prompts + setOf("languages", "height"),
+                listOf("occupation", "languages", "height") + prompts,
+                mapOf("languages" to "lang_en", "height" to "175 cm", "firstName" to "Fixture Name") +
+                    prompts.associateWith { "Saved prompt" },
+                false,
+            )
         val editor =
             ProfilePrivacyEditor { change ->
                 if (change != null) {
-                    val preview = if ("occupation" in change.shown) mapOf("occupation" to "Fixture role") else emptyMap()
+                    val preview = server.preview + if ("occupation" in change.shown) mapOf("occupation" to "Fixture role") else emptyMap()
                     server =
                         server.copy(
                             revision = server.revision + 1,
@@ -44,6 +58,7 @@ class ProfilePrivacyUiTest {
                 IbeseechTheme(dark = true) { ProfilePrivacyScreen(editor) {} }
             }
         }
+        compose.onNodeWithText("Profile prompt", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Matches only").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("Verified only").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.runOnIdle {
@@ -54,6 +69,12 @@ class ProfilePrivacyUiTest {
         compose.onNodeWithText("Resume profile").assertExists()
         compose.onNodeWithText("Occupation").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("Profile preview").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        compose.onNodeWithText("Fixture role").assertExists()
+        val positions =
+            listOf("Fixture Name", "175 cm", "English", "Fixture role").map {
+                compose.onNodeWithText(it).getUnclippedBoundsInRoot().top
+            }
+        assertTrue(positions.zipWithNext().all { (above, below) -> above < below })
+        compose.onNodeWithText("Saved prompt").assertDoesNotExist()
+        compose.runOnIdle { assertTrue(server.shown.containsAll(prompts)) }
     }
 }

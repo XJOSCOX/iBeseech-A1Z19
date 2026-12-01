@@ -26,4 +26,5 @@
     <string name="profile_privacy_approximate_distance">Distancia aproximada</string>
     <string name="dating_location_precise_explanation">Elige ubicación precisa o aproximada mientras la app está abierta. Tu ubicación exacta es privada y la ciudad que elijas se guarda por separado.</string>
     <string name="dating_location_precise_action">Usar ubicación precisa</string>
+    <string name="profile_privacy_done">Listo</string>
 </resources>

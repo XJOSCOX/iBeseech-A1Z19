@@ -26,4 +26,5 @@
     <string name="profile_privacy_approximate_distance">Distans apwoksimatif</string>
     <string name="dating_location_precise_explanation">Chwazi kote egzak oswa apwoksimatif pandan aplikasyon an louvri. Kote egzak ou rete prive, epi vil ou chwazi a rete separe.</string>
     <string name="dating_location_precise_action">Sèvi ak kote egzak</string>
+    <string name="profile_privacy_done">Fini</string>
 </resources>

@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 23);
+        assert.equal(migrations.length, 24);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -667,6 +667,9 @@ test(
               { children: 'arbitrary text' },
               { familyPlans: 'arbitrary text' },
               { height: '000 cm' },
+              { relationshipIntentions: '' },
+              { relationshipIntentions: 'marriage,marriage' },
+              { relationshipIntentions: 'marriage,unknown' },
               { languages: 'lang_en,lang_en' },
               { languages: 'lang_en,unknown' },
               { interests: 'music,' },
@@ -677,8 +680,29 @@ test(
                 'invalid',
               );
             }
-            let revision = 9;
+            const originalIntention = await call(
+              one,
+              one.account_id,
+              randomUUID(),
+              9,
+              {
+                relationshipIntentions: 'long_term',
+              },
+            );
+            assert.equal(
+              originalIntention.answers.relationshipIntentions,
+              'long_term',
+            );
+            assert.equal(
+              originalIntention.fields.find(
+                ({ key }) => key === 'relationshipIntentions',
+              ).multiple,
+              true,
+            );
+            let revision = 10;
             for (const [field, value] of Object.entries({
+              relationshipIntentions:
+                'marriage,life_partner,long_term,short_term,casual,friendship,exploring,undecided',
               smoking: 'never_smoke',
               drinking: 'drink_sometimes',
               children: 'have_children',

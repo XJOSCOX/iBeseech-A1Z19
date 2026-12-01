@@ -1,11 +1,19 @@
 package com.ibeseech.app.feature.entry
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,14 +22,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
@@ -59,14 +73,14 @@ internal data class ProfileReview(
     override fun toString() = "ProfileReview(redacted)"
 }
 
-internal enum class MemberPage { Dashboard, Details, Field, Photos, Preferences, Location, Privacy, Account }
+internal enum class MemberPage { Dashboard, Details, Field, ReviewField, Photos, Preferences, Location, Privacy, Account }
 
 @Composable
 internal fun ProfileReviewScreen(
     access: suspend (String?) -> ProfileReview,
     onBack: () -> Unit,
     onEdit: () -> Unit,
-    onEditRequired: (OnboardingDraft, String) -> Unit,
+    onEditField: (OnboardingDraft, String) -> Unit,
     onLocation: () -> Unit,
     onCompleted: () -> Unit,
     onRecheck: () -> Unit,
@@ -124,45 +138,96 @@ internal fun ProfileReviewScreen(
                 null
             },
     ) { compact ->
-        MemberHeading(R.string.member_profile_review, compact)
+        Text(
+            stringResource(R.string.member_profile_review),
+            Modifier.fillMaxWidth().semantics { heading() },
+            style = loginHeadingStyle(compact),
+            textAlign = TextAlign.Center,
+        )
         review?.let { snapshot ->
-            Text(stringResource(R.string.member_profile_photos, snapshot.photoCount, snapshot.minPhotos))
-            snapshot.datingCity?.let { city ->
-                Text(stringResource(R.string.dating_location_title), style = MaterialTheme.typography.titleSmall)
-                Text(deviceLocationLabel(city, snapshot.datingRegionCode))
+            val draft = snapshot.draft
+            val savedFields = draft.fields.visibleDetails(draft).filter { draft.answers[it.key] != null }
+            if (snapshot.missingRequired.isNotEmpty()) {
+                ProfileReviewGroup {
+                    Text(
+                        stringResource(R.string.member_profile_missing),
+                        Modifier.padding(DesignTokens.gap).semantics { heading() },
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    snapshot.missingRequired.forEach { key ->
+                        FoundationDivider()
+                        ProfileReviewRow(
+                            stringResource(checkNotNull(onboardingFieldLabels[key])),
+                            stringResource(R.string.onboarding_required),
+                            { onEditField(draft, key) },
+                            enabled = !busy,
+                            needsAttention = true,
+                        )
+                    }
+                }
             }
-            if (!snapshot.locationReady) {
-                Text(stringResource(R.string.member_profile_missing_location))
-                FoundationTextButton(
-                    stringResource(R.string.dating_location_title),
-                    onLocation,
-                    Modifier.testTag("member-fix-dating-location"),
+
+            val hasPhotos = snapshot.photoCount >= snapshot.minPhotos
+            val city = snapshot.datingCity
+            ProfileReviewGroup {
+                ProfileReviewRow(
+                    stringResource(R.string.onboarding_photos_section),
+                    if (hasPhotos) {
+                        pluralStringResource(R.plurals.member_profile_photos, snapshot.photoCount, snapshot.photoCount)
+                    } else {
+                        stringResource(R.string.profile_media_photo_minimum, snapshot.minPhotos)
+                    },
+                    leave,
+                    Modifier.testTag("member-review-photos"),
                     enabled = !busy,
+                    needsAttention = !hasPhotos,
+                )
+                FoundationDivider()
+                ProfileReviewRow(
+                    stringResource(R.string.dating_location_title),
+                    if (city != null) {
+                        deviceLocationLabel(city, snapshot.datingRegionCode)
+                    } else {
+                        stringResource(R.string.member_profile_missing_location)
+                    },
+                    onLocation,
+                    Modifier.testTag(if (city == null) "member-fix-dating-location" else "member-edit-dating-location"),
+                    enabled = !busy,
+                    needsAttention = city == null,
                 )
             }
-            if (snapshot.missingRequired.isNotEmpty()) {
-                Text(stringResource(R.string.member_profile_missing))
-                snapshot.missingRequired.forEach { key ->
-                    FoundationTextButton(
-                        stringResource(checkNotNull(onboardingFieldLabels[key])),
-                        { onEditRequired(snapshot.draft, key) },
+
+            val biography = savedFields.firstOrNull { isOnboardingBiographyField(it.key) }
+            if (biography != null) {
+                ProfileReviewGroup {
+                    ProfileReviewRow(
+                        stringResource(R.string.onboarding_biography),
+                        draft.answers.getValue(biography.key).orEmpty(),
+                        { onEditField(draft, biography.key) },
                         enabled = !busy,
                     )
                 }
             }
-            if (snapshot.photoCount < snapshot.minPhotos) {
-                Text(stringResource(R.string.profile_media_photo_minimum, snapshot.minPhotos))
-                FoundationTextButton(stringResource(R.string.onboarding_photos_section), leave, enabled = !busy)
-            }
-            FoundationTextButton(stringResource(R.string.member_profile_edit), onEdit, enabled = !busy)
-            FoundationDivider()
-            snapshot.draft.fields.visibleDetails(snapshot.draft).forEach { field ->
-                val answer = snapshot.draft.answers[field.key]
-                if (answer != null || field.required) {
-                    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                        Text(stringResource(checkNotNull(onboardingFieldLabels[field.key])), style = MaterialTheme.typography.titleSmall)
-                        Text(answer?.let { profileAnswer(field, it) } ?: stringResource(R.string.onboarding_required))
+
+            val about = savedFields.filterNot { isOnboardingBiographyField(it.key) || it.key in snapshot.missingRequired }
+            Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                Text(
+                    stringResource(R.string.onboarding_about_section),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                ProfileReviewGroup {
+                    about.forEach { field ->
+                        ProfileReviewRow(
+                            stringResource(checkNotNull(onboardingFieldLabels[field.key])),
+                            profileAnswer(field, draft.answers.getValue(field.key).orEmpty()),
+                            { onEditField(draft, field.key) },
+                            Modifier.testTag("member-review-field-" + field.key),
+                            enabled = !busy,
+                        )
+                        FoundationDivider()
                     }
+                    ProfileReviewRow(stringResource(R.string.member_profile_edit), null, onEdit, enabled = !busy)
                 }
             }
         }
@@ -172,6 +237,55 @@ internal fun ProfileReviewScreen(
                 if (error == AuthFailure.Denied || error == AuthFailure.SessionEnded) onRecheck() else scope.launch { load(null) }
             }, enabled = !busy)
         }
+    }
+}
+
+@Composable
+private fun ProfileReviewGroup(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(DesignTokens.borderWidth, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column { content() }
+    }
+}
+
+@Composable
+private fun ProfileReviewRow(
+    title: String,
+    detail: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean,
+    needsAttention: Boolean = false,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = DesignTokens.touchTarget)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.gap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (detail != null) {
+                Text(
+                    detail,
+                    color = if (needsAttention) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        Icon(
+            painterResource(R.drawable.entry_chevron_end),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
@@ -299,7 +413,7 @@ private fun MemberProfileError(error: AuthFailure) {
 private fun List<OnboardingField>.visibleDetails(draft: OnboardingDraft) =
     filter { field ->
         field.key in onboardingFieldLabels &&
-            !field.key.startsWith("prompt") && field.key !in setOf("preferredAgeRange", "preferredDistance") &&
+            !isOnboardingPromptField(field.key) && field.key !in setOf("preferredAgeRange", "preferredDistance") &&
             (field.key != "school" || draft.answers["educationLevel"] in field.educationLevels.orEmpty())
     }
 

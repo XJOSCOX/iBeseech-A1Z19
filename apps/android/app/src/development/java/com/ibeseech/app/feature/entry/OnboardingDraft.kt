@@ -160,8 +160,10 @@ private fun OnboardingField.acceptsChoice(answer: String): Boolean {
 }
 
 private val degreeChoices = listOf("associate", "bachelor", "master", "doctorate")
-private val deferredOnboardingFields =
-    setOf("preferredAgeRange", "preferredDistance", "prompt1", "prompt2", "prompt3", "prompt4", "prompt5")
+private val onboardingPromptFields = setOf("prompt1", "prompt2", "prompt3", "prompt4", "prompt5")
+private val deferredOnboardingFields = onboardingPromptFields + setOf("preferredAgeRange", "preferredDistance")
+
+internal fun isOnboardingPromptField(key: String): Boolean = key in onboardingPromptFields
 
 internal fun isOnboardingBiographyField(key: String?): Boolean = key == "biography"
 

@@ -384,13 +384,14 @@ internal fun LoginPreview(
                 MemberProfileDetails(onboarding, home, { memberPage = MemberPage.Field }, recheck)
             }
 
-            MemberPage.Field -> {
+            MemberPage.Field, MemberPage.ReviewField -> {
+                val returnTo = if (memberPage == MemberPage.ReviewField) home else details
                 OnboardingScreen(
                     onboarding,
-                    details,
+                    returnTo,
                     recheck,
                     scope = onboardingScope,
-                    onFieldSaved = details,
+                    onFieldSaved = returnTo,
                 )
             }
 
@@ -430,9 +431,9 @@ internal fun LoginPreview(
                 access = { token -> sessions.profileReview(expectedSessionId, token) },
                 onBack = { showProfileReview = false },
                 onEdit = { memberPage = MemberPage.Details },
-                onEditRequired = { draft, field ->
+                onEditField = { draft, field ->
                     onboarding.openField(field, draft)
-                    if (onboarding.field?.key == field) memberPage = MemberPage.Field
+                    if (onboarding.field?.key == field) memberPage = MemberPage.ReviewField
                 },
                 onLocation = { memberPage = MemberPage.Location },
                 onCompleted = {

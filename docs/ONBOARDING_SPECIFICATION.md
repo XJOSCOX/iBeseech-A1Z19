@@ -13,7 +13,7 @@ The opening sequence under D214 is:
 3. Date of birth.
 4. Dating preference (men, women or both).
 5. Religion.
-6. Relationship intentions.
+6. Relationship intentions. D244 allows one or more choices from the existing options.
 7. Education and optional school on one page when the level supports it.
 8. Occupation.
 9. Smoking habits.
@@ -34,7 +34,7 @@ D233 presents preferred age range and preferred distance as separate steps in th
 
 D235 permits opt-in precise foreground acquisition for internal resolution and distance. D243 preserves approximate permission and retires manual city search, override and stored manual selections. The member’s device-derived city or supported geographic region and saved radius appear before Photos. The radius preview shows coverage only. Member recommendations retain separate discovery eligibility and privacy gates.
 
-D236 revises the Android onboarding presentation. Biography follows Preferences and is the last question. Prompts are deferred and saved prompt answers are retained. The profile details confirmation leads to the device location step and then Photos. These steps have Back and omit questionnaire progress. The onboarding location step requests foreground permission and resolves the device city automatically. D243 retires the manual city contract and previously stored manual selections. Photos uses centered frames that grow with the selection and keeps per-photo preview, crop and upload. The final review and discovery requirements still apply.
+D236 revises the Android onboarding presentation. Biography follows Preferences and is the last question. Prompts are deferred and saved prompt answers are retained. D244 keeps them out of Android Profile Privacy and its private preview while preserving existing visibility choices. Privacy settings use shorter cards. The compact private preview starts with name, height and languages and has a top-right Done action that returns to the profile-details confirmation when opened during onboarding. The profile details confirmation leads to the device location step and then Photos. These steps have Back and omit questionnaire progress. The onboarding location step requests foreground permission and resolves the device city automatically. D243 retires the manual city contract and previously stored manual selections. Photos uses centered frames that grow with the selection and keeps per-photo preview, crop and upload. The final review and discovery requirements still apply.
 
 D243 replaces the earlier D237 manual override transition. Android distinguishes cooldown, permission denial and failure to obtain a usable fix. Members can retry and open permission settings. Foreground return refreshes stale device location when permitted.
 
@@ -65,7 +65,7 @@ Prevent underage participation.
 Prevent ordinary dating access before mandatory eligibility and verification requirements are satisfied.
 
 
-Under D242 and D243, **Review profile** follows Photos and identifies missing requirements with links back to the relevant screens. **Complete profile** checks mandatory answers, adult eligibility, a current device-derived location, the minimum number of processed photos and current legal acceptance against protected server data. A stale review must be refreshed before submitting. Completion persists across sessions and routes the member to the private dashboard. Location expiry does not revoke dashboard access. The dashboard provides profile, photo, dating preference, location, privacy and account settings access. Level 1 and discovery authorization remain separate.
+Under D242 and D243, **Review profile** follows Photos and identifies missing requirements with links back to the relevant screens. **Complete profile** checks mandatory answers, adult eligibility, a current device-derived location, the minimum number of processed photos and current legal acceptance against protected server data. A stale review must be refreshed before submitting. Completion persists across sessions and routes the member to the private dashboard. Location expiry does not revoke dashboard access. The dashboard provides profile, photo, dating preference, location, privacy and account settings access. Level 1 and discovery authorization remain separate. D244 organizes review into photos, dating location, biography and About. Members can open the relevant editor from the review and return to complete it.
 
 ## Location-based dating
 

@@ -3,7 +3,10 @@
     <string name="member_profile_review">Review profile</string>
     <string name="member_profile_complete">Complete profile</string>
     <string name="member_profile_edit">Edit profile</string>
-    <string name="member_profile_photos">Photos ready: %1$d · Minimum: %2$d</string>
+    <plurals name="member_profile_photos">
+        <item quantity="one">%d photo ready</item>
+        <item quantity="other">%d photos ready</item>
+    </plurals>
     <string name="member_profile_missing">Fill in the remaining required profile details.</string>
     <string name="member_dashboard">Dashboard</string>
     <string name="member_dashboard_ready">Your profile is complete.</string>

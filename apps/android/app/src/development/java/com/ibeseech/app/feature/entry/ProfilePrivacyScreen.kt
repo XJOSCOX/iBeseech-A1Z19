@@ -3,11 +3,13 @@ package com.ibeseech.app.feature.entry
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -38,6 +40,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -59,6 +62,9 @@ private val privacyFieldLabels =
             "city" to R.string.dating_location_title,
             "approximateDistance" to R.string.profile_privacy_approximate_distance,
         )
+
+private val privacyPreviewFieldOrder =
+    listOf("firstName", "height", "languages", "occupation", "educationLevel", "school", "interests", "biography")
 
 @Serializable
 internal data class ProfilePrivacy(
@@ -166,7 +172,18 @@ internal fun ProfilePrivacyScreen(
         scope.launch { editor.reconcile() }
     }
     EntryPanel(
-        header = { EntryBackToolbar(back, "profile-privacy-back") },
+        header = {
+            Box(Modifier.fillMaxWidth()) {
+                EntryBackToolbar(back, "profile-privacy-back")
+                if (preview) {
+                    FoundationTextButton(
+                        stringResource(R.string.profile_privacy_done),
+                        onBack,
+                        Modifier.align(Alignment.CenterEnd),
+                    )
+                }
+            }
+        },
         showBackdrop = false,
         showLoading = snapshot == null && editor.busy,
     ) { compact ->
@@ -179,19 +196,26 @@ internal fun ProfilePrivacyScreen(
         if (snapshot != null) {
             if (preview) {
                 Text(stringResource(R.string.profile_privacy_preview_notice), style = MaterialTheme.typography.bodyMedium)
-                snapshot.preview.forEach { (key, value) ->
-                    val label = onboardingFieldLabels[key]
-                    if (label != null && !value.isNullOrBlank()) {
-                        val choices = if (key == "languages" || key == "interests") value.split(',') else listOf(value)
-                        val displayValue =
-                            if (key in onboardingChoiceFieldKeys && choices.all(::supportedOnboardingChoice)) {
-                                choices.map { onboardingChoiceLabel(it) }.joinToString(", ")
-                            } else {
-                                value
-                            }
-                        PrivacyCard {
-                            Text(privacyLabel(key, label), style = MaterialTheme.typography.labelLarge)
-                            Text(displayValue)
+                val visible =
+                    privacyPreviewFieldOrder.mapNotNull { key ->
+                        snapshot.preview[key]?.takeIf { it.isNotBlank() }?.let { key to it }
+                    }
+                if (visible.isNotEmpty()) {
+                    PrivacyCard {
+                        visible.forEachIndexed { index, (key, value) ->
+                            if (index > 0) FoundationDivider()
+                            val choices = if (key == "languages" || key == "interests") value.split(',') else listOf(value)
+                            val displayValue =
+                                if (key in onboardingChoiceFieldKeys && choices.all(::supportedOnboardingChoice)) {
+                                    choices.map { onboardingChoiceLabel(it) }.joinToString(", ")
+                                } else {
+                                    value
+                                }
+                            Text(
+                                stringResource(onboardingFieldLabels.getValue(key)),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                            Text(displayValue, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
@@ -219,12 +243,15 @@ internal fun ProfilePrivacyScreen(
                                 ),
                         ) {
                             Row(
-                                Modifier.padding(DesignTokens.inset),
+                                Modifier
+                                    .heightIn(
+                                        min = DesignTokens.touchTarget,
+                                    ).padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact / 2)) {
-                                    Text(stringResource(labels.first), style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(labels.first), style = MaterialTheme.typography.titleSmall)
                                     Text(stringResource(labels.second), style = MaterialTheme.typography.bodyMedium)
                                 }
                                 RadioButton(selected, onClick = null, enabled = !editor.busy)
@@ -236,6 +263,7 @@ internal fun ProfilePrivacyScreen(
                     Row(
                         Modifier
                             .fillMaxWidth()
+                            .heightIn(min = DesignTokens.touchTarget)
                             .toggleable(snapshot.verifiedOnly, !editor.busy, Role.Switch) { checked ->
                                 scope.launch { editor.change { it.copy(verifiedOnly = checked) } }
                             },
@@ -243,7 +271,7 @@ internal fun ProfilePrivacyScreen(
                         horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                     ) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact / 2)) {
-                            Text(stringResource(R.string.profile_privacy_verified), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.profile_privacy_verified), style = MaterialTheme.typography.titleSmall)
                             Text(stringResource(R.string.profile_privacy_verified_detail), style = MaterialTheme.typography.bodyMedium)
                         }
                         Switch(snapshot.verifiedOnly, onCheckedChange = null, enabled = !editor.busy)
@@ -259,10 +287,10 @@ internal fun ProfilePrivacyScreen(
                     Text(
                         stringResource(R.string.profile_privacy_optional),
                         Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                        for (field in snapshot.optionalFields) {
+                        for (field in snapshot.optionalFields.filterNot(::isOnboardingPromptField)) {
                             val label = privacyFieldLabels[field] ?: continue
                             FilterChip(
                                 selected = field in snapshot.shown,
@@ -272,7 +300,7 @@ internal fun ProfilePrivacyScreen(
                                         editor.change { it.copy(shown = if (field in it.shown) it.shown - field else it.shown + field) }
                                     }
                                 },
-                                label = { Text(privacyLabel(field, label)) },
+                                label = { Text(stringResource(label)) },
                             )
                         }
                     }
@@ -308,15 +336,10 @@ private fun PrivacyCard(content: @Composable ColumnScope.() -> Unit) {
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(DesignTokens.borderWidth, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(Modifier.padding(DesignTokens.inset), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact), content = content)
+        Column(
+            Modifier.padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+            content = content,
+        )
     }
-}
-
-@Composable
-private fun privacyLabel(
-    field: String,
-    label: Int,
-): String {
-    val promptNumber = field.removePrefix("prompt").toIntOrNull()
-    return if (promptNumber == null) stringResource(label) else stringResource(label, promptNumber)
 }

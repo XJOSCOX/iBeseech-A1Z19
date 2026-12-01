@@ -15,6 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -166,12 +167,14 @@ class EntryAuthUiTest {
                 private val fields =
                     listOf(
                         OnboardingField("firstName", 80, true),
+                        OnboardingField("relationshipIntentions", 100, true, listOf("long_term", "short_term"), multiple = true),
                         OnboardingField("biography", 1500, false),
                         OnboardingField("prompt1", 350, false),
                         OnboardingField("prompt2", 350, false),
                     )
                 private var revision = 1
-                private var draftAnswers = mapOf<String, String?>("firstName" to "Synthetic", "prompt1" to "Saved prompt")
+                private var draftAnswers =
+                    mapOf<String, String?>("firstName" to "Synthetic", "relationshipIntentions" to "long_term", "prompt1" to "Saved prompt")
 
                 override fun restore(access: String): ActiveSession {
                     if (restoreCalls.incrementAndGet() == 2) check(allowRecheck.await(20, TimeUnit.SECONDS))
@@ -197,7 +200,12 @@ class EntryAuthUiTest {
                     access: String,
                     mutation: OnboardingMutation,
                 ): OnboardingDraft {
-                    assertEquals(if (complete.get()) "firstName" else "biography", mutation.field)
+                    when (mutation.field) {
+                        "firstName" -> check(complete.get())
+                        "relationshipIntentions" -> assertEquals("long_term,short_term", mutation.value)
+                        "biography" -> check(!complete.get())
+                        else -> error("Unexpected profile edit")
+                    }
                     draftAnswers = draftAnswers + (mutation.field to mutation.value)
                     revision++
                     return onboarding(access)
@@ -304,6 +312,10 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Your profile details are complete").assertExists()
         compose.onNodeWithText("Next, add photos to your profile.").assertExists()
         compose.onNodeWithText("Let others see how beautiful you are.").assertDoesNotExist()
+        compose.onNodeWithText("Profile privacy").performScrollTo().performClick()
+        compose.onNodeWithText("Profile preview").performScrollTo().performClick()
+        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithText("Your profile details are complete").assertExists()
         compose.onNodeWithTag("onboarding-continue-location").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
         compose.onNodeWithText("Dating location").assertDoesNotExist()
@@ -407,6 +419,18 @@ class EntryAuthUiTest {
         tap("onboarding-next")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-complete-profile") }
         compose.onNodeWithText("Pflugerville").assertExists()
+        tap("member-review-photos", scroll = true)
+        compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
+        tap("profile-media-review", scroll = true)
+        tap("member-review-field-relationshipIntentions", scroll = true)
+        compose.onNodeWithText("Select all that apply").assertExists()
+        compose.onNodeWithText("Long-term relationship").assertIsSelected()
+        compose.onNodeWithText("Short-term relationship").performScrollTo().performClick()
+        compose.onNodeWithText("Long-term relationship").assertIsSelected()
+        compose.onNodeWithText("Short-term relationship").assertIsSelected()
+        tap("onboarding-next")
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-complete-profile") }
+        compose.onNodeWithText("Long-term relationship, Short-term relationship").assertExists()
         tap("member-complete-profile")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()

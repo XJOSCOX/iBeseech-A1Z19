@@ -267,7 +267,7 @@ internal fun OnboardingScreen(
         contentAlignment = if (field != null) Alignment.CenterVertically else Alignment.Top,
         showLoading = draft == null && failure == null,
         footer =
-            if (field != null && !field.required) {
+            if (field != null && (field.multiple || !field.required)) {
                 {
                     Column(
                         Modifier.fillMaxWidth(),
@@ -276,12 +276,14 @@ internal fun OnboardingScreen(
                         if (field.multiple) {
                             OnboardingNext(canAdvance, ::next, Modifier.padding(top = DesignTokens.compact))
                         }
-                        FoundationTextButton(
-                            stringResource(R.string.onboarding_skip),
-                            { save(skip = true) },
-                            Modifier.fillMaxWidth().testTag("onboarding-skip"),
-                            enabled = editable,
-                        )
+                        if (!field.required) {
+                            FoundationTextButton(
+                                stringResource(R.string.onboarding_skip),
+                                { save(skip = true) },
+                                Modifier.fillMaxWidth().testTag("onboarding-skip"),
+                                enabled = editable,
+                            )
+                        }
                     }
                 }
             } else {
@@ -451,7 +453,7 @@ private fun OnboardingQuestion(
             textAlign = TextAlign.Center,
             style = loginHeadingStyle(compact),
         )
-        if (!field.required) {
+        if (field.multiple || !field.required) {
             Text(
                 stringResource(if (field.multiple) R.string.onboarding_select_many else R.string.onboarding_optional),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
