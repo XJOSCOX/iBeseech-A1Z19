@@ -38,8 +38,7 @@
     <string name="auth_policy_version">Versão %1$s</string>
     <string name="auth_registration_received">Recebemos o seu pedido. Pode voltar ao início de sessão.</string>
     <string name="auth_route_legal">Consulte as políticas atuais antes de continuar.</string>
-    <string name="auth_onboarding_welcome">Boas-vindas ao iBeseech</string>
-    <string name="auth_route_onboarding">Você já entrou. Vamos terminar de configurar seu perfil.</string>
+    <string name="auth_route_onboarding">Vamos terminar de configurar seu perfil.</string>
     <string name="auth_route_ineligible">Esta conta não tem acesso às funcionalidades para membros de momento.</string>
     <string name="auth_registration_closed">O registo está fechado para este idioma ou serviço.</string>
     <string name="auth_registration_capacity">Não podemos aceitar novos registos de momento.</string>

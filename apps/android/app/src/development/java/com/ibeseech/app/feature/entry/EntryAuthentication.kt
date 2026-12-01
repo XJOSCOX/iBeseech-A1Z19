@@ -5,8 +5,10 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -36,6 +38,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CreatePasswordRequest
 import androidx.credentials.CredentialManager
@@ -626,30 +629,70 @@ internal fun LoginPreview(
         }
 
         LoginStep.Verified -> {
-            EntryPanel(Modifier.testTag("entry-verified-session")) {
-                val message =
-                    when (routing) {
-                        AccountRouting.Legal -> R.string.auth_route_legal
-                        AccountRouting.Onboarding -> R.string.auth_route_onboarding
-                        AccountRouting.Ineligible -> R.string.auth_route_ineligible
-                        AccountRouting.Member, null -> R.string.auth_member_limited
-                    }
-                val needsOnboarding = routing == AccountRouting.Onboarding
-                AuthFormHeading(
-                    if (needsOnboarding) R.string.auth_onboarding_welcome else R.string.auth_verified,
-                    stringResource(message),
-                )
-                if (needsOnboarding && onboarding != null) {
-                    PrimaryButton(
-                        stringResource(R.string.onboarding_continue),
-                        { openOnboarding = true },
-                        Modifier.fillMaxWidth().testTag("entry-continue-onboarding"),
-                        enabled = !busy,
-                        shape = entryControlShape,
-                    )
-                }
-                FoundationTextButton(stringResource(R.string.auth_sign_out), { signOut(false) }, enabled = !busy)
+            val needsOnboarding = routing == AccountRouting.Onboarding
+            val signOutAll: @Composable () -> Unit = {
                 FoundationTextButton(stringResource(R.string.auth_sign_out_all), { confirmAll = true }, enabled = !busy)
+            }
+            EntryPanel(
+                Modifier.testTag("entry-verified-session"),
+                header = {
+                    if (needsOnboarding) {
+                        Box(
+                            Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight),
+                            contentAlignment = Alignment.CenterEnd,
+                        ) {
+                            FoundationTextButton(
+                                stringResource(R.string.auth_sign_out),
+                                { signOut(false) },
+                                modifier = Modifier.testTag("entry-onboarding-sign-out"),
+                                enabled = !busy,
+                            )
+                        }
+                    }
+                },
+                showBackdrop = !needsOnboarding,
+                footer =
+                    if (needsOnboarding) {
+                        {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                            ) {
+                                if (onboarding != null) {
+                                    PrimaryButton(
+                                        stringResource(R.string.onboarding_continue),
+                                        { openOnboarding = true },
+                                        Modifier.fillMaxWidth().testTag("entry-continue-onboarding"),
+                                        enabled = !busy,
+                                        shape = entryControlShape,
+                                    )
+                                }
+                                signOutAll()
+                            }
+                        }
+                    } else {
+                        null
+                    },
+            ) { compact ->
+                if (needsOnboarding) {
+                    Text(
+                        stringResource(R.string.auth_route_onboarding),
+                        modifier = Modifier.fillMaxWidth().semantics { heading() },
+                        style = loginHeadingStyle(compact),
+                        textAlign = TextAlign.Center,
+                    )
+                } else {
+                    val message =
+                        when (routing) {
+                            AccountRouting.Legal -> R.string.auth_route_legal
+                            AccountRouting.Ineligible -> R.string.auth_route_ineligible
+                            AccountRouting.Onboarding -> R.string.auth_route_onboarding
+                            AccountRouting.Member, null -> R.string.auth_member_limited
+                        }
+                    AuthFormHeading(R.string.auth_verified, stringResource(message))
+                    FoundationTextButton(stringResource(R.string.auth_sign_out), { signOut(false) }, enabled = !busy)
+                    signOutAll()
+                }
                 error?.let { AuthMessage(it) }
             }
         }
