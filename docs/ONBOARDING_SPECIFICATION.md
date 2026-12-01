@@ -28,6 +28,8 @@ D230 uses one-tap choices for smoking, children and future family plans. Languag
 
 D231 adds one-tap drinking choices for Never, Sometimes and Regularly. Religion, languages and interests use two columns when the available width and font size allow, with a compact scrolling column in tighter layouts. Selected answers use a checkmark and an outline in the existing theme accent. All choices and optional skips remain available. Questions that need explicit advancement show a labeled Next button below the answer controls.
 
+D232 labels the Android sections beside questionnaire progress. About ends at Interests and hobbies. Preferences uses the existing dating preference policy for age range, distance and dating location. The optional age range uses a two-thumb control. Biography and prompts follow Preferences, and Photos remains the final information collection stage under D214. Previously saved text answers for age and distance remain in legacy drafts. New edits use the authoritative dating preferences.
+
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
 Require two to ten profile photos and allow one optional profile video. The five-prompt maximum still applies. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)

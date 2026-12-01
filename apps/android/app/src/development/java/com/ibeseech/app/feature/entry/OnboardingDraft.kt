@@ -160,11 +160,14 @@ private fun OnboardingField.acceptsChoice(answer: String): Boolean {
 }
 
 private val degreeChoices = listOf("associate", "bachelor", "master", "doctorate")
+private val legacyPreferenceFields = setOf("preferredAgeRange", "preferredDistance")
+
+internal fun isOnboardingBiographyField(key: String?): Boolean = key == "biography" || key?.startsWith("prompt") == true
 
 private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
     // Preserve compatibility with Development responses that still describe text fields.
     val definitions =
-        fields.map { field ->
+        fields.filterNot { it.key in legacyPreferenceFields }.map { field ->
             val choices = legacyChoices[field.key]
             if (field.options.isEmpty() && choices != null) {
                 val multiple = field.key == "languages" || field.key == "interests"
@@ -180,7 +183,7 @@ private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
                 answer != null && (!field.acceptsChoice(answer) || (field.key == "height" && heightCentimeters(answer) == null))
             }.map(OnboardingField::key)
             .toSet()
-    var visible = answers - obsolete
+    var visible = answers - obsolete - legacyPreferenceFields
     val school = definitions.firstOrNull { it.key == "school" }
     val schoolSkipped =
         school != null && "educationLevel" in visible && visible["educationLevel"] !in (school.educationLevels ?: degreeChoices)
@@ -191,13 +194,14 @@ private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
                 field.key in obsolete || (field.key == progress.nextField && !(field.key == "school" && schoolSkipped))
             }?.key ?: definitions.firstOrNull { it.key !in visible }?.key
     val skippedAnswers = if (schoolSkipped && "school" !in answers) 1 else 0
-    val answered = (progress.answered - obsolete.size + skippedAnswers).coerceIn(0, fields.size)
+    val answered = progress.answered - obsolete.size - legacyPreferenceFields.count(answers::containsKey) + skippedAnswers
     return copy(
         fields = definitions,
         answers = visible,
         progress =
             progress.copy(
-                answered = answered,
+                answered = answered.coerceIn(0, definitions.size),
+                total = definitions.size,
                 nextField = nextField,
             ),
     )
@@ -329,6 +333,11 @@ internal class OnboardingEditor(
 
     fun back() {
         if (!busy && pending == null) select((position - 1).coerceAtLeast(0), direction = -1)
+    }
+
+    fun backToAbout() {
+        val lastAbout = draft?.fields?.indexOfLast { !isOnboardingBiographyField(it.key) } ?: return
+        if (!busy && pending == null && lastAbout >= 0) select(lastAbout, direction = -1)
     }
 
     private suspend fun perform(request: Pending) {

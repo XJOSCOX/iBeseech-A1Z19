@@ -114,4 +114,8 @@
     <string name="onboarding_choice_never_drink">Nooit</string>
     <string name="onboarding_choice_drink_sometimes">Soms</string>
     <string name="onboarding_choice_drink_regularly">Regelmatig</string>
+    <string name="onboarding_about_section">Over mij</string>
+    <string name="onboarding_preferences_section">Voorkeuren</string>
+    <string name="onboarding_photos_section">Foto’s</string>
+    <string name="onboarding_age_show_higher">Hogere leeftijden tonen</string>
 </resources>

@@ -114,4 +114,8 @@
     <string name="onboarding_choice_never_drink">Mai</string>
     <string name="onboarding_choice_drink_sometimes">A volte</string>
     <string name="onboarding_choice_drink_regularly">Regolarmente</string>
+    <string name="onboarding_about_section">Su di me</string>
+    <string name="onboarding_preferences_section">Preferenze</string>
+    <string name="onboarding_photos_section">Foto</string>
+    <string name="onboarding_age_show_higher">Mostra età più alte</string>
 </resources>

@@ -55,6 +55,7 @@ internal fun ProfileMediaScreen(
     editor: ProfileMediaEditor,
     onBack: () -> Unit,
     onRecheck: () -> Unit,
+    progress: OnboardingProgress? = null,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -140,7 +141,10 @@ internal fun ProfileMediaScreen(
         }
 
     BackHandler(onBack = onBack)
-    EntryPanel(header = { EntryBackToolbar(onBack, "profile-media-back") }, showBackdrop = false) {
+    EntryPanel(header = {
+        EntryBackToolbar(onBack, "profile-media-back")
+        if (progress != null) OnboardingProgressBar(progress, R.string.onboarding_photos_section)
+    }, showBackdrop = false) {
         Text(
             stringResource(R.string.profile_media_title),
             Modifier.semantics { heading() },

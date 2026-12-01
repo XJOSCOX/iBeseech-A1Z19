@@ -7,9 +7,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +27,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -53,12 +55,25 @@ internal fun DatingPreferencesScreen(
     onBack: () -> Unit,
     onRecheck: () -> Unit,
     onNext: (() -> Unit)? = null,
+    progress: OnboardingProgress? = null,
 ) {
     val snapshot = editor.snapshot
     val error = editor.failure
     BackHandler(onBack = onBack)
     LaunchedEffect(editor) { scope.launch { editor.resume() } }
-    EntryPanel(header = { EntryBackToolbar(onBack, "dating-preferences-back") }, showBackdrop = false) {
+    EntryPanel(
+        header = {
+            EntryBackToolbar(onBack, "dating-preferences-back")
+            if (progress != null) OnboardingProgressBar(progress, R.string.onboarding_preferences_section)
+        },
+        footer =
+            if (onNext != null && snapshot?.usableDatingLocation == true) {
+                { OnboardingNext(editor.canEdit, onNext) }
+            } else {
+                null
+            },
+        showBackdrop = false,
+    ) {
         Text(
             stringResource(R.string.dating_preferences_title),
             Modifier.semantics { heading() },
@@ -87,8 +102,9 @@ internal fun DatingPreferencesScreen(
         if (editor.busy) LoadingIndicator()
         if (snapshot != null) {
             val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
-            DatingLocationFields(snapshot, editor, update)
+            DatingAgeFields(snapshot, editor.canEdit, update)
             DatingRadiusFields(snapshot, editor.canEdit, update)
+            DatingLocationFields(snapshot, editor, update)
             snapshot.answers.forEach { (key, value) ->
                 val label = onboardingFieldLabels[key]
                 val choice = onboardingChoiceLabels[value]
@@ -98,7 +114,6 @@ internal fun DatingPreferencesScreen(
                     PreferenceMode(snapshot, key, editor.canEdit, true, update)
                 }
             }
-            DatingAgeFields(snapshot, editor.canEdit, update)
             for (field in snapshot.policy.lifestyleFields) {
                 val label = onboardingFieldLabels[field] ?: continue
                 Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
@@ -128,9 +143,6 @@ internal fun DatingPreferencesScreen(
                     FoundationTextField(text, { text = it.take(80) }, stringResource(label), enabled = editor.canEdit)
                 }
                 PreferenceMode(snapshot, field, editor.canEdit, saved != null, update)
-            }
-            if (onNext != null && snapshot.usableDatingLocation) {
-                FoundationTextButton(stringResource(R.string.entry_login_next), onNext, enabled = editor.canEdit)
             }
         }
     }
@@ -298,45 +310,48 @@ private fun DatingRadiusFields(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun DatingAgeFields(
     snapshot: DatingPreferences,
     enabled: Boolean,
     update: (String, JsonElement) -> Unit,
 ) {
     val age = snapshot.preferences["ageRange"] as? JsonArray
-    var lower by remember(age) { mutableStateOf((age?.getOrNull(0) as? JsonPrimitive)?.contentOrNull.orEmpty()) }
-    var upper by remember(age) { mutableStateOf((age?.getOrNull(1) as? JsonPrimitive)?.contentOrNull.orEmpty()) }
-    val min = lower.toIntOrNull()
-    val max = upper.toIntOrNull()
-    LaunchedEffect(lower, upper, enabled) {
-        if (enabled && min != null && max != null && min >= 18 && max >= min) {
-            delay(900)
-            update("ageRange", JsonArray(listOf(JsonPrimitive(min), JsonPrimitive(max))))
-        }
-    }
+    val savedLower = (age?.getOrNull(0) as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 18
+    val savedUpper = (age?.getOrNull(1) as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 100
+    var limit by remember(age) { mutableStateOf(maxOf(100, savedUpper)) }
+    var range by remember(age) { mutableStateOf(savedLower.toFloat()..savedUpper.toFloat()) }
     Text(stringResource(R.string.onboarding_age_range), style = MaterialTheme.typography.titleMedium)
-    FoundationTextField(
-        lower,
-        { lower = it.filter(Char::isDigit).take(4) },
-        stringResource(R.string.dating_age_min),
-        enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-    )
-    FoundationTextField(
-        upper,
-        { upper = it.filter(Char::isDigit).take(4) },
-        stringResource(R.string.dating_age_max),
-        enabled = enabled,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-    )
-    if ((lower.isNotBlank() || upper.isNotBlank()) && (min == null || max == null || min < 18 || max < min)) {
-        Text(stringResource(R.string.onboarding_age_range_help))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+        Text("${stringResource(R.string.dating_age_min)} ${range.start.roundToInt()}", Modifier.weight(1f))
+        Text(
+            "${stringResource(R.string.dating_age_max)} ${range.endInclusive.roundToInt()}",
+            Modifier.weight(1f),
+            textAlign = TextAlign.End,
+        )
     }
-    FoundationTextButton(stringResource(R.string.onboarding_skip), {
-        lower = ""
-        upper = ""
-        if (age != null) update("ageRange", JsonNull)
-    }, enabled = enabled && snapshot.modes["ageRange"] != JsonPrimitive("required"))
+    RangeSlider(
+        value = range,
+        onValueChange = { range = it },
+        valueRange = 18f..limit.toFloat(),
+        steps = limit - 19,
+        enabled = enabled,
+        onValueChangeFinished = {
+            update("ageRange", JsonArray(listOf(JsonPrimitive(range.start.roundToInt()), JsonPrimitive(range.endInclusive.roundToInt()))))
+        },
+    )
+    if (range.endInclusive.roundToInt() == limit && limit < 9999) {
+        FoundationTextButton(
+            stringResource(R.string.onboarding_age_show_higher),
+            { limit = (limit + 25).coerceAtMost(9999) },
+            enabled = enabled,
+        )
+    }
+    FoundationTextButton(
+        stringResource(R.string.onboarding_skip),
+        { if (age != null) update("ageRange", JsonNull) },
+        enabled = enabled && age != null && snapshot.modes["ageRange"] != JsonPrimitive("required"),
+    )
     PreferenceMode(snapshot, "ageRange", enabled, age != null, update)
 }
 

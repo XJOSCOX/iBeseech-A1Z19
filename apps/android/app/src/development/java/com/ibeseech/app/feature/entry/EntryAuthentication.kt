@@ -135,6 +135,7 @@ internal fun LoginPreview(
             }
         }
     var showDatingPreferences by remember(datingPreferences) { mutableStateOf(false) }
+    var preferencesVisited by remember(onboarding) { mutableStateOf(false) }
     val locationContext = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(datingPreferences, lifecycle, step, routing, showDatingPreferences, datingPreferences?.snapshot?.realLocation) {
@@ -347,17 +348,30 @@ internal fun LoginPreview(
             restoring = true
             restoreAttempt++
         }
+        val pastAbout = onboarding.draft != null && (onboarding.field == null || isOnboardingBiographyField(onboarding.field?.key))
+        val nextPreferences = pastAbout && !preferencesVisited
         if (showPrivacy && privacyEditor != null) {
             ProfilePrivacyScreen(privacyEditor) { showPrivacy = false }
         } else if (showProfileMedia && profileMedia != null) {
-            ProfileMediaScreen(profileMedia, { showProfileMedia = false }, recheck)
-        } else if (showDatingPreferences && datingPreferences != null) {
+            ProfileMediaScreen(profileMedia, { showProfileMedia = false }, recheck, onboarding.draft?.progress)
+        } else if ((showDatingPreferences || nextPreferences) && datingPreferences != null) {
             DatingPreferencesScreen(
                 datingPreferences,
                 onboardingScope,
-                { showDatingPreferences = false },
+                {
+                    showDatingPreferences = false
+                    if (nextPreferences || onboarding.field?.key == "biography") {
+                        preferencesVisited = false
+                        onboarding.backToAbout()
+                    }
+                },
                 recheck,
-                onNext = { showProfileMedia = true }.takeIf { profileMedia != null },
+                onNext = {
+                    preferencesVisited = true
+                    showDatingPreferences = false
+                    if (onboarding.field == null && profileMedia != null) showProfileMedia = true
+                },
+                progress = onboarding.draft?.progress,
             )
         } else {
             OnboardingScreen(
@@ -367,6 +381,11 @@ internal fun LoginPreview(
                 scope = onboardingScope,
                 onPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
                 onPrivacy = { showPrivacy = true }.takeIf { privacyEditor != null },
+                onPhotos =
+                    { showProfileMedia = true }.takeIf {
+                        profileMedia != null && datingPreferences?.snapshot?.usableDatingLocation == true
+                    },
+                onBackToPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
             )
         }
         return

@@ -21,6 +21,41 @@ import org.junit.Test
 
 class OnboardingEditorTest {
     @Test
+    fun draftResumesAtBiographyAndKeepsLegacyPreferencesOutOfTheQuestionFlow() =
+        runBlocking {
+            val fields =
+                listOf(
+                    OnboardingField("interests", 400, false),
+                    OnboardingField("biography", 1500, false),
+                    OnboardingField("preferredAgeRange", 24, false),
+                    OnboardingField("preferredDistance", 40, false),
+                )
+            val saved = mutableMapOf<String, String?>("interests" to "music", "preferredAgeRange" to "26-40", "preferredDistance" to "25")
+            var revision = 3
+            val editor =
+                OnboardingEditor { mutation ->
+                    if (mutation != null) {
+                        saved[mutation.field] = mutation.value
+                        revision++
+                    }
+                    val next = fields.firstOrNull { it.key !in saved }?.key
+                    OnboardingDraft(1, revision, fields, saved.toMap(), OnboardingProgress(saved.size, fields.size, next, false))
+                }
+            editor.resume()
+            assertEquals("biography", editor.field?.key)
+            assertEquals(OnboardingProgress(1, 2, "biography", false), editor.draft?.progress)
+            editor.backToAbout()
+            assertEquals("interests", editor.field?.key)
+            assertEquals("music", editor.text)
+            editor.save(move = 1)
+            editor.save(move = 1, skip = true)
+            assertNull(editor.field)
+            assertEquals(2, editor.draft?.progress?.answered)
+            assertEquals("26-40", saved["preferredAgeRange"])
+            assertEquals("25", saved["preferredDistance"])
+        }
+
+    @Test
     fun lifestyleChoicesSaveAndMultipleSelectionsRequireExplicitAdvance() =
         runBlocking {
             val fields =

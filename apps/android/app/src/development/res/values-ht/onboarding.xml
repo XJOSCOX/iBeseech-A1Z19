@@ -114,4 +114,8 @@
     <string name="onboarding_choice_never_drink">Jamè</string>
     <string name="onboarding_choice_drink_sometimes">Pafwa</string>
     <string name="onboarding_choice_drink_regularly">Regilyèman</string>
+    <string name="onboarding_about_section">Sou mwen</string>
+    <string name="onboarding_preferences_section">Preferans</string>
+    <string name="onboarding_photos_section">Foto</string>
+    <string name="onboarding_age_show_higher">Montre laj ki pi wo</string>
 </resources>

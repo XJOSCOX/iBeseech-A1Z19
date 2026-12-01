@@ -166,6 +166,8 @@ internal fun OnboardingScreen(
     scope: CoroutineScope = rememberCoroutineScope(),
     onPreferences: (() -> Unit)? = null,
     onPrivacy: (() -> Unit)? = null,
+    onPhotos: (() -> Unit)? = null,
+    onBackToPreferences: (() -> Unit)? = null,
 ) {
     val draft = editor.draft
     val field = editor.field
@@ -184,8 +186,9 @@ internal fun OnboardingScreen(
     fun back() {
         if (editor.busy) return
         when {
-            editor.position == 0 || draft == null -> onExit()
             editor.retryPending -> onExit()
+            field?.key == "biography" && onBackToPreferences != null -> onBackToPreferences()
+            editor.position == 0 || draft == null -> onExit()
             editor.dirty && editor.validText && editor.failure == null -> scope.launch { editor.save(move = -1) }
             else -> editor.back()
         }
@@ -205,7 +208,11 @@ internal fun OnboardingScreen(
         modifier = Modifier.testTag("onboarding"),
         header = {
             EntryBackToolbar(::back, "onboarding-back")
-            if (field != null && draft != null) OnboardingProgressBar(draft.progress)
+            if (field != null && draft != null) {
+                val section =
+                    if (isOnboardingBiographyField(field.key)) R.string.onboarding_biography else R.string.onboarding_about_section
+                OnboardingProgressBar(draft.progress, section)
+            }
         },
         showBackdrop = false,
         contentAlignment = if (field != null) Alignment.CenterVertically else Alignment.Top,
@@ -310,7 +317,17 @@ internal fun OnboardingScreen(
             if (failure == null) LoadingIndicator()
         } else if (field == null) {
             Text(stringResource(R.string.onboarding_pending_title), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.onboarding_pending_steps))
+            if (onPhotos == null) {
+                Text(stringResource(R.string.onboarding_pending_steps))
+            } else {
+                PrimaryButton(
+                    stringResource(R.string.profile_media_title),
+                    onPhotos,
+                    Modifier.fillMaxWidth(),
+                    enabled = editable,
+                    shape = MaterialTheme.shapes.small,
+                )
+            }
             if (onPreferences != null) {
                 FoundationTextButton(stringResource(R.string.dating_preferences_title), onPreferences)
             }
@@ -323,19 +340,27 @@ internal fun OnboardingScreen(
 }
 
 @Composable
-private fun OnboardingProgressBar(progress: OnboardingProgress) {
+internal fun OnboardingProgressBar(
+    progress: OnboardingProgress,
+    section: Int? = null,
+) {
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
     ) {
-        Text(
-            stringResource(R.string.onboarding_progress, progress.answered, progress.total),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact, Alignment.End)) {
+            if (section != null) {
+                Text(stringResource(section), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+            }
+            Text(
+                stringResource(R.string.onboarding_progress, progress.answered, progress.total),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
         LinearProgressIndicator(
-            progress = { progress.answered.toFloat() / progress.total },
+            progress = { progress.answered.toFloat() / progress.total.coerceAtLeast(1) },
             modifier = Modifier.fillMaxWidth().height(4.dp),
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             gapSize = 0.dp,

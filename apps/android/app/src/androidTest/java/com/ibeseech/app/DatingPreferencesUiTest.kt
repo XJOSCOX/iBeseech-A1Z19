@@ -2,6 +2,8 @@ package com.ibeseech.app
 
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -14,6 +16,7 @@ import com.ibeseech.app.feature.entry.DatingPreferenceEditor
 import com.ibeseech.app.feature.entry.DatingPreferencePolicy
 import com.ibeseech.app.feature.entry.DatingPreferences
 import com.ibeseech.app.feature.entry.DatingPreferencesScreen
+import com.ibeseech.app.feature.entry.OnboardingProgress
 import kotlinx.serialization.json.JsonObject
 import org.junit.Rule
 import org.junit.Test
@@ -43,11 +46,20 @@ class DatingPreferencesUiTest {
         compose.setContent {
             FoundationLocale(AppLanguage.ENGLISH) {
                 IbeseechTheme(dark = true) {
-                    DatingPreferencesScreen(editor, rememberCoroutineScope(), onBack = {}, onRecheck = {})
+                    DatingPreferencesScreen(
+                        editor,
+                        rememberCoroutineScope(),
+                        onBack = {},
+                        onRecheck = {},
+                        progress = OnboardingProgress(17, 23, "biography", false),
+                    )
                 }
             }
         }
         compose.waitUntil(10_000) { editor.snapshot != null }
+        compose.onNodeWithText("Preferences").assertExists()
+        compose.onNodeWithText("Progress 17/23").assertExists()
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).assertCountEquals(2)
         compose.onNodeWithText("Fixture City").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { editor.snapshot?.usableDatingLocation == true }
         compose.onNodeWithText("Current city: Fixture City").assertExists()
