@@ -26,8 +26,7 @@
     <string name="profile_media_upload">Uploaden</string>
     <string name="profile_media_crop">Foto bijsnijden</string>
     <string name="profile_media_crop_save">Opslaan</string>
-    <string name="profile_media_crop_hint">Sleep om de foto te verplaatsen. Zoom met twee vingers of de schuifregelaar.</string>
-    <string name="profile_media_crop_zoom">Zoomen</string>
+    <string name="profile_media_crop_hint">Sleep om te verplaatsen. Zoom met twee vingers.</string>
     <string name="profile_media_add_photo">Foto toevoegen</string>
     <string name="profile_media_gallery_multiple">Foto’s kiezen</string>
     <string name="profile_media_photo_intro">Laat anderen zien hoe mooi je bent.</string>

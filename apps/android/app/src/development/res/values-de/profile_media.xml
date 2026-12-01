@@ -26,8 +26,7 @@
     <string name="profile_media_upload">Hochladen</string>
     <string name="profile_media_crop">Foto zuschneiden</string>
     <string name="profile_media_crop_save">Speichern</string>
-    <string name="profile_media_crop_hint">Ziehe das Foto in Position. Zoome mit zwei Fingern oder dem Regler.</string>
-    <string name="profile_media_crop_zoom">Zoom</string>
+    <string name="profile_media_crop_hint">Zum Verschieben ziehen. Mit zwei Fingern zoomen.</string>
     <string name="profile_media_add_photo">Foto hinzufügen</string>
     <string name="profile_media_gallery_multiple">Fotos auswählen</string>
     <string name="profile_media_photo_intro">Zeig anderen, wie schön du bist.</string>

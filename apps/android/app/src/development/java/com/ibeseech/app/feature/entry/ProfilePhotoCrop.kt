@@ -5,16 +5,15 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,16 +33,18 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -122,47 +123,19 @@ internal fun ProfilePhotoCrop(
         mutableStateOf(PhotoFraming(Offset((bitmap?.width ?: 0) / 2f, (bitmap?.height ?: 0) / 2f)))
     }
     val title = stringResource(R.string.profile_media_crop)
-    val zoomLabel = stringResource(R.string.profile_media_crop_zoom)
-    Dialog(
-        onDismissRequest = { if (!saving) onCancel() },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
+    Dialog(onDismissRequest = { if (!saving) onCancel() }) {
+        BoxWithConstraints(contentAlignment = Alignment.Center) {
+            val previewHeight = maxHeight * 0.48f
+            Surface(
+                modifier = Modifier.widthIn(max = 344.dp).fillMaxWidth().testTag("profile-photo-crop-popup"),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+            ) {
                 Column(
-                    Modifier.widthIn(max = DesignTokens.readableWidth).fillMaxSize().padding(horizontal = DesignTokens.gap),
+                    Modifier.padding(DesignTokens.gap),
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        FoundationTextButton(stringResource(R.string.profile_media_cancel), onCancel, enabled = !saving)
-                        FoundationTextButton(
-                            stringResource(R.string.profile_media_crop_save),
-                            {
-                                val photo = bitmap ?: return@FoundationTextButton
-                                val bounds = framing.bounds(photo.width, photo.height)
-                                saving = true
-                                saveFailed = false
-                                scope.launch {
-                                    try {
-                                        val cropped = cropProfilePhoto(source, bounds, maximumBytes)
-                                        onSave(cropped)
-                                    } catch (cancelled: CancellationException) {
-                                        throw cancelled
-                                    } catch (_: IOException) {
-                                        saveFailed = true
-                                    } catch (_: AuthException) {
-                                        saveFailed = true
-                                    } finally {
-                                        saving = false
-                                    }
-                                }
-                            },
-                            enabled = bitmap != null && !saving,
-                        )
-                    }
                     Text(
                         title,
                         Modifier.semantics { heading() },
@@ -170,19 +143,31 @@ internal fun ProfilePhotoCrop(
                         textAlign = TextAlign.Center,
                     )
                     Box(
-                        Modifier.weight(1f).fillMaxWidth().padding(vertical = DesignTokens.gap),
+                        Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (bitmap != null) {
                             val bounds = framing.bounds(bitmap.width, bitmap.height)
                             Canvas(
                                 Modifier
-                                    .widthIn(max = 360.dp)
+                                    .widthIn(max = 200.dp)
+                                    .heightIn(max = previewHeight)
                                     .aspectRatio(PROFILE_PHOTO_ASPECT_RATIO)
                                     .clip(MaterialTheme.shapes.small)
                                     .testTag("profile-photo-crop-frame")
-                                    .semantics { contentDescription = title }
-                                    .pointerInput(bitmap, saving) {
+                                    .semantics {
+                                        contentDescription = title
+                                        progressBarRangeInfo = ProgressBarRangeInfo(framing.zoom, 1f..maxZoom)
+                                        if (!saving) {
+                                            setProgress { zoom ->
+                                                framing =
+                                                    framing
+                                                        .copy(zoom = zoom.coerceIn(1f, maxZoom))
+                                                        .constrained(bitmap.width, bitmap.height)
+                                                true
+                                            }
+                                        }
+                                    }.pointerInput(bitmap, saving) {
                                         if (!saving) {
                                             detectTransformGestures { centroid, pan, zoom, _ ->
                                                 val previous = framing.bounds(bitmap.width, bitmap.height)
@@ -225,12 +210,35 @@ internal fun ProfilePhotoCrop(
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                        Slider(
-                            value = framing.zoom,
-                            onValueChange = { framing = framing.copy(zoom = it).constrained(bitmap.width, bitmap.height) },
-                            valueRange = 1f..maxZoom,
-                            enabled = !saving,
-                            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().semantics { contentDescription = zoomLabel },
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact, Alignment.End),
+                    ) {
+                        FoundationTextButton(stringResource(R.string.profile_media_cancel), onCancel, enabled = !saving)
+                        FoundationTextButton(
+                            stringResource(R.string.profile_media_crop_save),
+                            {
+                                val photo = bitmap ?: return@FoundationTextButton
+                                val bounds = framing.bounds(photo.width, photo.height)
+                                saving = true
+                                saveFailed = false
+                                scope.launch {
+                                    try {
+                                        val cropped = cropProfilePhoto(source, bounds, maximumBytes)
+                                        onSave(cropped)
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: IOException) {
+                                        saveFailed = true
+                                    } catch (_: AuthException) {
+                                        saveFailed = true
+                                    } finally {
+                                        saving = false
+                                    }
+                                }
+                            },
+                            enabled = bitmap != null && !saving,
                         )
                     }
                 }

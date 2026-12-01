@@ -4,20 +4,23 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -169,15 +172,26 @@ class ProfileMediaUiTest {
             }
             val frame = compose.onNodeWithTag("profile-photo-crop-frame")
             compose.waitUntil(10_000) { frame.isDisplayed() }
-            compose.onNodeWithContentDescription("Zoom").performSemanticsAction(SemanticsActions.SetProgress) { it(2f) }
+            val bounds = frame.getUnclippedBoundsInRoot()
+            assertTrue(bounds.right - bounds.left <= 201.dp)
+            val popup = compose.onNodeWithTag("profile-photo-crop-popup").getUnclippedBoundsInRoot()
+            assertTrue("Crop popup bounds were $popup", popup.bottom - popup.top <= 420.dp)
+            frame.performTouchInput {
+                pinch(
+                    start0 = center - Offset(width * 0.15f, 0f),
+                    start1 = center + Offset(width * 0.15f, 0f),
+                    end0 = center - Offset(width * 0.4f, 0f),
+                    end1 = center + Offset(width * 0.4f, 0f),
+                )
+            }
             frame.performTouchInput { swipeRight() }
             compose.onNodeWithText("Save").performSemanticsAction(SemanticsActions.OnClick)
             compose.waitUntil(10_000) { result != null }
             val saved = checkNotNull(result).file
             val cropped = checkNotNull(BitmapFactory.decodeFile(saved.absolutePath))
             try {
-                assertEquals(100, cropped.width)
-                assertEquals(125, cropped.height)
+                assertTrue(cropped.width in 64..120)
+                assertEquals(cropped.width * 5, cropped.height * 4)
                 val center = cropped.getPixel(cropped.width / 2, cropped.height / 2)
                 assertTrue(Color.red(center) > 200 && Color.blue(center) < 50)
                 assertTrue(saved.length() <= 500_000)

@@ -26,8 +26,7 @@
     <string name="profile_media_upload">Carica</string>
     <string name="profile_media_crop">Ritaglia foto</string>
     <string name="profile_media_crop_save">Salva</string>
-    <string name="profile_media_crop_hint">Trascina la foto per spostarla. Usa due dita o il cursore per ingrandirla.</string>
-    <string name="profile_media_crop_zoom">Zoom</string>
+    <string name="profile_media_crop_hint">Trascina per spostare. Usa due dita per ingrandire.</string>
     <string name="profile_media_add_photo">Aggiungi foto</string>
     <string name="profile_media_gallery_multiple">Scegli foto</string>
     <string name="profile_media_photo_intro">Mostra agli altri quanto sei speciale.</string>

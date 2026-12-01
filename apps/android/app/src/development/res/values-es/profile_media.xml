@@ -26,8 +26,7 @@
     <string name="profile_media_upload">Subir</string>
     <string name="profile_media_crop">Recortar foto</string>
     <string name="profile_media_crop_save">Guardar</string>
-    <string name="profile_media_crop_hint">Arrastra para mover la foto. Pellizca o usa el control para ampliar.</string>
-    <string name="profile_media_crop_zoom">Zoom</string>
+    <string name="profile_media_crop_hint">Arrastra para mover. Pellizca para ampliar.</string>
     <string name="profile_media_add_photo">Añadir foto</string>
     <string name="profile_media_gallery_multiple">Elegir fotos</string>
     <string name="profile_media_photo_intro">Deja que los demás vean tu belleza.</string>
