@@ -6,7 +6,12 @@ import {
 } from '@ibeseech/configuration/server';
 import { StaffGateway, staffToken } from '@ibeseech/database/staff';
 
-export async function verifyStaffFoundation({ databaseUrl, sql, totp }) {
+export async function verifyStaffFoundation({
+  databaseUrl,
+  custody,
+  sql,
+  totp,
+}) {
   const codes = {
     FOUNDER_1: staffToken(),
     FOUNDER_2: staffToken(),
@@ -18,7 +23,7 @@ export async function verifyStaffFoundation({ databaseUrl, sql, totp }) {
   };
   const options = {
     databaseUrl,
-    key: staffToken(),
+    key: custody,
     tokenSeconds: 300,
     idleSeconds: 900,
     lifetimeSeconds: 28800,

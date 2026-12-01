@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { createHmac, randomBytes } from 'node:crypto';
 import {
   readStaffCapacity,
   staffAuthorizationCodeDigest,
@@ -17,6 +18,12 @@ import {
 } from './staff-crypto.js';
 
 export { staffToken, StaffCrypto } from './staff-crypto.js';
+
+export function staffDatabaseSigningKey(custodyKey: string) {
+  return createHmac('sha256', Buffer.from(custodyKey, 'base64url'))
+    .update('ibeseech-staff-database-v1')
+    .digest();
+}
 const opaque = /^[A-Za-z0-9_-]{43}$/;
 const staffRole = /^(administrator|moderator|reviewer)$/;
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
@@ -59,6 +66,11 @@ interface Reply {
 export class StaffGateway {
   private readonly pool: Pool;
   readonly crypto: StaffCrypto;
+  private readonly databaseKey: Buffer;
+  private readonly policy: {
+    mode: string;
+    limits: ReturnType<typeof readStaffCapacity>;
+  };
   private dummy?: Promise<string>;
   private passwordJobs = 0;
 
@@ -70,19 +82,13 @@ export class StaffGateway {
     const connection = hosted
       ? poolOptions(url)
       : { connectionString: options.databaseUrl };
-    const policy = JSON.stringify({
+    this.databaseKey = staffDatabaseSigningKey(options.key);
+    this.policy = {
       mode: options.staffRegistration?.mode ?? 'invite_only',
       limits: options.staffCapacity ?? readStaffCapacity({}),
-    });
+    };
     this.pool = new Pool({
       ...connection,
-      onConnect: async (client) => {
-        if ('onConnect' in connection) await connection.onConnect?.(client);
-        await client.query(
-          "SELECT set_config('ibeseech.staff_policy',$1,false)",
-          [policy],
-        );
-      },
       max: 4,
       connectionTimeoutMillis: 2_000,
       statement_timeout: 3_000,
@@ -102,23 +108,33 @@ export class StaffGateway {
     nonce: string;
     signedAt: number;
   }) {
-    if (this.options.environment !== 'development') return false;
-    const { rows } = await this.pool.query<{ accepted: boolean }>(
-      'SELECT ibeseech.claim_staff_request_nonce($1,$2,$3,$4) AS accepted',
-      [claim.client, claim.keyId, claim.nonce, claim.signedAt],
-    );
-    return rows[0]?.accepted === true;
+    return (await this.databaseCommand('claim', claim)).ok;
   }
 
-  private async call(
+  private async databaseCommand<Result extends { ok: boolean }>(
     operation: string,
-    input: Record<string, unknown>,
-  ): Promise<Reply> {
-    const { rows } = await this.pool.query<{ result: Reply }>(
-      'SELECT ibeseech.staff_api($1, $2, $3::jsonb) AS result',
-      [this.options.environment ?? 'local', operation, JSON.stringify(input)],
+    args: Record<string, unknown> = {},
+  ): Promise<Result | typeof denied> {
+    const request = JSON.stringify({
+      environment: this.options.environment ?? 'local',
+      operation,
+      args,
+      policy: this.policy,
+      time: Math.floor(Date.now() / 1000),
+      nonce: randomBytes(16).toString('hex'),
+    });
+    const mac = createHmac('sha256', this.databaseKey)
+      .update(request)
+      .digest('hex');
+    const { rows } = await this.pool.query<{ result: Result }>(
+      'SELECT ibeseech.staff_database_command($1,$2) AS result',
+      [request, mac],
     );
     return rows[0]?.result ?? denied;
+  }
+
+  private call(action: string, input: Record<string, unknown>): Promise<Reply> {
+    return this.databaseCommand<Reply>('staff', { action, input });
   }
 
   async enroll(
@@ -141,11 +157,10 @@ export class StaffGateway {
       const configuredRole =
         codeDigest && this.options.staffRegistration?.roleForCode(codeDigest);
       if (configuredRole) {
-        const lookup = await this.pool.query<{ accepted: boolean }>(
-          'SELECT ibeseech.staff_check_registration_code($1,$2) AS accepted',
-          [this.options.environment ?? 'local', codeDigest],
-        );
-        if (lookup.rows[0]?.accepted !== true) return denied;
+        if (
+          !(await this.databaseCommand('code.check', { digest: codeDigest })).ok
+        )
+          return denied;
       }
       const identity = {
         email: this.crypto.digest('email', address),
@@ -166,17 +181,11 @@ export class StaffGateway {
         next: this.crypto.digest('challenge', token),
       };
       const result = configuredRole
-        ? ((
-            await this.pool.query<{ result: Reply }>(
-              'SELECT ibeseech.staff_register_with_code($1,$2,$3,$4::jsonb) AS result',
-              [
-                this.options.environment ?? 'local',
-                codeDigest,
-                configuredRole,
-                JSON.stringify(input),
-              ],
-            )
-          ).rows[0]?.result ?? denied)
+        ? await this.databaseCommand('code.register', {
+            digest: codeDigest,
+            role: configuredRole,
+            input,
+          })
         : await this.call('enroll', input);
       return result.ok
         ? { ok: true as const, token, setupKey: factor.setupKey }
@@ -187,30 +196,24 @@ export class StaffGateway {
   }
 
   async registrationMode(): Promise<StaffRegistrationPolicy['mode']> {
-    const { rows } = await this.pool.query<{
-      mode: StaffRegistrationPolicy['mode'];
-    }>('SELECT ibeseech.staff_registration_mode($1) AS mode', [
-      this.options.environment ?? 'local',
-    ]);
-    return rows[0]?.mode ?? 'closed';
+    const result = await this.databaseCommand<{
+      ok: boolean;
+      mode?: StaffRegistrationPolicy['mode'];
+    }>('mode');
+    return 'mode' in result ? (result.mode ?? 'closed') : 'closed';
   }
 
   async applyForStaff(name: string, email: string) {
     const address = staffEmail(email);
     const displayName = normalizedStaffName(name);
     if (!address || !displayName) return denied;
-    const { rows } = await this.pool.query<{ accepted: boolean }>(
-      'SELECT ibeseech.staff_apply($1,$2,$3) AS accepted',
-      [
-        this.options.environment ?? 'local',
-        this.crypto.digest('email', address),
-        this.crypto.sealContact(
-          { name: displayName, email: address },
-          'application',
-        ),
-      ],
-    );
-    return { ok: rows[0]?.accepted === true };
+    return this.databaseCommand('apply', {
+      email: this.crypto.digest('email', address),
+      sealed: this.crypto.sealContact(
+        { name: displayName, email: address },
+        'application',
+      ),
+    });
   }
 
   async password(email: string, password: string, browser: string) {
@@ -412,46 +415,31 @@ export class StaffGateway {
     input: Record<string, unknown> = {},
   ): Promise<{ ok: boolean } & Record<string, unknown>> {
     if (!opaque.test(token)) return denied;
-    const env = this.options.environment ?? 'local';
-    if (operation === 'navigation') {
-      const { rows } = await this.pool.query<{
-        result: { ok: boolean; areas: string[] };
-      }>('SELECT ibeseech.staff_navigation($1,$2,$3,$4) AS result', [
-        env,
-        this.sessionKey(token),
-        this.options.registration?.maximum ?? null,
-        this.options.registration?.available ?? false,
-      ]);
-      return rows[0]?.result ?? denied;
-    }
-    if (operation === 'capacity.view' || operation === 'capacity.save') {
-      const { rows } = await this.pool.query<{
-        result: { ok: boolean } & Record<string, unknown>;
-      }>(
-        'SELECT ibeseech.staff_capacity_command($1,$2,$3,$4::jsonb) AS result',
-        [env, this.sessionKey(token), operation, JSON.stringify(input)],
-      );
-      return rows[0]?.result ?? denied;
-    }
+    const session = this.sessionKey(token);
+    const registration = {
+      maximum: this.options.registration?.maximum ?? null,
+      available: this.options.registration?.available ?? false,
+    };
+    if (operation === 'navigation')
+      return this.databaseCommand('navigation', { session, ...registration });
+    if (operation === 'capacity.view' || operation === 'capacity.save')
+      return this.databaseCommand('capacity', {
+        session,
+        action: operation,
+        input,
+      });
     if (operation.startsWith('account.'))
       return this.account(token, operation.slice(8), input);
     if (operation === 'staff.applications') {
-      const pageOffset =
+      const offset =
         typeof input.offset === 'number' && Number.isSafeInteger(input.offset)
           ? Math.min(1_000_000, Math.max(0, input.offset))
           : 0;
-      const { rows } = await this.pool.query<{
-        result: {
-          ok: boolean;
-          rows?: { id: string; sealed: string; appliedAt: string }[];
-        };
-      }>('SELECT ibeseech.staff_list_applications($1,$2,$3) AS result', [
-        env,
-        this.sessionKey(token),
-        pageOffset,
-      ]);
-      const result = rows[0]?.result;
-      return result?.ok
+      const result = await this.databaseCommand<{
+        ok: boolean;
+        rows?: { id: string; sealed: string; appliedAt: string }[];
+      }>('applications', { session, offset });
+      return result.ok && 'rows' in result
         ? {
             ok: true,
             rows:
@@ -461,52 +449,38 @@ export class StaffGateway {
                 ...this.crypto.openContact(sealed, 'application'),
               })) ?? [],
           }
-        : denied;
+        : result.ok
+          ? { ok: true, rows: [] }
+          : denied;
     }
-    if (operation.startsWith('onboarding.')) {
-      const { rows } = await this.pool.query<{
-        result: { ok: boolean } & Record<string, unknown>;
-      }>(
-        'SELECT ibeseech.staff_onboarding_configuration_api($1,$2,$3,$4::jsonb) AS result',
-        [env, this.sessionKey(token), operation, JSON.stringify(input)],
-      );
-      return rows[0]?.result ?? denied;
-    }
+    if (operation.startsWith('onboarding.'))
+      return this.databaseCommand('onboarding', {
+        session,
+        action: operation,
+        input,
+      });
     if (
       operation.startsWith('member.') ||
       operation.startsWith('registration.')
-    ) {
-      const { rows } = await this.pool.query<{
-        result: { ok: boolean } & Record<string, unknown>;
-      }>(
-        'SELECT ibeseech.staff_member_profile_admin_api($1,$2,$3,$4::jsonb,$5,$6) AS result',
-        [
-          env,
-          this.sessionKey(token),
-          operation,
-          JSON.stringify(input),
-          this.options.registration?.maximum ?? null,
-          this.options.registration?.available ?? false,
-        ],
-      );
-      return rows[0]?.result ?? denied;
-    }
+    )
+      return this.databaseCommand('member', {
+        session,
+        action: operation,
+        input,
+        ...registration,
+      });
     try {
       const query = typeof input.query === 'string' ? input.query : '';
       const email = staffEmail(query);
-      const { rows } = await this.pool.query<{
-        result: { ok: boolean } & Record<string, unknown>;
-      }>('SELECT ibeseech.staff_admin_api($1,$2,$3,$4::jsonb) AS result', [
-        env,
-        this.sessionKey(token),
-        operation,
-        JSON.stringify({
+      return await this.databaseCommand('admin', {
+        session,
+        action: operation,
+        input: {
           ...input,
           query: email ? '@' : query,
           emailDigest: email ? this.crypto.digest('email', email) : undefined,
-        }),
-      ]);
-      return rows[0]?.result ?? denied;
+        },
+      });
     } catch (error) {
       if (
         error instanceof Error &&
@@ -523,23 +497,15 @@ export class StaffGateway {
     operation: string,
     input: Record<string, unknown>,
   ): Promise<{ ok: boolean } & Record<string, unknown>> {
-    const command = async (
-      action: string,
-      args: Record<string, unknown> = {},
-    ) => {
-      const { rows } = await this.pool.query<{
-        result: { ok: boolean } & Record<string, unknown>;
-      }>(
-        'SELECT ibeseech.staff_account_command($1,$2,$3,$4::jsonb) AS result',
-        [
-          this.options.environment ?? 'local',
-          this.sessionKey(token),
+    const command = (action: string, args: Record<string, unknown> = {}) =>
+      this.databaseCommand<{ ok: boolean } & Record<string, unknown>>(
+        'account',
+        {
+          session: this.sessionKey(token),
           action,
-          JSON.stringify(args),
-        ],
+          input: args,
+        },
       );
-      return rows[0]?.result ?? denied;
-    };
     if (operation === 'profile') {
       const result = await command(operation);
       if (!result.ok || !('sealed' in result)) return denied;

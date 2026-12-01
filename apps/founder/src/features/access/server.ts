@@ -38,12 +38,7 @@ export function localStaffRuntime() {
       process.env.ADMIN_SESSION_MAX_DURATION_SECONDS,
   });
   if (process.env.STAFF_API_BACKEND_URL !== undefined) {
-    const remote = readFounderApi({
-      STAFF_API_BACKEND_URL: process.env.STAFF_API_BACKEND_URL,
-      STAFF_API_CLIENT_ID: process.env.STAFF_API_CLIENT_ID,
-      STAFF_API_SIGNING_KEY_ID: process.env.STAFF_API_SIGNING_KEY_ID,
-      STAFF_API_SIGNING_KEY: process.env.STAFF_API_SIGNING_KEY,
-    });
+    const remote = readFounderApi(process.env);
     const entry = config.status === 'ready' && config.readPrivateGatewayPath();
     if (remote && entry && entry.status === 'configured') {
       runtime = {
@@ -103,12 +98,7 @@ export async function protectedStaff() {
 }
 
 export async function developmentStatus() {
-  const remote = readFounderApi({
-    STAFF_API_BACKEND_URL: process.env.STAFF_API_BACKEND_URL,
-    STAFF_API_CLIENT_ID: process.env.STAFF_API_CLIENT_ID,
-    STAFF_API_SIGNING_KEY_ID: process.env.STAFF_API_SIGNING_KEY_ID,
-    STAFF_API_SIGNING_KEY: process.env.STAFF_API_SIGNING_KEY,
-  });
+  const remote = readFounderApi(process.env);
   if (!remote) return 'fixture';
   try {
     const result = await fetch(new URL('/health/ready', remote.origin), {

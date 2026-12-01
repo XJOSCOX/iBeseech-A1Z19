@@ -99,7 +99,14 @@ test('HTTPS staff transport rejects tampering, duplicate use and browser traffic
       module: class StaffFixture {},
       controllers: [StaffController],
       providers: [
-        { provide: STAFF_API, useValue: new HostedStaffApi(gateway, [key]) },
+        {
+          provide: STAFF_API,
+          useValue: new HostedStaffApi(
+            gateway,
+            [key],
+            'https://api-dev.ibeseech.com',
+          ),
+        },
       ],
     },
     new FastifyAdapter(),

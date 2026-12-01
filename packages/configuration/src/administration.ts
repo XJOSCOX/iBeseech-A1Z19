@@ -8,6 +8,7 @@ import {
 import {
   type ConfigurationAccess,
   decimalInteger,
+  type EnvironmentInput,
   parsedUrl,
   type EnvironmentReader,
 } from './validation.js';
@@ -32,20 +33,31 @@ export const staffGatewayVariables = [
   'STAFF_API_SIGNING_KEY',
   'STAFF_API_PREVIOUS_KEY_ID',
   'STAFF_API_PREVIOUS_SIGNING_KEY',
+  'STAFF_API_BACKEND_URL',
 ] as const;
 
 const signingKeyId = z.string().regex(staffKeyIdPattern);
 
-export function readFounderApi(input: {
-  STAFF_API_BACKEND_URL?: string | undefined;
-  STAFF_API_CLIENT_ID?: string | undefined;
-  STAFF_API_SIGNING_KEY_ID?: string | undefined;
-  STAFF_API_SIGNING_KEY?: string | undefined;
-}) {
-  const origin = 'https://api-dev.ibeseech.com';
+const staffApiOrigins = {
+  development: 'https://api-dev.ibeseech.com',
+  production: 'https://api.ibeseech.com',
+} as const;
+
+export function readStaffApiOrigin(environment: unknown, configured: unknown) {
+  if (environment !== 'development' && environment !== 'production')
+    return undefined;
+  const approved = staffApiOrigins[environment];
+  return configured === approved ? approved : undefined;
+}
+
+export function readFounderApi(input: EnvironmentInput) {
+  const origin = readStaffApiOrigin(
+    input.STAFF_API_ENVIRONMENT,
+    input.STAFF_API_BACKEND_URL,
+  );
   const id = signingKeyId.safeParse(input.STAFF_API_SIGNING_KEY_ID);
   const secret = runtimeKey.safeParse(input.STAFF_API_SIGNING_KEY);
-  return input.STAFF_API_BACKEND_URL === origin &&
+  return origin &&
     input.STAFF_API_CLIENT_ID === staffClientId &&
     id.success &&
     secret.success
@@ -141,6 +153,17 @@ export function readAdministration(
   const staffKey = reader.read('ADMIN_STAFF_CRYPTO_KEY', runtimeKey, {
     emptyIsMissing: true,
   });
+  const origin = hostedDevelopment
+    ? reader.read(
+        'STAFF_API_BACKEND_URL',
+        z
+          .string()
+          .refine(
+            (value) => readStaffApiOrigin(environment, value) !== undefined,
+          ),
+        { emptyIsMissing: true },
+      )
+    : undefined;
   let signingKeys: StaffSigningKey[] | undefined;
   if (hostedDevelopment) {
     const optional = { emptyIsMissing: true };
@@ -202,7 +225,7 @@ export function readAdministration(
     path !== undefined &&
     staffDatabaseUrl !== undefined &&
     staffKey !== undefined &&
-    (!hostedDevelopment || signingKeys !== undefined);
+    (!hostedDevelopment || (signingKeys !== undefined && origin !== undefined));
   return {
     availability: {
       gatewayAvailable,
@@ -229,6 +252,7 @@ export function readAdministration(
             databaseUrl: staffDatabaseUrl,
             key: staffKey,
             signingKeys,
+            origin,
             tokenSeconds: accessTokenTtlSeconds,
             idleSeconds: sessionIdleTimeoutSeconds,
             lifetimeSeconds: sessionMaxDurationSeconds,

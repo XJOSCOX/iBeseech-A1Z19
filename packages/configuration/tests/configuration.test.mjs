@@ -23,12 +23,25 @@ test('Founder hosted configuration pins its origin and requires separate Develop
   const transport = randomBytes(32).toString('base64url');
   const custody = randomBytes(32).toString('base64url');
   const founder = {
+    STAFF_API_ENVIRONMENT: 'development',
     STAFF_API_BACKEND_URL: 'https://api-dev.ibeseech.com',
     STAFF_API_CLIENT_ID: 'founder-center',
     STAFF_API_SIGNING_KEY_ID: 'current',
     STAFF_API_SIGNING_KEY: transport,
   };
   assert.equal(readFounderApi(founder)?.origin, founder.STAFF_API_BACKEND_URL);
+  assert.equal(
+    readFounderApi({
+      ...founder,
+      STAFF_API_ENVIRONMENT: 'production',
+      STAFF_API_BACKEND_URL: 'https://api.ibeseech.com',
+    })?.origin,
+    'https://api.ibeseech.com',
+  );
+  assert.equal(
+    readFounderApi({ ...founder, STAFF_API_ENVIRONMENT: 'production' }),
+    undefined,
+  );
   assert.equal(
     readFounderApi({
       ...founder,
@@ -56,6 +69,10 @@ test('Founder hosted configuration pins its origin and requires separate Develop
   };
   const staff = (input) => parseServerConfiguration(input).readStaffGateway?.();
   assert.ok(staff(hosted));
+  assert.equal(
+    staff({ ...hosted, STAFF_API_BACKEND_URL: 'https://api.ibeseech.com' }),
+    undefined,
+  );
   assert.equal(staff({ ...hosted, STAFF_API_SIGNING_KEY: custody }), undefined);
   assert.equal(
     staff({ ...hosted, STAFF_API_PREVIOUS_KEY_ID: 'old' }),

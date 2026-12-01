@@ -14,6 +14,7 @@ export {
 import { readAdministration } from './administration.js';
 export {
   readFounderApi,
+  readStaffApiOrigin,
   staffApiPath,
   staffGatewayVariables,
 } from './administration.js';

@@ -187,13 +187,14 @@ export function providerFixture(now) {
 
 export const passwordFixturePort = process.env.IBESEECH_P4_T003_FIXTURE_PORT;
 
-export async function createPasswordFixture(t) {
-  assert.match(passwordFixturePort, /^[0-9]{1,5}$/);
-  const url = new URL(
-    `postgresql://127.0.0.1:${passwordFixturePort}/ibeseech_p4_t003`,
-  );
+export async function createPasswordFixture(t, isolated) {
+  const port = isolated?.port ?? passwordFixturePort;
+  assert.match(String(port), /^[0-9]{1,5}$/);
+  const url = new URL(`postgresql://127.0.0.1:${port}/ibeseech_p4_t003`);
   url.username = 'postgres';
-  url.password = process.env.IBESEECH_P4_T002_FIXTURE_ADMIN ?? '';
+  url.password =
+    isolated?.adminPassword ?? process.env.IBESEECH_P4_T002_FIXTURE_ADMIN ?? '';
+
   const admin = new pg.Client({
     connectionString: url.href,
     connectionTimeoutMillis: 3000,
@@ -240,7 +241,7 @@ export async function createPasswordFixture(t) {
     [issuer, subjects[testerEmail], subjects[secondEmail]],
   );
   url.username = 'ibeseech_runtime';
-  url.password = 'isolated_test_only';
+  url.password = isolated?.runtimePassword ?? 'isolated_test_only';
   const db = await openDatabaseClient({
     ...baseConfig,
     DATABASE_URL: url.href,

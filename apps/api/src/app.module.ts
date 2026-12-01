@@ -72,7 +72,7 @@ export class AppModule {
         ? parsed.readStaffGateway()
         : undefined;
     let hostedStaff: HostedStaffApi | undefined;
-    if (staff?.signingKeys && parsed.status === 'ready') {
+    if (staff?.signingKeys && staff.origin && parsed.status === 'ready') {
       try {
         hostedStaff = new HostedStaffApi(
           new StaffGateway({
@@ -86,6 +86,7 @@ export class AppModule {
             },
           }),
           staff.signingKeys,
+          staff.origin,
         );
       } catch {
         // A rejected staff database target leaves the separate member API available.

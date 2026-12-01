@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawn } from 'node:child_process';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import process from 'node:process';
 import { test } from 'node:test';
@@ -9,8 +9,16 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, URL } from 'node:url';
 import { chromium } from 'playwright-core';
 import pg from 'pg';
-import { StaffGateway, staffToken } from '@ibeseech/database/staff';
-import { staffTotp } from '../../../database/dist/src/staff-crypto.js';
+import {
+  StaffGateway,
+  StaffCrypto,
+  staffDatabaseSigningKey,
+  staffToken,
+} from '@ibeseech/database/staff';
+import {
+  hashStaffPassword,
+  staffTotp,
+} from '../../../database/dist/src/staff-crypto.js';
 import { verifyFounderShell } from './founder.browser.mjs';
 import { verifyStaffFoundation } from './staff-foundation.browser.mjs';
 import {
@@ -145,6 +153,13 @@ test(
         ],
         { input: policySql + '\n' + sql },
       );
+    const provisionStaffKey = (target, key = config.key) => {
+      psql(
+        target,
+        `SET ROLE ibeseech_migrator; INSERT INTO ibeseech.staff_database_keys(environment,signing_key)
+        VALUES ('local',decode('${staffDatabaseSigningKey(key).toString('hex')}','hex'));`,
+      );
+    };
     const docker = (...args) => tools(['exec', container, ...args]);
     let gateway;
     let pool;
@@ -187,12 +202,14 @@ test(
         'postgres',
         `
       CREATE ROLE ibeseech_migrator NOLOGIN NOINHERIT NOBYPASSRLS;
-      CREATE ROLE ibeseech_runtime NOLOGIN NOINHERIT NOBYPASSRLS;
+      CREATE ROLE ibeseech_runtime LOGIN NOINHERIT NOBYPASSRLS PASSWORD '${runtimePassword}';
       CREATE ROLE ${fixtureRole} LOGIN NOINHERIT NOBYPASSRLS PASSWORD '${runtimePassword}';
       CREATE DATABASE ${database};
       CREATE DATABASE staff_clean;
       CREATE DATABASE staff_t000;
       CREATE DATABASE staff_upgrade;
+      CREATE DATABASE ibeseech_p4_t003;
+      COMMENT ON DATABASE ibeseech_p4_t003 IS 'disposable P4-T003 only';
       CREATE DATABASE staff_restore;
       CREATE DATABASE p5_upgrade;
       CREATE DATABASE p5_upgrade_restore;
@@ -208,6 +225,7 @@ test(
         'staff_clean',
         'staff_t000',
         'staff_upgrade',
+        'ibeseech_p4_t003',
         'staff_restore',
         'p5_upgrade',
         'p5_upgrade_restore',
@@ -221,7 +239,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 30);
+        assert.equal(migrations.length, 31);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -265,75 +283,250 @@ test(
           'false',
         );
       });
+      provisionStaffKey(database);
       await t.test(
         'T000 staff registration, MFA, recovery and authority lifecycle',
         async () => {
           psql('staff_t000', provision + migrations.join('\n'));
+          const custody = staffToken();
+          provisionStaffKey('staff_t000', custody);
           const staffFixtureUrl = new URL(databaseUrl);
           staffFixtureUrl.pathname = '/staff_t000';
           await verifyStaffFoundation({
             databaseUrl: staffFixtureUrl.href,
+            custody,
             sql: (query) => psql('staff_t000', query),
             totp,
           });
         },
       );
       await t.test(
-        'migration 30 preserves a previously verified profileless Founder and live session',
+        'member HTTP signup and staff enrollment can independently use the same email',
+        async (scenario) => {
+          const target = 'ibeseech_p4_t003';
+          psql(target, provision);
+          const [
+            { createPasswordFixture, fixtureConfig },
+            { createApiApplication },
+            { readApiConfiguration },
+            { readStaffRegistration },
+          ] = await Promise.all([
+            import('../../api/tests/fixtures/password-fixture.mjs'),
+            import('../../api/dist/bootstrap.js'),
+            import('../../api/dist/config/api-configuration.js'),
+            import('@ibeseech/configuration/server'),
+          ]);
+          const fixture = await createPasswordFixture(scenario, {
+            port,
+            adminPassword: administratorPassword,
+            runtimePassword,
+          });
+          psql(
+            target,
+            'SET ROLE ibeseech_migrator;\n' + migrations.slice(3).join('\n'),
+          );
+          provisionStaffKey(target);
+          await fixture.admin.query(
+            'UPDATE ibeseech.admission_policy SET enabled=true,password_enabled=true',
+          );
+          const email = 'member-and-staff@example.invalid';
+          const memberPassword = 'Fixture-MemberPassword1!';
+          const founderCode = staffToken();
+          const staffUrl = new URL(databaseUrl);
+          staffUrl.pathname = '/' + target;
+          const staff = new StaffGateway({
+            ...config,
+            databaseUrl: staffUrl.href,
+            staffRegistration: readStaffRegistration({
+              FOUNDER_1: founderCode,
+            }),
+          });
+          scenario.after(() => staff.close());
+          const input = {
+            ...fixtureConfig,
+            PUBLIC_REGISTRATION_ALLOWED: 'true',
+            LIMIT_USER: '10',
+          };
+          const member = await createApiApplication(
+            readApiConfiguration(input),
+            async () => ({ client: fixture.db.client, close: async () => {} }),
+            undefined,
+            {
+              configuration: input,
+              sessions: fixture.makeService(),
+              registration: fixture.makeRegistration(10),
+            },
+          );
+          scenario.after(() => member.close());
+          const http = member.getHttpAdapter().getInstance();
+          const send = (path, payload, token) =>
+            http.inject({
+              method: 'POST',
+              url: '/auth/' + path,
+              payload,
+              ...(token
+                ? { headers: { authorization: 'Bearer ' + token } }
+                : {}),
+            });
+          const signup = await send('register', {
+            email,
+            password: memberPassword,
+            confirmation: memberPassword,
+            language: 'en',
+            evidence: [fixture.policy],
+            operationId: randomUUID(),
+          });
+          assert.equal(signup.statusCode, 202);
+          const memberLogin = await send('password', {
+            email,
+            password: memberPassword,
+          });
+          assert.equal(memberLogin.statusCode, 200);
+          const memberToken = memberLogin.json().accessToken;
+          const memberSession = await send(
+            'session/restore',
+            undefined,
+            memberToken,
+          );
+          assert.equal(memberSession.statusCode, 200);
+          const browser = staffToken();
+          assert.equal(
+            (await staff.password(email, memberPassword, browser)).ok,
+            false,
+          );
+          const staged = await staff.enroll(
+            email,
+            localPassword,
+            founderCode,
+            browser,
+          );
+          assert.equal(staged.ok, true);
+          const mfa = await staff.verify(
+            staged.token,
+            browser,
+            totp(staged.setupKey),
+          );
+          assert.equal(
+            (await staff.redeem(mfa.gateway, browser, true)).profileRequired,
+            true,
+          );
+          const staffSession = await staff.completeProfile(
+            mfa.gateway,
+            browser,
+            'Standalone staff profile',
+            email,
+          );
+          assert.equal(staffSession.ok, true);
+          const currentStaff = await staff.session(staffSession.session);
+          assert.equal(currentStaff.role, 'founder');
+          assert.notEqual(currentStaff.staff, memberSession.json().accountId);
+          assert.equal((await staff.session(memberToken)).ok, false);
+          assert.equal(
+            (await send('session/restore', undefined, staffSession.session))
+              .statusCode,
+            401,
+          );
+          assert.equal(
+            (await send('password', { email, password: localPassword }))
+              .statusCode,
+            401,
+          );
+          assert.equal(
+            (await send('session/restore', undefined, memberToken)).statusCode,
+            200,
+          );
+          assert.equal((await staff.session(staffSession.session)).ok, true);
+        },
+      );
+      await t.test(
+        'the boundary migration preserves an existing verified Founder and session',
         async () => {
-          psql('staff_upgrade', provision + migrations.slice(0, -1).join('\n'));
+          const target = 'staff_upgrade';
+          psql(target, provision + migrations.slice(0, -2).join('\n'));
+          const crypto = new StaffCrypto(config.key);
+          const email = 'existing-founder@fixture.invalid';
+          const invitation = staffToken();
+          const client = staffToken();
+          const browserDigest = crypto.digest('browser', client);
+          const emailDigest = crypto.digest('email', email);
+          const invitationDigest = crypto.digest('invitation', invitation);
+          const challenge = crypto.digest('challenge', staffToken());
+          const proof = crypto.digest('challenge', staffToken());
+          const session = staffToken();
+          const factor = crypto.factor();
+          const command = (operation, input) =>
+            JSON.parse(
+              psql(
+                target,
+                `SET ROLE ibeseech_migrator; SELECT ibeseech.staff_api('local','${operation}', '${JSON.stringify(input)}'::jsonb);`,
+              ),
+            );
+          assert.equal(
+            psql(
+              target,
+              `SET ROLE ibeseech_migrator; SELECT ibeseech.staff_bootstrap('local','${invitationDigest}','${emailDigest}');`,
+            ),
+            't',
+          );
+          assert.equal(
+            command('enroll', {
+              email: emailDigest,
+              invitation: invitationDigest,
+              browser: browserDigest,
+              password_hash: await hashStaffPassword(localPassword),
+              sealed: factor.sealed,
+              next: challenge,
+            }).ok,
+            true,
+          );
+          assert.equal(
+            command('factor_complete', {
+              challenge,
+              browser: browserDigest,
+              step: crypto.verifyFactor(
+                factor.sealed,
+                totp(factor.setupKey, -1),
+              ),
+              next: proof,
+              ttl: 300,
+              codes: crypto
+                .recoveryCodes()
+                .map((code) => crypto.digest('recovery', code)),
+            }).ok,
+            true,
+          );
+          assert.equal(
+            command('redeem', {
+              challenge: proof,
+              browser: browserDigest,
+              next: crypto.digest('session', session),
+              idle: 900,
+              lifetime: 28800,
+            }).ok,
+            true,
+          );
+          psql(
+            target,
+            'SET ROLE ibeseech_migrator;\n' + migrations.slice(-2).join('\n'),
+          );
+          provisionStaffKey(target);
           const upgradeUrl = new URL(databaseUrl);
-          upgradeUrl.pathname = '/staff_upgrade';
+          upgradeUrl.pathname = '/' + target;
           const service = new StaffGateway({
             ...config,
             databaseUrl: upgradeUrl.href,
           });
-          const email = 'existing-founder@fixture.invalid';
-          const invitation = staffToken();
-          const client = staffToken();
           try {
-            const invitationDigest = service.crypto.digest(
-              'invitation',
-              invitation,
-            );
-            const emailDigest = service.crypto.digest('email', email);
+            assert.equal((await service.session(session)).role, 'founder');
             assert.equal(
-              psql(
-                'staff_upgrade',
-                `SET ROLE ibeseech_migrator; SELECT ibeseech.staff_bootstrap('local','${invitationDigest}','${emailDigest}');`,
-              ),
-              't',
-            );
-            const enrollment = await service.enroll(
-              email,
-              localPassword,
-              invitation,
-              client,
-            );
-            const proof = await service.verify(
-              enrollment.token,
-              client,
-              totp(enrollment.setupKey, -1),
-            );
-            const session = await service.redeem(proof.gateway, client);
-            assert.equal(session.ok, true);
-            psql(
-              'staff_upgrade',
-              'SET ROLE ibeseech_migrator;\n' + migrations.at(-1),
-            );
-            assert.equal(
-              (await service.session(session.session)).role,
-              'founder',
-            );
-            assert.equal(
-              (await service.admin(session.session, 'account.profile')).contact,
+              (await service.admin(session, 'account.profile')).contact,
               null,
             );
             const login = await service.password(email, localPassword, client);
             const next = await service.verify(
               login.token,
               client,
-              totp(enrollment.setupKey),
+              totp(factor.setupKey),
             );
             assert.equal((await service.redeem(next.gateway, client)).ok, true);
           } finally {
@@ -341,55 +534,105 @@ test(
           }
         },
       );
+
       await t.test(
-        'staff replay claims are atomic across database sessions and revoked keys stay denied',
+        'staff database login exposes only the signed dispatcher',
         async () => {
-          const [first, second] = await Promise.all([
-            pool.connect(),
-            pool.connect(),
-          ]);
-          const nonce = randomBytes(16).toString('hex');
-          const claim = (client, key, value, offset = 0) =>
-            client.query(
-              `SELECT ibeseech.claim_staff_request_nonce('founder-center',$1,$2,
-            floor(extract(epoch FROM clock_timestamp()))::bigint+$3::bigint) AS accepted`,
-              [key, value, offset],
-            );
+          const role = 'ibeseech_staff_runtime';
+          assert.equal(
+            psql(
+              database,
+              `SELECT string_agg(p.proname,',' ORDER BY p.proname)
+          FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+          WHERE n.nspname='ibeseech' AND has_function_privilege('${role}',p.oid,'EXECUTE');`,
+            ),
+            'staff_database_command',
+          );
+          assert.equal(
+            psql(
+              database,
+              `SELECT count(*) FROM pg_catalog.pg_class p
+          JOIN pg_catalog.pg_namespace n ON n.oid=p.relnamespace
+          WHERE n.nspname='ibeseech' AND p.relkind IN ('r','p','v','m')
+            AND has_table_privilege('${role}',p.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER');`,
+            ),
+            '0',
+          );
+          const client = await pool.connect();
           try {
-            for (const client of [first, second])
-              await client.query('SET ROLE ibeseech_staff_runtime');
+            await client.query('SET ROLE ibeseech_staff_runtime');
+            const request = JSON.stringify({
+              environment: 'local',
+              operation: 'mode',
+              args: {},
+              policy: { mode: 'invite_only' },
+              time: Math.floor(Date.now() / 1000),
+              nonce: randomBytes(16).toString('hex'),
+            });
+            const mac = createHmac(
+              'sha256',
+              staffDatabaseSigningKey(config.key),
+            )
+              .update(request)
+              .digest('hex');
+            const command = async (raw, signature) =>
+              (
+                await client.query(
+                  'SELECT ibeseech.staff_database_command($1,$2) AS r',
+                  [raw, signature],
+                )
+              ).rows[0].r;
+            assert.equal((await command(request, '0'.repeat(64))).ok, false);
+            assert.equal(
+              (await command(request.replace('invite_only', 'open'), mac)).ok,
+              false,
+            );
+            assert.equal((await command(request, mac)).mode, 'invite_only');
+            assert.equal((await command(request, mac)).ok, false);
+          } finally {
+            await client.query('RESET ROLE');
+            client.release();
+          }
+        },
+      );
+
+      await t.test(
+        'staff HTTPS replay claims serialize across instances and revocation survives new connections',
+        async () => {
+          const first = new StaffGateway({
+            ...config,
+            databaseUrl: databaseUrl.href,
+          });
+          const second = new StaffGateway({
+            ...config,
+            databaseUrl: databaseUrl.href,
+          });
+          const claim = (
+            service,
+            keyId,
+            nonce = randomBytes(16).toString('hex'),
+            offset = 0,
+          ) =>
+            service.claimSignedRequest({
+              client: 'founder-center',
+              keyId,
+              nonce,
+              signedAt: Math.floor(Date.now() / 1000) + offset,
+            });
+          const nonce = randomBytes(16).toString('hex');
+          try {
             const claims = await Promise.all([
               claim(first, 'fixture-key', nonce),
               claim(second, 'fixture-key', nonce),
             ]);
+            assert.equal(claims.filter(Boolean).length, 1);
+            assert.equal(await claim(second, 'rotated-key', nonce), false);
             assert.equal(
-              claims.filter(({ rows }) => rows[0].accepted).length,
-              1,
-            );
-            assert.equal(
-              (await claim(second, 'rotated-key', nonce)).rows[0].accepted,
+              await claim(first, 'fixture-key', undefined, -65),
               false,
             );
             assert.equal(
-              (
-                await claim(
-                  first,
-                  'fixture-key',
-                  randomBytes(16).toString('hex'),
-                  -65,
-                )
-              ).rows[0].accepted,
-              false,
-            );
-            assert.equal(
-              (
-                await claim(
-                  first,
-                  'fixture-key',
-                  randomBytes(16).toString('hex'),
-                  65,
-                )
-              ).rows[0].accepted,
+              await claim(first, 'fixture-key', undefined, 65),
               false,
             );
             assert.equal(
@@ -399,40 +642,18 @@ test(
               ),
               't',
             );
-            assert.equal(
-              (
-                await claim(
-                  first,
-                  'fixture-key',
-                  randomBytes(16).toString('hex'),
-                )
-              ).rows[0].accepted,
-              false,
-            );
-            assert.equal(
-              (
-                await claim(
-                  second,
-                  'rotated-key',
-                  randomBytes(16).toString('hex'),
-                )
-              ).rows[0].accepted,
-              true,
-            );
-            assert.equal(
-              psql(
-                database,
-                `SELECT has_function_privilege('ibeseech_runtime','ibeseech.claim_staff_request_nonce(text,text,text,bigint)','EXECUTE'),
-            has_function_privilege('ibeseech_staff_runtime','ibeseech.revoke_staff_signing_key(text,text)','EXECUTE'),
-            has_table_privilege('ibeseech_staff_runtime','ibeseech.staff_request_nonces','INSERT')`,
-              ),
-              'f|f|f',
-            );
-          } finally {
-            for (const client of [first, second]) {
-              await client.query('RESET ROLE').catch(() => undefined);
-              client.release();
+            const restarted = new StaffGateway({
+              ...config,
+              databaseUrl: databaseUrl.href,
+            });
+            try {
+              assert.equal(await claim(restarted, 'fixture-key'), false);
+              assert.equal(await claim(restarted, 'rotated-key'), true);
+            } finally {
+              await restarted.close();
             }
+          } finally {
+            await Promise.all([first.close(), second.close()]);
           }
         },
       );

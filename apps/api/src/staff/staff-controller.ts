@@ -24,7 +24,12 @@ export class HostedStaffApi {
   constructor(
     readonly gateway: StaffGateway,
     private readonly signingKeys: readonly StaffSigningKey[],
-  ) {}
+    origin: string,
+  ) {
+    this.host = new URL(origin).host;
+  }
+
+  private readonly host: string;
 
   async permits(request: RawBodyRequest<FastifyRequest>) {
     const { authorization, origin, cookie, host } = request.headers;
@@ -32,7 +37,7 @@ export class HostedStaffApi {
     if (
       origin !== undefined ||
       cookie !== undefined ||
-      host !== 'api-dev.ibeseech.com' ||
+      host !== this.host ||
       request.headers['x-forwarded-proto'] !== 'https' ||
       typeof authorization !== 'string' ||
       request.raw.rawHeaders.filter(
