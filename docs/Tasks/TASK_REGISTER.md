@@ -6,12 +6,12 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 
 | Metric | Actual count |
 |---|---:|
-| Planned tasks | 1 |
+| Planned tasks | 0 |
 | Approved tasks | 0 |
-| Active tasks | 3 |
+| Active tasks | 4 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 3 |
+| Tasks awaiting review | 4 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 58 |
 
@@ -89,7 +89,7 @@ Overall task completion is **94%** (58 of 62 registered tasks). P4 is 100% compl
 | P6.1 | Dynamic Onboarding Management | P6.1-T001 | Dynamic onboarding configuration and database foundation | 1 | D246 P6 closure and D254 T000 acceptance | Awaiting Review | [Task](In%20Progress/P6.1-T001.md) | D247, D254, D118, D199 | See task | See task | Pending | Pending | — | Versioned effective configuration and protected database foundation. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T002 | Founder Center onboarding management | 2 | Locally validated P6.1-T001 | Awaiting Review | [Task](In%20Progress/P6.1-T002.md) | D247, D254, D118, D199 | See task | 35 local database and browser checks | Pending | Pending | — | Authorized draft editing, preview, publication and rollback. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T003 | Dynamic Android onboarding integration | 3 | Locally validated P6.1-T002 | Awaiting Review | [Task](In%20Progress/P6.1-T003.md) | D247, D254, D118, D199 | See task | 106 JVM checks, emulator cases, lint and APK assembly | Pending | Pending | — | Android uses the effective revision and preserves member edits and existing media. |
-| P6.1 | Dynamic Onboarding Management | P6.1-T004 | Integrated validation, publication and rollback | 4 | Accepted P6.1-T003 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t004-integrated-validation-publication-and-rollback) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | End-to-end publication, rollback and cohort validation. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T004 | Integrated validation, publication and rollback | 4 | Locally validated P6.1-T003 | Awaiting Review | [Task](In%20Progress/P6.1-T004.md) | D247, D254, D118, D199 | [Build 7 rollout record](../P6_1_DYNAMIC_ONBOARDING_RELEASE.md) | 35 database and browser checks with Android integration, 18 UI checks, 106 Android JVM checks and 111 Node checks | Pending | Pending | — | Consolidated candidate. Hosted migration and Render deployment deferred. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

@@ -56,6 +56,7 @@ interface MediaSnapshot {
   eligibility: Record<string, unknown>;
 }
 interface MediaResult extends MediaSnapshot {
+  reservationPolicy?: MediaPolicy;
   outcome: string;
   selected: PrivateAsset | null;
 }
@@ -226,7 +227,7 @@ export class ProfileMedia {
           owner,
           asset,
           asset.attempt_id,
-          result.policy,
+          result.reservationPolicy ?? result.policy,
         ).finally(() => {
           this.processing = undefined;
           release();

@@ -19,6 +19,7 @@ import {
   hashStaffPassword,
   staffTotp,
 } from '../../../database/dist/src/staff-crypto.js';
+import { androidOnboardingFixture } from './dynamic-onboarding-device.mjs';
 import { verifyFounderShell } from './founder.browser.mjs';
 import { verifyStaffFoundation } from './staff-foundation.browser.mjs';
 import {
@@ -100,7 +101,7 @@ async function ready(check) {
 
 test(
   'local staff authentication, gateway and browser',
-  { timeout: 120_000 },
+  { timeout: 210_000 },
   async (t) => {
     const administratorPassword = randomBytes(24).toString('hex');
     const runtimePassword = randomBytes(24).toString('hex');
@@ -438,7 +439,7 @@ test(
           assert.equal((await staff.session(staffSession.session)).ok, true);
           await scenario.test(
             'signed configuration preserves cohorts and audits rollback',
-            async () => {
+            async (configurationTest) => {
               const signed = (operation, data) =>
                 staff.admin(
                   staffSession.session,
@@ -453,10 +454,113 @@ test(
                 (await staff.admin(memberToken, 'onboarding.state')).ok,
                 false,
               );
+              const [{ AUTHENTICATION }, { ProfileMedia }] = await Promise.all([
+                import('../../api/dist/auth/auth-controller.js'),
+                import('../../api/dist/media/profile-media.js'),
+              ]);
+              const mediaApi = new ProfileMedia(() => fixture.db.client, {});
+              member.get(AUTHENTICATION).profileMedia = mediaApi;
+              configurationTest.after(() => mediaApi.onApplicationShutdown());
+              const android = await androidOnboardingFixture(
+                configurationTest,
+                http,
+                memberToken,
+              );
+              const memberId = memberSession.json().accountId;
+              await fixture.admin.query(
+                `
+                INSERT INTO ibeseech.member_profiles(account_id) VALUES ($1) ON CONFLICT (account_id) DO NOTHING
+              `,
+                [memberId],
+              );
+              await fixture.admin.query(
+                `
+                INSERT INTO ibeseech.onboarding_drafts(profile_id,revision,requirements_version,answers)
+                SELECT id,1,1,'{"firstName":"Fixture member","sex":"woman","birthDate":"1995-01-01",
+                  "datingPreference":"both","relationshipIntentions":"long_term"}'
+                FROM ibeseech.member_profiles WHERE account_id=$1
+              `,
+                [memberId],
+              );
+              await fixture.admin.query(
+                `
+                INSERT INTO ibeseech.profile_media(id,profile_id,kind,original_mime,declared_bytes,position,state,expires_at)
+                SELECT gen_random_uuid(),p.id,'photo','image/jpeg',1000,n,'review',now()+interval '1 day'
+                FROM ibeseech.member_profiles p CROSS JOIN generate_series(0,1) n WHERE p.account_id=$1
+              `,
+                [memberId],
+              );
+              const memberGet = (route) =>
+                http.inject({
+                  url: '/auth/onboarding' + route,
+                  headers: { authorization: 'Bearer ' + memberToken },
+                });
+              const baseline = {
+                revision: 1,
+                first: 'firstName',
+                title: 'Religion',
+                occupationRequired: false,
+                radiusDefault: 25,
+                minPhotos: 2,
+                minVideos: 0,
+                photoCount: 2,
+                answer: 'Fixture member',
+              };
+              const selectedRadius = await send(
+                'onboarding/preferences',
+                {
+                  operationId: randomUUID(),
+                  revision: 0,
+                  version: 1,
+                  field: 'radius',
+                  value: 25,
+                },
+                memberToken,
+              );
+              assert.equal(selectedRadius.statusCode, 200);
+              await android?.(baseline);
+              const session = (
+                await fixture.admin.query(
+                  'SELECT id,access_digest FROM ibeseech.account_sessions WHERE account_id=$1',
+                  [memberId],
+                )
+              ).rows[0];
+              const reservedId = randomUUID();
+              const reservation = async (action, parameters = {}) =>
+                (
+                  await fixture.admin.query(
+                    "SELECT ibeseech.profile_media_member_command($1,$2,$3,'local',$4,$5,$6,NULL,true) AS result",
+                    [
+                      memberId,
+                      session.id,
+                      session.access_digest,
+                      action,
+                      reservedId,
+                      JSON.stringify(parameters),
+                    ],
+                  )
+                ).rows[0].result;
+              assert.equal(
+                (
+                  await reservation('init', {
+                    kind: 'photo',
+                    mime: 'image/jpeg',
+                    bytes: 400000,
+                  })
+                ).outcome,
+                'ok',
+              );
               const settings = globalThis.structuredClone(state.published);
               settings.dating.defaultMiles = 35;
-              settings.fields.find(({ key }) => key === 'occupation').required =
-                true;
+              settings.dating.minMiles = 30;
+              settings.media.minPhotos = 3;
+              settings.media.minVideos = 1;
+              settings.media.photoTargetMax = 250000;
+              const occupationIndex = settings.fields.findIndex(
+                ({ key }) => key === 'occupation',
+              );
+              const [occupation] = settings.fields.splice(occupationIndex, 1);
+              settings.fields.unshift({ ...occupation, required: true });
               const preview = await signed('preview', { settings });
               assert.deepEqual(preview.errors, []);
               const invalid = globalThis.structuredClone(settings);
@@ -492,22 +596,92 @@ test(
                 { revision: 2 },
                 { revision: 2 },
               ]);
-              const rolled = await signed('rollback', {
+              assert.equal(
+                (await memberGet('')).json().configurationRevision,
+                1,
+              );
+              const transitionDraft = await signed('save', {
                 revision: 2,
+                settings,
+              });
+              const transition = await signed('publish', {
+                revision: 2,
+                draftId: transitionDraft.draft.id,
+                generation: transitionDraft.draft.generation,
+                reason: 'Explicitly transition the local fixture',
+                transitionIncomplete: true,
+              });
+              assert.equal(transition.revision, 3);
+              const updated = (await memberGet('')).json();
+              assert.equal(updated.configurationRevision, 3);
+              assert.equal(updated.fields[0].key, 'occupation');
+              assert.equal(updated.answers.firstName, baseline.answer);
+              assert.equal(
+                (await memberGet('/preferences')).json().policy.defaultMiles,
+                35,
+              );
+              assert.equal(
+                (await memberGet('/media')).json().policy.minVideos,
+                1,
+              );
+              assert.equal(
+                (
+                  await send(
+                    'onboarding',
+                    {
+                      operationId: randomUUID(),
+                      version: 1,
+                      configurationRevision: 1,
+                      revision: updated.revision,
+                      field: 'occupation',
+                      value: 'Synthetic work',
+                    },
+                    memberToken,
+                  )
+                ).statusCode,
+                409,
+              );
+              await android?.({
+                ...baseline,
+                revision: 3,
+                first: 'occupation',
+                title: 'Occupation',
+                occupationRequired: true,
+                radiusDefault: 35,
+                minPhotos: 3,
+                minVideos: 1,
+              });
+              const claim = await reservation('claim');
+              assert.equal(claim.outcome, 'ok');
+              assert.equal(claim.policy.photoTargetMax, 250000);
+              assert.equal(claim.reservationPolicy.photoTargetMax, 500000);
+              const processed = await reservation('complete', {
+                attemptId: claim.selected.attempt_id,
+                bytes: 300000,
+                width: 800,
+                height: 1000,
+              });
+              assert.equal(processed.outcome, 'ok');
+              assert.equal(processed.photoCount, 3);
+              assert.equal(processed.mediaComplete, false);
+              const rolled = await signed('rollback', {
+                revision: 3,
                 restore: 1,
                 reason: 'Restore local baseline',
                 transitionIncomplete: true,
               });
-              assert.equal(rolled.revision, 3);
+              assert.equal(rolled.revision, 4);
               assert.deepEqual((await cohort()).rows, [
-                { revision: 3 },
-                { revision: 3 },
-                { revision: 3 },
+                { revision: 4 },
+                { revision: 4 },
+                { revision: 4 },
               ]);
+              await android?.({ ...baseline, revision: 4, photoCount: 3 });
+              assert.equal((await memberGet('/media')).json().photoCount, 3);
               const history = (await signed('history')).versions;
               assert.deepEqual(
                 history.map(({ revision }) => revision),
-                [3, 2, 1],
+                [4, 3, 2, 1],
               );
               assert.equal(history[0].restored_from, 1);
               const checks = await fixture.admin.query(`
@@ -3432,6 +3606,16 @@ test(
           assert.equal(
             psql('staff_restore', checkpoint),
             psql(database, checkpoint),
+          );
+          assert.equal(
+            psql(
+              'staff_restore',
+              'SELECT ibeseech.onboarding_configuration_current(), count(*) FROM ibeseech.onboarding_configuration_versions',
+            ),
+            psql(
+              database,
+              'SELECT ibeseech.onboarding_configuration_current(), count(*) FROM ibeseech.onboarding_configuration_versions',
+            ),
           );
         },
       );

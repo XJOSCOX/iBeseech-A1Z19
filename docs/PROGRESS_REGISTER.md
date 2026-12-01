@@ -294,3 +294,5 @@ P6.1-T001 resumed after D254. Disposable PostgreSQL and Chromium validated the a
 P6.1-T002 passed the Founder production build and all 35 local database and browser checks, including draft editing, validation, publication and rollback. T002 awaits independent review and owner acceptance. T003 follows under D247. [T002 evidence](Tasks/In%20Progress/P6.1-T002.md)
 
 P6.1-T003 passed Android JVM checks, lint, APK assembly and the corrected emulator completion and dashboard return flow. T003 awaits independent review and owner acceptance. T004 follows under D247. [T003 evidence](Tasks/In%20Progress/P6.1-T003.md)
+
+P6.1-T004 validated publication, cohort assignment, an in-flight upload, rollback and backup recovery on the local stack. The same installed Android APK rendered the baseline, changed and restored policies from the local API. T001–T004 await review and owner acceptance as the Version 1, Build 7 candidate. Hosted Development remains Version 1, Build 6 with 31 applied migrations. [Consolidated release record](P6_1_DYNAMIC_ONBOARDING_RELEASE.md)

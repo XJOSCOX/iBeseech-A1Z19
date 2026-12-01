@@ -783,6 +783,7 @@ BEGIN
         (media.kind,media.original_mime,media.declared_bytes,media.replace_id) THEN RETURN '{"outcome":"conflict"}'; END IF;
     ELSE
       IF EXISTS (SELECT FROM ibeseech.profile_media m WHERE m.id=media_id) THEN RETURN '{"outcome":"conflict"}'; END IF;
+      IF item_kind='video' AND (policy->>'maxVideos')::integer=0 THEN RETURN '{"outcome":"conflict"}'; END IF;
       SELECT count(*) INTO asset_count FROM ibeseech.profile_media m WHERE m.profile_id=profile AND m.kind=item_kind AND
         (m.state='review' OR (m.state IN ('pending','processing') AND m.expires_at>statement_timestamp()));
       IF replace_target IS NULL THEN
@@ -888,7 +889,7 @@ BEGIN
     WHERE l.profile_id=profile AND c.active AND c.version=expected_catalog
       AND l.expires_at>statement_timestamp()
   ) INTO usable_location;
-  RETURN jsonb_build_object('outcome','ok','policy',selected_policy,'selected',to_jsonb(media),'photoCount',eligible_photos,
+  RETURN jsonb_build_object('outcome','ok','policy',policy,'reservationPolicy',selected_policy,'selected',to_jsonb(media),'photoCount',eligible_photos,
     'mediaComplete',eligible_photos>=(policy->>'minPhotos')::integer
       AND eligible_videos>=(policy->>'minVideos')::integer,'discoveryEligible',false,
     'eligibility',jsonb_build_object('ageEligible',true,'requiredProfileFieldsComplete',true,'currentLegalAcceptance',true,
@@ -908,6 +909,7 @@ DECLARE
   prior_storage boolean;
   prior_slots integer;
   occupied_slots integer;
+  allowed_slots integer;
   result jsonb;
 BEGIN
   PERFORM pg_advisory_xact_lock_shared(61924,1);
@@ -931,7 +933,15 @@ BEGIN
       owner_id,session_id,verified_digest,environment_name,action,media_id,params,expected_catalog);
     IF prior_slots IS NOT NULL AND result->>'outcome'='ok' THEN
       occupied_slots := ibeseech.profile_media_occupied_slots(owner_id);
-      IF occupied_slots>prior_slots AND occupied_slots>(result->'policy'->>'maxItems')::integer THEN
+      allowed_slots := (CASE WHEN action='complete' THEN result->'reservationPolicy' ELSE result->'policy' END
+        ->>'maxItems')::integer;
+      IF action='init' AND params->>'kind'='photo' AND NOT EXISTS (
+        SELECT FROM jsonb_array_elements(result->'items') a
+        WHERE a->>'kind'='video' AND a->>'state' IN ('pending','processing','review')
+      ) THEN
+        allowed_slots := allowed_slots-(result->'policy'->>'minVideos')::integer;
+      END IF;
+      IF occupied_slots>prior_slots AND occupied_slots>allowed_slots THEN
         RAISE EXCEPTION USING ERRCODE='IB010', MESSAGE='Profile media limit reached';
       END IF;
     END IF;

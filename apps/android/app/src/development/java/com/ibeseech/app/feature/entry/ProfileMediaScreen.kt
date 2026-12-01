@@ -222,13 +222,20 @@ internal fun ProfileMediaScreen(
     val photoCount =
         snapshot?.items.orEmpty().count { it.kind == "photo" && it.state != "rejected" } +
             drafts.count { it.media.kind == "photo" }
+    val reservedVideos =
+        snapshot?.items.orEmpty().count { it.kind == "video" && it.state != "rejected" } +
+            drafts.count { it.media.kind == "video" }
+    val videoNeeded = ((snapshot?.policy?.minVideos ?: 0) - reservedVideos).coerceAtLeast(0)
     val photoSlots = ((snapshot?.policy?.maxPhotos ?: 0) - photoCount).coerceAtLeast(0)
     val acceptSelection: (List<Uri>) -> Unit = { uris ->
         val current = editor.snapshot
         if (current != null && uris.isNotEmpty()) {
             val selected = uris.distinct().map { uri -> uri to (context.contentResolver.getType(uri)?.startsWith("video/") == true) }
             val selectedVideos = selected.count { it.second }
-            selectionLimit = selected.size > slots || selectedVideos > videoSlots || selected.size - selectedVideos > photoSlots
+            val selectedPhotos = selected.size - selectedVideos
+            selectionLimit =
+                selectedVideos > videoSlots || selectedPhotos > photoSlots ||
+                selectedPhotos + maxOf(selectedVideos, videoNeeded) > slots
             if (!selectionLimit) {
                 minimumNotice = true
                 preparing = true
@@ -263,7 +270,7 @@ internal fun ProfileMediaScreen(
         selectionError = false
         val mediaType =
             when {
-                photoSlots == 0 -> ActivityResultContracts.PickVisualMedia.VideoOnly
+                photoSlots == 0 || slots <= videoNeeded -> ActivityResultContracts.PickVisualMedia.VideoOnly
                 videoSlots > 0 -> ActivityResultContracts.PickVisualMedia.ImageAndVideo
                 else -> ActivityResultContracts.PickVisualMedia.ImageOnly
             }
@@ -412,12 +419,14 @@ internal fun ProfileMediaScreen(
                                         }
                                     }, enabled = enabled)
                                 }
-                                PhotoSheetAction(stringResource(R.string.profile_media_replace), {
-                                    selectedPhoto = null
-                                    replacement = asset
-                                    resumed = null
-                                    if (video) videos.launch("video/*") else photos.launch("image/*")
-                                }, enabled = enabled)
+                                if (!video || snapshot.policy.maxVideos > 0) {
+                                    PhotoSheetAction(stringResource(R.string.profile_media_replace), {
+                                        selectedPhoto = null
+                                        replacement = asset
+                                        resumed = null
+                                        if (video) videos.launch("video/*") else photos.launch("image/*")
+                                    }, enabled = enabled)
+                                }
                                 if (photoIndex > 0) {
                                     PhotoSheetAction(stringResource(R.string.profile_media_make_primary), {
                                         val old = readyPhotos.map { it.id }
