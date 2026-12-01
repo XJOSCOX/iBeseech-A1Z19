@@ -2,7 +2,7 @@
 
 ## Review candidate
 
-The final predeployment runtime candidate is `d9a89b3081669906e55fea6f70c04cd5bb5dcd1f`, Backend Version 1, Build 6. Use this exact revision for independent source and migration review. Build 6 remains the undeployed T000 build. The later evidence commit records candidate and test details. T001 through T004 resume after T000 acceptance. The preserved T001 draft is outside the candidate. [Task group](Tasks/P6.1-T000.md)
+The final predeployment runtime candidate is `d9a89b3081669906e55fea6f70c04cd5bb5dcd1f`, Backend Version 1, Build 6. Use this exact revision for independent source and migration review. This exact revision is live in Development. The evidence below records the candidate, testing and rollout. T001 through T004 resume after T000 acceptance. The preserved T001 draft is outside the candidate. [Task group](Tasks/P6.1-T000.md)
 
 | Task | Runtime implementation and scope |
 | --- | --- |
@@ -145,6 +145,21 @@ The verification used no enrollment request. The hosted database confirmed the F
 ### Owner Founder registration and sign-in
 
 The owner reported successful Founder registration and sign-in on 2026-12-01. A read-only hosted Development check confirmed one Founder account, MFA enrollment, recovery-code acknowledgement, profile completion, a staff session and an audited sign-in. The check returned only aggregate status flags. This records the owner browser evidence for enrollment and sign-in. T000 remains in progress pending explicit owner acceptance.
+
+## Final T000 closure report
+
+| Area | Verified result |
+| --- | --- |
+| Live deployment | Development readiness and member email availability returned HTTP 200. The API reported Version 1, Build 6 at `d9a89b3081669906e55fea6f70c04cd5bb5dcd1f`. Hosted history contains 31 applied migrations. |
+| Founder onboarding and authorization | The hosted database confirmed one active Founder, enrolled MFA, acknowledged recovery codes, a completed profile, a live staff session and an audited sign-in. The persisted Development registration-code use matched the staged `FOUNDER_1` digest and belonged to the Founder. The authorization code and all credentials stayed private. |
+| Hosted HMAC and isolation | A signed read-only staff command returned HTTP 200 with `invite_only` and wrote its nonce claim. Unsigned and replayed requests returned HTTP 404. The database confirmed the member role lacks the staff dispatcher grant and the staff role lacks direct reads of the member account and staff credential tables. |
+| Signed-in local Administration Center | The owner's browser loaded Overview, the active Founder in Staff directory, Roles and permissions, Invitations and Audit history. Registration mode showed Invitation only. The displayed total, Founder, Administrator, Moderator and Reviewer limits were 100, 1, 5, 20 and 30, with one occupied seat. The Create invitation dialog offered only Reviewer, Moderator and Administrator and was closed without submitting. Audit history loaded rows. No settings, staff identities, invitations, credentials or profiles were changed during validation. |
+| Mutation regression | All 33 local disposable PostgreSQL and Chromium checks passed. They covered invitation enrollment, role and permission management, capacity edits, session revocation and audit behavior without mutating the hosted environment. |
+| Android member regression | The offline Development unit-test, Android Lint and ktlint targets passed. The connected Android devices were emulators, and neither presented an authenticated member dashboard. The hosted database retained two active members, two profiles, 13 media records, ten processed photos and six legal receipts. A fresh signed-in member check on a physical Android device remains pending. |
+
+The Administration Center continues to run locally and connects to the existing Development backend over the signed HTTPS transport. Version 1, Build 6 and the deployment revision remain unchanged. T000 remains open for the physical Android smoke check and explicit owner acceptance.
+
+The T001 draft remains untracked at `database/migrations/20261201000700_dynamic_onboarding_configuration/migration.sql` with SHA-256 `3106dc9de55c03c99e6983b7b9b624ce4a5c124774e3dc2de75fad0de558c625`. It was outside the Build 6 artifact inventory and was neither changed nor applied. Resume at that checkpoint after T000 acceptance, then follow T002 through T004 in dependency order under D247. [Original roadmap](P6_1_DYNAMIC_ONBOARDING_PLAN.md)
 
 ## Local startup
 
