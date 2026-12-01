@@ -5,10 +5,12 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -20,7 +22,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -173,9 +174,15 @@ class ProfileMediaUiTest {
             val frame = compose.onNodeWithTag("profile-photo-crop-frame")
             compose.waitUntil(10_000) { frame.isDisplayed() }
             val bounds = frame.getUnclippedBoundsInRoot()
-            assertTrue(bounds.right - bounds.left <= 201.dp)
-            val popup = compose.onNodeWithTag("profile-photo-crop-popup").getUnclippedBoundsInRoot()
-            assertTrue("Crop popup bounds were $popup", popup.bottom - popup.top <= 420.dp)
+            val cancel = compose.onNodeWithText("Cancel").getUnclippedBoundsInRoot()
+            val save = compose.onNodeWithText("Save").getUnclippedBoundsInRoot()
+            assertTrue(cancel.bottom < bounds.top && save.bottom < bounds.top)
+            assertTrue(cancel.right < save.left)
+            val preview = frame.captureToImage().toPixelMap()
+            val outside = preview[preview.width / 20, preview.height / 2]
+            val inside = preview[preview.width / 5, preview.height / 2]
+            assertTrue(outside.red in 0.15f..0.7f && outside.blue < 0.1f)
+            assertTrue(inside.red > 0.9f && inside.blue < 0.1f)
             frame.performTouchInput {
                 pinch(
                     start0 = center - Offset(width * 0.15f, 0f),
