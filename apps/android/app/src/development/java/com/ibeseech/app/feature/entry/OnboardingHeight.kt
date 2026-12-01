@@ -118,8 +118,8 @@ internal fun OnboardingHeightAnswer(
                     onEdit(centimetersEntered?.let { "$it cm" }.orEmpty())
                 }
             }
-            OnboardingNext(canAdvance, onNext)
         }
+        OnboardingNext(canAdvance, onNext, Modifier.align(Alignment.CenterHorizontally))
     }
 }
 

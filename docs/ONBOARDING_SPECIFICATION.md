@@ -26,6 +26,8 @@ Religion, relationship structure, education level, school or university, occupat
 
 D230 uses one-tap choices for smoking, children and future family plans. Languages and interests and hobbies offer scrollable lists with multiple selections and an Other choice. Height accepts numeric feet and inches or centimeters. US device locales start with feet and inches and other locales start with centimeters. Members can switch units while editing. Both displays use the same saved whole-centimeter value. These fields retain Skip and their existing disclosure controls.
 
+D231 adds one-tap drinking choices for Never, Sometimes and Regularly. Religion and languages use two columns when the available width and font size allow, with a compact scrolling column in tighter layouts. All choices and optional skips remain available. Onboarding questions with a Next arrow center it below the answer controls.
+
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
 Require two to ten profile photos and allow one optional profile video. The five-prompt maximum still applies. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)

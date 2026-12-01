@@ -26,6 +26,7 @@ class OnboardingEditorTest {
             val fields =
                 listOf(
                     OnboardingField("smoking", 80, false),
+                    OnboardingField("drinking", 80, false),
                     OnboardingField("languages", 240, false),
                     OnboardingField("interests", 400, false, listOf("music", "pets"), multiple = true),
                 )
@@ -33,15 +34,19 @@ class OnboardingEditorTest {
             val editor = OnboardingEditor(server::exchange)
             editor.resume()
             editor.choose("smoking", "never_smoke")
+            assertEquals("drinking", editor.field?.key)
+            editor.choose("drinking", "free text")
+            assertEquals(1, server.sent.size)
+            editor.choose("drinking", "drink_sometimes")
             assertEquals("languages", editor.field?.key)
             editor.choose("languages", "lang_en")
-            assertEquals(1, server.sent.size)
+            assertEquals(2, server.sent.size)
             for (invalid in listOf("lang_en,lang_en", "lang_en,unknown", "lang_en,")) {
                 editor.edit(invalid)
                 assertFalse(editor.validText)
                 editor.save(move = 1)
             }
-            assertEquals(1, server.sent.size)
+            assertEquals(2, server.sent.size)
             editor.edit("lang_en,lang_ht")
             editor.save()
             assertEquals("languages", editor.field?.key)

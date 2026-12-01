@@ -111,4 +111,7 @@
     <string name="onboarding_height_feet">Fuß</string>
     <string name="onboarding_height_inches">Zoll</string>
     <string name="onboarding_select_many">Wähle alles aus, was auf dich zutrifft</string>
+    <string name="onboarding_choice_never_drink">Nie</string>
+    <string name="onboarding_choice_drink_sometimes">Manchmal</string>
+    <string name="onboarding_choice_drink_regularly">Regelmäßig</string>
 </resources>

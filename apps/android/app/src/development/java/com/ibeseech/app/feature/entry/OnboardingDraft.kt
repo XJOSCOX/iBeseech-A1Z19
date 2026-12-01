@@ -48,6 +48,7 @@ internal data class OnboardingDraft(
 private val legacyChoices =
     mapOf(
         "sex" to listOf("man", "woman"),
+        "drinking" to listOf("never_drink", "drink_sometimes", "drink_regularly"),
         "smoking" to
             listOf(
                 "never_smoke",

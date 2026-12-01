@@ -111,4 +111,7 @@
     <string name="onboarding_height_feet">Pies</string>
     <string name="onboarding_height_inches">Pulgadas</string>
     <string name="onboarding_select_many">Selecciona todas las opciones que correspondan</string>
+    <string name="onboarding_choice_never_drink">Nunca</string>
+    <string name="onboarding_choice_drink_sometimes">A veces</string>
+    <string name="onboarding_choice_drink_regularly">Con regularidad</string>
 </resources>

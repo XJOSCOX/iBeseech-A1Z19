@@ -112,4 +112,7 @@
     <string name="onboarding_height_feet">Feet</string>
     <string name="onboarding_height_inches">Inches</string>
     <string name="onboarding_select_many">Select all that apply</string>
+    <string name="onboarding_choice_never_drink">Never</string>
+    <string name="onboarding_choice_drink_sometimes">Sometimes</string>
+    <string name="onboarding_choice_drink_regularly">Regularly</string>
 </resources>

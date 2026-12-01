@@ -3,6 +3,7 @@ package com.ibeseech.app
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -57,12 +58,61 @@ class OnboardingUiTest {
         compose.onNodeWithTag("onboarding-next").assertIsEnabled()
         firstName.performImeAction()
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-skip") }
+        compose.onNodeWithText("Other").performScrollTo().assertIsEnabled()
         compose.onNodeWithTag("onboarding-skip").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { editor.draft?.revision == 2 && editor.field == null }
         compose.onNodeWithText("Your answers are saved").assertExists()
         compose.onNodeWithText("Dating location, profile photos, verification and final review still need to be completed.").assertExists()
         compose.onNodeWithTag("onboarding-back").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("onboarding-skip").assertExists()
+    }
+
+    @Test
+    fun religionLastChoiceRemainsAccessibleAndSavesWithOneTap() {
+        val fields = listOf(OnboardingField("religion", 100, false), OnboardingField("drinking", 80, false))
+        val editor =
+            OnboardingEditor { mutation ->
+                val answers = if (mutation == null) emptyMap() else mapOf(mutation.field to mutation.value)
+                val next = fields.firstOrNull { it.key !in answers }?.key
+                OnboardingDraft(1, answers.size, fields, answers, OnboardingProgress(answers.size, fields.size, next, false))
+            }
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme(dark = true) {
+                    OnboardingScreen(editor, onExit = {}, onRecheck = {})
+                }
+            }
+        }
+        compose.waitUntil(10_000) { editor.field?.key == "religion" }
+        compose.onNodeWithText("Other").performScrollTo().performClick()
+        compose.waitUntil(10_000) { editor.field?.key == "drinking" && editor.draft?.answers?.get("religion") == "other" }
+        compose.onNodeWithText("Never").assertIsEnabled()
+        compose.onNodeWithTag("onboarding-next").assertDoesNotExist()
+    }
+
+    @Test
+    fun languagePickerKeepsBothChoicesUntilNext() {
+        val fields = listOf(OnboardingField("languages", 240, false))
+        val editor =
+            OnboardingEditor { mutation ->
+                val answers = if (mutation == null) emptyMap() else mapOf(mutation.field to mutation.value)
+                val next = if (answers.isEmpty()) "languages" else null
+                OnboardingDraft(1, answers.size, fields, answers, OnboardingProgress(answers.size, fields.size, next, false))
+            }
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme(dark = true) {
+                    OnboardingScreen(editor, onExit = {}, onRecheck = {})
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
+        compose.onNodeWithText("English").performScrollTo().performClick()
+        compose.onNodeWithText("Other").performScrollTo().performClick()
+        compose.onNodeWithText("Other").assertIsSelected()
+        compose.onNodeWithText("English").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("onboarding-next").performClick()
+        compose.waitUntil(10_000) { editor.field == null && editor.draft?.answers?.get("languages") == "lang_en,other" }
     }
 
     @Test

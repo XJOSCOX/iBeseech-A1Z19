@@ -111,4 +111,7 @@
     <string name="onboarding_height_feet">Pieds</string>
     <string name="onboarding_height_inches">Pouces</string>
     <string name="onboarding_select_many">Sélectionnez toutes les réponses qui vous correspondent</string>
+    <string name="onboarding_choice_never_drink">Jamais</string>
+    <string name="onboarding_choice_drink_sometimes">Parfois</string>
+    <string name="onboarding_choice_drink_regularly">Régulièrement</string>
 </resources>

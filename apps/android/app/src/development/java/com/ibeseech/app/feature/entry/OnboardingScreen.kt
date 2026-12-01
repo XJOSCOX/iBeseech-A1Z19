@@ -2,6 +2,7 @@ package com.ibeseech.app.feature.entry
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -80,6 +82,9 @@ internal val onboardingChoiceLabels =
         "smoke_sometimes" to R.string.onboarding_choice_smoke_sometimes,
         "smoke_regularly" to R.string.onboarding_choice_smoke_regularly,
         "quit_smoking" to R.string.onboarding_choice_quit_smoking,
+        "never_drink" to R.string.onboarding_choice_never_drink,
+        "drink_sometimes" to R.string.onboarding_choice_drink_sometimes,
+        "drink_regularly" to R.string.onboarding_choice_drink_regularly,
         "have_children" to R.string.onboarding_choice_have_children,
         "no_children" to R.string.onboarding_choice_no_children,
         "want_children" to R.string.onboarding_choice_want_children,
@@ -205,17 +210,17 @@ internal fun OnboardingScreen(
         footer =
             if (field != null && !field.required) {
                 {
-                    Row(
+                    Column(
                         Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        if (field.multiple) OnboardingNext(canAdvance, ::next)
                         FoundationTextButton(
                             stringResource(R.string.onboarding_skip),
                             { scope.launch { if (editor.field == field) editor.save(move = 1, skip = true) } },
-                            Modifier.weight(1f).testTag("onboarding-skip"),
+                            Modifier.fillMaxWidth().testTag("onboarding-skip"),
                             enabled = editable,
                         )
-                        if (field.multiple) OnboardingNext(canAdvance, ::next)
                     }
                 }
             } else {
@@ -400,33 +405,13 @@ private fun OnboardingQuestion(
             onNext = onNext,
         )
     } else {
-        Column(
-            Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-        ) {
-            val selections = if (field.multiple) text.split(',').toSet() else setOf(text)
-            for (option in field.options) {
-                FilterChip(
-                    selected = option in selections,
-                    onClick = {
-                        if (field.multiple) {
-                            val updated = if (option in selections) selections - option else selections + option
-                            onEdit(field.options.filter { it in updated }.joinToString(","))
-                        } else {
-                            onChoice(option)
-                        }
-                    },
-                    label = {
-                        Text(
-                            onboardingChoiceLabel(option),
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = DesignTokens.touchTarget),
-                    enabled = enabled,
-                    shape = entryControlShape,
-                )
+        val selections = if (field.multiple) text.split(',').toSet() else setOf(text)
+        OnboardingChoices(field, selections, enabled) { option ->
+            if (field.multiple) {
+                val updated = if (option in selections) selections - option else selections + option
+                onEdit(field.options.filter { it in updated }.joinToString(","))
+            } else {
+                onChoice(option)
             }
         }
     }
@@ -434,6 +419,46 @@ private fun OnboardingQuestion(
         "firstName" -> OnboardingNote(R.string.onboarding_first_name_note)
         "birthDate" -> OnboardingNote(R.string.onboarding_birthday_note)
         "sex" -> OnboardingNote(R.string.onboarding_sex_help)
+    }
+}
+
+@Composable
+private fun OnboardingChoices(
+    field: OnboardingField,
+    selections: Set<String>,
+    enabled: Boolean,
+    onChoice: (String) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val compactList = field.key == "religion" || field.key == "languages"
+        val gridFits = maxWidth >= 320.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val columns = if (compactList && gridFits) 2 else 1
+        val rowSpacing = if (compactList) 0.dp else DesignTokens.compact
+        Column(verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
+            for (row in field.options.chunked(columns)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                ) {
+                    for (option in row) {
+                        FilterChip(
+                            selected = option in selections,
+                            onClick = { onChoice(option) },
+                            label = {
+                                Text(
+                                    onboardingChoiceLabel(option),
+                                    Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.Center,
+                                )
+                            },
+                            modifier = Modifier.weight(1f).heightIn(min = DesignTokens.touchTarget),
+                            enabled = enabled,
+                            shape = entryControlShape,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -449,7 +474,11 @@ private fun OnboardingTextAnswer(
     onNext: () -> Unit,
 ) {
     val birthday = field.key == "birthDate"
-    val input: @Composable (Modifier) -> Unit = { modifier ->
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
         FoundationTextField(
             if (birthday) birthdayInputDigits(text) else text,
             { onEdit(if (birthday) birthdayEditorAnswer(it) else it) },
@@ -464,28 +493,9 @@ private fun OnboardingTextAnswer(
                 ),
             keyboardActions = KeyboardActions(onNext = { onNext() }),
             multiline = multiline,
-            modifier = modifier,
             visualTransformation = if (birthday) birthdayDateFormat else VisualTransformation.None,
         )
-    }
-    if (multiline) {
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-        ) {
-            input(Modifier)
-            OnboardingNext(canAdvance, onNext)
-        }
-    } else {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            input(Modifier.weight(1f))
-            OnboardingNext(canAdvance, onNext)
-        }
+        OnboardingNext(canAdvance, onNext)
     }
 }
 
@@ -493,12 +503,13 @@ private fun OnboardingTextAnswer(
 internal fun OnboardingNext(
     enabled: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     IconButton(
         onClick = onClick,
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-        modifier = Modifier.size(DesignTokens.touchTarget).testTag("onboarding-next"),
+        modifier = modifier.size(DesignTokens.touchTarget).testTag("onboarding-next"),
     ) {
         Icon(
             painterResource(R.drawable.entry_chevron_end),

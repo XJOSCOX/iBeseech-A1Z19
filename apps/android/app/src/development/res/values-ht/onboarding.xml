@@ -111,4 +111,7 @@
     <string name="onboarding_height_feet">Pye</string>
     <string name="onboarding_height_inches">Pous</string>
     <string name="onboarding_select_many">Chwazi tout sa ki mache pou ou</string>
+    <string name="onboarding_choice_never_drink">Jamè</string>
+    <string name="onboarding_choice_drink_sometimes">Pafwa</string>
+    <string name="onboarding_choice_drink_regularly">Regilyèman</string>
 </resources>

@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 17);
+        assert.equal(migrations.length, 18);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -663,6 +663,7 @@ test(
             );
             for (const patch of [
               { smoking: 'arbitrary text' },
+              { drinking: 'arbitrary text' },
               { children: 'arbitrary text' },
               { familyPlans: 'arbitrary text' },
               { height: '000 cm' },
@@ -679,6 +680,7 @@ test(
             let revision = 9;
             for (const [field, value] of Object.entries({
               smoking: 'never_smoke',
+              drinking: 'drink_sometimes',
               children: 'have_children',
               familyPlans: 'open_to_children',
               height: '175 cm',
