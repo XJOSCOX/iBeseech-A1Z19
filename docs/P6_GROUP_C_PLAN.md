@@ -17,6 +17,8 @@ D223 authorizes the registered sequential T005–T006 group. Group B closure was
 - Record any separately authorized restricted Development candidate and rehearse the exact migration, environment, provider readiness, storage, processing and rollback sequence locally. Keep real location and public profile exposure closed while policies remain unsettled. Retain physical-device validation and real verification as separate activities. The existing hosted service and two accounts remain in place.
 - Record the approved projection contract, privacy and market deny matrix, current-location lifecycle, and location band and anti-enumeration cases for P7. Pass the supported onboarding configuration and versioned draft requirements to planned P6.1 after P6 implementation and physical-device onboarding validation. [P6.1 plan](P6_1_DYNAMIC_ONBOARDING_PLAN.md) Preserve versioned state suitable for future authenticated synchronization. Keep WebSockets and other distributed delivery outside this scope.
 
-## Readiness
+## Readiness and evidence
 
 D223 approves OD-015 and OD-016 within the restricted P6 scope. Preserve OD-017 for identity disclosure and preserve the unresolved portions of OD-018 and OD-027. Contact matching and new staff privilege mappings remain outside this scope. Other authorized work can proceed with these behaviors disabled. Follow the [post-Group-C deployment proposal](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md) after approval of the exact candidate and operational preconditions.
+
+T005 and T006 are Awaiting Review after sequential local validation. The exact candidate and physical-device checklist are in the [consolidated deployment preparation](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md). The reviewed coverage and boundary artifact and separate hosted authorization remain required.
