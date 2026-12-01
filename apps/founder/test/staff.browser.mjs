@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 14);
+        assert.equal(migrations.length, 15);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -582,6 +582,37 @@ test(
                 FROM ibeseech.member_profiles`,
             );
             assert.deepEqual(state, { profiles: 2, receipts: 4 });
+            await client.query(
+              `UPDATE ibeseech.onboarding_drafts d SET answers = answers || '{"sex":"legacy text"}'
+               FROM ibeseech.member_profiles p WHERE p.id=d.profile_id AND p.account_id=$1`,
+              [one.account_id],
+            );
+            await client.query('SET ROLE ibeseech_runtime');
+            const needsSelection = await call(one);
+            assert.deepEqual(
+              needsSelection.fields.find((field) => field.key === 'sex')
+                .options,
+              ['man', 'woman'],
+            );
+            assert.equal(Object.hasOwn(needsSelection.answers, 'sex'), false);
+            assert.equal(needsSelection.answers.firstName, 'Synthetic');
+            for (const value of [null, 'legacy text']) {
+              assert.equal(
+                (
+                  await call(one, one.account_id, randomUUID(), 3, {
+                    sex: value,
+                  })
+                ).outcome,
+                'invalid',
+              );
+            }
+            const chosen = await call(one, one.account_id, randomUUID(), 3, {
+              sex: 'woman',
+            });
+            assert.equal(chosen.answers.sex, 'woman');
+            assert.equal(chosen.answers.school, 'Synthetic school');
+            assert.equal(chosen.revision, 4);
+            await client.query('RESET ROLE');
             await client.query(
               "UPDATE ibeseech.accounts SET lifecycle='SUSPENDED' WHERE id=$1",
               [one.account_id],
@@ -1053,7 +1084,7 @@ test(
           await client.connect();
           try {
             await client.query(`
-            UPDATE ibeseech.onboarding_drafts SET answers=answers||'{"firstName":"Fixture","sex":"synthetic","birthDate":"1995-01-01","datingPreference":"both","relationshipIntentions":"long_term"}';
+            UPDATE ibeseech.onboarding_drafts SET answers=answers||'{"firstName":"Fixture","sex":"woman","birthDate":"1995-01-01","datingPreference":"both","relationshipIntentions":"long_term"}';
           `);
             const sessions = (
               await client.query(

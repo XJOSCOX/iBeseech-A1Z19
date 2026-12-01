@@ -74,6 +74,8 @@ internal val onboardingFieldLabels =
 
 internal val onboardingChoiceLabels =
     mapOf(
+        "man" to R.string.onboarding_man,
+        "woman" to R.string.onboarding_woman,
         "men" to R.string.onboarding_men,
         "women" to R.string.onboarding_women,
         "both" to R.string.onboarding_both,

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
@@ -45,7 +46,7 @@ class OnboardingUiTest {
         }
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
         compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
-        compose.onNodeWithText("My first name is").assertExists()
+        compose.onNodeWithText("My name is").assertExists()
         compose.onNodeWithText("This is the name other members will see on your profile.").assertExists()
         compose.onNodeWithText("Set up your profile").assertDoesNotExist()
         compose.onNodeWithTag("onboarding-skip").assertDoesNotExist()
@@ -61,5 +62,31 @@ class OnboardingUiTest {
         compose.onNodeWithText("Dating location, profile photos, verification and final review still need to be completed.").assertExists()
         compose.onNodeWithTag("onboarding-back").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("onboarding-skip").assertExists()
+    }
+
+    @Test
+    fun legacySexAnswerRequiresSelectingOneOfTwoChoices() {
+        val fields = listOf(OnboardingField("firstName", 80, true), OnboardingField("sex", 80, true))
+        var answers = mapOf<String, String?>("firstName" to "Synthetic", "sex" to "legacy text")
+        val editor =
+            OnboardingEditor { mutation ->
+                if (mutation != null) answers = answers + (mutation.field to mutation.value)
+                OnboardingDraft(1, if (mutation == null) 1 else 2, fields, answers, OnboardingProgress(2, 2, null, false))
+            }
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme(dark = true) {
+                    OnboardingScreen(editor, onExit = {}, onRecheck = {})
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
+        compose.onNodeWithText("Man").assertExists()
+        compose.onNode(hasSetTextAction() and hasText("Sex")).assertDoesNotExist()
+        compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
+        compose.onNodeWithText("Woman").performClick()
+        compose.onNodeWithTag("onboarding-next").assertIsEnabled().performClick()
+        compose.waitUntil(10_000) { editor.draft?.revision == 2 }
+        compose.onNodeWithText("Your answers are saved").assertExists()
     }
 }

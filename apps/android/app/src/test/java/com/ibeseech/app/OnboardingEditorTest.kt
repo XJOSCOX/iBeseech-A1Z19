@@ -75,6 +75,30 @@ class OnboardingEditorTest {
             assertFalse(second.retryPending)
         }
 
+    @Test
+    fun legacyTextRequiresAChoiceAndRetainsOtherAnswers() =
+        runBlocking {
+            val fields = listOf(OnboardingField("firstName", 80, true), OnboardingField("sex", 80, true))
+            var saved = mapOf<String, String?>("firstName" to "Synthetic", "sex" to "legacy text")
+            val editor =
+                OnboardingEditor { mutation ->
+                    if (mutation != null) saved = saved + (mutation.field to mutation.value)
+                    OnboardingDraft(1, 2, fields, saved, OnboardingProgress(2, 2, null, false))
+                }
+            editor.resume()
+            assertEquals("sex", editor.field?.key)
+            assertEquals(listOf("man", "woman"), editor.field?.options)
+            assertEquals(1, editor.draft?.progress?.answered)
+            assertEquals("legacy text", saved["sex"])
+            editor.edit("another text")
+            editor.save(move = 1)
+            assertEquals("legacy text", saved["sex"])
+            editor.edit("man")
+            editor.save(move = 1)
+            assertEquals(mapOf("firstName" to "Synthetic", "sex" to "man"), saved)
+            assertNull(editor.field)
+        }
+
     private class DraftServer {
         private val fields = listOf(OnboardingField("firstName", 80, true), OnboardingField("religion", 100, false))
         private val answers = mutableMapOf<String, String?>()

@@ -18,7 +18,7 @@
     <string name="onboarding_birthday_note">We gebruiken je geboortedatum om je leeftijd te controleren. Andere leden zien je exacte geboortedatum niet.</string>
     <string name="onboarding_sex_help">Dit antwoord blijft in je privéconcept.</string>
     <string name="onboarding_age_range_help">Scheid de minimum- en maximumleeftijd met een koppelteken.</string>
-    <string name="onboarding_first_name_statement">Mijn voornaam is</string>
+    <string name="onboarding_first_name_statement">Mijn naam is</string>
     <string name="onboarding_first_name_note">Deze naam zien andere leden op je profiel.</string>
     <string name="onboarding_first_name">Voornaam</string>
     <string name="onboarding_sex">Geslacht</string>
@@ -41,6 +41,8 @@
     <string name="onboarding_prompt">Profielvraag %1$d</string>
     <string name="onboarding_age_range">Gewenste leeftijd</string>
     <string name="onboarding_distance">Gewenste afstand</string>
+    <string name="onboarding_man">Man</string>
+    <string name="onboarding_woman">Vrouw</string>
     <string name="onboarding_men">Mannen</string>
     <string name="onboarding_women">Vrouwen</string>
     <string name="onboarding_both">Beide</string>

@@ -43,6 +43,22 @@ internal data class OnboardingDraft(
     override fun toString() = "OnboardingDraft(redacted)"
 }
 
+private fun OnboardingDraft.withSexChoices(): OnboardingDraft {
+    // An existing Development release returned sex as a text field.
+    val sex = fields.firstOrNull { it.key == "sex" && it.options.isEmpty() } ?: return this
+    val choices = listOf("man", "woman")
+    val updated = copy(fields = fields.map { if (it == sex) it.copy(options = choices) else it })
+    val saved = answers[sex.key]
+    if (saved.isNullOrEmpty() || saved in choices) return updated
+
+    // Keep the stored answer in the database until the member replaces it.
+    val nextField = fields.first { it.key == progress.nextField || it.key == sex.key }.key
+    return updated.copy(
+        answers = answers - sex.key,
+        progress = progress.copy(answered = (progress.answered - 1).coerceAtLeast(0), nextField = nextField),
+    )
+}
+
 @Serializable
 internal data class OnboardingMutation(
     val operationId: String,
@@ -161,7 +177,7 @@ internal class OnboardingEditor(
         pending = request
         try {
             val result = transport(request.mutation)
-            draft = result
+            draft = result.withSexChoices()
             pending = null
             select(request.destination)
         } catch (error: AuthException) {
@@ -183,8 +199,9 @@ internal class OnboardingEditor(
     }
 
     private fun install(result: OnboardingDraft) {
-        draft = result
-        select(result.fields.indexOfFirst { it.key == result.progress.nextField }.takeIf { it >= 0 } ?: result.fields.size)
+        val restored = result.withSexChoices()
+        draft = restored
+        select(restored.fields.indexOfFirst { it.key == restored.progress.nextField }.takeIf { it >= 0 } ?: restored.fields.size)
     }
 
     private fun select(index: Int) {

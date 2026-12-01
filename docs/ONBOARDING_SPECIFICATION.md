@@ -22,7 +22,7 @@ The opening sequence under D214 is:
 
 First name, sex, date of birth, dating preference and relationship intentions are mandatory. Require a dating location before discovery and at least two profile photos. Enforce the minimum age of 18 with no platform maximum. Collect profile media in the final information collection stage. Complete profile review, Level 1 verification and the server eligibility check before granting access to dating.
 
-Religion, relationship structure, education level, school or university, occupation, smoking, drinking, height, children, future family plans, languages spoken, interests and hobbies, biography, profile prompts, preferred age range, preferred distance and profile video are optional and skippable. D214 resolves their required status. OD-017 still governs how sex and gender identity are represented and disclosed. Group A supports a private sex response without adding a public field or deciding a gender identity taxonomy.
+Religion, relationship structure, education level, school or university, occupation, smoking, drinking, height, children, future family plans, languages spoken, interests and hobbies, biography, profile prompts, preferred age range, preferred distance and profile video are optional and skippable. D214 resolves their required status. OD-017 still governs how sex and gender identity are represented and disclosed. D228 makes Man and Woman the two choices for the required private sex response. Gender identity taxonomy, representation, and public disclosure remain separate under OD-017.
 
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 

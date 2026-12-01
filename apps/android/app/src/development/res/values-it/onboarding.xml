@@ -18,7 +18,7 @@
     <string name="onboarding_birthday_note">Usiamo la tua data di nascita per verificare la tua età. Gli altri membri non vedranno la data esatta.</string>
     <string name="onboarding_sex_help">La risposta rimane nella tua bozza privata.</string>
     <string name="onboarding_age_range_help">Separa l’età minima da quella massima con un trattino.</string>
-    <string name="onboarding_first_name_statement">Il mio nome è</string>
+    <string name="onboarding_first_name_statement">Mi chiamo</string>
     <string name="onboarding_first_name_note">Gli altri membri vedranno questo nome sul tuo profilo.</string>
     <string name="onboarding_first_name">Nome</string>
     <string name="onboarding_sex">Sesso</string>
@@ -41,6 +41,8 @@
     <string name="onboarding_prompt">Domanda del profilo %1$d</string>
     <string name="onboarding_age_range">Fascia di età preferita</string>
     <string name="onboarding_distance">Distanza preferita</string>
+    <string name="onboarding_man">Uomo</string>
+    <string name="onboarding_woman">Donna</string>
     <string name="onboarding_men">Uomini</string>
     <string name="onboarding_women">Donne</string>
     <string name="onboarding_both">Entrambi</string>
