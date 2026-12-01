@@ -118,4 +118,9 @@
     <string name="onboarding_preferences_section">Voorkeuren</string>
     <string name="onboarding_photos_section">Foto’s</string>
     <string name="onboarding_age_show_higher">Hogere leeftijden tonen</string>
+    <string name="onboarding_details_complete">Je profielgegevens zijn compleet</string>
+    <string name="onboarding_location_photos_intro">Wil je je locatie delen en profielfoto’s toevoegen?</string>
+    <string name="onboarding_continue_to_location">Doorgaan naar locatie</string>
+    <string name="onboarding_device_location_intro">Deel je locatie terwijl de app open is, zodat we je stad kunnen vinden. Je exacte locatie blijft privé.</string>
+    <string name="onboarding_device_location_unavailable">We konden je locatie niet vinden. Controleer je locatiemachtigingen en probeer het opnieuw.</string>
 </resources>

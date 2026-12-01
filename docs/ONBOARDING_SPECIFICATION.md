@@ -34,6 +34,8 @@ D233 presents preferred age range and preferred distance as separate steps in th
 
 D235 supersedes the approximate-only acquisition limit. Android can use an opt-in precise foreground fix for internal city resolution and distance, with approximate permission and manual city search as alternatives. A successful phone fix selects the resolved city when the member has no manual override. Dating location shows that city and the saved radius before Photos. The radius preview shows coverage only. Member recommendations retain the separate discovery eligibility and privacy gates.
 
+D236 revises the Android onboarding presentation. Biography follows Preferences and is the last question. Prompts are deferred and saved prompt answers are retained. The profile details confirmation leads to the device location step and then Photos. These steps have Back and omit questionnaire progress. The onboarding location step requests foreground permission and resolves the device city automatically. It omits the manual city picker while retaining previously saved manual overrides and the existing location contract. Photos uses centered frames that grow with the selection and keeps per-photo preview, crop and upload. The final review and discovery requirements still apply.
+
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
 Require two to ten profile photos and allow one optional profile video. The five-prompt maximum still applies. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)

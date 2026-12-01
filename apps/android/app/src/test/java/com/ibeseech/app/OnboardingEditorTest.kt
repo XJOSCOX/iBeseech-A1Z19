@@ -21,16 +21,24 @@ import org.junit.Test
 
 class OnboardingEditorTest {
     @Test
-    fun draftResumesAtBiographyAndKeepsLegacyPreferencesOutOfTheQuestionFlow() =
+    fun draftResumesAtBiographyAndPreservesDeferredPreferencesAndPrompts() =
         runBlocking {
             val fields =
                 listOf(
                     OnboardingField("interests", 400, false),
                     OnboardingField("biography", 1500, false),
+                    OnboardingField("prompt1", 350, false),
+                    OnboardingField("prompt2", 350, false),
                     OnboardingField("preferredAgeRange", 24, false),
                     OnboardingField("preferredDistance", 40, false),
                 )
-            val saved = mutableMapOf<String, String?>("interests" to "music", "preferredAgeRange" to "26-40", "preferredDistance" to "25")
+            val saved =
+                mutableMapOf<String, String?>(
+                    "interests" to "music",
+                    "prompt1" to "Saved prompt",
+                    "preferredAgeRange" to "26-40",
+                    "preferredDistance" to "25",
+                )
             var revision = 3
             val editor =
                 OnboardingEditor { mutation ->
@@ -53,6 +61,8 @@ class OnboardingEditorTest {
             assertEquals(2, editor.draft?.progress?.answered)
             assertEquals("26-40", saved["preferredAgeRange"])
             assertEquals("25", saved["preferredDistance"])
+            assertEquals("Saved prompt", saved["prompt1"])
+            assertFalse(saved.containsKey("prompt2"))
         }
 
     @Test

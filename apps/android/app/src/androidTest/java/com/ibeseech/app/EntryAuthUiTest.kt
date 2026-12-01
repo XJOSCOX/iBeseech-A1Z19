@@ -8,6 +8,7 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -52,6 +53,7 @@ import com.ibeseech.app.feature.entry.LoginPreview
 import com.ibeseech.app.feature.entry.MediaMutation
 import com.ibeseech.app.feature.entry.OnboardingDraft
 import com.ibeseech.app.feature.entry.OnboardingField
+import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
 import com.ibeseech.app.feature.entry.ProfileAsset
 import com.ibeseech.app.feature.entry.ProfileMediaPolicy
@@ -63,7 +65,6 @@ import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import com.ibeseech.app.feature.entry.profileMediaCache
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -114,7 +115,8 @@ class EntryAuthUiTest {
 
                 override fun clear() = error("Unexpected sign-out")
             }
-        val city = DatingCity("4718711", "Pflugerville", source = "manual")
+        val city =
+            DatingCity("4718711", "Pflugerville", source = "device", observedAt = Instant.now().toString(), precision = "approximate")
         val preferencesPolicy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
         val mediaPolicy =
             ProfileMediaPolicy(
@@ -134,7 +136,14 @@ class EntryAuthUiTest {
         val first = ProfileAsset("synthetic-first", "photo", "review", 0, "image/jpeg", 32_000)
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
-                private var selectedCity: DatingCity? = null
+                private val fields =
+                    listOf(
+                        OnboardingField("firstName", 80, true),
+                        OnboardingField("biography", 1500, false),
+                        OnboardingField("prompt1", 350, false),
+                        OnboardingField("prompt2", 350, false),
+                    )
+                private var draftAnswers = mapOf<String, String?>("firstName" to "Synthetic", "prompt1" to "Saved prompt")
 
                 override fun restore(access: String): ActiveSession {
                     if (restoreCalls.incrementAndGet() == 2) check(allowRecheck.await(20, TimeUnit.SECONDS))
@@ -145,47 +154,49 @@ class EntryAuthUiTest {
                     OnboardingDraft(
                         1,
                         1,
-                        listOf(OnboardingField("firstName", 80, true)),
-                        mapOf("firstName" to "Synthetic"),
-                        OnboardingProgress(1, 1, null, false),
+                        fields,
+                        draftAnswers,
+                        OnboardingProgress(draftAnswers.size, fields.size, fields.firstOrNull { it.key !in draftAnswers }?.key, false),
                     )
+
+                override fun saveOnboarding(
+                    access: String,
+                    mutation: OnboardingMutation,
+                ): OnboardingDraft {
+                    assertEquals("biography", mutation.field)
+                    draftAnswers = draftAnswers + (mutation.field to mutation.value)
+                    return onboarding(access).copy(revision = 2)
+                }
 
                 override fun datingPreferences(
                     access: String,
                     mutation: DatingPreferenceMutation?,
-                ): DatingPreferences {
-                    if (mutation?.field == "manualCity") {
-                        assertEquals(JsonPrimitive(4718711), mutation.value)
-                        selectedCity = city
-                    }
-                    return DatingPreferences(
+                ): DatingPreferences =
+                    DatingPreferences(
                         0,
                         preferencesPolicy,
                         emptyMap(),
                         JsonObject(emptyMap()),
                         false,
-                        selectedCity,
-                        selectedCity != null,
+                        city,
+                        true,
                         listOf(city),
                         false,
                         realLocation = true,
-                        manualCity = selectedCity,
+                        deviceCity = city,
                     )
-                }
 
                 override fun profileMedia(
                     access: String,
                     mutation: MediaMutation?,
-                ): ProfileMediaSnapshot {
-                    checkNotNull(selectedCity)
-                    return ProfileMediaSnapshot(
+                ): ProfileMediaSnapshot =
+                    ProfileMediaSnapshot(
                         listOf(first, first.copy(id = "synthetic-second", position = 1)),
                         mediaPolicy,
                         2,
                         true,
                         false,
                     )
-                }
             }
         val sessions = EntrySessions(api, storage)
         compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED }
@@ -203,13 +214,19 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
         compose.onNodeWithTag("onboarding-next").performClick()
         compose.onNodeWithTag("onboarding-next").performClick()
-        compose.onNodeWithText("Use device location").assertExists()
-        compose.onNodeWithText("Pflugerville").performScrollTo().performClick()
+        compose.onNodeWithTag("onboarding-skip").performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-continue-location") }
+        compose.onNodeWithText("Your profile details are complete").assertExists()
+        compose.onNodeWithTag("onboarding-continue-location").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
+        compose.onNodeWithText("Current city: Pflugerville").assertExists()
+        compose.onNodeWithText("Pflugerville").assertDoesNotExist()
+        compose.onNodeWithText("Progress", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Discovery radius").assertExists()
         compose.onNodeWithText("25 mi").assertExists()
         compose.onNodeWithTag("onboarding-next").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
+        compose.onNodeWithText("Progress", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Required photos ready: 2/2").assertExists()
         compose.onNodeWithText("Add photo").assertExists()
         compose.onNodeWithText("Review profile media").performScrollTo().performClick()
@@ -217,6 +234,7 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Close").performClick()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val image = File.createTempFile("gallery-test-", ".jpg", profileMediaCache(context))
+        val secondImage = File.createTempFile("gallery-test-", ".jpg", profileMediaCache(context))
         try {
             val bitmap = Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)
             try {
@@ -224,13 +242,15 @@ class EntryAuthUiTest {
             } finally {
                 bitmap.recycle()
             }
+            image.copyTo(secondImage, overwrite = true)
             val picked = FileProvider.getUriForFile(context, context.packageName + ".profile-media", image)
+            val pickedSecond = FileProvider.getUriForFile(context, context.packageName + ".profile-media", secondImage)
             compose.onNodeWithText("Add photo").performScrollTo().performClick()
             compose.onNodeWithText("Choose photos").performClick()
             try {
                 compose.runOnIdle {
                     lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
-                    picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked))
+                    picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked, pickedSecond))
                     lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
                 }
                 compose.waitUntil(10_000) { restoreCalls.get() >= 2 }
@@ -240,10 +260,18 @@ class EntryAuthUiTest {
             }
             compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Upload").fetchSemanticsNodes().size == 1 }
+            compose.onAllNodesWithText("Upload pending").assertCountEquals(2)
+            compose.onNodeWithText("Cancel").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("Upload").fetchSemanticsNodes().size == 1 }
             compose.onNodeWithText("Cancel").performClick()
         } finally {
             image.delete()
+            secondImage.delete()
         }
+        compose.onNodeWithTag("profile-media-back").performClick()
+        compose.onNodeWithText("Current city: Pflugerville").assertExists()
+        compose.onNodeWithTag("dating-preferences-back").performClick()
+        compose.onNodeWithText("Your profile details are complete").assertExists()
     }
 
     @Test

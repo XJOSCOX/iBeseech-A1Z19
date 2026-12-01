@@ -358,7 +358,14 @@ internal fun LoginPreview(
         if (showPrivacy && privacyEditor != null) {
             ProfilePrivacyScreen(privacyEditor) { showPrivacy = false }
         } else if (showProfileMedia && profileMedia != null) {
-            ProfileMediaScreen(profileMedia, { showProfileMedia = false }, recheck, onboarding.draft?.progress)
+            ProfileMediaScreen(
+                profileMedia,
+                onBack = {
+                    showProfileMedia = false
+                    showDatingLocation = datingPreferences != null
+                },
+                onRecheck = recheck,
+            )
         } else if (showDatingLocation && datingPreferences != null) {
             DatingPreferencesScreen(
                 datingPreferences,
@@ -369,8 +376,8 @@ internal fun LoginPreview(
                     showDatingLocation = false
                     showProfileMedia = profileMedia != null
                 },
-                progress = onboarding.draft?.progress,
                 locationOnly = true,
+                deviceOnly = true,
             )
         } else if ((showDatingPreferences || nextPreferences) && datingPreferences != null) {
             DatingPreferencesScreen(
@@ -387,10 +394,6 @@ internal fun LoginPreview(
                 onNext = {
                     preferencesVisited = true
                     showDatingPreferences = false
-                    if (onboarding.field == null && profileMedia != null) {
-                        showProfileMedia = datingPreferences.snapshot?.usableDatingLocation == true
-                        showDatingLocation = !showProfileMedia
-                    }
                 },
                 progress = onboarding.draft?.progress,
             )
@@ -402,10 +405,6 @@ internal fun LoginPreview(
                 scope = onboardingScope,
                 onPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
                 onPrivacy = { showPrivacy = true }.takeIf { privacyEditor != null },
-                onPhotos =
-                    { showProfileMedia = true }.takeIf {
-                        profileMedia != null && datingPreferences?.snapshot?.usableDatingLocation == true
-                    },
                 onBackToPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
                 onLocation = { showDatingLocation = true }.takeIf { datingPreferences != null },
             )

@@ -118,4 +118,9 @@
     <string name="onboarding_preferences_section">Preferans</string>
     <string name="onboarding_photos_section">Foto</string>
     <string name="onboarding_age_show_higher">Montre laj ki pi wo</string>
+    <string name="onboarding_details_complete">Enfòmasyon pwofil ou yo konplè</string>
+    <string name="onboarding_location_photos_intro">Ou pare pou pataje kote ou ye epi ajoute foto pwofil ou?</string>
+    <string name="onboarding_continue_to_location">Kontinye pou pataje kote ou ye</string>
+    <string name="onboarding_device_location_intro">Pataje kote ou ye pandan aplikasyon an ouvè pou nou ka jwenn vil ou. Kote egzak ou ye a rete prive.</string>
+    <string name="onboarding_device_location_unavailable">Nou pa t ka jwenn kote ou ye. Verifye pèmisyon lokalizasyon yo epi eseye ankò.</string>
 </resources>

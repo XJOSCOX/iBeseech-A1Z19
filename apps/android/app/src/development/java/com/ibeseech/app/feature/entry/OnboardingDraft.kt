@@ -160,14 +160,15 @@ private fun OnboardingField.acceptsChoice(answer: String): Boolean {
 }
 
 private val degreeChoices = listOf("associate", "bachelor", "master", "doctorate")
-private val legacyPreferenceFields = setOf("preferredAgeRange", "preferredDistance")
+private val deferredOnboardingFields =
+    setOf("preferredAgeRange", "preferredDistance", "prompt1", "prompt2", "prompt3", "prompt4", "prompt5")
 
-internal fun isOnboardingBiographyField(key: String?): Boolean = key == "biography" || key?.startsWith("prompt") == true
+internal fun isOnboardingBiographyField(key: String?): Boolean = key == "biography"
 
 private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
     // Preserve compatibility with Development responses that still describe text fields.
     val definitions =
-        fields.filterNot { it.key in legacyPreferenceFields }.map { field ->
+        fields.filterNot { it.key in deferredOnboardingFields }.map { field ->
             val choices = legacyChoices[field.key]
             if (field.options.isEmpty() && choices != null) {
                 val multiple = field.key == "languages" || field.key == "interests"
@@ -183,7 +184,7 @@ private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
                 answer != null && (!field.acceptsChoice(answer) || (field.key == "height" && heightCentimeters(answer) == null))
             }.map(OnboardingField::key)
             .toSet()
-    var visible = answers - obsolete - legacyPreferenceFields
+    var visible = answers - obsolete - deferredOnboardingFields
     val school = definitions.firstOrNull { it.key == "school" }
     val schoolSkipped =
         school != null && "educationLevel" in visible && visible["educationLevel"] !in (school.educationLevels ?: degreeChoices)
@@ -193,14 +194,12 @@ private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
             .firstOrNull { field ->
                 field.key in obsolete || (field.key == progress.nextField && !(field.key == "school" && schoolSkipped))
             }?.key ?: definitions.firstOrNull { it.key !in visible }?.key
-    val skippedAnswers = if (schoolSkipped && "school" !in answers) 1 else 0
-    val answered = progress.answered - obsolete.size - legacyPreferenceFields.count(answers::containsKey) + skippedAnswers
     return copy(
         fields = definitions,
         answers = visible,
         progress =
             progress.copy(
-                answered = answered.coerceIn(0, definitions.size),
+                answered = visible.size,
                 total = definitions.size,
                 nextField = nextField,
             ),

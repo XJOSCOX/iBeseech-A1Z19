@@ -166,7 +166,6 @@ internal fun OnboardingScreen(
     scope: CoroutineScope = rememberCoroutineScope(),
     onPreferences: (() -> Unit)? = null,
     onPrivacy: (() -> Unit)? = null,
-    onPhotos: (() -> Unit)? = null,
     onBackToPreferences: (() -> Unit)? = null,
     onLocation: (() -> Unit)? = null,
 ) {
@@ -205,6 +204,41 @@ internal fun OnboardingScreen(
     }
 
     BackHandler(onBack = ::back)
+    if (draft != null && field == null && failure == null && onLocation != null) {
+        EntryPanel(
+            header = { EntryBackToolbar(::back, "onboarding-back") },
+            showBackdrop = false,
+            contentAlignment = Alignment.CenterVertically,
+        ) { compact ->
+            Text(
+                stringResource(R.string.onboarding_details_complete),
+                Modifier.fillMaxWidth().semantics { heading() },
+                textAlign = TextAlign.Center,
+                style = loginHeadingStyle(compact),
+            )
+            Text(
+                stringResource(R.string.onboarding_location_photos_intro),
+                Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            PrimaryButton(
+                stringResource(R.string.onboarding_continue_to_location),
+                onLocation,
+                Modifier.fillMaxWidth().testTag("onboarding-continue-location"),
+                enabled = editable,
+            )
+            if (onPrivacy != null) {
+                FoundationTextButton(
+                    stringResource(R.string.profile_privacy_title),
+                    onPrivacy,
+                    Modifier.align(Alignment.CenterHorizontally),
+                    enabled = editable,
+                )
+            }
+        }
+        return
+    }
     EntryPanel(
         modifier = Modifier.testTag("onboarding"),
         header = {
@@ -318,26 +352,7 @@ internal fun OnboardingScreen(
             if (failure == null) LoadingIndicator()
         } else if (field == null) {
             Text(stringResource(R.string.onboarding_pending_title), style = MaterialTheme.typography.titleLarge)
-            if (onPhotos == null) {
-                Text(stringResource(R.string.onboarding_pending_steps))
-                if (onLocation != null) {
-                    PrimaryButton(
-                        stringResource(R.string.dating_location_title),
-                        onLocation,
-                        Modifier.fillMaxWidth(),
-                        enabled = editable,
-                        shape = MaterialTheme.shapes.small,
-                    )
-                }
-            } else {
-                PrimaryButton(
-                    stringResource(R.string.profile_media_title),
-                    onPhotos,
-                    Modifier.fillMaxWidth(),
-                    enabled = editable,
-                    shape = MaterialTheme.shapes.small,
-                )
-            }
+            Text(stringResource(R.string.onboarding_pending_steps))
             if (onPreferences != null) {
                 FoundationTextButton(stringResource(R.string.dating_preferences_title), onPreferences)
             }

@@ -9,16 +9,17 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
@@ -73,7 +75,6 @@ internal fun ProfileMediaScreen(
     editor: ProfileMediaEditor,
     onBack: () -> Unit,
     onRecheck: () -> Unit,
-    progress: OnboardingProgress? = null,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -190,14 +191,16 @@ internal fun ProfileMediaScreen(
         }
 
     BackHandler(onBack = onBack)
-    EntryPanel(header = {
-        EntryBackToolbar(onBack, "profile-media-back")
-        if (progress != null) OnboardingProgressBar(progress, R.string.onboarding_photos_section)
-    }, showBackdrop = false) {
+    EntryPanel(
+        header = { EntryBackToolbar(onBack, "profile-media-back") },
+        showBackdrop = false,
+        contentAlignment = Alignment.CenterVertically,
+    ) { compact ->
         Text(
-            stringResource(R.string.profile_media_title),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
+            stringResource(R.string.onboarding_photos_section),
+            Modifier.fillMaxWidth().semantics { heading() },
+            textAlign = TextAlign.Center,
+            style = loginHeadingStyle(compact),
         )
         if (snapshot != null) {
             Text(
@@ -208,21 +211,31 @@ internal fun ProfileMediaScreen(
                     snapshot.policy.minDurationMs / 1000,
                     snapshot.policy.maxDurationMs / 1000,
                 ),
+                Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(stringResource(R.string.profile_media_progress, snapshot.photoCount, snapshot.policy.minPhotos))
+            Text(
+                stringResource(R.string.profile_media_progress, snapshot.photoCount, snapshot.policy.minPhotos),
+                Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelLarge,
+            )
             if (snapshot.mediaComplete) Text(stringResource(R.string.profile_media_review_pending))
             val active = snapshot.items.filter { it.state != "rejected" }
             val photoItems = snapshot.items.filter { it.kind == "photo" }
             val canAdd = active.count { it.kind == "photo" } < snapshot.policy.maxPhotos
+            val selectedCount = queuedPhotos.size + if (staged != null) 1 else 0
             ProfilePhotoGrid(
                 photoItems,
-                canAdd,
+                canAdd && selectedCount == 0,
                 enabled && queuedPhotos.isEmpty(),
                 editor,
                 previewSlots,
                 thumbnails,
                 onAdd = { addPhoto = true },
                 onManage = { selectedPhoto = it.id },
+                pendingPhotos = selectedCount,
             )
             if (addPhoto) {
                 AlertDialog(
@@ -540,16 +553,27 @@ private fun ProfilePhotoGrid(
     thumbnails: MutableMap<String, ImageBitmap>,
     onAdd: () -> Unit,
     onManage: (ProfileAsset) -> Unit,
+    pendingPhotos: Int = 0,
 ) {
     val context = LocalContext.current
-    val tiles = if (canAdd) photos + listOf(null) else photos
-    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-        for (row in tiles.chunked(2)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                for (photo in row) {
-                    key(photo?.id) {
+    val tiles = photos + List(pendingPhotos + if (canAdd) 1 else 0) { null }
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        for (row in tiles.withIndex().chunked(2)) {
+            Row(
+                Modifier.widthIn(max = if (row.size == 1) 224.dp else 464.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+            ) {
+                for ((index, photo) in row) {
+                    val awaitingUpload = photo == null && index < photos.size + pendingPhotos
+                    key(photo?.id ?: index) {
                         val label =
-                            if (photo == null) {
+                            if (awaitingUpload) {
+                                R.string.profile_media_pending
+                            } else if (photo == null) {
                                 R.string.profile_media_add_photo
                             } else if (photo.state == "processing") {
                                 R.string.profile_media_processing
@@ -593,29 +617,43 @@ private fun ProfilePhotoGrid(
                             Modifier
                                 .weight(1f)
                                 .aspectRatio(1f)
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .clickable(enabled = enabled, role = Role.Button) {
-                                    if (photo == null) onAdd() else onManage(photo)
-                                },
+                                .clip(MaterialTheme.shapes.large)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+                                .then(
+                                    if (awaitingUpload) {
+                                        Modifier
+                                    } else {
+                                        Modifier.clickable(enabled = enabled, role = Role.Button) {
+                                            if (photo == null) onAdd() else onManage(photo)
+                                        }
+                                    },
+                                ),
                             contentAlignment = Alignment.Center,
                         ) {
                             val bitmap = photo?.id?.let(thumbnails::get)
                             if (bitmap != null) {
                                 Image(bitmap, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
                             }
-                            Text(
-                                stringResource(label),
-                                Modifier
-                                    .align(if (bitmap == null) Alignment.Center else Alignment.BottomStart)
-                                    .background(MaterialTheme.colorScheme.surface)
-                                    .padding(DesignTokens.compact),
-                                style = MaterialTheme.typography.labelMedium,
-                            )
+                            Column(
+                                Modifier.align(if (bitmap == null) Alignment.Center else Alignment.BottomStart),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                if (photo == null && !awaitingUpload) {
+                                    Text("+", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineLarge)
+                                }
+                                Text(
+                                    stringResource(label),
+                                    Modifier
+                                        .background(MaterialTheme.colorScheme.surface)
+                                        .padding(DesignTokens.compact),
+                                    textAlign = TextAlign.Center,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
                         }
                     }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

@@ -118,4 +118,9 @@
     <string name="onboarding_preferences_section">Preferencias</string>
     <string name="onboarding_photos_section">Fotos</string>
     <string name="onboarding_age_show_higher">Mostrar edades más altas</string>
+    <string name="onboarding_details_complete">Los datos de tu perfil están completos</string>
+    <string name="onboarding_location_photos_intro">¿Quieres compartir tu ubicación y añadir fotos a tu perfil?</string>
+    <string name="onboarding_continue_to_location">Continuar a la ubicación</string>
+    <string name="onboarding_device_location_intro">Comparte tu ubicación mientras usas la aplicación para que podamos encontrar tu ciudad. Tu ubicación exacta es privada.</string>
+    <string name="onboarding_device_location_unavailable">No pudimos encontrar tu ubicación. Revisa los permisos de ubicación y vuelve a intentarlo.</string>
 </resources>
