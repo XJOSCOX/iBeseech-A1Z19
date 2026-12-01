@@ -7,11 +7,11 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Metric | Actual count |
 |---|---:|
 | Planned tasks | 4 |
-| Approved tasks | 1 |
-| Active tasks | 4 |
+| Approved tasks | 0 |
+| Active tasks | 5 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 3 |
+| Tasks awaiting review | 5 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 53 |
 
@@ -84,8 +84,8 @@ Overall task completion is **85%** (53 of 62 registered tasks). P4 is 100% compl
 | P6.1 | Administration Center Foundation | P6.1-T000A | Hosted staff API and secure client authentication | 0.1 | D249 and D250 | Awaiting independent review | [Task](In%20Progress/P6.1-T000A.md) | D251 | `8bc7ff8` · `8ba45c2` | 26 migrations, cross-session replay, server transport and browser checks passed | Pending | Pending | — | Hosted activation remains separate. |
 | P6.1 | Administration Center Foundation | P6.1-T000B | Staff registration and cryptographic authorization codes | 0.2 | Local evidence for T000A | Awaiting Review | [Task](In%20Progress/P6.1-T000B.md) | D251 | `449afd7` | 27 migrations, four roles, MFA, concurrent redemption and mode checks passed | Pending | Pending | — | Hosted activation remains separate. |
 | P6.1 | Administration Center Foundation | P6.1-T000C | Staff profile, authentication, MFA and recovery | 0.3 | Validated T000B | Awaiting Review | [Task](In%20Progress/P6.1-T000C.md) | D251 | `394d58a` | 28 migrations and staff profile, MFA, recovery, password and session tests passed | Pending | Pending | — | Hosted activation remains separate. |
-| P6.1 | Administration Center Foundation | P6.1-T000D | Administration Center redesign and role-aware navigation | 0.4 | Validated T000C | In Progress | [Task](In%20Progress/P6.1-T000D.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
-| P6.1 | Administration Center Foundation | P6.1-T000E | Integrated security validation and deployment preparation | 0.5 | Validated T000D | Approved | [Task](Backlog/P6.1-T000E.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Administration Center Foundation | P6.1-T000D | Administration Center redesign and role-aware navigation | 0.4 | Validated T000C | Awaiting Review | [Task](In%20Progress/P6.1-T000D.md) | D251 | `1d7b768` | Founder production build, four unit checks and 29-migration permission fixture passed | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Administration Center Foundation | P6.1-T000E | Integrated security validation and deployment preparation | 0.5 | Validated T000D | Awaiting Review | [Task](In%20Progress/P6.1-T000E.md) | D251 | Recorded in this evidence commit | 28 integrated and 114 Node cases passed. | Pending | Pending | — | Hosted activation remains separate. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T001 | Dynamic onboarding configuration and database foundation | 1 | D246 P6 closure and roadmap approval | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t001-dynamic-onboarding-configuration-and-database-foundation) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Versioned effective configuration and protected database foundation. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T002 | Founder Center onboarding management | 2 | Accepted P6.1-T001 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t002-founder-center-onboarding-management) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Scoped draft editing, preview and publication controls. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T003 | Dynamic Android onboarding integration | 3 | Accepted P6.1-T002 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t003-dynamic-android-onboarding-integration) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Android consumes compatible runtime policy and preserves drafts. |

@@ -12,6 +12,7 @@ import pg from 'pg';
 import { StaffGateway, staffToken } from '@ibeseech/database/staff';
 import { staffTotp } from '../../../database/dist/src/staff-crypto.js';
 import { verifyFounderShell } from './founder.browser.mjs';
+import { verifyStaffFoundation } from './staff-foundation.browser.mjs';
 import {
   verifyAdminScreens,
   verifyStaffAdministration,
@@ -22,7 +23,7 @@ import {
 } from './member-registration.browser.mjs';
 
 const database = 'staff_fixture';
-const origin = 'http://127.0.0.1:3200';
+let origin;
 const privateEntry = '/fixture-staff-entry/redeem';
 const localPassword = randomBytes(24).toString('base64url');
 const fixtureRole = 'ibeseech_staff_runtime';
@@ -43,6 +44,11 @@ const legacyFingerprint = createHash('sha256')
   .digest('hex');
 const migrations = readdirSync(databaseMigrations)
   .filter((name) => /^\d{14}_/.test(name))
+  .filter(
+    (name) =>
+      !process.env.IB_TEST_LAST_MIGRATION ||
+      name <= process.env.IB_TEST_LAST_MIGRATION,
+  )
   .sort()
   .map((name) =>
     readFileSync(new URL(`${name}/migration.sql`, databaseMigrations), 'utf8'),
@@ -174,6 +180,7 @@ test(
       CREATE ROLE ${fixtureRole} LOGIN NOINHERIT NOBYPASSRLS PASSWORD '${runtimePassword}';
       CREATE DATABASE ${database};
       CREATE DATABASE staff_clean;
+      CREATE DATABASE staff_t000;
       CREATE DATABASE staff_restore;
       CREATE DATABASE p5_upgrade;
       CREATE DATABASE p5_upgrade_restore;
@@ -187,6 +194,7 @@ test(
       for (const target of [
         database,
         'staff_clean',
+        'staff_t000',
         'staff_restore',
         'p5_upgrade',
         'p5_upgrade_restore',
@@ -244,6 +252,19 @@ test(
           'false',
         );
       });
+      await t.test(
+        'T000 staff registration, MFA, recovery and authority lifecycle',
+        async () => {
+          psql('staff_t000', provision + migrations.join('\n'));
+          const staffFixtureUrl = new URL(databaseUrl);
+          staffFixtureUrl.pathname = '/staff_t000';
+          await verifyStaffFoundation({
+            databaseUrl: staffFixtureUrl.href,
+            sql: (query) => psql('staff_t000', query),
+            totp,
+          });
+        },
+      );
       await t.test(
         'staff replay claims are atomic across database sessions and revoked keys stay denied',
         async () => {
@@ -2540,34 +2561,40 @@ test(
           );
           await pool.query('DELETE FROM ibeseech.staff_rate_windows');
           const script = fileURLToPath(
-            new URL(
-              '../../../node_modules/next/dist/bin/next',
-              import.meta.url,
-            ),
+            new URL('./founder-web-fixture.mjs', import.meta.url),
           );
-          web = spawn(
-            process.execPath,
-            [script, 'start', '--hostname', '127.0.0.1', '--port', '3200'],
-            {
-              cwd: fileURLToPath(new URL('../', import.meta.url)),
-              windowsHide: true,
-              stdio: 'ignore',
-              env: {
-                ...process.env,
-                NEXT_TELEMETRY_DISABLED: '1',
-                APP_ENV: 'local',
-                LIMIT_USER: '4',
-                PUBLIC_REGISTRATION_ALLOWED: 'true',
-                ADMIN_GATEWAY_ENABLED: 'true',
-                ADMIN_GATEWAY_PATH: privateEntry,
-                ADMIN_STAFF_DATABASE_URL: databaseUrl.href,
-                ADMIN_STAFF_CRYPTO_KEY: config.key,
-              },
+          const fixtureEnv = { ...process.env };
+          delete fixtureEnv.STAFF_API_BACKEND_URL;
+          web = spawn(process.execPath, [script], {
+            cwd: fileURLToPath(new URL('../', import.meta.url)),
+            windowsHide: true,
+            stdio: ['ignore', 'pipe', 'ignore'],
+            env: {
+              ...fixtureEnv,
+              NEXT_TELEMETRY_DISABLED: '1',
+              APP_ENV: 'local',
+              LIMIT_USER: '4',
+              PUBLIC_REGISTRATION_ALLOWED: 'true',
+              ADMIN_GATEWAY_ENABLED: 'true',
+              ADMIN_GATEWAY_PATH: privateEntry,
+              ADMIN_STAFF_DATABASE_URL: databaseUrl.href,
+              ADMIN_STAFF_CRYPTO_KEY: config.key,
             },
-          );
+          });
+          web.stdout.setEncoding('utf8');
+          let startup = '';
+          web.stdout.on('data', (chunk) => {
+            if (origin) return;
+            startup = (startup + chunk).slice(-4096);
+            origin = /^Fixture origin (http:\/\/127\.0\.0\.1:\d+)$/m.exec(
+              startup,
+            )?.[1];
+          });
           await ready(
             async () =>
-              web.exitCode === null && (await globalThis.fetch(origin)).ok,
+              web.exitCode === null &&
+              origin &&
+              (await globalThis.fetch(origin)).ok,
           );
           browser = await chromium.launch({
             channel: 'chrome',

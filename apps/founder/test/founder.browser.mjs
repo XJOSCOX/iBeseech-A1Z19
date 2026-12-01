@@ -158,7 +158,7 @@ export async function verifyFounderShell(
       await main
         .getByRole('heading', { name: 'Appearance', exact: true })
         .waitFor();
-      const appearance = main.getByLabel('Appearance');
+      const appearance = main.getByRole('combobox', { name: 'Appearance', exact: true });
       await appearance.selectOption('dark');
       assert.equal(await appearance.inputValue(), 'dark');
       assert.equal(await main.getByText('Component preview').count(), 0);

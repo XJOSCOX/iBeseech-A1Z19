@@ -268,6 +268,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P6-T004 local media resource assessment](P6_MEDIA_RESOURCE_ASSESSMENT.md)
 - [P6 Group C planning](P6_GROUP_C_PLAN.md)
 - [Registered P6.1 Dynamic Onboarding Management roadmap](P6_1_DYNAMIC_ONBOARDING_PLAN.md)
+- [Administration Center Foundation task group](Tasks/P6.1-T000.md) and [T000 independent review and rollout record](P6_1_ADMINISTRATION_FOUNDATION_ROLLOUT.md)
 - [P4-T006 task record](Tasks/Completed/P4-T006.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
 - [Restricted password backend and secure sessions](P4_RESTRICTED_PASSWORD_AND_SESSIONS.md)
