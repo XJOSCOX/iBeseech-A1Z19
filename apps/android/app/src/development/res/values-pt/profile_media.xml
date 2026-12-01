@@ -24,7 +24,10 @@
     <string name="profile_media_cancel">Cancelar</string>
     <string name="profile_media_close">Fechar</string>
     <string name="profile_media_upload">Enviar</string>
-    <string name="profile_media_crop">Recortar em quadrado</string>
+    <string name="profile_media_crop">Recortar foto</string>
+    <string name="profile_media_crop_save">Guardar</string>
+    <string name="profile_media_crop_hint">Arraste para mover a foto. Use dois dedos ou o controlo para ampliar.</string>
+    <string name="profile_media_crop_zoom">Zoom</string>
     <string name="profile_media_add_photo">Adicionar foto</string>
     <string name="profile_media_gallery_multiple">Escolher fotos</string>
     <string name="profile_media_photo_intro">Deixe que outras pessoas vejam a sua beleza.</string>

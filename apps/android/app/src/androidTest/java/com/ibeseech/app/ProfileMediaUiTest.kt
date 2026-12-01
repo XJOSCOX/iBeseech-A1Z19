@@ -1,11 +1,16 @@
 package com.ibeseech.app
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -17,18 +22,24 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.feature.entry.PreparedMedia
 import com.ibeseech.app.feature.entry.ProfileAsset
 import com.ibeseech.app.feature.entry.ProfileMediaEditor
 import com.ibeseech.app.feature.entry.ProfileMediaPolicy
 import com.ibeseech.app.feature.entry.ProfileMediaScreen
 import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
+import com.ibeseech.app.feature.entry.ProfilePhotoCrop
+import com.ibeseech.app.feature.entry.profileMediaCache
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 
 class ProfileMediaUiTest {
     @get:Rule
@@ -117,7 +128,7 @@ class ProfileMediaUiTest {
         dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 2 of 3"))
         compose.onNodeWithText("Profile photo").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("profile-media-actions").assertExists()
-        compose.onNodeWithText("Crop square").assertExists()
+        compose.onNodeWithText("Crop photo").assertExists()
         compose.onNodeWithText("Replace").assertExists()
         compose.onNodeWithText("Remove").assertExists()
         compose.onNodeWithText("Make primary").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
@@ -130,6 +141,54 @@ class ProfileMediaUiTest {
         compose.onNodeWithText("Close").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithTag("profile-media-actions").assertDoesNotExist()
         compose.onNodeWithText("Review profile media").assertDoesNotExist()
+    }
+
+    @Test
+    fun cropSavesTheVisiblePortraitFramingAfterZoomAndPan() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val source = File.createTempFile("fixture-crop-", ".jpg", profileMediaCache(context))
+        var result: PreparedMedia? = null
+        try {
+            val bitmap = Bitmap.createBitmap(400, 250, Bitmap.Config.ARGB_8888)
+            try {
+                for (x in 0 until bitmap.width) {
+                    for (y in 0 until bitmap.height) {
+                        bitmap.setPixel(x, y, if (x < 200) Color.RED else Color.BLUE)
+                    }
+                }
+                check(source.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) })
+            } finally {
+                bitmap.recycle()
+            }
+            compose.setContent {
+                FoundationLocale(AppLanguage.ENGLISH) {
+                    IbeseechTheme(dark = true) {
+                        ProfilePhotoCrop(PreparedMedia(source, "photo", "image/jpeg"), 500_000, {}) { result = it }
+                    }
+                }
+            }
+            val frame = compose.onNodeWithTag("profile-photo-crop-frame")
+            compose.waitUntil(10_000) { frame.isDisplayed() }
+            compose.onNodeWithContentDescription("Zoom").performSemanticsAction(SemanticsActions.SetProgress) { it(2f) }
+            frame.performTouchInput { swipeRight() }
+            compose.onNodeWithText("Save").performSemanticsAction(SemanticsActions.OnClick)
+            compose.waitUntil(10_000) { result != null }
+            val saved = checkNotNull(result).file
+            val cropped = checkNotNull(BitmapFactory.decodeFile(saved.absolutePath))
+            try {
+                assertEquals(100, cropped.width)
+                assertEquals(125, cropped.height)
+                val center = cropped.getPixel(cropped.width / 2, cropped.height / 2)
+                assertTrue(Color.red(center) > 200 && Color.blue(center) < 50)
+                assertTrue(saved.length() <= 500_000)
+                assertTrue(source.isFile)
+            } finally {
+                cropped.recycle()
+            }
+        } finally {
+            source.delete()
+            result?.file?.delete()
+        }
     }
 
     private val policy =

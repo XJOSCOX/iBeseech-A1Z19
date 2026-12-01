@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import androidx.compose.ui.unit.IntRect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -139,29 +140,42 @@ internal fun profileMediaCache(context: Context): File =
 
 internal suspend fun cropProfilePhoto(
     source: PreparedMedia,
+    bounds: IntRect,
     maximum: Int,
-): PreparedMedia =
-    withContext(Dispatchers.IO) {
-        if (source.kind != "photo") throw AuthException(AuthFailure.Invalid)
-        val result = File.createTempFile("upload-crop-", ".jpg", checkNotNull(source.file.parentFile))
-        val bitmap = BitmapFactory.decodeFile(source.file.absolutePath) ?: throw IOException()
-        val side = min(bitmap.width, bitmap.height)
-        val crop = Bitmap.createBitmap(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side)
-        try {
-            for (quality in listOf(88, 65, 40, 18)) {
-                if (!result.outputStream().use { crop.compress(Bitmap.CompressFormat.JPEG, quality, it) }) throw IOException()
-                if (result.length() <= maximum) break
+): PreparedMedia {
+    var result: File? = null
+    try {
+        return withContext(Dispatchers.IO) {
+            if (source.kind != "photo") throw AuthException(AuthFailure.Invalid)
+            val bitmap = BitmapFactory.decodeFile(source.file.absolutePath) ?: throw IOException()
+            try {
+                if (
+                    bounds.left < 0 || bounds.top < 0 || bounds.right > bitmap.width || bounds.bottom > bitmap.height ||
+                    bounds.width < 1 || bounds.height < 1
+                ) {
+                    throw AuthException(AuthFailure.Invalid)
+                }
+                val crop = Bitmap.createBitmap(bitmap, bounds.left, bounds.top, bounds.width, bounds.height)
+                try {
+                    val file = File.createTempFile("upload-crop-", ".jpg", checkNotNull(source.file.parentFile))
+                    result = file
+                    for (quality in listOf(88, 73, 55, 35, 18)) {
+                        if (!file.outputStream().use { crop.compress(Bitmap.CompressFormat.JPEG, quality, it) }) throw IOException()
+                        if (file.length() <= maximum) return@withContext PreparedMedia(file, "photo", "image/jpeg")
+                    }
+                    throw AuthException(AuthFailure.Invalid)
+                } finally {
+                    if (crop !== bitmap) crop.recycle()
+                }
+            } finally {
+                bitmap.recycle()
             }
-            if (result.length() > maximum) throw AuthException(AuthFailure.Invalid)
-            PreparedMedia(result, source.kind, source.mime)
-        } catch (error: Exception) {
-            result.delete()
-            throw error
-        } finally {
-            if (crop !== bitmap) crop.recycle()
-            bitmap.recycle()
         }
+    } catch (error: Exception) {
+        result?.delete()
+        throw error
     }
+}
 
 internal suspend fun prepareProfileMedia(
     context: Context,

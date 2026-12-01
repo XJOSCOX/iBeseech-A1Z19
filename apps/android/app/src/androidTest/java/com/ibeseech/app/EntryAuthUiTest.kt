@@ -278,16 +278,16 @@ class EntryAuthUiTest {
             compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
             compose.onNodeWithTag("profile-media-actions").assertExists()
             compose.onNodeWithText("Replace").assertExists()
-            compose.onNodeWithText("Crop square").performClick()
-            compose.onNodeWithText("Remove").assertExists()
-            compose.waitUntil(10_000) {
-                compose
-                    .onNodeWithText("Close")
-                    .fetchSemanticsNode()
-                    .config
-                    .getOrNull(SemanticsProperties.Disabled) ==
-                    null
-            }
+            compose.onNodeWithText("Crop photo").performClick()
+            compose.waitUntil(10_000) { compose.hasEntryNode("profile-photo-crop-frame") }
+            compose.onNodeWithText("Cancel").performClick()
+            compose.onNodeWithTag("profile-photo-crop-frame").assertDoesNotExist()
+            compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
+            compose.onNodeWithText("Crop photo").performClick()
+            compose.waitUntil(10_000) { compose.hasEntryNode("profile-photo-crop-frame") }
+            compose.onNodeWithText("Save").performClick()
+            compose.waitUntil(10_000) { !compose.hasEntryNode("profile-photo-crop-frame") }
+            compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
             compose.onNodeWithText("Remove").performClick()
             compose.onNodeWithText("Select").performScrollTo().performClick()
             compose.runOnIdle { picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked, pickedSecond)) }

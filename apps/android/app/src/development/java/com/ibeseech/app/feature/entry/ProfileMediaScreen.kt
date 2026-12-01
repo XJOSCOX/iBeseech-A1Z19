@@ -90,6 +90,12 @@ private data class ProfileMediaDraft(
     val media: PreparedMedia,
 )
 
+private class PhotoCropRequest(
+    val source: PreparedMedia,
+    val deleteSourceOnClose: Boolean = false,
+    val onSaved: (PreparedMedia) -> Unit,
+)
+
 @Composable
 internal fun ProfileMediaScreen(
     editor: ProfileMediaEditor,
@@ -116,7 +122,8 @@ internal fun ProfileMediaScreen(
     var deletion by remember { mutableStateOf<ProfileAsset?>(null) }
     var staged by remember { mutableStateOf<Pair<PreparedMedia, ProfileAsset?>?>(null) }
     var reconnectCheck by remember(editor) { mutableStateOf(0) }
-    val enabled = !editor.busy && !preparing && !editor.hasRetry && staged == null
+    var cropRequest by remember(editor) { mutableStateOf<PhotoCropRequest?>(null) }
+    val enabled = !editor.busy && !preparing && !editor.hasRetry && staged == null && cropRequest == null
 
     LaunchedEffect(editor) {
         withContext(Dispatchers.IO) {
@@ -176,29 +183,6 @@ internal fun ProfileMediaScreen(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                selectionError = true
-            } finally {
-                preparing = false
-            }
-        }
-    }
-
-    fun crop(
-        photo: PreparedMedia,
-        onCropped: (PreparedMedia) -> Unit,
-    ) {
-        val policy = editor.snapshot?.policy ?: return
-        preparing = true
-        scope.launch {
-            try {
-                val cropped = cropProfilePhoto(photo, policy.photoTargetMax)
-                onCropped(cropped)
-                photo.file.delete()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: IOException) {
-                selectionError = true
-            } catch (_: AuthException) {
                 selectionError = true
             } finally {
                 preparing = false
@@ -345,12 +329,15 @@ internal fun ProfileMediaScreen(
                                     selectedPhoto = null
                                     preparing = true
                                     scope.launch {
-                                        var original: File? = null
+                                        selectionError = false
                                         try {
-                                            val grant = editor.preview(asset) ?: return@launch
-                                            original = downloadProfilePreview(context, grant, false)
-                                            val source = PreparedMedia(original, "photo", "image/jpeg")
-                                            staged = cropProfilePhoto(source, snapshot.policy.photoTargetMax) to asset
+                                            val grant = editor.preview(asset) ?: throw AuthException(AuthFailure.Unavailable)
+                                            val file = downloadProfilePreview(context, grant, false)
+                                            val original = PreparedMedia(file, "photo", "image/jpeg")
+                                            cropRequest =
+                                                PhotoCropRequest(original, deleteSourceOnClose = true) { cropped ->
+                                                    staged = cropped to asset
+                                                }
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
                                         } catch (_: IOException) {
@@ -358,7 +345,6 @@ internal fun ProfileMediaScreen(
                                         } catch (_: AuthException) {
                                             selectionError = true
                                         } finally {
-                                            original?.delete()
                                             preparing = false
                                         }
                                     }
@@ -488,9 +474,12 @@ internal fun ProfileMediaScreen(
         ) {
             if (!video) {
                 PhotoSheetAction(stringResource(R.string.profile_media_crop), {
-                    crop(draft.media) { cropped ->
-                        drafts = drafts.map { if (it.id == draft.id) it.copy(media = cropped) else it }
-                    }
+                    selectedDraft = null
+                    cropRequest =
+                        PhotoCropRequest(draft.media) { cropped ->
+                            drafts = drafts.map { if (it.id == draft.id) it.copy(media = cropped) else it }
+                            draft.media.file.delete()
+                        }
                 }, enabled = enabled)
             }
             PhotoSheetAction(stringResource(R.string.profile_media_replace), {
@@ -507,7 +496,22 @@ internal fun ProfileMediaScreen(
         }
     }
 
-    staged?.let { (photo, replace) ->
+    cropRequest?.let { request ->
+        DisposableEffect(request) {
+            onDispose { if (request.deleteSourceOnClose) request.source.file.delete() }
+        }
+        ProfilePhotoCrop(
+            source = request.source,
+            maximumBytes = checkNotNull(snapshot).policy.photoTargetMax,
+            onCancel = { cropRequest = null },
+            onSave = { cropped ->
+                request.onSaved(cropped)
+                cropRequest = null
+            },
+        )
+    }
+
+    staged?.takeIf { cropRequest == null }?.let { (photo, replace) ->
         val dismiss: () -> Unit = {
             photo.file.delete()
             staged = null
@@ -521,15 +525,29 @@ internal fun ProfileMediaScreen(
             },
             confirmButton = {
                 FoundationTextButton(stringResource(R.string.profile_media_upload), {
-                    staged = null
-                    scope.launch { editor.submit(photo, replace) }
-                }, enabled = !preparing)
+                    preparing = true
+                    scope.launch {
+                        try {
+                            editor.awaitIdle()
+                            if (!editor.hasRetry) {
+                                staged = null
+                                editor.submit(photo, replace)
+                            }
+                        } finally {
+                            preparing = false
+                        }
+                    }
+                }, enabled = !preparing && !editor.hasRetry)
             },
             dismissButton = {
                 Row {
                     FoundationTextButton(stringResource(R.string.profile_media_cancel), dismiss, enabled = !preparing)
                     FoundationTextButton(stringResource(R.string.profile_media_crop), {
-                        crop(photo) { cropped -> staged = cropped to replace }
+                        cropRequest =
+                            PhotoCropRequest(photo) { cropped ->
+                                staged = cropped to replace
+                                photo.file.delete()
+                            }
                     }, enabled = !preparing)
                 }
             },
@@ -716,7 +734,7 @@ private fun ProfilePhotoCarousel(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .aspectRatio(4f / 5f)
+                    .aspectRatio(PROFILE_PHOTO_ASPECT_RATIO)
                     .clip(frameShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, frameShape)

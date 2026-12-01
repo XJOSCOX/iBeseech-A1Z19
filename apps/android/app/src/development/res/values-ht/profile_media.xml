@@ -24,7 +24,10 @@
     <string name="profile_media_cancel">Anile</string>
     <string name="profile_media_close">Fèmen</string>
     <string name="profile_media_upload">Voye</string>
-    <string name="profile_media_crop">Koupe an kare</string>
+    <string name="profile_media_crop">Koupe foto a</string>
+    <string name="profile_media_crop_save">Anrejistre</string>
+    <string name="profile_media_crop_hint">Trennen foto a pou deplase l. Sèvi ak de dwèt oswa ba a pou rale imaj la pi pre.</string>
+    <string name="profile_media_crop_zoom">Rale imaj la pi pre</string>
     <string name="profile_media_add_photo">Ajoute foto</string>
     <string name="profile_media_gallery_multiple">Chwazi foto</string>
     <string name="profile_media_photo_intro">Kite lòt moun wè jan ou bèl.</string>
