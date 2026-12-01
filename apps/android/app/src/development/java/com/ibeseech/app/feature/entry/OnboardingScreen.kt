@@ -168,6 +168,7 @@ internal fun OnboardingScreen(
     onPrivacy: (() -> Unit)? = null,
     onBackToPreferences: (() -> Unit)? = null,
     onLocation: (() -> Unit)? = null,
+    locationAlreadySet: Boolean = false,
 ) {
     val draft = editor.draft
     val field = editor.field
@@ -217,13 +218,13 @@ internal fun OnboardingScreen(
                 style = loginHeadingStyle(compact),
             )
             Text(
-                stringResource(R.string.onboarding_location_photos_intro),
+                stringResource(if (locationAlreadySet) R.string.profile_media_photo_intro else R.string.onboarding_location_photos_intro),
                 Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             PrimaryButton(
-                stringResource(R.string.onboarding_continue_to_location),
+                stringResource(if (locationAlreadySet) R.string.entry_continue else R.string.onboarding_continue_to_location),
                 onLocation,
                 Modifier.fillMaxWidth().testTag("onboarding-continue-location"),
                 enabled = editable,

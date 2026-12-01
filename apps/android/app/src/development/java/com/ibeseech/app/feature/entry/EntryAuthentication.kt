@@ -139,11 +139,19 @@ internal fun LoginPreview(
     var preferencesVisited by remember(onboarding) { mutableStateOf(false) }
     val locationContext = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(datingPreferences, lifecycle, step, routing, showDatingPreferences, datingPreferences?.snapshot?.realLocation) {
+    LaunchedEffect(
+        datingPreferences,
+        lifecycle,
+        step,
+        routing,
+        showDatingPreferences,
+        showDatingLocation,
+        datingPreferences?.snapshot?.realLocation,
+    ) {
         if (datingPreferences == null || step != LoginStep.Verified || routing != AccountRouting.Onboarding) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             datingPreferences.resume()
-            datingPreferences.refreshDevice(locationContext, explicit = false)
+            if (!showDatingLocation) datingPreferences.refreshDevice(locationContext, explicit = false)
         }
     }
     val privacyEditor =
@@ -362,7 +370,6 @@ internal fun LoginPreview(
                 profileMedia,
                 onBack = {
                     showProfileMedia = false
-                    showDatingLocation = datingPreferences != null
                 },
                 onRecheck = recheck,
             )
@@ -378,6 +385,7 @@ internal fun LoginPreview(
                 },
                 locationOnly = true,
                 deviceOnly = true,
+                continueWhenLocated = true,
             )
         } else if ((showDatingPreferences || nextPreferences) && datingPreferences != null) {
             DatingPreferencesScreen(
@@ -398,6 +406,7 @@ internal fun LoginPreview(
                 progress = onboarding.draft?.progress,
             )
         } else {
+            val locationAlreadySet = datingPreferences?.snapshot?.hasUsableDeviceLocation(locationContext) == true
             OnboardingScreen(
                 onboarding,
                 onExit = { openOnboarding = false },
@@ -406,7 +415,15 @@ internal fun LoginPreview(
                 onPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
                 onPrivacy = { showPrivacy = true }.takeIf { privacyEditor != null },
                 onBackToPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
-                onLocation = { showDatingLocation = true }.takeIf { datingPreferences != null },
+                onLocation =
+                    {
+                        if (datingPreferences?.snapshot?.hasUsableDeviceLocation(locationContext) == true && profileMedia != null) {
+                            showProfileMedia = true
+                        } else {
+                            showDatingLocation = true
+                        }
+                    }.takeIf { datingPreferences != null },
+                locationAlreadySet = locationAlreadySet,
             )
         }
         return

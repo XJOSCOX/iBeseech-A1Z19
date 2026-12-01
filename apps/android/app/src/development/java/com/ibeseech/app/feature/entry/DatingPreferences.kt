@@ -59,6 +59,13 @@ internal data class DatingPreferences(
     val unit get() = (preferences["unit"] as? JsonPrimitive)?.contentOrNull ?: "mi"
     val modes get() = preferences["modes"] as? JsonObject ?: JsonObject(emptyMap())
 
+    fun hasUsableDeviceLocation(context: Context): Boolean {
+        val city = deviceCity ?: return false
+        val expiry = city.expiresAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return false
+        return realLocation && usableDatingLocation && expiry.isAfter(Instant.now()) &&
+            if (city.precision == "precise") hasPreciseDatingLocationPermission(context) else hasDatingLocationPermission(context)
+    }
+
     fun valid(): Boolean =
         revision >= 0 && policy.version == 1 && policy.minMiles > 0 && policy.maxMiles >= policy.minMiles &&
             policy.stepMiles > 0 && policy.defaultMiles in policy.minMiles..policy.maxMiles &&

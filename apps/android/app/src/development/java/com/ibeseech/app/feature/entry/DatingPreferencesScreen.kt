@@ -70,9 +70,18 @@ internal fun DatingPreferencesScreen(
     progress: OnboardingProgress? = null,
     locationOnly: Boolean = false,
     deviceOnly: Boolean = false,
+    continueWhenLocated: Boolean = false,
 ) {
     val snapshot = editor.snapshot
     val error = editor.failure
+    val context = LocalContext.current
+    val readyToContinue =
+        snapshot?.usableDatingLocation == true &&
+            when {
+                continueWhenLocated -> snapshot.hasUsableDeviceLocation(context)
+                deviceOnly -> snapshot.deviceCity != null
+                else -> true
+            }
     var distanceStep by rememberSaveable(editor) { mutableStateOf(false) }
     val canClearAge =
         snapshot != null && snapshot.preferences["ageRange"] is JsonArray &&
@@ -89,7 +98,7 @@ internal fun DatingPreferencesScreen(
             }
         },
         footer =
-            if (locationOnly && snapshot?.usableDatingLocation == true && (!deviceOnly || snapshot.deviceCity != null) && onNext != null) {
+            if (locationOnly && readyToContinue && onNext != null) {
                 { OnboardingNext(editor.canEdit && !editor.locating && error == null, onNext) }
             } else if (!locationOnly && !distanceStep && canClearAge) {
                 {
@@ -130,7 +139,7 @@ internal fun DatingPreferencesScreen(
         if (snapshot != null) {
             val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
             if (locationOnly) {
-                DatingLocationFields(snapshot, editor, update, deviceOnly, compact)
+                DatingLocationFields(snapshot, editor, update, deviceOnly, compact, onNext.takeIf { continueWhenLocated })
             } else {
                 val title = if (distanceStep) R.string.onboarding_distance else R.string.onboarding_age_range
                 Text(
@@ -167,6 +176,7 @@ private fun DatingLocationFields(
     update: (String, JsonElement) -> Unit,
     deviceOnly: Boolean,
     compact: Boolean,
+    onConfirmed: (() -> Unit)?,
 ) {
     val scope = rememberCoroutineScope()
     Text(
@@ -233,7 +243,13 @@ private fun DatingLocationFields(
                 refreshResult = null
                 try {
                     if (snapshot.realLocation) {
-                        refreshResult = editor.refreshDevice(context, explicit = true, replaceManual = deviceOnly)
+                        val result = editor.refreshDevice(context, explicit = true, replaceManual = deviceOnly)
+                        refreshResult = result
+                        if ((result == DeviceLocationRefresh.Updated || result == DeviceLocationRefresh.Cooldown) &&
+                            editor.snapshot?.hasUsableDeviceLocation(context) == true
+                        ) {
+                            onConfirmed?.invoke()
+                        }
                     } else {
                         val fix = foregroundDatingFix(context)
                         if (fix == null) refreshResult = DeviceLocationRefresh.NoFix else update("foreground", fix)

@@ -33,4 +33,5 @@
     <string name="profile_media_select">Chwazi</string>
     <string name="profile_media_slide_position">Atik %1$d sou %2$d</string>
     <string name="profile_media_selection_limit">Chwazi jiska %1$d fichye anplis. Ou ka mete yon sèl videyo pou pi plis.</string>
+    <string name="profile_media_photo_minimum">Ajoute omwen %1$d foto pou kontinye.</string>
 </resources>

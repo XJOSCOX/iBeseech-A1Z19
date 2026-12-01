@@ -38,6 +38,8 @@ D236 revises the Android onboarding presentation. Biography follows Preferences 
 
 D237 revises D236’s handling of a saved manual city. An explicit onboarding location action with permission selects the device city after the server confirms a valid fix, or adopts the still-valid device city during the server’s cooldown. Automatic refresh keeps the saved override. Separate feedback covers cooldown, permission denial and an unavailable fresh fix. Refresh uses an outlined secondary action alongside the filled Next button.
 
+D239 starts Photos at the first item, advances with a leftward swipe and shows locally selected items before upload. An empty Select frame follows the items while capacity remains. Show the two-photo minimum if the selection is insufficient. A photo’s options allow crop, replacement or removal, and the server retains a saved photo until its replacement succeeds. D240 skips the onboarding location screen when permission covers the current unexpired device fix. A successful location step continues directly to Photos. The existing authorization and final review requirements continue to apply.
+
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
 Require at least two profile photos. D238 caps profile media at ten total items, including at most one optional video. Android presents one swipeable frame, a position indicator and a direct gallery action for both types. The five-prompt maximum still applies when prompts are offered. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)

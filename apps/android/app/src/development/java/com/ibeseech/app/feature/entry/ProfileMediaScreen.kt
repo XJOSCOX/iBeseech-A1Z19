@@ -26,6 +26,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
@@ -37,10 +38,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -51,6 +54,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +68,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.LoadingIndicator
+import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +78,12 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.util.UUID
+
+private data class ProfileMediaDraft(
+    val id: String,
+    val media: PreparedMedia,
+)
 
 @Composable
 internal fun ProfileMediaScreen(
@@ -84,7 +95,10 @@ internal fun ProfileMediaScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val snapshot = editor.snapshot
-    var queuedMedia by remember { mutableStateOf(emptyList<Pair<Uri, Boolean>>()) }
+    var drafts by remember(editor) { mutableStateOf(emptyList<ProfileMediaDraft>()) }
+    var selectedDraft by remember(editor) { mutableStateOf<String?>(null) }
+    var replacingDraft by remember(editor) { mutableStateOf<String?>(null) }
+    var minimumNotice by remember(editor) { mutableStateOf(false) }
     var selectedPhoto by remember { mutableStateOf<String?>(null) }
     var reviewPhotos by remember { mutableStateOf(false) }
     val previewSlots = remember { Semaphore(1) }
@@ -121,6 +135,7 @@ internal fun ProfileMediaScreen(
     DisposableEffect(editor) {
         onDispose {
             staged?.first?.file?.delete()
+            drafts.forEach { it.media.file.delete() }
             editor.discardRetry()
         }
     }
@@ -132,14 +147,24 @@ internal fun ProfileMediaScreen(
         val policy = editor.snapshot?.policy ?: return
         val replace = replacement
         val resume = resumed
+        val draftId = replacingDraft
         replacement = null
         resumed = null
+        replacingDraft = null
         preparing = true
         scope.launch {
             selectionError = false
             try {
                 val media = prepareProfileMedia(context, uri, video, policy)
-                if (!video && resume == null) {
+                if (draftId != null) {
+                    val original = drafts.firstOrNull { it.id == draftId }
+                    if (original == null) {
+                        media.file.delete()
+                    } else {
+                        drafts = drafts.map { if (it.id == draftId) it.copy(media = media) else it }
+                        original.media.file.delete()
+                    }
+                } else if (!video && resume == null) {
                     staged = media to replace
                 } else {
                     editor.submit(media, replace, resume)
@@ -154,34 +179,74 @@ internal fun ProfileMediaScreen(
         }
     }
 
+    fun crop(
+        photo: PreparedMedia,
+        onCropped: (PreparedMedia) -> Unit,
+    ) {
+        val policy = editor.snapshot?.policy ?: return
+        preparing = true
+        scope.launch {
+            try {
+                val cropped = cropProfilePhoto(photo, policy.photoTargetMax)
+                onCropped(cropped)
+                photo.file.delete()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: IOException) {
+                selectionError = true
+            } catch (_: AuthException) {
+                selectionError = true
+            } finally {
+                preparing = false
+            }
+        }
+    }
+
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { it?.let { prepare(it, false) } }
+    val slots = ((snapshot?.availableSlots ?: 0) - drafts.size).coerceAtLeast(0)
+    val videoSlots = ((snapshot?.availableVideoSlots ?: 0) - drafts.count { it.media.kind == "video" }).coerceAtLeast(0)
+    val photoCount =
+        snapshot?.items.orEmpty().count { it.kind == "photo" && it.state != "rejected" } +
+            drafts.count { it.media.kind == "photo" }
     val acceptSelection: (List<Uri>) -> Unit = { uris ->
         val current = editor.snapshot
         if (current != null && uris.isNotEmpty()) {
             val selected = uris.distinct().map { uri -> uri to (context.contentResolver.getType(uri)?.startsWith("video/") == true) }
-            selectionLimit = selected.size > current.availableSlots || selected.count { it.second } > current.availableVideoSlots
-            if (!selectionLimit) queuedMedia = selected
+            selectionLimit = selected.size > slots || selected.count { it.second } > videoSlots
+            if (!selectionLimit) {
+                minimumNotice = true
+                preparing = true
+                scope.launch {
+                    try {
+                        for ((uri, video) in selected) {
+                            try {
+                                val media = prepareProfileMedia(context, uri, video, current.policy)
+                                drafts = drafts + ProfileMediaDraft(UUID.randomUUID().toString(), media)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                selectionError = true
+                            }
+                        }
+                    } finally {
+                        preparing = false
+                    }
+                }
+            }
         }
     }
     val single = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { acceptSelection(listOf(it)) } }
-    val slots = snapshot?.availableSlots ?: 0
     val batchContract = remember(slots) { ActivityResultContracts.PickMultipleVisualMedia(slots.coerceAtLeast(2)) }
     val batch = rememberLauncherForActivityResult(batchContract, acceptSelection)
-    LaunchedEffect(queuedMedia, enabled, selectionError) {
-        if (enabled && !selectionError && queuedMedia.isNotEmpty()) {
-            val (uri, video) = queuedMedia.first()
-            queuedMedia = queuedMedia.drop(1)
-            prepare(uri, video)
-        }
-    }
     val videos = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { it?.let { prepare(it, true) } }
     val openGallery = {
         replacement = null
         resumed = null
+        replacingDraft = null
         selectionLimit = false
         selectionError = false
         val mediaType =
-            if ((snapshot?.availableVideoSlots ?: 0) > 0) {
+            if (videoSlots > 0) {
                 ActivityResultContracts.PickVisualMedia.ImageAndVideo
             } else {
                 ActivityResultContracts.PickVisualMedia.ImageOnly
@@ -190,11 +255,12 @@ internal fun ProfileMediaScreen(
         if (slots == 1) single.launch(request) else batch.launch(request)
     }
 
-    BackHandler(onBack = onBack)
+    val leavePhotos = { if (!preparing && !editor.busy) onBack() }
+    BackHandler(onBack = leavePhotos)
     EntryPanel(
-        header = { EntryBackToolbar(onBack, "profile-media-back") },
+        header = { EntryBackToolbar(leavePhotos, "profile-media-back") },
         showBackdrop = false,
-        contentAlignment = Alignment.CenterVertically,
+        contentAlignment = BiasAlignment.Vertical(-0.42f),
     ) { compact ->
         Text(
             stringResource(R.string.onboarding_photos_section),
@@ -209,27 +275,48 @@ internal fun ProfileMediaScreen(
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val canAdd = slots > 0
-            val selectedCount = queuedMedia.size + if (staged != null) 1 else 0
             ProfilePhotoCarousel(
                 snapshot.items,
-                enabled && queuedMedia.isEmpty(),
+                enabled,
                 editor,
                 previewSlots,
                 thumbnails,
-                onAdd = openGallery.takeIf { canAdd && selectedCount == 0 },
+                onAdd = openGallery.takeIf { slots > 0 },
                 onManage = { selectedPhoto = it.id },
-                pendingPhotos = selectedCount,
+                drafts = drafts,
+                onDraft = { selectedDraft = it.id },
             )
-            if (snapshot.items.isNotEmpty() && canAdd && selectedCount == 0) {
-                FoundationTextButton(
-                    stringResource(R.string.profile_media_select),
-                    openGallery,
-                    Modifier.align(Alignment.CenterHorizontally),
-                    enabled = enabled,
+            if (minimumNotice && photoCount < snapshot.policy.minPhotos) {
+                Text(
+                    stringResource(R.string.profile_media_photo_minimum, snapshot.policy.minPhotos),
+                    Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (snapshot.mediaComplete) {
+            if (drafts.isNotEmpty()) {
+                PrimaryButton(
+                    stringResource(R.string.profile_media_upload),
+                    {
+                        preparing = true
+                        selectionError = false
+                        scope.launch {
+                            try {
+                                while (drafts.isNotEmpty() && !editor.busy && !editor.hasRetry) {
+                                    val draft = drafts.first()
+                                    drafts = drafts.drop(1)
+                                    editor.submit(draft.media)
+                                    if (editor.failure != null) break
+                                }
+                            } finally {
+                                preparing = false
+                            }
+                        }
+                    },
+                    Modifier.align(Alignment.CenterHorizontally),
+                    enabled = enabled && photoCount >= snapshot.policy.minPhotos,
+                )
+            } else if (snapshot.mediaComplete) {
                 FoundationTextButton(
                     stringResource(R.string.profile_media_review),
                     { reviewPhotos = true },
@@ -243,6 +330,14 @@ internal fun ProfileMediaScreen(
                 val photoIndex = readyPhotos.indexOf(asset)
                 val controls: @Composable () -> Unit = {
                     Column {
+                        thumbnails[asset.id]?.let { image ->
+                            Image(
+                                image,
+                                null,
+                                Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(10.dp)),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
                         Text(
                             stringResource(
                                 if (video) {
@@ -257,6 +352,30 @@ internal fun ProfileMediaScreen(
                         )
                         when (asset.state) {
                             "review" -> {
+                                if (!video) {
+                                    FoundationTextButton(stringResource(R.string.profile_media_crop), {
+                                        selectedPhoto = null
+                                        preparing = true
+                                        scope.launch {
+                                            var original: File? = null
+                                            try {
+                                                val grant = editor.preview(asset) ?: return@launch
+                                                original = downloadProfilePreview(context, grant, false)
+                                                val source = PreparedMedia(original, "photo", "image/jpeg")
+                                                staged = cropProfilePhoto(source, snapshot.policy.photoTargetMax) to asset
+                                            } catch (cancelled: CancellationException) {
+                                                throw cancelled
+                                            } catch (_: IOException) {
+                                                selectionError = true
+                                            } catch (_: AuthException) {
+                                                selectionError = true
+                                            } finally {
+                                                original?.delete()
+                                                preparing = false
+                                            }
+                                        }
+                                    }, enabled = enabled)
+                                }
                                 FoundationTextButton(stringResource(R.string.profile_media_preview), {
                                     scope.launch {
                                         selectionError = false
@@ -338,6 +457,7 @@ internal fun ProfileMediaScreen(
                 AlertDialog(
                     onDismissRequest = { selectedPhoto = null },
                     text = { Column(Modifier.verticalScroll(rememberScrollState())) { controls() } },
+                    shape = RoundedCornerShape(18.dp),
                     confirmButton = {
                         FoundationTextButton(stringResource(R.string.profile_media_close), { selectedPhoto = null })
                     },
@@ -382,6 +502,63 @@ internal fun ProfileMediaScreen(
         }
     }
 
+    drafts.firstOrNull { it.id == selectedDraft }?.let { draft ->
+        val video = draft.media.kind == "video"
+        AlertDialog(
+            onDismissRequest = { if (!preparing) selectedDraft = null },
+            shape = RoundedCornerShape(18.dp),
+            title = { Text(stringResource(if (video) R.string.profile_media_video_label else R.string.profile_media_photo)) },
+            text = {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (!video) {
+                        DraftPhotoImage(
+                            draft.media,
+                            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(10.dp)),
+                            stringResource(R.string.profile_media_photo),
+                        )
+                        FoundationTextButton(
+                            stringResource(R.string.profile_media_crop),
+                            {
+                                crop(draft.media) { cropped ->
+                                    drafts = drafts.map { if (it.id == draft.id) it.copy(media = cropped) else it }
+                                }
+                            },
+                            Modifier.fillMaxWidth(),
+                            enabled = enabled,
+                        )
+                    }
+                    FoundationTextButton(
+                        stringResource(R.string.profile_media_replace),
+                        {
+                            selectedDraft = null
+                            replacingDraft = draft.id
+                            if (video) videos.launch("video/*") else photos.launch("image/*")
+                        },
+                        Modifier.fillMaxWidth(),
+                        enabled = enabled,
+                    )
+                    FoundationTextButton(
+                        stringResource(R.string.profile_media_remove),
+                        {
+                            selectedDraft = null
+                            drafts = drafts.filterNot { it.id == draft.id }
+                            draft.media.file.delete()
+                        },
+                        Modifier.fillMaxWidth(),
+                        enabled = enabled,
+                    )
+                }
+            },
+            confirmButton = {
+                FoundationTextButton(stringResource(R.string.profile_media_close), { selectedDraft = null }, enabled = !preparing)
+            },
+        )
+    }
+
     if (reviewPhotos) {
         AlertDialog(
             onDismissRequest = { reviewPhotos = false },
@@ -424,23 +601,7 @@ internal fun ProfileMediaScreen(
                 Row {
                     FoundationTextButton(stringResource(R.string.profile_media_cancel), dismiss, enabled = !preparing)
                     FoundationTextButton(stringResource(R.string.profile_media_crop), {
-                        val policy = snapshot?.policy ?: return@FoundationTextButton
-                        scope.launch {
-                            preparing = true
-                            try {
-                                val cropped = cropProfilePhoto(photo, policy.photoTargetMax)
-                                staged = cropped to replace
-                                photo.file.delete()
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (_: IOException) {
-                                selectionError = true
-                            } catch (_: AuthException) {
-                                selectionError = true
-                            } finally {
-                                preparing = false
-                            }
-                        }
+                        crop(photo) { cropped -> staged = cropped to replace }
                     }, enabled = !preparing)
                 }
             },
@@ -499,11 +660,13 @@ private fun ProfilePhotoCarousel(
     thumbnails: MutableMap<String, ImageBitmap>,
     onAdd: (() -> Unit)? = null,
     onManage: ((ProfileAsset) -> Unit)? = null,
-    pendingPhotos: Int = 0,
+    drafts: List<ProfileMediaDraft> = emptyList(),
+    onDraft: ((ProfileMediaDraft) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val count = assets.size + pendingPhotos
-    val pager = rememberPagerState { count.coerceAtLeast(1) }
+    val count = assets.size + drafts.size
+    val pager = rememberPagerState { (count + if (onAdd != null) 1 else 0).coerceAtLeast(1) }
+    val frameShape = RoundedCornerShape(12.dp)
     Column(
         Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
@@ -511,15 +674,15 @@ private fun ProfilePhotoCarousel(
     ) {
         HorizontalPager(
             state = pager,
-            reverseLayout = true,
             modifier = Modifier.widthIn(max = 336.dp).fillMaxWidth().testTag("profile-media-carousel"),
-            key = { index -> assets.getOrNull(index)?.id ?: "pending-$index" },
+            key = { index -> assets.getOrNull(index)?.id ?: drafts.getOrNull(index - assets.size)?.id ?: "add-$count" },
         ) { index ->
             val asset = assets.getOrNull(index)
-            val awaitingUpload = asset == null && count > 0
+            val draft = drafts.getOrNull(index - assets.size)
             val label =
                 when {
-                    awaitingUpload -> R.string.profile_media_pending
+                    draft?.media?.kind == "photo" -> R.string.profile_media_photo
+                    draft != null -> R.string.profile_media_video_label
                     asset == null -> R.string.profile_media_select
                     asset.state == "processing" -> R.string.profile_media_processing
                     asset.state == "pending" -> R.string.profile_media_pending
@@ -557,7 +720,7 @@ private fun ProfilePhotoCarousel(
             }
             val action: (() -> Unit)? =
                 when {
-                    awaitingUpload -> null
+                    draft != null -> onDraft?.let { { it(draft) } }
                     asset == null -> onAdd
                     onManage != null -> ({ onManage(asset) })
                     else -> null
@@ -568,20 +731,24 @@ private fun ProfilePhotoCarousel(
                 Modifier
                     .fillMaxWidth()
                     .aspectRatio(4f / 5f)
-                    .clip(MaterialTheme.shapes.large)
+                    .clip(frameShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, frameShape)
+                    .then(if (draft?.media?.kind == "photo") Modifier.semantics { contentDescription = description } else Modifier)
                     .then(if (action == null) Modifier else Modifier.clickable(enabled = enabled, role = Role.Button, onClick = action)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (bitmap != null) {
-                    Image(bitmap, description, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+                val imageFrame = Modifier.matchParentSize().padding(7.dp).clip(RoundedCornerShape(7.dp))
+                if (draft?.media?.kind == "photo") {
+                    DraftPhotoImage(draft.media, imageFrame, null)
+                } else if (bitmap != null) {
+                    Image(bitmap, description, imageFrame, contentScale = ContentScale.Crop)
                 } else {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                     ) {
-                        if (asset == null && !awaitingUpload) {
+                        if (asset == null && draft == null) {
                             Box(
                                 Modifier
                                     .size(60.dp)
@@ -602,8 +769,13 @@ private fun ProfilePhotoCarousel(
             }
         }
         if (count > 0) {
-            val page = pager.currentPage.coerceAtMost(count - 1)
-            val indicator = stringResource(R.string.profile_media_slide_position, page + 1, count)
+            val page = pager.currentPage
+            val indicator =
+                if (page < count) {
+                    stringResource(R.string.profile_media_slide_position, page + 1, count)
+                } else {
+                    stringResource(R.string.profile_media_select)
+                }
             Row(
                 Modifier.testTag("profile-media-slide-position").semantics { stateDescription = indicator },
                 horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
@@ -623,4 +795,20 @@ private fun ProfilePhotoCarousel(
             }
         }
     }
+}
+
+@Composable
+private fun DraftPhotoImage(
+    photo: PreparedMedia,
+    modifier: Modifier,
+    description: String?,
+) {
+    val image by produceState<ImageBitmap?>(null, photo.file) {
+        value =
+            withContext(Dispatchers.IO) {
+                val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+                BitmapFactory.decodeFile(photo.file.absolutePath, options)?.asImageBitmap()
+            }
+    }
+    if (image != null) Image(checkNotNull(image), description, modifier, contentScale = ContentScale.Crop)
 }

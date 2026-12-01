@@ -1,5 +1,6 @@
 package com.ibeseech.app
 
+import android.Manifest
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -9,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
@@ -26,6 +28,8 @@ import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.FileProvider
@@ -57,7 +61,6 @@ import com.ibeseech.app.feature.entry.OnboardingDraft
 import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
-import com.ibeseech.app.feature.entry.ProfileAsset
 import com.ibeseech.app.feature.entry.ProfileMediaPolicy
 import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
 import com.ibeseech.app.feature.entry.RegistrationSubmission
@@ -118,7 +121,14 @@ class EntryAuthUiTest {
                 override fun clear() = error("Unexpected sign-out")
             }
         val city =
-            DatingCity("4718711", "Pflugerville", source = "device", observedAt = Instant.now().toString(), precision = "approximate")
+            DatingCity(
+                "4718711",
+                "Pflugerville",
+                source = "device",
+                observedAt = Instant.now().toString(),
+                expiresAt = expires,
+                precision = "approximate",
+            )
         val preferencesPolicy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
         val mediaPolicy =
             ProfileMediaPolicy(
@@ -135,7 +145,6 @@ class EntryAuthUiTest {
                 listOf("image/jpeg"),
                 listOf("video/mp4"),
             )
-        val first = ProfileAsset("synthetic-first", "photo", "review", 0, "image/jpeg", 32_000)
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
                 private val fields =
@@ -193,14 +202,17 @@ class EntryAuthUiTest {
                     mutation: MediaMutation?,
                 ): ProfileMediaSnapshot =
                     ProfileMediaSnapshot(
-                        listOf(first, first.copy(id = "synthetic-second", position = 1)),
+                        emptyList(),
                         mediaPolicy,
-                        2,
-                        true,
+                        0,
+                        false,
                         false,
                     )
             }
         val sessions = EntrySessions(api, storage)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
         compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED }
         compose.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner, LocalActivityResultRegistryOwner provides pickerOwner) {
@@ -220,21 +232,11 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-continue-location") }
         compose.onNodeWithText("Your profile details are complete").assertExists()
         compose.onNodeWithTag("onboarding-continue-location").performClick()
-        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
-        compose.onNodeWithText("Current city: Pflugerville").assertExists()
-        compose.onNodeWithText("Pflugerville").assertDoesNotExist()
-        compose.onNodeWithText("Progress", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Discovery radius").assertExists()
-        compose.onNodeWithText("25 mi").assertExists()
-        compose.onNodeWithTag("onboarding-next").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
+        compose.onNodeWithText("Dating location").assertDoesNotExist()
         compose.onNodeWithText("Progress", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Let others see how beautiful you are.").assertExists()
         compose.onNodeWithText("Select").assertExists()
-        compose.onNodeWithText("Review profile media").performScrollTo().performClick()
-        compose.onNodeWithText("Close").assertExists()
-        compose.onNodeWithText("Close").performClick()
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val image = File.createTempFile("gallery-test-", ".jpg", profileMediaCache(context))
         val secondImage = File.createTempFile("gallery-test-", ".jpg", profileMediaCache(context))
         try {
@@ -252,7 +254,7 @@ class EntryAuthUiTest {
             try {
                 compose.runOnIdle {
                     lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
-                    picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked, pickedSecond))
+                    picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked))
                     lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
                 }
                 compose.waitUntil(10_000) { restoreCalls.get() >= 2 }
@@ -262,19 +264,50 @@ class EntryAuthUiTest {
             }
             compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Upload").fetchSemanticsNodes().size == 1 }
+            compose.waitUntil(10_000) {
+                compose
+                    .onNodeWithTag("profile-media-slide-position")
+                    .fetchSemanticsNode()
+                    .config
+                    .getOrNull(SemanticsProperties.StateDescription) == "Item 1 of 1"
+            }
+            compose.onNodeWithText("Add at least 2 photos to continue.").assertExists()
+            compose.onNodeWithText("Upload").assertIsNotEnabled()
+            compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
+            compose.onNodeWithText("Replace").assertExists()
+            compose.onNodeWithText("Crop square").performClick()
+            compose.onNodeWithText("Remove").assertExists()
+            compose.waitUntil(10_000) {
+                compose
+                    .onNodeWithText("Close")
+                    .fetchSemanticsNode()
+                    .config
+                    .getOrNull(SemanticsProperties.Disabled) ==
+                    null
+            }
+            compose.onNodeWithText("Remove").performClick()
+            compose.onNodeWithText("Select").performScrollTo().performClick()
+            compose.runOnIdle { picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked, pickedSecond)) }
+            compose.waitUntil(10_000) {
+                compose
+                    .onNodeWithTag("profile-media-slide-position")
+                    .fetchSemanticsNode()
+                    .config
+                    .getOrNull(SemanticsProperties.StateDescription) == "Item 1 of 2"
+            }
+            compose.onNodeWithText("Add at least 2 photos to continue.").assertDoesNotExist()
             compose
                 .onNodeWithTag("profile-media-slide-position")
-                .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 1 of 4"))
-            compose.onNodeWithText("Cancel").performClick()
-            compose.waitUntil(10_000) { compose.onAllNodesWithText("Upload").fetchSemanticsNodes().size == 1 }
-            compose.onNodeWithText("Cancel").performClick()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 1 of 2"))
+            val carousel = compose.onNodeWithTag("profile-media-carousel").performScrollTo()
+            carousel.performTouchInput { swipeLeft() }
+            carousel.performTouchInput { swipeLeft() }
+            compose.onNodeWithText("Select").assertExists()
         } finally {
             image.delete()
             secondImage.delete()
         }
         compose.onNodeWithTag("profile-media-back").performClick()
-        compose.onNodeWithText("Current city: Pflugerville").assertExists()
-        compose.onNodeWithTag("dating-preferences-back").performClick()
         compose.onNodeWithText("Your profile details are complete").assertExists()
     }
 

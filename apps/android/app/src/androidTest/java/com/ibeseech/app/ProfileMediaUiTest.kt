@@ -108,12 +108,12 @@ class ProfileMediaUiTest {
         dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 1 of 3"))
         compose.onNodeWithText("Choose a video").assertDoesNotExist()
         compose.onNodeWithText("Review profile media").assertExists()
-        pager.performTouchInput { swipeRight() }
+        pager.performTouchInput { swipeLeft() }
         dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 2 of 3"))
-        pager.performTouchInput { swipeRight() }
+        pager.performTouchInput { swipeLeft() }
         dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 3 of 3"))
         compose.onNodeWithText("Profile video").assertExists()
-        pager.performTouchInput { swipeLeft() }
+        pager.performTouchInput { swipeRight() }
         dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 2 of 3"))
         compose.onNodeWithText("Profile photo").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("Make primary").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)

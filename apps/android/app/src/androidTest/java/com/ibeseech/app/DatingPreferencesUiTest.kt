@@ -1,6 +1,7 @@
 package com.ibeseech.app
 
 import android.Manifest
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
@@ -91,6 +92,13 @@ class DatingPreferencesUiTest {
                 }
 
             editor.resume()
+            assertFalse(state.hasUsableDeviceLocation(context))
+            assertTrue(state.copy(deviceCity = deviceCity.copy(precision = "approximate")).hasUsableDeviceLocation(context))
+            assertFalse(
+                state
+                    .copy(deviceCity = deviceCity.copy(precision = "approximate", expiresAt = now.minusSeconds(1).toString()))
+                    .hasUsableDeviceLocation(context),
+            )
             assertEquals(DeviceLocationRefresh.Deferred, editor.refreshDevice(context, explicit = false))
             assertEquals(listOf("clearDevice"), mutations)
             assertNull(editor.snapshot?.deviceCity)
@@ -104,7 +112,16 @@ class DatingPreferencesUiTest {
         val context = instrumentation.targetContext
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
         val manual = DatingCity("manual-city", "Manual City", source = "manual")
-        val device = DatingCity("device-city", "Device City", source = "device", precision = "approximate")
+        val device =
+            DatingCity(
+                "device-city",
+                "Device City",
+                source = "device",
+                expiresAt = Instant.now().plusSeconds(3600).toString(),
+                precision = "approximate",
+            )
+        val autoContinue = mutableStateOf(false)
+        var continued = false
         var state =
             DatingPreferences(
                 revision = 3,
@@ -150,9 +167,10 @@ class DatingPreferencesUiTest {
                         rememberCoroutineScope(),
                         onBack = {},
                         onRecheck = {},
-                        onNext = {},
+                        onNext = { continued = true },
                         locationOnly = true,
                         deviceOnly = true,
+                        continueWhenLocated = autoContinue.value,
                     )
                 }
             }
@@ -167,6 +185,9 @@ class DatingPreferencesUiTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText(message).fetchSemanticsNodes().size == 1 }
         compose.onNodeWithText("Next").assertIsEnabled()
         compose.runOnIdle { assertEquals(listOf("deviceChallenge", "manualCity", "deviceChallenge"), mutations) }
+        compose.runOnIdle { autoContinue.value = true }
+        compose.onNodeWithText("Refresh location").performScrollTo().performClick()
+        compose.runOnIdle { assertTrue(continued) }
     }
 
     @Test
