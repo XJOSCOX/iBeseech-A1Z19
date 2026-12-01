@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
@@ -87,5 +88,31 @@ class OnboardingUiTest {
         compose.onNodeWithText("Woman").performClick()
         compose.waitUntil(10_000) { editor.draft?.revision == 2 }
         compose.onNodeWithText("Your answers are saved").assertExists()
+    }
+
+    @Test
+    fun degreeSelectionShowsSchoolUnderTheEducationHeading() {
+        val fields = listOf(OnboardingField("educationLevel", 100, false), OnboardingField("school", 160, false))
+        val answers = mutableMapOf<String, String?>()
+        val editor =
+            OnboardingEditor { mutation ->
+                if (mutation != null) answers[mutation.field] = mutation.value
+                val next = fields.firstOrNull { it.key !in answers }?.key
+                OnboardingDraft(1, answers.size, fields, answers.toMap(), OnboardingProgress(answers.size, fields.size, next, false))
+            }
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme(dark = true) {
+                    OnboardingScreen(editor, onExit = {}, onRecheck = {})
+                }
+            }
+        }
+        val bachelor = "Bachelor’s degree"
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(bachelor)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(bachelor).performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-change-education") }
+        compose.onNodeWithText("Education level").assertExists()
+        compose.onNode(hasSetTextAction() and hasText("School or university")).assertExists()
+        compose.onNodeWithTag("onboarding-skip").assertExists()
     }
 }

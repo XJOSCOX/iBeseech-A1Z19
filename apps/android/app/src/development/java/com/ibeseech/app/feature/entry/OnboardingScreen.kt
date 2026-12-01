@@ -74,6 +74,31 @@ internal val onboardingFieldLabels =
 
 internal val onboardingChoiceLabels =
     mapOf(
+        "christian" to R.string.onboarding_choice_christian,
+        "muslim" to R.string.onboarding_choice_muslim,
+        "jewish" to R.string.onboarding_choice_jewish,
+        "hindu" to R.string.onboarding_choice_hindu,
+        "buddhist" to R.string.onboarding_choice_buddhist,
+        "sikh" to R.string.onboarding_choice_sikh,
+        "jain" to R.string.onboarding_choice_jain,
+        "bahai" to R.string.onboarding_choice_bahai,
+        "shinto" to R.string.onboarding_choice_shinto,
+        "taoist" to R.string.onboarding_choice_taoist,
+        "traditional_faith" to R.string.onboarding_choice_traditional_faith,
+        "spiritual" to R.string.onboarding_choice_spiritual,
+        "agnostic" to R.string.onboarding_choice_agnostic,
+        "atheist" to R.string.onboarding_choice_atheist,
+        "no_religion" to R.string.onboarding_choice_no_religion,
+        "other" to R.string.onboarding_choice_other,
+        "no_formal_education" to R.string.onboarding_choice_no_formal_education,
+        "ged" to R.string.onboarding_choice_ged,
+        "high_school" to R.string.onboarding_choice_high_school,
+        "vocational" to R.string.onboarding_choice_vocational,
+        "some_college" to R.string.onboarding_choice_some_college,
+        "associate" to R.string.onboarding_choice_associate,
+        "bachelor" to R.string.onboarding_choice_bachelor,
+        "master" to R.string.onboarding_choice_master,
+        "doctorate" to R.string.onboarding_choice_doctorate,
         "man" to R.string.onboarding_man,
         "woman" to R.string.onboarding_woman,
         "men" to R.string.onboarding_men,
@@ -166,7 +191,33 @@ internal fun OnboardingScreen(
         }
         if (draft != null && field == null) OnboardingProgressBar(draft.progress)
         if (field != null) {
-            OnboardingQuestion(field, editor.text, editable, canAdvance, compact, editor::edit, ::next, ::choose)
+            val selectedEducation = draft?.answers?.get("educationLevel")?.let(onboardingChoiceLabels::get)
+            if (field.key == "school" && selectedEducation != null) {
+                Text(
+                    stringResource(R.string.onboarding_education),
+                    Modifier.fillMaxWidth().semantics { heading() },
+                    textAlign = TextAlign.Center,
+                    style = loginHeadingStyle(compact),
+                )
+                FoundationTextButton(
+                    stringResource(selectedEducation),
+                    ::back,
+                    Modifier.align(Alignment.CenterHorizontally).testTag("onboarding-change-education"),
+                    enabled = editable,
+                )
+                OnboardingTextAnswer(
+                    field,
+                    stringResource(R.string.onboarding_school),
+                    editor.text,
+                    editable,
+                    canAdvance,
+                    multiline = false,
+                    onEdit = editor::edit,
+                    onNext = ::next,
+                )
+            } else {
+                OnboardingQuestion(field, editor.text, editable, canAdvance, compact, editor::edit, ::next, ::choose)
+            }
         }
         if (failure != null) {
             val message =

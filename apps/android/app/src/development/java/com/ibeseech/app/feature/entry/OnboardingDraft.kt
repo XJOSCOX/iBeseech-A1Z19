@@ -14,6 +14,7 @@ internal data class OnboardingField(
     val max: Int,
     val required: Boolean,
     val options: List<String> = emptyList(),
+    val educationLevels: List<String>? = null,
 )
 
 @Serializable
@@ -43,19 +44,79 @@ internal data class OnboardingDraft(
     override fun toString() = "OnboardingDraft(redacted)"
 }
 
-private fun OnboardingDraft.withSexChoices(): OnboardingDraft {
-    // An existing Development release returned sex as a text field.
-    val sex = fields.firstOrNull { it.key == "sex" && it.options.isEmpty() } ?: return this
-    val choices = listOf("man", "woman")
-    val updated = copy(fields = fields.map { if (it == sex) it.copy(options = choices) else it })
-    val saved = answers[sex.key]
-    if (saved.isNullOrEmpty() || saved in choices) return updated
+private val legacyChoices =
+    mapOf(
+        "sex" to listOf("man", "woman"),
+        "religion" to
+            listOf(
+                "christian",
+                "muslim",
+                "jewish",
+                "hindu",
+                "buddhist",
+                "sikh",
+                "jain",
+                "bahai",
+                "shinto",
+                "taoist",
+                "traditional_faith",
+                "spiritual",
+                "agnostic",
+                "atheist",
+                "no_religion",
+                "other",
+            ),
+        "educationLevel" to
+            listOf(
+                "no_formal_education",
+                "ged",
+                "high_school",
+                "vocational",
+                "some_college",
+                "associate",
+                "bachelor",
+                "master",
+                "doctorate",
+                "other",
+            ),
+    )
 
-    // Keep the stored answer in the database until the member replaces it.
-    val nextField = fields.first { it.key == progress.nextField || it.key == sex.key }.key
-    return updated.copy(
-        answers = answers - sex.key,
-        progress = progress.copy(answered = (progress.answered - 1).coerceAtLeast(0), nextField = nextField),
+private val degreeChoices = listOf("associate", "bachelor", "master", "doctorate")
+
+private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
+    // Preserve compatibility with Development responses that still describe text fields.
+    val definitions =
+        fields.map { field ->
+            val choices = legacyChoices[field.key]
+            if (field.options.isEmpty() && choices != null) field.copy(options = choices) else field
+        }
+    val obsolete =
+        definitions
+            .filter { field ->
+                val answer = answers[field.key]
+                answer != null && field.options.isNotEmpty() && answer !in field.options
+            }.map(OnboardingField::key)
+            .toSet()
+    var visible = answers - obsolete
+    val school = definitions.firstOrNull { it.key == "school" }
+    val schoolSkipped =
+        school != null && "educationLevel" in visible && visible["educationLevel"] !in (school.educationLevels ?: degreeChoices)
+    if (schoolSkipped) visible = visible + ("school" to null)
+    val nextField =
+        definitions
+            .firstOrNull { field ->
+                field.key in obsolete || (field.key == progress.nextField && !(field.key == "school" && schoolSkipped))
+            }?.key ?: definitions.firstOrNull { it.key !in visible }?.key
+    val skippedAnswers = if (schoolSkipped && "school" !in answers) 1 else 0
+    val answered = (progress.answered - obsolete.size + skippedAnswers).coerceIn(0, fields.size)
+    return copy(
+        fields = definitions,
+        answers = visible,
+        progress =
+            progress.copy(
+                answered = answered,
+                nextField = nextField,
+            ),
     )
 }
 
@@ -76,6 +137,7 @@ internal class OnboardingEditor(
     private data class Pending(
         val mutation: OnboardingMutation,
         val destination: Int,
+        val direction: Int,
     )
 
     var draft by mutableStateOf<OnboardingDraft?>(null)
@@ -160,7 +222,7 @@ internal class OnboardingEditor(
         val answer = if (skip) null else text.trim()
         val destination = (position + move).coerceAtLeast(0)
         if (snapshot.answers.containsKey(current.key) && snapshot.answers[current.key] == answer) {
-            select(destination)
+            select(destination, direction = move)
             return
         }
         perform(
@@ -173,12 +235,13 @@ internal class OnboardingEditor(
                     answer,
                 ),
                 destination,
+                move,
             ),
         )
     }
 
     fun back() {
-        if (!busy && pending == null) select((position - 1).coerceAtLeast(0))
+        if (!busy && pending == null) select((position - 1).coerceAtLeast(0), direction = -1)
     }
 
     private suspend fun perform(request: Pending) {
@@ -187,9 +250,9 @@ internal class OnboardingEditor(
         pending = request
         try {
             val result = transport(request.mutation)
-            draft = result.withSexChoices()
+            draft = result.withChoicePolicy()
             pending = null
-            select(request.destination)
+            select(request.destination, request.direction)
         } catch (error: AuthException) {
             failure = error.reason
             if (error.reason == AuthFailure.Conflict) {
@@ -209,13 +272,23 @@ internal class OnboardingEditor(
     }
 
     private fun install(result: OnboardingDraft) {
-        val restored = result.withSexChoices()
+        val restored = result.withChoicePolicy()
         draft = restored
         select(restored.fields.indexOfFirst { it.key == restored.progress.nextField }.takeIf { it >= 0 } ?: restored.fields.size)
     }
 
-    private fun select(index: Int) {
-        position = index.coerceIn(0, draft?.fields?.size ?: 0)
-        text = field?.let { draft?.answers?.get(it.key) }.orEmpty()
+    private fun select(
+        index: Int,
+        direction: Int = 1,
+    ) {
+        val snapshot = draft ?: return
+        val target = snapshot.fields.getOrNull(index)
+        val education = snapshot.answers["educationLevel"]
+        val skipSchool =
+            target?.key == "school" && "educationLevel" in snapshot.answers &&
+                education !in (target.educationLevels ?: degreeChoices)
+        val nextIndex = if (skipSchool) index + (if (direction < 0) -1 else 1) else index
+        position = nextIndex.coerceIn(0, snapshot.fields.size)
+        text = field?.let { snapshot.answers[it.key] }.orEmpty()
     }
 }

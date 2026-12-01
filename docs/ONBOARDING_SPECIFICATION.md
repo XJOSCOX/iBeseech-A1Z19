@@ -14,7 +14,7 @@ The opening sequence under D214 is:
 4. Dating preference (men, women or both).
 5. Religion.
 6. Relationship intentions.
-7. Education and school.
+7. Education and optional school on one page when the level supports it.
 8. Occupation.
 9. Smoking habits.
 10. Drinking habits.
@@ -101,3 +101,5 @@ The local fixture accepts foreground approximate simulated fixes and manual synt
 OD-015 and OD-016 still govern real location. Propose one foreground refresh per 15 minutes for routine updates, with reconsideration after approximately one mile of significant movement. Propose matching from coarse server-owned areas, discarding raw fixes, publishing only broad distance bands, and refreshing displays on fixed windows to limit repeated-query triangulation. The owner still needs to decide minimum display precision, stale location expiry and retention, and geographic precedence and anti-spoofing. These proposals do not authorize collecting live locations.
 
 D218 approves the privacy direction for the real path and preserves the exact D217 radius limits and unit choices. Restrict acquisition to approximate foreground location with manual city fallback. Keep no movement history and disclose only approximate distance bands where permitted to eligible authenticated members. Review the concrete settings and additive change set before replacing the synthetic path in restricted Development. [Location policy and implementation change set](P6_LOCATION_PRIVACY_PLAN.md)
+
+D229 uses an optional scrolling religion picker with an Other option. Education level is selectable, and the same page offers an optional school or university field for associate, bachelor, master and doctorate degrees. High school, GED or equivalent and other levels skip that field. Prior answers stay stored until replaced. Existing profile visibility policies continue to apply.

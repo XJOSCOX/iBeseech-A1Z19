@@ -129,6 +129,38 @@ class OnboardingEditorTest {
             assertEquals(2, server.sent.size)
         }
 
+    @Test
+    fun schoolOnlyFollowsDegreeChoicesAndBackSkipsItWhenNotApplicable() =
+        runBlocking {
+            val server =
+                DraftServer(
+                    listOf(
+                        OnboardingField("educationLevel", 100, false),
+                        OnboardingField("school", 160, false),
+                        OnboardingField("occupation", 160, false),
+                    ),
+                )
+            val editor = OnboardingEditor(server::exchange)
+            editor.resume()
+            editor.choose("educationLevel", "ged")
+            assertEquals("occupation", editor.field?.key)
+            assertEquals(listOf("educationLevel"), server.sent.map { it.field })
+            val resumed = OnboardingEditor(server::exchange)
+            resumed.resume()
+            assertEquals("occupation", resumed.field?.key)
+            resumed.back()
+            assertEquals("educationLevel", resumed.field?.key)
+            resumed.choose("educationLevel", "bachelor")
+            assertEquals("school", resumed.field?.key)
+            val samePage = OnboardingEditor(server::exchange)
+            samePage.resume()
+            assertEquals("school", samePage.field?.key)
+            samePage.edit("Synthetic University")
+            samePage.save(move = 1)
+            assertEquals("occupation", samePage.field?.key)
+            assertEquals("Synthetic University", samePage.draft?.answers?.get("school"))
+        }
+
     private class DraftServer(
         private val fields: List<OnboardingField> = listOf(OnboardingField("firstName", 80, true), OnboardingField("religion", 100, false)),
     ) {

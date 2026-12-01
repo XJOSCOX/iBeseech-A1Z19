@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 15);
+        assert.equal(migrations.length, 16);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -549,7 +549,7 @@ test(
               assert.equal(
                 (
                   await call(one, one.account_id, randomUUID(), 2, {
-                    school: 'Synthetic school',
+                    occupation: 'Synthetic occupation',
                   })
                 ).revision,
                 3,
@@ -559,15 +559,15 @@ test(
                 one.account_id,
                 randomUUID(),
                 2,
-                { school: 'Concurrent edit' },
+                { occupation: 'Concurrent edit' },
                 competing,
               );
               await delay(25);
               await client.query('COMMIT');
               assert.equal((await stale).outcome, 'conflict');
               assert.equal(
-                (await call(one)).answers.school,
-                'Synthetic school',
+                (await call(one)).answers.occupation,
+                'Synthetic occupation',
               );
             } finally {
               await client.query('ROLLBACK');
@@ -610,9 +610,54 @@ test(
               sex: 'woman',
             });
             assert.equal(chosen.answers.sex, 'woman');
-            assert.equal(chosen.answers.school, 'Synthetic school');
+            assert.equal(chosen.answers.occupation, 'Synthetic occupation');
             assert.equal(chosen.revision, 4);
+            assert.equal(
+              (
+                await call(one, one.account_id, randomUUID(), 4, {
+                  religion: 'arbitrary text',
+                })
+              ).outcome,
+              'invalid',
+            );
+            const religion = await call(one, one.account_id, randomUUID(), 4, {
+              religion: 'other',
+            });
+            assert.equal(religion.answers.religion, 'other');
+            const highSchool = await call(
+              one,
+              one.account_id,
+              randomUUID(),
+              5,
+              { educationLevel: 'high_school' },
+            );
+            assert.equal(highSchool.answers.school, null);
+            assert.equal(
+              (
+                await call(one, one.account_id, randomUUID(), 6, {
+                  school: 'Unneeded school',
+                })
+              ).outcome,
+              'invalid',
+            );
+            const college = await call(one, one.account_id, randomUUID(), 6, {
+              educationLevel: 'bachelor',
+            });
+            assert.equal(Object.hasOwn(college.answers, 'school'), false);
+            const school = await call(one, one.account_id, randomUUID(), 7, {
+              school: 'Synthetic university',
+            });
+            assert.equal(school.answers.school, 'Synthetic university');
+            const equivalency = await call(
+              one,
+              one.account_id,
+              randomUUID(),
+              8,
+              { educationLevel: 'ged' },
+            );
+            assert.equal(equivalency.answers.school, null);
             await client.query('RESET ROLE');
+
             await client.query(
               "UPDATE ibeseech.accounts SET lifecycle='SUSPENDED' WHERE id=$1",
               [one.account_id],
