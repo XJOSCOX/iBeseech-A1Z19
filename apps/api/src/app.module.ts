@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Module, type DynamicModule } from '@nestjs/common';
 import {
   parseServerConfiguration,
+  readStaffCapacity,
   readStaffRegistration,
   type EnvironmentInput,
 } from '@ibeseech/configuration/server';
@@ -78,6 +79,7 @@ export class AppModule {
             ...staff,
             environment: 'development',
             staffRegistration: readStaffRegistration(runtimeInput),
+            staffCapacity: readStaffCapacity(runtimeInput),
             registration: {
               maximum: parsed.registration.environmentMaximum,
               available: parsed.registration.publicRegistrationAvailable,

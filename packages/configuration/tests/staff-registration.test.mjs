@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import {
+  readStaffCapacity,
   readStaffRegistration,
   staffAuthorizationCodeDigest,
   staffRegistrationInputs,
@@ -52,5 +53,26 @@ test('staff registration defaults to invitation only and strictly derives role f
       PUBLIC_1: founder,
     }),
     { REVIEWER_170: reviewer, STAFF_REGISTRATION_MODE: 'open' },
+  );
+});
+
+test('staff environment ceilings are centralized and invalid explicit values close the affected capacity', () => {
+  assert.deepEqual(readStaffCapacity({}), {
+    total: 100,
+    founder: 1,
+    administrator: 5,
+    moderator: 20,
+    reviewer: 30,
+  });
+  assert.deepEqual(
+    readStaffCapacity(
+      staffRegistrationInputs({
+        STAFF_MAX_ACCOUNTS: '75',
+        STAFF_MAX_MODERATORS: '0',
+        STAFF_MAX_REVIEWERS: 'not-a-limit',
+        STAFF_MAX_FOUNDERS: '2147483648',
+      }),
+    ),
+    { total: 75, founder: 0, administrator: 5, moderator: 0, reviewer: 0 },
   );
 });

@@ -63,7 +63,7 @@ const denied = { ok: false };
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
-function dispatch(service: StaffGateway, body: unknown) {
+async function dispatch(service: StaffGateway, body: unknown) {
   if (
     !record(body) ||
     Object.keys(body).length !== 2 ||
@@ -72,7 +72,7 @@ function dispatch(service: StaffGateway, body: unknown) {
     return denied;
   const args: unknown[] = body.args;
   if (body.method === 'registrationMode' && args.length === 0)
-    return { ok: true, mode: service.registrationMode() };
+    return { ok: true, mode: await service.registrationMode() };
   const [a, b, c, d, e] = args;
   if (typeof a !== 'string') return denied;
   if (body.method === 'session' && args.length === 2 && typeof b === 'boolean')
@@ -89,6 +89,8 @@ function dispatch(service: StaffGateway, body: unknown) {
   }
   if (body.method === 'admin' && args.length === 3 && record(c))
     return service.admin(a, b, c);
+  if (body.method === 'redeem' && args.length === 3 && typeof c === 'boolean')
+    return service.redeem(a, b, c);
   if (typeof c !== 'string') return denied;
   if (args.length === 3) {
     if (body.method === 'password') return service.password(a, b, c);
@@ -98,16 +100,18 @@ function dispatch(service: StaffGateway, body: unknown) {
   if (args.length === 4) {
     if (body.method === 'enroll' && typeof d === 'string')
       return service.enroll(a, b, c, d);
+    if (body.method === 'completeProfile' && typeof d === 'string')
+      return service.completeProfile(a, b, c, d);
     if (body.method === 'invite' && (d === null || typeof d === 'string'))
       return service.invite(a, b, c, d ?? undefined);
   }
   if (
-    body.method === 'enroll' &&
+    body.method === 'invite' &&
     args.length === 5 &&
-    typeof d === 'string' &&
-    typeof e === 'string'
+    (d === null || typeof d === 'string') &&
+    (e === null || typeof e === 'number')
   )
-    return service.enroll(a, b, c, d, e);
+    return service.invite(a, b, c, d ?? undefined, e ?? undefined);
   return denied;
 }
 

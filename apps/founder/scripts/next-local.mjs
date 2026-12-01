@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import { parseEnv } from 'node:util';
 import { URL } from 'node:url';
+import { staffRegistrationInputs } from '@ibeseech/configuration/server';
 import { founderConfig } from '../src/config/founder.ts';
 
 const mode = process.argv[2];
@@ -39,7 +40,7 @@ const adminFields = [
   'STAFF_API_CLIENT_ID',
   'STAFF_API_SIGNING_KEY_ID',
   'STAFF_API_SIGNING_KEY',
-  'STAFF_REGISTRATION_MODE',
+  ...Object.keys(staffRegistrationInputs(privateSettings)),
 ];
 const adminSettings = Object.fromEntries(
   adminFields.flatMap((key) => {

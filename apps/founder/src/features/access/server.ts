@@ -3,6 +3,7 @@ import { headers, cookies } from 'next/headers';
 import {
   parseServerConfiguration,
   readFounderApi,
+  readStaffCapacity,
   readStaffRegistration,
 } from '@ibeseech/configuration/server';
 import { StaffGateway } from '@ibeseech/database/staff';
@@ -59,6 +60,7 @@ export function localStaffRuntime() {
       service: new StaffGateway({
         ...staff,
         staffRegistration: readStaffRegistration(process.env),
+        staffCapacity: readStaffCapacity(process.env),
         registration: {
           maximum: config.registration.environmentMaximum,
           available: config.registration.publicRegistrationAvailable,

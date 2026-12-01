@@ -2,6 +2,7 @@ import { z } from 'zod';
 export {
   readStaffRegistration,
   staffRegistrationInputs,
+  readStaffCapacity,
   staffAuthorizationCodeDigest,
   type StaffRegistrationPolicy,
 } from './staff-registration.js';

@@ -6,13 +6,39 @@ export type StaffRegistrationMode = 'closed' | 'invite_only' | 'open';
 export type StaffRegistrationRole =
   'founder' | 'administrator' | 'moderator' | 'reviewer';
 const codeVariable = /^(FOUNDER|ADMINISTRATOR|MODERATOR|REVIEWER)_[1-9][0-9]*$/;
+const capacityDefaults = {
+  STAFF_MAX_ACCOUNTS: 100,
+  STAFF_MAX_FOUNDERS: 1,
+  STAFF_MAX_ADMINISTRATORS: 5,
+  STAFF_MAX_MODERATORS: 20,
+  STAFF_MAX_REVIEWERS: 30,
+} as const;
+
+export function readStaffCapacity(input: EnvironmentInput) {
+  function read(name: keyof typeof capacityDefaults) {
+    const value = input[name];
+    if (value === undefined) return capacityDefaults[name];
+    if (!/^\d+$/.test(value) || Number(value) > 2_147_483_647) return 0;
+    return Number(value);
+  }
+  return {
+    total: read('STAFF_MAX_ACCOUNTS'),
+    founder: read('STAFF_MAX_FOUNDERS'),
+    administrator: read('STAFF_MAX_ADMINISTRATORS'),
+    moderator: read('STAFF_MAX_MODERATORS'),
+    reviewer: read('STAFF_MAX_REVIEWERS'),
+  };
+}
 
 export function staffRegistrationInputs(
   input: EnvironmentInput,
 ): EnvironmentInput {
   return Object.fromEntries(
     Object.entries(input).filter(
-      ([name]) => name === 'STAFF_REGISTRATION_MODE' || codeVariable.test(name),
+      ([name]) =>
+        name === 'STAFF_REGISTRATION_MODE' ||
+        Object.hasOwn(capacityDefaults, name) ||
+        codeVariable.test(name),
     ),
   );
 }

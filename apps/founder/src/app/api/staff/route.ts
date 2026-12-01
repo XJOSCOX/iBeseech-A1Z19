@@ -103,7 +103,6 @@ export async function POST(request: NextRequest) {
               field('password'),
               field('invitation'),
               browser,
-              field('name'),
             );
       if (!result.ok) return denied();
       const response = reply({ ok: true, setupKey: result.setupKey });
@@ -141,9 +140,26 @@ export async function POST(request: NextRequest) {
       cookie(response, staffCookies.challenge, result.token, 300);
       return response;
     }
-    if (payload.action === 'redeem') {
-      const result = await service.redeem(stored('gateway'), browser);
-      if (!result.ok) return denied();
+    if (payload.action === 'redeem' || payload.action === 'profile') {
+      if (field('entry') !== local.path) return denied();
+      const gateway = stored('gateway');
+      const result =
+        payload.action === 'profile'
+          ? await service.completeProfile(
+              gateway,
+              browser,
+              field('name'),
+              field('email'),
+            )
+          : await service.redeem(
+              gateway,
+              browser,
+              payload.acknowledged === true,
+            );
+      if (!result.ok)
+        return 'profileRequired' in result && result.profileRequired
+          ? reply({ ok: false, profileRequired: true })
+          : denied();
       const response = reply({ ok: true });
       cookie(response, staffCookies.gateway, '', 0);
       cookie(response, staffCookies.session, result.session, result.lifetime);
@@ -155,6 +171,7 @@ export async function POST(request: NextRequest) {
         field('email'),
         field('role'),
         field('department') || undefined,
+        field('expiresHours') ? Number(field('expiresHours')) : undefined,
       );
       return result.ok ? reply(result) : denied();
     }

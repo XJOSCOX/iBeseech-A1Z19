@@ -3,12 +3,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { staffRequest } from './client';
 
-type Stage = 'password' | 'enroll' | 'apply' | 'verify' | 'recover' | 'redeem';
+type Stage =
+  'password' | 'enroll' | 'apply' | 'verify' | 'recover' | 'redeem' | 'profile';
 
 export function StaffSignIn({ entry }: { entry: string }) {
   const [stage, setStage] = useState<Stage>('password');
   const [setupKey, setSetupKey] = useState<string>();
   const [codes, setCodes] = useState<string[]>([]);
+  const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [mode, setMode] = useState<'closed' | 'invite_only' | 'open'>('closed');
@@ -39,16 +41,25 @@ export function StaffSignIn({ entry }: { entry: string }) {
     setBusy(true);
     setFailed(false);
     try {
-      const result = await staffRequest(stage, data, entry);
-      form.reset();
+      const result = await staffRequest(
+        stage,
+        stage === 'redeem' ? { acknowledged: codes.length > 0 } : data,
+        entry,
+      );
+      if (stage === 'redeem' && result.profileRequired === true) {
+        setCodes([]);
+        setStage('profile');
+        return;
+      }
       if (!result.ok) {
         setFailed(true);
         return;
       }
+      form.reset();
       if (stage === 'apply') {
         setApplied(true);
         setStage('password');
-      } else if (stage === 'redeem') {
+      } else if (stage === 'redeem' || stage === 'profile') {
         window.location.replace('/');
       } else if (stage === 'verify') {
         setSetupKey(undefined);
@@ -57,9 +68,11 @@ export function StaffSignIn({ entry }: { entry: string }) {
         else {
           const next = await staffRequest('redeem', {}, entry);
           if (next.ok) window.location.replace('/');
+          else if (next.profileRequired === true) setStage('profile');
           else setStage('redeem');
         }
       } else {
+        if (passwordStage) setEmail(data.email ?? '');
         setSetupKey(result.setupKey);
         setStage('verify');
       }
@@ -79,11 +92,19 @@ export function StaffSignIn({ entry }: { entry: string }) {
           </p>
         )}
         <form onSubmit={submit} key={stage}>
-          {(stage === 'enroll' || stage === 'apply') && (
+          {(stage === 'profile' || stage === 'apply') && (
             <label>
               Full name
               <input name="name" autoComplete="name" maxLength={100} required />
             </label>
+          )}
+          {stage === 'profile' && (
+            <>
+              <p>
+                Complete your staff profile to open the Administration Center.
+              </p>
+              <input type="hidden" name="email" value={email} />
+            </>
           )}
           {(passwordStage || stage === 'apply') && (
             <>
@@ -173,7 +194,10 @@ export function StaffSignIn({ entry }: { entry: string }) {
                 apply: 'Submit application',
                 verify: 'Verify authenticator',
                 recover: 'Set up a new authenticator',
-                redeem: 'Enter Administration Center',
+                redeem: codes.length
+                  ? 'Continue'
+                  : 'Enter Administration Center',
+                profile: 'Complete staff profile',
               }[stage]
             }
           </button>

@@ -16,6 +16,8 @@ type StaffMethods = Pick<
   | 'verify'
   | 'recover'
   | 'redeem'
+  | 'completeProfile'
+  | 'registrationMode'
   | 'invite'
   | 'disable'
   | 'revokeInvitation'
@@ -24,9 +26,6 @@ type StaffMethods = Pick<
 >;
 
 export type FounderStaff = StaffMethods & {
-  registrationMode: () =>
-    | ReturnType<StaffGateway['registrationMode']>
-    | Promise<ReturnType<StaffGateway['registrationMode']>>;
   crypto: Pick<StaffCrypto, 'digest' | 'csrfMatches'>;
 };
 
@@ -34,9 +33,9 @@ export function remoteStaff(
   origin: string,
   key: StaffSigningKey,
 ): FounderStaff {
-  type RemoteMethods = StaffMethods & {
+  type RemoteMethods = Omit<StaffMethods, 'registrationMode'> & {
     registrationMode: () => Promise<{
-      mode: ReturnType<StaffGateway['registrationMode']>;
+      mode: Awaited<ReturnType<StaffGateway['registrationMode']>>;
     }>;
   };
   async function send<Method extends keyof RemoteMethods>(
@@ -87,8 +86,8 @@ export function remoteStaff(
     verify: (...args) => send('verify', ...args),
     recover: (...args) => send('recover', ...args),
     redeem: (...args) => send('redeem', ...args),
-    invite: (token, email, role, department) =>
-      send('invite', token, email, role, department),
+    completeProfile: (...args) => send('completeProfile', ...args),
+    invite: (...args) => send('invite', ...args),
     disable: (...args) => send('disable', ...args),
     revokeInvitation: (...args) => send('revokeInvitation', ...args),
     admin: (token, operation, input = {}) =>

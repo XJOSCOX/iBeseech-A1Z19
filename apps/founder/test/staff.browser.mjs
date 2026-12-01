@@ -118,6 +118,16 @@ test(
       ],
       { env: { ...process.env, POSTGRES_PASSWORD: administratorPassword } },
     );
+    const policySql = `SET ibeseech.staff_policy = '${JSON.stringify({
+      mode: 'invite_only',
+      limits: {
+        total: 100,
+        founder: 1,
+        administrator: 5,
+        moderator: 20,
+        reviewer: 30,
+      },
+    })}';`;
     const psql = (name, sql) =>
       tools(
         [
@@ -133,7 +143,7 @@ test(
           '-v',
           'ON_ERROR_STOP=1',
         ],
-        { input: sql },
+        { input: policySql + '\n' + sql },
       );
     const docker = (...args) => tools(['exec', container, ...args]);
     let gateway;
@@ -171,6 +181,7 @@ test(
         user: 'postgres',
         password: administratorPassword,
         database,
+        onConnect: (client) => client.query(policySql),
       });
       psql(
         'postgres',
@@ -181,6 +192,7 @@ test(
       CREATE DATABASE ${database};
       CREATE DATABASE staff_clean;
       CREATE DATABASE staff_t000;
+      CREATE DATABASE staff_upgrade;
       CREATE DATABASE staff_restore;
       CREATE DATABASE p5_upgrade;
       CREATE DATABASE p5_upgrade_restore;
@@ -195,6 +207,7 @@ test(
         database,
         'staff_clean',
         'staff_t000',
+        'staff_upgrade',
         'staff_restore',
         'p5_upgrade',
         'p5_upgrade_restore',
@@ -208,7 +221,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 29);
+        assert.equal(migrations.length, 30);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -263,6 +276,69 @@ test(
             sql: (query) => psql('staff_t000', query),
             totp,
           });
+        },
+      );
+      await t.test(
+        'migration 30 preserves a previously verified profileless Founder and live session',
+        async () => {
+          psql('staff_upgrade', provision + migrations.slice(0, -1).join('\n'));
+          const upgradeUrl = new URL(databaseUrl);
+          upgradeUrl.pathname = '/staff_upgrade';
+          const service = new StaffGateway({
+            ...config,
+            databaseUrl: upgradeUrl.href,
+          });
+          const email = 'existing-founder@fixture.invalid';
+          const invitation = staffToken();
+          const client = staffToken();
+          try {
+            const invitationDigest = service.crypto.digest(
+              'invitation',
+              invitation,
+            );
+            const emailDigest = service.crypto.digest('email', email);
+            assert.equal(
+              psql(
+                'staff_upgrade',
+                `SET ROLE ibeseech_migrator; SELECT ibeseech.staff_bootstrap('local','${invitationDigest}','${emailDigest}');`,
+              ),
+              't',
+            );
+            const enrollment = await service.enroll(
+              email,
+              localPassword,
+              invitation,
+              client,
+            );
+            const proof = await service.verify(
+              enrollment.token,
+              client,
+              totp(enrollment.setupKey, -1),
+            );
+            const session = await service.redeem(proof.gateway, client);
+            assert.equal(session.ok, true);
+            psql(
+              'staff_upgrade',
+              'SET ROLE ibeseech_migrator;\n' + migrations.at(-1),
+            );
+            assert.equal(
+              (await service.session(session.session)).role,
+              'founder',
+            );
+            assert.equal(
+              (await service.admin(session.session, 'account.profile')).contact,
+              null,
+            );
+            const login = await service.password(email, localPassword, client);
+            const next = await service.verify(
+              login.token,
+              client,
+              totp(enrollment.setupKey),
+            );
+            assert.equal((await service.redeem(next.gateway, client)).ok, true);
+          } finally {
+            await service.close();
+          }
         },
       );
       await t.test(
@@ -2214,7 +2290,17 @@ test(
           totp(staged.setupKey, -1),
         );
         assert.ok(complete.ok, 'synthetic mandatory TOTP accepted');
-        const session = await gateway.redeem(complete.gateway, browserValue);
+        assert.equal(
+          (await gateway.redeem(complete.gateway, browserValue, true))
+            .profileRequired,
+          true,
+        );
+        const session = await gateway.completeProfile(
+          complete.gateway,
+          browserValue,
+          'Fixture staff',
+          email,
+        );
         assert.ok(session.ok, 'single-use entry accepted');
         assert.equal(
           (await gateway.redeem(complete.gateway, browserValue)).ok,
@@ -2573,6 +2659,7 @@ test(
               ...fixtureEnv,
               NEXT_TELEMETRY_DISABLED: '1',
               APP_ENV: 'local',
+              STAFF_REGISTRATION_MODE: 'invite_only',
               LIMIT_USER: '4',
               PUBLIC_REGISTRATION_ALLOWED: 'true',
               ADMIN_GATEWAY_ENABLED: 'true',
@@ -2601,6 +2688,110 @@ test(
             headless: true,
             args: ['--disable-background-networking'],
           });
+          await browserTest.test(
+            'new enrollment resumes at recovery codes and then requires the profile',
+            async () => {
+              const name = 'browser-onboarding@fixture.invalid';
+              await pool.query(`UPDATE ibeseech.staff_credentials c SET last_step=-1
+                FROM ibeseech.authorization_staff s WHERE s.id=c.staff_id AND s.primary_role='founder'`);
+              const actorBrowser = staffToken();
+              const actorLogin = await gateway.password(
+                founderEmail,
+                localPassword,
+                actorBrowser,
+              );
+              const actorProof = await gateway.verify(
+                actorLogin.token,
+                actorBrowser,
+                totp(founderKey, -1),
+              );
+              const actorSession = await gateway.redeem(
+                actorProof.gateway,
+                actorBrowser,
+              );
+              assert.equal(actorSession.ok, true);
+              const invitation = await gateway.invite(
+                actorSession.session,
+                name,
+                'reviewer',
+                undefined,
+                2,
+              );
+              assert.equal(invitation.ok, true);
+              const enrolling = await browser.newContext();
+              try {
+                const screen = await enrolling.newPage();
+                await screen.goto(origin + privateEntry);
+                await screen
+                  .getByRole('button', { name: 'I have an invitation' })
+                  .click();
+                assert.equal(await screen.getByLabel('Full name').count(), 0);
+                await screen.getByLabel('Email').fill(name);
+                await screen
+                  .getByLabel('Password', { exact: true })
+                  .fill(localPassword);
+                await screen
+                  .getByLabel('Authorization or invitation code')
+                  .fill(invitation.invitation);
+                await screen
+                  .getByRole('button', { name: 'Create staff account' })
+                  .click();
+                const setup = await screen.locator('form code').textContent();
+                await screen
+                  .getByLabel('Authenticator code')
+                  .fill(totp(setup, -1));
+                await screen
+                  .getByRole('button', { name: 'Verify authenticator' })
+                  .click();
+                await screen
+                  .getByText('Save these single-use recovery codes', {
+                    exact: false,
+                  })
+                  .waitFor();
+                assert.equal(
+                  (await enrolling.cookies()).some(
+                    ({ name }) => name === '__Host-ib-staff-session',
+                  ),
+                  false,
+                );
+                await screen.reload();
+                await screen.getByLabel('Email').fill(name);
+                await screen
+                  .getByLabel('Password', { exact: true })
+                  .fill(localPassword);
+                await screen
+                  .getByRole('button', { name: 'Sign in', exact: true })
+                  .click();
+                await screen.getByLabel('Authenticator code').fill(totp(setup));
+                await screen
+                  .getByRole('button', { name: 'Verify authenticator' })
+                  .click();
+                await screen
+                  .getByText('Save these single-use recovery codes', {
+                    exact: false,
+                  })
+                  .waitFor();
+                await screen
+                  .getByRole('button', { name: 'Continue', exact: true })
+                  .click();
+                await screen.getByLabel('Full name').fill('Browser fixture');
+                assert.equal(
+                  (await enrolling.cookies()).some(
+                    ({ name }) => name === '__Host-ib-staff-session',
+                  ),
+                  false,
+                );
+                await screen
+                  .getByRole('button', { name: 'Complete staff profile' })
+                  .click();
+                await screen
+                  .getByRole('heading', { name: 'Overview', exact: true })
+                  .waitFor();
+              } finally {
+                await enrolling.close();
+              }
+            },
+          );
           const visitor = await browser.newContext();
           const page = await visitor.newPage();
           await page.goto(origin);
@@ -2792,6 +2983,30 @@ test(
           await page
             .getByRole('heading', { name: 'Overview', exact: true })
             .waitFor();
+          await screens.test(
+            'Founder saves operational capacity through the browser',
+            async () => {
+              await page.goto(origin + '/invitations');
+              await page
+                .getByRole('heading', {
+                  name: 'Staff registration and capacity',
+                })
+                .waitFor();
+              await page
+                .getByRole('button', { name: 'Change registration settings' })
+                .click();
+              const dialog = page.getByRole('dialog');
+              await dialog.getByLabel('Reviewers limit').fill('15');
+              await dialog
+                .getByRole('button', { name: 'Confirm', exact: true })
+                .click();
+              await dialog.waitFor({ state: 'hidden' });
+              const row = page.getByRole('row', { name: /^Reviewers/ });
+              await row
+                .getByRole('cell', { name: '15', exact: true })
+                .waitFor();
+            },
+          );
           await screens.test(
             'T003 protected staff administration screens',
             () => verifyAdminScreens(page, origin),

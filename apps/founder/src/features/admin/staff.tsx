@@ -20,6 +20,116 @@ import {
   when,
 } from './shared';
 
+const capacityRoles = [
+  ['total', 'All staff'],
+  ['founder', 'Founder'],
+  ['administrator', 'Administrators'],
+  ['moderator', 'Moderators'],
+  ['reviewer', 'Reviewers'],
+] as const;
+const registrationModes = [
+  ['closed', 'Closed'],
+  ['invite_only', 'Invitation only'],
+  ['open', 'Open for applications'],
+] as const;
+
+function StaffCapacitySettings() {
+  const [revision, setRevision] = useState(0);
+  const capacity = useAdmin('capacity.view', {}, revision);
+  const limits = obj(capacity?.limits);
+  const ceilings = obj(capacity?.ceilings);
+  const occupancy = obj(capacity?.occupancy);
+  return (
+    <section className="admin-surface" aria-labelledby="staff-capacity-title">
+      <h2 id="staff-capacity-title">Staff registration and capacity</h2>
+      <Status result={capacity}>
+        <p>
+          Registration mode:{' '}
+          {registrationModes.find(([mode]) => mode === capacity?.mode)?.[1]}
+        </p>
+        <Table
+          data={capacityRoles.map(([role, label]) => ({ role, label }))}
+          empty="Staff capacity is unavailable."
+          columns={[
+            { label: 'Role', cell: (row) => str(row.label) },
+            {
+              label: 'Occupied',
+              cell: (row) => Number(occupancy[str(row.role)]),
+            },
+            { label: 'Limit', cell: (row) => Number(limits[str(row.role)]) },
+            {
+              label: 'Remaining',
+              cell: (row) =>
+                Math.max(
+                  0,
+                  Math.min(
+                    Number(limits.total) - Number(occupancy.total),
+                    Number(limits[str(row.role)]) -
+                      Number(occupancy[str(row.role)]),
+                  ),
+                ),
+            },
+          ]}
+        />
+        {capacity?.recent === true && (
+          <Confirm
+            title="Change registration settings"
+            onSubmit={(form) => {
+              const input = values(form);
+              return command('capacity.save', {
+                mode: input.mode,
+                limits: Object.fromEntries(
+                  capacityRoles
+                    .filter(([role]) => role !== 'founder')
+                    .map(([role]) => [role, Number(input[role])]),
+                ),
+              });
+            }}
+            onDone={() => setRevision((value) => value + 1)}
+          >
+            <label>
+              Registration mode
+              <Select name="mode" defaultValue={str(capacity.mode)}>
+                {registrationModes
+                  .slice(
+                    0,
+                    registrationModes.findIndex(
+                      ([mode]) => mode === capacity.maximumMode,
+                    ) + 1,
+                  )
+                  .map(([mode, label]) => (
+                    <option key={mode} value={mode}>
+                      {label}
+                    </option>
+                  ))}
+              </Select>
+            </label>
+            {capacityRoles
+              .filter(([role]) => role !== 'founder')
+              .map(([role, label]) => (
+                <label key={role}>
+                  {label} limit
+                  <TextInput
+                    name={role}
+                    type="number"
+                    min={0}
+                    max={Number(ceilings[role])}
+                    defaultValue={Number(limits[role])}
+                    required
+                  />
+                </label>
+              ))}
+            <p>
+              Pending and suspended accounts count toward limits. Changes
+              preserve existing accounts.
+            </p>
+          </Confirm>
+        )}
+      </Status>
+    </section>
+  );
+}
+
 export function StaffAdministration({
   founder,
   canSeeInvitations = false,
@@ -125,112 +235,126 @@ export function StaffAdministration({
         />
       )}
       {tab === 'Invitations' && (
-        <div className="admin-surface">
-          {invitationEmail && (
-            <p role="status">
-              Application selected. Open Create invitation to assign a role.
-            </p>
-          )}
-          {list?.canInvite === true && (
-            <Confirm
-              title="Create invitation"
-              onSubmit={(form) => staffRequest('invite', values(form))}
-              onDone={(result) => {
-                setInvitation(str(result.invitation));
-                setInvitationEmail('');
-                refresh();
-              }}
-            >
-              <label>
-                Staff email
-                <TextInput
-                  key={invitationEmail}
-                  name="email"
-                  type="email"
-                  defaultValue={invitationEmail}
-                  required
-                />
-              </label>
-              <label>
-                Role
-                <Select name="role">
-                  {(founder
-                    ? ['reviewer', 'moderator', 'administrator']
-                    : ['reviewer', 'moderator']
-                  ).map((role) => (
-                    <option key={role}>{role}</option>
-                  ))}
-                </Select>
-              </label>
-              <label>
-                Department reference
-                <TextInput name="department" />
-              </label>
-            </Confirm>
-          )}
-          {invitation && (
-            <p role="status">
-              Share this code privately with the intended recipient.{' '}
-              <code>{invitation}</code>
-            </p>
-          )}
-          <Status result={list}>
-            <Table
-              data={items(list?.rows).slice(0, pageSize)}
-              empty="No invitations in this scope."
-              columns={[
-                { label: 'Role', cell: (row) => str(row.role) },
-                { label: 'Status', cell: (row) => str(row.status) },
-                {
-                  label: 'Department',
-                  cell: (row) => str(row.department) || '—',
-                },
-                { label: 'Expires', cell: (row) => when(row.expires) },
-                {
-                  label: 'Action',
-                  cell: (row) =>
-                    row.canRevoke === true && (
-                      <Confirm
-                        title="Revoke invitation"
-                        onSubmit={() =>
-                          command('invitation.revoke', { id: row.id })
-                        }
-                        onDone={refresh}
-                      >
-                        <p>Revoke this pending invitation?</p>
-                      </Confirm>
-                    ),
-                },
-              ]}
-            />
-            <div className="admin-actions">
-              <Button
-                variant="secondary"
-                disabled={!inviteList.offset}
-                onClick={() =>
-                  inviteList.setOffset(inviteList.offset - pageSize)
-                }
+        <>
+          {founder && <StaffCapacitySettings />}
+          <div className="admin-surface">
+            {invitationEmail && (
+              <p role="status">
+                Application selected. Open Create invitation to assign a role.
+              </p>
+            )}
+            {list?.canInvite === true && (
+              <Confirm
+                title="Create invitation"
+                onSubmit={(form) => staffRequest('invite', values(form))}
+                onDone={(result) => {
+                  setInvitation(str(result.invitation));
+                  setInvitationEmail('');
+                  refresh();
+                }}
               >
-                Previous
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={items(list?.rows).length <= pageSize}
-                onClick={() =>
-                  inviteList.setOffset(inviteList.offset + pageSize)
-                }
-              >
-                Next
-              </Button>
-            </div>
-          </Status>
-          {founder && (
-            <StaffApplications
-              onSelect={setInvitationEmail}
-              revision={revision}
-            />
-          )}
-        </div>
+                <label>
+                  Staff email
+                  <TextInput
+                    key={invitationEmail}
+                    name="email"
+                    type="email"
+                    defaultValue={invitationEmail}
+                    required
+                  />
+                </label>
+                <label>
+                  Role
+                  <Select name="role">
+                    {(founder
+                      ? ['reviewer', 'moderator', 'administrator']
+                      : ['reviewer', 'moderator']
+                    ).map((role) => (
+                      <option key={role}>{role}</option>
+                    ))}
+                  </Select>
+                </label>
+                <label>
+                  Department reference
+                  <TextInput name="department" />
+                </label>
+                <label>
+                  Invitation expires after (hours)
+                  <TextInput
+                    name="expiresHours"
+                    type="number"
+                    min={1}
+                    max={168}
+                    defaultValue={24}
+                    required
+                  />
+                </label>
+              </Confirm>
+            )}
+            {invitation && (
+              <p role="status">
+                Share this code privately with the intended recipient.{' '}
+                <code>{invitation}</code>
+              </p>
+            )}
+            <Status result={list}>
+              <Table
+                data={items(list?.rows).slice(0, pageSize)}
+                empty="No invitations in this scope."
+                columns={[
+                  { label: 'Role', cell: (row) => str(row.role) },
+                  { label: 'Status', cell: (row) => str(row.status) },
+                  {
+                    label: 'Department',
+                    cell: (row) => str(row.department) || '—',
+                  },
+                  { label: 'Expires', cell: (row) => when(row.expires) },
+                  {
+                    label: 'Action',
+                    cell: (row) =>
+                      row.canRevoke === true && (
+                        <Confirm
+                          title="Revoke invitation"
+                          onSubmit={() =>
+                            command('invitation.revoke', { id: row.id })
+                          }
+                          onDone={refresh}
+                        >
+                          <p>Revoke this pending invitation?</p>
+                        </Confirm>
+                      ),
+                  },
+                ]}
+              />
+              <div className="admin-actions">
+                <Button
+                  variant="secondary"
+                  disabled={!inviteList.offset}
+                  onClick={() =>
+                    inviteList.setOffset(inviteList.offset - pageSize)
+                  }
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={items(list?.rows).length <= pageSize}
+                  onClick={() =>
+                    inviteList.setOffset(inviteList.offset + pageSize)
+                  }
+                >
+                  Next
+                </Button>
+              </div>
+            </Status>
+            {founder && (
+              <StaffApplications
+                onSelect={setInvitationEmail}
+                revision={revision}
+              />
+            )}
+          </div>
+        </>
       )}
       {tab === 'Permissions' && (
         <div className="admin-surface">
