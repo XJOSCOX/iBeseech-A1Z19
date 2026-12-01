@@ -107,7 +107,7 @@ class ProfileMediaUiTest {
         val dots = compose.onNodeWithTag("profile-media-slide-position")
         dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 1 of 3"))
         compose.onNodeWithText("Choose a video").assertDoesNotExist()
-        compose.onNodeWithText("Review profile media").assertExists()
+        compose.onNodeWithText("Review profile media").assertDoesNotExist()
         pager.performTouchInput { swipeLeft() }
         dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 2 of 3"))
         pager.performTouchInput { swipeLeft() }
@@ -116,6 +116,10 @@ class ProfileMediaUiTest {
         pager.performTouchInput { swipeRight() }
         dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 2 of 3"))
         compose.onNodeWithText("Profile photo").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("profile-media-actions").assertExists()
+        compose.onNodeWithText("Crop square").assertExists()
+        compose.onNodeWithText("Replace").assertExists()
+        compose.onNodeWithText("Remove").assertExists()
         compose.onNodeWithText("Make primary").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) {
             editor.snapshot
@@ -123,6 +127,9 @@ class ProfileMediaUiTest {
                 ?.firstOrNull()
                 ?.id == second.id
         }
+        compose.onNodeWithText("Close").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("profile-media-actions").assertDoesNotExist()
+        compose.onNodeWithText("Review profile media").assertDoesNotExist()
     }
 
     private val policy =

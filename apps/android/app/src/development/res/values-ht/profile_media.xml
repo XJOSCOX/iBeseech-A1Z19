@@ -3,7 +3,6 @@
     <string name="profile_media_title">Foto ak videyo pwofil</string>
     <string name="profile_media_notice">Ajoute %1$d–%2$d foto. Ou ka ajoute yon videyo ki dire %3$d–%4$d segonn tou.</string>
     <string name="profile_media_progress">Foto obligatwa pare: %1$d/%2$d</string>
-    <string name="profile_media_review_pending">Medya ou pare pou revizyon pwofil. Verifikasyon se yon etap apa.</string>
     <string name="profile_media_gallery">Chwazi yon foto</string>
     <string name="profile_media_camera">Pran yon foto</string>
     <string name="profile_media_video">Chwazi yon videyo</string>
@@ -28,7 +27,6 @@
     <string name="profile_media_crop">Koupe an kare</string>
     <string name="profile_media_add_photo">Ajoute foto</string>
     <string name="profile_media_gallery_multiple">Chwazi foto</string>
-    <string name="profile_media_review">Revize foto ak videyo pwofil la</string>
     <string name="profile_media_photo_intro">Kite lòt moun wè jan ou bèl.</string>
     <string name="profile_media_select">Chwazi</string>
     <string name="profile_media_slide_position">Atik %1$d sou %2$d</string>

@@ -29,9 +29,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -99,7 +105,6 @@ internal fun ProfileMediaScreen(
     var replacingDraft by remember(editor) { mutableStateOf<String?>(null) }
     var minimumNotice by remember(editor) { mutableStateOf(false) }
     var selectedPhoto by remember { mutableStateOf<String?>(null) }
-    var reviewPhotos by remember { mutableStateOf(false) }
     val previewSlots = remember { Semaphore(1) }
     val thumbnails = remember(editor) { mutableStateMapOf<String, ImageBitmap>() }
     var replacement by remember { mutableStateOf<ProfileAsset?>(null) }
@@ -318,152 +323,123 @@ internal fun ProfileMediaScreen(
                     Modifier.align(Alignment.CenterHorizontally),
                     enabled = enabled && photoCount >= snapshot.policy.minPhotos,
                 )
-            } else if (snapshot.mediaComplete) {
-                FoundationTextButton(
-                    stringResource(R.string.profile_media_review),
-                    { reviewPhotos = true },
-                    Modifier.align(Alignment.CenterHorizontally),
-                    enabled = enabled,
-                )
             }
             val readyPhotos = snapshot.items.filter { it.kind == "photo" && it.state == "review" }
             snapshot.items.firstOrNull { it.id == selectedPhoto }?.let { asset ->
                 val video = asset.kind == "video"
                 val photoIndex = readyPhotos.indexOf(asset)
-                val controls: @Composable () -> Unit = {
-                    Column {
-                        thumbnails[asset.id]?.let { image ->
-                            Image(
-                                image,
-                                null,
-                                Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(10.dp)),
-                                contentScale = ContentScale.Crop,
-                            )
-                        }
-                        Text(
-                            stringResource(
-                                if (video) {
-                                    R.string.profile_media_video_label
-                                } else if (photoIndex == 0) {
-                                    R.string.profile_media_primary
-                                } else {
-                                    R.string.profile_media_photo
-                                },
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        when (asset.state) {
-                            "review" -> {
-                                if (!video) {
-                                    FoundationTextButton(stringResource(R.string.profile_media_crop), {
-                                        selectedPhoto = null
-                                        preparing = true
-                                        scope.launch {
-                                            var original: File? = null
-                                            try {
-                                                val grant = editor.preview(asset) ?: return@launch
-                                                original = downloadProfilePreview(context, grant, false)
-                                                val source = PreparedMedia(original, "photo", "image/jpeg")
-                                                staged = cropProfilePhoto(source, snapshot.policy.photoTargetMax) to asset
-                                            } catch (cancelled: CancellationException) {
-                                                throw cancelled
-                                            } catch (_: IOException) {
-                                                selectionError = true
-                                            } catch (_: AuthException) {
-                                                selectionError = true
-                                            } finally {
-                                                original?.delete()
-                                                preparing = false
-                                            }
-                                        }
-                                    }, enabled = enabled)
-                                }
-                                FoundationTextButton(stringResource(R.string.profile_media_preview), {
+                val title =
+                    when {
+                        video -> R.string.profile_media_video_label
+                        photoIndex == 0 -> R.string.profile_media_primary
+                        else -> R.string.profile_media_photo
+                    }
+                ProfileMediaActions(
+                    title = stringResource(title),
+                    onDismiss = { selectedPhoto = null },
+                ) {
+                    when (asset.state) {
+                        "review" -> {
+                            if (!video) {
+                                PhotoSheetAction(stringResource(R.string.profile_media_crop), {
+                                    selectedPhoto = null
+                                    preparing = true
                                     scope.launch {
-                                        selectionError = false
-                                        selectedPhoto = null
+                                        var original: File? = null
                                         try {
                                             val grant = editor.preview(asset) ?: return@launch
-                                            preview = downloadProfilePreview(context, grant, video) to video
+                                            original = downloadProfilePreview(context, grant, false)
+                                            val source = PreparedMedia(original, "photo", "image/jpeg")
+                                            staged = cropProfilePhoto(source, snapshot.policy.photoTargetMax) to asset
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
-                                        } catch (_: Exception) {
+                                        } catch (_: IOException) {
                                             selectionError = true
+                                        } catch (_: AuthException) {
+                                            selectionError = true
+                                        } finally {
+                                            original?.delete()
+                                            preparing = false
                                         }
                                     }
                                 }, enabled = enabled)
-                                FoundationTextButton(stringResource(R.string.profile_media_replace), {
+                            }
+                            PhotoSheetAction(stringResource(R.string.profile_media_preview), {
+                                scope.launch {
+                                    selectionError = false
                                     selectedPhoto = null
-                                    replacement = asset
-                                    resumed = null
-                                    if (video) videos.launch("video/*") else photos.launch("image/*")
+                                    try {
+                                        val grant = editor.preview(asset) ?: return@launch
+                                        preview = downloadProfilePreview(context, grant, video) to video
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        selectionError = true
+                                    }
+                                }
+                            }, enabled = enabled)
+                            PhotoSheetAction(stringResource(R.string.profile_media_replace), {
+                                selectedPhoto = null
+                                replacement = asset
+                                resumed = null
+                                if (video) videos.launch("video/*") else photos.launch("image/*")
+                            }, enabled = enabled)
+                            if (photoIndex > 0) {
+                                PhotoSheetAction(stringResource(R.string.profile_media_make_primary), {
+                                    val old = readyPhotos.map { it.id }
+                                    val order = listOf(asset.id) + old.filterNot { it == asset.id }
+                                    scope.launch { editor.act(MediaMutation("reorder", order = order, expectedOrder = old)) }
                                 }, enabled = enabled)
-                                if (photoIndex > 0) {
-                                    FoundationTextButton(stringResource(R.string.profile_media_make_primary), {
+                            }
+                            for ((shift, label) in listOf(
+                                -1 to R.string.profile_media_move_up,
+                                1 to R.string.profile_media_move_down,
+                            )) {
+                                if (photoIndex >= 0 && photoIndex + shift in readyPhotos.indices) {
+                                    PhotoSheetAction(stringResource(label), {
                                         val old = readyPhotos.map { it.id }
-                                        val order = listOf(asset.id) + old.filterNot { it == asset.id }
+                                        val order = old.toMutableList().apply { add(photoIndex + shift, removeAt(photoIndex)) }
                                         scope.launch { editor.act(MediaMutation("reorder", order = order, expectedOrder = old)) }
                                     }, enabled = enabled)
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                                    for ((shift, label) in listOf(
-                                        -1 to R.string.profile_media_move_up,
-                                        1 to R.string.profile_media_move_down,
-                                    )) {
-                                        if (photoIndex >= 0 && photoIndex + shift in readyPhotos.indices) {
-                                            FoundationTextButton(stringResource(label), {
-                                                val old = readyPhotos.map { it.id }
-                                                val order = old.toMutableList().apply { add(photoIndex + shift, removeAt(photoIndex)) }
-                                                scope.launch { editor.act(MediaMutation("reorder", order = order, expectedOrder = old)) }
-                                            }, enabled = enabled)
-                                        }
-                                    }
-                                }
-                            }
-
-                            "processing", "pending" -> {
-                                Text(
-                                    stringResource(
-                                        if (asset.state ==
-                                            "processing"
-                                        ) {
-                                            R.string.profile_media_processing
-                                        } else {
-                                            R.string.profile_media_pending
-                                        },
-                                    ),
-                                )
-                                FoundationTextButton(stringResource(R.string.profile_media_check), {
-                                    scope.launch { editor.act(MediaMutation("finalize", asset.id)) }
-                                }, enabled = enabled)
-                                if (asset.state == "pending") {
-                                    FoundationTextButton(stringResource(R.string.profile_media_resume), {
-                                        selectedPhoto = null
-                                        replacement = null
-                                        resumed = asset
-                                        if (video) videos.launch("video/*") else photos.launch("image/*")
-                                    }, enabled = enabled)
-                                }
-                            }
-
-                            "rejected" -> {
-                                Text(stringResource(R.string.profile_media_invalid))
                             }
                         }
-                        FoundationTextButton(stringResource(R.string.profile_media_remove), {
-                            selectedPhoto = null
-                            deletion = asset
-                        }, enabled = enabled)
+
+                        "processing", "pending" -> {
+                            Text(
+                                stringResource(
+                                    if (asset.state ==
+                                        "processing"
+                                    ) {
+                                        R.string.profile_media_processing
+                                    } else {
+                                        R.string.profile_media_pending
+                                    },
+                                ),
+                            )
+                            PhotoSheetAction(stringResource(R.string.profile_media_check), {
+                                scope.launch { editor.act(MediaMutation("finalize", asset.id)) }
+                            }, enabled = enabled)
+                            if (asset.state == "pending") {
+                                PhotoSheetAction(stringResource(R.string.profile_media_resume), {
+                                    selectedPhoto = null
+                                    replacement = null
+                                    resumed = asset
+                                    if (video) videos.launch("video/*") else photos.launch("image/*")
+                                }, enabled = enabled)
+                            }
+                        }
+
+                        "rejected" -> {
+                            Text(stringResource(R.string.profile_media_invalid))
+                        }
                     }
+                    HorizontalDivider()
+                    PhotoSheetAction(stringResource(R.string.profile_media_remove), {
+                        selectedPhoto = null
+                        deletion = asset
+                    }, enabled = enabled, destructive = true)
                 }
-                AlertDialog(
-                    onDismissRequest = { selectedPhoto = null },
-                    text = { Column(Modifier.verticalScroll(rememberScrollState())) { controls() } },
-                    shape = RoundedCornerShape(18.dp),
-                    confirmButton = {
-                        FoundationTextButton(stringResource(R.string.profile_media_close), { selectedPhoto = null })
-                    },
-                )
             }
         }
         editor.progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
@@ -505,79 +481,30 @@ internal fun ProfileMediaScreen(
 
     drafts.firstOrNull { it.id == selectedDraft }?.let { draft ->
         val video = draft.media.kind == "video"
-        AlertDialog(
-            onDismissRequest = { if (!preparing) selectedDraft = null },
-            shape = RoundedCornerShape(18.dp),
-            title = { Text(stringResource(if (video) R.string.profile_media_video_label else R.string.profile_media_photo)) },
-            text = {
-                Column(
-                    Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (!video) {
-                        DraftPhotoImage(
-                            draft.media,
-                            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(10.dp)),
-                            stringResource(R.string.profile_media_photo),
-                        )
-                        FoundationTextButton(
-                            stringResource(R.string.profile_media_crop),
-                            {
-                                crop(draft.media) { cropped ->
-                                    drafts = drafts.map { if (it.id == draft.id) it.copy(media = cropped) else it }
-                                }
-                            },
-                            Modifier.fillMaxWidth(),
-                            enabled = enabled,
-                        )
+        ProfileMediaActions(
+            title = stringResource(if (video) R.string.profile_media_video_label else R.string.profile_media_photo),
+            onDismiss = { selectedDraft = null },
+            dismissEnabled = !preparing,
+        ) {
+            if (!video) {
+                PhotoSheetAction(stringResource(R.string.profile_media_crop), {
+                    crop(draft.media) { cropped ->
+                        drafts = drafts.map { if (it.id == draft.id) it.copy(media = cropped) else it }
                     }
-                    FoundationTextButton(
-                        stringResource(R.string.profile_media_replace),
-                        {
-                            selectedDraft = null
-                            replacingDraft = draft.id
-                            if (video) videos.launch("video/*") else photos.launch("image/*")
-                        },
-                        Modifier.fillMaxWidth(),
-                        enabled = enabled,
-                    )
-                    FoundationTextButton(
-                        stringResource(R.string.profile_media_remove),
-                        {
-                            selectedDraft = null
-                            drafts = drafts.filterNot { it.id == draft.id }
-                            draft.media.file.delete()
-                        },
-                        Modifier.fillMaxWidth(),
-                        enabled = enabled,
-                    )
-                }
-            },
-            confirmButton = {
-                FoundationTextButton(stringResource(R.string.profile_media_close), { selectedDraft = null }, enabled = !preparing)
-            },
-        )
-    }
-
-    if (reviewPhotos) {
-        AlertDialog(
-            onDismissRequest = { reviewPhotos = false },
-            title = { Text(stringResource(R.string.profile_media_review)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                    Text(stringResource(R.string.profile_media_review_pending))
-                    ProfilePhotoCarousel(
-                        snapshot?.items.orEmpty().filter { it.kind == "photo" && it.state == "review" },
-                        false,
-                        editor,
-                        previewSlots,
-                        thumbnails,
-                    )
-                }
-            },
-            confirmButton = { FoundationTextButton(stringResource(R.string.profile_media_close), { reviewPhotos = false }) },
-        )
+                }, enabled = enabled)
+            }
+            PhotoSheetAction(stringResource(R.string.profile_media_replace), {
+                selectedDraft = null
+                replacingDraft = draft.id
+                if (video) videos.launch("video/*") else photos.launch("image/*")
+            }, enabled = enabled)
+            HorizontalDivider()
+            PhotoSheetAction(stringResource(R.string.profile_media_remove), {
+                selectedDraft = null
+                drafts = drafts.filterNot { it.id == draft.id }
+                draft.media.file.delete()
+            }, enabled = enabled, destructive = true)
+        }
     }
 
     staged?.let { (photo, replace) ->
@@ -652,6 +579,64 @@ internal fun ProfileMediaScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProfileMediaActions(
+    title: String,
+    onDismiss: () -> Unit,
+    dismissEnabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = { if (dismissEnabled) onDismiss() },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetMaxWidth = DesignTokens.readableWidth,
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .testTag("profile-media-actions")
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = DesignTokens.inset)
+                .padding(bottom = DesignTokens.gap),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    title,
+                    Modifier.weight(1f).semantics { heading() },
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                FoundationTextButton(stringResource(R.string.profile_media_close), onDismiss, enabled = dismissEnabled)
+            }
+            HorizontalDivider()
+            content()
+        }
+    }
+}
+
+@Composable
+private fun PhotoSheetAction(
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    destructive: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = DesignTokens.touchTarget),
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = if (destructive) colors.error else colors.onSurface),
+    ) {
+        Text(label, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
 @Composable
 private fun ProfilePhotoCarousel(
     assets: List<ProfileAsset>,
@@ -659,10 +644,10 @@ private fun ProfilePhotoCarousel(
     editor: ProfileMediaEditor,
     previewSlots: Semaphore,
     thumbnails: MutableMap<String, ImageBitmap>,
-    onAdd: (() -> Unit)? = null,
-    onManage: ((ProfileAsset) -> Unit)? = null,
-    drafts: List<ProfileMediaDraft> = emptyList(),
-    onDraft: ((ProfileMediaDraft) -> Unit)? = null,
+    onAdd: (() -> Unit)?,
+    onManage: ((ProfileAsset) -> Unit)?,
+    drafts: List<ProfileMediaDraft>,
+    onDraft: ((ProfileMediaDraft) -> Unit)?,
 ) {
     val context = LocalContext.current
     val count = assets.size + drafts.size

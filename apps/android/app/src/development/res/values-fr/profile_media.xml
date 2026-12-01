@@ -3,7 +3,6 @@
     <string name="profile_media_title">Photos et vidéo de profil</string>
     <string name="profile_media_notice">Ajoutez %1$d à %2$d photos. Vous pouvez aussi ajouter une vidéo de %3$d à %4$d secondes.</string>
     <string name="profile_media_progress">Photos requises prêtes : %1$d/%2$d</string>
-    <string name="profile_media_review_pending">Vos médias sont prêts pour la revue du profil. La vérification est une étape distincte.</string>
     <string name="profile_media_gallery">Choisir une photo</string>
     <string name="profile_media_camera">Prendre une photo</string>
     <string name="profile_media_video">Choisir une vidéo</string>
@@ -28,7 +27,6 @@
     <string name="profile_media_crop">Recadrer en carré</string>
     <string name="profile_media_add_photo">Ajouter une photo</string>
     <string name="profile_media_gallery_multiple">Choisir des photos</string>
-    <string name="profile_media_review">Vérifier les médias du profil</string>
     <string name="profile_media_photo_intro">Laisse les autres découvrir ta beauté.</string>
     <string name="profile_media_select">Sélectionner</string>
     <string name="profile_media_slide_position">Élément %1$d sur %2$d</string>

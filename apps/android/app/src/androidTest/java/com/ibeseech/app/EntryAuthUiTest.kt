@@ -276,6 +276,7 @@ class EntryAuthUiTest {
             compose.onNodeWithText("Add at least 2 photos to continue.").assertExists()
             compose.onNodeWithText("Upload").assertIsNotEnabled()
             compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
+            compose.onNodeWithTag("profile-media-actions").assertExists()
             compose.onNodeWithText("Replace").assertExists()
             compose.onNodeWithText("Crop square").performClick()
             compose.onNodeWithText("Remove").assertExists()
