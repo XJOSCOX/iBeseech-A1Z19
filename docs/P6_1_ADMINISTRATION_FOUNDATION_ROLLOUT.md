@@ -170,3 +170,7 @@ npm run dev:founder
 ```
 
 Open [localhost:3200](http://localhost:3200). Use the private entry and keep the terminal open. Hosted use relies on `https://api-dev.ibeseech.com` and requires no local member service or database. The manual launcher does not register Windows startup. The automated browser fixture uses its own disposable loopback listener and database, leaving the owner's live local site in place.
+
+## T000 owner acceptance and closure
+
+The owner confirmed successful physical Android validation on 2026-12-01 and explicitly accepted T000A–E for the current Development scope under D254. The targeted independent source review cleared the exact candidate and migrations 25–31, as confirmed by the owner under D253. Codex performed the local tests and hosted checks documented above. The final live baseline is Backend Version 1, Build 6 at `d9a89b3081669906e55fea6f70c04cd5bb5dcd1f`, with 31 applied hosted migrations and the Administration Center served locally. T000 is completed. The T001 working draft remains outside this hosted baseline.
