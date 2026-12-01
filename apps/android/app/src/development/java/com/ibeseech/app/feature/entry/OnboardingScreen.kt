@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,7 @@ import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 internal val onboardingFieldLabels =
     mapOf(
@@ -74,6 +76,29 @@ internal val onboardingFieldLabels =
 
 internal val onboardingChoiceLabels =
     mapOf(
+        "never_smoke" to R.string.onboarding_choice_never_smoke,
+        "smoke_sometimes" to R.string.onboarding_choice_smoke_sometimes,
+        "smoke_regularly" to R.string.onboarding_choice_smoke_regularly,
+        "quit_smoking" to R.string.onboarding_choice_quit_smoking,
+        "have_children" to R.string.onboarding_choice_have_children,
+        "no_children" to R.string.onboarding_choice_no_children,
+        "want_children" to R.string.onboarding_choice_want_children,
+        "dont_want_children" to R.string.onboarding_choice_dont_want_children,
+        "open_to_children" to R.string.onboarding_choice_open_to_children,
+        "music" to R.string.onboarding_choice_music,
+        "movies_tv" to R.string.onboarding_choice_movies_tv,
+        "reading" to R.string.onboarding_choice_reading,
+        "cooking" to R.string.onboarding_choice_cooking,
+        "travel" to R.string.onboarding_choice_travel,
+        "sports" to R.string.onboarding_choice_sports,
+        "fitness" to R.string.onboarding_choice_fitness,
+        "outdoors" to R.string.onboarding_choice_outdoors,
+        "gaming" to R.string.onboarding_choice_gaming,
+        "arts" to R.string.onboarding_choice_arts,
+        "photography" to R.string.onboarding_choice_photography,
+        "volunteering" to R.string.onboarding_choice_volunteering,
+        "pets" to R.string.onboarding_choice_pets,
+        "dancing" to R.string.onboarding_choice_dancing,
         "christian" to R.string.onboarding_choice_christian,
         "muslim" to R.string.onboarding_choice_muslim,
         "jewish" to R.string.onboarding_choice_jewish,
@@ -119,6 +144,14 @@ internal val onboardingChoiceLabels =
     )
 
 @Composable
+internal fun onboardingChoiceLabel(option: String): String {
+    onboardingChoiceLabels[option]?.let { return stringResource(it) }
+    val code = checkNotNull(onboardingLanguageCode(option))
+    val locale = LocalConfiguration.current.locales[0]
+    return Locale.forLanguageTag(code).getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
+}
+
+@Composable
 internal fun OnboardingScreen(
     editor: OnboardingEditor,
     onExit: () -> Unit,
@@ -134,7 +167,8 @@ internal fun OnboardingScreen(
     val canAdvance = editable && editor.validText && failure != AuthFailure.AgeRequired && failure != AuthFailure.Invalid
     LaunchedEffect(editor) { scope.launch { editor.resume() } }
     LaunchedEffect(editor, field, editor.text, editable, failure) {
-        if (field != null && field.options.isEmpty() && editable && failure == null && editor.validText && editor.dirty) {
+        val autosaves = field != null && (field.options.isEmpty() || field.multiple)
+        if (autosaves && editable && failure == null && editor.validText && editor.dirty) {
             delay(900)
             scope.launch { if (editor.field == field) editor.save() }
         }
@@ -171,12 +205,18 @@ internal fun OnboardingScreen(
         footer =
             if (field != null && !field.required) {
                 {
-                    FoundationTextButton(
-                        stringResource(R.string.onboarding_skip),
-                        { scope.launch { if (editor.field == field) editor.save(move = 1, skip = true) } },
-                        Modifier.fillMaxWidth().testTag("onboarding-skip"),
-                        enabled = editable,
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        FoundationTextButton(
+                            stringResource(R.string.onboarding_skip),
+                            { scope.launch { if (editor.field == field) editor.save(move = 1, skip = true) } },
+                            Modifier.weight(1f).testTag("onboarding-skip"),
+                            enabled = editable,
+                        )
+                        if (field.multiple) OnboardingNext(canAdvance, ::next)
+                    }
                 }
             } else {
                 null
@@ -219,7 +259,7 @@ internal fun OnboardingScreen(
                 OnboardingQuestion(
                     field,
                     editor.text,
-                    enabled = if (field.options.isEmpty()) editor.canEditText else editable,
+                    enabled = if (field.options.isEmpty() || field.multiple) editor.canEditText else editable,
                     canAdvance = canAdvance,
                     compact = compact,
                     onEdit = editor::edit,
@@ -339,14 +379,16 @@ private fun OnboardingQuestion(
         )
         if (!field.required) {
             Text(
-                stringResource(R.string.onboarding_optional),
+                stringResource(if (field.multiple) R.string.onboarding_select_many else R.string.onboarding_optional),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
             )
         }
         if (field.key == "preferredAgeRange") OnboardingNote(R.string.onboarding_age_range_help)
     }
-    if (field.options.isEmpty()) {
+    if (field.key == "height") {
+        OnboardingHeightAnswer(text, enabled, canAdvance, onEdit, onNext)
+    } else if (field.options.isEmpty()) {
         OnboardingTextAnswer(
             field,
             label,
@@ -362,13 +404,21 @@ private fun OnboardingQuestion(
             Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
         ) {
+            val selections = if (field.multiple) text.split(',').toSet() else setOf(text)
             for (option in field.options) {
                 FilterChip(
-                    selected = text == option,
-                    onClick = { onChoice(option) },
+                    selected = option in selections,
+                    onClick = {
+                        if (field.multiple) {
+                            val updated = if (option in selections) selections - option else selections + option
+                            onEdit(field.options.filter { it in updated }.joinToString(","))
+                        } else {
+                            onChoice(option)
+                        }
+                    },
                     label = {
                         Text(
-                            stringResource(checkNotNull(onboardingChoiceLabels[option])),
+                            onboardingChoiceLabel(option),
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center,
                         )
@@ -440,7 +490,7 @@ private fun OnboardingTextAnswer(
 }
 
 @Composable
-private fun OnboardingNext(
+internal fun OnboardingNext(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {

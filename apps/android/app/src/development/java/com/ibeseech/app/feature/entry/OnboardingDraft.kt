@@ -15,6 +15,7 @@ internal data class OnboardingField(
     val required: Boolean,
     val options: List<String> = emptyList(),
     val educationLevels: List<String>? = null,
+    val multiple: Boolean = false,
 )
 
 @Serializable
@@ -36,7 +37,7 @@ internal data class OnboardingDraft(
     fun valid(): Boolean =
         version == 1 && revision >= 0 && fields.isNotEmpty() &&
             fields.map { it.key }.distinct().size == fields.size &&
-            fields.all { it.key in onboardingFieldLabels && it.max in 1..1500 && it.options.all(onboardingChoiceLabels::containsKey) } &&
+            fields.all { it.key in onboardingFieldLabels && it.max in 1..1500 && it.options.all(::supportedOnboardingChoice) } &&
             answers.keys.all { key -> fields.any { it.key == key } } &&
             progress.total == fields.size && progress.answered in 0..progress.total && !progress.discoveryEligible &&
             (progress.nextField == null || fields.any { it.key == progress.nextField })
@@ -47,6 +48,68 @@ internal data class OnboardingDraft(
 private val legacyChoices =
     mapOf(
         "sex" to listOf("man", "woman"),
+        "smoking" to
+            listOf(
+                "never_smoke",
+                "smoke_sometimes",
+                "smoke_regularly",
+                "quit_smoking",
+            ),
+        "children" to
+            listOf(
+                "have_children",
+                "no_children",
+            ),
+        "familyPlans" to
+            listOf(
+                "want_children",
+                "dont_want_children",
+                "open_to_children",
+                "undecided",
+            ),
+        "languages" to
+            listOf(
+                "lang_en",
+                "lang_es",
+                "lang_fr",
+                "lang_ht",
+                "lang_pt",
+                "lang_de",
+                "lang_it",
+                "lang_nl",
+                "lang_ar",
+                "lang_zh",
+                "lang_hi",
+                "lang_bn",
+                "lang_id",
+                "lang_ja",
+                "lang_ko",
+                "lang_ru",
+                "lang_vi",
+                "lang_tr",
+                "lang_ur",
+                "lang_sw",
+                "lang_fil",
+                "other",
+            ),
+        "interests" to
+            listOf(
+                "music",
+                "movies_tv",
+                "reading",
+                "cooking",
+                "travel",
+                "sports",
+                "fitness",
+                "outdoors",
+                "gaming",
+                "arts",
+                "photography",
+                "volunteering",
+                "pets",
+                "dancing",
+                "other",
+            ),
         "religion" to
             listOf(
                 "christian",
@@ -81,6 +144,20 @@ private val legacyChoices =
             ),
     )
 
+internal val onboardingChoiceFieldKeys = legacyChoices.keys + setOf("datingPreference", "relationshipIntentions", "relationshipStructure")
+
+internal fun onboardingLanguageCode(choice: String): String? =
+    choice.removePrefix("lang_").takeIf { choice.startsWith("lang_") && choice in legacyChoices.getValue("languages") }
+
+internal fun supportedOnboardingChoice(choice: String): Boolean = choice in onboardingChoiceLabels || onboardingLanguageCode(choice) != null
+
+private fun OnboardingField.acceptsChoice(answer: String): Boolean {
+    if (options.isEmpty()) return true
+    if (!multiple) return answer in options
+    val selections = answer.split(',')
+    return selections.distinct().size == selections.size && selections.all { it in options }
+}
+
 private val degreeChoices = listOf("associate", "bachelor", "master", "doctorate")
 
 private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
@@ -88,13 +165,18 @@ private fun OnboardingDraft.withChoicePolicy(): OnboardingDraft {
     val definitions =
         fields.map { field ->
             val choices = legacyChoices[field.key]
-            if (field.options.isEmpty() && choices != null) field.copy(options = choices) else field
+            if (field.options.isEmpty() && choices != null) {
+                val multiple = field.key == "languages" || field.key == "interests"
+                field.copy(options = choices, multiple = multiple)
+            } else {
+                field
+            }
         }
     val obsolete =
         definitions
             .filter { field ->
                 val answer = answers[field.key]
-                answer != null && field.options.isNotEmpty() && answer !in field.options
+                answer != null && (!field.acceptsChoice(answer) || (field.key == "height" && heightCentimeters(answer) == null))
             }.map(OnboardingField::key)
             .toSet()
     var visible = answers - obsolete
@@ -162,7 +244,8 @@ internal class OnboardingEditor(
             val current = this.field ?: return false
             val answer = text.trim()
             return answer.isNotEmpty() && answer.codePointCount(0, answer.length) <= current.max &&
-                (current.options.isEmpty() || answer in current.options) &&
+                current.acceptsChoice(answer) &&
+                (current.key != "height" || heightCentimeters(answer) != null) &&
                 (
                     current.key != "birthDate" || (
                         answer.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
@@ -183,7 +266,7 @@ internal class OnboardingEditor(
         option: String,
     ) {
         val current = field ?: return
-        if (current.key != fieldKey || option !in current.options || busy || pending != null) return
+        if (current.key != fieldKey || current.multiple || option !in current.options || busy || pending != null) return
         edit(option)
         save(move = 1)
     }

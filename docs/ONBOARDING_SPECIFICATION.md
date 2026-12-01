@@ -24,6 +24,8 @@ First name, sex, date of birth, dating preference and relationship intentions ar
 
 Religion, relationship structure, education level, school or university, occupation, smoking, drinking, height, children, future family plans, languages spoken, interests and hobbies, biography, profile prompts, preferred age range, preferred distance and profile video are optional and skippable. D214 resolves their required status. OD-017 still governs how sex and gender identity are represented and disclosed. D228 makes Man and Woman the two choices for the required private sex response. Gender identity taxonomy, representation, and public disclosure remain separate under OD-017.
 
+D230 uses one-tap choices for smoking, children and future family plans. Languages and interests and hobbies offer scrollable lists with multiple selections and an Other choice. Height accepts numeric feet and inches or centimeters. US device locales start with feet and inches and other locales start with centimeters. Members can switch units while editing. Both displays use the same saved whole-centimeter value. These fields retain Skip and their existing disclosure controls.
+
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
 Require two to ten profile photos and allow one optional profile video. The five-prompt maximum still applies. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)

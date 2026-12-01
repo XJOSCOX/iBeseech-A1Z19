@@ -7,6 +7,9 @@ import com.ibeseech.app.feature.entry.OnboardingEditor
 import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
+import com.ibeseech.app.feature.entry.heightCentimeters
+import com.ibeseech.app.feature.entry.heightInFeetAndInches
+import com.ibeseech.app.feature.entry.imperialHeight
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -17,6 +20,52 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OnboardingEditorTest {
+    @Test
+    fun lifestyleChoicesSaveAndMultipleSelectionsRequireExplicitAdvance() =
+        runBlocking {
+            val fields =
+                listOf(
+                    OnboardingField("smoking", 80, false),
+                    OnboardingField("languages", 240, false),
+                    OnboardingField("interests", 400, false, listOf("music", "pets"), multiple = true),
+                )
+            val server = DraftServer(fields)
+            val editor = OnboardingEditor(server::exchange)
+            editor.resume()
+            editor.choose("smoking", "never_smoke")
+            assertEquals("languages", editor.field?.key)
+            editor.choose("languages", "lang_en")
+            assertEquals(1, server.sent.size)
+            for (invalid in listOf("lang_en,lang_en", "lang_en,unknown", "lang_en,")) {
+                editor.edit(invalid)
+                assertFalse(editor.validText)
+                editor.save(move = 1)
+            }
+            assertEquals(1, server.sent.size)
+            editor.edit("lang_en,lang_ht")
+            editor.save()
+            assertEquals("languages", editor.field?.key)
+            editor.save(move = 1)
+            assertEquals("interests", editor.field?.key)
+            editor.edit("music,pets")
+            editor.save(move = 1)
+            editor.back()
+            assertEquals("music,pets", editor.text)
+            editor.back()
+            assertEquals("lang_en,lang_ht", editor.text)
+        }
+
+    @Test
+    fun heightUsesWholeCentimetersAndNormalizesFeetAndInches() {
+        assertEquals(175, imperialHeight("5", "9"))
+        assertEquals(5 to 9, heightInFeetAndInches(175))
+        assertEquals(175, heightCentimeters("175 cm"))
+        assertNull(imperialHeight("5", "12"))
+        assertNull(imperialHeight("5", ""))
+        assertNull(heightCentimeters("0 cm"))
+        assertNull(heightCentimeters("5 - 9"))
+    }
+
     @Test
     fun savesResumesAndAllowsOptionalSkipAndBack() =
         runBlocking {

@@ -163,7 +163,14 @@ internal fun ProfilePrivacyScreen(
                     val label = onboardingFieldLabels[key]
                     if (label != null && !value.isNullOrBlank()) {
                         Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
-                        Text(value)
+                        val choices = if (key == "languages" || key == "interests") value.split(',') else listOf(value)
+                        val displayValue =
+                            if (key in onboardingChoiceFieldKeys && choices.all(::supportedOnboardingChoice)) {
+                                choices.map { onboardingChoiceLabel(it) }.joinToString(", ")
+                            } else {
+                                value
+                            }
+                        Text(displayValue)
                     }
                 }
             } else {

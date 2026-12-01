@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 16);
+        assert.equal(migrations.length, 17);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -656,6 +656,45 @@ test(
               { educationLevel: 'ged' },
             );
             assert.equal(equivalency.answers.school, null);
+            assert.equal(
+              equivalency.fields.find(({ key }) => key === 'languages')
+                .multiple,
+              true,
+            );
+            for (const patch of [
+              { smoking: 'arbitrary text' },
+              { children: 'arbitrary text' },
+              { familyPlans: 'arbitrary text' },
+              { height: '000 cm' },
+              { languages: 'lang_en,lang_en' },
+              { languages: 'lang_en,unknown' },
+              { interests: 'music,' },
+            ]) {
+              assert.equal(
+                (await call(one, one.account_id, randomUUID(), 9, patch))
+                  .outcome,
+                'invalid',
+              );
+            }
+            let revision = 9;
+            for (const [field, value] of Object.entries({
+              smoking: 'never_smoke',
+              children: 'have_children',
+              familyPlans: 'open_to_children',
+              height: '175 cm',
+              languages: 'lang_en,lang_ht',
+              interests: 'music,travel',
+            })) {
+              const updated = await call(
+                one,
+                one.account_id,
+                randomUUID(),
+                revision,
+                { [field]: value },
+              );
+              assert.equal(updated.answers[field], value);
+              assert.equal(updated.revision, ++revision);
+            }
             await client.query('RESET ROLE');
 
             await client.query(
