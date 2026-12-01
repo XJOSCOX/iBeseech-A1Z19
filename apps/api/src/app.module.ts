@@ -12,6 +12,8 @@ import {
   type DatabaseConnector,
 } from './database/database.service.js';
 import { HealthModule } from './health/health.module.js';
+import { VERSION, VersionController, versionPayload } from './version.js';
+import { OnboardingDrafts } from './auth/onboarding-drafts.js';
 import {
   AuthController,
   AUTHENTICATION,
@@ -54,6 +56,7 @@ export class AppModule {
       imports: [database, HealthModule.configure(database)],
       controllers: [
         AuthController,
+        VersionController,
         ...(ingressDiagnostics ? [IngressDiagnosticsController] : []),
       ],
       providers: [
@@ -61,6 +64,10 @@ export class AppModule {
           ? [{ provide: INGRESS_DIAGNOSTICS, useValue: ingressDiagnostics }]
           : []),
         { provide: API_CONFIGURATION, useValue: configuration },
+        {
+          provide: VERSION,
+          useValue: versionPayload(configuration, runtimeInput),
+        },
         {
           provide: AUTHENTICATION,
           inject: [DatabaseService],
@@ -70,6 +77,7 @@ export class AppModule {
                   policy: authConfiguration(isolated.configuration),
                   sessions: isolated.sessions,
                   registration: isolated.registration,
+                  onboarding: new OnboardingDrafts(() => service.client),
                 }
               : createRuntimeAuthentication(
                   configuration,

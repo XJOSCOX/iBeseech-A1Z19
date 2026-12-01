@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import process from 'node:process';
 import { test } from 'node:test';
@@ -163,7 +163,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 7);
+        assert.equal(migrations.length, 8);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -200,7 +200,7 @@ test(
         );
       });
       await t.test(
-        'accepted P4 data survives all four P5 migrations and restoration',
+        'accepted P4 data survives P5 and P6 Group A migrations and restoration',
         () => {
           const upgrade = 'p5_upgrade';
           psql(upgrade, provision + migrations.slice(0, 3).join('\n'));
@@ -302,6 +302,162 @@ test(
             ),
             'f|f',
           );
+        },
+      );
+      await t.test(
+        'P6 drafts remain private, serialize updates and survive reconnect',
+        async () => {
+          const client = new pg.Client({
+            host: '127.0.0.1',
+            port,
+            user: 'postgres',
+            password: administratorPassword,
+            database: 'p5_upgrade_restore',
+          });
+          await client.connect();
+          try {
+            const {
+              rows: [one, two],
+            } = await client.query(
+              'SELECT id,account_id,access_digest FROM ibeseech.account_sessions ORDER BY id',
+            );
+            await client.query(
+              'UPDATE ibeseech.accounts SET onboarding_completed_at=NULL',
+            );
+            await client.query('SET ROLE ibeseech_runtime');
+            const call = async (
+              session,
+              account = session.account_id,
+              operation = null,
+              revision = null,
+              patch = null,
+              fingerprint = 'a'.repeat(64),
+              connection = client,
+            ) => {
+              const { rows } = await connection.query(
+                "SELECT ibeseech.onboarding_draft($1,$2,$3,'development',1,$4,$5,$6,$7) AS draft",
+                [
+                  account,
+                  session.id,
+                  session.access_digest,
+                  operation,
+                  revision,
+                  fingerprint,
+                  patch,
+                ],
+              );
+              return rows[0].draft;
+            };
+            assert.deepEqual(await call(one), {
+              outcome: 'ok',
+              revision: 0,
+              answers: {},
+            });
+            await assert.rejects(
+              client.query('SELECT answers FROM ibeseech.onboarding_drafts'),
+              { code: '42501' },
+            );
+            const operation = randomUUID();
+            const changed = await call(one, one.account_id, operation, 0, {
+              firstName: 'Synthetic',
+            });
+            assert.deepEqual(changed, {
+              outcome: 'ok',
+              revision: 1,
+              answers: { firstName: 'Synthetic' },
+            });
+            assert.deepEqual(
+              await call(one, one.account_id, operation, 0, {
+                firstName: 'Synthetic',
+              }),
+              changed,
+            );
+            assert.equal(
+              (
+                await call(
+                  one,
+                  one.account_id,
+                  operation,
+                  0,
+                  { firstName: 'Changed' },
+                  'c'.repeat(64),
+                )
+              ).outcome,
+              'conflict',
+            );
+            assert.equal(
+              (
+                await call(one, one.account_id, randomUUID(), 0, {
+                  religion: null,
+                })
+              ).outcome,
+              'conflict',
+            );
+            assert.equal((await call(one, two.account_id)).outcome, 'denied');
+            assert.deepEqual((await call(two)).answers, {});
+            const second = await call(
+              one,
+              one.account_id,
+              randomUUID(),
+              1,
+              { religion: null },
+              'b'.repeat(64),
+            );
+            assert.equal(second.revision, 2);
+            assert.deepEqual(await call(one), second);
+            assert.equal(
+              (await call({ ...one, access_digest: 'wrong' })).outcome,
+              'denied',
+            );
+            const competing = new pg.Client({
+              host: '127.0.0.1',
+              port,
+              user: 'postgres',
+              password: administratorPassword,
+              database: 'p5_upgrade_restore',
+            });
+            await competing.connect();
+            try {
+              await competing.query('SET ROLE ibeseech_runtime');
+              await client.query('BEGIN');
+              assert.equal(
+                (
+                  await call(one, one.account_id, randomUUID(), 2, {
+                    school: 'Synthetic school',
+                  })
+                ).revision,
+                3,
+              );
+              const stale = call(
+                one,
+                one.account_id,
+                randomUUID(),
+                2,
+                { school: 'Concurrent edit' },
+                'd'.repeat(64),
+                competing,
+              );
+              await delay(25);
+              await client.query('COMMIT');
+              assert.equal((await stale).outcome, 'conflict');
+              assert.equal(
+                (await call(one)).answers.school,
+                'Synthetic school',
+              );
+            } finally {
+              await client.query('ROLLBACK');
+              await competing.end();
+            }
+            await client.query('RESET ROLE');
+            await client.query(
+              "UPDATE ibeseech.accounts SET lifecycle='SUSPENDED' WHERE id=$1",
+              [one.account_id],
+            );
+            await client.query('SET ROLE ibeseech_runtime');
+            assert.equal((await call(one)).outcome, 'denied');
+          } finally {
+            await client.end();
+          }
         },
       );
       gateway = new StaffGateway({

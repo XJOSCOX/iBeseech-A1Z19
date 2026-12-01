@@ -80,6 +80,9 @@ export function loadApiEnvironment(
     ...protectedProcessFields(provided),
     HOSTED_LISTENER_ENABLED: provided.HOSTED_LISTENER_ENABLED,
     RENDER: provided.RENDER,
+    ...(provided.RENDER_GIT_COMMIT === undefined
+      ? {}
+      : { RENDER_GIT_COMMIT: provided.RENDER_GIT_COMMIT }),
     ...(provided.RENDER_SERVICE_TYPE === undefined
       ? {}
       : { RENDER_SERVICE_TYPE: provided.RENDER_SERVICE_TYPE }),

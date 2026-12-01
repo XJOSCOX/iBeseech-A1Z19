@@ -237,6 +237,19 @@ export class MemberSessionService {
     return this.sessionStatus(token, false, false, operation);
   }
 
+  async onboardingOwner(token: string) {
+    const record = await this.store.transaction((tx) =>
+      this.authenticated(tx, token, 'access'),
+    );
+    if (!record) denied();
+    return {
+      accountId: record.accountId,
+      id: record.id,
+      accessDigest: record.accessDigest,
+      environment: this.environment,
+    };
+  }
+
   private async sessionStatus(
     token: string,
     meaningfulActivity: boolean,

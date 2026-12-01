@@ -6,9 +6,9 @@ D045 approves onboarding and foreground location. D213 revises the opening seque
 
 New members automatically enter onboarding after successful authentication and any enabled mandatory contact confirmation.
 
-The opening sequence under D213 is:
+The opening sequence under D214 is:
 
-1. Name.
+1. First name.
 2. Sex.
 3. Date of birth.
 4. Dating preference (men, women or both).
@@ -20,9 +20,9 @@ The opening sequence under D213 is:
 10. Drinking habits.
 11. Other approved personal information, interests and lifestyle fields. Carry forward relationship structure, dating location and distance, languages, biography and prompts for the remaining sequence.
 
-Name, sex, date of birth and profile photos are mandatory under D213. Enforce the minimum age of 18. Collect the profile media in the final onboarding stage. Complete profile review, Level 1 verification and the server eligibility check before granting access to dating.
+First name, sex, date of birth, dating preference and relationship intentions are mandatory. Require a dating location before discovery and at least two profile photos. Enforce the minimum age of 18 with no platform maximum. Collect profile media in the final information collection stage. Complete profile review, Level 1 verification and the server eligibility check before granting access to dating.
 
-Carry forward D045's remaining requirements for gender identity, dating preferences, intentions and structure, usable dating location, preferred distance and languages pending owner review of their required status and placement. Decide separately how sex and gender identity are collected and disclosed. Interests, biography and prompts retain their recommended status. Religion, lifestyle, education and occupation carry forward their optional status pending any explicit change. All optional questions support skipping.
+Religion, relationship structure, education level, school or university, occupation, smoking, drinking, height, children, future family plans, languages spoken, interests and hobbies, biography, profile prompts, preferred age range, preferred distance and profile video are optional and skippable. D214 resolves their required status. OD-017 still governs how sex and gender identity are represented and disclosed. Group A supports a private sex response without adding a public field or deciding a gender identity taxonomy.
 
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 

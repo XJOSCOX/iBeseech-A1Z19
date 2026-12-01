@@ -33,6 +33,10 @@ import type {
   RegistrationInput,
   RegistrationService,
 } from './registration-service.js';
+import {
+  parseDraftMutation,
+  type OnboardingDrafts,
+} from './onboarding-drafts.js';
 
 export const AUTHENTICATION = Symbol('AUTHENTICATION');
 export interface AuthenticationOptions {
@@ -42,6 +46,7 @@ export interface AuthenticationOptions {
   readonly clientAddress?: AuthClientResolver;
   readonly sharedDevelopmentBudget?: true;
   readonly limits?: AuthRequestLimits;
+  readonly onboarding?: OnboardingDrafts;
 }
 
 export interface IsolatedAuthenticationOptions {
@@ -59,6 +64,7 @@ const budgets = {
   restore: [30, 4],
   refresh: [20, 4],
   status: [30, 4],
+  onboarding: [60, 6],
   signout: [15, 4],
   revoke: [6, 2],
 } as const;
@@ -183,12 +189,14 @@ export class AuthController {
     request: FastifyRequest,
     reply: FastifyReply,
     work: (enabled: boolean) => T | Promise<T>,
+    allowsBody = false,
   ): Promise<T> {
     reply.header('cache-control', 'no-store');
     if (request.url.includes('?'))
       throw new ApplicationError('INVALID_REQUEST');
     if (
       request.body !== undefined &&
+      !allowsBody &&
       operation !== 'email' &&
       operation !== 'password' &&
       operation !== 'register' &&
@@ -395,6 +403,42 @@ export class AuthController {
   ) {
     return this.execute('status', request, reply, () =>
       this.sessions().routingStatus(bearer(request)),
+    );
+  }
+
+  @Get('onboarding')
+  draft(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute('onboarding', request, reply, async () => {
+      const owner = await this.sessions().onboardingOwner(bearer(request));
+      this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+      if (!this.options.onboarding)
+        throw new ApplicationError('RESOURCE_NOT_FOUND');
+      return this.options.onboarding.access(owner);
+    });
+  }
+
+  @Post('onboarding')
+  @HttpCode(200)
+  saveDraft(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'onboarding',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+        if (!this.options.onboarding)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.onboarding.access(owner, parseDraftMutation(body));
+      },
+      true,
     );
   }
 

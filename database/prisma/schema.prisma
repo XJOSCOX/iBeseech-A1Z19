@@ -54,8 +54,45 @@ model Account {
   receipts               LegalReceipt[]
   admission              AdmissionOperation?
   authorizationResources AuthorizationResource[]
+  profile                MemberProfile?
 
   @@map("accounts")
+  @@schema("ibeseech")
+}
+
+model MemberProfile {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId String            @unique @map("account_id") @db.Uuid
+  account   Account           @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdAt DateTime          @default(dbgenerated("statement_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  draft     OnboardingDraft?
+  writes    OnboardingWrite[]
+
+  @@map("member_profiles")
+  @@schema("ibeseech")
+}
+
+model OnboardingDraft {
+  profileId           String        @id @map("profile_id") @db.Uuid
+  profile             MemberProfile @relation(fields: [profileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  revision            Int
+  requirementsVersion Int           @map("requirements_version")
+  answers             Json
+  updatedAt           DateTime      @default(dbgenerated("statement_timestamp()")) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("onboarding_drafts")
+  @@schema("ibeseech")
+}
+
+model OnboardingWrite {
+  profileId   String        @map("profile_id") @db.Uuid
+  profile     MemberProfile @relation(fields: [profileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operationId String        @map("operation_id") @db.Uuid
+  fingerprint String
+  revision    Int
+
+  @@id([profileId, operationId])
+  @@map("onboarding_writes")
   @@schema("ibeseech")
 }
 

@@ -1,11 +1,11 @@
 # P6 proposed implementation roadmap
 
-P6 is Planned and unregistered. D213 updates the approved requirements for the proposal. Implementation requires owner approval of the roadmap and the specific first group. Preserve D156 provider independence, D186 integrated enforcement, D189 configuration synchronization, D192 environment boundaries and D199 sequential grouping. [P5 handoff](P5_FINAL_ACCEPTANCE_EVIDENCE.md)
+P6 is In Progress under D214 and D215. Only Group A is registered. Preserve D156 provider independence, D186 integrated enforcement, D189 configuration synchronization, D192 environment boundaries and D199 sequential grouping. [P5 handoff](P5_FINAL_ACCEPTANCE_EVIDENCE.md)
 
 ## Approved product baseline
 
 - Start onboarding with name, sex, date of birth, dating preference (men, women or both), religion, relationship intentions, education and school, occupation, smoking habits, drinking habits, then the other approved personal information, interests and lifestyle fields. Name, sex, date of birth and profile photos are mandatory. Support automatic saving, resume, back navigation and skipping optional questions. Collect profile photos and the optional profile video in the final onboarding stage before profile review and final eligibility.
-- Preserve the remaining D045 requirements pending owner review. Confirm whether dating preference, gender identity as a separate field from sex, relationship intentions and structure, usable dating location and preferred distance, and languages are required during onboarding or enforced at a later approved gate. Confirm field options and whether any currently optional or recommended fields become mandatory. Level 1 and profile review remain eligibility requirements.
+- D214 requires first name, sex, date of birth, dating preference, relationship intentions, dating location before discovery and at least two photos. The listed religion, family, preference and lifestyle questions remain optional. Level 1 and profile review remain separate eligibility requirements. The sex and gender identity representation and disclosure decision remains open under OD-017. [Onboarding specification](ONBOARDING_SPECIFICATION.md)
 - Enforce 18+ on the server with no platform age ceiling. Keep birth date private and present derived age only where authorized. Preserve the approved intentions and structures, inclusive eligibility, profile languages separate from app locale, and the distinction between self-description and partner preferences. Never relax a mandatory preference silently.
 - Require two to ten profile photos and allow one optional profile video. The maximum remains five prompts. Keep collection separate from disclosure. Include approved optional fields, profile preview and completion, and protect membership status unless the member chooses display. Preserve free privacy protections and the approved visibility modes. Incomplete, ineligible, restricted or unverified accounts cannot enter dating or publish a visible profile.
 - Use foreground and approximate location with permission explanation and manual fallback. Separate physical location, ordinary dating location, selected discovery location and Hot Match region. Protect exact coordinates and never require background or continuous tracking. Manual fallback cannot bypass territory or tier restrictions.
@@ -13,7 +13,7 @@ P6 is Planned and unregistered. D213 updates the approved requirements for the p
 
 ## Proposed tasks and groups
 
-The proposed IDs identify scope for review. No task has been registered.
+T001 and T002 are registered under D215. The other IDs remain proposals.
 
 | Group | Proposed task | Deliverable and local acceptance |
 | --- | --- | --- |
@@ -57,10 +57,10 @@ Maintain versioned APIs and durable entity revisions so future real-time clients
 
 | Decision | Exact action and timing |
 | --- | --- |
-| OD-017 | The approved photo limits are two to ten. Confirm the remaining required versus optional fields, how sex and gender identity are represented and disclosed, and exact publication criteria before implementing the affected eligibility or visibility rules. |
+| OD-017 | D214 resolves required and optional fields. Review sex and gender identity representation and disclosure and exact publication criteria before implementing the affected visibility rules. |
 | OD-015 and applicable OD-016 | Approve collection precision, rounding, update cadence, retention, manual precedence, anti-triangulation and geo/anti-spoof boundaries before real location or discovery. A synthetic location adapter can validate interfaces first. |
 | OD-018 | Approve combined visibility precedence, defaults and consent for optional contact matching. Automatic address-book uploads remain prohibited. |
 | OD-027 and OD-042/043 | Approve any new P6 staff field projections or mutations and their audit/retention boundaries before activation. Founder Center stays local. |
 | OD-019–021 and OD-007 | Preserve actual age assurance, verification evidence, accessible verification and provider approval gates. Synthetic fixtures and approved local media adapters suffice for P6 design/testing. No real media or infrastructure provisioning follows. |
 
-Group A needs task authorization and review of the proposed age computation and minimum private draft contract. The adult threshold, lack of an age ceiling, mandatory Level 1 and restricted access are already approved. Qualified privacy and legal review remains required before live collection or public activation. [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md) · [Phase dependency matrix](PHASE_DEPENDENCY_MATRIX.md)
+Group A is authorized for local synthetic validation. The adult threshold, lack of an age ceiling, mandatory Level 1 and restricted access are already approved. Qualified privacy and legal review remains required before live collection or public activation. [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md) · [Phase dependency matrix](PHASE_DEPENDENCY_MATRIX.md)

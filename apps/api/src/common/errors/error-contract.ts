@@ -2,6 +2,11 @@
 export const errors = {
   INVALID_REQUEST: [400, 'invalid_request', 'Invalid request.'],
   VALIDATION_FAILED: [400, 'validation_failed', 'Request validation failed.'],
+  ONBOARDING_AGE_REQUIRED: [
+    400,
+    'onboarding_age_required',
+    'You must be at least 18 to continue.',
+  ],
   AUTHENTICATION_REQUIRED: [
     401,
     'authentication_required',

@@ -37,6 +37,7 @@ type RateOperation =
   | 'restore'
   | 'refresh'
   | 'status'
+  | 'onboarding'
   | 'signout'
   | 'revoke';
 
@@ -48,6 +49,7 @@ const budgets: Readonly<Record<RateOperation, readonly [number, number]>> = {
   restore: [12, 8],
   refresh: [12, 8],
   status: [30, 20],
+  onboarding: [60, 35],
   signout: [12, 10],
   revoke: [6, 3],
 };

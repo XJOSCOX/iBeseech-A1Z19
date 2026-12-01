@@ -7,6 +7,7 @@ import type { DatabaseConnection } from '@ibeseech/database';
 import type { BackendLogger } from '../common/logging/backend-logger.js';
 import type { ApiConfiguration } from '../config/api-configuration.js';
 import { AdmissionMemberAuthority } from './admission-member-authority.js';
+import { OnboardingDrafts } from './onboarding-drafts.js';
 import type { AuthenticationOptions } from './auth-controller.js';
 import { authConfiguration } from './auth-policy.js';
 import {
@@ -147,6 +148,7 @@ export function createRuntimeAuthentication(
     return {
       policy,
       limits,
+      onboarding: new OnboardingDrafts(database),
       ...(sharedDevelopmentBudget
         ? { sharedDevelopmentBudget: true as const }
         : {
