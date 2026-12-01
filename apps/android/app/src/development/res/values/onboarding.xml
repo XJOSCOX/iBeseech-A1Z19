@@ -123,5 +123,8 @@
     <string name="onboarding_location_photos_intro">Ready to share your location and add profile photos?</string>
     <string name="onboarding_continue_to_location">Continue to location</string>
     <string name="onboarding_device_location_intro">Share your location while the app is open so we can find your city. Your exact location stays private.</string>
-    <string name="onboarding_device_location_unavailable">We couldn’t find your location. Check your location permissions and try again.</string>
+    <string name="onboarding_device_location_saved">Your device location is saved. You can continue, or try refreshing again in a few minutes.</string>
+    <string name="onboarding_device_location_wait">Location was requested recently. Try again in a few minutes.</string>
+    <string name="onboarding_device_location_permission">Allow location access in Android settings to use your device location.</string>
+    <string name="onboarding_device_location_unavailable">Your phone couldn’t get a fresh location. Check that Location is turned on and try again.</string>
 </resources>

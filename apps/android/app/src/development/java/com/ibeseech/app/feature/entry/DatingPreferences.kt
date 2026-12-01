@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -82,6 +83,8 @@ internal data class DatingPreferenceMutation(
     override fun toString() = "DatingPreferenceMutation(redacted)"
 }
 
+internal enum class DeviceLocationRefresh { Updated, Deferred, Cooldown, PermissionDenied, NoFix }
+
 internal class DatingPreferenceEditor(
     private val transport: suspend (DatingPreferenceMutation?) -> DatingPreferences,
 ) {
@@ -95,7 +98,9 @@ internal class DatingPreferenceEditor(
         private set
 
     private var pending by mutableStateOf<DatingPreferenceMutation?>(null)
-    private var locating = false
+    var locating by mutableStateOf(false)
+        private set
+
     val canEdit get() = !busy && pending == null && snapshot != null
 
     suspend fun resume() {
@@ -141,17 +146,18 @@ internal class DatingPreferenceEditor(
     suspend fun refreshDevice(
         context: Context,
         explicit: Boolean,
-    ): Boolean {
-        var current = snapshot ?: return false
-        if (!current.realLocation || !canEdit || locating) return false
+        replaceManual: Boolean = false,
+    ): DeviceLocationRefresh {
+        var current = snapshot ?: return DeviceLocationRefresh.Deferred
+        if (!current.realLocation || !canEdit || locating) return DeviceLocationRefresh.Deferred
         if (!hasDatingLocationPermission(context)) {
             if (current.deviceCity != null) update("clearDevice", JsonPrimitive(true))
-            return false
+            return DeviceLocationRefresh.PermissionDenied
         }
         if (current.deviceCity?.precision == "precise" && !hasPreciseDatingLocationPermission(context)) {
             update("clearDevice", JsonPrimitive(true))
-            if (!canEdit || failure != null) return false
-            current = snapshot ?: return false
+            if (!canEdit || failure != null) return DeviceLocationRefresh.Deferred
+            current = snapshot ?: return DeviceLocationRefresh.Deferred
         }
         val now = Instant.now()
         if (!explicit && (
@@ -159,15 +165,30 @@ internal class DatingPreferenceEditor(
                     current.automaticRefreshAfter?.let { Instant.parse(it).isAfter(now) } == true
             )
         ) {
-            return false
+            return DeviceLocationRefresh.Deferred
         }
         locating = true
         try {
             update("deviceChallenge", JsonPrimitive(if (explicit) "explicit" else "automatic"))
-            val nonce = snapshot?.challenge ?: return false
-            val fix = foregroundDatingFix(context, nonce, allowPrecise = current.preciseLocation) ?: return false
-            update("deviceFix", fix)
-            return failure == null && snapshot?.deviceCity != null
+            if (failure != null) return DeviceLocationRefresh.Deferred
+            val nonce = snapshot?.challenge
+            if (nonce != null) {
+                val fix = foregroundDatingFix(context, nonce, allowPrecise = current.preciseLocation) ?: return DeviceLocationRefresh.NoFix
+                update("deviceFix", fix)
+                if (failure != null) return DeviceLocationRefresh.Deferred
+            }
+            val resolved = snapshot
+            if (explicit && replaceManual && resolved?.manualCity != null && resolved.deviceCity != null) {
+                if (!hasDatingLocationPermission(context)) return DeviceLocationRefresh.PermissionDenied
+                update("manualCity", JsonNull)
+                if (failure != null) return DeviceLocationRefresh.Deferred
+                if (snapshot?.deviceCity != null && snapshot?.manualCity == null) return DeviceLocationRefresh.Updated
+            }
+            return when {
+                nonce == null -> DeviceLocationRefresh.Cooldown
+                resolved?.deviceCity == null -> DeviceLocationRefresh.NoFix
+                else -> DeviceLocationRefresh.Updated
+            }
         } finally {
             locating = false
             if (pending?.field in setOf("deviceChallenge", "deviceFix")) pending = null

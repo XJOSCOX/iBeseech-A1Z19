@@ -122,5 +122,8 @@
     <string name="onboarding_location_photos_intro">Ou pare pou pataje kote ou ye epi ajoute foto pwofil ou?</string>
     <string name="onboarding_continue_to_location">Kontinye pou pataje kote ou ye</string>
     <string name="onboarding_device_location_intro">Pataje kote ou ye pandan aplikasyon an ouvè pou nou ka jwenn vil ou. Kote egzak ou ye a rete prive.</string>
-    <string name="onboarding_device_location_unavailable">Nou pa t ka jwenn kote ou ye. Verifye pèmisyon lokalizasyon yo epi eseye ankò.</string>
+    <string name="onboarding_device_location_saved">Kote aparèy ou ye a deja anrejistre. Ou ka kontinye oswa eseye mete l ajou ankò nan kèk minit.</string>
+    <string name="onboarding_device_location_wait">Ou te mande kote ou ye a dènyèman. Eseye ankò nan kèk minit.</string>
+    <string name="onboarding_device_location_permission">Pèmèt aksè ak kote ou ye a nan paramèt Android pou itilize kote aparèy ou ye a.</string>
+    <string name="onboarding_device_location_unavailable">Telefòn ou pa t ka jwenn kote ou ye kounye a. Verifye sèvis lokalizasyon an aktive epi eseye ankò.</string>
 </resources>

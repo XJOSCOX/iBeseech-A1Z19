@@ -47,6 +47,7 @@ import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
+import com.ibeseech.app.core.designsystem.components.SecondaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -89,7 +90,7 @@ internal fun DatingPreferencesScreen(
         },
         footer =
             if (locationOnly && snapshot?.usableDatingLocation == true && (!deviceOnly || snapshot.deviceCity != null) && onNext != null) {
-                { OnboardingNext(editor.canEdit && error == null, onNext) }
+                { OnboardingNext(editor.canEdit && !editor.locating && error == null, onNext) }
             } else if (!locationOnly && !distanceStep && canClearAge) {
                 {
                     FoundationTextButton(
@@ -222,20 +223,20 @@ private fun DatingLocationFields(
     }
     if (location != null && snapshot.usableDatingLocation) DatingRadiusDiagram(snapshot)
     var acquiring by remember { mutableStateOf(false) }
-    var problem by remember { mutableStateOf(false) }
+    var refreshResult by remember { mutableStateOf<DeviceLocationRefresh?>(null) }
     var acquisition by remember { mutableStateOf<Job?>(null) }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { acquisition?.cancel() }
     val acquire = {
         acquisition =
             scope.launch {
                 acquiring = true
-                problem = false
+                refreshResult = null
                 try {
                     if (snapshot.realLocation) {
-                        problem = !editor.refreshDevice(context, explicit = true)
+                        refreshResult = editor.refreshDevice(context, explicit = true, replaceManual = deviceOnly)
                     } else {
                         val fix = foregroundDatingFix(context)
-                        if (fix == null) problem = true else update("foreground", fix)
+                        if (fix == null) refreshResult = DeviceLocationRefresh.NoFix else update("foreground", fix)
                     }
                 } finally {
                     acquiring = false
@@ -245,9 +246,10 @@ private fun DatingLocationFields(
     }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (hasDatingLocationPermission(context)) acquire() else problem = true
+            if (hasDatingLocationPermission(context)) acquire() else refreshResult = DeviceLocationRefresh.PermissionDenied
         }
     val askForLocation = {
+        refreshResult = null
         val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
         permission.launch(if (snapshot.preciseLocation) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, coarse) else arrayOf(coarse))
     }
@@ -255,8 +257,12 @@ private fun DatingLocationFields(
         if (hasDatingLocationPermission(context)) acquire() else askForLocation()
     }
     val deviceAction = stringResource(if (location == null) R.string.dating_location_device else R.string.dating_location_refresh)
-    if (deviceOnly) {
+    if (deviceOnly && location == null) {
         PrimaryButton(deviceAction, useDeviceLocation, Modifier.fillMaxWidth(), enabled = enabled && !acquiring)
+    } else if (deviceOnly) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            SecondaryButton(deviceAction, useDeviceLocation, enabled = enabled && !acquiring)
+        }
     } else {
         FoundationTextButton(deviceAction, useDeviceLocation, enabled = enabled && !acquiring)
     }
@@ -264,16 +270,33 @@ private fun DatingLocationFields(
         FoundationTextButton(stringResource(R.string.dating_location_precise_action), askForLocation, enabled = enabled && !acquiring)
     }
     if (acquiring) LoadingIndicator()
-    if (problem) {
-        Text(
-            stringResource(
+    val refreshMessage =
+        when (refreshResult) {
+            DeviceLocationRefresh.Cooldown -> {
+                if (snapshot.deviceCity == null) R.string.onboarding_device_location_wait else R.string.onboarding_device_location_saved
+            }
+
+            DeviceLocationRefresh.PermissionDenied -> {
+                R.string.onboarding_device_location_permission
+            }
+
+            DeviceLocationRefresh.NoFix -> {
                 when {
                     deviceOnly -> R.string.onboarding_device_location_unavailable
                     snapshot.realLocation -> R.string.dating_location_real_unavailable
                     else -> R.string.dating_location_unavailable
-                },
-            ),
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                }
+            }
+
+            else -> {
+                null
+            }
+        }
+    if (refreshMessage != null && editor.failure == null) {
+        Text(
+            stringResource(refreshMessage),
+            Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            textAlign = if (deviceOnly) TextAlign.Center else TextAlign.Start,
         )
     }
     if (deviceOnly) {

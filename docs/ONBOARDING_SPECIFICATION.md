@@ -36,6 +36,8 @@ D235 supersedes the approximate-only acquisition limit. Android can use an opt-i
 
 D236 revises the Android onboarding presentation. Biography follows Preferences and is the last question. Prompts are deferred and saved prompt answers are retained. The profile details confirmation leads to the device location step and then Photos. These steps have Back and omit questionnaire progress. The onboarding location step requests foreground permission and resolves the device city automatically. It omits the manual city picker while retaining previously saved manual overrides and the existing location contract. Photos uses centered frames that grow with the selection and keeps per-photo preview, crop and upload. The final review and discovery requirements still apply.
 
+D237 revises D236’s handling of a saved manual city. An explicit onboarding location action with permission selects the device city after the server confirms a valid fix, or adopts the still-valid device city during the server’s cooldown. Automatic refresh keeps the saved override. Separate feedback covers cooldown, permission denial and an unavailable fresh fix. Refresh uses an outlined secondary action alongside the filled Next button.
+
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
 Require two to ten profile photos and allow one optional profile video. The five-prompt maximum still applies. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)

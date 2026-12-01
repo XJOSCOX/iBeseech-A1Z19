@@ -122,5 +122,8 @@
     <string name="onboarding_location_photos_intro">Wil je je locatie delen en profielfoto’s toevoegen?</string>
     <string name="onboarding_continue_to_location">Doorgaan naar locatie</string>
     <string name="onboarding_device_location_intro">Deel je locatie terwijl de app open is, zodat we je stad kunnen vinden. Je exacte locatie blijft privé.</string>
-    <string name="onboarding_device_location_unavailable">We konden je locatie niet vinden. Controleer je locatiemachtigingen en probeer het opnieuw.</string>
+    <string name="onboarding_device_location_saved">De locatie van je apparaat is opgeslagen. Je kunt doorgaan of het over een paar minuten opnieuw proberen.</string>
+    <string name="onboarding_device_location_wait">Je locatie is onlangs opgevraagd. Probeer het over een paar minuten opnieuw.</string>
+    <string name="onboarding_device_location_permission">Sta locatietoegang toe in de Android-instellingen om de locatie van je apparaat te gebruiken.</string>
+    <string name="onboarding_device_location_unavailable">Je telefoon kon geen actuele locatie bepalen. Controleer of Locatie is ingeschakeld en probeer het opnieuw.</string>
 </resources>

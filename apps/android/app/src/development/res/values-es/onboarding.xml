@@ -122,5 +122,8 @@
     <string name="onboarding_location_photos_intro">¿Quieres compartir tu ubicación y añadir fotos a tu perfil?</string>
     <string name="onboarding_continue_to_location">Continuar a la ubicación</string>
     <string name="onboarding_device_location_intro">Comparte tu ubicación mientras usas la aplicación para que podamos encontrar tu ciudad. Tu ubicación exacta es privada.</string>
-    <string name="onboarding_device_location_unavailable">No pudimos encontrar tu ubicación. Revisa los permisos de ubicación y vuelve a intentarlo.</string>
+    <string name="onboarding_device_location_saved">La ubicación de tu dispositivo está guardada. Puedes continuar o intentar actualizarla en unos minutos.</string>
+    <string name="onboarding_device_location_wait">La ubicación se solicitó hace poco. Vuelve a intentarlo en unos minutos.</string>
+    <string name="onboarding_device_location_permission">Permite el acceso a la ubicación en los ajustes de Android para usar la ubicación de tu dispositivo.</string>
+    <string name="onboarding_device_location_unavailable">Tu teléfono no pudo obtener una ubicación actual. Comprueba que la ubicación esté activada y vuelve a intentarlo.</string>
 </resources>

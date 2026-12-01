@@ -122,5 +122,8 @@
     <string name="onboarding_location_photos_intro">Möchtest du jetzt deinen Standort teilen und Profilfotos hinzufügen?</string>
     <string name="onboarding_continue_to_location">Weiter zum Standort</string>
     <string name="onboarding_device_location_intro">Teile deinen Standort bei geöffneter App, damit wir deine Stadt finden können. Dein genauer Standort bleibt privat.</string>
-    <string name="onboarding_device_location_unavailable">Wir konnten deinen Standort nicht ermitteln. Prüfe die Standortberechtigungen und versuche es erneut.</string>
+    <string name="onboarding_device_location_saved">Dein Gerätestandort ist gespeichert. Du kannst fortfahren oder es in ein paar Minuten erneut versuchen.</string>
+    <string name="onboarding_device_location_wait">Der Standort wurde kürzlich abgefragt. Versuche es in ein paar Minuten erneut.</string>
+    <string name="onboarding_device_location_permission">Erlaube den Standortzugriff in den Android-Einstellungen, um deinen Gerätestandort zu verwenden.</string>
+    <string name="onboarding_device_location_unavailable">Dein Smartphone konnte keinen aktuellen Standort ermitteln. Prüfe, ob die Standortfunktion aktiviert ist, und versuche es erneut.</string>
 </resources>
