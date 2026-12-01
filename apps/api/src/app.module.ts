@@ -31,6 +31,12 @@ import { authConfiguration } from './auth/auth-policy.js';
 import { createRuntimeAuthentication } from './auth/runtime-authentication.js';
 import { PROFILE_MEDIA, ProfileMedia } from './media/profile-media.js';
 import { S3MediaStorage } from './media/s3-media-storage.js';
+import { StaffGateway } from '@ibeseech/database/staff';
+import {
+  HostedStaffApi,
+  STAFF_API,
+  StaffController,
+} from './staff/staff-controller.js';
 import {
   createIngressDiagnostics,
   INGRESS_DIAGNOSTICS,
@@ -56,6 +62,31 @@ export class AppModule {
         : undefined;
     const database = DatabaseModule.configure(connect, logger);
     const parsed = parseServerConfiguration(runtimeInput);
+    const staff =
+      configuration.environment === 'development' &&
+      parsed.status === 'ready' &&
+      !parsed.availability.emergencyWritesOff &&
+      !parsed.availability.emergencyAdminOff
+        ? parsed.readStaffGateway()
+        : undefined;
+    let hostedStaff: HostedStaffApi | undefined;
+    if (staff?.transportKey && parsed.status === 'ready') {
+      try {
+        hostedStaff = new HostedStaffApi(
+          new StaffGateway({
+            ...staff,
+            environment: 'development',
+            registration: {
+              maximum: parsed.registration.environmentMaximum,
+              available: parsed.registration.publicRegistrationAvailable,
+            },
+          }),
+          staff.transportKey,
+        );
+      } catch {
+        // A rejected staff database target leaves the separate member API available.
+      }
+    }
     const mediaOptions =
       parsed.status === 'ready' &&
       !parsed.availability.emergencyWritesOff &&
@@ -73,9 +104,11 @@ export class AppModule {
       controllers: [
         AuthController,
         VersionController,
+        ...(hostedStaff ? [StaffController] : []),
         ...(ingressDiagnostics ? [IngressDiagnosticsController] : []),
       ],
       providers: [
+        ...(hostedStaff ? [{ provide: STAFF_API, useValue: hostedStaff }] : []),
         {
           provide: DEVICE_LOCATION_RETENTION,
           inject: [DatabaseService],

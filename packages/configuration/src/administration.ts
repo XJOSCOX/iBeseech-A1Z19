@@ -13,6 +13,29 @@ const ceilings = {
   sessionMaxDurationSeconds: 28800,
 } as const;
 
+export const staffApiPath = '/internal/staff/v1';
+export const staffGatewayVariables = [
+  'ADMIN_GATEWAY_ENABLED',
+  'ADMIN_GATEWAY_PATH',
+  'ADMIN_STAFF_DATABASE_URL',
+  'ADMIN_STAFF_CRYPTO_KEY',
+  'ADMIN_ACCESS_TOKEN_TTL_SECONDS',
+  'ADMIN_SESSION_IDLE_TIMEOUT_SECONDS',
+  'ADMIN_SESSION_MAX_DURATION_SECONDS',
+  'STAFF_API_TRANSPORT_KEY',
+] as const;
+
+export function readFounderApi(input: {
+  STAFF_API_BACKEND_URL?: string | undefined;
+  STAFF_API_TRANSPORT_KEY?: string | undefined;
+}) {
+  const origin = 'https://api-dev.ibeseech.com';
+  const key = runtimeKey.safeParse(input.STAFF_API_TRANSPORT_KEY);
+  return input.STAFF_API_BACKEND_URL === origin && key.success
+    ? { origin, key: key.data }
+    : undefined;
+}
+
 const reservedPrefixes = new Set([
   'api',
   '_next',
@@ -38,10 +61,11 @@ const privatePath = z.string().refine((value) => {
 export function readAdministration(
   reader: EnvironmentReader,
   environment: string,
+  hostedDevelopment = false,
 ) {
   const requested = reader.permittedFlag(
     'ADMIN_GATEWAY_ENABLED',
-    environment === 'local',
+    environment === 'local' || hostedDevelopment,
   );
 
   const readSeconds = (variable: string, ceiling: number) =>
@@ -68,6 +92,20 @@ export function readAdministration(
     'ADMIN_STAFF_DATABASE_URL',
     z.string().refine((value) => {
       const url = parsedUrl(value);
+      if (hostedDevelopment) {
+        return (
+          !!url &&
+          ['postgres:', 'postgresql:'].includes(url.protocol) &&
+          /^aws-\d+-us-west-2\.pooler\.supabase\.com$/.test(url.hostname) &&
+          /^ibeseech_staff_runtime\.[a-z0-9]+$/.test(url.username) &&
+          !!url.password &&
+          url.port === '5432' &&
+          url.pathname === '/postgres' &&
+          !url.hash &&
+          [...url.searchParams].length === 1 &&
+          url.searchParams.get('sslmode') === 'verify-full'
+        );
+      }
       return (
         !!url &&
         ['postgres:', 'postgresql:'].includes(url.protocol) &&
@@ -85,6 +123,11 @@ export function readAdministration(
   const staffKey = reader.read('ADMIN_STAFF_CRYPTO_KEY', runtimeKey, {
     emptyIsMissing: true,
   });
+  const transportKey = hostedDevelopment
+    ? reader.read('STAFF_API_TRANSPORT_KEY', runtimeKey, {
+        emptyIsMissing: true,
+      })
+    : undefined;
 
   const consistent =
     accessTokenTtlSeconds !== undefined &&
@@ -105,7 +148,9 @@ export function readAdministration(
     consistent &&
     path !== undefined &&
     staffDatabaseUrl !== undefined &&
-    staffKey !== undefined;
+    staffKey !== undefined &&
+    (!hostedDevelopment ||
+      (transportKey !== undefined && transportKey !== staffKey));
   return {
     availability: {
       gatewayAvailable,
@@ -131,6 +176,7 @@ export function readAdministration(
             path,
             databaseUrl: staffDatabaseUrl,
             key: staffKey,
+            transportKey,
             tokenSeconds: accessTokenTtlSeconds,
             idleSeconds: sessionIdleTimeoutSeconds,
             lifetimeSeconds: sessionMaxDurationSeconds,

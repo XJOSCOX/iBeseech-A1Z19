@@ -19,9 +19,19 @@ export class RuntimeDatabaseError extends Error {
 export function assertDevelopmentTarget(
   url: URL,
   approvedProjectDigest: string,
+  purpose: 'member' | 'staff' | 'migration' = 'member',
 ): void {
   try {
-    assertHostedRole(url, 'runtime');
+    if (purpose === 'staff') {
+      if (
+        !/^ibeseech_staff_runtime\.[a-z0-9]+$/.test(
+          decodeURIComponent(url.username),
+        )
+      )
+        throw new Error('A dedicated staff database role is required.');
+    } else {
+      assertHostedRole(url, purpose === 'member' ? 'runtime' : 'migration');
+    }
     const [, project] = decodeURIComponent(url.username).split('.');
     if (
       !project ||
@@ -39,6 +49,16 @@ export function assertDevelopmentTarget(
       throw new Error('The runtime target does not match its approval.');
     }
   } catch {
+    throw new RuntimeDatabaseError('target');
+  }
+}
+
+export function assertDevelopmentStaffTarget(
+  url: URL,
+  purpose: 'staff' | 'migration' = 'staff',
+) {
+  assertDevelopmentTarget(url, developmentProjectDigest, purpose);
+  if (url.searchParams.get('sslmode') !== 'verify-full') {
     throw new RuntimeDatabaseError('target');
   }
 }

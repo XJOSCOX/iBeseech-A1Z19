@@ -1,8 +1,12 @@
 import process from 'node:process';
 import { headers, cookies } from 'next/headers';
-import { parseServerConfiguration } from '@ibeseech/configuration/server';
+import {
+  parseServerConfiguration,
+  readFounderApi,
+} from '@ibeseech/configuration/server';
 import { StaffGateway } from '@ibeseech/database/staff';
 import { founderConfig } from '@/config/founder';
+import { remoteStaff, type FounderStaff } from './remote-staff';
 
 const { host, port } = founderConfig.address;
 export const authorityHost = `${host}:${port}`;
@@ -14,7 +18,7 @@ export const staffCookies = {
   session: '__Host-ib-staff-session',
 } as const;
 
-let runtime: { service: StaffGateway; path: string } | undefined;
+let runtime: { service: FounderStaff; path: string } | undefined;
 export function localStaffRuntime() {
   if (runtime) return runtime;
   const config = parseServerConfiguration({
@@ -33,6 +37,20 @@ export function localStaffRuntime() {
     ADMIN_SESSION_MAX_DURATION_SECONDS:
       process.env.ADMIN_SESSION_MAX_DURATION_SECONDS,
   });
+  if (process.env.STAFF_API_BACKEND_URL !== undefined) {
+    const remote = readFounderApi({
+      STAFF_API_BACKEND_URL: process.env.STAFF_API_BACKEND_URL,
+      STAFF_API_TRANSPORT_KEY: process.env.STAFF_API_TRANSPORT_KEY,
+    });
+    const entry = config.status === 'ready' && config.readPrivateGatewayPath();
+    if (remote && entry && entry.status === 'configured') {
+      runtime = {
+        service: remoteStaff(remote.origin, remote.key),
+        path: entry.value,
+      };
+    }
+    return runtime;
+  }
   const staff = config.status === 'ready' && config.readStaffGateway();
   if (staff && config.status === 'ready') {
     runtime = {

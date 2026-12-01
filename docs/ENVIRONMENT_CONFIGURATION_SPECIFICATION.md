@@ -109,7 +109,7 @@ D157 defines the [intended Development states](#d157--intended-development-authe
 
 P4-T004 removes the historical Android build-time presentation controls. The Android client consumes the effective backend booleans under D172. [Android method display configuration](ANDROID_ENTRY_EXPERIENCE.md#authentication-availability-and-routing).
 
-D140 keeps the separate Founder Center at 127.0.0.1:3200 for both local commands. Its validated build configuration exposes only the Local preview identity. The server API and database are disconnected; no browser credential configuration applies. [Founder Center configuration](FOUNDER_CENTER_FOUNDATION.md).
+D140 and D248 keep the Founder Center website at 127.0.0.1:3200. D249 configures `STAFF_API_BACKEND_URL` for the Founder server and a separate `STAFF_API_TRANSPORT_KEY` on the Founder server and Render. `ADMIN_STAFF_DATABASE_URL` and `ADMIN_STAFF_CRYPTO_KEY` belong to the Render service for hosted use. Local fixtures retain their loopback staff database settings. No staff API key or database credential is browser configuration. [Founder Center configuration](FOUNDER_CENTER_FOUNDATION.md#hosted-development-staff-api)
 
 D148 adds server-only optional HTTP resource overrides with strict bounds. The defaults apply when omitted. Render values are process-owned. [HTTP resource protection](HTTP_RESOURCE_PROTECTION.md).
 

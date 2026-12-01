@@ -84,6 +84,8 @@ function fingerprint(paths) {
 function localApiSettings() {
   try {
     const input = parseEnv(readFileSync(cwd('.env'), 'utf8'));
+    if (process.env.STAFF_API_BACKEND_URL || input.STAFF_API_BACKEND_URL)
+      return undefined;
     const localPort = Number(input.PORT);
     const database = new URL(input.DATABASE_URL ?? '');
     if (
@@ -259,9 +261,7 @@ try {
         ]);
         activeApi = nextApi;
         if (!activeApi)
-          log(
-            'api: waiting for a Local database profile on loopback. Founder web does not require the member API.',
-          );
+          log('Founder web started independently of the Local member API.');
         applied = next;
         appliedShared = nextShared;
       }

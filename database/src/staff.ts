@@ -1,4 +1,7 @@
 import { Pool } from 'pg';
+import { URL } from 'node:url';
+import { poolOptions } from './configuration.js';
+import { assertDevelopmentStaffTarget } from './development-runtime.js';
 import {
   hashStaffPassword,
   staffEmail,
@@ -8,13 +11,14 @@ import {
   verifyStaffPassword,
 } from './staff-crypto.js';
 
-export { staffToken } from './staff-crypto.js';
+export { staffToken, StaffCrypto } from './staff-crypto.js';
 const opaque = /^[A-Za-z0-9_-]{43}$/;
 const staffRole = /^(administrator|moderator|reviewer)$/;
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const denied = { ok: false } as const;
 
 interface StaffOptions {
+  readonly environment?: 'local' | 'development';
   readonly databaseUrl: string;
   readonly key: string;
   readonly tokenSeconds: number;
@@ -46,8 +50,13 @@ export class StaffGateway {
 
   constructor(private readonly options: StaffOptions) {
     this.crypto = new StaffCrypto(options.key);
+    const url = new URL(options.databaseUrl);
+    const hosted = options.environment === 'development';
+    if (hosted) assertDevelopmentStaffTarget(url);
     this.pool = new Pool({
-      connectionString: options.databaseUrl,
+      ...(hosted
+        ? poolOptions(url)
+        : { connectionString: options.databaseUrl }),
       max: 4,
       connectionTimeoutMillis: 2_000,
       statement_timeout: 3_000,
@@ -63,8 +72,8 @@ export class StaffGateway {
 
   private async call(operation: string, input: Record<string, unknown>) {
     const { rows } = await this.pool.query<{ result: Reply }>(
-      "SELECT ibeseech.staff_api('local', $1, $2::jsonb) AS result",
-      [operation, JSON.stringify(input)],
+      'SELECT ibeseech.staff_api($1, $2, $3::jsonb) AS result',
+      [this.options.environment ?? 'local', operation, JSON.stringify(input)],
     );
     return rows[0]?.result ?? denied;
   }
@@ -270,6 +279,16 @@ export class StaffGateway {
     input: Record<string, unknown> = {},
   ) {
     if (!opaque.test(token)) return denied;
+    const env = this.options.environment ?? 'local';
+    if (operation.startsWith('onboarding.')) {
+      const { rows } = await this.pool.query<{
+        result: { ok: boolean } & Record<string, unknown>;
+      }>(
+        'SELECT ibeseech.staff_onboarding_configuration_api($1,$2,$3,$4::jsonb) AS result',
+        [env, this.sessionKey(token), operation, JSON.stringify(input)],
+      );
+      return rows[0]?.result ?? denied;
+    }
     if (
       operation.startsWith('member.') ||
       operation.startsWith('registration.')
@@ -277,8 +296,9 @@ export class StaffGateway {
       const { rows } = await this.pool.query<{
         result: { ok: boolean } & Record<string, unknown>;
       }>(
-        "SELECT ibeseech.staff_member_profile_admin_api('local',$1,$2,$3::jsonb,$4,$5) AS result",
+        'SELECT ibeseech.staff_member_profile_admin_api($1,$2,$3,$4::jsonb,$5,$6) AS result',
         [
+          env,
           this.sessionKey(token),
           operation,
           JSON.stringify(input),
@@ -292,7 +312,8 @@ export class StaffGateway {
     const email = staffEmail(query);
     const { rows } = await this.pool.query<{
       result: { ok: boolean } & Record<string, unknown>;
-    }>("SELECT ibeseech.staff_admin_api('local',$1,$2,$3::jsonb) AS result", [
+    }>('SELECT ibeseech.staff_admin_api($1,$2,$3,$4::jsonb) AS result', [
+      env,
       this.sessionKey(token),
       operation,
       JSON.stringify({

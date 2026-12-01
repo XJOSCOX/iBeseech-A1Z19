@@ -2,17 +2,22 @@ import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import { URL } from 'node:url';
 import { Client } from 'pg';
+import { poolOptions } from './configuration.js';
+import { assertDevelopmentStaffTarget } from './development-runtime.js';
 import { staffEmail, StaffCrypto } from './staff-crypto.js';
 
 async function bootstrap() {
+  const environment = process.env.APP_ENV;
   if (
-    process.env.APP_ENV !== 'local' ||
+    (environment !== 'local' && environment !== 'development') ||
     !process.env.DIRECT_DATABASE_URL ||
     !process.env.ADMIN_STAFF_CRYPTO_KEY
   )
     throw new Error('Unavailable.');
   const url = new URL(process.env.DIRECT_DATABASE_URL);
-  if (
+  if (environment === 'development')
+    assertDevelopmentStaffTarget(url, 'migration');
+  else if (
     url.hostname !== '127.0.0.1' ||
     url.username !== 'ibeseech_migrator' ||
     !['postgres:', 'postgresql:'].includes(url.protocol) ||
@@ -36,15 +41,21 @@ async function bootstrap() {
   if (!address) throw new Error('Unavailable.');
   const keys = new StaffCrypto(process.env.ADMIN_STAFF_CRYPTO_KEY);
   const client = new Client({
-    connectionString: url.href,
+    ...(environment === 'development'
+      ? {
+          connectionString: poolOptions(url).connectionString,
+          ssl: { rejectUnauthorized: true },
+        }
+      : { connectionString: url.href }),
     connectionTimeoutMillis: 2000,
     statement_timeout: 3000,
   });
   await client.connect();
   try {
     const { rows } = await client.query<{ accepted: boolean }>(
-      "SELECT ibeseech.staff_bootstrap('local', $1, $2) AS accepted",
+      'SELECT ibeseech.staff_bootstrap($1, $2, $3) AS accepted',
       [
+        environment,
         keys.digest('invitation', input.invitation),
         keys.digest('email', address),
       ],

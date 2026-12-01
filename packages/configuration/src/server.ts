@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import { readAdministration } from './administration.js';
+export {
+  readFounderApi,
+  staffApiPath,
+  staffGatewayVariables,
+} from './administration.js';
 import { readApplication } from './application.js';
 import { readAuthentication } from './authentication.js';
 import { readRuntimeAuthentication } from './auth-runtime.js';
@@ -71,7 +76,15 @@ export function parseServerConfiguration(
     reader,
     availability.emergencyWritesOff,
   );
-  const administration = readAdministration(reader, environment);
+  const administration = readAdministration(
+    reader,
+    environment,
+    environment === 'development' &&
+      application.listenerHost === '0.0.0.0' &&
+      input.RENDER === 'true' &&
+      input.RENDER_SERVICE_TYPE === 'web' &&
+      input.RENDER_EXTERNAL_HOSTNAME === 'ibeseech-api-dev.onrender.com',
+  );
   const runtimeAuthentication = readRuntimeAuthentication(reader);
   const authDeadlines = readAuthDeadlines(reader);
   const profileMedia = readProfileMedia(reader, environment);

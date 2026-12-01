@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import test from 'node:test';
@@ -8,6 +9,7 @@ import {
   effectiveRegistrationCapacity,
   meetsActivationPrerequisites,
   parseServerConfiguration,
+  readFounderApi,
 } from '@ibeseech/configuration/server';
 
 const local = {
@@ -16,6 +18,71 @@ const local = {
   PORT: '3000',
 };
 const production = { ...local, APP_ENV: 'production' };
+
+test('Founder hosted configuration pins its origin and requires separate Development staff credentials', () => {
+  const transport = randomBytes(32).toString('base64url');
+  const custody = randomBytes(32).toString('base64url');
+  const founder = {
+    STAFF_API_BACKEND_URL: 'https://api-dev.ibeseech.com',
+    STAFF_API_TRANSPORT_KEY: transport,
+  };
+  assert.equal(readFounderApi(founder)?.origin, founder.STAFF_API_BACKEND_URL);
+  assert.equal(
+    readFounderApi({
+      ...founder,
+      STAFF_API_BACKEND_URL: 'https://example.invalid',
+    }),
+    undefined,
+  );
+  assert.equal(
+    readFounderApi({ ...founder, STAFF_API_TRANSPORT_KEY: '' }),
+    undefined,
+  );
+  const hosted = {
+    ...local,
+    APP_ENV: 'development',
+    RENDER: 'true',
+    HOSTED_LISTENER_ENABLED: 'true',
+    RENDER_EXTERNAL_HOSTNAME: 'ibeseech-api-dev.onrender.com',
+    RENDER_SERVICE_TYPE: 'web',
+    ADMIN_GATEWAY_ENABLED: 'true',
+    ADMIN_GATEWAY_PATH: '/synthetic-entry/redeem',
+    ADMIN_STAFF_DATABASE_URL:
+      'postgresql://ibeseech_staff_runtime.fixture:fixture@aws-0-us-west-2.pooler.supabase.com:5432/postgres?sslmode=verify-full',
+    ADMIN_STAFF_CRYPTO_KEY: custody,
+    STAFF_API_TRANSPORT_KEY: transport,
+  };
+  const staff = (input) => parseServerConfiguration(input).readStaffGateway?.();
+  assert.ok(staff(hosted));
+  assert.equal(
+    staff({ ...hosted, STAFF_API_TRANSPORT_KEY: custody }),
+    undefined,
+  );
+  assert.equal(
+    staff({ ...hosted, RENDER_EXTERNAL_HOSTNAME: 'other.onrender.com' }),
+    undefined,
+  );
+  assert.equal(
+    staff({
+      ...hosted,
+      ADMIN_STAFF_DATABASE_URL: hosted.ADMIN_STAFF_DATABASE_URL.replace(
+        'ibeseech_staff_runtime',
+        'ibeseech_runtime',
+      ),
+    }),
+    undefined,
+  );
+  assert.equal(
+    staff({
+      ...hosted,
+      ADMIN_STAFF_DATABASE_URL: hosted.ADMIN_STAFF_DATABASE_URL.replace(
+        'verify-full',
+        'require',
+      ),
+    }),
+    undefined,
+  );
+});
 // Non-routable fixture endpoints and values, exclusively for validation.
 function withFixtureCredentials(location, marker) {
   const url = new URL(location);

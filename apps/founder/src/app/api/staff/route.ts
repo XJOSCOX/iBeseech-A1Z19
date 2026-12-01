@@ -42,15 +42,15 @@ async function readInput(request: NextRequest) {
       const part = await reader.read();
       if (part.done) break;
       bytes += part.value.length;
-      if (bytes > 4096) return undefined;
+      if (bytes > 12_288) return undefined;
       text += decoder.decode(part.value, { stream: true });
     }
     const result: unknown = JSON.parse(text + decoder.decode());
-    return result !== null &&
-      typeof result === 'object' &&
-      !Array.isArray(result)
-      ? (result as Record<string, unknown>)
-      : undefined;
+    const input =
+      result !== null && typeof result === 'object' && !Array.isArray(result)
+        ? (result as Record<string, unknown>)
+        : undefined;
+    return bytes <= 4096 || input?.action === 'admin' ? input : undefined;
   } catch {
     return undefined;
   } finally {

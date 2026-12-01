@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 24);
+        assert.equal(migrations.length, 25);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -234,6 +234,14 @@ test(
         has_table_privilege('${fixtureRole}','ibeseech.admission_policy','UPDATE');`,
           ),
           'f|f|f|f|f|f|f|f',
+        );
+        assert.equal(
+          psql(
+            database,
+            `SELECT ibeseech.staff_member_admin_api(
+          'development',repeat('a',64),'member.list','{}'::jsonb,2,true)->>'ok'`,
+          ),
+          'false',
         );
       });
       await t.test(
