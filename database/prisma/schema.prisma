@@ -660,6 +660,7 @@ model StaffCredential {
   lastStep      BigInt              @default(-1) @map("last_step")
   staff         AuthorizationStaff  @relation(fields: [environment, staffId], references: [environment, id], onDelete: NoAction, onUpdate: NoAction)
   recoveryCodes StaffRecoveryCode[]
+  profile       StaffProfile?
 
   @@unique([environment, emailKey])
   @@map("staff_credentials")
@@ -782,5 +783,15 @@ model StaffRegistrationApplication {
 
   @@unique([environment, emailKey])
   @@map("staff_registration_applications")
+  @@schema("ibeseech")
+}
+
+model StaffProfile {
+  staffId       String          @id @map("staff_id") @db.Uuid
+  contactSealed String          @map("contact_sealed")
+  updatedAt     DateTime        @default(dbgenerated("statement_timestamp()")) @map("updated_at") @db.Timestamptz(6)
+  credential    StaffCredential @relation(fields: [staffId], references: [staffId], onDelete: NoAction)
+
+  @@map("staff_profiles")
   @@schema("ibeseech")
 }

@@ -7,11 +7,11 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Metric | Actual count |
 |---|---:|
 | Planned tasks | 4 |
-| Approved tasks | 3 |
-| Active tasks | 2 |
+| Approved tasks | 2 |
+| Active tasks | 3 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 2 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 53 |
 
@@ -82,8 +82,8 @@ Overall task completion is **85%** (53 of 62 registered tasks). P4 is 100% compl
 | P6 | Consolidated rollout correction | P6-T006A | Worldwide Location and Rollout Preparation | 6A | Group C closure pushed at bcc3127 | Completed | [Task](Completed/P6-T006A.md) | D225–D227, D243–D246 | Backend 1486eed, Android 1ec1be3, rollout record e4de2ca | Physical Android profile completion confirmed. Hosted Build 5 ready and 24 migration checksums verified. Local evidence recorded. | ChatGPT recommended acceptance of the later implementation diffs, with no blocking findings in the reviewed scope. | Explicit conditional closure under D246, gates satisfied | 2026-12-01 | Restricted Development scope accepted. Public activation and discovery remain separately gated. |
 
 | P6.1 | Administration Center Foundation | P6.1-T000A | Hosted staff API and secure client authentication | 0.1 | D249 and D250 | Awaiting independent review | [Task](In%20Progress/P6.1-T000A.md) | D251 | `8bc7ff8` · `8ba45c2` | 26 migrations, cross-session replay, server transport and browser checks passed | Pending | Pending | — | Hosted activation remains separate. |
-| P6.1 | Administration Center Foundation | P6.1-T000B | Staff registration and cryptographic authorization codes | 0.2 | Local evidence for T000A | In Progress | [Task](In%20Progress/P6.1-T000B.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
-| P6.1 | Administration Center Foundation | P6.1-T000C | Staff profile, authentication, MFA and recovery | 0.3 | Validated T000B | Approved | [Task](Backlog/P6.1-T000C.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Administration Center Foundation | P6.1-T000B | Staff registration and cryptographic authorization codes | 0.2 | Local evidence for T000A | Awaiting Review | [Task](In%20Progress/P6.1-T000B.md) | D251 | `449afd7` | 27 migrations, four roles, MFA, concurrent redemption and mode checks passed | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Administration Center Foundation | P6.1-T000C | Staff profile, authentication, MFA and recovery | 0.3 | Validated T000B | In Progress | [Task](In%20Progress/P6.1-T000C.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
 | P6.1 | Administration Center Foundation | P6.1-T000D | Administration Center redesign and role-aware navigation | 0.4 | Validated T000C | Approved | [Task](Backlog/P6.1-T000D.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
 | P6.1 | Administration Center Foundation | P6.1-T000E | Integrated security validation and deployment preparation | 0.5 | Validated T000D | Approved | [Task](Backlog/P6.1-T000E.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T001 | Dynamic onboarding configuration and database foundation | 1 | D246 P6 closure and roadmap approval | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t001-dynamic-onboarding-configuration-and-database-foundation) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Versioned effective configuration and protected database foundation. |

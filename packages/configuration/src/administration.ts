@@ -54,6 +54,7 @@ export function readFounderApi(input: {
 }
 
 const reservedPrefixes = new Set([
+  'account',
   'api',
   '_next',
   'assets',

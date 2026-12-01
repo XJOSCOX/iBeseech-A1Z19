@@ -103,12 +103,20 @@ export async function POST(request: NextRequest) {
               field('password'),
               field('invitation'),
               browser,
+              field('name'),
             );
       if (!result.ok) return denied();
       const response = reply({ ok: true, setupKey: result.setupKey });
       cookie(response, staffCookies.challenge, result.token, 300);
       cookie(response, staffCookies.gateway, '', 0);
       return response;
+    }
+    if (payload.action === 'registration-mode' || payload.action === 'apply') {
+      if (field('entry') !== local.path) return denied();
+      if (payload.action === 'registration-mode')
+        return reply({ ok: true, mode: await service.registrationMode() });
+      const result = await service.applyForStaff(field('name'), field('email'));
+      return result.ok ? reply({ ok: true }) : denied();
     }
     if (payload.action === 'verify') {
       const result = await service.verify(
@@ -164,7 +172,15 @@ export async function POST(request: NextRequest) {
         field('operation'),
         args as Record<string, unknown>,
       );
-      return result.ok ? reply(result) : denied();
+      if (!result.ok) return denied();
+      const response = reply(result);
+      if (
+        field('operation') === 'account.password.change' ||
+        (field('operation') === 'account.session.revoke' &&
+          result.current === true)
+      )
+        cookie(response, staffCookies.session, '', 0);
+      return response;
     }
     if (payload.action === 'disable') {
       const result = await service.disable(session, field('target'));

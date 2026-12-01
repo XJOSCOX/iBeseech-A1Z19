@@ -20,9 +20,13 @@ type StaffMethods = Pick<
   | 'disable'
   | 'revokeInvitation'
   | 'admin'
+  | 'applyForStaff'
 >;
 
 export type FounderStaff = StaffMethods & {
+  registrationMode: () =>
+    | ReturnType<StaffGateway['registrationMode']>
+    | Promise<ReturnType<StaffGateway['registrationMode']>>;
   crypto: Pick<StaffCrypto, 'digest' | 'csrfMatches'>;
 };
 
@@ -30,10 +34,15 @@ export function remoteStaff(
   origin: string,
   key: StaffSigningKey,
 ): FounderStaff {
-  async function send<Method extends keyof StaffMethods>(
+  type RemoteMethods = StaffMethods & {
+    registrationMode: () => Promise<{
+      mode: ReturnType<StaffGateway['registrationMode']>;
+    }>;
+  };
+  async function send<Method extends keyof RemoteMethods>(
     method: Method,
-    ...args: Parameters<StaffMethods[Method]>
-  ): Promise<Awaited<ReturnType<StaffMethods[Method]>>> {
+    ...args: Parameters<RemoteMethods[Method]>
+  ): Promise<Awaited<ReturnType<RemoteMethods[Method]>>> {
     const url = new URL(staffApiPath, origin);
     if (url.protocol !== 'https:')
       throw new Error('Hosted staff API requires HTTPS.');
@@ -58,7 +67,9 @@ export function remoteStaff(
       !response.headers.get('content-type')?.startsWith('application/json')
     )
       throw new Error('Hosted staff API is unavailable.');
-    return (await response.json()) as Awaited<ReturnType<StaffMethods[Method]>>;
+    return (await response.json()) as Awaited<
+      ReturnType<RemoteMethods[Method]>
+    >;
   }
   return {
     // CSRF is checked on the loopback web origin. The hosted custody key stays on Render.
@@ -71,6 +82,8 @@ export function remoteStaff(
     signOut: (...args) => send('signOut', ...args),
     password: (...args) => send('password', ...args),
     enroll: (...args) => send('enroll', ...args),
+    applyForStaff: (...args) => send('applyForStaff', ...args),
+    registrationMode: async () => (await send('registrationMode')).mode,
     verify: (...args) => send('verify', ...args),
     recover: (...args) => send('recover', ...args),
     redeem: (...args) => send('redeem', ...args),

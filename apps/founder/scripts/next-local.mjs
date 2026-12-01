@@ -39,6 +39,7 @@ const adminFields = [
   'STAFF_API_CLIENT_ID',
   'STAFF_API_SIGNING_KEY_ID',
   'STAFF_API_SIGNING_KEY',
+  'STAFF_REGISTRATION_MODE',
 ];
 const adminSettings = Object.fromEntries(
   adminFields.flatMap((key) => {

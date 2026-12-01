@@ -21,6 +21,11 @@ const staffRole = /^(administrator|moderator|reviewer)$/;
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const denied = { ok: false } as const;
 
+function normalizedStaffName(input: unknown) {
+  const name = typeof input === 'string' ? input.trim() : '';
+  return name && name.length <= 100 && !/\p{Cc}/u.test(name) ? name : undefined;
+}
+
 interface StaffOptions {
   readonly environment?: 'local' | 'development';
   readonly databaseUrl: string;
@@ -102,11 +107,15 @@ export class StaffGateway {
     password: string,
     invitation: string,
     browser: string,
+    name?: string,
   ) {
     const address = staffEmail(email);
+    const displayName = normalizedStaffName(name);
     if (
       this.registrationMode() === 'closed' ||
       !address ||
+      ((this.options.environment === 'development' || name !== undefined) &&
+        !displayName) ||
       !validStaffPassword(password) ||
       !opaque.test(invitation) ||
       this.passwordJobs >= 4
@@ -142,19 +151,35 @@ export class StaffGateway {
         sealed: factor.sealed,
         next: this.crypto.digest('challenge', token),
       };
-      const result = configuredRole
+      const result = displayName
         ? ((
             await this.pool.query<{ result: Reply }>(
-              'SELECT ibeseech.staff_register_with_code($1,$2,$3,$4::jsonb) AS result',
+              'SELECT ibeseech.staff_enroll_profile($1,$2,$3,$4::jsonb,$5) AS result',
               [
                 this.options.environment ?? 'local',
-                codeDigest,
-                configuredRole,
+                configuredRole ? codeDigest : null,
+                configuredRole || null,
                 JSON.stringify(input),
+                this.crypto.sealContact(
+                  { name: displayName, email: address },
+                  'profile',
+                ),
               ],
             )
           ).rows[0]?.result ?? denied)
-        : await this.call('enroll', input);
+        : configuredRole
+          ? ((
+              await this.pool.query<{ result: Reply }>(
+                'SELECT ibeseech.staff_register_with_code($1,$2,$3,$4::jsonb) AS result',
+                [
+                  this.options.environment ?? 'local',
+                  codeDigest,
+                  configuredRole,
+                  JSON.stringify(input),
+                ],
+              )
+            ).rows[0]?.result ?? denied)
+          : await this.call('enroll', input);
       return result.ok
         ? { ok: true as const, token, setupKey: factor.setupKey }
         : denied;
@@ -169,21 +194,18 @@ export class StaffGateway {
 
   async applyForStaff(name: string, email: string) {
     const address = staffEmail(email);
-    const displayName = name.trim();
-    if (
-      this.registrationMode() !== 'open' ||
-      !address ||
-      !displayName ||
-      displayName.length > 100 ||
-      /\p{Cc}/u.test(displayName)
-    )
+    const displayName = normalizedStaffName(name);
+    if (this.registrationMode() !== 'open' || !address || !displayName)
       return denied;
     const { rows } = await this.pool.query<{ accepted: boolean }>(
       'SELECT ibeseech.staff_apply($1,$2,$3) AS accepted',
       [
         this.options.environment ?? 'local',
         this.crypto.digest('email', address),
-        this.crypto.sealApplication({ name: displayName, email: address }),
+        this.crypto.sealContact(
+          { name: displayName, email: address },
+          'application',
+        ),
       ],
     );
     return { ok: rows[0]?.accepted === true };
@@ -353,6 +375,8 @@ export class StaffGateway {
   ): Promise<{ ok: boolean } & Record<string, unknown>> {
     if (!opaque.test(token)) return denied;
     const env = this.options.environment ?? 'local';
+    if (operation.startsWith('account.'))
+      return this.account(token, operation.slice(8), input);
     if (operation === 'staff.applications') {
       const pageOffset =
         typeof input.offset === 'number' && Number.isSafeInteger(input.offset)
@@ -376,7 +400,7 @@ export class StaffGateway {
               result.rows?.map(({ id, sealed, appliedAt }) => ({
                 id,
                 appliedAt,
-                ...this.crypto.openApplication(sealed),
+                ...this.crypto.openContact(sealed, 'application'),
               })) ?? [],
           }
         : denied;
@@ -424,5 +448,87 @@ export class StaffGateway {
       }),
     ]);
     return rows[0]?.result ?? denied;
+  }
+
+  private async account(
+    token: string,
+    operation: string,
+    input: Record<string, unknown>,
+  ): Promise<{ ok: boolean } & Record<string, unknown>> {
+    const command = async (
+      action: string,
+      args: Record<string, unknown> = {},
+    ) => {
+      const { rows } = await this.pool.query<{
+        result: { ok: boolean } & Record<string, unknown>;
+      }>(
+        'SELECT ibeseech.staff_account_command($1,$2,$3,$4::jsonb) AS result',
+        [
+          this.options.environment ?? 'local',
+          this.sessionKey(token),
+          action,
+          JSON.stringify(args),
+        ],
+      );
+      return rows[0]?.result ?? denied;
+    };
+    if (operation === 'profile') {
+      const result = await command(operation);
+      if (!result.ok || !('sealed' in result)) return denied;
+      return {
+        ok: true,
+        role: result.role,
+        recent: result.recent,
+        contact:
+          typeof result.sealed === 'string'
+            ? this.crypto.openContact(result.sealed, 'profile')
+            : null,
+      };
+    }
+    if (operation === 'profile.save') {
+      const name = normalizedStaffName(input.name);
+      const email =
+        typeof input.email === 'string' ? staffEmail(input.email) : undefined;
+      if (!name || !email) return denied;
+      return command(operation, {
+        email: this.crypto.digest('email', email),
+        sealed: this.crypto.sealContact({ name, email }, 'profile'),
+      });
+    }
+    if (operation === 'sessions') return command(operation);
+    if (
+      operation === 'session.revoke' &&
+      typeof input.context === 'string' &&
+      uuid.test(input.context)
+    )
+      return command(operation, { context: input.context });
+    if (
+      operation !== 'password.change' ||
+      typeof input.current !== 'string' ||
+      typeof input.next !== 'string' ||
+      !input.current ||
+      Buffer.byteLength(input.current) > 128 ||
+      !validStaffPassword(input.next) ||
+      input.current === input.next ||
+      this.passwordJobs >= 4
+    )
+      return denied;
+    this.passwordJobs++;
+    try {
+      const result = await command('password.lookup');
+      if (
+        !result.ok ||
+        !('passwordHash' in result) ||
+        typeof result.passwordHash !== 'string' ||
+        !(await verifyStaffPassword(input.current, result.passwordHash))
+      )
+        return denied;
+      return command('password.change', {
+        proof: result.passwordHash,
+        next: await hashStaffPassword(input.next),
+      });
+    } finally {
+      this.passwordJobs--;
+    }
   }
 }

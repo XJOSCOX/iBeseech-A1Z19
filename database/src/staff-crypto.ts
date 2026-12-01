@@ -165,10 +165,13 @@ export class StaffCrypto {
     );
   }
 
-  sealApplication(contact: { name: string; email: string }) {
+  sealContact(
+    contact: { name: string; email: string },
+    purpose: 'application' | 'profile',
+  ) {
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', this.encryptionKey, iv);
-    cipher.setAAD(Buffer.from('ibeseech.staff.application.v1'));
+    cipher.setAAD(Buffer.from(`ibeseech.staff.${purpose}.v1`));
     const bytes = Buffer.concat([
       cipher.update(JSON.stringify(contact), 'utf8'),
       cipher.final(),
@@ -178,14 +181,17 @@ export class StaffCrypto {
     );
   }
 
-  openApplication(sealed: string): { name: string; email: string } {
+  openContact(
+    sealed: string,
+    purpose: 'application' | 'profile',
+  ): { name: string; email: string } {
     const bytes = Buffer.from(sealed, 'base64url');
     const cipher = createDecipheriv(
       'aes-256-gcm',
       this.encryptionKey,
       bytes.subarray(0, 12),
     );
-    cipher.setAAD(Buffer.from('ibeseech.staff.application.v1'));
+    cipher.setAAD(Buffer.from(`ibeseech.staff.${purpose}.v1`));
     cipher.setAuthTag(bytes.subarray(12, 28));
     return JSON.parse(
       Buffer.concat([

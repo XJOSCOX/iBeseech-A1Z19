@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { staffRequest } from './client';
 
 export function StaffSessionControls({ canInvite }: { canInvite: boolean }) {
@@ -52,6 +53,7 @@ export function StaffSessionControls({ canInvite }: { canInvite: boolean }) {
       aria-label="Staff access"
     >
       <h2>Staff access</h2>
+      <Link href="/account">Account and security</Link>
       <button type="button" disabled={busy} onClick={() => void signOut(false)}>
         Sign out
       </button>

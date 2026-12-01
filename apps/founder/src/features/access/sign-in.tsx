@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { staffRequest } from './client';
 
-type Stage = 'password' | 'enroll' | 'verify' | 'recover' | 'redeem';
+type Stage = 'password' | 'enroll' | 'apply' | 'verify' | 'recover' | 'redeem';
 
 export function StaffSignIn({ entry }: { entry: string }) {
   const [stage, setStage] = useState<Stage>('password');
@@ -11,7 +11,23 @@ export function StaffSignIn({ entry }: { entry: string }) {
   const [codes, setCodes] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [mode, setMode] = useState<'closed' | 'invite_only' | 'open'>('closed');
+  const [applied, setApplied] = useState(false);
   const passwordStage = stage === 'password' || stage === 'enroll';
+  useEffect(() => {
+    let current = true;
+    void staffRequest('registration-mode', {}, entry).then((result) => {
+      if (
+        current &&
+        result.ok &&
+        (result.mode === 'open' || result.mode === 'invite_only')
+      )
+        setMode(result.mode);
+    });
+    return () => {
+      current = false;
+    };
+  }, [entry]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -29,7 +45,10 @@ export function StaffSignIn({ entry }: { entry: string }) {
         setFailed(true);
         return;
       }
-      if (stage === 'redeem') {
+      if (stage === 'apply') {
+        setApplied(true);
+        setStage('password');
+      } else if (stage === 'redeem') {
         window.location.replace('/');
       } else if (stage === 'verify') {
         setSetupKey(undefined);
@@ -53,8 +72,20 @@ export function StaffSignIn({ entry }: { entry: string }) {
     <main className="staff-access">
       <section className="staff-access-panel" aria-labelledby="staff-title">
         <h1 id="staff-title">Founder Center</h1>
+        {applied && (
+          <p role="status">
+            Application received. An authorized staff member can review it and
+            send an invitation.
+          </p>
+        )}
         <form onSubmit={submit} key={stage}>
-          {passwordStage && (
+          {(stage === 'enroll' || stage === 'apply') && (
+            <label>
+              Full name
+              <input name="name" autoComplete="name" maxLength={100} required />
+            </label>
+          )}
+          {(passwordStage || stage === 'apply') && (
             <>
               <label>
                 Email
@@ -65,22 +96,24 @@ export function StaffSignIn({ entry }: { entry: string }) {
                   autoComplete="username"
                 />
               </label>
-              <label>
-                Password
-                <input
-                  name="password"
-                  type="password"
-                  minLength={stage === 'enroll' ? 15 : undefined}
-                  maxLength={128}
-                  required
-                  autoComplete={
-                    stage === 'enroll' ? 'new-password' : 'current-password'
-                  }
-                />
-              </label>
+              {passwordStage && (
+                <label>
+                  Password
+                  <input
+                    name="password"
+                    type="password"
+                    minLength={stage === 'enroll' ? 15 : undefined}
+                    maxLength={128}
+                    required
+                    autoComplete={
+                      stage === 'enroll' ? 'new-password' : 'current-password'
+                    }
+                  />
+                </label>
+              )}
               {stage === 'enroll' && (
                 <label>
-                  Invitation code
+                  Authorization or invitation code
                   <input name="invitation" required autoComplete="off" />
                 </label>
               )}
@@ -136,7 +169,8 @@ export function StaffSignIn({ entry }: { entry: string }) {
             {
               {
                 password: 'Sign in',
-                enroll: 'Accept invitation',
+                enroll: 'Create staff account',
+                apply: 'Submit application',
                 verify: 'Verify authenticator',
                 recover: 'Set up a new authenticator',
                 redeem: 'Enter Founder Center',
@@ -144,13 +178,25 @@ export function StaffSignIn({ entry }: { entry: string }) {
             }
           </button>
         </form>
-        {stage === 'password' && (
+        {stage === 'password' && mode !== 'closed' && (
           <button
             type="button"
             disabled={busy}
             onClick={() => setStage('enroll')}
           >
             I have an invitation
+          </button>
+        )}
+        {stage === 'password' && mode === 'open' && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setApplied(false);
+              setStage('apply');
+            }}
+          >
+            Apply for staff access
           </button>
         )}
         {stage === 'verify' && !setupKey && (
