@@ -282,13 +282,13 @@ class EntryAuthUiTest {
             compose.onNodeWithText("Crop photo").performClick()
             compose.waitUntil(10_000) { compose.hasEntryNode("profile-photo-crop-frame") }
             compose.onNode(isDialog()).assertDoesNotExist()
-            compose.onNodeWithContentDescription("Cancel").performClick()
+            compose.onNodeWithText("Cancel").performClick()
             compose.onNodeWithTag("profile-photo-crop-frame").assertDoesNotExist()
             compose.onNodeWithTag("profile-media-back").assertExists()
             compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
             compose.onNodeWithText("Crop photo").performClick()
             compose.waitUntil(10_000) { compose.hasEntryNode("profile-photo-crop-frame") }
-            compose.onNodeWithContentDescription("Save").performClick()
+            compose.onNodeWithText("Accept").performClick()
             compose.waitUntil(10_000) { !compose.hasEntryNode("profile-photo-crop-frame") }
             compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
             compose.onNodeWithText("Remove").performClick()

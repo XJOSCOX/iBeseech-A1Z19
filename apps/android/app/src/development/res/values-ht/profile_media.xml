@@ -25,7 +25,7 @@
     <string name="profile_media_close">Fèmen</string>
     <string name="profile_media_upload">Voye</string>
     <string name="profile_media_crop">Koupe foto a</string>
-    <string name="profile_media_crop_save">Anrejistre</string>
+    <string name="profile_media_crop_accept">Aksepte</string>
     <string name="profile_media_crop_hint">Trennen pou deplase. Sèvi ak de dwèt pou rale imaj la pi pre.</string>
     <string name="profile_media_add_photo">Ajoute foto</string>
     <string name="profile_media_gallery_multiple">Chwazi foto</string>

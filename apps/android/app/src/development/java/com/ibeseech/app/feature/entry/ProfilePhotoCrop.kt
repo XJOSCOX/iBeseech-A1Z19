@@ -18,12 +18,13 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -169,7 +170,7 @@ internal fun ProfilePhotoCrop(
                         )
                         CropToolbarButton(
                             R.drawable.profile_crop_accept,
-                            stringResource(R.string.profile_media_crop_save),
+                            stringResource(R.string.profile_media_crop_accept),
                             {
                                 val photo = bitmap ?: return@CropToolbarButton
                                 val bounds = framing.bounds(photo.width, photo.height)
@@ -262,16 +263,22 @@ private fun CropToolbarButton(
     onClick: () -> Unit,
     enabled: Boolean,
 ) {
-    IconButton(
+    TextButton(
         onClick = onClick,
-        modifier = Modifier.size(DesignTokens.touchTarget).semantics { contentDescription = label },
+        modifier = Modifier.sizeIn(minWidth = DesignTokens.touchTarget, minHeight = DesignTokens.touchTarget),
         enabled = enabled,
     ) {
-        Image(
-            painter = painterResource(drawable),
-            contentDescription = null,
-            modifier = Modifier.size(36.dp).alpha(if (enabled) 1f else 0.45f),
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Image(
+                painter = painterResource(drawable),
+                contentDescription = null,
+                modifier = Modifier.size(36.dp).alpha(if (enabled) 1f else 0.45f),
+            )
+            Text(label, textAlign = TextAlign.Center)
+        }
     }
 }
 

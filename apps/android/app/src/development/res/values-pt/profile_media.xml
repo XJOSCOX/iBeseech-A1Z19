@@ -25,7 +25,7 @@
     <string name="profile_media_close">Fechar</string>
     <string name="profile_media_upload">Enviar</string>
     <string name="profile_media_crop">Recortar foto</string>
-    <string name="profile_media_crop_save">Guardar</string>
+    <string name="profile_media_crop_accept">Aceitar</string>
     <string name="profile_media_crop_hint">Arraste para mover. Use dois dedos para ampliar.</string>
     <string name="profile_media_add_photo">Adicionar foto</string>
     <string name="profile_media_gallery_multiple">Escolher fotos</string>

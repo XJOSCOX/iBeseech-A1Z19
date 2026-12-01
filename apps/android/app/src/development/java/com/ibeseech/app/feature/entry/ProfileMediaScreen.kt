@@ -77,6 +77,7 @@ import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -119,7 +120,7 @@ internal fun ProfileMediaScreen(
     var selectionError by remember { mutableStateOf(false) }
     var selectionLimit by remember { mutableStateOf(false) }
     var preparing by remember { mutableStateOf(false) }
-    var preview by remember { mutableStateOf<Pair<File, Boolean>?>(null) }
+    var videoPreview by remember { mutableStateOf<File?>(null) }
     var deletion by remember { mutableStateOf<ProfileAsset?>(null) }
     var staged by remember { mutableStateOf<Pair<PreparedMedia, ProfileAsset?>?>(null) }
     var reconnectCheck by remember(editor) { mutableStateOf(0) }
@@ -149,6 +150,29 @@ internal fun ProfileMediaScreen(
             staged?.first?.file?.delete()
             drafts.forEach { it.media.file.delete() }
             editor.discardRetry()
+        }
+    }
+
+    fun submitAcceptedCrop(
+        photo: PreparedMedia,
+        replace: ProfileAsset?,
+    ) {
+        preparing = true
+        selectionError = false
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var handedOff = false
+            try {
+                editor.awaitIdle()
+                if (editor.hasRetry) {
+                    selectionError = true
+                    return@launch
+                }
+                handedOff = true
+                editor.submit(photo, replace)
+            } finally {
+                if (!handedOff) photo.file.delete()
+                preparing = false
+            }
         }
     }
 
@@ -339,7 +363,7 @@ internal fun ProfileMediaScreen(
                                                 val original = PreparedMedia(file, "photo", "image/jpeg")
                                                 cropRequest =
                                                     PhotoCropRequest(original, deleteSourceOnClose = true) { cropped ->
-                                                        staged = cropped to asset
+                                                        submitAcceptedCrop(cropped, asset)
                                                     }
                                             } catch (cancelled: CancellationException) {
                                                 throw cancelled
@@ -353,20 +377,22 @@ internal fun ProfileMediaScreen(
                                         }
                                     }, enabled = enabled)
                                 }
-                                PhotoSheetAction(stringResource(R.string.profile_media_preview), {
-                                    scope.launch {
-                                        selectionError = false
-                                        selectedPhoto = null
-                                        try {
-                                            val grant = editor.preview(asset) ?: return@launch
-                                            preview = downloadProfilePreview(context, grant, video) to video
-                                        } catch (cancelled: CancellationException) {
-                                            throw cancelled
-                                        } catch (_: Exception) {
-                                            selectionError = true
+                                if (video) {
+                                    PhotoSheetAction(stringResource(R.string.profile_media_preview), {
+                                        scope.launch {
+                                            selectionError = false
+                                            selectedPhoto = null
+                                            try {
+                                                val grant = editor.preview(asset) ?: return@launch
+                                                videoPreview = downloadProfilePreview(context, grant, true)
+                                            } catch (cancelled: CancellationException) {
+                                                throw cancelled
+                                            } catch (_: Exception) {
+                                                selectionError = true
+                                            }
                                         }
-                                    }
-                                }, enabled = enabled)
+                                    }, enabled = enabled)
+                                }
                                 PhotoSheetAction(stringResource(R.string.profile_media_replace), {
                                     selectedPhoto = null
                                     replacement = asset
@@ -489,7 +515,6 @@ internal fun ProfileMediaScreen(
         ProfileMediaActions(
             title = stringResource(if (video) R.string.profile_media_video_label else R.string.profile_media_photo),
             onDismiss = { selectedDraft = null },
-            dismissEnabled = !preparing,
         ) {
             if (!video) {
                 PhotoSheetAction(stringResource(R.string.profile_media_crop), {
@@ -549,10 +574,11 @@ internal fun ProfileMediaScreen(
                     FoundationTextButton(stringResource(R.string.profile_media_crop), {
                         cropRequest =
                             PhotoCropRequest(photo) { cropped ->
-                                staged = cropped to replace
+                                staged = null
                                 photo.file.delete()
+                                submitAcceptedCrop(cropped, replace)
                             }
-                    }, enabled = !preparing)
+                    }, enabled = !preparing && !editor.hasRetry)
                 }
             },
         )
@@ -572,31 +598,26 @@ internal fun ProfileMediaScreen(
             dismissButton = { FoundationTextButton(stringResource(R.string.profile_media_cancel), { deletion = null }) },
         )
     }
-    preview?.let { (file, video) ->
+    videoPreview?.let { file ->
         DisposableEffect(file) { onDispose { file.delete() } }
         AlertDialog(
-            onDismissRequest = { preview = null },
+            onDismissRequest = { videoPreview = null },
             title = { Text(stringResource(R.string.profile_media_preview)) },
             text = {
-                if (video) {
-                    AndroidView(
-                        factory = { ctx ->
-                            VideoView(ctx).apply {
-                                setMediaController(MediaController(ctx))
-                                setVideoPath(file.absolutePath)
-                                setOnPreparedListener { start() }
-                            }
-                        },
-                        onReset = null,
-                        onRelease = { it.stopPlayback() },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
-                    )
-                } else {
-                    val image = remember(file) { BitmapFactory.decodeFile(file.absolutePath) }
-                    if (image != null) Image(image.asImageBitmap(), stringResource(R.string.profile_media_preview))
-                }
+                AndroidView(
+                    factory = { ctx ->
+                        VideoView(ctx).apply {
+                            setMediaController(MediaController(ctx))
+                            setVideoPath(file.absolutePath)
+                            setOnPreparedListener { start() }
+                        }
+                    },
+                    onReset = null,
+                    onRelease = { it.stopPlayback() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
+                )
             },
-            confirmButton = { FoundationTextButton(stringResource(R.string.profile_media_close), { preview = null }) },
+            confirmButton = { FoundationTextButton(stringResource(R.string.profile_media_close), { videoPreview = null }) },
         )
     }
 }
@@ -606,11 +627,10 @@ internal fun ProfileMediaScreen(
 private fun ProfileMediaActions(
     title: String,
     onDismiss: () -> Unit,
-    dismissEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     ModalBottomSheet(
-        onDismissRequest = { if (dismissEnabled) onDismiss() },
+        onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetMaxWidth = DesignTokens.readableWidth,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -623,18 +643,11 @@ private fun ProfileMediaActions(
                 .padding(horizontal = DesignTokens.inset)
                 .padding(bottom = DesignTokens.gap),
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    title,
-                    Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                FoundationTextButton(stringResource(R.string.profile_media_close), onDismiss, enabled = dismissEnabled)
-            }
+            Text(
+                title,
+                Modifier.fillMaxWidth().padding(bottom = DesignTokens.gap).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
             HorizontalDivider()
             content()
         }

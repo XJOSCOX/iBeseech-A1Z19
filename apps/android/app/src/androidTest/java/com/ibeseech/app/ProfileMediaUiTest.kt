@@ -3,6 +3,10 @@ package com.ibeseech.app
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
@@ -14,9 +18,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -24,14 +28,18 @@ import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityOptionsCompat
+import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.feature.entry.MediaUpload
 import com.ibeseech.app.feature.entry.PreparedMedia
 import com.ibeseech.app.feature.entry.ProfileAsset
 import com.ibeseech.app.feature.entry.ProfileMediaEditor
@@ -137,6 +145,8 @@ class ProfileMediaUiTest {
         compose.onNodeWithText("Crop photo").assertExists()
         compose.onNodeWithText("Replace").assertExists()
         compose.onNodeWithText("Remove").assertExists()
+        compose.onNodeWithText("Close").assertDoesNotExist()
+        compose.onNodeWithText("Preview").assertDoesNotExist()
         compose.onNodeWithText("Make primary").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) {
             editor.snapshot
@@ -144,7 +154,7 @@ class ProfileMediaUiTest {
                 ?.firstOrNull()
                 ?.id == second.id
         }
-        compose.onNodeWithText("Close").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        pressBack()
         compose.onNodeWithTag("profile-media-actions").assertDoesNotExist()
         compose.onNodeWithText("Review profile media").assertDoesNotExist()
     }
@@ -176,11 +186,11 @@ class ProfileMediaUiTest {
             val frame = compose.onNodeWithTag("profile-photo-crop-frame")
             compose.waitUntil(10_000) { frame.isDisplayed() }
             val bounds = frame.getUnclippedBoundsInRoot()
-            val cancel = compose.onNodeWithContentDescription("Cancel").getUnclippedBoundsInRoot()
-            val save = compose.onNodeWithContentDescription("Save").getUnclippedBoundsInRoot()
-            assertTrue(cancel.bottom < bounds.top && save.bottom < bounds.top)
-            assertTrue(save.left - cancel.right >= 16.dp)
-            val groupCenter = (cancel.left + save.right) / 2
+            val cancel = compose.onNodeWithText("Cancel").getUnclippedBoundsInRoot()
+            val accept = compose.onNodeWithText("Accept").getUnclippedBoundsInRoot()
+            assertTrue(cancel.bottom < bounds.top && accept.bottom < bounds.top)
+            assertTrue(accept.left - cancel.right >= 16.dp)
+            val groupCenter = (cancel.left + accept.right) / 2
             val previewCenter = (bounds.left + bounds.right) / 2
             assertTrue(groupCenter in (previewCenter - 2.dp)..(previewCenter + 2.dp))
             val preview = frame.captureToImage().toPixelMap()
@@ -197,7 +207,7 @@ class ProfileMediaUiTest {
                 )
             }
             frame.performTouchInput { swipeRight() }
-            compose.onNodeWithContentDescription("Save").performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithText("Accept").performSemanticsAction(SemanticsActions.OnClick)
             compose.waitUntil(10_000) { result != null }
             val saved = checkNotNull(result).file
             val cropped = checkNotNull(BitmapFactory.decodeFile(saved.absolutePath))
@@ -214,6 +224,98 @@ class ProfileMediaUiTest {
         } finally {
             source.delete()
             result?.file?.delete()
+        }
+    }
+
+    @Test
+    fun acceptingReplacementCropUploadsWithoutAnotherPreview() {
+        val original = ProfileAsset("original", "photo", "review", 0, "image/jpeg", 32_000)
+        var snapshot = ProfileMediaSnapshot(listOf(original), policy, 1, false, false)
+        var uploaded = false
+        var pickerRequest: Int? = null
+        val picker =
+            object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(
+                    requestCode: Int,
+                    contract: ActivityResultContract<I, O>,
+                    input: I,
+                    options: ActivityOptionsCompat?,
+                ) {
+                    pickerRequest = requestCode
+                }
+            }
+        val pickerOwner =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry = picker
+            }
+        val editor =
+            ProfileMediaEditor(
+                api = { mutation ->
+                    when (mutation?.action) {
+                        "init" -> {
+                            assertEquals(original.id, mutation.replaceId)
+                            val id = checkNotNull(mutation.id)
+                            snapshot.copy(upload = MediaUpload(id, "https://127.0.0.1/upload", emptyMap()))
+                        }
+
+                        "finalize" -> {
+                            snapshot = snapshot.copy(items = listOf(original.copy(id = checkNotNull(mutation.id))))
+                            snapshot
+                        }
+
+                        else -> {
+                            snapshot
+                        }
+                    }
+                },
+                upload = { media, _, _ ->
+                    val bitmap = checkNotNull(BitmapFactory.decodeFile(media.file.absolutePath))
+                    try {
+                        assertEquals(120, bitmap.width)
+                        assertEquals(150, bitmap.height)
+                        uploaded = true
+                    } finally {
+                        bitmap.recycle()
+                    }
+                },
+            )
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val source = File.createTempFile("replacement-test-", ".jpg", profileMediaCache(context))
+        try {
+            val bitmap = Bitmap.createBitmap(200, 150, Bitmap.Config.ARGB_8888)
+            try {
+                check(source.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) })
+            } finally {
+                bitmap.recycle()
+            }
+            val uri = FileProvider.getUriForFile(context, context.packageName + ".profile-media", source)
+            compose.setContent {
+                CompositionLocalProvider(LocalActivityResultRegistryOwner provides pickerOwner) {
+                    FoundationLocale(AppLanguage.ENGLISH) {
+                        IbeseechTheme(dark = false) { ProfileMediaScreen(editor, onBack = {}, onRecheck = {}) }
+                    }
+                }
+            }
+            compose.waitUntil(10_000) { editor.snapshot != null }
+            compose.onNodeWithText("Primary photo").performScrollTo().performClick()
+            compose.onNodeWithText("Replace").performClick()
+            compose.runOnIdle { picker.dispatchResult(checkNotNull(pickerRequest), uri) }
+            val crop = compose.onNodeWithText("Crop photo")
+            compose.waitUntil(10_000) { crop.isDisplayed() }
+            crop.performClick()
+            val accept = compose.onNodeWithText("Accept")
+            compose.waitUntil(10_000) { compose.onNodeWithTag("profile-photo-crop-frame").isDisplayed() }
+            accept.performClick()
+            compose.waitUntil(10_000) {
+                uploaded && editor.snapshot
+                    ?.items
+                    ?.single()
+                    ?.id != original.id
+            }
+            compose.onNodeWithText("Preview").assertDoesNotExist()
+            compose.onNodeWithTag("profile-media-carousel").assertExists()
+        } finally {
+            source.delete()
         }
     }
 

@@ -25,7 +25,7 @@
     <string name="profile_media_close">Close</string>
     <string name="profile_media_upload">Upload</string>
     <string name="profile_media_crop">Crop photo</string>
-    <string name="profile_media_crop_save">Save</string>
+    <string name="profile_media_crop_accept">Accept</string>
     <string name="profile_media_crop_hint">Drag to move. Pinch to zoom.</string>
     <string name="profile_media_add_photo">Add photo</string>
     <string name="profile_media_gallery_multiple">Choose photos</string>
