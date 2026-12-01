@@ -1,4 +1,9 @@
 import { z } from 'zod';
+export {
+  signStaffRequest,
+  verifyStaffRequest,
+  type StaffSigningKey,
+} from './staff-signing.js';
 import { readAdministration } from './administration.js';
 export {
   readFounderApi,

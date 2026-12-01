@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { staffToken } from '@ibeseech/database/staff';
-import {
-  authorityHost,
-  authorityOrigin,
-  localStaffRuntime,
-  staffCookies,
-} from '@/features/access/server';
+import { founderLoopbackOrigin } from '@/config/founder';
+import { localStaffRuntime, staffCookies } from '@/features/access/server';
 
 const opaque = /^[A-Za-z0-9_-]{43}$/;
 const noStore = {
@@ -60,10 +56,10 @@ async function readInput(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const local = localStaffRuntime();
-  if (!local || request.headers.get('host') !== authorityHost)
-    return reply({ ok: false }, 404);
+  const origin = founderLoopbackOrigin(request.headers.get('host'));
+  if (!local || !origin) return reply({ ok: false }, 404);
   if (
-    request.headers.get('origin') !== authorityOrigin ||
+    request.headers.get('origin') !== origin ||
     request.headers.get('content-type') !== 'application/json'
   )
     return denied();

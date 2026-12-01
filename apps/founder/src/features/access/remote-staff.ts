@@ -1,4 +1,10 @@
-import { staffApiPath } from '@ibeseech/configuration/server';
+import { Buffer } from 'node:buffer';
+import { createHmac } from 'node:crypto';
+import {
+  staffApiPath,
+  signStaffRequest,
+  type StaffSigningKey,
+} from '@ibeseech/configuration/server';
 import { StaffCrypto, type StaffGateway } from '@ibeseech/database/staff';
 
 type StaffMethods = Pick<
@@ -20,18 +26,29 @@ export type FounderStaff = StaffMethods & {
   crypto: Pick<StaffCrypto, 'digest' | 'csrfMatches'>;
 };
 
-export function remoteStaff(origin: string, key: string): FounderStaff {
+export function remoteStaff(
+  origin: string,
+  key: StaffSigningKey,
+): FounderStaff {
   async function send<Method extends keyof StaffMethods>(
     method: Method,
     ...args: Parameters<StaffMethods[Method]>
   ): Promise<Awaited<ReturnType<StaffMethods[Method]>>> {
-    const response = await fetch(`${origin}${staffApiPath}`, {
+    const url = new URL(staffApiPath, origin);
+    if (url.protocol !== 'https:')
+      throw new Error('Hosted staff API requires HTTPS.');
+    const body = Buffer.from(JSON.stringify({ method, args }));
+    const authorization = signStaffRequest(
+      { method: 'POST', target: url.pathname + url.search, body },
+      key,
+    );
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
-        Authorization: `Staff ${key}`,
+        Authorization: authorization,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ method, args }),
+      body,
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.timeout(12_000),
@@ -45,7 +62,11 @@ export function remoteStaff(origin: string, key: string): FounderStaff {
   }
   return {
     // CSRF is checked on the loopback web origin. The hosted custody key stays on Render.
-    crypto: new StaffCrypto(key),
+    crypto: new StaffCrypto(
+      createHmac('sha256', Buffer.from(key.secret, 'base64url'))
+        .update('ibeseech-founder-loopback-csrf-v1')
+        .digest('base64url'),
+    ),
     session: (token, touch = false) => send('session', token, touch),
     signOut: (...args) => send('signOut', ...args),
     password: (...args) => send('password', ...args),

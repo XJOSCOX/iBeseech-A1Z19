@@ -15,3 +15,13 @@ export const founderConfig = Object.freeze({
   backend: 'disconnected',
   admin: 'unavailable',
 });
+
+export function founderLoopbackOrigin(host: string | null) {
+  const { address } = founderConfig;
+  if (
+    host === `${address.host}:${address.port}` ||
+    host === `localhost:${address.port}`
+  )
+    return `http://${host}`;
+  return undefined;
+}

@@ -70,6 +70,20 @@ export class StaffGateway {
     return this.pool.end();
   }
 
+  async claimSignedRequest(claim: {
+    client: string;
+    keyId: string;
+    nonce: string;
+    signedAt: number;
+  }) {
+    if (this.options.environment !== 'development') return false;
+    const { rows } = await this.pool.query<{ accepted: boolean }>(
+      'SELECT ibeseech.claim_staff_request_nonce($1,$2,$3,$4) AS accepted',
+      [claim.client, claim.keyId, claim.nonce, claim.signedAt],
+    );
+    return rows[0]?.accepted === true;
+  }
+
   private async call(operation: string, input: Record<string, unknown>) {
     const { rows } = await this.pool.query<{ result: Reply }>(
       'SELECT ibeseech.staff_api($1, $2, $3::jsonb) AS result',

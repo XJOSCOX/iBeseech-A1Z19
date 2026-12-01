@@ -47,10 +47,25 @@ const locked = await new Promise((resolve, reject) => {
   lock.listen('\\\\.\\pipe\\ibeseech-founder-center-3200', () => resolve(true));
 });
 if (!locked) {
-  process.stdout.write(
-    'Founder Center is already managed in another terminal. Open http://localhost:3200.\n',
+  try {
+    const response = await globalThis.fetch(`http://${host}:${port}/`, {
+      redirect: 'error',
+      signal: globalThis.AbortSignal.timeout(2000),
+    });
+    await response.body?.cancel();
+    if (response.ok) {
+      process.stdout.write(
+        'Founder Center is running. Open http://localhost:3200.\n',
+      );
+      process.exit(0);
+    }
+  } catch {
+    // A supervisor can own the lock while a build is still starting or failing.
+  }
+  process.stderr.write(
+    'Founder Center is managed by another terminal, but the website is not ready. See .tmp/founder-service/service.log.\n',
   );
-  process.exit(0);
+  process.exit(1);
 }
 lock.unref();
 

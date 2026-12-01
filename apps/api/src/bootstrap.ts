@@ -48,7 +48,7 @@ export async function createApiApplication(
         runtimeInput,
       ),
       adapter,
-      { logger: false, abortOnError: false },
+      { logger: false, abortOnError: false, rawBody: true },
     );
     app.useGlobalFilters(new HttpErrorFilter());
     await app.init();

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { NextRequest } from 'next/server.js';
-import { founderConfig, localAddress } from '../src/config/founder.ts';
+import {
+  founderConfig,
+  founderLoopbackOrigin,
+  localAddress,
+} from '../src/config/founder.ts';
 import { securityHeaders } from '../src/config/security.ts';
-import { proxy } from '../src/proxy.ts';
 
 test('Founder Center only accepts the approved loopback endpoint', () => {
   assert.equal(founderConfig.address.origin, 'http://127.0.0.1:3200');
@@ -28,26 +30,20 @@ test('security headers restrict browser origins and scope live reload to develop
   assert.match(development.value, /'unsafe-eval'/);
 });
 
-test('localhost browser navigation preserves the canonical staff origin', () => {
-  const request = (host, method = 'GET') =>
-    new NextRequest(`http://${host}/example?tab=1`, {
-      headers: { host },
-      method,
-    });
-  const response = proxy(request('localhost:3200'));
-  assert.equal(response.status, 307);
+test('each approved loopback host uses its own exact browser origin', () => {
   assert.equal(
-    response.headers.get('location'),
-    'http://127.0.0.1:3200/example?tab=1',
+    founderLoopbackOrigin('localhost:3200'),
+    'http://localhost:3200',
   );
-  assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
   assert.equal(
-    proxy(request('localhost:3200', 'POST')).headers.get('location'),
+    founderLoopbackOrigin('127.0.0.1:3200'),
+    'http://127.0.0.1:3200',
+  );
+  for (const host of [
     null,
-  );
-  assert.equal(proxy(request('127.0.0.1:3200')).headers.get('location'), null);
-  assert.equal(
-    proxy(request('localhost.example:3200')).headers.get('location'),
-    null,
-  );
+    'localhost.example:3200',
+    'localhost:3201',
+    '127.0.0.1:3200, localhost:3200',
+  ])
+    assert.equal(founderLoopbackOrigin(host), undefined);
 });

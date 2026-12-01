@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { runtimeKey } from './auth-runtime.js';
 import {
+  staffKeyIdPattern,
+  staffClientId,
+  type StaffSigningKey,
+} from './staff-signing.js';
+import {
   type ConfigurationAccess,
   decimalInteger,
   parsedUrl,
@@ -22,17 +27,29 @@ export const staffGatewayVariables = [
   'ADMIN_ACCESS_TOKEN_TTL_SECONDS',
   'ADMIN_SESSION_IDLE_TIMEOUT_SECONDS',
   'ADMIN_SESSION_MAX_DURATION_SECONDS',
-  'STAFF_API_TRANSPORT_KEY',
+  'STAFF_API_CLIENT_ID',
+  'STAFF_API_SIGNING_KEY_ID',
+  'STAFF_API_SIGNING_KEY',
+  'STAFF_API_PREVIOUS_KEY_ID',
+  'STAFF_API_PREVIOUS_SIGNING_KEY',
 ] as const;
+
+const signingKeyId = z.string().regex(staffKeyIdPattern);
 
 export function readFounderApi(input: {
   STAFF_API_BACKEND_URL?: string | undefined;
-  STAFF_API_TRANSPORT_KEY?: string | undefined;
+  STAFF_API_CLIENT_ID?: string | undefined;
+  STAFF_API_SIGNING_KEY_ID?: string | undefined;
+  STAFF_API_SIGNING_KEY?: string | undefined;
 }) {
   const origin = 'https://api-dev.ibeseech.com';
-  const key = runtimeKey.safeParse(input.STAFF_API_TRANSPORT_KEY);
-  return input.STAFF_API_BACKEND_URL === origin && key.success
-    ? { origin, key: key.data }
+  const id = signingKeyId.safeParse(input.STAFF_API_SIGNING_KEY_ID);
+  const secret = runtimeKey.safeParse(input.STAFF_API_SIGNING_KEY);
+  return input.STAFF_API_BACKEND_URL === origin &&
+    input.STAFF_API_CLIENT_ID === staffClientId &&
+    id.success &&
+    secret.success
+    ? { origin, signingKey: { id: id.data, secret: secret.data } }
     : undefined;
 }
 
@@ -123,11 +140,46 @@ export function readAdministration(
   const staffKey = reader.read('ADMIN_STAFF_CRYPTO_KEY', runtimeKey, {
     emptyIsMissing: true,
   });
-  const transportKey = hostedDevelopment
-    ? reader.read('STAFF_API_TRANSPORT_KEY', runtimeKey, {
-        emptyIsMissing: true,
-      })
-    : undefined;
+  let signingKeys: StaffSigningKey[] | undefined;
+  if (hostedDevelopment) {
+    const optional = { emptyIsMissing: true };
+    const client = reader.read(
+      'STAFF_API_CLIENT_ID',
+      z.literal(staffClientId),
+      optional,
+    );
+    const id = reader.read('STAFF_API_SIGNING_KEY_ID', signingKeyId, optional);
+    const secret = reader.read('STAFF_API_SIGNING_KEY', runtimeKey, optional);
+    const previousId = reader.read(
+      'STAFF_API_PREVIOUS_KEY_ID',
+      signingKeyId,
+      optional,
+    );
+    const previousSecret = reader.read(
+      'STAFF_API_PREVIOUS_SIGNING_KEY',
+      runtimeKey,
+      optional,
+    );
+    const invalidPrevious = reader.issues.some(
+      ({ variable }) =>
+        variable === 'STAFF_API_PREVIOUS_KEY_ID' ||
+        variable === 'STAFF_API_PREVIOUS_SIGNING_KEY',
+    );
+    if (client && id && secret && secret !== staffKey && !invalidPrevious) {
+      if (!previousId && !previousSecret) signingKeys = [{ id, secret }];
+      if (
+        previousId &&
+        previousSecret &&
+        previousId !== id &&
+        previousSecret !== secret &&
+        previousSecret !== staffKey
+      )
+        signingKeys = [
+          { id, secret },
+          { id: previousId, secret: previousSecret },
+        ];
+    }
+  }
 
   const consistent =
     accessTokenTtlSeconds !== undefined &&
@@ -149,8 +201,7 @@ export function readAdministration(
     path !== undefined &&
     staffDatabaseUrl !== undefined &&
     staffKey !== undefined &&
-    (!hostedDevelopment ||
-      (transportKey !== undefined && transportKey !== staffKey));
+    (!hostedDevelopment || signingKeys !== undefined);
   return {
     availability: {
       gatewayAvailable,
@@ -176,7 +227,7 @@ export function readAdministration(
             path,
             databaseUrl: staffDatabaseUrl,
             key: staffKey,
-            transportKey,
+            signingKeys,
             tokenSeconds: accessTokenTtlSeconds,
             idleSeconds: sessionIdleTimeoutSeconds,
             lifetimeSeconds: sessionMaxDurationSeconds,

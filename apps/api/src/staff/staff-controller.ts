@@ -1,16 +1,20 @@
-import { Buffer } from 'node:buffer';
-import { timingSafeEqual } from 'node:crypto';
-import { staffApiPath } from '@ibeseech/configuration/server';
+import {
+  staffApiPath,
+  verifyStaffRequest,
+  type StaffSigningKey,
+} from '@ibeseech/configuration/server';
 import { StaffGateway } from '@ibeseech/database/staff';
+import type { FastifyRequest } from 'fastify';
 import {
   Body,
   Controller,
   Header,
-  Headers,
   HttpCode,
   Inject,
   NotFoundException,
   Post,
+  Req,
+  type RawBodyRequest,
   ServiceUnavailableException,
 } from '@nestjs/common';
 
@@ -19,15 +23,34 @@ export const STAFF_API = Symbol('STAFF_API');
 export class HostedStaffApi {
   constructor(
     readonly gateway: StaffGateway,
-    private readonly transportKey: string,
+    private readonly signingKeys: readonly StaffSigningKey[],
   ) {}
 
-  permits(authorization?: string) {
-    if (typeof authorization !== 'string') return false;
-    const expected = Buffer.from(`Staff ${this.transportKey}`);
-    const provided = Buffer.from(authorization);
+  async permits(request: RawBodyRequest<FastifyRequest>) {
+    const { authorization, origin, cookie, host } = request.headers;
+    const target = request.raw.url;
+    if (
+      origin !== undefined ||
+      cookie !== undefined ||
+      host !== 'api-dev.ibeseech.com' ||
+      request.headers['x-forwarded-proto'] !== 'https' ||
+      typeof authorization !== 'string' ||
+      request.raw.rawHeaders.filter(
+        (name, index) =>
+          index % 2 === 0 && name.toLowerCase() === 'authorization',
+      ).length !== 1 ||
+      !request.rawBody ||
+      !target ||
+      target.split('?', 1)[0] !== staffApiPath
+    )
+      return false;
+    const claim = verifyStaffRequest(
+      { method: request.method, target, body: request.rawBody },
+      authorization,
+      this.signingKeys,
+    );
     return (
-      expected.length === provided.length && timingSafeEqual(expected, provided)
+      claim !== undefined && (await this.gateway.claimSignedRequest(claim))
     );
   }
 
@@ -89,17 +112,16 @@ export class StaffController {
   @Header('Cache-Control', 'no-store, private')
   @Header('Referrer-Policy', 'no-referrer')
   async command(
-    @Headers('authorization') authorization: string | undefined,
-    @Headers('origin') origin: string | undefined,
-    @Headers('cookie') cookie: string | undefined,
+    @Req() request: RawBodyRequest<FastifyRequest>,
     @Body() body: unknown,
   ) {
-    if (
-      origin !== undefined ||
-      cookie !== undefined ||
-      !this.staff?.permits(authorization)
-    )
-      throw new NotFoundException();
+    let authenticated: boolean | undefined;
+    try {
+      authenticated = await this.staff?.permits(request);
+    } catch {
+      throw new ServiceUnavailableException();
+    }
+    if (!authenticated || !this.staff) throw new NotFoundException();
     try {
       return await dispatch(this.staff.gateway, body);
     } catch {

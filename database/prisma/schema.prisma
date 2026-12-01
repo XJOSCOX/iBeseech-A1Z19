@@ -737,3 +737,24 @@ model StaffRateWindow {
   @@map("staff_rate_windows")
   @@schema("ibeseech")
 }
+
+model StaffRequestNonce {
+  clientId  String   @map("client_id")
+  nonce     String
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@id([clientId, nonce])
+  @@index([expiresAt], map: "staff_request_nonces_expiry_idx")
+  @@map("staff_request_nonces")
+  @@schema("ibeseech")
+}
+
+model StaffSigningRevocation {
+  clientId  String   @map("client_id")
+  keyId     String   @map("key_id")
+  revokedAt DateTime @default(dbgenerated("statement_timestamp()")) @map("revoked_at") @db.Timestamptz(6)
+
+  @@id([clientId, keyId])
+  @@map("staff_signing_revocations")
+  @@schema("ibeseech")
+}

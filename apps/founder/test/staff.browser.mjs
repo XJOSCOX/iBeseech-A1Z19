@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 25);
+        assert.equal(migrations.length, 26);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -244,6 +244,101 @@ test(
           'false',
         );
       });
+      await t.test(
+        'staff replay claims are atomic across database sessions and revoked keys stay denied',
+        async () => {
+          const [first, second] = await Promise.all([
+            pool.connect(),
+            pool.connect(),
+          ]);
+          const nonce = randomBytes(16).toString('hex');
+          const claim = (client, key, value, offset = 0) =>
+            client.query(
+              `SELECT ibeseech.claim_staff_request_nonce('founder-center',$1,$2,
+            floor(extract(epoch FROM clock_timestamp()))::bigint+$3::bigint) AS accepted`,
+              [key, value, offset],
+            );
+          try {
+            for (const client of [first, second])
+              await client.query('SET ROLE ibeseech_staff_runtime');
+            const claims = await Promise.all([
+              claim(first, 'fixture-key', nonce),
+              claim(second, 'fixture-key', nonce),
+            ]);
+            assert.equal(
+              claims.filter(({ rows }) => rows[0].accepted).length,
+              1,
+            );
+            assert.equal(
+              (await claim(second, 'rotated-key', nonce)).rows[0].accepted,
+              false,
+            );
+            assert.equal(
+              (
+                await claim(
+                  first,
+                  'fixture-key',
+                  randomBytes(16).toString('hex'),
+                  -65,
+                )
+              ).rows[0].accepted,
+              false,
+            );
+            assert.equal(
+              (
+                await claim(
+                  first,
+                  'fixture-key',
+                  randomBytes(16).toString('hex'),
+                  65,
+                )
+              ).rows[0].accepted,
+              false,
+            );
+            assert.equal(
+              psql(
+                database,
+                `SET ROLE ibeseech_migrator; SELECT ibeseech.revoke_staff_signing_key('founder-center','fixture-key')`,
+              ),
+              't',
+            );
+            assert.equal(
+              (
+                await claim(
+                  first,
+                  'fixture-key',
+                  randomBytes(16).toString('hex'),
+                )
+              ).rows[0].accepted,
+              false,
+            );
+            assert.equal(
+              (
+                await claim(
+                  second,
+                  'rotated-key',
+                  randomBytes(16).toString('hex'),
+                )
+              ).rows[0].accepted,
+              true,
+            );
+            assert.equal(
+              psql(
+                database,
+                `SELECT has_function_privilege('ibeseech_runtime','ibeseech.claim_staff_request_nonce(text,text,text,bigint)','EXECUTE'),
+            has_function_privilege('ibeseech_staff_runtime','ibeseech.revoke_staff_signing_key(text,text)','EXECUTE'),
+            has_table_privilege('ibeseech_staff_runtime','ibeseech.staff_request_nonces','INSERT')`,
+              ),
+              'f|f|f',
+            );
+          } finally {
+            for (const client of [first, second]) {
+              await client.query('RESET ROLE').catch(() => undefined);
+              client.release();
+            }
+          }
+        },
+      );
       await t.test(
         'accepted P4 data survives P5 and P6 Group A migrations and restoration',
         () => {

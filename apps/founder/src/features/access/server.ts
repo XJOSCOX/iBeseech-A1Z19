@@ -5,12 +5,10 @@ import {
   readFounderApi,
 } from '@ibeseech/configuration/server';
 import { StaffGateway } from '@ibeseech/database/staff';
-import { founderConfig } from '@/config/founder';
+import { founderConfig, founderLoopbackOrigin } from '@/config/founder';
 import { remoteStaff, type FounderStaff } from './remote-staff';
 
-const { host, port } = founderConfig.address;
-export const authorityHost = `${host}:${port}`;
-export const authorityOrigin = `http://${authorityHost}`;
+const { port } = founderConfig.address;
 export const staffCookies = {
   browser: '__Host-ib-staff-browser',
   challenge: '__Host-ib-staff-challenge',
@@ -40,12 +38,14 @@ export function localStaffRuntime() {
   if (process.env.STAFF_API_BACKEND_URL !== undefined) {
     const remote = readFounderApi({
       STAFF_API_BACKEND_URL: process.env.STAFF_API_BACKEND_URL,
-      STAFF_API_TRANSPORT_KEY: process.env.STAFF_API_TRANSPORT_KEY,
+      STAFF_API_CLIENT_ID: process.env.STAFF_API_CLIENT_ID,
+      STAFF_API_SIGNING_KEY_ID: process.env.STAFF_API_SIGNING_KEY_ID,
+      STAFF_API_SIGNING_KEY: process.env.STAFF_API_SIGNING_KEY,
     });
     const entry = config.status === 'ready' && config.readPrivateGatewayPath();
     if (remote && entry && entry.status === 'configured') {
       runtime = {
-        service: remoteStaff(remote.origin, remote.key),
+        service: remoteStaff(remote.origin, remote.signingKey),
         path: entry.value,
       };
     }
@@ -68,13 +68,13 @@ export function localStaffRuntime() {
 }
 
 export async function hasLocalOrigin() {
-  return (await headers()).get('host') === authorityHost;
+  return founderLoopbackOrigin((await headers()).get('host')) !== undefined;
 }
 
 export async function protectedStaff() {
   const local = localStaffRuntime();
   const request = await headers();
-  if (!local || request.get('host') !== authorityHost) return undefined;
+  if (!local || !founderLoopbackOrigin(request.get('host'))) return undefined;
   const token = (await cookies()).get(staffCookies.session)?.value;
   if (!token) return undefined;
   try {

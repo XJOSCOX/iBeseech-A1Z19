@@ -10,7 +10,8 @@ export function securityHeaders(development: boolean) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self'" + (development ? ' ws://127.0.0.1:3200' : ''),
+    "connect-src 'self'" +
+      (development ? ' ws://127.0.0.1:3200 ws://localhost:3200' : ''),
   ];
   return [
     { key: 'Content-Security-Policy', value: directives.join('; ') },

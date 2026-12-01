@@ -36,7 +36,9 @@ const adminFields = [
   'ADMIN_SESSION_IDLE_TIMEOUT_SECONDS',
   'ADMIN_SESSION_MAX_DURATION_SECONDS',
   'STAFF_API_BACKEND_URL',
-  'STAFF_API_TRANSPORT_KEY',
+  'STAFF_API_CLIENT_ID',
+  'STAFF_API_SIGNING_KEY_ID',
+  'STAFF_API_SIGNING_KEY',
 ];
 const adminSettings = Object.fromEntries(
   adminFields.flatMap((key) => {
