@@ -1,6 +1,6 @@
 # P6.1 Dynamic Onboarding Management
 
-**Registered for owner roadmap review under D220.** The four planned tasks run in order after P6 acceptance under D246 and before P7. P6 closure was pushed at `3ab66968bcd6ff1d3806200e734b7307388ce4d3`. Each task requires explicit implementation authorization. Publication and external activation retain their own approval boundaries. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Task Register](Tasks/TASK_REGISTER.md)
+**Authorized under D247.** T001 through T004 retain their order and scope. D251 inserts [P6.1-T000 Administration Center Foundation](Tasks/P6.1-T000.md) before further onboarding implementation. The existing T001 draft is preserved. P6 closure was pushed at `3ab66968bcd6ff1d3806200e734b7307388ce4d3`. Publication and external activation retain their own approval boundaries. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Task Register](Tasks/TASK_REGISTER.md)
 
 ## Outcome
 

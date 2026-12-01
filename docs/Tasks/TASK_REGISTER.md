@@ -7,15 +7,15 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Metric | Actual count |
 |---|---:|
 | Planned tasks | 4 |
-| Approved tasks | 0 |
-| Active tasks | 0 |
-| Active task groups | 0 |
+| Approved tasks | 3 |
+| Active tasks | 2 |
+| Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 53 |
 
-Overall task completion is **98%** (50 of 51 registered tasks). P4 is 100% complete with eleven in-scope tasks completed and two deferred under D194 and D196. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 and P4-T009 are deferred and unregistered. D196 closed the D195 group after individual acceptance of T010 and T011. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Overall task completion is **85%** (53 of 62 registered tasks). P4 is 100% complete with eleven in-scope tasks completed and two deferred under D194 and D196. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 and P4-T009 are deferred and unregistered. D196 closed the D195 group after individual acceptance of T010 and T011. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -81,10 +81,15 @@ Overall task completion is **98%** (50 of 51 registered tasks). P4 is 100% compl
 
 | P6 | Consolidated rollout correction | P6-T006A | Worldwide Location and Rollout Preparation | 6A | Group C closure pushed at bcc3127 | Completed | [Task](Completed/P6-T006A.md) | D225–D227, D243–D246 | Backend 1486eed, Android 1ec1be3, rollout record e4de2ca | Physical Android profile completion confirmed. Hosted Build 5 ready and 24 migration checksums verified. Local evidence recorded. | ChatGPT recommended acceptance of the later implementation diffs, with no blocking findings in the reviewed scope. | Explicit conditional closure under D246, gates satisfied | 2026-12-01 | Restricted Development scope accepted. Public activation and discovery remain separately gated. |
 
-| P6.1 | Dynamic Onboarding Management | P6.1-T001 | Dynamic onboarding configuration and database foundation | 1 | D246 P6 closure and roadmap approval | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t001-dynamic-onboarding-configuration-and-database-foundation) | D220 planning only | Pending | Planned | Pending | Pending | — | Versioned effective configuration and protected database foundation. Separate implementation authorization required. |
-| P6.1 | Dynamic Onboarding Management | P6.1-T002 | Founder Center onboarding management | 2 | Accepted P6.1-T001 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t002-founder-center-onboarding-management) | D220 planning only | Pending | Planned | Pending | Pending | — | Scoped draft editing, preview and publication controls. Separate implementation authorization required. |
-| P6.1 | Dynamic Onboarding Management | P6.1-T003 | Dynamic Android onboarding integration | 3 | Accepted P6.1-T002 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t003-dynamic-android-onboarding-integration) | D220 planning only | Pending | Planned | Pending | Pending | — | Android consumes compatible runtime policy and preserves drafts. Separate implementation authorization required. |
-| P6.1 | Dynamic Onboarding Management | P6.1-T004 | Integrated validation, publication and rollback | 4 | Accepted P6.1-T003 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t004-integrated-validation-publication-and-rollback) | D220 planning only | Pending | Planned | Pending | Pending | — | End-to-end publication, rollback and cohort validation. Separate implementation authorization required. |
+| P6.1 | Administration Center Foundation | P6.1-T000A | Hosted staff API and secure client authentication | 0.1 | D249 and D250 | Awaiting independent review | [Task](In%20Progress/P6.1-T000A.md) | D251 | `8bc7ff8` · `8ba45c2` | 26 migrations, cross-session replay, server transport and browser checks passed | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Administration Center Foundation | P6.1-T000B | Staff registration and cryptographic authorization codes | 0.2 | Local evidence for T000A | In Progress | [Task](In%20Progress/P6.1-T000B.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Administration Center Foundation | P6.1-T000C | Staff profile, authentication, MFA and recovery | 0.3 | Validated T000B | Approved | [Task](Backlog/P6.1-T000C.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Administration Center Foundation | P6.1-T000D | Administration Center redesign and role-aware navigation | 0.4 | Validated T000C | Approved | [Task](Backlog/P6.1-T000D.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Administration Center Foundation | P6.1-T000E | Integrated security validation and deployment preparation | 0.5 | Validated T000D | Approved | [Task](Backlog/P6.1-T000E.md) | D251 | Pending | Pending | Pending | Pending | — | Hosted activation remains separate. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T001 | Dynamic onboarding configuration and database foundation | 1 | D246 P6 closure and roadmap approval | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t001-dynamic-onboarding-configuration-and-database-foundation) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Versioned effective configuration and protected database foundation. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T002 | Founder Center onboarding management | 2 | Accepted P6.1-T001 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t002-founder-center-onboarding-management) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Scoped draft editing, preview and publication controls. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T003 | Dynamic Android onboarding integration | 3 | Accepted P6.1-T002 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t003-dynamic-android-onboarding-integration) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Android consumes compatible runtime policy and preserves drafts. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T004 | Integrated validation, publication and rollback | 4 | Accepted P6.1-T003 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t004-integrated-validation-publication-and-rollback) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | End-to-end publication, rollback and cohort validation. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 
