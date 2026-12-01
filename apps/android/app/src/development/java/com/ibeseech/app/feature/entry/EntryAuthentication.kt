@@ -2,8 +2,12 @@ package com.ibeseech.app.feature.entry
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -666,22 +670,33 @@ internal fun LoginPreview(
                         textAlign = TextAlign.Center,
                     )
                     if (onboarding != null) {
+                        val arrowInteraction = remember { MutableInteractionSource() }
+                        val pressed by arrowInteraction.collectIsPressedAsState()
+                        val arrowScale by animateFloatAsState(
+                            targetValue = if (pressed) 0.94f else 1f,
+                            animationSpec = tween(durationMillis = DesignTokens.MOTION_MILLIS / 2),
+                            label = "onboarding arrow press",
+                        )
                         Button(
                             onClick = { openOnboarding = true },
                             modifier =
                                 Modifier
                                     .align(Alignment.CenterHorizontally)
-                                    .padding(top = DesignTokens.compact)
+                                    .padding(top = 40.dp)
                                     .size(64.dp)
-                                    .testTag("entry-continue-onboarding"),
+                                    .graphicsLayer {
+                                        scaleX = arrowScale
+                                        scaleY = arrowScale
+                                    }.testTag("entry-continue-onboarding"),
                             enabled = !busy,
+                            interactionSource = arrowInteraction,
                             shape = CircleShape,
                             contentPadding = PaddingValues(0.dp),
                         ) {
                             Icon(
-                                painterResource(R.drawable.entry_arrow_back),
+                                painterResource(R.drawable.entry_chevron_end),
                                 contentDescription = stringResource(R.string.onboarding_continue),
-                                modifier = Modifier.size(DesignTokens.iconSize).rotate(180f),
+                                modifier = Modifier.size(DesignTokens.iconSize),
                             )
                         }
                     }
