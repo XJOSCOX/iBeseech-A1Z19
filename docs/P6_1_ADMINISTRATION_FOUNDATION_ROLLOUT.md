@@ -67,8 +67,23 @@ The owner authorized the seven exact migrations and staff database provisioning 
 - At 2026-12-01 15:06:58 CST, a consistent, read-only snapshot verified the 24-entry applied ledger and seven pending Git checksums. The Windows current-user encrypted archive has SHA-256 `24fd9a813c20dac00faf4a9e2d33e1ae62cd0a9bf165a4f5f32233d696fe0f3e` and is retained in the ignored private rollout directory. Its decryption round trip, isolated PostgreSQL/PostGIS restore, preserved ledger and row fingerprints passed. The restored fixture ran all seven exact migrations successfully. The dump is scoped to the application schema and excluded provider schemas and transient unlogged location data.
 - Prisma 7.10.1 reported exactly seven pending migrations before the write. The dedicated migration login applied entries 25–31 from 15:09:03 to 15:09:11 CST in one Prisma deployment. Final status exited 0 with no pending migrations or Prisma errors. All 31 ledger checksums matched the exact Git blobs, with one applied step each and no failed or rolled-back entries.
 - The snapshot recorded two member accounts, two provider associations, two member profiles, two onboarding drafts, two dating preference records, 99 onboarding writes, 12 member sessions, 13 media records, 13 media attempts, six legal receipts and three legal policy references. The final comparison matched every protected row fingerprint checked across accounts, provider identities, receipts, sessions, profiles, answers, preferences, media and media attempts. The capacity configuration retained an effective ceiling of two.
-- The pre-login privilege check confirmed that the hosted staff role has no application table or column privileges and can execute only `ibeseech.staff_database_command(text,text)`. It retains no membership in the member or migration roles. The database administrator must complete the interactive staff password and LOGIN step before proof-key installation and signed login verification.
-- The ignored local Render profile has `ADMIN_GATEWAY_ENABLED=true` and the exact Build 6 SHA staged. The remaining values, including `LIMIT_USER=2`, invitation-only registration and the approved capacity limits, were verified unchanged. Import and deployment wait for completed staff database verification and remain owner actions. No Render dashboard settings changed.
+- The pre-login privilege check confirmed that the hosted staff role has no application table or column privileges and can execute only `ibeseech.staff_database_command(text,text)`. It retains no membership in the member or migration roles. The owner subsequently completed the interactive staff password and LOGIN step. The hosted postflight below verified that boundary with the actual login.
+- The ignored local Render profile has `ADMIN_GATEWAY_ENABLED=true` and the exact Build 6 SHA staged. The remaining values, including `LIMIT_USER=2`, invitation-only registration and the approved capacity limits, were verified unchanged. Import and deployment remain owner actions. No Render dashboard settings changed.
+
+## Hosted staff database postflight
+
+On 2026-12-01, after the owner enabled the login, the reviewed installer at the Build 6 candidate installed and verified the Development proof key through the dedicated migration login. The staged staff credentials authenticated through the pinned TLS pooler as `ibeseech_staff_runtime`.
+
+| Check | Hosted result |
+| --- | --- |
+| Signed command | Returned `invite_only` from the staff dispatcher. |
+| Unsigned, tampered and replayed commands | All rejected. |
+| Staff privilege boundary | The dispatcher is the only callable application routine. The staff role has schema USAGE without CREATE, no application table or column grants, and no membership in the member or migration roles. Direct reads of the member and staff tables and execution of the former staff function were denied. |
+| Member privilege boundary | The existing member runtime login authenticated and was denied execution of the staff dispatcher even for a signed command. Its registration policy query succeeded and confirmed that capacity was full. The configured member limit remains two. |
+| Existing application | The Render service still reported Version 1, Build 5 at `1486eed6f91743de55749c7b6b19d32b6e6dd1c0`. Readiness and member authentication availability returned HTTP 200, and email sign-in remained available. Authenticated member journeys were outside this postflight. [Version](https://ibeseech-api-dev.onrender.com/version) · [Readiness](https://ibeseech-api-dev.onrender.com/health/ready) · [Member authentication availability](https://ibeseech-api-dev.onrender.com/auth/availability) |
+| Migration ledger and member records | All 31 entries matched the exact candidate checksums. No pending or failed migrations were recorded. The ten protected table fingerprints still matched the pre-rollout snapshot. |
+
+The database, staff credential and staged profile checks passed for Version 1, Build 6. Render deployment and Build 6 application-level validation remain pending. T000 stays open, and T001–T004 remain paused.
 
 ## Hosted staff database credential provisioning
 
@@ -84,11 +99,11 @@ $env:NODE_EXTRA_CA_CERTS = (Resolve-Path -LiteralPath '<approved local Supabase 
 node --env-file=.env --env-file=.env.render database/dist/src/staff-install-database-key.js
 ```
 
-4. Verify the staff login through the reviewed API after activation. Verify its schema privileges, a successful signed command and denied unsigned, replayed and member-credential requests without recording credentials. Confirm the existing member runtime and migration users still connect independently.
+4. Before activation, verify the staff login and database privileges, signed dispatch, and denial of unsigned, replayed and member-role requests. Verify the live Build 6 staff API after activation, including authenticated staff and member journeys.
 
 ## Existing Render service
 
-The ignored Render profile stages the authorized Build 6 settings. Wait for staff database provisioning and verification before importing the profile. Keep Auto-Deploy Off and edit only the existing entries or listed new entries in `ibeseech-api-dev`. Choose **Save only** before the separate manual deployment. Keep the guarded Build Command, the existing `/health/ready` check, and the existing single-line FFmpeg and FFprobe Start Command. [Guarded build](RENDER_DEVELOPMENT_SETUP.md#settings-and-certificate) Â· [Single-line startup command](P6_DEVELOPMENT_PREFLIGHT.md#ffmpeg-and-ffprobe)
+The ignored Render profile stages the authorized Build 6 settings. Staff database provisioning and verification are complete. Keep Auto-Deploy Off and edit only the existing entries or listed new entries in `ibeseech-api-dev`. Choose **Save only** before the separate manual deployment. Keep the guarded Build Command, the existing `/health/ready` check, and the existing single-line FFmpeg and FFprobe Start Command. [Guarded build](RENDER_DEVELOPMENT_SETUP.md#settings-and-certificate) Â· [Single-line startup command](P6_DEVELOPMENT_PREFLIGHT.md#ffmpeg-and-ffprobe)
 
 | Setting | Approved rollout target |
 | --- | --- |
