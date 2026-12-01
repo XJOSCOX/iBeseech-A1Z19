@@ -1,0 +1,104 @@
+package com.ibeseech.app
+
+import com.ibeseech.app.feature.entry.AuthException
+import com.ibeseech.app.feature.entry.AuthFailure
+import com.ibeseech.app.feature.entry.OnboardingDraft
+import com.ibeseech.app.feature.entry.OnboardingEditor
+import com.ibeseech.app.feature.entry.OnboardingField
+import com.ibeseech.app.feature.entry.OnboardingMutation
+import com.ibeseech.app.feature.entry.OnboardingProgress
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class OnboardingEditorTest {
+    @Test
+    fun savesResumesAndAllowsOptionalSkipAndBack() =
+        runBlocking {
+            val server = DraftServer()
+            val first = OnboardingEditor(server::exchange)
+            first.resume()
+            assertFalse(first.validText)
+            first.edit("Synthetic")
+            first.save(move = 1)
+            assertEquals("religion", first.field?.key)
+            first.back()
+            assertEquals("Synthetic", first.text)
+            val anotherDevice = OnboardingEditor(server::exchange)
+            anotherDevice.resume()
+            assertEquals("religion", anotherDevice.field?.key)
+            anotherDevice.save(move = 1, skip = true)
+            assertNull(anotherDevice.field)
+            assertEquals(2, anotherDevice.draft?.progress?.answered)
+            assertFalse(checkNotNull(anotherDevice.draft).progress.discoveryEligible)
+        }
+
+    @Test
+    fun lostResponseResendsTheSameOperationAndRecoversTheServerDraft() =
+        runBlocking {
+            val server = DraftServer()
+            val editor = OnboardingEditor(server::exchange)
+            editor.resume()
+            editor.edit("Synthetic")
+            server.dropNextReply = true
+            editor.save(move = 1)
+            assertTrue(editor.retryPending)
+            assertEquals(AuthFailure.Network, editor.failure)
+            editor.resume()
+            assertFalse(editor.retryPending)
+            assertEquals(1, editor.draft?.revision)
+            assertEquals("religion", editor.field?.key)
+            assertEquals(server.sent[0], server.sent[1])
+        }
+
+    @Test
+    fun reconnectReloadsAfterOfflineStartAndConflictDoesNotOverwriteAnotherDevice() =
+        runBlocking {
+            val server = DraftServer()
+            server.offline = true
+            val first = OnboardingEditor(server::exchange)
+            first.resume()
+            assertNull(first.draft)
+            server.offline = false
+            first.resume()
+            val second = OnboardingEditor(server::exchange)
+            second.resume()
+            first.edit("First device")
+            first.save(move = 1)
+            second.edit("Second device")
+            second.save(move = 1)
+            assertEquals(AuthFailure.Conflict, second.failure)
+            assertEquals("First device", second.draft?.answers?.get("firstName"))
+            assertFalse(second.retryPending)
+        }
+
+    private class DraftServer {
+        private val fields = listOf(OnboardingField("firstName", 80, true), OnboardingField("religion", 100, false))
+        private val answers = mutableMapOf<String, String?>()
+        private val applied = mutableSetOf<String>()
+        val sent = mutableListOf<OnboardingMutation>()
+        var dropNextReply = false
+        var offline = false
+
+        fun exchange(mutation: OnboardingMutation?): OnboardingDraft {
+            if (offline) throw AuthException(AuthFailure.Network)
+            if (mutation != null) {
+                sent += mutation
+                if (mutation.operationId !in applied) {
+                    if (mutation.revision != applied.size) throw AuthException(AuthFailure.Conflict)
+                    answers[mutation.field] = mutation.value
+                    applied += mutation.operationId
+                }
+                if (dropNextReply) {
+                    dropNextReply = false
+                    throw AuthException(AuthFailure.Network)
+                }
+            }
+            val next = fields.firstOrNull { it.key !in answers }?.key
+            return OnboardingDraft(1, applied.size, fields, answers.toMap(), OnboardingProgress(answers.size, fields.size, next, false))
+        }
+    }
+}

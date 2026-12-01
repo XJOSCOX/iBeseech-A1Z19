@@ -126,10 +126,16 @@ private fun EntryGraph(
     }
 
     LaunchedEffect(completed, destination) {
-        if (completed && destination?.hasRoute<Welcome>() == true) {
-            controller.replaceEntry(Login)
-        } else if (!completed && (destination?.hasRoute<Login>() == true || destination?.hasRoute<DashboardPreview>() == true)) {
-            controller.replaceEntry(Welcome)
+        withContext(Dispatchers.Main.immediate) {
+            val activeDestination = controller.currentDestination
+            if (completed && activeDestination?.hasRoute<Welcome>() == true) {
+                controller.replaceEntry(Login)
+            } else if (
+                !completed &&
+                (activeDestination?.hasRoute<Login>() == true || activeDestination?.hasRoute<DashboardPreview>() == true)
+            ) {
+                controller.replaceEntry(Welcome)
+            }
         }
     }
 

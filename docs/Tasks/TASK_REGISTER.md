@@ -11,7 +11,7 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 | Active tasks | 2 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 2 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 46 |
 
@@ -73,7 +73,7 @@ Overall task completion is **96%** (46 of 48 registered tasks). P4 is 100% compl
 | P5 | Android authentication | P5-T005 | Android Authorization and Authentication | 5 | D208 verified closure | Completed | [Task](Completed/P5-T005.md) | D209 | Android auth and session recovery | 79 JVM checks, 31 emulator checks, eight locales, lint and ktlint | Documentation review at 1195b26 | Explicit, D210 | 2026-11-30 | Physical-device evidence remains separate. |
 | P5 | Integrated evidence | P5-T006 | Integrated Validation and Acceptance Evidence | 6 | Passing T005 validation | Completed | [Task](Completed/P5-T006.md) | D209 | Integrated validation and deployment plan | 131 P4, 11 T001, 22 database/browser, 2 Founder unit, 79 JVM, 31 emulator and 2 separate-process custody checks | Documentation review at 1195b26 | Explicit, D210 | 2026-11-30 | Hosted gates remain open. P6 remains unregistered. |
 | P6 | Profile foundation | P6-T001 | Private Profile and Release Identification | 1 | D214 roadmap approval | Awaiting Review | [Task](In%20Progress/P6-T001.md) | D215 | Private drafts, eligibility and version endpoint | 135 backend, 23 database/browser and 11 authorization checks passed | Pending | Pending | — | T002 prerequisite passed. |
-| P6 | Android onboarding | P6-T002 | Android Resumable Onboarding | 2 | Passing T001 validation | Waiting on T001 | [Task](In%20Progress/P6-T002.md) | D215 | Android onboarding integration | Pending | Pending | Pending | — | Later groups remain unregistered. |
+| P6 | Android onboarding | P6-T002 | Android Resumable Onboarding | 2 | Passing T001 validation | Awaiting Review | [Task](In%20Progress/P6-T002.md) | D215 | Android onboarding integration | 82 JVM and 32 emulator tests passed. Lint and ktlint passed. | Pending | Pending | — | Later groups remain unregistered. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 

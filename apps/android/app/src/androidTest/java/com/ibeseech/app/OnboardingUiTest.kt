@@ -1,0 +1,58 @@
+package com.ibeseech.app
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
+import com.ibeseech.app.core.localization.AppLanguage
+import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.feature.entry.OnboardingDraft
+import com.ibeseech.app.feature.entry.OnboardingEditor
+import com.ibeseech.app.feature.entry.OnboardingField
+import com.ibeseech.app.feature.entry.OnboardingProgress
+import com.ibeseech.app.feature.entry.OnboardingScreen
+import org.junit.Rule
+import org.junit.Test
+
+class OnboardingUiTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun requiredFieldAutosavesOptionalFieldSkipsAndFutureStagesStayPending() {
+        val fields = listOf(OnboardingField("firstName", 80, true), OnboardingField("religion", 100, false))
+        val answers = mutableMapOf<String, String?>()
+        val editor =
+            OnboardingEditor { mutation ->
+                if (mutation != null) answers[mutation.field] = mutation.value
+                val next = fields.firstOrNull { it.key !in answers }?.key
+                OnboardingDraft(1, answers.size, fields, answers.toMap(), OnboardingProgress(answers.size, fields.size, next, false))
+            }
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme(dark = true) {
+                    OnboardingScreen(editor, onExit = {}, onRecheck = {})
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
+        compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
+        compose.onNodeWithTag("onboarding-skip").assertDoesNotExist()
+        compose.onNode(hasSetTextAction() and hasText("First name")).performTextReplacement("Synthetic")
+        compose.waitUntil(10_000) { editor.draft?.revision == 1 }
+        compose.onNodeWithTag("onboarding-next").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-skip") }
+        compose.onNodeWithTag("onboarding-skip").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10_000) { editor.draft?.revision == 2 && editor.field == null }
+        compose.onNodeWithText("Your answers are saved").assertExists()
+        compose.onNodeWithText("Dating location, profile photos, verification and final review still need to be completed.").assertExists()
+        compose.onNodeWithTag("onboarding-back").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("onboarding-skip").assertExists()
+    }
+}

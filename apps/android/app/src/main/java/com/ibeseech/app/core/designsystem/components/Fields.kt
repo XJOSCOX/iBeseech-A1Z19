@@ -42,8 +42,19 @@ internal fun FoundationTextField(
     shape: Shape = MaterialTheme.shapes.medium,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     autofill: ContentType? = null,
+    multiline: Boolean = false,
 ) {
-    FoundationField(value, onChange, label, enabled, error, shape, keyboardOptions = keyboardOptions, autofill = autofill)
+    FoundationField(
+        value,
+        onChange,
+        label,
+        enabled,
+        error,
+        shape,
+        keyboardOptions = keyboardOptions,
+        autofill = autofill,
+        multiline = multiline,
+    )
 }
 
 @Composable
@@ -107,6 +118,7 @@ private fun FoundationField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     autofill: ContentType? = null,
+    multiline: Boolean = false,
     action: (@Composable () -> Unit)? = null,
 ) {
     val disabled = LocalFeedbackColors.current.disabledText
@@ -121,7 +133,8 @@ private fun FoundationField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = transformation,
-        singleLine = true,
+        singleLine = !multiline,
+        minLines = if (multiline) 4 else 1,
         shape = shape,
         modifier =
             Modifier.fillMaxWidth().sizeIn(minHeight = DesignTokens.touchTarget).semantics {

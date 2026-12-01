@@ -131,6 +131,7 @@ internal enum class AuthFailure {
     Invalid,
     Denied,
     InvalidCredentials,
+    AgeRequired,
     SessionEnded,
     Closed,
     Capacity,
@@ -162,6 +163,13 @@ internal interface EntryAuthApi {
     ): SessionCredentials
 
     fun restore(access: String): ActiveSession
+
+    fun onboarding(access: String): OnboardingDraft = throw AuthException(AuthFailure.Unavailable)
+
+    fun saveOnboarding(
+        access: String,
+        mutation: OnboardingMutation,
+    ): OnboardingDraft = throw AuthException(AuthFailure.Unavailable)
 
     fun checkRefreshReadiness()
 
@@ -235,6 +243,13 @@ internal class HttpEntryAuthApi(
     ): SessionCredentials = decode(request("password", json.encodeToString(mapOf("email" to address, "password" to password))))
 
     override fun restore(access: String): ActiveSession = decode(request("session/restore", access = access, emptyPost = true))
+
+    override fun onboarding(access: String): OnboardingDraft = decode(request("onboarding", access = access))
+
+    override fun saveOnboarding(
+        access: String,
+        mutation: OnboardingMutation,
+    ): OnboardingDraft = decode(request("onboarding", body = json.encodeToString(mutation), access = access))
 
     override fun checkRefreshReadiness() {
         try {
@@ -337,6 +352,8 @@ internal class HttpEntryAuthApi(
         val rateLimited = status == 429 && matches("RATE_LIMIT_EXCEEDED")
         val reason =
             when {
+                path == "onboarding" && status == 400 && matches("ONBOARDING_AGE_REQUIRED") -> AuthFailure.AgeRequired
+                path == "onboarding" && status == 400 && matches("VALIDATION_FAILED") -> AuthFailure.Invalid
                 status == 401 && matches("AUTHENTICATION_REQUIRED") && path == "password" -> AuthFailure.InvalidCredentials
                 status == 401 && matches("AUTHENTICATION_REQUIRED") -> AuthFailure.Denied
                 registration && status == 403 && matches("REGISTRATION_UNAVAILABLE") -> AuthFailure.Closed

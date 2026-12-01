@@ -89,6 +89,7 @@ class ApprovedRegistrationUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-create") }
         compose.clickEntry("entry-create")
         for ((requirement, _, _) in documents) {
+            compose.waitUntil(10_000) { compose.hasEntryNode("registration-policy-notice") }
             compose.onNodeWithTag("registration-policy-notice").performFirstLinkClick {
                 (it.item as? LinkAnnotation.Clickable)?.tag == requirement.policyId
             }

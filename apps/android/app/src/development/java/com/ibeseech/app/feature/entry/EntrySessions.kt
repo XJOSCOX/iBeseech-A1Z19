@@ -156,6 +156,25 @@ internal class EntrySessions(
             }
         }
 
+    suspend fun onboarding(mutation: OnboardingMutation? = null): OnboardingDraft =
+        serialized {
+            val stored = storage.read() ?: throw AuthException(AuthFailure.SessionEnded)
+            val credentials =
+                try {
+                    current(stored)
+                } catch (failure: AuthException) {
+                    if (failure.reason == AuthFailure.Denied) {
+                        storage.clear()
+                        throw AuthException(AuthFailure.SessionEnded)
+                    }
+                    throw failure
+                }
+            val result =
+                if (mutation == null) api.onboarding(credentials.accessToken) else api.saveOnboarding(credentials.accessToken, mutation)
+            if (!result.valid()) throw AuthException(AuthFailure.Unavailable)
+            result
+        }
+
     private fun current(credentials: SessionCredentials): SessionCredentials {
         val now = Instant.now()
         if (Instant.parse(credentials.sessionExpiresAt) <= now) throw AuthException(AuthFailure.Denied)

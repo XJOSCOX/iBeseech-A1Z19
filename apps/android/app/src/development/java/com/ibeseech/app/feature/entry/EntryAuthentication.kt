@@ -83,6 +83,8 @@ internal fun LoginPreview(
     var showHelp by rememberSaveable { mutableStateOf(false) }
     var confirmAll by remember { mutableStateOf(false) }
     var routing by remember { mutableStateOf<AccountRouting?>(null) }
+    var sessionId by remember { mutableStateOf<String?>(null) }
+    var openOnboarding by remember { mutableStateOf(true) }
     var legalAttempt by remember { mutableIntStateOf(0) }
     var loadedPolicies by remember { mutableStateOf<List<RegistrationPolicy>>(emptyList()) }
     var legalError by remember { mutableStateOf<AuthFailure?>(null) }
@@ -94,6 +96,17 @@ internal fun LoginPreview(
     val keyboard = LocalSoftwareKeyboardController.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
+    val onboarding =
+        remember(sessions, sessionId) {
+            if (sessions != null && sessionId != null) OnboardingEditor(sessions::onboarding) else null
+        }
+
+    fun verified(session: ActiveSession) {
+        if (sessionId != session.sessionId) openOnboarding = true
+        sessionId = session.sessionId
+        routing = session.routing
+        step = LoginStep.Verified
+    }
 
     ObserveSessionConnection(enabled = sessions != null) {
         if (!busy && !restoring && (step == LoginStep.Verified || restoreFailure?.canCheckAgain() == true)) {
@@ -116,14 +129,18 @@ internal fun LoginPreview(
             routing = session?.routing
             restoreFailure = null
             if (session != null) {
-                step = LoginStep.Verified
+                verified(session)
             } else if (step == LoginStep.Verified) {
+                sessionId = null
                 step = LoginStep.Methods
             }
         } catch (failure: AuthException) {
             routing = null
             restoreFailure = failure.reason
-            if (failure.reason == AuthFailure.SessionEnded) step = LoginStep.Methods
+            if (failure.reason == AuthFailure.SessionEnded) {
+                sessionId = null
+                step = LoginStep.Methods
+            }
         } finally {
             restoring = false
         }
@@ -230,6 +247,8 @@ internal fun LoginPreview(
     fun signOut(all: Boolean) {
         submit {
             val confirmed = sessions?.signOut(all) == true
+            sessionId = null
+            routing = null
             logoutError = !confirmed
             restoreFailure = null
             clearInput()
@@ -259,6 +278,18 @@ internal fun LoginPreview(
         LegalViewer(id, library, authorizedPolicy = loadedPolicies.firstOrNull { it.id == id }?.document) {
             openDocument = null
         }
+        return
+    }
+    if (step == LoginStep.Verified && routing == AccountRouting.Onboarding && openOnboarding && onboarding != null) {
+        OnboardingScreen(
+            onboarding,
+            onExit = { openOnboarding = false },
+            onRecheck = {
+                restoring = true
+                restoreAttempt++
+            },
+            scope = scope,
+        )
         return
     }
     when (step) {
@@ -361,8 +392,7 @@ internal fun LoginPreview(
                     val signInEmail = email.trim()
                     val signInPassword = password
                     try {
-                        routing = requireNotNull(sessions).signIn(signInEmail, signInPassword).routing
-                        step = LoginStep.Verified
+                        verified(requireNotNull(sessions).signIn(signInEmail, signInPassword))
                     } finally {
                         clearInput()
                     }
@@ -541,6 +571,9 @@ internal fun LoginPreview(
                         AccountRouting.Member, null -> R.string.auth_member_limited
                     }
                 AuthFormHeading(R.string.auth_verified, stringResource(message))
+                if (routing == AccountRouting.Onboarding && onboarding != null) {
+                    FoundationTextButton(stringResource(R.string.onboarding_continue), { openOnboarding = true }, enabled = !busy)
+                }
                 FoundationTextButton(stringResource(R.string.auth_sign_out), { signOut(false) }, enabled = !busy)
                 FoundationTextButton(stringResource(R.string.auth_sign_out_all), { confirmAll = true }, enabled = !busy)
                 error?.let { AuthMessage(it) }

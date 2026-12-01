@@ -1,0 +1,243 @@
+package com.ibeseech.app.feature.entry
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationTextButton
+import com.ibeseech.app.core.designsystem.components.FoundationTextField
+import com.ibeseech.app.core.designsystem.components.LoadingIndicator
+import com.ibeseech.app.core.designsystem.components.PrimaryButton
+import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+internal val onboardingFieldLabels =
+    mapOf(
+        "firstName" to R.string.onboarding_first_name,
+        "sex" to R.string.onboarding_sex,
+        "birthDate" to R.string.onboarding_birth_date,
+        "datingPreference" to R.string.onboarding_dating_preference,
+        "religion" to R.string.onboarding_religion,
+        "relationshipIntentions" to R.string.onboarding_intentions,
+        "educationLevel" to R.string.onboarding_education,
+        "school" to R.string.onboarding_school,
+        "occupation" to R.string.onboarding_occupation,
+        "smoking" to R.string.onboarding_smoking,
+        "drinking" to R.string.onboarding_drinking,
+        "relationshipStructure" to R.string.onboarding_structure,
+        "height" to R.string.onboarding_height,
+        "children" to R.string.onboarding_children,
+        "familyPlans" to R.string.onboarding_family_plans,
+        "languages" to R.string.onboarding_languages,
+        "interests" to R.string.onboarding_interests,
+        "biography" to R.string.onboarding_biography,
+        "prompt1" to R.string.onboarding_prompt,
+        "prompt2" to R.string.onboarding_prompt,
+        "prompt3" to R.string.onboarding_prompt,
+        "prompt4" to R.string.onboarding_prompt,
+        "prompt5" to R.string.onboarding_prompt,
+        "preferredAgeRange" to R.string.onboarding_age_range,
+        "preferredDistance" to R.string.onboarding_distance,
+    )
+
+internal val onboardingChoiceLabels =
+    mapOf(
+        "men" to R.string.onboarding_men,
+        "women" to R.string.onboarding_women,
+        "both" to R.string.onboarding_both,
+        "marriage" to R.string.onboarding_marriage,
+        "life_partner" to R.string.onboarding_life_partner,
+        "long_term" to R.string.onboarding_long_term,
+        "short_term" to R.string.onboarding_short_term,
+        "casual" to R.string.onboarding_casual,
+        "friendship" to R.string.onboarding_friendship,
+        "exploring" to R.string.onboarding_exploring,
+        "undecided" to R.string.onboarding_undecided,
+        "monogamous" to R.string.onboarding_monogamous,
+        "non_monogamous" to R.string.onboarding_non_monogamous,
+        "open" to R.string.onboarding_open,
+        "polyamorous" to R.string.onboarding_polyamorous,
+    )
+
+@Composable
+internal fun OnboardingScreen(
+    editor: OnboardingEditor,
+    onExit: () -> Unit,
+    onRecheck: () -> Unit,
+    scope: CoroutineScope = rememberCoroutineScope(),
+) {
+    val draft = editor.draft
+    val field = editor.field
+    val failure = editor.failure
+    val editable = !editor.busy && !editor.retryPending
+    val canAdvance = editable && editor.validText && failure != AuthFailure.AgeRequired && failure != AuthFailure.Invalid
+    LaunchedEffect(editor) { scope.launch { editor.resume() } }
+    LaunchedEffect(editor, field, editor.text, editable, failure) {
+        if (field != null && editable && failure == null && editor.validText && editor.dirty) {
+            delay(900)
+            scope.launch { editor.save() }
+        }
+    }
+
+    fun back() {
+        if (editor.busy) return
+        when {
+            editor.position == 0 || draft == null -> onExit()
+            editor.retryPending -> onExit()
+            editor.dirty && editor.validText && editor.failure == null -> scope.launch { editor.save(move = -1) }
+            else -> editor.back()
+        }
+    }
+
+    BackHandler(onBack = ::back)
+    EntryPanel(
+        modifier = Modifier.testTag("onboarding"),
+        header = { EntryBackToolbar(::back, "onboarding-back") },
+        showBackdrop = false,
+        footer =
+            if (field != null) {
+                {
+                    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                        PrimaryButton(
+                            stringResource(R.string.entry_login_next),
+                            { scope.launch { editor.save(move = 1) } },
+                            Modifier.fillMaxWidth().testTag("onboarding-next"),
+                            enabled = canAdvance,
+                            loading = editor.busy,
+                        )
+                        if (!field.required) {
+                            FoundationTextButton(
+                                stringResource(R.string.onboarding_skip),
+                                { scope.launch { editor.save(move = 1, skip = true) } },
+                                Modifier.fillMaxWidth().testTag("onboarding-skip"),
+                                enabled = editable,
+                            )
+                        }
+                    }
+                }
+            } else {
+                null
+            },
+    ) {
+        Text(
+            stringResource(R.string.onboarding_title),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        if (draft != null) {
+            val progress = draft.progress
+            LinearProgressIndicator(
+                progress = { progress.answered.toFloat() / progress.total },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(stringResource(R.string.onboarding_progress, progress.answered, progress.total))
+        }
+        if (failure != null) {
+            val message =
+                when (failure) {
+                    AuthFailure.AgeRequired -> R.string.onboarding_age_required
+                    AuthFailure.Invalid -> R.string.onboarding_invalid
+                    AuthFailure.Conflict -> R.string.onboarding_conflict
+                    AuthFailure.Denied, AuthFailure.SessionEnded -> R.string.onboarding_recheck
+                    AuthFailure.Timeout -> R.string.auth_timeout
+                    AuthFailure.Network -> R.string.auth_network
+                    AuthFailure.RateLimited -> R.string.auth_rate_limited
+                    else -> R.string.auth_unavailable
+                }
+            Text(
+                stringResource(message),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.error,
+            )
+            if (draft == null || editor.retryPending || failure == AuthFailure.Denied || failure == AuthFailure.SessionEnded) {
+                FoundationTextButton(stringResource(R.string.auth_retry), {
+                    if (failure == AuthFailure.Denied || failure == AuthFailure.SessionEnded) {
+                        onRecheck()
+                    } else {
+                        scope.launch { editor.retry() }
+                    }
+                })
+            }
+        } else if (editor.retryPending) {
+            Text(stringResource(R.string.onboarding_saving), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
+        when {
+            draft == null -> {
+                if (failure == null) LoadingIndicator()
+            }
+
+            field == null -> {
+                Text(stringResource(R.string.onboarding_pending_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.onboarding_pending_steps))
+                FoundationTextButton(stringResource(R.string.onboarding_account), onExit)
+            }
+
+            else -> {
+                OnboardingQuestion(field, editor.text, editable, editor::edit)
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingQuestion(
+    field: OnboardingField,
+    text: String,
+    enabled: Boolean,
+    onEdit: (String) -> Unit,
+) {
+    val label = checkNotNull(onboardingFieldLabels[field.key])
+    val promptNumber = field.key.removePrefix("prompt").toIntOrNull()
+    val title = if (promptNumber == null) stringResource(label) else stringResource(label, promptNumber)
+    val help =
+        when (field.key) {
+            "birthDate" -> R.string.onboarding_date_help
+            "sex" -> R.string.onboarding_sex_help
+            "preferredAgeRange" -> R.string.onboarding_age_range_help
+            else -> null
+        }
+    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(if (field.required) R.string.onboarding_required else R.string.onboarding_optional))
+    help?.let { Text(stringResource(it)) }
+    if (field.options.isEmpty()) {
+        FoundationTextField(
+            text,
+            onEdit,
+            title,
+            enabled = enabled,
+            error = if (text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
+            keyboardOptions = KeyboardOptions(keyboardType = if (field.key == "birthDate") KeyboardType.Ascii else KeyboardType.Text),
+            multiline = field.key == "biography" || promptNumber != null,
+        )
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+            for (option in field.options) {
+                FilterChip(
+                    selected = text == option,
+                    onClick = { onEdit(option) },
+                    label = { Text(stringResource(checkNotNull(onboardingChoiceLabels[option]))) },
+                    enabled = enabled,
+                )
+            }
+        }
+    }
+}
