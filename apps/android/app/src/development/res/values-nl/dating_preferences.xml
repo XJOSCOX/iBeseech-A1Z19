@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dating_preferences_title">Datingvoorkeuren</string>
+    <string name="dating_location_title">Datinglocatie</string>
+    <string name="dating_location_pending">Locatie wacht op goedkeuring.</string>
+    <string name="dating_location_explanation">Gebruik de geschatte locatie zolang dit scherm open is. Deze preview accepteert alleen gesimuleerde locaties.</string>
+    <string name="dating_location_empty">Geen stad geselecteerd.</string>
+    <string name="dating_location_selected">Huidige stad: %1$s</string>
+    <string name="dating_location_device">Apparaatlocatie gebruiken</string>
+    <string name="dating_location_refresh">Locatie vernieuwen</string>
+    <string name="dating_location_unavailable">Locatie niet beschikbaar. Kies hieronder een teststad.</string>
+    <string name="dating_location_manual">Kies een teststad</string>
+    <string name="dating_radius_title">Zoekstraal</string>
+    <string name="dating_radius_km">%1$d km</string>
+    <string name="dating_radius_mi">%1$d mi</string>
+    <string name="dating_radius_less">Verkleinen</string>
+    <string name="dating_radius_more">Vergroten</string>
+    <string name="dating_unit_mi">Mijl</string>
+    <string name="dating_unit_km">Kilometer</string>
+    <string name="dating_age_min">Minimumleeftijd</string>
+    <string name="dating_age_max">Maximumleeftijd</string>
+    <string name="dating_preference_flexible">Flexibel</string>
+</resources>

@@ -103,7 +103,12 @@ test(
         '-e',
         'POSTGRES_PASSWORD',
         '-d',
-        'postgres:17-alpine',
+        'public.ecr.aws/supabase/postgres:17.12.0.000',
+        'postgres',
+        '-c',
+        'shared_preload_libraries=',
+        '-c',
+        'listen_addresses=*',
       ],
       { env: { ...process.env, POSTGRES_PASSWORD: administratorPassword } },
     );
@@ -133,6 +138,19 @@ test(
       await ready(
         () => !!docker('pg_isready', '-h', '127.0.0.1', '-U', 'postgres'),
       );
+      // The cached Supabase image reserves extension provisioning for its admin.
+      // All roles and databases in this container are disposable fixture state.
+      docker(
+        'psql',
+        '-U',
+        'supabase_admin',
+        '-d',
+        'postgres',
+        '-v',
+        'ON_ERROR_STOP=1',
+        '-c',
+        'ALTER ROLE postgres SUPERUSER',
+      );
       const mapped = /^127\.0\.0\.1:(\d+)$/.exec(
         tools(['port', container, '5432/tcp']),
       );
@@ -161,6 +179,20 @@ test(
       CREATE DATABASE p5_upgrade_restore;
     `,
       );
+      const installPostgis = `
+      CREATE SCHEMA IF NOT EXISTS extensions;
+      CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA extensions;
+      GRANT USAGE ON SCHEMA extensions TO ibeseech_migrator;
+    `;
+      for (const target of [
+        database,
+        'staff_clean',
+        'staff_restore',
+        'p5_upgrade',
+        'p5_upgrade_restore',
+      ]) {
+        psql(target, installPostgis);
+      }
       const provision = `
       CREATE SCHEMA ibeseech AUTHORIZATION ibeseech_migrator;
       REVOKE ALL ON SCHEMA ibeseech FROM PUBLIC;
@@ -168,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 9);
+        assert.equal(migrations.length, 10);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -259,8 +291,7 @@ test(
           const before = psql(upgrade, existingData);
           psql(
             upgrade,
-            'SET ROLE ibeseech_migrator;\n' +
-              migrations.slice(3, -1).join('\n'),
+            'SET ROLE ibeseech_migrator;\n' + migrations.slice(3, 8).join('\n'),
           );
           psql(
             upgrade,
@@ -279,7 +310,10 @@ test(
             SELECT profile_id,'${legacyOperation}','${legacyFingerprint}',1 FROM seeded_draft;
             `,
           );
-          psql(upgrade, 'SET ROLE ibeseech_migrator;\n' + migrations.at(-1));
+          psql(
+            upgrade,
+            'SET ROLE ibeseech_migrator;\n' + migrations.slice(8).join('\n'),
+          );
           assert.equal(psql(upgrade, existingData), before);
           assert.equal(
             psql(
@@ -553,6 +587,240 @@ test(
             );
             await client.query('SET ROLE ibeseech_runtime');
             assert.equal((await call(one)).outcome, 'denied');
+          } finally {
+            await client.end();
+          }
+        },
+      );
+      await t.test(
+        'synthetic location and preference mutations preserve the private policy boundary',
+        async () => {
+          const client = new pg.Client({
+            host: '127.0.0.1',
+            port,
+            user: 'postgres',
+            password: administratorPassword,
+            database: 'p5_upgrade_restore',
+          });
+          await client.connect();
+          try {
+            // The fixture's sessions are marked local solely for synthetic location testing.
+            await client.query(`
+            UPDATE ibeseech.accounts SET lifecycle='ACTIVE',onboarding_completed_at=NULL;
+            UPDATE ibeseech.account_sessions SET environment='local';
+            UPDATE ibeseech.admission_policy SET environment='local';
+            INSERT INTO ibeseech.dating_city(code,label,center) VALUES
+              ('fixture-east','Fixture East',extensions.st_geogfromtext('POINT(0 0)')),
+              ('fixture-west','Fixture West',extensions.st_geogfromtext('POINT(-0.6 0)'));
+          `);
+            const {
+              rows: [one, two],
+            } = await client.query(
+              'SELECT id,account_id,access_digest FROM ibeseech.account_sessions ORDER BY id',
+            );
+            await client.query('SET ROLE ibeseech_runtime');
+            const call = async (
+              session,
+              field = null,
+              value = null,
+              revision = null,
+              operation = null,
+              account = session.account_id,
+              environment = 'local',
+            ) => {
+              const {
+                rows: [row],
+              } = await client.query(
+                'SELECT ibeseech.dating_preference_draft($1,$2,$3,$4,1,$5,$6,$7,$8) AS result',
+                [
+                  account,
+                  session.id,
+                  session.access_digest,
+                  environment,
+                  operation,
+                  revision,
+                  field,
+                  field ? JSON.stringify(value) : null,
+                ],
+              );
+              return row.result;
+            };
+            const initial = await call(one);
+            assert.equal(initial.outcome, 'ok');
+            assert.equal(initial.revision, 0);
+            assert.deepEqual(initial.policy, {
+              version: 1,
+              minMiles: 5,
+              maxMiles: 200,
+              stepMiles: 5,
+              defaultMiles: 25,
+              kilometresPerMile: 1.609344,
+              requiredModes: [
+                'datingPreference',
+                'relationshipIntentions',
+                'ageRange',
+                'radius',
+                'smoking',
+                'drinking',
+                'relationshipStructure',
+              ],
+              lifestyleFields: ['smoking', 'drinking', 'relationshipStructure'],
+              structureOptions: [
+                'monogamous',
+                'non_monogamous',
+                'open',
+                'polyamorous',
+                'undecided',
+              ],
+            });
+            assert.deepEqual(
+              initial.cities.map((city) => city.code),
+              ['fixture-east', 'fixture-west'],
+            );
+            assert.ok(
+              initial.cities.every((city) => Object.keys(city).length === 2),
+            );
+            assert.equal(initial.location, null);
+            assert.equal(
+              (await call(one, null, null, null, null, two.account_id)).outcome,
+              'denied',
+            );
+            await assert.rejects(
+              client.query('SELECT center FROM ibeseech.dating_city'),
+              { code: '42501' },
+            );
+            for (const [field, value] of [
+              ['radius', 0],
+              ['radius', 201],
+              ['radius', 27],
+              ['radius', 25.5],
+              ['unit', 'meters'],
+              ['ageRange', [17, 32]],
+              ['ageRange', [45, 35]],
+              ['modes', { verified: 'required' }],
+              ['modes', { smoking: 'required' }],
+              ['city', 'unapproved'],
+              [
+                'foreground',
+                {
+                  latitude: 0,
+                  longitude: 0,
+                  capturedAtMs: Date.now() - 901_000,
+                },
+              ],
+              [
+                'foreground',
+                { latitude: 0, longitude: 80, capturedAtMs: Date.now() },
+              ],
+              ['selectedDiscoveryLocation', 'fixture-east'],
+            ]) {
+              assert.equal(
+                (await call(one, field, value, 0, randomUUID())).outcome,
+                'invalid',
+                field,
+              );
+            }
+            const op = randomUUID();
+            const manual = await call(one, 'city', 'fixture-west', 0, op);
+            assert.equal(manual.outcome, 'ok');
+            assert.equal(manual.usableDatingLocation, true);
+            assert.equal(manual.discoveryEligible, false);
+            assert.deepEqual(manual.location, {
+              code: 'fixture-west',
+              label: 'Fixture West',
+              source: 'manual',
+            });
+            assert.deepEqual(
+              await call(one, 'city', 'fixture-west', 0, op),
+              manual,
+            );
+            assert.equal(
+              (await call(one, 'city', 'fixture-east', 0, op)).outcome,
+              'conflict',
+            );
+            assert.equal((await call(two)).location, null);
+            assert.equal(
+              (await call(one, 'radius', 5, 1, randomUUID())).preferences
+                .radius,
+              5,
+            );
+            assert.equal(
+              (await call(one, 'radius', 200, 2, randomUUID())).preferences
+                .radius,
+              200,
+            );
+            assert.equal(
+              (await call(one, 'unit', 'km', 3, randomUUID())).preferences.unit,
+              'km',
+            );
+            assert.equal(
+              (await call(one, 'smoking', 'Never', 4, randomUUID())).preferences
+                .smoking,
+              'Never',
+            );
+            const required = await call(
+              one,
+              'modes',
+              { smoking: 'required' },
+              5,
+              randomUUID(),
+            );
+            assert.equal(required.preferences.modes.smoking, 'required');
+            assert.equal(
+              (await call(one, 'smoking', null, 6, randomUUID())).outcome,
+              'invalid',
+            );
+            const foreground = await call(
+              one,
+              'foreground',
+              { latitude: 0.1, longitude: 0.1, capturedAtMs: Date.now() },
+              6,
+              randomUUID(),
+            );
+            assert.deepEqual(foreground.location, {
+              code: 'fixture-east',
+              label: 'Fixture East',
+              source: 'foreground',
+            });
+            assert.equal(foreground.revision, 7);
+            assert.deepEqual(await call(one), foreground);
+            assert.equal(
+              (await call(one, 'radius', 25, 6, randomUUID())).outcome,
+              'conflict',
+            );
+            await client.query(`
+              RESET ROLE;
+              UPDATE ibeseech.account_sessions SET environment='development';
+              UPDATE ibeseech.admission_policy SET environment='development';
+              SET ROLE ibeseech_runtime;
+            `);
+            const hosted = await call(
+              one,
+              null,
+              null,
+              null,
+              null,
+              one.account_id,
+              'development',
+            );
+            assert.equal(hosted.syntheticLocation, false);
+            assert.deepEqual(hosted.cities, []);
+            assert.equal(hosted.location, null);
+            assert.equal(hosted.usableDatingLocation, false);
+            assert.equal(
+              (
+                await call(
+                  one,
+                  'city',
+                  'fixture-west',
+                  7,
+                  randomUUID(),
+                  one.account_id,
+                  'development',
+                )
+              ).outcome,
+              'invalid',
+            );
           } finally {
             await client.end();
           }

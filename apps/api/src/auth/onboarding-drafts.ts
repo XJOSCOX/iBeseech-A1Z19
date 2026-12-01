@@ -68,8 +68,60 @@ interface Owner {
   environment: string;
 }
 
+export function parseDatingPreferenceMutation(body: unknown) {
+  if (!isRecord(body) || Object.keys(body).length !== 5) invalid();
+  const { operationId, revision, version, field, value } = body;
+  if (
+    typeof operationId !== 'string' ||
+    !uuidPattern.test(operationId) ||
+    typeof revision !== 'number' ||
+    !Number.isInteger(revision) ||
+    revision < 0 ||
+    revision >= 2147483647 ||
+    version !== 1 ||
+    typeof field !== 'string' ||
+    !/^[A-Za-z]{2,30}$/.test(field) ||
+    !Object.hasOwn(body, 'value')
+  )
+    invalid();
+  const payload = JSON.stringify(value);
+  if (
+    !payload ||
+    payload.length > 1024 ||
+    /\\u0000|\\ud[89a-f][0-9a-f]{2}/i.test(payload)
+  )
+    invalid();
+  return { operationId, revision, version, field, payload };
+}
+
+export function onboardingError(outcome: unknown): never {
+  if (outcome === 'invalid') invalid();
+  if (outcome === 'conflict') throw new ApplicationError('CONFLICT');
+  if (outcome === 'age_required')
+    throw new ApplicationError('ONBOARDING_AGE_REQUIRED');
+  throw new ApplicationError('AUTHENTICATION_REQUIRED');
+}
+
 export class OnboardingDrafts {
   constructor(private readonly client: () => DatabaseConnection['client']) {}
+
+  async datingPreferences(
+    owner: Owner,
+    mutation?: ReturnType<typeof parseDatingPreferenceMutation>,
+  ) {
+    const [row] = await this.client().$queryRaw<
+      { result: Record<string, unknown> }[]
+    >`
+      SELECT ibeseech.dating_preference_draft(
+        ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
+        ${mutation?.version ?? 1}::integer,${mutation?.operationId ?? null}::uuid,${mutation?.revision ?? null}::integer,
+        ${mutation?.field ?? null}::text,${mutation?.payload ?? null}::jsonb
+      ) AS result
+    `;
+    const { outcome, ...snapshot } = row?.result ?? {};
+    if (outcome !== 'ok') onboardingError(outcome);
+    return snapshot;
+  }
 
   async access(owner: Owner, mutation?: ReturnType<typeof parseDraftMutation>) {
     const [row] = await this.client().$queryRaw<
@@ -91,12 +143,7 @@ export class OnboardingDrafts {
       ) AS result
     `;
     const result = row?.result;
-    if (!result || result.outcome === 'denied')
-      throw new ApplicationError('AUTHENTICATION_REQUIRED');
-    if (result.outcome === 'invalid') invalid();
-    if (result.outcome === 'age_required')
-      throw new ApplicationError('ONBOARDING_AGE_REQUIRED');
-    if (result.outcome !== 'ok') throw new ApplicationError('CONFLICT');
+    if (result?.outcome !== 'ok') onboardingError(result?.outcome);
     return draftView(result.revision, result.answers, result.fields);
   }
 }

@@ -13,7 +13,7 @@ P6 is In Progress under D214 and D215. Group A is Completed under D216. Preserve
 
 ## Proposed tasks and groups
 
-T001 and T002 are Completed under D216 after the D092 corrective review. D217 authorizes T003 and T004 after the verified closure push.
+T001 and T002 are Completed under D216 after the D092 corrective review. T003 and T004 are registered under D217 after the verified closure push. T003 passed local validation before T004 began. Group C remains unregistered.
 
 | Group | Proposed task | Deliverable and local acceptance |
 | --- | --- | --- |

@@ -61,12 +61,15 @@ model Account {
 }
 
 model MemberProfile {
-  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  accountId String            @unique @map("account_id") @db.Uuid
-  account   Account           @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  createdAt DateTime          @default(dbgenerated("statement_timestamp()")) @map("created_at") @db.Timestamptz(6)
-  draft     OnboardingDraft?
-  writes    OnboardingWrite[]
+  id               String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId        String                  @unique @map("account_id") @db.Uuid
+  account          Account                 @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdAt        DateTime                @default(dbgenerated("statement_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  draft            OnboardingDraft?
+  writes           OnboardingWrite[]
+  preferences      DatingPreferences?
+  datingLocation   DatingLocation?
+  preferenceWrites DatingPreferenceWrite[]
 
   @@map("member_profiles")
   @@schema("ibeseech")
@@ -93,6 +96,50 @@ model OnboardingWrite {
 
   @@id([profileId, operationId])
   @@map("onboarding_writes")
+  @@schema("ibeseech")
+}
+
+model DatingCity {
+  code      String                               @id
+  label     String
+  center    Unsupported("geography(Point,4326)")
+  locations DatingLocation[]
+
+  @@index([center], type: Gist, map: "dating_city_center_idx")
+  @@map("dating_city")
+  @@schema("ibeseech")
+}
+
+model DatingPreferences {
+  profileId String        @id @map("profile_id") @db.Uuid
+  profile   MemberProfile @relation(fields: [profileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  version   Int
+  revision  Int
+  answers   Json
+
+  @@map("dating_preferences")
+  @@schema("ibeseech")
+}
+
+model DatingLocation {
+  profileId String        @id @map("profile_id") @db.Uuid
+  profile   MemberProfile @relation(fields: [profileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cityCode  String        @map("city_code")
+  city      DatingCity    @relation(fields: [cityCode], references: [code], onDelete: Restrict, onUpdate: NoAction)
+  source    String
+
+  @@map("dating_location")
+  @@schema("ibeseech")
+}
+
+model DatingPreferenceWrite {
+  profileId   String        @map("profile_id") @db.Uuid
+  profile     MemberProfile @relation(fields: [profileId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operationId String        @map("operation_id") @db.Uuid
+  fingerprint String
+
+  @@id([profileId, operationId])
+  @@map("dating_preference_writes")
   @@schema("ibeseech")
 }
 

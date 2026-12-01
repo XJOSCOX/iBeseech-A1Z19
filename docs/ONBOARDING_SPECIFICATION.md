@@ -91,3 +91,11 @@ Changing discovery location must not falsify physical location or bypass regiona
 Manual fallback must not become an unauthorized premium location-changing mechanism.
 
 Exact location accuracy, update frequency, retention, distance rounding, geographic precedence and anti-spoofing mechanisms remain pending P2.
+
+### D217 dating preference implementation
+
+Group B uses a 25-mile default, a 200-mile maximum, a five-mile minimum and five-mile adjustment increments. The server stores whole miles. Kilometers are a display unit, so switching units preserves the underlying distance. Required preferences are explicit and remain required until the member changes the mode. The opening questionnaire remains the source for whom the member is interested in and their relationship intentions.
+
+The local fixture accepts foreground approximate simulated fixes and manual synthetic cities. It resolves only a city, discards device coordinates and keeps discovery ineligible. There is no selected discovery location or event-region mutation. A simulated location cannot activate a market, predict travel eligibility or grant a member a paid privilege.
+
+OD-015 and OD-016 still govern real location. Propose one foreground refresh per 15 minutes for routine updates, with reconsideration after approximately one mile of significant movement. Propose matching from coarse server-owned areas, discarding raw fixes, publishing only broad distance bands, and refreshing displays on fixed windows to limit repeated-query triangulation. The owner still needs to decide minimum display precision, stale location expiry and retention, and geographic precedence and anti-spoofing. These proposals do not authorize collecting live locations.

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dating_preferences_title">Preferências de encontros</string>
+    <string name="dating_location_title">Local de encontros</string>
+    <string name="dating_location_pending">A localização aguarda aprovação.</string>
+    <string name="dating_location_explanation">Use a localização aproximada enquanto esta tela estiver aberta. Esta prévia aceita apenas localizações simuladas.</string>
+    <string name="dating_location_empty">Nenhuma cidade selecionada.</string>
+    <string name="dating_location_selected">Cidade atual: %1$s</string>
+    <string name="dating_location_device">Usar a localização do dispositivo</string>
+    <string name="dating_location_refresh">Atualizar localização</string>
+    <string name="dating_location_unavailable">Localização indisponível. Escolha uma cidade de teste abaixo.</string>
+    <string name="dating_location_manual">Escolha uma cidade de teste</string>
+    <string name="dating_radius_title">Raio de busca</string>
+    <string name="dating_radius_km">%1$d km</string>
+    <string name="dating_radius_mi">%1$d mi</string>
+    <string name="dating_radius_less">Diminuir</string>
+    <string name="dating_radius_more">Aumentar</string>
+    <string name="dating_unit_mi">Milhas</string>
+    <string name="dating_unit_km">Quilômetros</string>
+    <string name="dating_age_min">Idade mínima</string>
+    <string name="dating_age_max">Idade máxima</string>
+    <string name="dating_preference_flexible">Flexível</string>
+</resources>

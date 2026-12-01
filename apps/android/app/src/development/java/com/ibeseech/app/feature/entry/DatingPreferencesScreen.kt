@@ -1,0 +1,310 @@
+package com.ibeseech.app.feature.entry
+
+import android.Manifest
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.core.content.edit
+import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationTextButton
+import com.ibeseech.app.core.designsystem.components.FoundationTextField
+import com.ibeseech.app.core.designsystem.components.LoadingIndicator
+import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlin.math.roundToInt
+
+@Composable
+internal fun DatingPreferencesScreen(
+    editor: DatingPreferenceEditor,
+    scope: CoroutineScope,
+    onBack: () -> Unit,
+    onRecheck: () -> Unit,
+    onNext: (() -> Unit)? = null,
+) {
+    val snapshot = editor.snapshot
+    val error = editor.failure
+    BackHandler(onBack = onBack)
+    LaunchedEffect(editor) { scope.launch { editor.resume() } }
+    EntryPanel(header = { EntryBackToolbar(onBack, "dating-preferences-back") }, showBackdrop = false) {
+        Text(
+            stringResource(R.string.dating_preferences_title),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        if (error != null) {
+            val message =
+                when (error) {
+                    AuthFailure.Invalid -> R.string.onboarding_invalid
+                    AuthFailure.Conflict -> R.string.onboarding_conflict
+                    AuthFailure.SessionEnded, AuthFailure.Denied -> R.string.onboarding_recheck
+                    AuthFailure.Timeout -> R.string.auth_timeout
+                    AuthFailure.Network -> R.string.auth_network
+                    AuthFailure.RateLimited -> R.string.auth_rate_limited
+                    else -> R.string.auth_unavailable
+                }
+            Text(stringResource(message), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            FoundationTextButton(stringResource(R.string.auth_retry), {
+                if (error == AuthFailure.SessionEnded || error == AuthFailure.Denied) {
+                    onRecheck()
+                } else {
+                    scope.launch { editor.retry() }
+                }
+            }, enabled = !editor.busy)
+        }
+        if (editor.busy) LoadingIndicator()
+        if (snapshot != null) {
+            val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
+            DatingLocationFields(snapshot, editor.canEdit, update)
+            DatingRadiusFields(snapshot, editor.canEdit, update)
+            snapshot.answers.forEach { (key, value) ->
+                val label = onboardingFieldLabels[key]
+                val choice = onboardingChoiceLabels[value]
+                if (label != null && choice != null) {
+                    Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(choice))
+                    PreferenceMode(snapshot, key, editor.canEdit, true, update)
+                }
+            }
+            DatingAgeFields(snapshot, editor.canEdit, update)
+            for (field in snapshot.policy.lifestyleFields) {
+                val label = onboardingFieldLabels[field] ?: continue
+                Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+                val saved = (snapshot.preferences[field] as? JsonPrimitive)?.contentOrNull
+                if (field == "relationshipStructure") {
+                    for (option in snapshot.policy.structureOptions.filter(onboardingChoiceLabels::containsKey)) {
+                        FilterChip(
+                            selected = saved == option,
+                            enabled = editor.canEdit,
+                            onClick = { update(field, JsonPrimitive(option)) },
+                            label = { Text(stringResource(checkNotNull(onboardingChoiceLabels[option]))) },
+                        )
+                    }
+                    FoundationTextButton(
+                        stringResource(R.string.onboarding_skip),
+                        { update(field, JsonNull) },
+                        enabled = editor.canEdit && snapshot.modes[field] != JsonPrimitive("required"),
+                    )
+                } else {
+                    var text by remember(field, saved) { mutableStateOf(saved.orEmpty()) }
+                    LaunchedEffect(field, text, editor.canEdit) {
+                        if (text.trim() != saved.orEmpty() && editor.canEdit) {
+                            delay(900)
+                            update(field, text.trim().takeIf(String::isNotEmpty)?.let(::JsonPrimitive) ?: JsonNull)
+                        }
+                    }
+                    FoundationTextField(text, { text = it.take(80) }, stringResource(label), enabled = editor.canEdit)
+                }
+                PreferenceMode(snapshot, field, editor.canEdit, saved != null, update)
+            }
+            if (onNext != null && snapshot.usableDatingLocation) {
+                FoundationTextButton(stringResource(R.string.entry_login_next), onNext, enabled = editor.canEdit)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DatingLocationFields(
+    snapshot: DatingPreferences,
+    enabled: Boolean,
+    update: (String, JsonElement) -> Unit,
+) {
+    Text(stringResource(R.string.dating_location_title), style = MaterialTheme.typography.titleMedium)
+    if (!snapshot.syntheticLocation) {
+        Text(stringResource(R.string.dating_location_pending))
+        return
+    }
+    Text(stringResource(R.string.dating_location_explanation))
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val permissionHistory =
+        remember(context) { context.getSharedPreferences("dating-location-permission", Context.MODE_PRIVATE) }
+    val location = snapshot.location
+    Text(
+        if (location ==
+            null
+        ) {
+            stringResource(R.string.dating_location_empty)
+        } else {
+            stringResource(R.string.dating_location_selected, location.label)
+        },
+    )
+    var acquiring by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf(false) }
+    val acquire = {
+        scope.launch {
+            acquiring = true
+            problem = false
+            try {
+                val fix = syntheticForegroundFix(context)
+                if (fix == null) problem = true else update("foreground", fix)
+            } finally {
+                acquiring = false
+            }
+        }
+        Unit
+    }
+    val permission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) acquire() else problem = true
+        }
+    FoundationTextButton(
+        stringResource(if (location == null) R.string.dating_location_device else R.string.dating_location_refresh),
+        {
+            if (hasDatingLocationPermission(context)) {
+                acquire()
+            } else if (!permissionHistory.getBoolean("requested", false)) {
+                permissionHistory.edit { putBoolean("requested", true) }
+                permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            } else {
+                problem = true
+            }
+        },
+        enabled = enabled && !acquiring,
+    )
+    if (acquiring) LoadingIndicator()
+    if (problem) Text(stringResource(R.string.dating_location_unavailable), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    Text(stringResource(R.string.dating_location_manual))
+    snapshot.cities.forEach { city ->
+        FilterChip(
+            selected = location?.code == city.code,
+            enabled = enabled && !acquiring,
+            onClick = { update("city", JsonPrimitive(city.code)) },
+            label = { Text(city.label) },
+        )
+    }
+}
+
+@Composable
+private fun DatingRadiusFields(
+    snapshot: DatingPreferences,
+    enabled: Boolean,
+    update: (String, JsonElement) -> Unit,
+) {
+    val policy = snapshot.policy
+    val distance = if (snapshot.unit == "km") (snapshot.miles * policy.kilometresPerMile).roundToInt() else snapshot.miles
+    Text(stringResource(R.string.dating_radius_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(if (snapshot.unit == "km") R.string.dating_radius_km else R.string.dating_radius_mi, distance))
+    Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+        FoundationTextButton(
+            stringResource(R.string.dating_radius_less),
+            { update("radius", JsonPrimitive(snapshot.miles - policy.stepMiles)) },
+            enabled = enabled && snapshot.miles - policy.stepMiles >= policy.minMiles,
+        )
+        FoundationTextButton(
+            stringResource(R.string.dating_radius_more),
+            { update("radius", JsonPrimitive(snapshot.miles + policy.stepMiles)) },
+            enabled = enabled && snapshot.miles + policy.stepMiles <= policy.maxMiles,
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+        for ((unit, label) in listOf("mi" to R.string.dating_unit_mi, "km" to R.string.dating_unit_km)) {
+            FilterChip(
+                snapshot.unit == unit,
+                { update("unit", JsonPrimitive(unit)) },
+                label = { Text(stringResource(label)) },
+                enabled = enabled,
+            )
+        }
+    }
+    PreferenceMode(snapshot, "radius", enabled, true, update)
+}
+
+@Composable
+private fun DatingAgeFields(
+    snapshot: DatingPreferences,
+    enabled: Boolean,
+    update: (String, JsonElement) -> Unit,
+) {
+    val age = snapshot.preferences["ageRange"] as? JsonArray
+    var lower by remember(age) { mutableStateOf((age?.getOrNull(0) as? JsonPrimitive)?.contentOrNull.orEmpty()) }
+    var upper by remember(age) { mutableStateOf((age?.getOrNull(1) as? JsonPrimitive)?.contentOrNull.orEmpty()) }
+    val min = lower.toIntOrNull()
+    val max = upper.toIntOrNull()
+    LaunchedEffect(lower, upper, enabled) {
+        if (enabled && min != null && max != null && min >= 18 && max >= min) {
+            delay(900)
+            update("ageRange", JsonArray(listOf(JsonPrimitive(min), JsonPrimitive(max))))
+        }
+    }
+    Text(stringResource(R.string.onboarding_age_range), style = MaterialTheme.typography.titleMedium)
+    FoundationTextField(
+        lower,
+        { lower = it.filter(Char::isDigit).take(4) },
+        stringResource(R.string.dating_age_min),
+        enabled = enabled,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    )
+    FoundationTextField(
+        upper,
+        { upper = it.filter(Char::isDigit).take(4) },
+        stringResource(R.string.dating_age_max),
+        enabled = enabled,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    )
+    if ((lower.isNotBlank() || upper.isNotBlank()) && (min == null || max == null || min < 18 || max < min)) {
+        Text(stringResource(R.string.onboarding_age_range_help))
+    }
+    FoundationTextButton(stringResource(R.string.onboarding_skip), {
+        lower = ""
+        upper = ""
+        if (age != null) update("ageRange", JsonNull)
+    }, enabled = enabled && snapshot.modes["ageRange"] != JsonPrimitive("required"))
+    PreferenceMode(snapshot, "ageRange", enabled, age != null, update)
+}
+
+@Composable
+private fun PreferenceMode(
+    snapshot: DatingPreferences,
+    field: String,
+    enabled: Boolean,
+    hasValue: Boolean,
+    update: (String, JsonElement) -> Unit,
+) {
+    if (field !in snapshot.policy.requiredModes) return
+    val required = snapshot.modes[field] == JsonPrimitive("required")
+    Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+        FilterChip(
+            !required,
+            { update("modes", JsonObject(snapshot.modes + (field to JsonPrimitive("flexible")))) },
+            label = { Text(stringResource(R.string.dating_preference_flexible)) },
+            enabled = enabled,
+        )
+        FilterChip(
+            required,
+            { update("modes", JsonObject(snapshot.modes + (field to JsonPrimitive("required")))) },
+            label = { Text(stringResource(R.string.onboarding_required)) },
+            enabled = enabled && hasValue,
+        )
+    }
+}

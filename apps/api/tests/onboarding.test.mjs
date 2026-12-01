@@ -6,6 +6,7 @@ import { readApiConfiguration } from '../dist/config/api-configuration.js';
 import {
   ageOn,
   draftView,
+  parseDatingPreferenceMutation,
   parseDraftMutation,
 } from '../dist/auth/onboarding-drafts.js';
 import { versionPayload } from '../dist/version.js';
@@ -69,6 +70,27 @@ test('validates the mutation envelope and projects only the server-provided fiel
     'verification',
     'review',
   ]);
+});
+
+test('dating preference mutations use a bounded envelope without a caller-selected owner', () => {
+  const body = edit('radius', 25);
+  assert.deepEqual(parseDatingPreferenceMutation(body), {
+    operationId: body.operationId,
+    field: 'radius',
+    version: 1,
+    revision: 0,
+    payload: '25',
+  });
+  for (const rejected of [
+    { ...body, field: 'radius.invalid' },
+    { ...body, accountId: randomUUID() },
+    { ...body, value: 'x'.repeat(1025) },
+    { ...body, revision: -1 },
+  ]) {
+    assert.throws(() => parseDatingPreferenceMutation(rejected), {
+      code: 'VALIDATION_FAILED',
+    });
+  }
 });
 
 test('version is public without database work and reports only trusted Development revisions', async (t) => {

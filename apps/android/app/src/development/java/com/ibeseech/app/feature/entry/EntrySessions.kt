@@ -160,6 +160,26 @@ internal class EntrySessions(
         expectedSessionId: String,
         mutation: OnboardingMutation? = null,
     ): OnboardingDraft =
+        onboardingAccess(expectedSessionId) { access ->
+            val result = if (mutation == null) api.onboarding(access) else api.saveOnboarding(access, mutation)
+            if (!result.valid()) throw AuthException(AuthFailure.Unavailable)
+            result
+        }
+
+    suspend fun datingPreferences(
+        expectedSessionId: String,
+        mutation: DatingPreferenceMutation?,
+    ): DatingPreferences =
+        onboardingAccess(expectedSessionId) { access ->
+            api.datingPreferences(access, mutation).also { result ->
+                if (!result.valid()) throw AuthException(AuthFailure.Unavailable)
+            }
+        }
+
+    private suspend fun <T> onboardingAccess(
+        expectedSessionId: String,
+        action: (String) -> T,
+    ): T =
         serialized {
             val stored = storage.read()
             if (stored == null || stored.sessionId != expectedSessionId) throw AuthException(AuthFailure.SessionEnded)
@@ -173,10 +193,7 @@ internal class EntrySessions(
                     }
                     throw failure
                 }
-            val result =
-                if (mutation == null) api.onboarding(credentials.accessToken) else api.saveOnboarding(credentials.accessToken, mutation)
-            if (!result.valid()) throw AuthException(AuthFailure.Unavailable)
-            result
+            action(credentials.accessToken)
         }
 
     private fun current(credentials: SessionCredentials): SessionCredentials {

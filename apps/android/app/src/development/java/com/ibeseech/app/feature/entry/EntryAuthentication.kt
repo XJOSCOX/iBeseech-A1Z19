@@ -107,6 +107,15 @@ internal fun LoginPreview(
             }
         }
     val onboardingScope = key(onboarding) { rememberCoroutineScope() }
+    val datingPreferences =
+        remember(sessions, expectedSessionId) {
+            if (sessions != null && expectedSessionId != null) {
+                DatingPreferenceEditor { mutation -> sessions.datingPreferences(expectedSessionId, mutation) }
+            } else {
+                null
+            }
+        }
+    var showDatingPreferences by remember(datingPreferences) { mutableStateOf(false) }
 
     fun verified(session: ActiveSession) {
         if (sessionId != session.sessionId) openOnboarding = true
@@ -288,15 +297,21 @@ internal fun LoginPreview(
         return
     }
     if (step == LoginStep.Verified && routing == AccountRouting.Onboarding && openOnboarding && onboarding != null) {
-        OnboardingScreen(
-            onboarding,
-            onExit = { openOnboarding = false },
-            onRecheck = {
-                restoring = true
-                restoreAttempt++
-            },
-            scope = onboardingScope,
-        )
+        val recheck: () -> Unit = {
+            restoring = true
+            restoreAttempt++
+        }
+        if (showDatingPreferences && datingPreferences != null) {
+            DatingPreferencesScreen(datingPreferences, onboardingScope, { showDatingPreferences = false }, recheck)
+        } else {
+            OnboardingScreen(
+                onboarding,
+                onExit = { openOnboarding = false },
+                onRecheck = recheck,
+                scope = onboardingScope,
+                onPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
+            )
+        }
         return
     }
     when (step) {

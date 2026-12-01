@@ -166,6 +166,11 @@ internal interface EntryAuthApi {
 
     fun onboarding(access: String): OnboardingDraft = throw AuthException(AuthFailure.Unavailable)
 
+    fun datingPreferences(
+        access: String,
+        mutation: DatingPreferenceMutation?,
+    ): DatingPreferences = throw AuthException(AuthFailure.Unavailable)
+
     fun saveOnboarding(
         access: String,
         mutation: OnboardingMutation,
@@ -245,6 +250,11 @@ internal class HttpEntryAuthApi(
     override fun restore(access: String): ActiveSession = decode(request("session/restore", access = access, emptyPost = true))
 
     override fun onboarding(access: String): OnboardingDraft = decode(request("onboarding", access = access))
+
+    override fun datingPreferences(
+        access: String,
+        mutation: DatingPreferenceMutation?,
+    ): DatingPreferences = decode(request("onboarding/preferences", body = mutation?.let { json.encodeToString(it) }, access = access))
 
     override fun saveOnboarding(
         access: String,
