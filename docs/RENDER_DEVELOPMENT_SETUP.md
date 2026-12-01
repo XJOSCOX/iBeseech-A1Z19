@@ -71,6 +71,8 @@ The owner imported the reviewed profile and manually deployed the exact T007 fun
 
 ## Dedicated Render environment profile
 
+The staff environment policy is server-only. `STAFF_REGISTRATION_MODE` sets the maximum permitted operational registration mode. `STAFF_MAX_ACCOUNTS`, `STAFF_MAX_FOUNDERS`, `STAFF_MAX_ADMINISTRATORS`, `STAFF_MAX_MODERATORS` and `STAFF_MAX_REVIEWERS` default to 100, 1, 5, 20 and 30 respectively. Configure explicit values in the private Render profile. The local testing profile uses the same names. Founder operational changes cannot exceed the environment limits. [Administration rollout](P6_1_ADMINISTRATION_FOUNDATION_ROLLOUT.md#existing-render-service)
+
 For the approved D192 functional deployment, use the [one functional deployment procedure](P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md#one-functional-deployment). The initial disabled and diagnostic startup directions below remain historical for their respective revisions.
 
 The private root `.env.render` is the local import profile for the existing Render Development API. The tracked [safe template](../.env.render.example) uses the same variable names. The root `.env` remains the private source for the verified Development runtime connection, Supabase settings, v1 keyring and existing operational values. Transfer only the hosted profile. Keep both private files ignored and untracked. D189 requires updating every applicable profile, template, schema and operating guide in the same task as an environment variable change.
