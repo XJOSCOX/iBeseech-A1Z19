@@ -6,14 +6,14 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 
 | Metric | Actual count |
 |---|---:|
-| Planned tasks | 0 |
+| Planned tasks | 4 |
 | Approved tasks | 0 |
 | Active tasks | 0 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
 | Tasks awaiting review | 0 |
 | Tasks awaiting acceptance | 0 |
-| Completed tasks | 51 |
+| Completed tasks | 53 |
 
 Overall task completion is **98%** (50 of 51 registered tasks). P4 is 100% complete with eleven in-scope tasks completed and two deferred under D194 and D196. P3 remains 100% complete under D152. P4-T004 is Completed under D176. D177 expands P4 to thirteen tasks. [P4-T004A](Completed/P4-T004A.md) is Completed under D179. [P4-T005](Completed/P4-T005.md) is Completed under D181. [P4-T006](Completed/P4-T006.md) is Completed under D184 after the D183 disabled rollout. [P4-T007](Completed/P4-T007.md) is Completed following D193 owner acceptance of restricted Development registration, session lifecycle and two-account capacity testing. P4-T008 and P4-T009 are deferred and unregistered. D196 closed the D195 group after individual acceptance of T010 and T011. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
@@ -80,6 +80,11 @@ Overall task completion is **98%** (50 of 51 registered tasks). P4 is 100% compl
 | P6 | Integrated validation | P6-T006 | P6 Integrated Validation and Deployment Candidate | 6 | Passing T005 evidence at 4c7a6fd | Completed | [Task](Completed/P6-T006.md) | D223 | Integrated regression, recovery and candidate | 140 backend/config/database, 11 authorization, 25 browser, 92 JVM and 36 emulator checks passed. | Accepted by ChatGPT within local implementation scope | Explicit, D224 | 2026-11-30 | Sequential dependency. No hosted rollout. |
 
 | P6 | Consolidated rollout correction | P6-T006A | Worldwide Location and Rollout Preparation | 6A | Group C closure pushed at bcc3127 | Completed | [Task](Completed/P6-T006A.md) | D225–D227, D243–D246 | Backend 1486eed, Android 1ec1be3, rollout record e4de2ca | Physical Android profile completion confirmed. Hosted Build 5 ready and 24 migration checksums verified. Local evidence recorded. | ChatGPT recommended acceptance of the later implementation diffs, with no blocking findings in the reviewed scope. | Explicit conditional closure under D246, gates satisfied | 2026-12-01 | Restricted Development scope accepted. Public activation and discovery remain separately gated. |
+
+| P6.1 | Dynamic Onboarding Management | P6.1-T001 | Dynamic onboarding configuration and database foundation | 1 | D246 P6 closure and roadmap approval | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t001-dynamic-onboarding-configuration-and-database-foundation) | D220 planning only | Pending | Planned | Pending | Pending | — | Versioned effective configuration and protected database foundation. Separate implementation authorization required. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T002 | Founder Center onboarding management | 2 | Accepted P6.1-T001 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t002-founder-center-onboarding-management) | D220 planning only | Pending | Planned | Pending | Pending | — | Scoped draft editing, preview and publication controls. Separate implementation authorization required. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T003 | Dynamic Android onboarding integration | 3 | Accepted P6.1-T002 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t003-dynamic-android-onboarding-integration) | D220 planning only | Pending | Planned | Pending | Pending | — | Android consumes compatible runtime policy and preserves drafts. Separate implementation authorization required. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T004 | Integrated validation, publication and rollback | 4 | Accepted P6.1-T003 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t004-integrated-validation-publication-and-rollback) | D220 planning only | Pending | Planned | Pending | Pending | — | End-to-end publication, rollback and cohort validation. Separate implementation authorization required. |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
 
