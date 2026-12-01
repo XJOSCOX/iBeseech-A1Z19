@@ -7,12 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
@@ -101,7 +102,7 @@ internal fun OnboardingScreen(
 ) {
     val draft = editor.draft
     val field = editor.field
-    val firstName = field?.key == "firstName"
+    val inlineEntry = field?.key == "firstName" || field?.key == "birthDate"
     val failure = editor.failure
     val editable = !editor.busy && !editor.retryPending
     val canAdvance = editable && editor.validText && failure != AuthFailure.AgeRequired && failure != AuthFailure.Invalid
@@ -132,12 +133,12 @@ internal fun OnboardingScreen(
         modifier = Modifier.testTag("onboarding"),
         header = {
             EntryBackToolbar(::back, "onboarding-back")
-            if (firstName && draft != null) OnboardingProgressBar(draft.progress)
+            if (inlineEntry && draft != null) OnboardingProgressBar(draft.progress)
         },
         showBackdrop = false,
-        contentAlignment = if (firstName) Alignment.CenterVertically else Alignment.Top,
+        contentAlignment = if (inlineEntry) Alignment.CenterVertically else Alignment.Top,
         footer =
-            if (field != null && !firstName) {
+            if (field != null && !inlineEntry) {
                 {
                     Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
                         PrimaryButton(
@@ -169,12 +170,12 @@ internal fun OnboardingScreen(
                 style = MaterialTheme.typography.headlineMedium,
             )
         }
-        if (draft != null && !firstName) OnboardingProgressBar(draft.progress)
+        if (draft != null && !inlineEntry) OnboardingProgressBar(draft.progress)
         if (field != null) {
-            if (firstName) {
-                FirstNameQuestion(
+            if (inlineEntry) {
+                OnboardingTextStep(
+                    field,
                     editor.text,
-                    field.max,
                     editable,
                     canAdvance,
                     compact,
@@ -253,17 +254,20 @@ private fun OnboardingProgressBar(progress: OnboardingProgress) {
 }
 
 @Composable
-private fun FirstNameQuestion(
+private fun OnboardingTextStep(
+    field: OnboardingField,
     text: String,
-    maxLength: Int,
     enabled: Boolean,
     canAdvance: Boolean,
     compact: Boolean,
     onEdit: (String) -> Unit,
     onNext: () -> Unit,
 ) {
+    val birthday = field.key == "birthDate"
+    val title = if (birthday) R.string.onboarding_birthday_statement else R.string.onboarding_first_name_statement
+    val label = if (birthday) R.string.onboarding_date_format else R.string.onboarding_first_name
     Text(
-        stringResource(R.string.onboarding_first_name_statement),
+        stringResource(title),
         Modifier.fillMaxWidth().semantics { heading() },
         textAlign = TextAlign.Center,
         style = loginHeadingStyle(compact),
@@ -274,25 +278,31 @@ private fun FirstNameQuestion(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FoundationTextField(
-            text,
-            onEdit,
-            stringResource(R.string.onboarding_first_name),
+            if (birthday) birthdayInputDigits(text) else text,
+            { onEdit(if (birthday) birthdayEditorAnswer(it) else it) },
+            stringResource(label),
             enabled = enabled,
-            error = if (text.codePointCount(0, text.length) > maxLength) stringResource(R.string.onboarding_invalid) else null,
+            error = if (text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
             shape = entryControlShape,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = if (birthday) KeyboardType.Number else KeyboardType.Text,
+                    imeAction = ImeAction.Next,
+                ),
             keyboardActions = KeyboardActions(onNext = { onNext() }),
             modifier = Modifier.weight(1f),
+            visualTransformation = if (birthday) birthdayDateFormat else VisualTransformation.None,
         )
-        FilledIconButton(
+        IconButton(
             onClick = onNext,
             enabled = canAdvance,
-            shape = CircleShape,
+            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
             modifier = Modifier.size(DesignTokens.touchTarget).testTag("onboarding-next"),
         ) {
             Icon(
                 painterResource(R.drawable.entry_chevron_end),
                 contentDescription = stringResource(R.string.entry_login_next),
+                modifier = Modifier.size(DesignTokens.iconSize),
             )
         }
     }
@@ -311,7 +321,6 @@ private fun OnboardingQuestion(
     val title = if (promptNumber == null) stringResource(label) else stringResource(label, promptNumber)
     val help =
         when (field.key) {
-            "birthDate" -> R.string.onboarding_date_help
             "sex" -> R.string.onboarding_sex_help
             "preferredAgeRange" -> R.string.onboarding_age_range_help
             else -> null
@@ -345,7 +354,6 @@ private fun OnboardingQuestion(
             enabled = enabled,
             shape = entryControlShape,
             error = if (text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
-            keyboardOptions = KeyboardOptions(keyboardType = if (field.key == "birthDate") KeyboardType.Ascii else KeyboardType.Text),
             multiline = field.key == "biography" || promptNumber != null,
         )
     } else {

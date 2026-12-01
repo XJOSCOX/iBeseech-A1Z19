@@ -45,6 +45,7 @@ internal fun FoundationTextField(
     multiline: Boolean = false,
     modifier: Modifier = Modifier,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     FoundationField(
         value,
@@ -53,6 +54,7 @@ internal fun FoundationTextField(
         enabled,
         error,
         shape,
+        transformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         autofill = autofill,

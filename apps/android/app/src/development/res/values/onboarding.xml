@@ -14,7 +14,8 @@
     <string name="onboarding_pending_title">Your answers are saved</string>
     <string name="onboarding_pending_steps">Dating location, profile photos, verification and final review still need to be completed.</string>
     <string name="onboarding_account">Back to account</string>
-    <string name="onboarding_date_help">Use YYYY-MM-DD.</string>
+    <string name="onboarding_birthday_statement">My birthday is</string>
+    <string name="onboarding_date_format" translatable="false">MM / DD / YYYY</string>
     <string name="onboarding_sex_help">This answer stays in your private draft.</string>
     <string name="onboarding_age_range_help">Separate the lower and upper ages with a hyphen.</string>
     <string name="onboarding_first_name_statement">My first name is</string>

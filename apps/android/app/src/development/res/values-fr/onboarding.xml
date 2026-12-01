@@ -14,7 +14,7 @@
     <string name="onboarding_pending_title">Vos réponses sont enregistrées</string>
     <string name="onboarding_pending_steps">Il reste à renseigner le lieu de rencontre, ajouter des photos, effectuer la vérification et relire le profil.</string>
     <string name="onboarding_account">Retour au compte</string>
-    <string name="onboarding_date_help">Utilisez le format AAAA-MM-JJ.</string>
+    <string name="onboarding_birthday_statement">Ma date de naissance est le</string>
     <string name="onboarding_sex_help">Cette réponse reste dans votre brouillon privé.</string>
     <string name="onboarding_age_range_help">Séparez les âges minimum et maximum par un tiret.</string>
     <string name="onboarding_first_name_statement">Mon prénom est</string>

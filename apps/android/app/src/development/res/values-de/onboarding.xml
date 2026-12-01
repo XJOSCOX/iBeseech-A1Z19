@@ -14,7 +14,7 @@
     <string name="onboarding_pending_title">Deine Antworten wurden gespeichert</string>
     <string name="onboarding_pending_steps">Dating-Standort, Profilfotos, Verifizierung und abschließende Prüfung stehen noch aus.</string>
     <string name="onboarding_account">Zurück zum Konto</string>
-    <string name="onboarding_date_help">Verwende JJJJ-MM-TT.</string>
+    <string name="onboarding_birthday_statement">Mein Geburtstag ist am</string>
     <string name="onboarding_sex_help">Diese Angabe bleibt in deinem privaten Entwurf.</string>
     <string name="onboarding_age_range_help">Trenne das Mindest- und Höchstalter mit einem Bindestrich.</string>
     <string name="onboarding_first_name_statement">Mein Vorname ist</string>
