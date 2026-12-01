@@ -135,6 +135,7 @@ internal fun LoginPreview(
             }
         }
     var showDatingPreferences by remember(datingPreferences) { mutableStateOf(false) }
+    var showDatingLocation by remember(datingPreferences) { mutableStateOf(false) }
     var preferencesVisited by remember(onboarding) { mutableStateOf(false) }
     val locationContext = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -354,6 +355,19 @@ internal fun LoginPreview(
             ProfilePrivacyScreen(privacyEditor) { showPrivacy = false }
         } else if (showProfileMedia && profileMedia != null) {
             ProfileMediaScreen(profileMedia, { showProfileMedia = false }, recheck, onboarding.draft?.progress)
+        } else if (showDatingLocation && datingPreferences != null) {
+            DatingPreferencesScreen(
+                datingPreferences,
+                onboardingScope,
+                onBack = { showDatingLocation = false },
+                onRecheck = recheck,
+                onNext = {
+                    showDatingLocation = false
+                    showProfileMedia = profileMedia != null
+                },
+                progress = onboarding.draft?.progress,
+                locationOnly = true,
+            )
         } else if ((showDatingPreferences || nextPreferences) && datingPreferences != null) {
             DatingPreferencesScreen(
                 datingPreferences,
@@ -369,7 +383,10 @@ internal fun LoginPreview(
                 onNext = {
                     preferencesVisited = true
                     showDatingPreferences = false
-                    if (onboarding.field == null && profileMedia != null) showProfileMedia = true
+                    if (onboarding.field == null && profileMedia != null) {
+                        showProfileMedia = datingPreferences.snapshot?.usableDatingLocation == true
+                        showDatingLocation = !showProfileMedia
+                    }
                 },
                 progress = onboarding.draft?.progress,
             )
@@ -386,6 +403,7 @@ internal fun LoginPreview(
                         profileMedia != null && datingPreferences?.snapshot?.usableDatingLocation == true
                     },
                 onBackToPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
+                onLocation = { showDatingLocation = true }.takeIf { datingPreferences != null },
             )
         }
         return

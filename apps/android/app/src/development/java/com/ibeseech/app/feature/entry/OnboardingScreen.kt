@@ -168,6 +168,7 @@ internal fun OnboardingScreen(
     onPrivacy: (() -> Unit)? = null,
     onPhotos: (() -> Unit)? = null,
     onBackToPreferences: (() -> Unit)? = null,
+    onLocation: (() -> Unit)? = null,
 ) {
     val draft = editor.draft
     val field = editor.field
@@ -319,6 +320,15 @@ internal fun OnboardingScreen(
             Text(stringResource(R.string.onboarding_pending_title), style = MaterialTheme.typography.titleLarge)
             if (onPhotos == null) {
                 Text(stringResource(R.string.onboarding_pending_steps))
+                if (onLocation != null) {
+                    PrimaryButton(
+                        stringResource(R.string.dating_location_title),
+                        onLocation,
+                        Modifier.fillMaxWidth(),
+                        enabled = editable,
+                        shape = MaterialTheme.shapes.small,
+                    )
+                }
             } else {
                 PrimaryButton(
                     stringResource(R.string.profile_media_title),

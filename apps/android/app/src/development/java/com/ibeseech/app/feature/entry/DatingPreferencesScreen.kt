@@ -5,13 +5,21 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,7 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -28,6 +38,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -43,7 +54,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlin.math.roundToInt
@@ -56,29 +66,25 @@ internal fun DatingPreferencesScreen(
     onRecheck: () -> Unit,
     onNext: (() -> Unit)? = null,
     progress: OnboardingProgress? = null,
+    locationOnly: Boolean = false,
 ) {
     val snapshot = editor.snapshot
     val error = editor.failure
-    BackHandler(onBack = onBack)
+    var distanceStep by rememberSaveable(editor) { mutableStateOf(false) }
+    val back = { if (distanceStep) distanceStep = false else onBack() }
+    BackHandler(onBack = back)
     LaunchedEffect(editor) { scope.launch { editor.resume() } }
     EntryPanel(
         header = {
-            EntryBackToolbar(onBack, "dating-preferences-back")
-            if (progress != null) OnboardingProgressBar(progress, R.string.onboarding_preferences_section)
+            EntryBackToolbar(back, "dating-preferences-back")
+            if (progress != null) {
+                val section = if (locationOnly) R.string.dating_location_title else R.string.onboarding_preferences_section
+                OnboardingProgressBar(progress, section)
+            }
         },
-        footer =
-            if (onNext != null && snapshot?.usableDatingLocation == true) {
-                { OnboardingNext(editor.canEdit, onNext) }
-            } else {
-                null
-            },
+        contentAlignment = if (locationOnly) Alignment.Top else Alignment.CenterVertically,
         showBackdrop = false,
-    ) {
-        Text(
-            stringResource(R.string.dating_preferences_title),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
+    ) { compact ->
         if (error != null) {
             val message =
                 when (error) {
@@ -99,50 +105,36 @@ internal fun DatingPreferencesScreen(
                 }
             }, enabled = !editor.busy)
         }
-        if (editor.busy) LoadingIndicator()
+        if (snapshot == null && editor.busy) LoadingIndicator()
         if (snapshot != null) {
             val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
-            DatingAgeFields(snapshot, editor.canEdit, update)
-            DatingRadiusFields(snapshot, editor.canEdit, update)
-            DatingLocationFields(snapshot, editor, update)
-            snapshot.answers.forEach { (key, value) ->
-                val label = onboardingFieldLabels[key]
-                val choice = onboardingChoiceLabels[value]
-                if (label != null && choice != null) {
-                    Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(choice))
-                    PreferenceMode(snapshot, key, editor.canEdit, true, update)
-                }
-            }
-            for (field in snapshot.policy.lifestyleFields) {
-                val label = onboardingFieldLabels[field] ?: continue
-                Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
-                val saved = (snapshot.preferences[field] as? JsonPrimitive)?.contentOrNull
-                if (field == "relationshipStructure") {
-                    for (option in snapshot.policy.structureOptions.filter(onboardingChoiceLabels::containsKey)) {
-                        FilterChip(
-                            selected = saved == option,
-                            enabled = editor.canEdit,
-                            onClick = { update(field, JsonPrimitive(option)) },
-                            label = { Text(stringResource(checkNotNull(onboardingChoiceLabels[option]))) },
-                        )
+            if (locationOnly) {
+                DatingLocationFields(snapshot, editor, update)
+                if (onNext != null && snapshot.usableDatingLocation) OnboardingNext(editor.canEdit, onNext)
+            } else {
+                val title = if (distanceStep) R.string.onboarding_distance else R.string.onboarding_age_range
+                Text(
+                    stringResource(title),
+                    Modifier.fillMaxWidth().semantics { heading() },
+                    textAlign = TextAlign.Center,
+                    style = loginHeadingStyle(compact),
+                )
+                Column(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (distanceStep) {
+                        DatingRadiusFields(snapshot, editor.canEdit, update)
+                    } else {
+                        DatingAgeFields(snapshot, editor.canEdit, update)
                     }
-                    FoundationTextButton(
-                        stringResource(R.string.onboarding_skip),
-                        { update(field, JsonNull) },
-                        enabled = editor.canEdit && snapshot.modes[field] != JsonPrimitive("required"),
-                    )
-                } else {
-                    var text by remember(field, saved) { mutableStateOf(saved.orEmpty()) }
-                    LaunchedEffect(field, text, editor.canEdit) {
-                        if (text.trim() != saved.orEmpty() && editor.canEdit) {
-                            delay(900)
-                            update(field, text.trim().takeIf(String::isNotEmpty)?.let(::JsonPrimitive) ?: JsonNull)
-                        }
-                    }
-                    FoundationTextField(text, { text = it.take(80) }, stringResource(label), enabled = editor.canEdit)
                 }
-                PreferenceMode(snapshot, field, editor.canEdit, saved != null, update)
+                if (!distanceStep) {
+                    OnboardingNext(editor.canEdit && error == null, { distanceStep = true })
+                } else if (onNext != null) {
+                    OnboardingNext(editor.canEdit && error == null, onNext)
+                }
             }
         }
     }
@@ -275,38 +267,58 @@ private fun DatingLocationFields(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun DatingRadiusFields(
     snapshot: DatingPreferences,
     enabled: Boolean,
     update: (String, JsonElement) -> Unit,
 ) {
     val policy = snapshot.policy
-    val distance = if (snapshot.unit == "km") (snapshot.miles * policy.kilometresPerMile).roundToInt() else snapshot.miles
-    Text(stringResource(R.string.dating_radius_title), style = MaterialTheme.typography.titleMedium)
-    Text(stringResource(if (snapshot.unit == "km") R.string.dating_radius_km else R.string.dating_radius_mi, distance))
-    Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-        FoundationTextButton(
-            stringResource(R.string.dating_radius_less),
-            { update("radius", JsonPrimitive(snapshot.miles - policy.stepMiles)) },
-            enabled = enabled && snapshot.miles - policy.stepMiles >= policy.minMiles,
-        )
-        FoundationTextButton(
-            stringResource(R.string.dating_radius_more),
-            { update("radius", JsonPrimitive(snapshot.miles + policy.stepMiles)) },
-            enabled = enabled && snapshot.miles + policy.stepMiles <= policy.maxMiles,
+    val increments = (policy.maxMiles - policy.minMiles) / policy.stepMiles
+    val upperMiles = policy.minMiles + increments * policy.stepMiles
+    var miles by remember(snapshot.miles) { mutableStateOf(snapshot.miles.toFloat()) }
+    val distance = if (snapshot.unit == "km") (miles * policy.kilometresPerMile).roundToInt() else miles.roundToInt()
+    Text(
+        stringResource(if (snapshot.unit == "km") R.string.dating_radius_km else R.string.dating_radius_mi, distance),
+        style = MaterialTheme.typography.headlineMedium,
+    )
+    if (increments > 0) {
+        val colors = preferenceSliderColors()
+        Slider(
+            value = miles,
+            onValueChange = { value ->
+                val index = ((value - policy.minMiles) / policy.stepMiles).roundToInt().coerceIn(0, increments)
+                miles = (policy.minMiles + index * policy.stepMiles).toFloat()
+            },
+            valueRange = policy.minMiles.toFloat()..upperMiles.toFloat(),
+            steps = increments - 1,
+            enabled = enabled,
+            onValueChangeFinished = { update("radius", JsonPrimitive(miles.roundToInt())) },
+            thumb = { PreferenceSliderThumb(enabled) },
+            track = {
+                SliderDefaults.Track(
+                    sliderState = it,
+                    modifier = Modifier.height(4.dp),
+                    enabled = enabled,
+                    colors = colors,
+                    drawTick = { _, _ -> },
+                    drawStopIndicator = null,
+                    thumbTrackGapSize = 0.dp,
+                )
+            },
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
         for ((unit, label) in listOf("mi" to R.string.dating_unit_mi, "km" to R.string.dating_unit_km)) {
-            FilterChip(
-                snapshot.unit == unit,
-                { update("unit", JsonPrimitive(unit)) },
-                label = { Text(stringResource(label)) },
+            OnboardingChoiceChip(
+                label = stringResource(label),
+                selected = snapshot.unit == unit,
+                onClick = { update("unit", JsonPrimitive(unit)) },
+                modifier = Modifier.weight(1f),
                 enabled = enabled,
             )
         }
     }
-    PreferenceMode(snapshot, "radius", enabled, true, update)
 }
 
 @Composable
@@ -321,15 +333,11 @@ private fun DatingAgeFields(
     val savedUpper = (age?.getOrNull(1) as? JsonPrimitive)?.contentOrNull?.toIntOrNull() ?: 100
     var limit by remember(age) { mutableStateOf(maxOf(100, savedUpper)) }
     var range by remember(age) { mutableStateOf(savedLower.toFloat()..savedUpper.toFloat()) }
-    Text(stringResource(R.string.onboarding_age_range), style = MaterialTheme.typography.titleMedium)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-        Text("${stringResource(R.string.dating_age_min)} ${range.start.roundToInt()}", Modifier.weight(1f))
-        Text(
-            "${stringResource(R.string.dating_age_max)} ${range.endInclusive.roundToInt()}",
-            Modifier.weight(1f),
-            textAlign = TextAlign.End,
-        )
-    }
+    val colors = preferenceSliderColors()
+    Text(
+        "${range.start.roundToInt()}–${range.endInclusive.roundToInt()}",
+        style = MaterialTheme.typography.headlineMedium,
+    )
     RangeSlider(
         value = range,
         onValueChange = { range = it },
@@ -339,44 +347,45 @@ private fun DatingAgeFields(
         onValueChangeFinished = {
             update("ageRange", JsonArray(listOf(JsonPrimitive(range.start.roundToInt()), JsonPrimitive(range.endInclusive.roundToInt()))))
         },
+        startThumb = { PreferenceSliderThumb(enabled) },
+        endThumb = { PreferenceSliderThumb(enabled) },
+        track = {
+            SliderDefaults.Track(
+                rangeSliderState = it,
+                modifier = Modifier.height(4.dp),
+                enabled = enabled,
+                colors = colors,
+                drawTick = { _, _ -> },
+                drawStopIndicator = null,
+                thumbTrackGapSize = 0.dp,
+            )
+        },
     )
-    if (range.endInclusive.roundToInt() == limit && limit < 9999) {
+    if (age != null && range.endInclusive.roundToInt() == limit && limit < 9999) {
         FoundationTextButton(
             stringResource(R.string.onboarding_age_show_higher),
             { limit = (limit + 25).coerceAtMost(9999) },
             enabled = enabled,
         )
     }
-    FoundationTextButton(
-        stringResource(R.string.onboarding_skip),
-        { if (age != null) update("ageRange", JsonNull) },
-        enabled = enabled && age != null && snapshot.modes["ageRange"] != JsonPrimitive("required"),
-    )
-    PreferenceMode(snapshot, "ageRange", enabled, age != null, update)
+    if (age != null && snapshot.modes["ageRange"] != JsonPrimitive("required")) {
+        FoundationTextButton(
+            stringResource(R.string.onboarding_skip),
+            { update("ageRange", JsonNull) },
+            enabled = enabled,
+        )
+    }
 }
 
 @Composable
-private fun PreferenceMode(
-    snapshot: DatingPreferences,
-    field: String,
-    enabled: Boolean,
-    hasValue: Boolean,
-    update: (String, JsonElement) -> Unit,
-) {
-    if (field !in snapshot.policy.requiredModes) return
-    val required = snapshot.modes[field] == JsonPrimitive("required")
-    Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-        FilterChip(
-            !required,
-            { update("modes", JsonObject(snapshot.modes + (field to JsonPrimitive("flexible")))) },
-            label = { Text(stringResource(R.string.dating_preference_flexible)) },
-            enabled = enabled,
-        )
-        FilterChip(
-            required,
-            { update("modes", JsonObject(snapshot.modes + (field to JsonPrimitive("required")))) },
-            label = { Text(stringResource(R.string.onboarding_required)) },
-            enabled = enabled && hasValue,
-        )
-    }
+private fun preferenceSliderColors() =
+    SliderDefaults.colors(
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+    )
+
+@Composable
+private fun PreferenceSliderThumb(enabled: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.size(20.dp).background(if (enabled) colors.primary else colors.outline, CircleShape))
 }

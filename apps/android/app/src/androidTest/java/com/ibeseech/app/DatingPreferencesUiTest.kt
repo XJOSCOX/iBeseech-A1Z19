@@ -6,6 +6,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
@@ -26,15 +27,25 @@ class DatingPreferencesUiTest {
     val compose = createComposeRule()
 
     @Test
-    fun manualCityIsUsableWithoutPermissionAndChangingUnitPreservesTheRadius() {
-        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), emptyList(), emptyList())
+    fun onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius() {
+        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), listOf("smoking"), emptyList())
         val city = DatingCity("fixture-city", "Fixture City")
-        var state = DatingPreferences(0, policy, emptyMap(), JsonObject(emptyMap()), true, null, false, listOf(city), false)
+        var state =
+            DatingPreferences(
+                revision = 0,
+                policy = policy,
+                answers = mapOf("datingPreference" to "women"),
+                preferences = JsonObject(emptyMap()),
+                syntheticLocation = true,
+                location = null,
+                usableDatingLocation = false,
+                cities = listOf(city),
+                discoveryEligible = false,
+            )
+        var continued = false
         val editor =
             DatingPreferenceEditor { mutation ->
-                if (mutation?.field == "city") {
-                    state = state.copy(revision = state.revision + 1, location = city.copy(source = "manual"), usableDatingLocation = true)
-                } else if (mutation != null) {
+                if (mutation != null) {
                     state =
                         state.copy(
                             revision = state.revision + 1,
@@ -51,6 +62,7 @@ class DatingPreferencesUiTest {
                         rememberCoroutineScope(),
                         onBack = {},
                         onRecheck = {},
+                        onNext = { continued = true },
                         progress = OnboardingProgress(17, 23, "biography", false),
                     )
                 }
@@ -60,12 +72,46 @@ class DatingPreferencesUiTest {
         compose.onNodeWithText("Preferences").assertExists()
         compose.onNodeWithText("Progress 17/23").assertExists()
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).assertCountEquals(2)
-        compose.onNodeWithText("Fixture City").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        compose.waitUntil(10_000) { editor.snapshot?.usableDatingLocation == true }
-        compose.onNodeWithText("Current city: Fixture City").assertExists()
+        compose.onNodeWithText("25 mi").assertDoesNotExist()
+        compose.onNodeWithText("Next").performClick()
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).assertCountEquals(1)
+        compose.onNodeWithText("Preferred age range").assertDoesNotExist()
+        compose.onNodeWithText("Women").assertDoesNotExist()
+        compose.onNodeWithText("Smoking habits").assertDoesNotExist()
+        compose.onNodeWithText("Fixture City").assertDoesNotExist()
+        compose.onNodeWithText("Flexible").assertDoesNotExist()
         compose.onNodeWithText("25 mi").assertExists()
         compose.onNodeWithText("Kilometers").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { editor.snapshot?.unit == "km" }
         compose.onNodeWithText("40 km").assertExists()
+        compose.onNodeWithText("Next").performClick()
+        compose.waitUntil(10_000) { continued }
+    }
+
+    @Test
+    fun manualCityCanBeSetOnTheSeparateLocationScreen() {
+        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), emptyList(), emptyList())
+        val city = DatingCity("fixture-city", "Fixture City")
+        var state = DatingPreferences(0, policy, emptyMap(), JsonObject(emptyMap()), true, null, false, listOf(city), false)
+        val editor =
+            DatingPreferenceEditor { mutation ->
+                if (mutation?.field == "city") {
+                    state = state.copy(revision = state.revision + 1, location = city.copy(source = "manual"), usableDatingLocation = true)
+                }
+                state
+            }
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme(dark = true) {
+                    DatingPreferencesScreen(editor, rememberCoroutineScope(), onBack = {}, onRecheck = {}, locationOnly = true)
+                }
+            }
+        }
+        compose.waitUntil(10_000) { editor.snapshot != null }
+        compose.onNodeWithText("Preferred age range").assertDoesNotExist()
+        compose.onNodeWithText("25 mi").assertDoesNotExist()
+        compose.onNodeWithText("Fixture City").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10_000) { editor.snapshot?.usableDatingLocation == true }
+        compose.onNodeWithText("Current city: Fixture City").assertExists()
     }
 }
