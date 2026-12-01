@@ -168,13 +168,19 @@ class EntryAuthUiTest {
                     listOf(
                         OnboardingField("firstName", 80, true),
                         OnboardingField("relationshipIntentions", 100, true, listOf("long_term", "short_term"), multiple = true),
+                        OnboardingField("height", 30, false),
                         OnboardingField("biography", 1500, false),
                         OnboardingField("prompt1", 350, false),
                         OnboardingField("prompt2", 350, false),
                     )
                 private var revision = 1
                 private var draftAnswers =
-                    mapOf<String, String?>("firstName" to "Synthetic", "relationshipIntentions" to "long_term", "prompt1" to "Saved prompt")
+                    mapOf<String, String?>(
+                        "firstName" to "Synthetic",
+                        "relationshipIntentions" to "long_term",
+                        "prompt1" to "Saved prompt",
+                        "height" to null,
+                    )
 
                 override fun restore(access: String): ActiveSession {
                     if (restoreCalls.incrementAndGet() == 2) check(allowRecheck.await(20, TimeUnit.SECONDS))
@@ -422,6 +428,10 @@ class EntryAuthUiTest {
         tap("member-review-photos", scroll = true)
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
         tap("profile-media-review", scroll = true)
+        compose.onNodeWithText("Edit profile").assertDoesNotExist()
+        tap("member-review-field-height", scroll = true)
+        compose.onNodeWithText("Height").assertExists()
+        tap("onboarding-back")
         tap("member-review-field-relationshipIntentions", scroll = true)
         compose.onNodeWithText("Select all that apply").assertExists()
         compose.onNodeWithText("Long-term relationship").assertIsSelected()

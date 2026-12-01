@@ -430,7 +430,6 @@ internal fun LoginPreview(
             ProfileReviewScreen(
                 access = { token -> sessions.profileReview(expectedSessionId, token) },
                 onBack = { showProfileReview = false },
-                onEdit = { memberPage = MemberPage.Details },
                 onEditField = { draft, field ->
                     onboarding.openField(field, draft)
                     if (onboarding.field?.key == field) memberPage = MemberPage.ReviewField

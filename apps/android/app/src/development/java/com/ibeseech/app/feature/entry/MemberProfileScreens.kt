@@ -79,7 +79,6 @@ internal enum class MemberPage { Dashboard, Details, Field, ReviewField, Photos,
 internal fun ProfileReviewScreen(
     access: suspend (String?) -> ProfileReview,
     onBack: () -> Unit,
-    onEdit: () -> Unit,
     onEditField: (OnboardingDraft, String) -> Unit,
     onLocation: () -> Unit,
     onCompleted: () -> Unit,
@@ -146,7 +145,7 @@ internal fun ProfileReviewScreen(
         )
         review?.let { snapshot ->
             val draft = snapshot.draft
-            val savedFields = draft.fields.visibleDetails(draft).filter { draft.answers[it.key] != null }
+            val fields = draft.fields.visibleDetails(draft)
             if (snapshot.missingRequired.isNotEmpty()) {
                 ProfileReviewGroup {
                     Text(
@@ -197,37 +196,38 @@ internal fun ProfileReviewScreen(
                 )
             }
 
-            val biography = savedFields.firstOrNull { isOnboardingBiographyField(it.key) }
+            val biography = fields.firstOrNull { isOnboardingBiographyField(it.key) }
             if (biography != null) {
                 ProfileReviewGroup {
                     ProfileReviewRow(
                         stringResource(R.string.onboarding_biography),
-                        draft.answers.getValue(biography.key).orEmpty(),
+                        draft.answers[biography.key],
                         { onEditField(draft, biography.key) },
                         enabled = !busy,
                     )
                 }
             }
 
-            val about = savedFields.filterNot { isOnboardingBiographyField(it.key) || it.key in snapshot.missingRequired }
-            Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                Text(
-                    stringResource(R.string.onboarding_about_section),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                ProfileReviewGroup {
-                    about.forEach { field ->
-                        ProfileReviewRow(
-                            stringResource(checkNotNull(onboardingFieldLabels[field.key])),
-                            profileAnswer(field, draft.answers.getValue(field.key).orEmpty()),
-                            { onEditField(draft, field.key) },
-                            Modifier.testTag("member-review-field-" + field.key),
-                            enabled = !busy,
-                        )
-                        FoundationDivider()
+            val about = fields.filterNot { isOnboardingBiographyField(it.key) || it.key in snapshot.missingRequired }
+            if (about.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                    Text(
+                        stringResource(R.string.onboarding_about_section),
+                        Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    ProfileReviewGroup {
+                        about.forEachIndexed { index, field ->
+                            if (index > 0) FoundationDivider()
+                            ProfileReviewRow(
+                                stringResource(checkNotNull(onboardingFieldLabels[field.key])),
+                                draft.answers[field.key]?.let { profileAnswer(field, it) },
+                                { onEditField(draft, field.key) },
+                                Modifier.testTag("member-review-field-" + field.key),
+                                enabled = !busy,
+                            )
+                        }
                     }
-                    ProfileReviewRow(stringResource(R.string.member_profile_edit), null, onEdit, enabled = !busy)
                 }
             }
         }
