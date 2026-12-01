@@ -3,6 +3,7 @@ package com.ibeseech.app.feature.entry
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -46,6 +50,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -58,7 +63,6 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
-import com.ibeseech.app.core.designsystem.components.SecondaryButton
 import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CancellationException
@@ -146,40 +150,6 @@ internal fun ProfilePhotoCrop(
                 .padding(vertical = DesignTokens.compact),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                SecondaryButton(
-                    stringResource(R.string.profile_media_cancel),
-                    onCancel,
-                    enabled = !saving,
-                )
-                SecondaryButton(
-                    stringResource(R.string.profile_media_crop_save),
-                    {
-                        val photo = bitmap ?: return@SecondaryButton
-                        val bounds = framing.bounds(photo.width, photo.height)
-                        saving = true
-                        saveFailed = false
-                        scope.launch {
-                            try {
-                                val cropped = cropProfilePhoto(source, bounds, maximumBytes)
-                                onSave(cropped)
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (_: IOException) {
-                                saveFailed = true
-                            } catch (_: AuthException) {
-                                saveFailed = true
-                            } finally {
-                                saving = false
-                            }
-                        }
-                    },
-                    enabled = bitmap != null && !saving,
-                )
-            }
             Box(
                 Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
@@ -188,6 +158,41 @@ internal fun ProfilePhotoCrop(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
                 ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.inset),
+                    ) {
+                        CropToolbarButton(
+                            R.drawable.profile_crop_cancel,
+                            stringResource(R.string.profile_media_cancel),
+                            onCancel,
+                            enabled = !saving,
+                        )
+                        CropToolbarButton(
+                            R.drawable.profile_crop_accept,
+                            stringResource(R.string.profile_media_crop_save),
+                            {
+                                val photo = bitmap ?: return@CropToolbarButton
+                                val bounds = framing.bounds(photo.width, photo.height)
+                                saving = true
+                                saveFailed = false
+                                scope.launch {
+                                    try {
+                                        val cropped = cropProfilePhoto(source, bounds, maximumBytes)
+                                        onSave(cropped)
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: IOException) {
+                                        saveFailed = true
+                                    } catch (_: AuthException) {
+                                        saveFailed = true
+                                    } finally {
+                                        saving = false
+                                    }
+                                }
+                            },
+                            enabled = bitmap != null && !saving,
+                        )
+                    }
                     if (bitmap != null) {
                         val bounds = framing.bounds(bitmap.width, bitmap.height)
                         val surfaceColor = MaterialTheme.colorScheme.surface
@@ -247,6 +252,26 @@ internal fun ProfilePhotoCrop(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CropToolbarButton(
+    drawable: Int,
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(DesignTokens.touchTarget).semantics { contentDescription = label },
+        enabled = enabled,
+    ) {
+        Image(
+            painter = painterResource(drawable),
+            contentDescription = null,
+            modifier = Modifier.size(36.dp).alpha(if (enabled) 1f else 0.45f),
+        )
     }
 }
 

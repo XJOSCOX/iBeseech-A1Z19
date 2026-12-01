@@ -14,6 +14,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -174,10 +176,13 @@ class ProfileMediaUiTest {
             val frame = compose.onNodeWithTag("profile-photo-crop-frame")
             compose.waitUntil(10_000) { frame.isDisplayed() }
             val bounds = frame.getUnclippedBoundsInRoot()
-            val cancel = compose.onNodeWithText("Cancel").getUnclippedBoundsInRoot()
-            val save = compose.onNodeWithText("Save").getUnclippedBoundsInRoot()
+            val cancel = compose.onNodeWithContentDescription("Cancel").getUnclippedBoundsInRoot()
+            val save = compose.onNodeWithContentDescription("Save").getUnclippedBoundsInRoot()
             assertTrue(cancel.bottom < bounds.top && save.bottom < bounds.top)
-            assertTrue(cancel.right < save.left)
+            assertTrue(save.left - cancel.right >= 16.dp)
+            val groupCenter = (cancel.left + save.right) / 2
+            val previewCenter = (bounds.left + bounds.right) / 2
+            assertTrue(groupCenter in (previewCenter - 2.dp)..(previewCenter + 2.dp))
             val preview = frame.captureToImage().toPixelMap()
             val outside = preview[preview.width / 20, preview.height / 2]
             val inside = preview[preview.width / 5, preview.height / 2]
@@ -192,7 +197,7 @@ class ProfileMediaUiTest {
                 )
             }
             frame.performTouchInput { swipeRight() }
-            compose.onNodeWithText("Save").performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithContentDescription("Save").performSemanticsAction(SemanticsActions.OnClick)
             compose.waitUntil(10_000) { result != null }
             val saved = checkNotNull(result).file
             val cropped = checkNotNull(BitmapFactory.decodeFile(saved.absolutePath))
