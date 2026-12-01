@@ -323,7 +323,11 @@ internal fun LoginPreview(
     }
 
     BackHandler(step != LoginStep.Methods && step != LoginStep.Verified, onBack = ::back)
-    if (restoring) {
+    val editingProfileMedia =
+        step == LoginStep.Verified && routing == AccountRouting.Onboarding && openOnboarding &&
+            showProfileMedia && profileMedia != null
+    // Returning from the picker rechecks the session while the media screen holds its result.
+    if (restoring && !editingProfileMedia) {
         EntryPanel(Modifier.testTag("entry-restoring")) { LoadingIndicator() }
         return
     }

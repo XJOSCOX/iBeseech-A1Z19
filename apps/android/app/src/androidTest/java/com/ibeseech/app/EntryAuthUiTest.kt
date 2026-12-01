@@ -1,5 +1,12 @@
 package com.ibeseech.app
 
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -7,6 +14,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +24,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.core.app.ActivityOptionsCompat
+import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
@@ -47,14 +61,18 @@ import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
+import com.ibeseech.app.feature.entry.profileMediaCache
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -63,8 +81,30 @@ class EntryAuthUiTest {
     val compose = createComposeRule()
 
     @Test
-    fun restoredQuestionnaireContinuesThroughCitySelectionToSavedMediaReview() {
+    fun restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck() {
         val expires = Instant.now().plusSeconds(1200).toString()
+        val lifecycleOwner =
+            object : LifecycleOwner {
+                override val lifecycle = LifecycleRegistry.createUnsafe(this)
+            }
+        val allowRecheck = CountDownLatch(1)
+        val restoreCalls = AtomicInteger()
+        var pickerRequest: Int? = null
+        val picker =
+            object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(
+                    requestCode: Int,
+                    contract: ActivityResultContract<I, O>,
+                    input: I,
+                    options: ActivityOptionsCompat?,
+                ) {
+                    pickerRequest = requestCode
+                }
+            }
+        val pickerOwner =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry = picker
+            }
         val credentials = SessionCredentials("synthetic-access", "synthetic-refresh", UUID.randomUUID().toString(), expires, expires)
         val storage =
             object : SessionStorage {
@@ -96,8 +136,10 @@ class EntryAuthUiTest {
             object : EntryAuthApi by SyntheticEntryAuth {
                 private var selectedCity: DatingCity? = null
 
-                override fun restore(access: String) =
-                    ActiveSession("active", UUID.randomUUID().toString(), credentials.sessionId, expires, AccountRouting.Onboarding)
+                override fun restore(access: String): ActiveSession {
+                    if (restoreCalls.incrementAndGet() == 2) check(allowRecheck.await(20, TimeUnit.SECONDS))
+                    return ActiveSession("active", UUID.randomUUID().toString(), credentials.sessionId, expires, AccountRouting.Onboarding)
+                }
 
                 override fun onboarding(access: String) =
                     OnboardingDraft(
@@ -145,7 +187,17 @@ class EntryAuthUiTest {
                     )
                 }
             }
-        launch(api, sessions = EntrySessions(api, storage))
+        val sessions = EntrySessions(api, storage)
+        compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        compose.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner, LocalActivityResultRegistryOwner provides pickerOwner) {
+                FoundationLocale(AppLanguage.ENGLISH) {
+                    IbeseechTheme(dark = true) {
+                        LoginPreview(true, {}, {}, api, sessions)
+                    }
+                }
+            }
+        }
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-continue-onboarding") }
         compose.onNodeWithTag("entry-continue-onboarding").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
@@ -162,6 +214,36 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Add photo").assertExists()
         compose.onNodeWithText("Review profile media").performScrollTo().performClick()
         compose.onNodeWithText("Close").assertExists()
+        compose.onNodeWithText("Close").performClick()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val image = File.createTempFile("gallery-test-", ".jpg", profileMediaCache(context))
+        try {
+            val bitmap = Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)
+            try {
+                check(image.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) })
+            } finally {
+                bitmap.recycle()
+            }
+            val picked = FileProvider.getUriForFile(context, context.packageName + ".profile-media", image)
+            compose.onNodeWithText("Add photo").performScrollTo().performClick()
+            compose.onNodeWithText("Choose photos").performClick()
+            try {
+                compose.runOnIdle {
+                    lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
+                    picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked))
+                    lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
+                }
+                compose.waitUntil(10_000) { restoreCalls.get() >= 2 }
+                compose.waitForIdle()
+            } finally {
+                allowRecheck.countDown()
+            }
+            compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("Upload").fetchSemanticsNodes().size == 1 }
+            compose.onNodeWithText("Cancel").performClick()
+        } finally {
+            image.delete()
+        }
     }
 
     @Test
