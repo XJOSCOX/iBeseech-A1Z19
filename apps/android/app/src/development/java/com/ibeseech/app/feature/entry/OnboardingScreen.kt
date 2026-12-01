@@ -3,10 +3,16 @@ package com.ibeseech.app.feature.entry
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,12 +22,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
@@ -92,6 +101,7 @@ internal fun OnboardingScreen(
 ) {
     val draft = editor.draft
     val field = editor.field
+    val firstName = field?.key == "firstName"
     val failure = editor.failure
     val editable = !editor.busy && !editor.retryPending
     val canAdvance = editable && editor.validText && failure != AuthFailure.AgeRequired && failure != AuthFailure.Invalid
@@ -113,18 +123,26 @@ internal fun OnboardingScreen(
         }
     }
 
+    fun next() {
+        if (canAdvance) scope.launch { editor.save(move = 1) }
+    }
+
     BackHandler(onBack = ::back)
     EntryPanel(
         modifier = Modifier.testTag("onboarding"),
-        header = { EntryBackToolbar(::back, "onboarding-back") },
+        header = {
+            EntryBackToolbar(::back, "onboarding-back")
+            if (firstName && draft != null) OnboardingProgressBar(draft.progress)
+        },
         showBackdrop = false,
+        contentAlignment = if (firstName) Alignment.CenterVertically else Alignment.Top,
         footer =
-            if (field != null) {
+            if (field != null && !firstName) {
                 {
                     Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
                         PrimaryButton(
                             stringResource(R.string.entry_login_next),
-                            { scope.launch { editor.save(move = 1) } },
+                            ::next,
                             Modifier.fillMaxWidth().testTag("onboarding-next"),
                             enabled = canAdvance,
                             loading = editor.busy,
@@ -151,29 +169,21 @@ internal fun OnboardingScreen(
                 style = MaterialTheme.typography.headlineMedium,
             )
         }
-        if (draft != null) {
-            val progress = draft.progress
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-            ) {
-                Text(
-                    stringResource(R.string.onboarding_progress, progress.answered, progress.total),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                LinearProgressIndicator(
-                    progress = { progress.answered.toFloat() / progress.total },
-                    modifier = Modifier.fillMaxWidth().height(4.dp),
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {},
-                )
-            }
-        }
+        if (draft != null && !firstName) OnboardingProgressBar(draft.progress)
         if (field != null) {
-            OnboardingQuestion(field, editor.text, editable, compact, editor::edit)
+            if (firstName) {
+                FirstNameQuestion(
+                    editor.text,
+                    field.max,
+                    editable,
+                    canAdvance,
+                    compact,
+                    editor::edit,
+                    ::next,
+                )
+            } else {
+                OnboardingQuestion(field, editor.text, editable, compact, editor::edit)
+            }
         }
         if (failure != null) {
             val message =
@@ -221,6 +231,74 @@ internal fun OnboardingScreen(
 }
 
 @Composable
+private fun OnboardingProgressBar(progress: OnboardingProgress) {
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
+        Text(
+            stringResource(R.string.onboarding_progress, progress.answered, progress.total),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        LinearProgressIndicator(
+            progress = { progress.answered.toFloat() / progress.total },
+            modifier = Modifier.fillMaxWidth().height(4.dp),
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
+    }
+}
+
+@Composable
+private fun FirstNameQuestion(
+    text: String,
+    maxLength: Int,
+    enabled: Boolean,
+    canAdvance: Boolean,
+    compact: Boolean,
+    onEdit: (String) -> Unit,
+    onNext: () -> Unit,
+) {
+    Text(
+        stringResource(R.string.onboarding_first_name_statement),
+        Modifier.fillMaxWidth().semantics { heading() },
+        textAlign = TextAlign.Center,
+        style = loginHeadingStyle(compact),
+    )
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FoundationTextField(
+            text,
+            onEdit,
+            stringResource(R.string.onboarding_first_name),
+            enabled = enabled,
+            error = if (text.codePointCount(0, text.length) > maxLength) stringResource(R.string.onboarding_invalid) else null,
+            shape = entryControlShape,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { onNext() }),
+            modifier = Modifier.weight(1f),
+        )
+        FilledIconButton(
+            onClick = onNext,
+            enabled = canAdvance,
+            shape = CircleShape,
+            modifier = Modifier.size(DesignTokens.touchTarget).testTag("onboarding-next"),
+        ) {
+            Icon(
+                painterResource(R.drawable.entry_chevron_end),
+                contentDescription = stringResource(R.string.entry_login_next),
+            )
+        }
+    }
+}
+
+@Composable
 private fun OnboardingQuestion(
     field: OnboardingField,
     text: String,
@@ -240,7 +318,7 @@ private fun OnboardingQuestion(
         }
     Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
         Text(
-            if (field.key == "firstName") stringResource(R.string.onboarding_first_name_question) else title,
+            title,
             Modifier.semantics { heading() },
             style = loginHeadingStyle(compact),
         )

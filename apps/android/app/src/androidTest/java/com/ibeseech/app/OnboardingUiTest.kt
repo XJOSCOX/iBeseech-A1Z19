@@ -1,12 +1,14 @@
 package com.ibeseech.app
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
@@ -43,12 +45,14 @@ class OnboardingUiTest {
         }
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
         compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
-        compose.onNodeWithText("What’s your first name?").assertExists()
+        compose.onNodeWithText("My first name is").assertExists()
         compose.onNodeWithText("Set up your profile").assertDoesNotExist()
         compose.onNodeWithTag("onboarding-skip").assertDoesNotExist()
-        compose.onNode(hasSetTextAction() and hasText("First name")).performTextReplacement("Synthetic")
+        val firstName = compose.onNode(hasSetTextAction() and hasText("First name"))
+        firstName.performTextReplacement("Synthetic")
         compose.waitUntil(10_000) { editor.draft?.revision == 1 }
-        compose.onNodeWithTag("onboarding-next").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("onboarding-next").assertIsEnabled()
+        firstName.performImeAction()
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-skip") }
         compose.onNodeWithTag("onboarding-skip").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) { editor.draft?.revision == 2 && editor.field == null }

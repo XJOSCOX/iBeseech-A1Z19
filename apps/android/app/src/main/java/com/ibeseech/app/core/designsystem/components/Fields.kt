@@ -43,6 +43,8 @@ internal fun FoundationTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     autofill: ContentType? = null,
     multiline: Boolean = false,
+    modifier: Modifier = Modifier,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     FoundationField(
         value,
@@ -52,8 +54,10 @@ internal fun FoundationTextField(
         error,
         shape,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         autofill = autofill,
         multiline = multiline,
+        modifier = modifier,
     )
 }
 
@@ -120,6 +124,7 @@ private fun FoundationField(
     autofill: ContentType? = null,
     multiline: Boolean = false,
     action: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val disabled = LocalFeedbackColors.current.disabledText
     OutlinedTextField(
@@ -137,7 +142,7 @@ private fun FoundationField(
         minLines = if (multiline) 4 else 1,
         shape = shape,
         modifier =
-            Modifier.fillMaxWidth().sizeIn(minHeight = DesignTokens.touchTarget).semantics {
+            modifier.fillMaxWidth().sizeIn(minHeight = DesignTokens.touchTarget).semantics {
                 if (autofill != null) contentType = autofill
             },
         colors =

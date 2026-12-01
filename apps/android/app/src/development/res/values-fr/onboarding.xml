@@ -17,7 +17,7 @@
     <string name="onboarding_date_help">Utilisez le format AAAA-MM-JJ.</string>
     <string name="onboarding_sex_help">Cette réponse reste dans votre brouillon privé.</string>
     <string name="onboarding_age_range_help">Séparez les âges minimum et maximum par un tiret.</string>
-    <string name="onboarding_first_name_question">Quel est votre prénom ?</string>
+    <string name="onboarding_first_name_statement">Mon prénom est</string>
     <string name="onboarding_first_name">Prénom</string>
     <string name="onboarding_sex">Sexe</string>
     <string name="onboarding_birth_date">Date de naissance</string>
