@@ -83,7 +83,7 @@ On 2026-12-01, after the owner enabled the login, the reviewed installer at the 
 | Existing application | The Render service still reported Version 1, Build 5 at `1486eed6f91743de55749c7b6b19d32b6e6dd1c0`. Readiness and member authentication availability returned HTTP 200, and email sign-in remained available. Authenticated member journeys were outside this postflight. [Version](https://ibeseech-api-dev.onrender.com/version) · [Readiness](https://ibeseech-api-dev.onrender.com/health/ready) · [Member authentication availability](https://ibeseech-api-dev.onrender.com/auth/availability) |
 | Migration ledger and member records | All 31 entries matched the exact candidate checksums. No pending or failed migrations were recorded. The ten protected table fingerprints still matched the pre-rollout snapshot. |
 
-The database, staff credential and staged profile checks passed for Version 1, Build 6. Render deployment and Build 6 application-level validation remain pending. T000 stays open, and T001–T004 remain paused.
+The database, staff credential and staged profile checks passed before deployment of Version 1, Build 6. See the hosted application verification below for the separate live checks. T000 stays open, and T001–T004 remain paused.
 
 ## Hosted staff database credential provisioning
 
@@ -126,6 +126,14 @@ Preserve `LIMIT_USER=2`, the current worldwide catalog pin, private media storag
 The capacity migration stores operational settings in PostgreSQL and uses environment ceilings supplied by each trusted backend instance. Keep ceiling settings consistent across instances. Lowering a limit preserves occupied records and blocks admission into the affected capacity. New staff complete MFA, acknowledge recovery codes and complete the staff profile before the backend issues a workspace session. Verified existing staff keep their sessions.
 
 If staff activation fails, disable `ADMIN_GATEWAY_ENABLED` or assert `EMERGENCY_ADMIN_OFF` through the approved incident path. If a rollback is necessary, use the last reviewed member-compatible artifact and its matching build guard. Preserve database history, accounts, staff records, redemptions, revocations and media. A database restore requires separately authorized reconciliation of new writes.
+
+## Hosted Build 6 application verification
+
+On 2026-12-01, both the custom API origin and the Render service hostname returned HTTP 200 for version, readiness and public member authentication availability. Both reported Version 1, Build 6 at `d9a89b3081669906e55fea6f70c04cd5bb5dcd1f`. Member email sign-in remained available. Authenticated member activity remains part of owner browser and application validation. [Version](https://api-dev.ibeseech.com/version) · [Readiness](https://api-dev.ibeseech.com/health/ready) · [Member authentication availability](https://api-dev.ibeseech.com/auth/availability)
+
+- The read-only signed staff registration-mode command and the unsigned control returned the application's HTTP 404. The signed request did not claim its nonce. The live response lacked the route-specific referrer policy observed when the staff controller was mounted in a local fixture using the staged profile. Check the effective staff activation settings on Render. A successful hosted signature and replay check remain pending.
+- The private local sign-in page and its preflight both returned HTTP 200. Its registration-mode request returned HTTP 503 from the local proxy after the hosted staff request failed. The database dispatcher still returned `invite_only` using the staged staff credentials.
+- The Founder code remains unused and no Founder account exists. The exact local entry was saved in the ignored operator file `local-config/founder-registration-url.txt`. The owner will personally register, enroll MFA, save the recovery codes and complete the profile after the live staff route is verified.
 
 ## Local startup
 
