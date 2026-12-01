@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 11);
+        assert.equal(migrations.length, 13);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -334,6 +334,7 @@ test(
             '-d',
             upgrade,
             '--schema=ibeseech',
+            '--no-unlogged-table-data',
             '-Fc',
             '-f',
             '/tmp/p5_upgrade.dump',
@@ -631,7 +632,7 @@ test(
               const {
                 rows: [row],
               } = await client.query(
-                'SELECT ibeseech.dating_preference_draft($1,$2,$3,$4,1,$5,$6,$7,$8) AS result',
+                "SELECT ibeseech.dating_preferences_with_location($1,$2,$3,$4,1,$5,$6,$7,$8,'fixture-v1') AS result",
                 [
                   account,
                   session.id,
@@ -804,6 +805,7 @@ test(
               'development',
             );
             assert.equal(hosted.syntheticLocation, false);
+            assert.equal(hosted.realLocation, false);
             assert.deepEqual(hosted.cities, []);
             assert.equal(hosted.location, null);
             assert.equal(hosted.usableDatingLocation, false);
@@ -820,6 +822,90 @@ test(
                 )
               ).outcome,
               'invalid',
+            );
+            await client.query(`
+              RESET ROLE;
+              INSERT INTO ibeseech.location_catalog VALUES ('fixture-v1',repeat('a',64),repeat('b',64),'Synthetic boundaries',true);
+              INSERT INTO ibeseech.location_market_reference VALUES (
+                'fixture-v1','US-FIXTURE',extensions.st_multi(extensions.st_makeenvelope(-2,-2,2,2,4326))
+              );
+              INSERT INTO ibeseech.location_city_reference VALUES
+                ('fixture-v1',101,'US-FIXTURE','Fixture East',extensions.st_setsrid(extensions.st_makepoint(0.1,0.1),4326)),
+                ('fixture-v1',102,'US-FIXTURE','Fixture West',extensions.st_setsrid(extensions.st_makepoint(-0.1,-0.1),4326));
+              SET ROLE ibeseech_runtime;
+            `);
+            const location = (field, value, revision) =>
+              call(
+                one,
+                field,
+                value,
+                revision,
+                randomUUID(),
+                one.account_id,
+                'development',
+              );
+            const manualPreference = await location('manualCity', 102, 7);
+            assert.equal(manualPreference.manualCity.code, '102');
+            assert.equal(manualPreference.usableDatingLocation, false);
+            const request = await location('deviceChallenge', 'automatic', 8);
+            assert.ok(request.challenge);
+            const fix = {
+              latitudeCell: 5,
+              longitudeCell: 5,
+              capturedAtMs: Date.now(),
+              challenge: request.challenge,
+            };
+            const resolved = await location('deviceFix', fix, 8);
+            assert.equal(resolved.deviceCity.code, '101');
+            assert.equal(resolved.location.code, '102');
+            assert.equal(resolved.discoveryEligible, false);
+            assert.equal(
+              JSON.stringify(resolved).includes('latitudeCell'),
+              false,
+            );
+            assert.equal(
+              (await location('deviceFix', fix, 8)).outcome,
+              'invalid',
+            );
+            assert.equal(
+              (await location('deviceChallenge', 'explicit', 8)).challenge,
+              null,
+            );
+            assert.equal(
+              (await location('citySearch', 'Fixture West', 8)).cities[0].code,
+              '102',
+            );
+            const dump = docker(
+              'pg_dump',
+              '-U',
+              'postgres',
+              '-d',
+              'p5_upgrade_restore',
+              '--data-only',
+              '--no-unlogged-table-data',
+              '-t',
+              'ibeseech.device_dating_location',
+              '-t',
+              'ibeseech.device_location_challenge',
+              '-t',
+              'ibeseech.manual_dating_location',
+            );
+            assert.match(dump, /COPY ibeseech\.manual_dating_location/);
+            assert.doesNotMatch(
+              dump,
+              /COPY ibeseech\.device_(dating_location|location_challenge)/,
+            );
+            assert.equal(
+              (await location('clearDevice', true, 8)).deviceCity,
+              null,
+            );
+            assert.equal(
+              (await location('manualCity', null, 8)).manualCity,
+              null,
+            );
+            await assert.rejects(
+              client.query('SELECT * FROM ibeseech.device_dating_location'),
+              { code: '42501' },
             );
           } finally {
             await client.end();
@@ -871,6 +957,127 @@ test(
             };
             const owner = sessions[0];
             const other = sessions[1];
+            const privacy = async (
+              identity,
+              change = null,
+              account = identity.account_id,
+            ) => {
+              const {
+                rows: [row],
+              } = await client.query(
+                "SELECT ibeseech.profile_privacy_command($1,$2,$3,'development',$4) AS result",
+                [account, identity.id, identity.access_digest, change],
+              );
+              return row.result;
+            };
+            const initialPrivacy = await privacy(owner);
+            assert.equal(initialPrivacy.mode, 'standard');
+            assert.deepEqual(initialPrivacy.preview, { firstName: 'Fixture' });
+            assert.equal(initialPrivacy.publicationAvailable, false);
+            const privacyChange = {
+              version: 1,
+              revision: 0,
+              operationId: randomUUID(),
+              mode: 'matches',
+              verifiedOnly: true,
+              paused: true,
+              shown: ['biography'],
+            };
+            assert.equal(
+              (
+                await privacy(owner, {
+                  ...privacyChange,
+                  shown: ['sex', 'birthDate'],
+                })
+              ).outcome,
+              'invalid',
+            );
+            const savedPrivacy = await privacy(owner, privacyChange);
+            assert.equal(savedPrivacy.revision, 1);
+            assert.equal(savedPrivacy.paused, true);
+            assert.equal(savedPrivacy.verifiedOnly, true);
+            assert.deepEqual(await privacy(owner, privacyChange), savedPrivacy);
+            assert.equal(
+              (await privacy(owner, { ...privacyChange, paused: false }))
+                .outcome,
+              'conflict',
+            );
+            assert.equal((await privacy(other)).mode, 'standard');
+            assert.equal(
+              (await privacy(other, null, owner.account_id)).outcome,
+              'denied',
+            );
+            await assert.rejects(
+              client.query('SELECT * FROM ibeseech.member_profile_privacy'),
+              { code: '42501' },
+            );
+            await client.query('RESET ROLE');
+            const visibility = async (
+              mode,
+              verified,
+              paused,
+              blocked,
+              eligible,
+            ) => {
+              const {
+                rows: [row],
+              } = await client.query(
+                'SELECT ibeseech.profile_visibility_allowed($5,true,$4,false,$1,true,$3,$2,false,true,false) AS allowed',
+                [mode, verified, paused, blocked, eligible],
+              );
+              return row.allowed;
+            };
+            assert.equal(
+              await visibility('matches', true, false, false, true),
+              true,
+            );
+            assert.equal(
+              await visibility('matches', false, false, false, true),
+              false,
+            );
+            assert.equal(
+              await visibility('matches', true, true, false, true),
+              false,
+            );
+            assert.equal(
+              await visibility('matches', true, false, true, true),
+              false,
+            );
+            assert.equal(
+              await visibility('matches', true, false, false, false),
+              false,
+            );
+            assert.equal(
+              await visibility('incognito', true, false, false, true),
+              false,
+            );
+            assert.equal(
+              await visibility('event', true, false, false, true),
+              false,
+            );
+            const {
+              rows: [projected],
+            } = await client.query(`
+              WITH point AS (SELECT extensions.st_setsrid(extensions.st_makepoint(0,0),4326)::extensions.geography AS city)
+              SELECT ibeseech.profile_member_projection(
+                '{"firstName":"Fixture","occupation":"Fixture role","birthDate":"1995-01-01","sex":"private","datingPreference":"both"}',
+                ARRAY['occupation','birthDate','sex','city','approximateDistance'],true,true,false,false,
+                'standard',false,false,true,false,false,false,city,city,true,true
+              ) AS allowed,
+              ibeseech.profile_member_projection('{"firstName":"Fixture"}',ARRAY['city','approximateDistance'],
+                true,true,false,false,'standard',false,false,true,false,false,false,city,city,true,false) AS sparse,
+              ibeseech.profile_member_projection('{"firstName":"Fixture"}',ARRAY['city','approximateDistance'],
+                true,false,false,false,'standard',false,false,true,false,false,false,city,city,true,true) AS ineligible
+              FROM point
+            `);
+            assert.deepEqual(projected.allowed, {
+              firstName: 'Fixture',
+              occupation: 'Fixture role',
+              distanceBandMiles: '0-5',
+            });
+            assert.deepEqual(projected.sparse, { firstName: 'Fixture' });
+            assert.equal(projected.ineligible, null);
+            await client.query('SET ROLE ibeseech_runtime');
             const photo = { kind: 'photo', mime: 'image/jpeg', bytes: 40000 };
             const video = { kind: 'video', mime: 'video/mp4', bytes: 70000 };
             const first = randomUUID();
@@ -1745,6 +1952,7 @@ test(
             '-d',
             database,
             '--schema=ibeseech',
+            '--no-unlogged-table-data',
             '-Fc',
             '-f',
             '/tmp/staff.dump',

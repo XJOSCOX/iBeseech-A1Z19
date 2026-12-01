@@ -501,6 +501,46 @@ export class AuthController {
     });
   }
 
+  @Get('onboarding/privacy')
+  profilePrivacy(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute('onboarding', request, reply, async () => {
+      const owner = await this.sessions().onboardingOwner(bearer(request));
+      this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+      if (!this.options.onboarding)
+        throw new ApplicationError('RESOURCE_NOT_FOUND');
+      return this.options.onboarding.privacy(owner);
+    });
+  }
+
+  @Post('onboarding/privacy')
+  @HttpCode(200)
+  saveProfilePrivacy(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'onboarding',
+      request,
+      reply,
+      async () => {
+        if (!isRecord(body))
+          throw new ApplicationError('VALIDATION_FAILED', {
+            validationSection: 'body',
+          });
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+        if (!this.options.onboarding)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.onboarding.privacy(owner, body);
+      },
+      true,
+    );
+  }
+
   @Post('onboarding/media')
   @HttpCode(200)
   commandMedia(

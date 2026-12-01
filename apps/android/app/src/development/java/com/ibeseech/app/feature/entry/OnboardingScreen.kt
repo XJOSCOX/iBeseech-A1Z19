@@ -85,6 +85,7 @@ internal fun OnboardingScreen(
     onRecheck: () -> Unit,
     scope: CoroutineScope = rememberCoroutineScope(),
     onPreferences: (() -> Unit)? = null,
+    onPrivacy: (() -> Unit)? = null,
 ) {
     val draft = editor.draft
     val field = editor.field
@@ -191,6 +192,9 @@ internal fun OnboardingScreen(
                 Text(stringResource(R.string.onboarding_pending_steps))
                 if (onPreferences != null) {
                     FoundationTextButton(stringResource(R.string.dating_preferences_title), onPreferences)
+                }
+                if (onPrivacy != null) {
+                    FoundationTextButton(stringResource(R.string.profile_privacy_title), onPrivacy)
                 }
                 FoundationTextButton(stringResource(R.string.onboarding_account), onExit)
             }

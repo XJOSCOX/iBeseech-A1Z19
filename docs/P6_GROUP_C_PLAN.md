@@ -1,6 +1,6 @@
 # P6 Group C planning
 
-Group C is **unregistered**. After Group B review and owner acceptance, record and push its closure before registering the separately authorized sequential T005–T006 group. D218 supplies the profile visibility and location privacy direction. D219 sets a single consolidated Development rollout after Group C. D221 directs functional validation on adequate local resources and treats Free-tier media performance as a temporary infrastructure constraint. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Location change set](P6_LOCATION_PRIVACY_PLAN.md)
+D223 authorizes the registered sequential T005–T006 group. Group B closure was pushed and verified at `f7b4521f7ade3670228e193df64e8266d41f8766` before registration. D218 supplies the profile visibility and location privacy direction. D219 sets a single consolidated Development rollout after Group C. D221 directs functional validation on adequate local resources and treats Free-tier media performance as a temporary infrastructure constraint. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Location change set](P6_LOCATION_PRIVACY_PLAN.md)
 
 ## Proposed T005 scope and evidence
 
@@ -19,4 +19,4 @@ Group C is **unregistered**. After Group B review and owner acceptance, record a
 
 ## Readiness
 
-Before registration, finish Group B's independent disposition and owner acceptance, then obtain the specific Group C implementation authorization. Resolve OD-015 and OD-016 before real location collection, OD-017 before the affected profile fields are disclosed, OD-018 before implementing unresolved visibility combinations or contact matching, and OD-027 before new staff access is implemented. Other authorized work can proceed with these behaviors disabled. Follow the [post-Group-C deployment proposal](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md) after approval of the exact candidate and operational preconditions.
+D223 approves OD-015 and OD-016 within the restricted P6 scope. Preserve OD-017 for identity disclosure and preserve the unresolved portions of OD-018 and OD-027. Contact matching and new staff privilege mappings remain outside this scope. Other authorized work can proceed with these behaviors disabled. Follow the [post-Group-C deployment proposal](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md) after approval of the exact candidate and operational preconditions.

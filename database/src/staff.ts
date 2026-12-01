@@ -277,7 +277,7 @@ export class StaffGateway {
       const { rows } = await this.pool.query<{
         result: { ok: boolean } & Record<string, unknown>;
       }>(
-        "SELECT ibeseech.staff_member_admin_api('local',$1,$2,$3::jsonb,$4,$5) AS result",
+        "SELECT ibeseech.staff_member_profile_admin_api('local',$1,$2,$3::jsonb,$4,$5) AS result",
         [
           this.sessionKey(token),
           operation,

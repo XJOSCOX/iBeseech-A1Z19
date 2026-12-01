@@ -16,7 +16,11 @@ import {
 } from './database/database.service.js';
 import { HealthModule } from './health/health.module.js';
 import { VERSION, VersionController, versionPayload } from './version.js';
-import { OnboardingDrafts } from './auth/onboarding-drafts.js';
+import {
+  DEVICE_LOCATION_RETENTION,
+  DeviceLocationRetention,
+  OnboardingDrafts,
+} from './auth/onboarding-drafts.js';
 import {
   AuthController,
   AUTHENTICATION,
@@ -72,6 +76,16 @@ export class AppModule {
         ...(ingressDiagnostics ? [IngressDiagnosticsController] : []),
       ],
       providers: [
+        ...(configuration.environment === 'development'
+          ? [
+              {
+                provide: DEVICE_LOCATION_RETENTION,
+                inject: [DatabaseService],
+                useFactory: (service: DatabaseService) =>
+                  new DeviceLocationRetention(() => service.client),
+              },
+            ]
+          : []),
         ...(ingressDiagnostics
           ? [{ provide: INGRESS_DIAGNOSTICS, useValue: ingressDiagnostics }]
           : []),
@@ -104,7 +118,12 @@ export class AppModule {
                     policy: authConfiguration(isolated.configuration),
                     sessions: isolated.sessions,
                     registration: isolated.registration,
-                    onboarding: new OnboardingDrafts(() => service.client),
+                    onboarding: new OnboardingDrafts(
+                      () => service.client,
+                      parsed.status === 'ready'
+                        ? parsed.locationCatalog
+                        : undefined,
+                    ),
                   }
                 : createRuntimeAuthentication(
                     configuration,

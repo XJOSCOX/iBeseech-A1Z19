@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_privacy_title">Privacy del profilo</string>
+    <string name="profile_privacy_explanation">Scegli chi può vedere il tuo profilo. I blocchi, i requisiti e le impostazioni più restrittive si applicano sempre.</string>
+    <string name="profile_privacy_standard">Standard</string>
+    <string name="profile_privacy_incognito">Incognito</string>
+    <string name="profile_privacy_matches">Solo corrispondenze</string>
+    <string name="profile_privacy_event">Solo eventi</string>
+    <string name="profile_privacy_verified">Solo verificati</string>
+    <string name="profile_privacy_pause">Metti in pausa il profilo</string>
+    <string name="profile_privacy_resume">Riattiva il profilo</string>
+    <string name="profile_privacy_optional">Informazioni facoltative da mostrare</string>
+    <string name="profile_privacy_preview">Anteprima del profilo</string>
+    <string name="profile_privacy_preview_notice">Solo tu puoi vedere questa anteprima. La visibilità per gli incontri resta disattivata.</string>
+    <string name="dating_location_clear_manual">Cancella la città scelta</string>
+    <string name="dating_location_device_city">Città del dispositivo: %1$s</string>
+    <string name="dating_location_real_explanation">Usa la posizione approssimativa mentre l’app è aperta. La città scelta resta separata.</string>
+    <string name="dating_location_real_manual">Scegli una città</string>
+    <string name="dating_location_real_unavailable">Posizione non disponibile. Puoi scegliere una città.</string>
+    <string name="profile_privacy_standard_detail">I membri idonei possono vedere il tuo profilo.</string>
+    <string name="profile_privacy_incognito_detail">La modalità incognito limita chi può vedere il tuo profilo.</string>
+    <string name="profile_privacy_matches_detail">Solo le corrispondenze reciproche possono vedere il tuo profilo.</string>
+    <string name="profile_privacy_event_detail">Solo i partecipanti idonei dello stesso evento possono vedere il tuo profilo.</string>
+    <string name="profile_privacy_verified_detail">Le tue regole escludono anche i membri non verificati.</string>
+    <string name="profile_privacy_paused_detail">Il tuo profilo è nascosto mentre è in pausa.</string>
+    <string name="profile_privacy_approximate_distance">Distanza approssimativa</string>
+</resources>

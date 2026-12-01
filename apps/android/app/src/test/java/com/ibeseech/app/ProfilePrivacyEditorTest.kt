@@ -1,0 +1,63 @@
+package com.ibeseech.app
+
+import com.ibeseech.app.feature.entry.AuthException
+import com.ibeseech.app.feature.entry.AuthFailure
+import com.ibeseech.app.feature.entry.PrivacyChange
+import com.ibeseech.app.feature.entry.ProfilePrivacy
+import com.ibeseech.app.feature.entry.ProfilePrivacyEditor
+import com.ibeseech.app.feature.entry.datingLocationCell
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProfilePrivacyEditorTest {
+    private val defaults = ProfilePrivacy(1, 0, "standard", false, false, emptySet(), listOf("occupation"), emptyMap(), false)
+
+    @Test
+    fun switchingRestrictionsSavesWithStableReplayAndUsesTheServerPreview() =
+        runBlocking {
+            var loseResponse = true
+            val sent = mutableListOf<PrivacyChange>()
+            val editor =
+                ProfilePrivacyEditor { change ->
+                    if (change == null) {
+                        defaults
+                    } else {
+                        sent += change
+                        if (loseResponse) throw AuthException(AuthFailure.Network)
+                        defaults.copy(
+                            revision = 1,
+                            mode = change.mode,
+                            paused = change.paused,
+                            verifiedOnly = change.verifiedOnly,
+                            shown = change.shown,
+                            preview = mapOf("firstName" to "Synthetic", "occupation" to "Fixture"),
+                        )
+                    }
+                }
+            editor.reconcile()
+            editor.change { it.copy(mode = "matches", verifiedOnly = true, paused = true, shown = setOf("occupation")) }
+            assertEquals(AuthFailure.Network, editor.failure)
+            loseResponse = false
+            editor.reconcile()
+            assertEquals(2, sent.size)
+            assertEquals(sent[0], sent[1])
+            assertTrue(checkNotNull(editor.snapshot).paused)
+            assertTrue(checkNotNull(editor.snapshot).valid())
+            assertFalse(defaults.copy(preview = mapOf("birthDate" to "2000-01-01")).valid())
+        }
+
+    @Test
+    fun locationWirePayloadContainsOnlyQuantizedCellsAndChallenge() {
+        val payload = checkNotNull(datingLocationCell(-0.001, 0.023, 1234L, "fixture"))
+        assertEquals(setOf("latitudeCell", "longitudeCell", "capturedAtMs", "challenge"), payload.keys)
+        assertEquals(JsonPrimitive(-1), payload["latitudeCell"])
+        assertEquals(JsonPrimitive(1), payload["longitudeCell"])
+        assertNull(datingLocationCell(Double.NaN, 0.0, 1234L, "fixture"))
+        assertNull(datingLocationCell(90.0, 0.0, 1234L, "fixture"))
+    }
+}

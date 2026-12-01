@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_privacy_title">Profielprivacy</string>
+    <string name="profile_privacy_explanation">Kies wie je profiel mag zien. Blokkades, voorwaarden en strengere instellingen gelden altijd.</string>
+    <string name="profile_privacy_standard">Standaard</string>
+    <string name="profile_privacy_incognito">Incognito</string>
+    <string name="profile_privacy_matches">Alleen matches</string>
+    <string name="profile_privacy_event">Alleen evenementen</string>
+    <string name="profile_privacy_verified">Alleen geverifieerd</string>
+    <string name="profile_privacy_pause">Profiel pauzeren</string>
+    <string name="profile_privacy_resume">Profiel hervatten</string>
+    <string name="profile_privacy_optional">Optionele informatie tonen</string>
+    <string name="profile_privacy_preview">Profielvoorbeeld</string>
+    <string name="profile_privacy_preview_notice">Alleen jij ziet dit voorbeeld. Zichtbaarheid voor daten blijft uitgeschakeld.</string>
+    <string name="dating_location_clear_manual">Gekozen stad wissen</string>
+    <string name="dating_location_device_city">Stad van apparaat: %1$s</string>
+    <string name="dating_location_real_explanation">Gebruik de geschatte locatie terwijl de app open is. Je gekozen stad blijft apart.</string>
+    <string name="dating_location_real_manual">Kies een stad</string>
+    <string name="dating_location_real_unavailable">Locatie niet beschikbaar. Je kunt een stad kiezen.</string>
+    <string name="profile_privacy_standard_detail">Leden die aan de voorwaarden voldoen, kunnen je profiel zien.</string>
+    <string name="profile_privacy_incognito_detail">Incognito beperkt wie je profiel kan zien.</string>
+    <string name="profile_privacy_matches_detail">Alleen je wederzijdse matches kunnen je profiel zien.</string>
+    <string name="profile_privacy_event_detail">Alleen bevoegde deelnemers aan hetzelfde evenement kunnen je profiel zien.</string>
+    <string name="profile_privacy_verified_detail">Je instellingen sluiten ook niet-geverifieerde leden uit.</string>
+    <string name="profile_privacy_paused_detail">Je profiel is verborgen zolang het gepauzeerd is.</string>
+    <string name="profile_privacy_approximate_distance">Geschatte afstand</string>
+</resources>

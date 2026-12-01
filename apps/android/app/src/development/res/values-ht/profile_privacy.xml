@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_privacy_title">Konfidansyalite pwofil</string>
+    <string name="profile_privacy_explanation">Chwazi kiyès ki ka wè pwofil ou. Blokaj, kondisyon ak règ ki pi sevè yo toujou aplike.</string>
+    <string name="profile_privacy_standard">Nòmal</string>
+    <string name="profile_privacy_incognito">Enkoyito</string>
+    <string name="profile_privacy_matches">Se sèlman moun ou matche ak yo</string>
+    <string name="profile_privacy_event">Se sèlman moun nan evènman an</string>
+    <string name="profile_privacy_verified">Kont verifye sèlman</string>
+    <string name="profile_privacy_pause">Mete pwofil la an poz</string>
+    <string name="profile_privacy_resume">Reprann pwofil la</string>
+    <string name="profile_privacy_optional">Enfòmasyon opsyonèl pou montre</string>
+    <string name="profile_privacy_preview">Apèsi pwofil</string>
+    <string name="profile_privacy_preview_notice">Se ou sèlman ki ka wè apèsi sa a. Lòt manm poko ka wè pwofil la.</string>
+    <string name="dating_location_clear_manual">Efase vil ou chwazi a</string>
+    <string name="dating_location_device_city">Vil aparèy la: %1$s</string>
+    <string name="dating_location_real_explanation">Sèvi ak kote apwoksimatif pandan aplikasyon an louvri. Vil ou chwazi a rete separe.</string>
+    <string name="dating_location_real_manual">Chwazi yon vil</string>
+    <string name="dating_location_real_unavailable">Kote a pa disponib. Ou ka chwazi yon vil.</string>
+    <string name="profile_privacy_standard_detail">Manm ki kalifye ka wè pwofil ou.</string>
+    <string name="profile_privacy_incognito_detail">Mòd enkoyito limite kiyès ki ka wè pwofil ou.</string>
+    <string name="profile_privacy_matches_detail">Se sèlman moun ki matche ak ou tou ki ka wè pwofil ou.</string>
+    <string name="profile_privacy_event_detail">Se sèlman patisipan ki kalifye nan menm evènman an ki ka wè pwofil ou.</string>
+    <string name="profile_privacy_verified_detail">Règ ou yo eskli manm ki pa verifye tou.</string>
+    <string name="profile_privacy_paused_detail">Pwofil ou kache pandan li an poz.</string>
+    <string name="profile_privacy_approximate_distance">Distans apwoksimatif</string>
+</resources>

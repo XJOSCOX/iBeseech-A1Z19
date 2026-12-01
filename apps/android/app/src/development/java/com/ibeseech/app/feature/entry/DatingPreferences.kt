@@ -1,5 +1,6 @@
 package com.ibeseech.app.feature.entry
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +10,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import java.time.Instant
 import java.util.UUID
 
 @Serializable
@@ -29,6 +31,8 @@ internal data class DatingCity(
     val code: String,
     val label: String,
     val source: String? = null,
+    val expiresAt: String? = null,
+    val observedAt: String? = null,
 )
 
 @Serializable
@@ -42,6 +46,11 @@ internal data class DatingPreferences(
     val usableDatingLocation: Boolean,
     val cities: List<DatingCity>,
     val discoveryEligible: Boolean,
+    val realLocation: Boolean = false,
+    val manualCity: DatingCity? = null,
+    val deviceCity: DatingCity? = null,
+    val challenge: String? = null,
+    val automaticRefreshAfter: String? = null,
 ) {
     val miles get() = (preferences["radius"] as? JsonPrimitive)?.intOrNull ?: policy.defaultMiles
     val unit get() = (preferences["unit"] as? JsonPrimitive)?.contentOrNull ?: "mi"
@@ -52,8 +61,9 @@ internal data class DatingPreferences(
             policy.stepMiles > 0 && policy.defaultMiles in policy.minMiles..policy.maxMiles &&
             policy.kilometresPerMile.isFinite() && policy.kilometresPerMile > 0.0 &&
             miles in policy.minMiles..policy.maxMiles && unit in setOf("mi", "km") &&
-            !discoveryEligible && (syntheticLocation || (location == null && cities.isEmpty())) &&
-            usableDatingLocation == (location != null)
+            !discoveryEligible && (!syntheticLocation || !realLocation) &&
+            (syntheticLocation || realLocation || (deviceCity == null && cities.isEmpty())) &&
+            usableDatingLocation == (syntheticLocation && location != null)
 
     override fun toString() = "DatingPreferences(redacted)"
 }
@@ -82,6 +92,7 @@ internal class DatingPreferenceEditor(
         private set
 
     private var pending by mutableStateOf<DatingPreferenceMutation?>(null)
+    private var locating = false
     val canEdit get() = !busy && pending == null && snapshot != null
 
     suspend fun resume() {
@@ -122,5 +133,36 @@ internal class DatingPreferenceEditor(
         if (!canEdit || current.preferences[field] == value) return
         pending = DatingPreferenceMutation(UUID.randomUUID().toString(), current.revision, current.policy.version, field, value)
         retry()
+    }
+
+    suspend fun refreshDevice(
+        context: Context,
+        explicit: Boolean,
+    ): Boolean {
+        val current = snapshot ?: return false
+        if (!current.realLocation || !canEdit || locating) return false
+        if (!hasDatingLocationPermission(context)) {
+            if (current.deviceCity != null) update("clearDevice", JsonPrimitive(true))
+            return false
+        }
+        val now = Instant.now()
+        if (!explicit && (
+                current.deviceCity?.observedAt?.let { Instant.parse(it).plusSeconds(900).isAfter(now) } == true ||
+                    current.automaticRefreshAfter?.let { Instant.parse(it).isAfter(now) } == true
+            )
+        ) {
+            return false
+        }
+        locating = true
+        try {
+            update("deviceChallenge", JsonPrimitive(if (explicit) "explicit" else "automatic"))
+            val nonce = snapshot?.challenge ?: return false
+            val fix = foregroundDatingFix(context, nonce) ?: return false
+            update("deviceFix", fix)
+            return failure == null && snapshot?.deviceCity != null
+        } finally {
+            locating = false
+            if (pending?.field in setOf("deviceChallenge", "deviceFix")) pending = null
+        }
     }
 }

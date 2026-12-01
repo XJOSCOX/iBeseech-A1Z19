@@ -103,7 +103,34 @@ export function onboardingError(outcome: unknown): never {
 }
 
 export class OnboardingDrafts {
-  constructor(private readonly client: () => DatabaseConnection['client']) {}
+  constructor(
+    private readonly client: () => DatabaseConnection['client'],
+    private readonly locationCatalog?: string,
+  ) {}
+
+  async privacy(owner: Owner, change?: unknown) {
+    if (
+      change !== undefined &&
+      (!isRecord(change) || Object.keys(change).length !== 7)
+    )
+      invalid();
+    const payload = change === undefined ? null : JSON.stringify(change);
+    if (
+      payload &&
+      (payload.length > 1500 || /\\u0000|\\ud[89a-f][0-9a-f]{2}/i.test(payload))
+    )
+      invalid();
+    const [row] = await this.client().$queryRaw<
+      { result: Record<string, unknown> }[]
+    >`
+      SELECT ibeseech.profile_privacy_command(
+        ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,${payload}::jsonb
+      ) AS result
+    `;
+    const { outcome, ...snapshot } = row?.result ?? {};
+    if (outcome !== 'ok') onboardingError(outcome);
+    return snapshot;
+  }
 
   async datingPreferences(
     owner: Owner,
@@ -112,10 +139,10 @@ export class OnboardingDrafts {
     const [row] = await this.client().$queryRaw<
       { result: Record<string, unknown> }[]
     >`
-      SELECT ibeseech.dating_preference_draft(
+      SELECT ibeseech.dating_preferences_with_location(
         ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
         ${mutation?.version ?? 1}::integer,${mutation?.operationId ?? null}::uuid,${mutation?.revision ?? null}::integer,
-        ${mutation?.field ?? null}::text,${mutation?.payload ?? null}::jsonb
+        ${mutation?.field ?? null}::text,${mutation?.payload ?? null}::jsonb,${this.locationCatalog ?? null}::text
       ) AS result
     `;
     const { outcome, ...snapshot } = row?.result ?? {};
@@ -145,6 +172,34 @@ export class OnboardingDrafts {
     const result = row?.result;
     if (result?.outcome !== 'ok') onboardingError(result?.outcome);
     return draftView(result.revision, result.answers, result.fields);
+  }
+}
+
+export const DEVICE_LOCATION_RETENTION = Symbol('DEVICE_LOCATION_RETENTION');
+
+export class DeviceLocationRetention {
+  private readonly timer: ReturnType<typeof setInterval>;
+  private running: Promise<unknown> | undefined;
+
+  constructor(client: () => DatabaseConnection['client']) {
+    this.timer = setInterval(() => {
+      this.running ??= Promise.resolve()
+        .then(
+          () =>
+            client()
+              .$executeRaw`SELECT ibeseech.cleanup_device_dating_location()`,
+        )
+        .catch(() => undefined)
+        .finally(() => {
+          this.running = undefined;
+        });
+    }, 60_000);
+    this.timer.unref();
+  }
+
+  async onApplicationShutdown() {
+    clearInterval(this.timer);
+    await this.running;
   }
 }
 

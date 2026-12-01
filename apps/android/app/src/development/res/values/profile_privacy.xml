@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_privacy_title">Profile privacy</string>
+    <string name="profile_privacy_explanation">Choose who may see your profile when dating is available. Blocking, eligibility and stricter settings always apply.</string>
+    <string name="profile_privacy_standard">Standard</string>
+    <string name="profile_privacy_incognito">Incognito</string>
+    <string name="profile_privacy_matches">Matches only</string>
+    <string name="profile_privacy_event">Event only</string>
+    <string name="profile_privacy_verified">Verified only</string>
+    <string name="profile_privacy_pause">Pause profile</string>
+    <string name="profile_privacy_resume">Resume profile</string>
+    <string name="profile_privacy_optional">Optional information to show</string>
+    <string name="profile_privacy_preview">Profile preview</string>
+    <string name="profile_privacy_preview_notice">Only you can see this preview. Dating visibility remains closed.</string>
+    <string name="dating_location_clear_manual">Clear manual city</string>
+    <string name="dating_location_device_city">Device city: %1$s</string>
+    <string name="dating_location_real_explanation">Use approximate location while the app is open. Your manual city stays separate.</string>
+    <string name="dating_location_real_manual">Choose a city</string>
+    <string name="dating_location_real_unavailable">Location unavailable. You can choose a city manually.</string>
+    <string name="profile_privacy_standard_detail">Eligible members can see your profile.</string>
+    <string name="profile_privacy_incognito_detail">Incognito limits who can see your profile.</string>
+    <string name="profile_privacy_matches_detail">Only your mutual matches can see your profile.</string>
+    <string name="profile_privacy_event_detail">Only eligible participants in the same event can see your profile.</string>
+    <string name="profile_privacy_verified_detail">Your visibility rules also exclude members who are not verified.</string>
+    <string name="profile_privacy_paused_detail">Your profile is hidden while paused.</string>
+    <string name="profile_privacy_approximate_distance">Approximate distance</string>
+</resources>

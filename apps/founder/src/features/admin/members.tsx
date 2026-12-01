@@ -60,6 +60,18 @@ export function MemberAdministration() {
               <dt>Onboarding completed</dt>
               <dd>{when(member.onboardingCompletedAt)}</dd>
             </div>
+            <div>
+              <dt>Profile onboarding</dt>
+              <dd>
+                {member.onboardingStatus === 'complete'
+                  ? 'Complete'
+                  : member.onboardingStatus === 'in_progress'
+                    ? 'In progress'
+                    : member.onboardingStatus === 'not_started'
+                      ? 'Not started'
+                      : 'Unavailable'}
+              </dd>
+            </div>
           </dl>
           <h3>Administrative history</h3>
           <Table

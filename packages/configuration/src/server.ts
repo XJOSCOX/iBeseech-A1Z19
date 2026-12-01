@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { readAdministration } from './administration.js';
 import { readApplication } from './application.js';
 import { readAuthentication } from './authentication.js';
@@ -74,6 +75,14 @@ export function parseServerConfiguration(
   const runtimeAuthentication = readRuntimeAuthentication(reader);
   const authDeadlines = readAuthDeadlines(reader);
   const profileMedia = readProfileMedia(reader, environment);
+  const locationCatalog = reader.read(
+    'DATING_LOCATION_CATALOG_VERSION',
+    z.string().regex(/^[A-Za-z0-9.-]{1,80}$/),
+    { emptyIsMissing: true },
+  );
+  if (locationCatalog && environment !== 'development') {
+    reader.addIssue('DATING_LOCATION_CATALOG_VERSION', 'protected');
+  }
   const ingressDiagnostics = readIngressDiagnostics(
     reader,
     environment === 'development' && application.listenerHost === '0.0.0.0',
@@ -96,6 +105,10 @@ export function parseServerConfiguration(
     ...runtimeAuthentication,
     readIngressDiagnostics: ingressDiagnostics,
     readProfileMedia: profileMedia,
+    locationCatalog:
+      environment === 'development' && !availability.emergencyWritesOff
+        ? locationCatalog
+        : undefined,
     readDatabase: database,
     readSupabasePublishable: supabase.publishable,
     readSupabaseServer: supabase.server,

@@ -27,12 +27,15 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
@@ -84,7 +87,7 @@ internal fun DatingPreferencesScreen(
         if (editor.busy) LoadingIndicator()
         if (snapshot != null) {
             val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
-            DatingLocationFields(snapshot, editor.canEdit, update)
+            DatingLocationFields(snapshot, editor, update)
             DatingRadiusFields(snapshot, editor.canEdit, update)
             snapshot.answers.forEach { (key, value) ->
                 val label = onboardingFieldLabels[key]
@@ -126,7 +129,7 @@ internal fun DatingPreferencesScreen(
                 }
                 PreferenceMode(snapshot, field, editor.canEdit, saved != null, update)
             }
-            if (onNext != null && snapshot.usableDatingLocation) {
+            if (onNext != null && (snapshot.usableDatingLocation || (snapshot.realLocation && snapshot.location != null))) {
                 FoundationTextButton(stringResource(R.string.entry_login_next), onNext, enabled = editor.canEdit)
             }
         }
@@ -136,20 +139,30 @@ internal fun DatingPreferencesScreen(
 @Composable
 private fun DatingLocationFields(
     snapshot: DatingPreferences,
-    enabled: Boolean,
+    editor: DatingPreferenceEditor,
     update: (String, JsonElement) -> Unit,
 ) {
     Text(stringResource(R.string.dating_location_title), style = MaterialTheme.typography.titleMedium)
-    if (!snapshot.syntheticLocation) {
+    if (!snapshot.syntheticLocation && !snapshot.realLocation) {
         Text(stringResource(R.string.dating_location_pending))
+        snapshot.manualCity?.let { city ->
+            Text(stringResource(R.string.dating_location_selected, city.label))
+            FoundationTextButton(
+                stringResource(R.string.dating_location_clear_manual),
+                { update("manualCity", JsonNull) },
+                enabled = editor.canEdit,
+            )
+        }
         return
     }
-    Text(stringResource(R.string.dating_location_explanation))
+    Text(stringResource(if (snapshot.realLocation) R.string.dating_location_real_explanation else R.string.dating_location_explanation))
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val enabled = editor.canEdit
     val permissionHistory =
         remember(context) { context.getSharedPreferences("dating-location-permission", Context.MODE_PRIVATE) }
     val location = snapshot.location
+    val selectedCity = if (snapshot.realLocation) snapshot.manualCity else location
     Text(
         if (location ==
             null
@@ -161,17 +174,24 @@ private fun DatingLocationFields(
     )
     var acquiring by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf(false) }
+    var acquisition by remember { mutableStateOf<Job?>(null) }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { acquisition?.cancel() }
     val acquire = {
-        scope.launch {
-            acquiring = true
-            problem = false
-            try {
-                val fix = syntheticForegroundFix(context)
-                if (fix == null) problem = true else update("foreground", fix)
-            } finally {
-                acquiring = false
+        acquisition =
+            scope.launch {
+                acquiring = true
+                problem = false
+                try {
+                    if (snapshot.realLocation) {
+                        problem = !editor.refreshDevice(context, explicit = true)
+                    } else {
+                        val fix = foregroundDatingFix(context)
+                        if (fix == null) problem = true else update("foreground", fix)
+                    }
+                } finally {
+                    acquiring = false
+                }
             }
-        }
         Unit
     }
     val permission =
@@ -193,13 +213,50 @@ private fun DatingLocationFields(
         enabled = enabled && !acquiring,
     )
     if (acquiring) LoadingIndicator()
-    if (problem) Text(stringResource(R.string.dating_location_unavailable), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-    Text(stringResource(R.string.dating_location_manual))
+    if (problem) {
+        Text(
+            stringResource(if (snapshot.realLocation) R.string.dating_location_real_unavailable else R.string.dating_location_unavailable),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+    Text(stringResource(if (snapshot.realLocation) R.string.dating_location_real_manual else R.string.dating_location_manual))
+    if (snapshot.realLocation && snapshot.manualCity != null) {
+        FoundationTextButton(
+            stringResource(R.string.dating_location_clear_manual),
+            { update("manualCity", JsonNull) },
+            enabled = enabled && !acquiring,
+        )
+    }
+    if (snapshot.realLocation) {
+        snapshot.deviceCity?.let { Text(stringResource(R.string.dating_location_device_city, it.label)) }
+        var search by remember { mutableStateOf("") }
+        var lastSearch by remember { mutableStateOf("") }
+        FoundationTextField(
+            search,
+            { search = it.take(80) },
+            stringResource(R.string.dating_location_real_manual),
+            enabled = enabled && !acquiring,
+        )
+        LaunchedEffect(search) {
+            val query = search.trim()
+            if (enabled && query != lastSearch) {
+                delay(500)
+                editor.update("citySearch", JsonPrimitive(query))
+                if (editor.failure == null) lastSearch = query
+            }
+        }
+    }
     snapshot.cities.forEach { city ->
         FilterChip(
-            selected = location?.code == city.code,
+            selected = selectedCity?.code == city.code,
             enabled = enabled && !acquiring,
-            onClick = { update("city", JsonPrimitive(city.code)) },
+            onClick = {
+                if (snapshot.realLocation) {
+                    city.code.toIntOrNull()?.let { update("manualCity", JsonPrimitive(it)) }
+                } else {
+                    update("city", JsonPrimitive(city.code))
+                }
+            },
             label = { Text(city.label) },
         )
     }

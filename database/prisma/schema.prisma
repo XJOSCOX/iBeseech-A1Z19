@@ -61,16 +61,20 @@ model Account {
 }
 
 model MemberProfile {
-  id               String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  accountId        String                  @unique @map("account_id") @db.Uuid
-  account          Account                 @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: NoAction)
-  createdAt        DateTime                @default(dbgenerated("statement_timestamp()")) @map("created_at") @db.Timestamptz(6)
-  draft            OnboardingDraft?
-  writes           OnboardingWrite[]
-  preferences      DatingPreferences?
-  datingLocation   DatingLocation?
-  preferenceWrites DatingPreferenceWrite[]
-  media            ProfileMedia[]
+  id                String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId         String                   @unique @map("account_id") @db.Uuid
+  account           Account                  @relation(fields: [accountId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdAt         DateTime                 @default(dbgenerated("statement_timestamp()")) @map("created_at") @db.Timestamptz(6)
+  draft             OnboardingDraft?
+  writes            OnboardingWrite[]
+  preferences       DatingPreferences?
+  datingLocation    DatingLocation?
+  preferenceWrites  DatingPreferenceWrite[]
+  media             ProfileMedia[]
+  privacy           MemberProfilePrivacy?
+  manualLocation    ManualDatingLocation?
+  deviceLocation    DeviceDatingLocation?
+  locationChallenge DeviceLocationChallenge?
 
   @@map("member_profiles")
   @@schema("ibeseech")
@@ -141,6 +145,103 @@ model DatingPreferenceWrite {
 
   @@id([profileId, operationId])
   @@map("dating_preference_writes")
+  @@schema("ibeseech")
+}
+
+model LocationCatalog {
+  version        String                    @id
+  citySha256     String                    @map("city_sha256")
+  boundarySha256 String                    @map("boundary_sha256")
+  boundarySource String                    @map("boundary_source")
+  active         Boolean                   @default(false)
+  markets        LocationMarketReference[]
+  cities         LocationCityReference[]
+
+  @@map("location_catalog")
+  @@schema("ibeseech")
+}
+
+model LocationMarketReference {
+  version    String
+  marketCode String                                     @map("market_code")
+  boundary   Unsupported("geometry(MultiPolygon,4326)")
+  catalog    LocationCatalog                            @relation(fields: [version], references: [version], onDelete: NoAction, onUpdate: NoAction)
+  cities     LocationCityReference[]
+
+  @@id([version, marketCode])
+  @@index([boundary], type: Gist, map: "location_market_boundary")
+  @@map("location_market_reference")
+  @@schema("ibeseech")
+}
+
+model LocationCityReference {
+  version    String
+  geonameId  Int                                  @map("geoname_id")
+  marketCode String                               @map("market_code")
+  label      String
+  center     Unsupported("geography(Point,4326)")
+  catalog    LocationCatalog                      @relation(fields: [version], references: [version], onDelete: NoAction, onUpdate: NoAction)
+  market     LocationMarketReference              @relation(fields: [version, marketCode], references: [version, marketCode], onDelete: NoAction, onUpdate: NoAction)
+  manual     ManualDatingLocation[]
+  device     DeviceDatingLocation[]
+
+  @@id([version, geonameId])
+  @@index([center], type: Gist, map: "location_city_geography")
+  @@map("location_city_reference")
+  @@schema("ibeseech")
+}
+
+model ManualDatingLocation {
+  profileId String                @id @map("profile_id") @db.Uuid
+  profile   MemberProfile         @relation(fields: [profileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  version   String
+  cityId    Int                   @map("city_id")
+  city      LocationCityReference @relation(fields: [version, cityId], references: [version, geonameId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("manual_dating_location")
+  @@schema("ibeseech")
+}
+
+/// Unlogged current-state relation. Restore must exclude its data.
+model DeviceDatingLocation {
+  profileId  String                @id @map("profile_id") @db.Uuid
+  profile    MemberProfile         @relation(fields: [profileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  version    String
+  cityId     Int                   @map("city_id")
+  city       LocationCityReference @relation(fields: [version, cityId], references: [version, geonameId], onDelete: NoAction, onUpdate: NoAction)
+  observedAt DateTime              @map("observed_at") @db.Timestamptz(6)
+  expiresAt  DateTime              @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], map: "device_dating_location_expiry")
+  @@map("device_dating_location")
+  @@schema("ibeseech")
+}
+
+/// Unlogged, session-bound acquisition challenges.
+model DeviceLocationChallenge {
+  profileId String        @id @map("profile_id") @db.Uuid
+  profile   MemberProfile @relation(fields: [profileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sessionId String        @map("session_id") @db.Uuid
+  challenge String?       @db.Uuid
+  issuedAt  DateTime      @map("issued_at") @db.Timestamptz(6)
+
+  @@index([issuedAt], map: "device_location_challenge_time")
+  @@map("device_location_challenge")
+  @@schema("ibeseech")
+}
+
+model MemberProfilePrivacy {
+  profileId     String        @id @map("profile_id") @db.Uuid
+  profile       MemberProfile @relation(fields: [profileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  version       Int
+  revision      Int
+  mode          String
+  verifiedOnly  Boolean       @map("verified_only")
+  paused        Boolean
+  shown         String[]
+  lastOperation String        @map("last_operation") @db.Uuid
+
+  @@map("member_profile_privacy")
   @@schema("ibeseech")
 }
 

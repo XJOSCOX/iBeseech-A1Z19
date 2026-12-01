@@ -79,8 +79,17 @@ export async function verifyMemberAdministration(
         'eligible',
         'id',
         'onboardingCompletedAt',
+        'onboardingStatus',
         'registeredAt',
         'status',
+      ]);
+      assert.equal(detail.member.onboardingStatus, 'complete');
+      const audit = await pool.query(
+        "SELECT outcome,before_state,after_state FROM ibeseech.authorization_audit WHERE object_id=$1 AND operation='member.onboarding.status'",
+        [account],
+      );
+      assert.deepEqual(audit.rows, [
+        { outcome: 'allowed', before_state: null, after_state: null },
       ]);
       assert.deepEqual(
         (

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_privacy_title">Privacidade do perfil</string>
+    <string name="profile_privacy_explanation">Escolha quem pode ver seu perfil. Bloqueios, critérios e configurações mais restritivas sempre se aplicam.</string>
+    <string name="profile_privacy_standard">Padrão</string>
+    <string name="profile_privacy_incognito">Anônimo</string>
+    <string name="profile_privacy_matches">Somente conexões</string>
+    <string name="profile_privacy_event">Somente eventos</string>
+    <string name="profile_privacy_verified">Somente verificados</string>
+    <string name="profile_privacy_pause">Pausar perfil</string>
+    <string name="profile_privacy_resume">Retomar perfil</string>
+    <string name="profile_privacy_optional">Informações opcionais para mostrar</string>
+    <string name="profile_privacy_preview">Prévia do perfil</string>
+    <string name="profile_privacy_preview_notice">Só você pode ver esta prévia. A visibilidade para encontros continua desativada.</string>
+    <string name="dating_location_clear_manual">Limpar cidade escolhida</string>
+    <string name="dating_location_device_city">Cidade do dispositivo: %1$s</string>
+    <string name="dating_location_real_explanation">Use a localização aproximada enquanto o app estiver aberto. A cidade escolhida permanece separada.</string>
+    <string name="dating_location_real_manual">Escolher uma cidade</string>
+    <string name="dating_location_real_unavailable">Localização indisponível. Você pode escolher uma cidade.</string>
+    <string name="profile_privacy_standard_detail">Membros elegíveis podem ver seu perfil.</string>
+    <string name="profile_privacy_incognito_detail">O modo anônimo limita quem pode ver seu perfil.</string>
+    <string name="profile_privacy_matches_detail">Somente suas conexões mútuas podem ver seu perfil.</string>
+    <string name="profile_privacy_event_detail">Somente participantes elegíveis do mesmo evento podem ver seu perfil.</string>
+    <string name="profile_privacy_verified_detail">Suas regras também excluem membros não verificados.</string>
+    <string name="profile_privacy_paused_detail">Seu perfil fica oculto enquanto estiver pausado.</string>
+    <string name="profile_privacy_approximate_distance">Distância aproximada</string>
+</resources>

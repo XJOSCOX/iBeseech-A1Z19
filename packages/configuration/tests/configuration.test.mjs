@@ -39,6 +39,22 @@ const provider = {
 };
 const pathFixture = '/validation-fixture-only';
 
+test('the location catalog pin enables only restricted Development', () => {
+  const setting = 'DATING_LOCATION_CATALOG_VERSION';
+  assert.equal(ready().locationCatalog, undefined);
+  const development = { ...local, APP_ENV: 'development' };
+  assert.equal(
+    ready({ ...development, [setting]: 'fixture-v1' }).locationCatalog,
+    'fixture-v1',
+  );
+  const invalid = ready({ ...development, [setting]: 'fixture/v1' });
+  issue(invalid, setting, 'invalid');
+  assert.equal(invalid.locationCatalog, undefined);
+  const protectedConfig = ready({ ...production, [setting]: 'fixture-v1' });
+  issue(protectedConfig, setting, 'protected');
+  assert.equal(protectedConfig.locationCatalog, undefined);
+});
+
 function ready(input = local, requirements) {
   const result = parseServerConfiguration(input, requirements);
   assert.equal(result.status, 'ready');

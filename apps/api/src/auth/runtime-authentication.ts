@@ -148,7 +148,7 @@ export function createRuntimeAuthentication(
     return {
       policy,
       limits,
-      onboarding: new OnboardingDrafts(database),
+      onboarding: new OnboardingDrafts(database, config.locationCatalog),
       ...(sharedDevelopmentBudget
         ? { sharedDevelopmentBudget: true as const }
         : {

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -39,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CreatePasswordRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.exceptions.CreateCredentialException
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationPasswordField
@@ -116,6 +120,24 @@ internal fun LoginPreview(
             }
         }
     var showDatingPreferences by remember(datingPreferences) { mutableStateOf(false) }
+    val locationContext = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(datingPreferences, lifecycle, step, routing, showDatingPreferences, datingPreferences?.snapshot?.realLocation) {
+        if (datingPreferences == null || step != LoginStep.Verified || routing != AccountRouting.Onboarding) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            datingPreferences.resume()
+            datingPreferences.refreshDevice(locationContext, explicit = false)
+        }
+    }
+    val privacyEditor =
+        remember(sessions, expectedSessionId) {
+            if (sessions != null && expectedSessionId != null) {
+                ProfilePrivacyEditor { change -> sessions.profilePrivacy(expectedSessionId, change) }
+            } else {
+                null
+            }
+        }
+    var showPrivacy by remember(privacyEditor) { mutableStateOf(false) }
     val profileMedia =
         remember(sessions, expectedSessionId) {
             if (sessions != null && expectedSessionId != null) {
@@ -310,7 +332,9 @@ internal fun LoginPreview(
             restoring = true
             restoreAttempt++
         }
-        if (showProfileMedia && profileMedia != null) {
+        if (showPrivacy && privacyEditor != null) {
+            ProfilePrivacyScreen(privacyEditor) { showPrivacy = false }
+        } else if (showProfileMedia && profileMedia != null) {
             ProfileMediaScreen(profileMedia, { showProfileMedia = false }, recheck)
         } else if (showDatingPreferences && datingPreferences != null) {
             DatingPreferencesScreen(
@@ -327,6 +351,7 @@ internal fun LoginPreview(
                 onRecheck = recheck,
                 scope = onboardingScope,
                 onPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
+                onPrivacy = { showPrivacy = true }.takeIf { privacyEditor != null },
             )
         }
         return

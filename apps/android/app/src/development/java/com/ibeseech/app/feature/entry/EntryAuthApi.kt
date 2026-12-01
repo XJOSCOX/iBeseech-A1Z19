@@ -176,6 +176,11 @@ internal interface EntryAuthApi {
         mutation: MediaMutation?,
     ): ProfileMediaSnapshot = throw AuthException(AuthFailure.Unavailable)
 
+    fun profilePrivacy(
+        access: String,
+        change: PrivacyChange?,
+    ): ProfilePrivacy = throw AuthException(AuthFailure.Unavailable)
+
     fun saveOnboarding(
         access: String,
         mutation: OnboardingMutation,
@@ -265,6 +270,11 @@ internal class HttpEntryAuthApi(
         access: String,
         mutation: MediaMutation?,
     ): ProfileMediaSnapshot = decode(request("onboarding/media", body = mutation?.let { json.encodeToString(it) }, access = access))
+
+    override fun profilePrivacy(
+        access: String,
+        change: PrivacyChange?,
+    ): ProfilePrivacy = decode(request("onboarding/privacy", body = change?.let { json.encodeToString(it) }, access = access))
 
     override fun saveOnboarding(
         access: String,

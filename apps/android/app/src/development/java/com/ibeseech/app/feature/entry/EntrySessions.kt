@@ -186,6 +186,16 @@ internal class EntrySessions(
             }
         }
 
+    suspend fun profilePrivacy(
+        expectedSessionId: String,
+        change: PrivacyChange?,
+    ): ProfilePrivacy =
+        onboardingAccess(expectedSessionId) { access ->
+            api.profilePrivacy(access, change).also {
+                if (!it.valid()) throw AuthException(AuthFailure.Unavailable)
+            }
+        }
+
     private suspend fun <T> onboardingAccess(
         expectedSessionId: String,
         action: (String) -> T,
