@@ -13,7 +13,7 @@ P6 is In Progress under D214 and D215. Group A is Completed under D216. Preserve
 
 ## Proposed tasks and groups
 
-T001 and T002 are Completed under D216 after the D092 corrective review. T003 and T004 are registered under D217 after the verified closure push. T003 passed local validation before T004 began. Both Group B tasks are Awaiting Review. Group C remains unregistered.
+T001 and T002 are Completed under D216 after the D092 corrective review. T003 and T004 are registered under D217 after the verified closure push. T003 passed local validation before T004 began. Both Group B tasks are Awaiting Review. Group C remains unregistered. D218 approves the location and profile visibility direction. D219 places consolidated Development deployment after Group C. [Group C plan](P6_GROUP_C_PLAN.md) · [Location change set](P6_LOCATION_PRIVACY_PLAN.md) · [Resource assessment](P6_MEDIA_RESOURCE_ASSESSMENT.md)
 
 | Group | Proposed task | Deliverable and local acceptance |
 | --- | --- | --- |
