@@ -80,12 +80,11 @@ class OnboardingUiTest {
                 }
             }
         }
-        compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-next") }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Man")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Man").assertExists()
         compose.onNode(hasSetTextAction() and hasText("Sex")).assertDoesNotExist()
-        compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
+        compose.onNodeWithTag("onboarding-next").assertDoesNotExist()
         compose.onNodeWithText("Woman").performClick()
-        compose.onNodeWithTag("onboarding-next").assertIsEnabled().performClick()
         compose.waitUntil(10_000) { editor.draft?.revision == 2 }
         compose.onNodeWithText("Your answers are saved").assertExists()
     }

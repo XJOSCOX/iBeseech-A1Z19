@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,7 +38,6 @@ import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.components.LoadingIndicator
-import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -104,15 +104,14 @@ internal fun OnboardingScreen(
 ) {
     val draft = editor.draft
     val field = editor.field
-    val inlineEntry = field?.key == "firstName" || field?.key == "birthDate"
     val failure = editor.failure
     val editable = !editor.busy && !editor.retryPending
     val canAdvance = editable && editor.validText && failure != AuthFailure.AgeRequired && failure != AuthFailure.Invalid
     LaunchedEffect(editor) { scope.launch { editor.resume() } }
     LaunchedEffect(editor, field, editor.text, editable, failure) {
-        if (field != null && editable && failure == null && editor.validText && editor.dirty) {
+        if (field != null && field.options.isEmpty() && editable && failure == null && editor.validText && editor.dirty) {
             delay(900)
-            scope.launch { editor.save() }
+            scope.launch { if (editor.field == field) editor.save() }
         }
     }
 
@@ -127,7 +126,12 @@ internal fun OnboardingScreen(
     }
 
     fun next() {
-        if (canAdvance) scope.launch { editor.save(move = 1) }
+        if (canAdvance) scope.launch { if (editor.field == field) editor.save(move = 1) }
+    }
+
+    fun choose(option: String) {
+        val fieldKey = field?.key ?: return
+        scope.launch { editor.choose(fieldKey, option) }
     }
 
     BackHandler(onBack = ::back)
@@ -140,26 +144,14 @@ internal fun OnboardingScreen(
         showBackdrop = false,
         contentAlignment = if (field != null) Alignment.CenterVertically else Alignment.Top,
         footer =
-            if (field != null && !inlineEntry) {
+            if (field != null && !field.required) {
                 {
-                    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                        PrimaryButton(
-                            stringResource(R.string.entry_login_next),
-                            ::next,
-                            Modifier.fillMaxWidth().testTag("onboarding-next"),
-                            enabled = canAdvance,
-                            loading = editor.busy,
-                            shape = entryControlShape,
-                        )
-                        if (!field.required) {
-                            FoundationTextButton(
-                                stringResource(R.string.onboarding_skip),
-                                { scope.launch { editor.save(move = 1, skip = true) } },
-                                Modifier.fillMaxWidth().testTag("onboarding-skip"),
-                                enabled = editable,
-                            )
-                        }
-                    }
+                    FoundationTextButton(
+                        stringResource(R.string.onboarding_skip),
+                        { scope.launch { if (editor.field == field) editor.save(move = 1, skip = true) } },
+                        Modifier.fillMaxWidth().testTag("onboarding-skip"),
+                        enabled = editable,
+                    )
                 }
             } else {
                 null
@@ -174,19 +166,7 @@ internal fun OnboardingScreen(
         }
         if (draft != null && field == null) OnboardingProgressBar(draft.progress)
         if (field != null) {
-            if (inlineEntry) {
-                OnboardingTextStep(
-                    field,
-                    editor.text,
-                    editable,
-                    canAdvance,
-                    compact,
-                    editor::edit,
-                    ::next,
-                )
-            } else {
-                OnboardingQuestion(field, editor.text, editable, compact, editor::edit)
-            }
+            OnboardingQuestion(field, editor.text, editable, canAdvance, compact, editor::edit, ::next, ::choose)
         }
         if (failure != null) {
             val message =
@@ -256,62 +236,6 @@ private fun OnboardingProgressBar(progress: OnboardingProgress) {
 }
 
 @Composable
-private fun OnboardingTextStep(
-    field: OnboardingField,
-    text: String,
-    enabled: Boolean,
-    canAdvance: Boolean,
-    compact: Boolean,
-    onEdit: (String) -> Unit,
-    onNext: () -> Unit,
-) {
-    val birthday = field.key == "birthDate"
-    val title = if (birthday) R.string.onboarding_birthday_statement else R.string.onboarding_first_name_statement
-    val label = if (birthday) R.string.onboarding_date_format else R.string.onboarding_first_name
-    Text(
-        stringResource(title),
-        Modifier.fillMaxWidth().semantics { heading() },
-        textAlign = TextAlign.Center,
-        style = loginHeadingStyle(compact),
-    )
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FoundationTextField(
-            if (birthday) birthdayInputDigits(text) else text,
-            { onEdit(if (birthday) birthdayEditorAnswer(it) else it) },
-            stringResource(label),
-            enabled = enabled,
-            error = if (text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
-            shape = entryControlShape,
-            keyboardOptions =
-                KeyboardOptions(
-                    keyboardType = if (birthday) KeyboardType.Number else KeyboardType.Text,
-                    imeAction = ImeAction.Next,
-                ),
-            keyboardActions = KeyboardActions(onNext = { onNext() }),
-            modifier = Modifier.weight(1f),
-            visualTransformation = if (birthday) birthdayDateFormat else VisualTransformation.None,
-        )
-        IconButton(
-            onClick = onNext,
-            enabled = canAdvance,
-            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-            modifier = Modifier.size(DesignTokens.touchTarget).testTag("onboarding-next"),
-        ) {
-            Icon(
-                painterResource(R.drawable.entry_chevron_end),
-                contentDescription = stringResource(R.string.entry_login_next),
-                modifier = Modifier.size(DesignTokens.iconSize),
-            )
-        }
-    }
-    OnboardingNote(if (birthday) R.string.onboarding_birthday_note else R.string.onboarding_first_name_note)
-}
-
-@Composable
 private fun OnboardingNote(message: Int) {
     Text(
         stringResource(message),
@@ -327,12 +251,21 @@ private fun OnboardingQuestion(
     field: OnboardingField,
     text: String,
     enabled: Boolean,
+    canAdvance: Boolean,
     compact: Boolean,
     onEdit: (String) -> Unit,
+    onNext: () -> Unit,
+    onChoice: (String) -> Unit,
 ) {
-    val label = checkNotNull(onboardingFieldLabels[field.key])
+    val labelResource = checkNotNull(onboardingFieldLabels[field.key])
     val promptNumber = field.key.removePrefix("prompt").toIntOrNull()
-    val title = if (promptNumber == null) stringResource(label) else stringResource(label, promptNumber)
+    val label = if (promptNumber == null) stringResource(labelResource) else stringResource(labelResource, promptNumber)
+    val title =
+        when (field.key) {
+            "firstName" -> stringResource(R.string.onboarding_first_name_statement)
+            "birthDate" -> stringResource(R.string.onboarding_birthday_statement)
+            else -> label
+        }
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -354,30 +287,113 @@ private fun OnboardingQuestion(
         if (field.key == "preferredAgeRange") OnboardingNote(R.string.onboarding_age_range_help)
     }
     if (field.options.isEmpty()) {
-        FoundationTextField(
+        OnboardingTextAnswer(
+            field,
+            label,
             text,
-            onEdit,
-            title,
-            enabled = enabled,
-            shape = entryControlShape,
-            error = if (text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
+            enabled,
+            canAdvance,
             multiline = field.key == "biography" || promptNumber != null,
+            onEdit = onEdit,
+            onNext = onNext,
         )
     } else {
         Column(
             Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
         ) {
             for (option in field.options) {
                 FilterChip(
                     selected = text == option,
-                    onClick = { onEdit(option) },
-                    label = { Text(stringResource(checkNotNull(onboardingChoiceLabels[option]))) },
+                    onClick = { onChoice(option) },
+                    label = {
+                        Text(
+                            stringResource(checkNotNull(onboardingChoiceLabels[option])),
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = DesignTokens.touchTarget),
                     enabled = enabled,
+                    shape = entryControlShape,
                 )
             }
         }
     }
-    if (field.key == "sex") OnboardingNote(R.string.onboarding_sex_help)
+    when (field.key) {
+        "firstName" -> OnboardingNote(R.string.onboarding_first_name_note)
+        "birthDate" -> OnboardingNote(R.string.onboarding_birthday_note)
+        "sex" -> OnboardingNote(R.string.onboarding_sex_help)
+    }
+}
+
+@Composable
+private fun OnboardingTextAnswer(
+    field: OnboardingField,
+    label: String,
+    text: String,
+    enabled: Boolean,
+    canAdvance: Boolean,
+    multiline: Boolean,
+    onEdit: (String) -> Unit,
+    onNext: () -> Unit,
+) {
+    val birthday = field.key == "birthDate"
+    val input: @Composable (Modifier) -> Unit = { modifier ->
+        FoundationTextField(
+            if (birthday) birthdayInputDigits(text) else text,
+            { onEdit(if (birthday) birthdayEditorAnswer(it) else it) },
+            if (birthday) stringResource(R.string.onboarding_date_format) else label,
+            enabled = enabled,
+            error = if (text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
+            shape = entryControlShape,
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = if (birthday) KeyboardType.Number else KeyboardType.Text,
+                    imeAction = if (multiline) ImeAction.Default else ImeAction.Next,
+                ),
+            keyboardActions = KeyboardActions(onNext = { onNext() }),
+            multiline = multiline,
+            modifier = modifier,
+            visualTransformation = if (birthday) birthdayDateFormat else VisualTransformation.None,
+        )
+    }
+    if (multiline) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        ) {
+            input(Modifier)
+            OnboardingNext(canAdvance, onNext)
+        }
+    } else {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            input(Modifier.weight(1f))
+            OnboardingNext(canAdvance, onNext)
+        }
+    }
+}
+
+@Composable
+private fun OnboardingNext(
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+        modifier = Modifier.size(DesignTokens.touchTarget).testTag("onboarding-next"),
+    ) {
+        Icon(
+            painterResource(R.drawable.entry_chevron_end),
+            contentDescription = stringResource(R.string.entry_login_next),
+            modifier = Modifier.size(DesignTokens.iconSize),
+        )
+    }
 }

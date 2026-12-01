@@ -114,6 +114,16 @@ internal class OnboardingEditor(
         failure = null
     }
 
+    suspend fun choose(
+        fieldKey: String,
+        option: String,
+    ) {
+        val current = field ?: return
+        if (current.key != fieldKey || option !in current.options || busy || pending != null) return
+        edit(option)
+        save(move = 1)
+    }
+
     suspend fun resume() {
         if (busy) return
         if (pending != null && failure?.recoverableSessionCheck == true) {

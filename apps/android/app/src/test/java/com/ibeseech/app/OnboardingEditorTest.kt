@@ -99,8 +99,39 @@ class OnboardingEditorTest {
             assertNull(editor.field)
         }
 
-    private class DraftServer {
-        private val fields = listOf(OnboardingField("firstName", 80, true), OnboardingField("religion", 100, false))
+    @Test
+    fun choiceAdvancesAfterSaveAndRetryKeepsItsDestination() =
+        runBlocking {
+            val server =
+                DraftServer(
+                    listOf(
+                        OnboardingField("sex", 80, true, listOf("man", "woman")),
+                        OnboardingField("birthDate", 10, true),
+                    ),
+                )
+            val editor = OnboardingEditor(server::exchange)
+            editor.resume()
+
+            editor.choose("sex", "other")
+            assertTrue(server.sent.isEmpty())
+            server.dropNextReply = true
+            editor.choose("sex", "woman")
+            assertEquals("sex", editor.field?.key)
+            assertTrue(editor.retryPending)
+            editor.choose("sex", "man")
+
+            editor.resume()
+            assertEquals("birthDate", editor.field?.key)
+            assertEquals("woman", editor.draft?.answers?.get("sex"))
+            assertEquals(2, server.sent.size)
+            assertEquals(server.sent[0], server.sent[1])
+            editor.choose("sex", "man")
+            assertEquals(2, server.sent.size)
+        }
+
+    private class DraftServer(
+        private val fields: List<OnboardingField> = listOf(OnboardingField("firstName", 80, true), OnboardingField("religion", 100, false)),
+    ) {
         private val answers = mutableMapOf<String, String?>()
         private val applied = mutableSetOf<String>()
         val sent = mutableListOf<OnboardingMutation>()
