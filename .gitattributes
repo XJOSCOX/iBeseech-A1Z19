@@ -32,3 +32,4 @@ apps/android/gradlew text eol=lf
 /database/migrations/20261130001400_onboarding_religion_education/migration.sql text eol=lf
 /database/migrations/20261130001500_onboarding_lifestyle_choices/migration.sql text eol=lf
 /database/migrations/20261201000000_onboarding_drinking_choices/migration.sql text eol=lf
+/database/migrations/20261201000100_profile_media_member_storage/migration.sql text eol=lf

@@ -6,7 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { InvalidMedia, processMedia } from '../dist/media/media-processor.js';
-import { parseMediaCommand } from '../dist/media/profile-media.js';
+import {
+  parseMediaCommand,
+  ProfileMedia,
+} from '../dist/media/profile-media.js';
 
 const policy = {
   photoTargetMax: 500_000,
@@ -54,6 +57,72 @@ test('media command accepts only member operations and refuses untrusted asset p
       }),
     { code: 'VALIDATION_FAILED' },
   );
+});
+
+test('private upload and preview keys use the authenticated member and preserve legacy objects', async (t) => {
+  const accountId = '352be9a4-6f3f-4f28-afaf-57370cbec693';
+  const assetId = 'efecfa22-a8c0-4f12-a73c-ef5216faae99';
+  const attemptId = '998b0cd4-4a77-43af-8884-21a7a780f68e';
+  const owner = {
+    accountId,
+    id: assetId,
+    accessDigest: 'fixture',
+    environment: 'development',
+  };
+  const keys = [];
+  const asset = {
+    id: assetId,
+    kind: 'photo',
+    member_storage: true,
+    state: 'pending',
+    original_mime: 'image/jpeg',
+    declared_bytes: 1000,
+    expires_at: new Date(Date.now() + 60_000).toISOString(),
+    attempt_id: attemptId,
+  };
+  const service = new ProfileMedia(
+    () => ({
+      async $queryRaw() {
+        return [{ result: { outcome: 'ok', selected: asset, items: [] } }];
+      },
+    }),
+    {
+      async uploadGrant(key) {
+        keys.push(key);
+        return { url: 'fixture', headers: {} };
+      },
+      async readGrant(key) {
+        keys.push(key);
+        return 'fixture';
+      },
+    },
+  );
+  t.after(() => service.onApplicationShutdown());
+  await service.access(
+    owner,
+    parseMediaCommand({ action: 'grant', id: assetId }),
+  );
+  asset.state = 'review';
+  await service.access(
+    owner,
+    parseMediaCommand({ action: 'preview', id: assetId }),
+  );
+  asset.kind = 'video';
+  await service.access(
+    owner,
+    parseMediaCommand({ action: 'preview', id: assetId }),
+  );
+  asset.member_storage = false;
+  await service.access(
+    owner,
+    parseMediaCommand({ action: 'preview', id: assetId }),
+  );
+  assert.deepEqual(keys, [
+    `users/${accountId}/Photos/quarantine/${assetId}`,
+    `users/${accountId}/Photos/review/${attemptId}.jpg`,
+    `users/${accountId}/videos/review/${attemptId}.mp4`,
+    `review/${attemptId}`,
+  ]);
 });
 
 test(

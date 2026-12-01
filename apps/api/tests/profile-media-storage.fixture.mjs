@@ -76,8 +76,9 @@ try {
     accessKeyId,
     secretAccessKey,
   });
-  const original = 'quarantine/' + randomUUID();
-  const preview = 'review/' + randomUUID();
+  const ownerId = randomUUID();
+  const original = `users/${ownerId}/Photos/quarantine/${randomUUID()}`;
+  const preview = `users/${ownerId}/Photos/review/${randomUUID()}.jpg`;
   const file = join(directory, 'sample.jpg');
   const bytes = Buffer.from('synthetic fixture object');
   await writeFile(file, bytes);
@@ -140,6 +141,10 @@ try {
     false,
   );
   const link = await storage.readGrant(preview, 'image/jpeg', 20);
+  assert.equal(
+    (await globalThis.fetch(link.replace(ownerId, randomUUID()))).ok,
+    false,
+  );
   const read = await globalThis.fetch(link);
   assert.equal(read.ok, true);
   assert.match(read.headers.get('cache-control') ?? '', /no-store/);

@@ -32,9 +32,15 @@ type DbAction =
   | 'complete'
   | 'release'
   | 'reject';
-interface PrivateAsset {
+interface StoredMedia {
   id: string;
   kind: MediaKind;
+  member_storage: boolean;
+}
+interface CleanupMedia extends StoredMedia {
+  account_id: string;
+}
+interface PrivateAsset extends StoredMedia {
   state: 'pending' | 'processing' | 'review' | 'rejected' | 'deleted';
   original_mime: string;
   declared_bytes: number;
@@ -55,8 +61,14 @@ interface MediaResult extends MediaSnapshot {
 }
 
 export const PROFILE_MEDIA = Symbol('PROFILE_MEDIA');
-const originalPath = (id: string) => 'quarantine/' + id;
-const derivativePath = (id: string) => 'review/' + id;
+function mediaPath(accountId: string, asset: StoredMedia, attemptId?: string) {
+  const folder = attemptId ? 'review' : 'quarantine';
+  const id = attemptId ?? asset.id;
+  if (!asset.member_storage) return `${folder}/${id}`;
+  const kindFolder = asset.kind === 'photo' ? 'Photos' : 'videos';
+  const extension = attemptId ? (asset.kind === 'photo' ? '.jpg' : '.mp4') : '';
+  return `users/${accountId}/${kindFolder}/${folder}/${id}${extension}`;
+}
 const derivativeMime = (kind: MediaKind) =>
   kind === 'photo' ? 'image/jpeg' : 'video/mp4';
 const isId = (value: unknown): value is string =>
@@ -140,8 +152,8 @@ export class ProfileMedia {
     parameters: object = {},
   ) {
     const [row] = await this.database().$queryRaw<{ result: MediaResult }[]>`
-      SELECT ibeseech.profile_media_command(${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,
-        ${owner.environment}::text,${action}::text,${id}::uuid,${JSON.stringify(parameters)}::jsonb,${this.locationCatalog ?? null}::text) AS result
+      SELECT ibeseech.profile_media_member_command(${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,
+        ${owner.environment}::text,${action}::text,${id}::uuid,${JSON.stringify(parameters)}::jsonb,${this.locationCatalog ?? null}::text,true) AS result
     `;
     if (row?.result.outcome !== 'ok') onboardingError(row?.result.outcome);
     return row.result;
@@ -167,7 +179,7 @@ export class ProfileMedia {
       );
       if (seconds < 1) throw new ApplicationError('CONFLICT');
       const grant = await this.storage.uploadGrant(
-        originalPath(asset.id),
+        mediaPath(owner.accountId, asset),
         asset.original_mime,
         asset.declared_bytes,
         seconds,
@@ -176,7 +188,7 @@ export class ProfileMedia {
     }
     if (action === 'preview' && asset?.attempt_id) {
       const url = await this.storage.readGrant(
-        derivativePath(asset.attempt_id),
+        mediaPath(owner.accountId, asset, asset.attempt_id),
         derivativeMime(asset.kind),
         60,
       );
@@ -241,7 +253,7 @@ export class ProfileMedia {
     try {
       const signal = AbortSignal.timeout(45_000);
       const source = await this.storage.fetchOriginal(
-        originalPath(asset.id),
+        mediaPath(owner.accountId, asset),
         asset.declared_bytes,
         signal,
       );
@@ -279,7 +291,7 @@ export class ProfileMedia {
         signal,
       );
       await this.storage.writeDerivative(
-        derivativePath(attemptId),
+        mediaPath(owner.accountId, asset, attemptId),
         output,
         derivativeMime(asset.kind),
         signal,
@@ -308,24 +320,26 @@ export class ProfileMedia {
     this.cleaning = true;
     try {
       const [row] = await this.database().$queryRaw<
-        { result: { originals: string[]; derivatives: string[] } }[]
+        { result: { originals: CleanupMedia[]; derivatives: CleanupMedia[] } }[]
       >`
-        SELECT ibeseech.profile_media_cleanup() AS result
+        SELECT ibeseech.profile_media_storage_cleanup(NULL,NULL,true) AS result
       `;
-      for (const id of row?.result.originals ?? []) {
+      for (const asset of row?.result.originals ?? []) {
         try {
-          await this.storage.delete(originalPath(id));
+          await this.storage.delete(mediaPath(asset.account_id, asset));
           await this.database()
-            .$queryRaw`SELECT ibeseech.profile_media_cleanup(${id}::uuid,NULL)`;
+            .$queryRaw`SELECT ibeseech.profile_media_storage_cleanup(${asset.id}::uuid,NULL,true)`;
         } catch {
           // Leave this object eligible for retry and continue the batch.
         }
       }
-      for (const id of row?.result.derivatives ?? []) {
+      for (const asset of row?.result.derivatives ?? []) {
         try {
-          await this.storage.delete(derivativePath(id));
+          await this.storage.delete(
+            mediaPath(asset.account_id, asset, asset.id),
+          );
           await this.database()
-            .$queryRaw`SELECT ibeseech.profile_media_cleanup(NULL,${id}::uuid)`;
+            .$queryRaw`SELECT ibeseech.profile_media_storage_cleanup(NULL,${asset.id}::uuid,true)`;
         } catch {
           // Leave this object eligible for retry and continue the batch.
         }

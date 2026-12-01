@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 18);
+        assert.equal(migrations.length, 19);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -1185,11 +1185,12 @@ test(
               id = null,
               parameters = {},
               catalog = 'world-geonames-ne512-r1',
+              scoped = true,
             ) => {
               const {
                 rows: [row],
               } = await client.query(
-                "SELECT ibeseech.profile_media_command($1,$2,$3,'development',$4,$5,$6,$7) AS result",
+                "SELECT ibeseech.profile_media_member_command($1,$2,$3,'development',$4,$5,$6,$7,$8) AS result",
                 [
                   owner.account_id,
                   owner.id,
@@ -1198,6 +1199,7 @@ test(
                   id,
                   parameters,
                   catalog,
+                  scoped,
                 ],
               );
               return row.result;
@@ -1364,14 +1366,19 @@ test(
               ).outcome,
               'invalid',
             );
-            assert.equal(
-              (await command(owner, 'init', first, photo)).selected.state,
-              'pending',
-            );
-            assert.equal(
-              (await command(owner, 'init', first, photo)).selected.id,
+            const legacy = await command(
+              owner,
+              'init',
               first,
+              photo,
+              undefined,
+              false,
             );
+            assert.equal(legacy.selected.state, 'pending');
+            assert.equal(legacy.selected.member_storage, false);
+            const resumedLegacy = await command(owner, 'init', first, photo);
+            assert.equal(resumedLegacy.selected.id, first);
+            assert.equal(resumedLegacy.selected.member_storage, false);
             assert.equal(
               (await command(owner, 'init', first, { ...photo, bytes: 40001 }))
                 .outcome,
@@ -1435,7 +1442,13 @@ test(
             assert.equal(oneReady.photoCount, 1);
             assert.equal(oneReady.mediaComplete, false);
             assert.equal((await command(owner)).items[0].state, 'review');
-            await command(owner, 'init', second, photo);
+            const scopedPhoto = await command(owner, 'init', second, photo);
+            assert.equal(scopedPhoto.selected.member_storage, true);
+            assert.equal(
+              (await command(owner, 'grant', second, {}, undefined, false))
+                .outcome,
+              'denied',
+            );
             const twoReady = await finishPhoto(second);
             assert.equal(twoReady.photoCount, 2);
             assert.equal(twoReady.mediaComplete, true);
@@ -1543,9 +1556,28 @@ test(
                 'SELECT ibeseech.profile_media_cleanup() AS jobs',
               )
             ).rows[0].jobs;
-            assert.ok(gc.originals.includes(movie));
+            assert.ok(gc.originals.includes(first));
+            assert.ok(!gc.originals.includes(movie));
+            const scopedJobs = (
+              await client.query(
+                'SELECT ibeseech.profile_media_storage_cleanup(NULL,NULL,true) AS jobs',
+              )
+            ).rows[0].jobs;
+            assert.deepEqual(
+              scopedJobs.originals.find((job) => job.id === movie),
+              {
+                id: movie,
+                account_id: owner.account_id,
+                kind: 'video',
+                member_storage: true,
+              },
+            );
             assert.ok(
-              gc.derivatives.includes(pendingMovie.selected.attempt_id),
+              scopedJobs.derivatives.some(
+                (job) =>
+                  job.id === pendingMovie.selected.attempt_id &&
+                  job.member_storage,
+              ),
             );
             assert.ok(!gc.derivatives.includes(final.selected.attempt_id));
             for (let count = 0; count < 9; count++) {
