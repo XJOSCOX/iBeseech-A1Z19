@@ -7,11 +7,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +32,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -630,9 +637,6 @@ internal fun LoginPreview(
 
         LoginStep.Verified -> {
             val needsOnboarding = routing == AccountRouting.Onboarding
-            val signOutAll: @Composable () -> Unit = {
-                FoundationTextButton(stringResource(R.string.auth_sign_out_all), { confirmAll = true }, enabled = !busy)
-            }
             EntryPanel(
                 Modifier.testTag("entry-verified-session"),
                 header = {
@@ -651,28 +655,7 @@ internal fun LoginPreview(
                     }
                 },
                 showBackdrop = !needsOnboarding,
-                footer =
-                    if (needsOnboarding) {
-                        {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                            ) {
-                                if (onboarding != null) {
-                                    PrimaryButton(
-                                        stringResource(R.string.onboarding_continue),
-                                        { openOnboarding = true },
-                                        Modifier.fillMaxWidth().testTag("entry-continue-onboarding"),
-                                        enabled = !busy,
-                                        shape = entryControlShape,
-                                    )
-                                }
-                                signOutAll()
-                            }
-                        }
-                    } else {
-                        null
-                    },
+                contentAlignment = if (needsOnboarding) Alignment.CenterVertically else Alignment.Top,
             ) { compact ->
                 if (needsOnboarding) {
                     Text(
@@ -681,6 +664,21 @@ internal fun LoginPreview(
                         style = loginHeadingStyle(compact),
                         textAlign = TextAlign.Center,
                     )
+                    if (onboarding != null) {
+                        Button(
+                            onClick = { openOnboarding = true },
+                            modifier = Modifier.align(Alignment.CenterHorizontally).size(64.dp).testTag("entry-continue-onboarding"),
+                            enabled = !busy,
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(0.dp),
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.entry_arrow_back),
+                                contentDescription = stringResource(R.string.onboarding_continue),
+                                modifier = Modifier.size(DesignTokens.iconSize).rotate(180f),
+                            )
+                        }
+                    }
                 } else {
                     val message =
                         when (routing) {
@@ -691,7 +689,7 @@ internal fun LoginPreview(
                         }
                     AuthFormHeading(R.string.auth_verified, stringResource(message))
                     FoundationTextButton(stringResource(R.string.auth_sign_out), { signOut(false) }, enabled = !busy)
-                    signOutAll()
+                    FoundationTextButton(stringResource(R.string.auth_sign_out_all), { confirmAll = true }, enabled = !busy)
                 }
                 error?.let { AuthMessage(it) }
             }

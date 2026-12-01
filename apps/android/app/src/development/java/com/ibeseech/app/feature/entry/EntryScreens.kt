@@ -73,6 +73,7 @@ internal fun EntryPanel(
     footer: (@Composable () -> Unit)? = null,
     scrollState: ScrollState? = null,
     showBackdrop: Boolean = true,
+    contentAlignment: Alignment.Vertical = Alignment.Top,
     content: @Composable ColumnScope.(compact: Boolean) -> Unit,
 ) {
     MaterialTheme(typography = entryTypography, shapes = entryShapes) {
@@ -96,7 +97,7 @@ internal fun EntryPanel(
                         if (loginLayout && !compact) {
                             LoginContentSpacing(minimumGap = minGap, viewportHeight = maxHeight)
                         } else {
-                            Arrangement.spacedBy(minGap)
+                            Arrangement.spacedBy(minGap, contentAlignment)
                         }
                     Column(
                         Modifier
