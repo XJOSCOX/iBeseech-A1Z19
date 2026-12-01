@@ -176,7 +176,7 @@ class ProfileMediaUiTest {
             val bounds = frame.getUnclippedBoundsInRoot()
             val cancel = compose.onNodeWithText("Cancel").getUnclippedBoundsInRoot()
             val save = compose.onNodeWithText("Save").getUnclippedBoundsInRoot()
-            assertTrue(cancel.top > bounds.bottom && save.top > bounds.bottom)
+            assertTrue(cancel.bottom < bounds.top && save.bottom < bounds.top)
             assertTrue(cancel.right < save.left)
             val preview = frame.captureToImage().toPixelMap()
             val outside = preview[preview.width / 20, preview.height / 2]
