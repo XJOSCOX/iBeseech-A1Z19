@@ -3316,6 +3316,74 @@ test(
             },
           );
           await screens.test(
+            'Founder edits, previews, publishes and restores onboarding from the browser',
+            async () => {
+              await page
+                .getByRole('link', { name: 'Onboarding', exact: true })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Published revision 1' })
+                .waitFor();
+              await page
+                .getByText('Occupation Optional', { exact: true })
+                .click();
+              await page
+                .getByLabel('Occupation requirement')
+                .selectOption('required');
+              await page.getByLabel('Default (mi)').fill('32');
+              await page
+                .getByRole('button', { name: 'Preview changes' })
+                .click();
+              await page.getByRole('status').getByText('Dating').waitFor();
+              await page.getByLabel('Default (mi)').fill('35');
+              await page.getByRole('button', { name: 'Save draft' }).click();
+              await page.getByText('Draft saved.', { exact: true }).waitFor();
+              await page.reload();
+              await page
+                .getByRole('heading', { name: 'Published revision 1' })
+                .waitFor();
+              assert.equal(
+                await page.getByLabel('Default (mi)').inputValue(),
+                '35',
+              );
+              await page
+                .getByRole('button', { name: 'Preview changes' })
+                .click();
+              await page
+                .getByRole('heading', {
+                  name: 'Changes from the published revision',
+                })
+                .waitFor();
+              await page
+                .getByLabel('Reason')
+                .fill('Browser publication fixture');
+              await page.getByRole('button', { name: 'Publish draft' }).click();
+              await page
+                .getByRole('heading', { name: 'Published revision 2' })
+                .waitFor();
+              await page
+                .getByRole('button', { name: 'Preview rollback' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Restore revision 1' })
+                .waitFor();
+              await page.getByLabel('Reason').fill('Browser rollback fixture');
+              await page
+                .getByRole('button', { name: 'Restore revision' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Published revision 3' })
+                .waitFor();
+              assert.equal(
+                await page.getByLabel('Default (mi)').inputValue(),
+                '25',
+              );
+              await page
+                .getByText('Restored revision 1', { exact: true })
+                .waitFor();
+            },
+          );
+          await screens.test(
             'T003 protected staff administration screens',
             () => verifyAdminScreens(page, origin),
           );

@@ -862,3 +862,47 @@ thead {
   width: 1rem;
   height: 1rem;
 }
+
+.onboarding-editor {
+  min-inline-size: 0;
+}
+.onboarding-field {
+  border-block-end: 1px solid var(--line);
+  padding-block: var(--space-3);
+}
+.onboarding-field summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.onboarding-field summary span {
+  color: var(--muted);
+  font-weight: 400;
+  margin-inline-start: var(--space-2);
+}
+.onboarding-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+.onboarding-settings-grid label {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+.onboarding-choice-list li,
+.onboarding-history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-block-end: 1px solid var(--line);
+  padding-block: var(--space-2);
+}
+.onboarding-choice-list li span {
+  flex: 1 0 8rem;
+}
+.onboarding-choice-list .admin-actions {
+  margin-block: 0;
+}

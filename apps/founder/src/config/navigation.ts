@@ -3,6 +3,7 @@ import {
   KeyRound,
   Layers,
   LayoutDashboard,
+  ListChecks,
   MailPlus,
   ScrollText,
   Settings,
@@ -45,6 +46,14 @@ export const navigation = [
     label: 'Roles and permissions',
     description: 'Access packages, versions, and approvals.',
     icon: Layers,
+    group: 'Governance',
+  },
+  {
+    slug: 'onboarding',
+    label: 'Onboarding',
+    description:
+      'Manage the questions, media and preferences members use to set up a profile.',
+    icon: ListChecks,
     group: 'Governance',
   },
   {

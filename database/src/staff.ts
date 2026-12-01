@@ -420,8 +420,21 @@ export class StaffGateway {
       maximum: this.options.registration?.maximum ?? null,
       available: this.options.registration?.available ?? false,
     };
-    if (operation === 'navigation')
-      return this.databaseCommand('navigation', { session, ...registration });
+    if (operation === 'navigation') {
+      const navigation = await this.databaseCommand<{
+        ok: boolean;
+        areas?: string[];
+      }>('navigation', { session, ...registration });
+      if (!navigation.ok || !navigation.areas) return navigation;
+      const onboarding = await this.databaseCommand('onboarding', {
+        session,
+        action: 'onboarding.state',
+        input: {},
+      });
+      return onboarding.ok
+        ? { ...navigation, areas: [...navigation.areas, 'onboarding'] }
+        : navigation;
+    }
     if (operation === 'capacity.view' || operation === 'capacity.save')
       return this.databaseCommand('capacity', {
         session,

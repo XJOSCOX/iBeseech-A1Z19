@@ -6,12 +6,12 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 
 | Metric | Actual count |
 |---|---:|
-| Planned tasks | 3 |
+| Planned tasks | 2 |
 | Approved tasks | 0 |
-| Active tasks | 1 |
+| Active tasks | 2 |
 | Active task groups | 1 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 1 |
+| Tasks awaiting review | 2 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 58 |
 
@@ -87,7 +87,7 @@ Overall task completion is **94%** (58 of 62 registered tasks). P4 is 100% compl
 | P6.1 | Administration Center Foundation | P6.1-T000D | Administration Center redesign and role-aware navigation | 0.4 | Validated T000C | Completed | [Task](Completed/P6.1-T000D.md) | D251, D252 | `1d7b768` · `b766e50` | Founder browser capacity controls, invitation expiration and delegated authority validation passed. | Targeted independent review confirmed under D253 | Explicit, D254 | 2026-12-01 | Development scope accepted. See consolidated closure report. |
 | P6.1 | Administration Center Foundation | P6.1-T000E | Integrated security validation and deployment preparation | 0.5 | Validated T000D | Completed | [Task](Completed/P6.1-T000E.md) | D251, D252, D253 | `d9a89b3` | 33 integrated and 115 Node checks passed. Hosted ledger, staff login, signed dispatcher and member boundaries verified. | Targeted independent review confirmed under D253 | Explicit, D254 | 2026-12-01 | Development scope accepted. See consolidated closure report. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T001 | Dynamic onboarding configuration and database foundation | 1 | D246 P6 closure and D254 T000 acceptance | Awaiting Review | [Task](In%20Progress/P6.1-T001.md) | D247, D254, D118, D199 | See task | See task | Pending | Pending | — | Versioned effective configuration and protected database foundation. |
-| P6.1 | Dynamic Onboarding Management | P6.1-T002 | Founder Center onboarding management | 2 | Accepted P6.1-T001 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t002-founder-center-onboarding-management) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Scoped draft editing, preview and publication controls. |
+| P6.1 | Dynamic Onboarding Management | P6.1-T002 | Founder Center onboarding management | 2 | Locally validated P6.1-T001 | Awaiting Review | [Task](In%20Progress/P6.1-T002.md) | D247, D254, D118, D199 | See task | 35 local database and browser checks | Pending | Pending | — | Authorized draft editing, preview, publication and rollback. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T003 | Dynamic Android onboarding integration | 3 | Accepted P6.1-T002 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t003-dynamic-android-onboarding-integration) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | Android consumes compatible runtime policy and preserves drafts. |
 | P6.1 | Dynamic Onboarding Management | P6.1-T004 | Integrated validation, publication and rollback | 4 | Accepted P6.1-T003 | Planned | [Roadmap](../P6_1_DYNAMIC_ONBOARDING_PLAN.md#t004-integrated-validation-publication-and-rollback) | D247, resume after D251 acceptance | Pending | Planned | Pending | Pending | — | End-to-end publication, rollback and cohort validation. |
 

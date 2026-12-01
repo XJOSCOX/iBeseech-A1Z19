@@ -16,6 +16,7 @@ import { StaffAdministration } from '@/features/admin/staff';
 import { PackageAdministration } from '@/features/admin/packages';
 import { AuditAdministration } from '@/features/admin/audit';
 import { MemberAdministration } from '@/features/admin/members';
+import { OnboardingAdministration } from '@/features/admin/onboarding';
 import { RegistrationAdministration } from '@/features/admin/registration';
 import { SystemStatus } from '@/features/overview/overview';
 
@@ -39,7 +40,11 @@ export default async function SectionPage({ params }: SectionProps) {
   if (!staff) return <StaffAccessRequired />;
   if (!staff.areas.includes(section)) notFound();
   return (
-    <FounderShell name={founderConfig.application} areas={staff.areas} role={staff.role}>
+    <FounderShell
+      name={founderConfig.application}
+      areas={staff.areas}
+      role={staff.role}
+    >
       <section aria-labelledby="section-title">
         <header className="page-heading">
           <h1 id="section-title">{destination.label}</h1>
@@ -48,15 +53,23 @@ export default async function SectionPage({ params }: SectionProps) {
         {section === 'settings' ? (
           <Preferences />
         ) : section === 'staff' ? (
-          <StaffAdministration founder={staff.role === 'founder'} canSeeInvitations={staff.areas.includes('invitations')} />
+          <StaffAdministration
+            founder={staff.role === 'founder'}
+            canSeeInvitations={staff.areas.includes('invitations')}
+          />
         ) : section === 'invitations' ? (
-          <StaffAdministration founder={staff.role === 'founder'} invitationsOnly />
+          <StaffAdministration
+            founder={staff.role === 'founder'}
+            invitationsOnly
+          />
         ) : section === 'packages' ? (
           <PackageAdministration actorId={staff.staff ?? ''} />
         ) : section === 'audit-logs' ? (
           <AuditAdministration />
         ) : section === 'members' ? (
           <MemberAdministration />
+        ) : section === 'onboarding' ? (
+          <OnboardingAdministration />
         ) : section === 'configuration' ? (
           <RegistrationAdministration />
         ) : section === 'system-status' ? (

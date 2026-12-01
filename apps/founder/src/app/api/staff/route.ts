@@ -189,7 +189,15 @@ export async function POST(request: NextRequest) {
         field('operation'),
         args as Record<string, unknown>,
       );
-      if (!result.ok) return denied();
+      if (!result.ok) {
+        if (field('operation').startsWith('onboarding.')) {
+          if (result.error === 'conflict')
+            return reply({ ok: false, error: 'conflict' }, 409);
+          if (Array.isArray(result.errors))
+            return reply({ ok: false, errors: result.errors }, 422);
+        }
+        return denied();
+      }
       const response = reply(result);
       if (
         field('operation') === 'account.password.change' ||
