@@ -9,7 +9,7 @@ export function localAddress(host: string, port: number) {
 
 export const founderConfig = Object.freeze({
   product: 'iBeseech',
-  application: 'Founder Center',
+  application: 'Administration Center',
   environment: 'Local',
   address: localAddress('127.0.0.1', 3200),
   backend: 'disconnected',

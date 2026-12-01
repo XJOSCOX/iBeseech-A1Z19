@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 28);
+        assert.equal(migrations.length, 29);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -2626,11 +2626,13 @@ test(
             .getByRole('heading', { name: 'Overview', exact: true })
             .waitFor();
           await page
-            .getByRole('navigation', { name: 'Founder Center navigation' })
-            .getByRole('link', { name: 'Legal', exact: true })
+            .getByRole('navigation', {
+              name: 'Administration Center navigation',
+            })
+            .getByRole('link', { name: 'System status', exact: true })
             .click();
           await page
-            .getByRole('heading', { name: 'Legal', exact: true })
+            .getByRole('heading', { name: 'System status', exact: true })
             .waitFor();
           const shellCookies = (await visitor.cookies()).filter(
             (cookie) => cookie.name === '__Host-ib-staff-session',

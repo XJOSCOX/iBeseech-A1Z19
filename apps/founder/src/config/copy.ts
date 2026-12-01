@@ -7,7 +7,7 @@ export const text = {
   },
   shell: {
     skip: 'Skip to content',
-    nav: 'Founder Center navigation',
+    nav: 'Administration Center navigation',
     open: 'Open navigation',
     collapse: 'Collapse sidebar',
     expand: 'Expand sidebar',
@@ -75,6 +75,6 @@ export const text = {
     retry: 'Try again',
     missing: 'Page not found',
     missingDescription:
-      'This address does not match a Founder Center destination.',
+      'This address does not match an available Administration Center destination.',
   },
 } as const;

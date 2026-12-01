@@ -71,7 +71,7 @@ export function StaffSignIn({ entry }: { entry: string }) {
   return (
     <main className="staff-access">
       <section className="staff-access-panel" aria-labelledby="staff-title">
-        <h1 id="staff-title">Founder Center</h1>
+        <h1 id="staff-title">iBeseech Administration Center</h1>
         {applied && (
           <p role="status">
             Application received. An authorized staff member can review it and
@@ -173,7 +173,7 @@ export function StaffSignIn({ entry }: { entry: string }) {
                 apply: 'Submit application',
                 verify: 'Verify authenticator',
                 recover: 'Set up a new authenticator',
-                redeem: 'Enter Founder Center',
+                redeem: 'Enter Administration Center',
               }[stage]
             }
           </button>

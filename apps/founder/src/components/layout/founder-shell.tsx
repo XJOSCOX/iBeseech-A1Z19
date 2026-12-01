@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { founderConfig } from '@/config/founder';
-import { navigation } from '@/config/navigation';
+import { visibleNavigation } from '@/config/navigation';
 import { sidebarStorageKey } from '@/config/appearance';
 import { text } from '@/config/copy';
 import { IconButton } from '../ui/controls';
@@ -21,28 +21,42 @@ import { AppearanceControl } from './appearance-control';
 function Navigation({
   path,
   onNavigate,
+  areas,
 }: {
   path: string;
   onNavigate?: () => void;
+  areas: readonly string[];
 }) {
+  const entries = visibleNavigation(areas);
   return (
     <nav aria-label={text.shell.nav} className="navigation">
-      {navigation.map(({ slug, label, icon: Icon }) => {
-        const href = '/' + slug;
-        return (
-          <Link
-            key={href}
-            href={href}
-            prefetch={false}
-            aria-current={path === href ? 'page' : undefined}
-            onClick={onNavigate}
-            title={label}
-          >
-            <Icon aria-hidden="true" />
-            <span>{label}</span>
-          </Link>
-        );
-      })}
+      {(['Workspace', 'People', 'Governance', 'Personal'] as const).map(
+        (group) => {
+          const groupEntries = entries.filter((entry) => entry.group === group);
+          if (!groupEntries.length) return null;
+          return (
+            <div className="navigation-group" key={group}>
+              <p className="navigation-label">{group}</p>
+              {groupEntries.map(({ slug, label, icon: Icon }) => {
+                const href = '/' + slug;
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    prefetch={false}
+                    aria-current={path === href ? 'page' : undefined}
+                    onClick={onNavigate}
+                    title={label}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          );
+        },
+      )}
     </nav>
   );
 }
@@ -50,12 +64,18 @@ function Navigation({
 export function FounderShell({
   name,
   children,
+  areas,
+  role,
 }: {
   name: string;
   children: ReactNode;
+  areas: readonly string[];
+  role?: string | undefined;
 }) {
   const path = usePathname();
-  const current = navigation.find(({ slug }) => '/' + slug === path);
+  const current = visibleNavigation(areas).find(
+    ({ slug }) => '/' + slug === path,
+  );
   const [collapsed, setCollapsed] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
 
@@ -114,7 +134,9 @@ export function FounderShell({
         <div className="header-actions">
           <span className="local">
             <span aria-hidden="true" />
-            {text.common.local}
+            {role
+              ? role.charAt(0).toUpperCase() + role.slice(1)
+              : text.common.local}
           </span>
           <AppearanceControl id="header-appearance" />
         </div>
@@ -134,7 +156,7 @@ export function FounderShell({
             )}
           </IconButton>
         </div>
-        <Navigation path={path} />
+        <Navigation path={path} areas={areas} />
       </aside>
       <Modal
         dialogRef={drawer}
@@ -142,7 +164,11 @@ export function FounderShell({
         title={name}
         className="drawer"
       >
-        <Navigation path={path} onNavigate={() => drawer.current?.close()} />
+        <Navigation
+          path={path}
+          areas={areas}
+          onNavigate={() => drawer.current?.close()}
+        />
       </Modal>
       <main id="main-content" tabIndex={-1} className="shell-main">
         {current?.slug && (

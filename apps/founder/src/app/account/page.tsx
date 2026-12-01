@@ -10,7 +10,11 @@ export default async function AccountPage() {
   const staff = await protectedStaff();
   if (!staff) return <StaffAccessRequired />;
   return (
-    <FounderShell name={founderConfig.application}>
+    <FounderShell
+      name={founderConfig.application}
+      areas={staff.areas}
+      role={staff.role}
+    >
       <StaffAccountPanel />
     </FounderShell>
   );

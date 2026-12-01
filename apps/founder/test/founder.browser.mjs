@@ -30,42 +30,36 @@ export async function verifyFounderShell(
   }
 
   await parent.test(
-    'desktop navigation, collapse, and placeholders work without external services',
+    'desktop navigation displays only working sections without external services',
     async (t) => {
       const { page, external, errors } = await open(t);
       await page
         .getByRole('heading', { name: 'Overview', exact: true })
         .waitFor();
-      assert.equal(
+      assert.ok(
         await page
-          .getByRole('navigation', { name: 'Founder Center navigation' })
+          .getByRole('navigation', { name: 'Administration Center navigation' })
           .getByRole('link')
-          .count(),
-        12,
+          .count() >= 4,
       );
       assert.equal(
-        await page.getByText('Activity feed unavailable').count(),
-        1,
+        await page
+          .getByRole('navigation', { name: 'Administration Center navigation' })
+          .getByRole('link', { name: 'Verification' })
+          .count(),
+        0,
       );
       await page.getByRole('button', { name: 'Collapse sidebar' }).click();
       await page.waitForSelector('.shell[data-collapsed=true]');
       await page.reload();
       await page.waitForSelector('.shell[data-collapsed=true]');
       await page.getByRole('button', { name: 'Expand sidebar' }).click();
-      for (const destination of ['Legal']) {
-        const nav = page.getByRole('navigation', {
-          name: 'Founder Center navigation',
-        });
-        await nav.getByRole('link', { name: destination }).click();
-        await page
-          .getByRole('heading', { name: destination, exact: true })
-          .waitFor();
-        assert.equal(
-          await page.getByText('This area is unavailable').count(),
-          1,
-        );
-        assert.equal(await page.getByRole('switch').count(), 0);
-      }
+      const nav = page.getByRole('navigation', {
+        name: 'Administration Center navigation',
+      });
+      await nav.getByRole('link', { name: 'System status' }).click();
+      await page.getByRole('heading', { name: 'Backend readiness' }).waitFor();
+      await page.getByText('Local fixture', { exact: true }).waitFor();
       const missing = await page.goto(origin + '/not-a-destination');
       assert.equal(missing.status(), 404);
       await page.getByText('Page not found', { exact: true }).waitFor();
@@ -138,8 +132,8 @@ export async function verifyFounderShell(
         true,
       );
       await openNavigation.click();
-      await drawer.getByRole('link', { name: 'Members' }).click();
-      await page.getByRole('heading', { name: 'Members' }).waitFor();
+      await drawer.getByRole('link', { name: 'Account and security' }).click();
+      await page.getByRole('heading', { name: 'Account and security' }).waitFor();
       await drawer.waitFor({ state: 'hidden' });
       assert.equal(
         await page.evaluate(
@@ -153,39 +147,21 @@ export async function verifyFounderShell(
   );
 
   await parent.test(
-    'component preview supports focus, input, selection, switch, table, dialog, and disclosure',
+    'appearance settings contain a working theme control without sample controls',
     async (t) => {
       const { page, errors } = await open(t);
-      await page.getByRole('link', { name: 'Settings' }).click();
-      await page.getByRole('heading', { name: 'Settings' }).waitFor();
-      await page.keyboard.press('Tab');
-      assert.notEqual(
-        await page.evaluate(
-          () =>
-            globalThis.getComputedStyle(globalThis.document.activeElement)
-              .outlineStyle,
-        ),
-        'none',
-      );
-      const input = page.getByLabel('Sample text');
-      await input.fill('Preview only');
-      assert.equal(await input.inputValue(), 'Preview only');
-      await page.getByLabel('Sample category').selectOption('Support');
-      await page
-        .getByRole('checkbox', { name: 'Include sample details' })
-        .check();
-      await page.getByRole('switch', { name: 'Show sample accent' }).check();
-      assert.equal(
-        await page.getByRole('table').getByText('On', { exact: true }).count(),
-        1,
-      );
-      await page.getByRole('button', { name: 'Preview dialog' }).click();
-      const dialog = page.getByRole('dialog', { name: 'Preview dialog' });
-      await dialog.waitFor();
-      await dialog.getByRole('button', { name: 'Close' }).click();
-      await dialog.waitFor({ state: 'hidden' });
-      await page.getByText('More options', { exact: true }).click();
-      assert.equal(await page.locator('details').getAttribute('open'), '');
+      const nav = page.getByRole('navigation', {
+        name: 'Administration Center navigation',
+      });
+      await nav.getByRole('link', { name: 'Appearance' }).click();
+      const main = page.getByRole('main');
+      await main
+        .getByRole('heading', { name: 'Appearance', exact: true })
+        .waitFor();
+      const appearance = main.getByLabel('Appearance');
+      await appearance.selectOption('dark');
+      assert.equal(await appearance.inputValue(), 'dark');
+      assert.equal(await main.getByText('Component preview').count(), 0);
       assert.deepEqual(errors, []);
     },
   );

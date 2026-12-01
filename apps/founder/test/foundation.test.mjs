@@ -6,6 +6,7 @@ import {
   localAddress,
 } from '../src/config/founder.ts';
 import { securityHeaders } from '../src/config/security.ts';
+import { visibleNavigation } from '../src/config/navigation.ts';
 
 test('Founder Center only accepts the approved loopback endpoint', () => {
   assert.equal(founderConfig.address.origin, 'http://127.0.0.1:3200');
@@ -13,6 +14,20 @@ test('Founder Center only accepts the approved loopback endpoint', () => {
   assert.throws(() => localAddress('127.0.0.1', 3201));
   assert.equal(founderConfig.backend, 'disconnected');
   assert.equal(founderConfig.admin, 'unavailable');
+});
+
+test('navigation exposes only permitted implemented destinations', () => {
+  assert.deepEqual(
+    visibleNavigation([
+      'members',
+      'account',
+      'verification',
+      'events',
+      'moderation',
+    ]).map(({ slug }) => slug),
+    ['members', 'account'],
+  );
+  assert.deepEqual(visibleNavigation([]), []);
 });
 
 test('security headers restrict browser origins and scope live reload to development', () => {

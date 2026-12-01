@@ -20,10 +20,19 @@ import {
   when,
 } from './shared';
 
-export function StaffAdministration({ founder }: { founder: boolean }) {
-  const [tab, setTab] = useState('Directory');
+export function StaffAdministration({
+  founder,
+  canSeeInvitations = false,
+  invitationsOnly = false,
+}: {
+  founder: boolean;
+  canSeeInvitations?: boolean;
+  invitationsOnly?: boolean;
+}) {
+  const [tab, setTab] = useState(invitationsOnly ? 'Invitations' : 'Directory');
   const [selected, setSelected] = useState('');
   const [invitation, setInvitation] = useState('');
+  const [invitationEmail, setInvitationEmail] = useState('');
   const [revision, setRevision] = useState(0);
   const staff = useList();
   const inviteList = useList();
@@ -61,22 +70,27 @@ export function StaffAdministration({ founder }: { founder: boolean }) {
 
   return (
     <>
-      <div className="admin-actions" aria-label="Staff administration views">
-        {['Directory', 'Invitations', 'Permissions'].map((view) => (
-          <Button
-            key={view}
-            aria-pressed={tab === view}
-            variant={tab === view ? 'primary' : 'secondary'}
-            onClick={() => {
-              setTab(view);
-              setSelected('');
-              setInvitation('');
-            }}
-          >
-            {view}
-          </Button>
-        ))}
-      </div>
+      {!invitationsOnly && (
+        <div className="admin-actions" aria-label="Staff administration views">
+          {(canSeeInvitations
+            ? ['Directory', 'Invitations', 'Permissions']
+            : ['Directory', 'Permissions']
+          ).map((view) => (
+            <Button
+              key={view}
+              aria-pressed={tab === view}
+              variant={tab === view ? 'primary' : 'secondary'}
+              onClick={() => {
+                setTab(view);
+                setSelected('');
+                setInvitation('');
+              }}
+            >
+              {view}
+            </Button>
+          ))}
+        </div>
+      )}
       {tab === 'Directory' && (
         <ListView
           state={staff}
@@ -112,18 +126,30 @@ export function StaffAdministration({ founder }: { founder: boolean }) {
       )}
       {tab === 'Invitations' && (
         <div className="admin-surface">
+          {invitationEmail && (
+            <p role="status">
+              Application selected. Open Create invitation to assign a role.
+            </p>
+          )}
           {list?.canInvite === true && (
             <Confirm
               title="Create invitation"
               onSubmit={(form) => staffRequest('invite', values(form))}
               onDone={(result) => {
                 setInvitation(str(result.invitation));
+                setInvitationEmail('');
                 refresh();
               }}
             >
               <label>
                 Staff email
-                <TextInput name="email" type="email" required />
+                <TextInput
+                  key={invitationEmail}
+                  name="email"
+                  type="email"
+                  defaultValue={invitationEmail}
+                  required
+                />
               </label>
               <label>
                 Role
@@ -198,6 +224,12 @@ export function StaffAdministration({ founder }: { founder: boolean }) {
               </Button>
             </div>
           </Status>
+          {founder && (
+            <StaffApplications
+              onSelect={setInvitationEmail}
+              revision={revision}
+            />
+          )}
         </div>
       )}
       {tab === 'Permissions' && (
@@ -476,5 +508,60 @@ export function StaffAdministration({ founder }: { founder: boolean }) {
         </div>
       )}
     </>
+  );
+}
+
+function StaffApplications({
+  onSelect,
+  revision,
+}: {
+  onSelect: (email: string) => void;
+  revision: number;
+}) {
+  const [offset, setOffset] = useState(0);
+  const result = useAdmin('staff.applications', { offset }, revision);
+  const rows = items(result?.rows);
+  return (
+    <section className="admin-surface" aria-label="Staff applications">
+      <h2>Staff applications</h2>
+      <Status result={result}>
+        <Table
+          data={rows.slice(0, pageSize)}
+          empty="No pending staff applications."
+          columns={[
+            { label: 'Name', cell: (row) => str(row.name) },
+            { label: 'Email', cell: (row) => str(row.email) },
+            { label: 'Received', cell: (row) => when(row.appliedAt) },
+            {
+              label: 'Action',
+              cell: (row) => (
+                <Button
+                  variant="secondary"
+                  onClick={() => onSelect(str(row.email))}
+                >
+                  Use for invitation
+                </Button>
+              ),
+            },
+          ]}
+        />
+        <div className="admin-actions">
+          <Button
+            variant="secondary"
+            disabled={!offset}
+            onClick={() => setOffset(offset - pageSize)}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={rows.length <= pageSize}
+            onClick={() => setOffset(offset + pageSize)}
+          >
+            Next
+          </Button>
+        </div>
+      </Status>
+    </section>
   );
 }

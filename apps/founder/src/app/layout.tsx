@@ -5,8 +5,8 @@ import '@/styles/globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Founder Center · iBeseech',
-    template: '%s · Founder Center',
+    default: 'iBeseech Administration Center',
+    template: '%s · iBeseech Administration Center',
   },
   robots: { index: false, follow: false },
 };

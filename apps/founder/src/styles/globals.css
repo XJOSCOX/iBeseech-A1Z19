@@ -800,3 +800,65 @@ thead {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.navigation-group {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.navigation-label {
+  padding: 0.7rem 0.65rem 0.1rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.shell[data-collapsed='true'] .shell-sidebar .navigation-label {
+  display: none;
+}
+
+.admin-overview-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.admin-auth-note {
+  margin-block: 0 1.2rem;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.9rem;
+  margin-block-end: 1.25rem;
+}
+
+.workspace-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.workspace-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  height: 100%;
+}
+
+.workspace-card h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.workspace-card p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.workspace-arrow {
+  width: 1rem;
+  height: 1rem;
+}

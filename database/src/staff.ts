@@ -375,6 +375,17 @@ export class StaffGateway {
   ): Promise<{ ok: boolean } & Record<string, unknown>> {
     if (!opaque.test(token)) return denied;
     const env = this.options.environment ?? 'local';
+    if (operation === 'navigation') {
+      const { rows } = await this.pool.query<{
+        result: { ok: boolean; areas: string[] };
+      }>('SELECT ibeseech.staff_navigation($1,$2,$3,$4) AS result', [
+        env,
+        this.sessionKey(token),
+        this.options.registration?.maximum ?? null,
+        this.options.registration?.available ?? false,
+      ]);
+      return rows[0]?.result ?? denied;
+    }
     if (operation.startsWith('account.'))
       return this.account(token, operation.slice(8), input);
     if (operation === 'staff.applications') {

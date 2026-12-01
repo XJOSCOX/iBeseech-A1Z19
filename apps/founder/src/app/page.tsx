@@ -13,11 +13,13 @@ export default async function Home() {
   const staff = await protectedStaff();
   if (!staff) return <StaffAccessRequired />;
   return (
-    <FounderShell name={founderConfig.application}>
-      <Overview />
-      <StaffSessionControls
-        canInvite={staff.role === 'founder' && staff.recent === true}
-      />
+    <FounderShell
+      name={founderConfig.application}
+      areas={staff.areas}
+      role={staff.role}
+    >
+      <Overview areas={staff.areas} role={staff.role} recent={staff.recent} />
+      <StaffSessionControls canInvite={false} />
     </FounderShell>
   );
 }

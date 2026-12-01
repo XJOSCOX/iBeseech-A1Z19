@@ -224,7 +224,9 @@ export async function verifyStaffAdministration(
 
 export async function verifyAdminScreens(page, origin) {
   await page.goto(origin + '/staff');
-  await page.getByRole('heading', { name: 'Staff', exact: true }).waitFor();
+  await page
+    .getByRole('heading', { name: 'Staff directory', exact: true })
+    .waitFor();
   await page
     .getByLabel('Staff ID, role, or exact email')
     .fill('admin@fixture.invalid');

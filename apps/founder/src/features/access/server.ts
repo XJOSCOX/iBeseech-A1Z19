@@ -86,8 +86,43 @@ export async function protectedStaff() {
         request.get('sec-purpose') ?? request.get('purpose') ?? '',
       );
     const result = await local.service.session(token, !prefetch);
-    return result.ok ? result : undefined;
+    if (!result.ok) return undefined;
+    const navigation = await local.service.admin(token, 'navigation');
+    const areas =
+      navigation.ok && Array.isArray(navigation.areas)
+        ? navigation.areas.filter(
+            (area): area is string => typeof area === 'string',
+          )
+        : ['', 'account', 'system-status', 'settings'];
+    return { ...result, areas };
   } catch {
     return undefined;
+  }
+}
+
+export async function developmentStatus() {
+  const remote = readFounderApi({
+    STAFF_API_BACKEND_URL: process.env.STAFF_API_BACKEND_URL,
+    STAFF_API_CLIENT_ID: process.env.STAFF_API_CLIENT_ID,
+    STAFF_API_SIGNING_KEY_ID: process.env.STAFF_API_SIGNING_KEY_ID,
+    STAFF_API_SIGNING_KEY: process.env.STAFF_API_SIGNING_KEY,
+  });
+  if (!remote) return 'fixture';
+  try {
+    const result = await fetch(new URL('/health/ready', remote.origin), {
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(3500),
+    });
+    if (result.status === 503) return 'not-ready';
+    const payload: unknown = result.ok ? await result.json() : undefined;
+    return typeof payload === 'object' &&
+      payload &&
+      'status' in payload &&
+      payload.status === 'ready'
+      ? 'ready'
+      : 'unavailable';
+  } catch {
+    return 'unavailable';
   }
 }
