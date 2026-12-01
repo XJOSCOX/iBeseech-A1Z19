@@ -1,5 +1,6 @@
 package com.ibeseech.app
 
+import android.Manifest
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
@@ -18,16 +20,79 @@ import com.ibeseech.app.feature.entry.DatingPreferencePolicy
 import com.ibeseech.app.feature.entry.DatingPreferences
 import com.ibeseech.app.feature.entry.DatingPreferencesScreen
 import com.ibeseech.app.feature.entry.OnboardingProgress
+import com.ibeseech.app.feature.entry.hasDatingLocationPermission
+import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
 
 class DatingPreferencesUiTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun approximatePermissionClearsAFreshPreciseLocationBeforeRefreshCooldown() {
+        runBlocking {
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val context = instrumentation.targetContext
+            instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
+            assertTrue(hasDatingLocationPermission(context))
+            assertFalse(hasPreciseDatingLocationPermission(context))
+
+            val now = Instant.now()
+            val manualCity = DatingCity("manual-city", "Manual City", source = "manual")
+            val deviceCity =
+                DatingCity(
+                    "device-city",
+                    "Device City",
+                    observedAt = now.toString(),
+                    expiresAt = now.plusSeconds(3600).toString(),
+                    precision = "precise",
+                )
+            val state =
+                DatingPreferences(
+                    revision = 3,
+                    policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, listOf("radius"), emptyList(), emptyList()),
+                    answers = emptyMap(),
+                    preferences = JsonObject(emptyMap()),
+                    syntheticLocation = false,
+                    location = manualCity,
+                    usableDatingLocation = true,
+                    cities = emptyList(),
+                    discoveryEligible = false,
+                    realLocation = true,
+                    preciseLocation = true,
+                    manualCity = manualCity,
+                    deviceCity = deviceCity,
+                    automaticRefreshAfter = now.plusSeconds(900).toString(),
+                )
+            val mutations = mutableListOf<String>()
+            val editor =
+                DatingPreferenceEditor { mutation ->
+                    if (mutation == null) {
+                        state
+                    } else {
+                        mutations.add(mutation.field)
+                        assertEquals(JsonPrimitive(true), mutation.value)
+                        state.copy(revision = 4, deviceCity = null)
+                    }
+                }
+
+            editor.resume()
+            assertFalse(editor.refreshDevice(context, explicit = false))
+            assertEquals(listOf("clearDevice"), mutations)
+            assertNull(editor.snapshot?.deviceCity)
+            assertEquals(manualCity, editor.snapshot?.location)
+        }
+    }
 
     @Test
     fun onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius() {

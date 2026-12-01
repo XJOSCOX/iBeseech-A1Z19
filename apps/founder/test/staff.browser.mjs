@@ -1174,6 +1174,24 @@ test(
               assert.equal(precise.deviceCity.precision, 'precise');
               assert.equal(precise.location.code, '2193733');
               assert.equal(precise.discoveryEligible, false);
+              await client.query('SAVEPOINT permission_downgrade');
+              const cleared = await worldLocation('clearDevice', true, 10);
+              assert.equal(cleared.deviceCity, null);
+              assert.equal(cleared.location.code, '2193733');
+              assert.equal(cleared.usableDatingLocation, true);
+              await client.query('RESET ROLE');
+              const {
+                rows: [removed],
+              } = await client.query(
+                `SELECT NOT EXISTS (
+                    SELECT 1 FROM ibeseech.device_dating_location AS device
+                    JOIN ibeseech.member_profiles AS profile ON profile.id=device.profile_id
+                    WHERE profile.account_id=$1
+                  ) AS cleared`,
+                [one.account_id],
+              );
+              assert.equal(removed.cleared, true);
+              await client.query('ROLLBACK TO SAVEPOINT permission_downgrade');
               assert.doesNotMatch(
                 JSON.stringify(precise),
                 /latitudeE5|longitudeE5|precise_point|13969000/,
