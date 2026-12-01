@@ -968,6 +968,7 @@ test(
             const oneReady = await finishPhoto(first);
             assert.equal(oneReady.photoCount, 1);
             assert.equal(oneReady.mediaComplete, false);
+            assert.equal((await command(owner)).items[0].state, 'review');
             await command(owner, 'init', second, photo);
             const twoReady = await finishPhoto(second);
             assert.equal(twoReady.photoCount, 2);
@@ -1019,9 +1020,32 @@ test(
             );
             const pendingMovie = await command(owner, 'claim', movie);
             assert.equal(
+              (await command(owner)).items.find((item) => item.id === movie)
+                ?.state,
+              'processing',
+            );
+            assert.equal(
+              (
+                await command(owner, 'release', movie, {
+                  attemptId: pendingMovie.selected.attempt_id,
+                })
+              ).selected.state,
+              'pending',
+            );
+            assert.equal(
+              (await command(owner)).items.find((item) => item.id === movie)
+                ?.state,
+              'pending',
+            );
+            const retriedMovie = await command(owner, 'claim', movie);
+            assert.notEqual(
+              retriedMovie.selected.attempt_id,
+              pendingMovie.selected.attempt_id,
+            );
+            assert.equal(
               (
                 await command(owner, 'complete', movie, {
-                  attemptId: pendingMovie.selected.attempt_id,
+                  attemptId: retriedMovie.selected.attempt_id,
                   width: 600,
                   height: 400,
                   bytes: 1000,
@@ -1031,8 +1055,13 @@ test(
               'invalid',
             );
             await command(owner, 'reject', movie, {
-              attemptId: pendingMovie.selected.attempt_id,
+              attemptId: retriedMovie.selected.attempt_id,
             });
+            assert.equal(
+              (await command(owner)).items.find((item) => item.id === movie)
+                ?.state,
+              'rejected',
+            );
             assert.equal(
               (await command(owner, 'delete', first)).mediaComplete,
               false,

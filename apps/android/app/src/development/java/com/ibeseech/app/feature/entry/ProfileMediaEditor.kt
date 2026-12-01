@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import java.io.File
@@ -94,6 +95,7 @@ internal class PreparedMedia(
 internal class ProfileMediaEditor(
     private val api: suspend (MediaMutation?) -> ProfileMediaSnapshot,
     private val upload: suspend (PreparedMedia, MediaUpload, (Float) -> Unit) -> Unit = ::uploadProfileMedia,
+    private val waitForProcessing: suspend () -> Unit = { delay(2500) },
 ) {
     var snapshot by mutableStateOf<ProfileMediaSnapshot?>(null)
         private set
@@ -104,16 +106,42 @@ internal class ProfileMediaEditor(
     var progress by mutableStateOf<Float?>(null)
         private set
 
-    private var pending: Pair<PreparedMedia, MediaMutation>? = null
+    var processingCheck by mutableStateOf(0)
+        private set
+
+    private var pending by mutableStateOf<Pair<PreparedMedia, MediaMutation>?>(null)
     private var awaitingProcessing = false
+    private var operation: CompletableDeferred<Unit>? = null
     val hasRetry get() = pending != null
 
-    suspend fun refresh() =
-        run {
-            snapshot = api(null)
+    private suspend fun refresh() {
+        val latest = api(null)
+        snapshot = latest
+        val upload = pending
+        if (awaitingProcessing && upload != null && latest.items.none { it.id == upload.second.id && it.state == "pending" }) {
+            discardRetry()
         }
+    }
 
     suspend fun read() = work { refresh() }
+
+    suspend fun reconcile() {
+        // A foreground or network event may arrive during an upload. Read once it settles.
+        readWhenIdle()
+        repeat(12) {
+            if (failure != null || snapshot?.items?.none { it.state == "processing" } != false) return
+            waitForProcessing()
+            readWhenIdle()
+        }
+    }
+
+    private suspend fun readWhenIdle() {
+        while (true) {
+            val running = operation ?: break
+            running.await()
+        }
+        read()
+    }
 
     suspend fun submit(
         media: PreparedMedia,
@@ -177,15 +205,13 @@ internal class ProfileMediaEditor(
 
     private suspend fun complete(id: String) {
         snapshot = api(MediaMutation("finalize", id))
-        repeat(12) {
-            if (snapshot?.items?.firstOrNull { it.id == id }?.state != "processing") return
-            delay(2500)
-            refresh()
-        }
+        if (snapshot?.items?.any { it.id == id && it.state == "processing" } == true) processingCheck++
     }
 
     private suspend fun work(action: suspend () -> Unit) {
         if (busy) return
+        val completion = CompletableDeferred<Unit>()
+        operation = completion
         busy = true
         failure = null
         try {
@@ -194,12 +220,24 @@ internal class ProfileMediaEditor(
             throw error
         } catch (error: AuthException) {
             failure = error.reason
-            if (error.reason == AuthFailure.Conflict) runCatching { refresh() }
+            if (error.reason == AuthFailure.Conflict) {
+                try {
+                    refresh()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: AuthException) {
+                    // Keep the mutation failure if the status read also fails.
+                } catch (_: IOException) {
+                    // Keep the mutation failure if the status read also fails.
+                }
+            }
         } catch (_: IOException) {
             failure = AuthFailure.Network
         } finally {
             busy = false
             progress = null
+            operation = null
+            completion.complete(Unit)
         }
     }
 }

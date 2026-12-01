@@ -9,6 +9,8 @@ import com.ibeseech.app.feature.entry.ProfileAsset
 import com.ibeseech.app.feature.entry.ProfileMediaEditor
 import com.ibeseech.app.feature.entry.ProfileMediaPolicy
 import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,6 +22,87 @@ internal fun testProfileMediaPolicy() =
     ProfileMediaPolicy(2, 10, 1, 15_000_000, 25_000_000, 500_000, 1920, 1080, 5000, 10000, listOf("image/jpeg"), listOf("video/mp4"))
 
 class ProfileMediaEditorTest {
+    @Test
+    fun nextForegroundCheckReconcilesCompletionRejectionAndRetryAfterPollingEnds() =
+        runBlocking {
+            for (result in listOf("review", "rejected", "pending")) {
+                var serverState = "processing"
+                var reads = 0
+                val editor =
+                    ProfileMediaEditor(
+                        api = { mutation ->
+                            if (mutation == null) reads++ else assertEquals("finalize", mutation.action)
+                            mediaSnapshot(serverState)
+                        },
+                        waitForProcessing = {},
+                    )
+                editor.act(MediaMutation("finalize", "fixture"))
+                editor.reconcile()
+                assertEquals(13, reads)
+                val processing = editor.snapshot?.items?.single()
+                assertEquals("processing", processing?.state)
+
+                serverState = result
+                editor.reconcile()
+                assertEquals(14, reads)
+                val reconciled = editor.snapshot?.items?.single()
+                assertEquals(result, reconciled?.state)
+                assertEquals(if (result == "review") 1 else 0, editor.snapshot?.photoCount)
+            }
+        }
+
+    @Test
+    fun reconnectAfterLostFinalizeResponseReconcilesWithoutRepeatingTheMutation() =
+        runBlocking {
+            val file = File.createTempFile("ibeseech-test-photo-", ".jpg")
+            try {
+                val finalizeInFlight = CompletableDeferred<Unit>()
+                val connectionLost = CompletableDeferred<Unit>()
+                var mutations = 0
+                var reads = 0
+                var intentId = ""
+                val editor =
+                    ProfileMediaEditor(
+                        api = { mutation ->
+                            when (mutation?.action) {
+                                "init" -> {
+                                    mutations++
+                                    intentId = checkNotNull(mutation.id)
+                                    mediaSnapshot("pending", intentId).copy(upload = MediaUpload(intentId, "fixture", emptyMap()))
+                                }
+
+                                "finalize" -> {
+                                    mutations++
+                                    finalizeInFlight.complete(Unit)
+                                    connectionLost.await()
+                                    throw AuthException(AuthFailure.Network)
+                                }
+
+                                else -> {
+                                    reads++
+                                    mediaSnapshot("review", intentId)
+                                }
+                            }
+                        },
+                        upload = { _, _, _ -> },
+                    )
+                val submitting = async { editor.submit(PreparedMedia(file, "photo", "image/jpeg")) }
+                finalizeInFlight.await()
+                val reconnect = async { editor.reconcile() }
+                connectionLost.complete(Unit)
+                submitting.await()
+                reconnect.await()
+
+                assertEquals(2, mutations)
+                assertEquals(1, reads)
+                assertEquals(null, editor.failure)
+                assertFalse(editor.hasRetry)
+                assertFalse(file.exists())
+            } finally {
+                file.delete()
+            }
+        }
+
     @Test
     fun ambiguousUploadRetriesTheSameIntentAndCleansThePreparedFile() =
         runBlocking {
@@ -67,4 +150,15 @@ class ProfileMediaEditorTest {
                 file.delete()
             }
         }
+
+    private fun mediaSnapshot(
+        state: String,
+        id: String = "fixture",
+    ) = ProfileMediaSnapshot(
+        listOf(ProfileAsset(id, "photo", state, null, "image/jpeg", 17)),
+        testProfileMediaPolicy(),
+        if (state == "review") 1 else 0,
+        false,
+        false,
+    )
 }

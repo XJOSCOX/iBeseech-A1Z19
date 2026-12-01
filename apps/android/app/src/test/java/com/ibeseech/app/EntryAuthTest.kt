@@ -8,11 +8,13 @@ import com.ibeseech.app.feature.entry.Availability
 import com.ibeseech.app.feature.entry.EmailContinuation
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.MediaMutation
 import com.ibeseech.app.feature.entry.OnboardingDraft
 import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
 import com.ibeseech.app.feature.entry.PasswordRequirement
+import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.unmetPasswordRequirements
@@ -173,6 +175,22 @@ class EntryAuthTest {
         }
 
     @Test
+    fun mediaStatusReconciliationCannotUseReplacementSession() =
+        runBlocking {
+            val api = AuthFixture()
+            val first = api.current
+            val sessions = EntrySessions(api, MemoryStorage(first))
+            api.current = first.copy(sessionId = UUID.randomUUID().toString(), accessToken = "replacement-access")
+            sessions.signIn("other@example.test", "Synthetic")
+
+            val error = runCatching { sessions.profileMedia(first.sessionId, null) }.exceptionOrNull() as AuthException
+            assertEquals(AuthFailure.SessionEnded, error.reason)
+            assertTrue(api.mediaCalls.isEmpty())
+            sessions.profileMedia(api.current.sessionId, null)
+            assertEquals(listOf(api.current.accessToken), api.mediaCalls)
+        }
+
+    @Test
     fun onboardingUsesRotatedAccessForTheSameSession() =
         runBlocking {
             val api = AuthFixture()
@@ -245,6 +263,15 @@ class EntryAuthTest {
         var refreshes = 0
         val signOuts = mutableListOf<Boolean>()
         val onboardingCalls = mutableListOf<Pair<String, OnboardingMutation?>>()
+        val mediaCalls = mutableListOf<String>()
+
+        override fun profileMedia(
+            access: String,
+            mutation: MediaMutation?,
+        ): ProfileMediaSnapshot {
+            mediaCalls.add(access)
+            return ProfileMediaSnapshot(emptyList(), testProfileMediaPolicy(), 0, false, false)
+        }
 
         override fun onboarding(access: String): OnboardingDraft = onboardingResult(access, null)
 

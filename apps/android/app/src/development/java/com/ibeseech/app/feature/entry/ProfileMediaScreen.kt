@@ -36,6 +36,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.LoadingIndicator
@@ -55,6 +58,7 @@ internal fun ProfileMediaScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val snapshot = editor.snapshot
     var replacement by remember { mutableStateOf<ProfileAsset?>(null) }
     var resumed by remember { mutableStateOf<ProfileAsset?>(null) }
@@ -64,6 +68,7 @@ internal fun ProfileMediaScreen(
     var deletion by remember { mutableStateOf<ProfileAsset?>(null) }
     var captured by rememberSaveable { mutableStateOf<String?>(null) }
     var staged by remember { mutableStateOf<Pair<PreparedMedia, ProfileAsset?>?>(null) }
+    var reconnectCheck by remember(editor) { mutableStateOf(0) }
     val enabled = !editor.busy && !preparing && !editor.hasRetry && staged == null
 
     LaunchedEffect(editor) {
@@ -73,7 +78,12 @@ internal fun ProfileMediaScreen(
                 profileMediaCache(context).listFiles()?.filter { it.lastModified() < cutoff }?.forEach(File::delete)
             }
         }
-        editor.read()
+    }
+    ObserveSessionConnection(enabled = true, checkOnResume = false) { reconnectCheck++ }
+    LaunchedEffect(editor, lifecycleOwner, reconnectCheck, editor.processingCheck) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            editor.reconcile()
+        }
     }
     DisposableEffect(editor) {
         onDispose {
@@ -272,6 +282,8 @@ internal fun ProfileMediaScreen(
                     else -> if (selectionError) R.string.profile_media_invalid else R.string.auth_unavailable
                 }
             Text(stringResource(message), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
+        if (selectionError || editor.failure != null || (editor.hasRetry && !editor.busy)) {
             FoundationTextButton(stringResource(R.string.auth_retry), {
                 scope.launch {
                     when {

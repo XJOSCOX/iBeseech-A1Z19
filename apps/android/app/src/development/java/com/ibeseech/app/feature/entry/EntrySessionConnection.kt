@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ObserveSessionConnection(
     enabled: Boolean,
+    checkOnResume: Boolean = true,
     onCheck: () -> Unit,
 ) {
     if (!enabled) return
@@ -24,7 +25,9 @@ internal fun ObserveSessionConnection(
     val owner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
 
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME, owner) { currentCheck.value() }
+    if (checkOnResume) {
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME, owner) { currentCheck.value() }
+    }
     DisposableEffect(manager, owner) {
         if (manager == null) return@DisposableEffect onDispose {}
         var lastValidated =
