@@ -10,7 +10,7 @@ T001–T004 implement the D247 roadmap in dependency order. Existing account ide
 
 Hosted Development remains Backend Version 1, Build 6 at `d9a89b3081669906e55fea6f70c04cd5bb5dcd1f` with 31 applied migrations. Render, Supabase, staff settings and the owner’s Founder account remain as accepted under D254. The staff website remains at `http://localhost:3200` with manual startup through `npm run dev:founder`.
 
-The consolidated candidate is Backend Version 1, Build 7. It uses the existing hosted API, private staff environment settings and private media storage. No runtime environment key was added. There is one pending migration, `20261201000700_dynamic_onboarding_configuration`.
+The consolidated candidate is Backend Version 1, Build 7 at `862a7e2f5c5ee49adbe7a9cd02f0fe327b6079f0`. It uses the existing hosted API, private staff environment settings and private media storage. No runtime environment key was added. There is one pending migration, `20261201000700_dynamic_onboarding_configuration`.
 
 ## Artifacts
 
@@ -29,6 +29,7 @@ The migration hash is for the exact LF Git content. Both emulator installations 
 | T001 | `57ad5ceb2efbef6ebc358d994a2b3342b259a821` | Published policy, protected staff commands and member enforcement |
 | T002 | `fd787957d61b16950985de06c9f0f692f08705d8` | Founder Center configuration, preview, publication and rollback |
 | T003 | `275f29b8e02f6bc89c64fe874397447d14c3b848` | Android policy consumption, conditional UI and revision reconciliation |
+| T004 | `862a7e2f5c5ee49adbe7a9cd02f0fe327b6079f0` | Integrated validation, upload compatibility and Build 7 runtime candidate |
 
 The effective revision governs supported questions, choices, prompts, text and media limits and dating radius. A publish leaves incomplete profiles on their assigned settings by default. An explicit transition changes their assignment without deleting saved answers or media. Completed profiles keep completion and follow the current settings for future edits. Existing protected location, account, media custody and privacy rules continue to apply on every revision.
 
