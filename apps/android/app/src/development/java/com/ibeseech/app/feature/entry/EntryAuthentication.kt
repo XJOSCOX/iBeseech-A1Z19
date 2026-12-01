@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -99,7 +100,7 @@ internal fun LoginPreview(
     var confirmAll by remember { mutableStateOf(false) }
     var routing by remember { mutableStateOf<AccountRouting?>(null) }
     var sessionId by remember { mutableStateOf<String?>(null) }
-    var openOnboarding by remember { mutableStateOf(true) }
+    var openOnboarding by remember { mutableStateOf(false) }
     var legalAttempt by remember { mutableIntStateOf(0) }
     var loadedPolicies by remember { mutableStateOf<List<RegistrationPolicy>>(emptyList()) }
     var legalError by remember { mutableStateOf<AuthFailure?>(null) }
@@ -159,7 +160,7 @@ internal fun LoginPreview(
     var showProfileMedia by remember(profileMedia) { mutableStateOf(false) }
 
     fun verified(session: ActiveSession) {
-        if (sessionId != session.sessionId) openOnboarding = true
+        if (sessionId != session.sessionId) openOnboarding = false
         sessionId = session.sessionId
         routing = session.routing
         step = LoginStep.Verified
@@ -667,7 +668,12 @@ internal fun LoginPreview(
                     if (onboarding != null) {
                         Button(
                             onClick = { openOnboarding = true },
-                            modifier = Modifier.align(Alignment.CenterHorizontally).size(64.dp).testTag("entry-continue-onboarding"),
+                            modifier =
+                                Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .padding(top = DesignTokens.compact)
+                                    .size(64.dp)
+                                    .testTag("entry-continue-onboarding"),
                             enabled = !busy,
                             shape = CircleShape,
                             contentPadding = PaddingValues(0.dp),

@@ -79,6 +79,32 @@ class EntryAuthUiTest {
     }
 
     @Test
+    fun restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped() {
+        val expires = Instant.now().plusSeconds(1200).toString()
+        val credentials = SessionCredentials("synthetic-access", "synthetic-refresh", UUID.randomUUID().toString(), expires, expires)
+        val storage =
+            object : SessionStorage {
+                override fun read() = credentials
+
+                override fun replace(credentials: SessionCredentials) = error("Unexpected rotation")
+
+                override fun clear() = error("Unexpected sign-out")
+            }
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override fun restore(access: String): ActiveSession =
+                    ActiveSession("active", UUID.randomUUID().toString(), credentials.sessionId, expires, AccountRouting.Onboarding)
+            }
+
+        launch(api, sessions = EntrySessions(api, storage))
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-continue-onboarding") }
+        compose.onNodeWithTag("entry-login-email").assertDoesNotExist()
+        compose.onNodeWithTag("onboarding").assertDoesNotExist()
+        compose.onNodeWithTag("entry-continue-onboarding").assertIsEnabled().performClick()
+        compose.onNodeWithTag("onboarding").assertExists()
+    }
+
+    @Test
     fun failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail() {
         val attempts = AtomicInteger()
         launch(
