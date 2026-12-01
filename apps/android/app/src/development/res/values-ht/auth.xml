@@ -38,7 +38,8 @@
     <string name="auth_policy_version">Vèsyon %1$s</string>
     <string name="auth_registration_received">Nou resevwa demann ou an. Ou ka retounen sou paj koneksyon an.</string>
     <string name="auth_route_legal">Gade règleman aktyèl yo anvan ou kontinye.</string>
-    <string name="auth_route_onboarding">Fini konfigire kont ou anvan ou kontinye.</string>
+    <string name="auth_onboarding_welcome">Byenveni sou iBeseech</string>
+    <string name="auth_route_onboarding">Ou konekte. Ann fini prepare pwofil ou.</string>
     <string name="auth_route_ineligible">Kont sa a pa gen aksè pou manm kounye a.</string>
     <string name="auth_registration_closed">Enskripsyon fèmen pou lang oswa sèvis sa a kounye a.</string>
     <string name="auth_registration_capacity">Nou pa ka aksepte nouvo enskripsyon kounye a.</string>

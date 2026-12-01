@@ -38,7 +38,8 @@
     <string name="auth_policy_version">Versie %1$s</string>
     <string name="auth_registration_received">We hebben je verzoek ontvangen. Je kunt terug naar het inlogscherm.</string>
     <string name="auth_route_legal">Lees de huidige beleidsdocumenten voordat je verdergaat.</string>
-    <string name="auth_route_onboarding">Voltooi de instellingen van je account voordat je verdergaat.</string>
+    <string name="auth_onboarding_welcome">Welkom bij iBeseech</string>
+    <string name="auth_route_onboarding">Je bent ingelogd. Laten we je profiel afmaken.</string>
     <string name="auth_route_ineligible">Dit account heeft momenteel geen toegang tot ledenfuncties.</string>
     <string name="auth_registration_closed">Registratie is momenteel gesloten voor deze taal of dienst.</string>
     <string name="auth_registration_capacity">We kunnen op dit moment geen nieuwe registraties accepteren.</string>

@@ -634,9 +634,19 @@ internal fun LoginPreview(
                         AccountRouting.Ineligible -> R.string.auth_route_ineligible
                         AccountRouting.Member, null -> R.string.auth_member_limited
                     }
-                AuthFormHeading(R.string.auth_verified, stringResource(message))
-                if (routing == AccountRouting.Onboarding && onboarding != null) {
-                    FoundationTextButton(stringResource(R.string.onboarding_continue), { openOnboarding = true }, enabled = !busy)
+                val needsOnboarding = routing == AccountRouting.Onboarding
+                AuthFormHeading(
+                    if (needsOnboarding) R.string.auth_onboarding_welcome else R.string.auth_verified,
+                    stringResource(message),
+                )
+                if (needsOnboarding && onboarding != null) {
+                    PrimaryButton(
+                        stringResource(R.string.onboarding_continue),
+                        { openOnboarding = true },
+                        Modifier.fillMaxWidth().testTag("entry-continue-onboarding"),
+                        enabled = !busy,
+                        shape = entryControlShape,
+                    )
                 }
                 FoundationTextButton(stringResource(R.string.auth_sign_out), { signOut(false) }, enabled = !busy)
                 FoundationTextButton(stringResource(R.string.auth_sign_out_all), { confirmAll = true }, enabled = !busy)
