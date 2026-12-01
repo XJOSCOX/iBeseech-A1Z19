@@ -33,7 +33,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.ibeseech.app.R
 import com.ibeseech.app.core.config.AppConfiguration
-import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import com.ibeseech.app.feature.entry.legal.LegalViewer
 import com.ibeseech.app.feature.entry.legal.PolicyId
@@ -77,7 +76,7 @@ internal fun EntryNavigation(
     val saved = completed
     val library = policies
     if (saved == null || library == null) {
-        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EntryBusyIndicator() }
         return
     }
     val api = remember(configuration) { EntryAuthTestDependencies.transport ?: HttpEntryAuthApi.create(configuration) }

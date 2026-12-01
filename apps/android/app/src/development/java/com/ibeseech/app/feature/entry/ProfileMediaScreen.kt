@@ -67,7 +67,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
-import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CancellationException
@@ -261,6 +260,7 @@ internal fun ProfileMediaScreen(
         header = { EntryBackToolbar(leavePhotos, "profile-media-back") },
         showBackdrop = false,
         contentAlignment = BiasAlignment.Vertical(-0.42f),
+        showLoading = preparing || (editor.busy && editor.progress == null),
     ) { compact ->
         Text(
             stringResource(R.string.onboarding_photos_section),
@@ -302,7 +302,9 @@ internal fun ProfileMediaScreen(
                         selectionError = false
                         scope.launch {
                             try {
-                                while (drafts.isNotEmpty() && !editor.busy && !editor.hasRetry) {
+                                while (drafts.isNotEmpty()) {
+                                    editor.awaitIdle()
+                                    if (editor.hasRetry) break
                                     val draft = drafts.first()
                                     drafts = drafts.drop(1)
                                     editor.submit(draft.media)
@@ -465,7 +467,6 @@ internal fun ProfileMediaScreen(
             }
         }
         editor.progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
-        if (preparing || (editor.busy && editor.progress == null)) LoadingIndicator()
         if (selectionLimit) {
             Text(
                 stringResource(R.string.profile_media_selection_limit, slots),

@@ -63,7 +63,6 @@ import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationPasswordField
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
-import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import com.ibeseech.app.feature.entry.legal.LegalViewer
@@ -336,7 +335,7 @@ internal fun LoginPreview(
             showProfileMedia && profileMedia != null
     // Returning from the picker rechecks the session while the media screen holds its result.
     if (restoring && !editingProfileMedia) {
-        EntryPanel(Modifier.testTag("entry-restoring")) { LoadingIndicator() }
+        EntryPanel(Modifier.testTag("entry-restoring"), showLoading = true) {}
         return
     }
     val interruptedCheck = restoreFailure
@@ -463,7 +462,7 @@ internal fun LoginPreview(
                     }
 
                     else -> {
-                        LoadingIndicator()
+                        EntryBusyIndicator(Modifier.align(Alignment.CenterHorizontally))
                     }
                 }
                 if (logoutError) AuthMessage(R.string.auth_signout_uncertain)
@@ -619,7 +618,7 @@ internal fun LoginPreview(
                     return@AuthPage
                 }
                 if (checking) {
-                    LoadingIndicator()
+                    EntryBusyIndicator()
                     return@AuthPage
                 }
                 Text(
@@ -833,6 +832,7 @@ private fun AuthPage(
         header = { EntryBackToolbar(back, "entry-login-back") },
         scrollState = scrollState,
         showBackdrop = false,
+        showLoading = busy,
         footer =
             if (showAction) {
                 {
@@ -842,8 +842,7 @@ private fun AuthPage(
                             stringResource(action),
                             submit,
                             Modifier.fillMaxWidth().testTag("entry-login-next"),
-                            enabled = enabled,
-                            loading = busy,
+                            enabled = enabled && !busy,
                             shape = entryControlShape,
                         )
                     }

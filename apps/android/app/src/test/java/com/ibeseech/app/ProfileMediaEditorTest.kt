@@ -23,6 +23,74 @@ internal fun testProfileMediaPolicy() =
 
 class ProfileMediaEditorTest {
     @Test
+    fun aBusyProcessorRetriesOnlyTheSecondFinalizationAndHonorsItsRetryDelay() =
+        runBlocking {
+            val firstFile = File.createTempFile("ibeseech-batch-first-", ".jpg")
+            val secondFile = File.createTempFile("ibeseech-batch-second-", ".jpg")
+            try {
+                val uploaded = mutableListOf<String>()
+                val finalizations = mutableListOf<String>()
+                val waits = mutableListOf<Long>()
+                var firstId: String? = null
+                var workerBusy = false
+                val editor =
+                    ProfileMediaEditor(
+                        api = { mutation ->
+                            val command = checkNotNull(mutation)
+                            val id = checkNotNull(command.id)
+                            when (command.action) {
+                                "init" -> {
+                                    mediaSnapshot("pending", id).copy(upload = MediaUpload(id, "fixture", emptyMap()))
+                                }
+
+                                "finalize" -> {
+                                    finalizations.add(id)
+                                    if (firstId == null) {
+                                        firstId = id
+                                        workerBusy = true
+                                        mediaSnapshot("processing", id)
+                                    } else if (workerBusy) {
+                                        throw AuthException(AuthFailure.RateLimited, retryAfterSeconds = 5)
+                                    } else {
+                                        val ready = mediaSnapshot("review", id)
+                                        ready.copy(
+                                            items = mediaSnapshot("review", checkNotNull(firstId)).items + ready.items,
+                                            photoCount = 2,
+                                            mediaComplete = true,
+                                        )
+                                    }
+                                }
+
+                                else -> {
+                                    error("Unexpected media command")
+                                }
+                            }
+                        },
+                        upload = { _, grant, _ -> uploaded.add(grant.id) },
+                        waitForFinalizeRetry = { wait ->
+                            waits.add(wait)
+                            workerBusy = false
+                        },
+                    )
+                editor.submit(PreparedMedia(firstFile, "photo", "image/jpeg"))
+                editor.submit(PreparedMedia(secondFile, "photo", "image/jpeg"))
+
+                assertEquals(2, uploaded.distinct().size)
+                assertEquals(uploaded + uploaded.last(), finalizations)
+                assertEquals(listOf(5_000L), waits)
+                assertEquals(2, editor.snapshot?.photoCount)
+                assertEquals(true, editor.snapshot?.mediaComplete)
+                assertEquals(null, editor.failure)
+                assertFalse(editor.hasRetry)
+                assertFalse(firstFile.exists())
+                assertFalse(secondFile.exists())
+            } finally {
+                firstFile.delete()
+                secondFile.delete()
+            }
+        }
+
+    @Test
     fun nextForegroundCheckReconcilesCompletionRejectionAndRetryAfterPollingEnds() =
         runBlocking {
             for (result in listOf("review", "rejected", "pending")) {

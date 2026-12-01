@@ -45,7 +45,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
-import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.components.SecondaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -114,6 +113,7 @@ internal fun DatingPreferencesScreen(
             },
         contentAlignment = if (locationOnly && !deviceOnly) Alignment.Top else Alignment.CenterVertically,
         showBackdrop = false,
+        showLoading = (snapshot == null && editor.busy) || (locationOnly && editor.locating),
     ) { compact ->
         if (error != null) {
             val message =
@@ -135,7 +135,6 @@ internal fun DatingPreferencesScreen(
                 }
             }, enabled = !editor.busy)
         }
-        if (snapshot == null && editor.busy) LoadingIndicator()
         if (snapshot != null) {
             val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
             if (locationOnly) {
@@ -285,7 +284,7 @@ private fun DatingLocationFields(
     if (snapshot.preciseLocation && hasDatingLocationPermission(context) && !hasPreciseDatingLocationPermission(context)) {
         FoundationTextButton(stringResource(R.string.dating_location_precise_action), askForLocation, enabled = enabled && !acquiring)
     }
-    if (acquiring) LoadingIndicator()
+    if (acquiring && !snapshot.realLocation) EntryBusyIndicator()
     val refreshMessage =
         when (refreshResult) {
             DeviceLocationRefresh.Cooldown -> {

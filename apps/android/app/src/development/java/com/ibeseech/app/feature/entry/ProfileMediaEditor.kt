@@ -104,6 +104,7 @@ internal class ProfileMediaEditor(
     private val api: suspend (MediaMutation?) -> ProfileMediaSnapshot,
     private val upload: suspend (PreparedMedia, MediaUpload, (Float) -> Unit) -> Unit = ::uploadProfileMedia,
     private val waitForProcessing: suspend () -> Unit = { delay(2500) },
+    private val waitForFinalizeRetry: suspend (Long) -> Unit = { delay(it) },
 ) {
     var snapshot by mutableStateOf<ProfileMediaSnapshot?>(null)
         private set
@@ -144,11 +145,15 @@ internal class ProfileMediaEditor(
     }
 
     private suspend fun readWhenIdle() {
+        awaitIdle()
+        read()
+    }
+
+    suspend fun awaitIdle() {
         while (true) {
             val running = operation ?: break
             running.await()
         }
-        read()
     }
 
     suspend fun submit(
@@ -212,8 +217,26 @@ internal class ProfileMediaEditor(
     suspend fun preview(asset: ProfileAsset): MediaPreview? = api(MediaMutation("preview", asset.id)).preview?.takeIf { it.id == asset.id }
 
     private suspend fun complete(id: String) {
-        snapshot = api(MediaMutation("finalize", id))
+        snapshot = finalizeWhenWorkerAvailable(id)
         if (snapshot?.items?.any { it.id == id && it.state == "processing" } == true) processingCheck++
+    }
+
+    private suspend fun finalizeWhenWorkerAvailable(id: String): ProfileMediaSnapshot {
+        val command = MediaMutation("finalize", id)
+        var remainingSeconds = 60L
+        var backoffSeconds = 3L
+        while (true) {
+            try {
+                return api(command)
+            } catch (error: AuthException) {
+                if (error.reason != AuthFailure.RateLimited) throw error
+                val waitSeconds = maxOf(backoffSeconds, error.retryAfterSeconds ?: 0L)
+                if (waitSeconds > remainingSeconds) throw error
+                waitForFinalizeRetry(waitSeconds * 1_000)
+                remainingSeconds -= waitSeconds
+                backoffSeconds = (backoffSeconds * 2).coerceAtMost(12L)
+            }
+        }
     }
 
     private suspend fun work(action: suspend () -> Unit) {

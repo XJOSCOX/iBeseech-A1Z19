@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
-import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CoroutineScope
@@ -245,6 +244,7 @@ internal fun OnboardingScreen(
         },
         showBackdrop = false,
         contentAlignment = if (field != null) Alignment.CenterVertically else Alignment.Top,
+        showLoading = draft == null && failure == null,
         footer =
             if (field != null && !field.required) {
                 {
@@ -340,9 +340,7 @@ internal fun OnboardingScreen(
                 })
             }
         }
-        if (draft == null) {
-            if (failure == null) LoadingIndicator()
-        } else if (field == null) {
+        if (draft != null && field == null) {
             Text(stringResource(R.string.onboarding_pending_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.onboarding_pending_steps))
             if (onPreferences != null) {

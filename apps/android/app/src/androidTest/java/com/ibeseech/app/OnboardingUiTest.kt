@@ -1,5 +1,7 @@
 package com.ibeseech.app
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +21,7 @@ import androidx.compose.ui.test.performTextReplacement
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.feature.entry.EntryPanel
 import com.ibeseech.app.feature.entry.OnboardingDraft
 import com.ibeseech.app.feature.entry.OnboardingEditor
 import com.ibeseech.app.feature.entry.OnboardingField
@@ -30,6 +34,36 @@ import org.junit.Test
 class OnboardingUiTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent() {
+        val loading = mutableStateOf(false)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme {
+                    EntryPanel(showLoading = loading.value) { Text("Page contents") }
+                }
+            }
+        }
+        val contents = compose.onNodeWithText("Page contents")
+        val initialPosition = contents.fetchSemanticsNode().boundsInRoot
+        val indicator = compose.onNodeWithContentDescription("Loading…")
+        compose.runOnIdle { loading.value = true }
+        compose.mainClock.advanceTimeBy(500)
+        indicator.assertDoesNotExist()
+        compose.runOnIdle { loading.value = false }
+        compose.mainClock.advanceTimeBy(750)
+        indicator.assertDoesNotExist()
+        compose.runOnIdle { loading.value = true }
+        compose.mainClock.advanceTimeBy(1_150)
+        indicator.assertExists()
+        compose.onNodeWithText("Loading…").assertDoesNotExist()
+        assertEquals(initialPosition, contents.fetchSemanticsNode().boundsInRoot)
+        compose.runOnIdle { loading.value = false }
+        compose.mainClock.advanceTimeByFrame()
+        indicator.assertDoesNotExist()
+    }
 
     @Test
     fun requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped() {

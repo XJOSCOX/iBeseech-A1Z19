@@ -143,6 +143,7 @@ internal enum class AuthFailure {
 internal class AuthException(
     val reason: AuthFailure,
     val safeToRetryRefresh: Boolean = false,
+    val retryAfterSeconds: Long? = null,
 ) : IOException()
 
 internal val AuthFailure.recoverableSessionCheck: Boolean
@@ -348,7 +349,7 @@ internal class HttpEntryAuthApi(
             return client.newCall(request).execute().use { response ->
                 if (response.code != expectedStatus) {
                     val error = response.body?.takeIf { it.contentType()?.subtype == "json" }?.string()
-                    throw classifyResponse(path, response.code, error)
+                    throw classifyResponse(path, response.code, error, response.header("Retry-After"))
                 }
                 if (expectedStatus == 204) return@use ""
                 val payload = response.body ?: throw AuthException(AuthFailure.Invalid)
@@ -371,6 +372,7 @@ internal class HttpEntryAuthApi(
         path: String,
         status: Int,
         payload: String?,
+        retryAfter: String?,
     ): AuthException {
         val error = payload?.let { runCatching { decode<JsonObject>(it) }.getOrNull() }
         val code = (error?.get("code") as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content
@@ -394,7 +396,11 @@ internal class HttpEntryAuthApi(
                 status == 429 -> AuthFailure.RateLimited
                 else -> AuthFailure.Unavailable
             }
-        return AuthException(reason, safeToRetryRefresh = rateLimited)
+        return AuthException(
+            reason,
+            safeToRetryRefresh = rateLimited,
+            retryAfterSeconds = retryAfter?.toLongOrNull()?.takeIf { rateLimited && it > 0 },
+        )
     }
 
     companion object {

@@ -39,7 +39,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
-import com.ibeseech.app.core.designsystem.components.LoadingIndicator
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.launch
@@ -166,7 +165,11 @@ internal fun ProfilePrivacyScreen(
     ObserveSessionConnection(enabled = true, checkOnResume = false) {
         scope.launch { editor.reconcile() }
     }
-    EntryPanel(header = { EntryBackToolbar(back, "profile-privacy-back") }, showBackdrop = false) { compact ->
+    EntryPanel(
+        header = { EntryBackToolbar(back, "profile-privacy-back") },
+        showBackdrop = false,
+        showLoading = snapshot == null && editor.busy,
+    ) { compact ->
         Text(
             stringResource(if (preview) R.string.profile_privacy_preview else R.string.profile_privacy_title),
             Modifier.fillMaxWidth().semantics { heading() },
@@ -282,7 +285,6 @@ internal fun ProfilePrivacyScreen(
                 )
             }
         }
-        if (snapshot == null && editor.busy) LoadingIndicator()
         editor.failure?.let { failure ->
             val message =
                 when (failure) {

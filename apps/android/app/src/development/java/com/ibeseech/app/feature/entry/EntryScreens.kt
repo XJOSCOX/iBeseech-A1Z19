@@ -27,12 +27,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +49,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -64,6 +67,7 @@ import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import com.ibeseech.app.feature.entry.legal.PolicyId
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun EntryPanel(
@@ -74,6 +78,7 @@ internal fun EntryPanel(
     scrollState: ScrollState? = null,
     showBackdrop: Boolean = true,
     contentAlignment: Alignment.Vertical = Alignment.Top,
+    showLoading: Boolean = false,
     content: @Composable ColumnScope.(compact: Boolean) -> Unit,
 ) {
     MaterialTheme(typography = entryTypography, shapes = entryShapes) {
@@ -116,7 +121,23 @@ internal fun EntryPanel(
                     }
                 }
             }
+            if (showLoading) {
+                EntryBusyIndicator(Modifier.align(Alignment.TopCenter).padding(top = DesignTokens.inset))
+            }
         }
+    }
+}
+
+@Composable
+internal fun EntryBusyIndicator(modifier: Modifier = Modifier) {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(1_000)
+        visible = true
+    }
+    if (visible) {
+        val description = stringResource(R.string.foundation_loading)
+        CircularProgressIndicator(modifier.size(24.dp).semantics { contentDescription = description }, strokeWidth = 2.dp)
     }
 }
 
@@ -145,6 +166,7 @@ internal fun WelcomeScreen(
         Modifier.testTag("entry-welcome"),
         header = { EntryToolbar() },
         footer = { EntryVersionFooter() },
+        showLoading = saving,
     ) { compact ->
         EntryLogo(
             compact,
@@ -176,9 +198,8 @@ internal fun WelcomeScreen(
             stringResource(R.string.entry_continue),
             onContinue,
             modifier = Modifier.fillMaxWidth().testTag("entry-continue"),
-            enabled = terms && privacy && documentsAvailable,
+            enabled = terms && privacy && documentsAvailable && !saving,
             shape = entryControlShape,
-            loading = saving,
         )
     }
 }
