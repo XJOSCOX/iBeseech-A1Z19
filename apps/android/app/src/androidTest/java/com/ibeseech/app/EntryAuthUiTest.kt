@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -280,8 +281,11 @@ class EntryAuthUiTest {
             compose.onNodeWithText("Replace").assertExists()
             compose.onNodeWithText("Crop photo").performClick()
             compose.waitUntil(10_000) { compose.hasEntryNode("profile-photo-crop-frame") }
-            compose.onNodeWithText("Cancel").performClick()
+            compose.onNode(isDialog()).assertDoesNotExist()
+            compose.onNodeWithText("Cancel").assertExists()
+            pressBack()
             compose.onNodeWithTag("profile-photo-crop-frame").assertDoesNotExist()
+            compose.onNodeWithTag("profile-media-back").assertExists()
             compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
             compose.onNodeWithText("Crop photo").performClick()
             compose.waitUntil(10_000) { compose.hasEntryNode("profile-photo-crop-frame") }

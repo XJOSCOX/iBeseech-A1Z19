@@ -60,6 +60,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -244,224 +245,242 @@ internal fun ProfileMediaScreen(
     }
 
     val leavePhotos = { if (!preparing && !editor.busy) onBack() }
-    BackHandler(onBack = leavePhotos)
-    EntryPanel(
-        header = { EntryBackToolbar(leavePhotos, "profile-media-back") },
-        showBackdrop = false,
-        contentAlignment = BiasAlignment.Vertical(-0.42f),
-        showLoading = preparing || (editor.busy && editor.progress == null),
-    ) { compact ->
-        Text(
-            stringResource(R.string.onboarding_photos_section),
-            Modifier.fillMaxWidth().semantics { heading() },
-            textAlign = TextAlign.Center,
-            style = loginHeadingStyle(compact),
-        )
-        if (snapshot != null) {
+    BackHandler(enabled = cropRequest == null, onBack = leavePhotos)
+    Box {
+        EntryPanel(
+            modifier = if (cropRequest == null) Modifier else Modifier.clearAndSetSemantics {},
+            header = { EntryBackToolbar(leavePhotos, "profile-media-back") },
+            showBackdrop = false,
+            contentAlignment = BiasAlignment.Vertical(-0.42f),
+            showLoading = preparing || (editor.busy && editor.progress == null),
+        ) { compact ->
             Text(
-                stringResource(R.string.profile_media_photo_intro),
-                Modifier.fillMaxWidth(),
+                stringResource(R.string.onboarding_photos_section),
+                Modifier.fillMaxWidth().semantics { heading() },
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = loginHeadingStyle(compact),
             )
-            ProfilePhotoCarousel(
-                snapshot.items,
-                enabled,
-                editor,
-                previewSlots,
-                thumbnails,
-                onAdd = openGallery.takeIf { slots > 0 },
-                onManage = { selectedPhoto = it.id },
-                drafts = drafts,
-                onDraft = { selectedDraft = it.id },
-            )
-            if (minimumNotice && photoCount < snapshot.policy.minPhotos) {
+            if (snapshot != null) {
                 Text(
-                    stringResource(R.string.profile_media_photo_minimum, snapshot.policy.minPhotos),
-                    Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                    stringResource(R.string.profile_media_photo_intro),
+                    Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-            if (drafts.isNotEmpty()) {
-                PrimaryButton(
-                    stringResource(R.string.profile_media_upload),
-                    {
-                        preparing = true
-                        selectionError = false
-                        scope.launch {
-                            try {
-                                while (drafts.isNotEmpty()) {
-                                    editor.awaitIdle()
-                                    if (editor.hasRetry) break
-                                    val draft = drafts.first()
-                                    drafts = drafts.drop(1)
-                                    editor.submit(draft.media)
-                                    if (editor.failure != null) break
-                                }
-                            } finally {
-                                preparing = false
-                            }
-                        }
-                    },
-                    Modifier.align(Alignment.CenterHorizontally),
-                    enabled = enabled && photoCount >= snapshot.policy.minPhotos,
+                ProfilePhotoCarousel(
+                    snapshot.items,
+                    enabled,
+                    editor,
+                    previewSlots,
+                    thumbnails,
+                    onAdd = openGallery.takeIf { slots > 0 },
+                    onManage = { selectedPhoto = it.id },
+                    drafts = drafts,
+                    onDraft = { selectedDraft = it.id },
                 )
-            }
-            val readyPhotos = snapshot.items.filter { it.kind == "photo" && it.state == "review" }
-            snapshot.items.firstOrNull { it.id == selectedPhoto }?.let { asset ->
-                val video = asset.kind == "video"
-                val photoIndex = readyPhotos.indexOf(asset)
-                val title =
-                    when {
-                        video -> R.string.profile_media_video_label
-                        photoIndex == 0 -> R.string.profile_media_primary
-                        else -> R.string.profile_media_photo
-                    }
-                ProfileMediaActions(
-                    title = stringResource(title),
-                    onDismiss = { selectedPhoto = null },
-                ) {
-                    when (asset.state) {
-                        "review" -> {
-                            if (!video) {
-                                PhotoSheetAction(stringResource(R.string.profile_media_crop), {
-                                    selectedPhoto = null
-                                    preparing = true
+                if (minimumNotice && photoCount < snapshot.policy.minPhotos) {
+                    Text(
+                        stringResource(R.string.profile_media_photo_minimum, snapshot.policy.minPhotos),
+                        Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (drafts.isNotEmpty()) {
+                    PrimaryButton(
+                        stringResource(R.string.profile_media_upload),
+                        {
+                            preparing = true
+                            selectionError = false
+                            scope.launch {
+                                try {
+                                    while (drafts.isNotEmpty()) {
+                                        editor.awaitIdle()
+                                        if (editor.hasRetry) break
+                                        val draft = drafts.first()
+                                        drafts = drafts.drop(1)
+                                        editor.submit(draft.media)
+                                        if (editor.failure != null) break
+                                    }
+                                } finally {
+                                    preparing = false
+                                }
+                            }
+                        },
+                        Modifier.align(Alignment.CenterHorizontally),
+                        enabled = enabled && photoCount >= snapshot.policy.minPhotos,
+                    )
+                }
+                val readyPhotos = snapshot.items.filter { it.kind == "photo" && it.state == "review" }
+                snapshot.items.firstOrNull { it.id == selectedPhoto }?.let { asset ->
+                    val video = asset.kind == "video"
+                    val photoIndex = readyPhotos.indexOf(asset)
+                    val title =
+                        when {
+                            video -> R.string.profile_media_video_label
+                            photoIndex == 0 -> R.string.profile_media_primary
+                            else -> R.string.profile_media_photo
+                        }
+                    ProfileMediaActions(
+                        title = stringResource(title),
+                        onDismiss = { selectedPhoto = null },
+                    ) {
+                        when (asset.state) {
+                            "review" -> {
+                                if (!video) {
+                                    PhotoSheetAction(stringResource(R.string.profile_media_crop), {
+                                        selectedPhoto = null
+                                        preparing = true
+                                        scope.launch {
+                                            selectionError = false
+                                            try {
+                                                val grant = editor.preview(asset) ?: throw AuthException(AuthFailure.Unavailable)
+                                                val file = downloadProfilePreview(context, grant, false)
+                                                val original = PreparedMedia(file, "photo", "image/jpeg")
+                                                cropRequest =
+                                                    PhotoCropRequest(original, deleteSourceOnClose = true) { cropped ->
+                                                        staged = cropped to asset
+                                                    }
+                                            } catch (cancelled: CancellationException) {
+                                                throw cancelled
+                                            } catch (_: IOException) {
+                                                selectionError = true
+                                            } catch (_: AuthException) {
+                                                selectionError = true
+                                            } finally {
+                                                preparing = false
+                                            }
+                                        }
+                                    }, enabled = enabled)
+                                }
+                                PhotoSheetAction(stringResource(R.string.profile_media_preview), {
                                     scope.launch {
                                         selectionError = false
+                                        selectedPhoto = null
                                         try {
-                                            val grant = editor.preview(asset) ?: throw AuthException(AuthFailure.Unavailable)
-                                            val file = downloadProfilePreview(context, grant, false)
-                                            val original = PreparedMedia(file, "photo", "image/jpeg")
-                                            cropRequest =
-                                                PhotoCropRequest(original, deleteSourceOnClose = true) { cropped ->
-                                                    staged = cropped to asset
-                                                }
+                                            val grant = editor.preview(asset) ?: return@launch
+                                            preview = downloadProfilePreview(context, grant, video) to video
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
-                                        } catch (_: IOException) {
+                                        } catch (_: Exception) {
                                             selectionError = true
-                                        } catch (_: AuthException) {
-                                            selectionError = true
-                                        } finally {
-                                            preparing = false
                                         }
                                     }
                                 }, enabled = enabled)
-                            }
-                            PhotoSheetAction(stringResource(R.string.profile_media_preview), {
-                                scope.launch {
-                                    selectionError = false
+                                PhotoSheetAction(stringResource(R.string.profile_media_replace), {
                                     selectedPhoto = null
-                                    try {
-                                        val grant = editor.preview(asset) ?: return@launch
-                                        preview = downloadProfilePreview(context, grant, video) to video
-                                    } catch (cancelled: CancellationException) {
-                                        throw cancelled
-                                    } catch (_: Exception) {
-                                        selectionError = true
-                                    }
-                                }
-                            }, enabled = enabled)
-                            PhotoSheetAction(stringResource(R.string.profile_media_replace), {
-                                selectedPhoto = null
-                                replacement = asset
-                                resumed = null
-                                if (video) videos.launch("video/*") else photos.launch("image/*")
-                            }, enabled = enabled)
-                            if (photoIndex > 0) {
-                                PhotoSheetAction(stringResource(R.string.profile_media_make_primary), {
-                                    val old = readyPhotos.map { it.id }
-                                    val order = listOf(asset.id) + old.filterNot { it == asset.id }
-                                    scope.launch { editor.act(MediaMutation("reorder", order = order, expectedOrder = old)) }
+                                    replacement = asset
+                                    resumed = null
+                                    if (video) videos.launch("video/*") else photos.launch("image/*")
                                 }, enabled = enabled)
-                            }
-                            for ((shift, label) in listOf(
-                                -1 to R.string.profile_media_move_up,
-                                1 to R.string.profile_media_move_down,
-                            )) {
-                                if (photoIndex >= 0 && photoIndex + shift in readyPhotos.indices) {
-                                    PhotoSheetAction(stringResource(label), {
+                                if (photoIndex > 0) {
+                                    PhotoSheetAction(stringResource(R.string.profile_media_make_primary), {
                                         val old = readyPhotos.map { it.id }
-                                        val order = old.toMutableList().apply { add(photoIndex + shift, removeAt(photoIndex)) }
+                                        val order = listOf(asset.id) + old.filterNot { it == asset.id }
                                         scope.launch { editor.act(MediaMutation("reorder", order = order, expectedOrder = old)) }
                                     }, enabled = enabled)
                                 }
+                                for ((shift, label) in listOf(
+                                    -1 to R.string.profile_media_move_up,
+                                    1 to R.string.profile_media_move_down,
+                                )) {
+                                    if (photoIndex >= 0 && photoIndex + shift in readyPhotos.indices) {
+                                        PhotoSheetAction(stringResource(label), {
+                                            val old = readyPhotos.map { it.id }
+                                            val order = old.toMutableList().apply { add(photoIndex + shift, removeAt(photoIndex)) }
+                                            scope.launch { editor.act(MediaMutation("reorder", order = order, expectedOrder = old)) }
+                                        }, enabled = enabled)
+                                    }
+                                }
                             }
-                        }
 
-                        "processing", "pending" -> {
-                            Text(
-                                stringResource(
-                                    if (asset.state ==
-                                        "processing"
-                                    ) {
-                                        R.string.profile_media_processing
-                                    } else {
-                                        R.string.profile_media_pending
-                                    },
-                                ),
-                            )
-                            PhotoSheetAction(stringResource(R.string.profile_media_check), {
-                                scope.launch { editor.act(MediaMutation("finalize", asset.id)) }
-                            }, enabled = enabled)
-                            if (asset.state == "pending") {
-                                PhotoSheetAction(stringResource(R.string.profile_media_resume), {
-                                    selectedPhoto = null
-                                    replacement = null
-                                    resumed = asset
-                                    if (video) videos.launch("video/*") else photos.launch("image/*")
+                            "processing", "pending" -> {
+                                Text(
+                                    stringResource(
+                                        if (asset.state ==
+                                            "processing"
+                                        ) {
+                                            R.string.profile_media_processing
+                                        } else {
+                                            R.string.profile_media_pending
+                                        },
+                                    ),
+                                )
+                                PhotoSheetAction(stringResource(R.string.profile_media_check), {
+                                    scope.launch { editor.act(MediaMutation("finalize", asset.id)) }
                                 }, enabled = enabled)
+                                if (asset.state == "pending") {
+                                    PhotoSheetAction(stringResource(R.string.profile_media_resume), {
+                                        selectedPhoto = null
+                                        replacement = null
+                                        resumed = asset
+                                        if (video) videos.launch("video/*") else photos.launch("image/*")
+                                    }, enabled = enabled)
+                                }
+                            }
+
+                            "rejected" -> {
+                                Text(stringResource(R.string.profile_media_invalid))
                             }
                         }
-
-                        "rejected" -> {
-                            Text(stringResource(R.string.profile_media_invalid))
+                        HorizontalDivider()
+                        PhotoSheetAction(stringResource(R.string.profile_media_remove), {
+                            selectedPhoto = null
+                            deletion = asset
+                        }, enabled = enabled, destructive = true)
+                    }
+                }
+            }
+            editor.progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
+            if (selectionLimit) {
+                Text(
+                    stringResource(R.string.profile_media_selection_limit, slots),
+                    Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                    textAlign = TextAlign.Center,
+                )
+            }
+            if (selectionError || editor.failure != null) {
+                val message =
+                    when (editor.failure) {
+                        AuthFailure.SessionEnded, AuthFailure.Denied -> R.string.onboarding_recheck
+                        AuthFailure.Conflict -> R.string.onboarding_conflict
+                        AuthFailure.Network, AuthFailure.Timeout -> R.string.auth_network
+                        AuthFailure.RateLimited -> R.string.auth_rate_limited
+                        AuthFailure.Invalid -> R.string.profile_media_invalid
+                        else -> if (selectionError) R.string.profile_media_invalid else R.string.auth_unavailable
+                    }
+                Text(stringResource(message), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+            if (selectionError || editor.failure != null || (editor.hasRetry && !editor.busy)) {
+                FoundationTextButton(stringResource(R.string.auth_retry), {
+                    selectionError = false
+                    scope.launch {
+                        when {
+                            editor.hasRetry -> editor.retry()
+                            editor.failure == AuthFailure.SessionEnded || editor.failure == AuthFailure.Denied -> onRecheck()
+                            else -> editor.read()
                         }
                     }
-                    HorizontalDivider()
-                    PhotoSheetAction(stringResource(R.string.profile_media_remove), {
-                        selectedPhoto = null
-                        deletion = asset
-                    }, enabled = enabled, destructive = true)
+                }, enabled = !editor.busy)
+                if (editor.hasRetry) {
+                    FoundationTextButton(stringResource(R.string.profile_media_cancel), { editor.discardRetry() }, enabled = !editor.busy)
                 }
             }
         }
-        editor.progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
-        if (selectionLimit) {
-            Text(
-                stringResource(R.string.profile_media_selection_limit, slots),
-                Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-                textAlign = TextAlign.Center,
+
+        cropRequest?.let { request ->
+            DisposableEffect(request) {
+                onDispose { if (request.deleteSourceOnClose) request.source.file.delete() }
+            }
+            ProfilePhotoCrop(
+                source = request.source,
+                maximumBytes = checkNotNull(snapshot).policy.photoTargetMax,
+                onCancel = { cropRequest = null },
+                onSave = { cropped ->
+                    request.onSaved(cropped)
+                    cropRequest = null
+                },
             )
-        }
-        if (selectionError || editor.failure != null) {
-            val message =
-                when (editor.failure) {
-                    AuthFailure.SessionEnded, AuthFailure.Denied -> R.string.onboarding_recheck
-                    AuthFailure.Conflict -> R.string.onboarding_conflict
-                    AuthFailure.Network, AuthFailure.Timeout -> R.string.auth_network
-                    AuthFailure.RateLimited -> R.string.auth_rate_limited
-                    AuthFailure.Invalid -> R.string.profile_media_invalid
-                    else -> if (selectionError) R.string.profile_media_invalid else R.string.auth_unavailable
-                }
-            Text(stringResource(message), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        }
-        if (selectionError || editor.failure != null || (editor.hasRetry && !editor.busy)) {
-            FoundationTextButton(stringResource(R.string.auth_retry), {
-                selectionError = false
-                scope.launch {
-                    when {
-                        editor.hasRetry -> editor.retry()
-                        editor.failure == AuthFailure.SessionEnded || editor.failure == AuthFailure.Denied -> onRecheck()
-                        else -> editor.read()
-                    }
-                }
-            }, enabled = !editor.busy)
-            if (editor.hasRetry) {
-                FoundationTextButton(stringResource(R.string.profile_media_cancel), { editor.discardRetry() }, enabled = !editor.busy)
-            }
         }
     }
 
@@ -494,21 +513,6 @@ internal fun ProfileMediaScreen(
                 draft.media.file.delete()
             }, enabled = enabled, destructive = true)
         }
-    }
-
-    cropRequest?.let { request ->
-        DisposableEffect(request) {
-            onDispose { if (request.deleteSourceOnClose) request.source.file.delete() }
-        }
-        ProfilePhotoCrop(
-            source = request.source,
-            maximumBytes = checkNotNull(snapshot).policy.photoTargetMax,
-            onCancel = { cropRequest = null },
-            onSave = { cropped ->
-                request.onSaved(cropped)
-                cropRequest = null
-            },
-        )
     }
 
     staged?.takeIf { cropRequest == null }?.let { (photo, replace) ->

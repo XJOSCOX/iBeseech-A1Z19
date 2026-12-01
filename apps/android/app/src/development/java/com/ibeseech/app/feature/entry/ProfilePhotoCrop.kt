@@ -1,17 +1,23 @@
 package com.ibeseech.app.feature.entry
 
 import android.graphics.BitmapFactory
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,7 +36,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -49,10 +57,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
+import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -129,113 +136,110 @@ internal fun ProfilePhotoCrop(
         mutableStateOf(PhotoFraming(Offset((bitmap?.width ?: 0) / 2f, (bitmap?.height ?: 0) / 2f)))
     }
     val title = stringResource(R.string.profile_media_crop)
-    Dialog(
-        onDismissRequest = { if (!saving) onCancel() },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
-                horizontalAlignment = Alignment.CenterHorizontally,
+    BackHandler { if (!saving) onCancel() }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                .pageFrame()
+                .padding(vertical = DesignTokens.compact),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    FoundationTextButton(stringResource(R.string.profile_media_cancel), onCancel, enabled = !saving)
-                    FoundationTextButton(
-                        stringResource(R.string.profile_media_crop_save),
-                        {
-                            val photo = bitmap ?: return@FoundationTextButton
-                            val bounds = framing.bounds(photo.width, photo.height)
-                            saving = true
-                            saveFailed = false
-                            scope.launch {
-                                try {
-                                    val cropped = cropProfilePhoto(source, bounds, maximumBytes)
-                                    onSave(cropped)
-                                } catch (cancelled: CancellationException) {
-                                    throw cancelled
-                                } catch (_: IOException) {
-                                    saveFailed = true
-                                } catch (_: AuthException) {
-                                    saveFailed = true
-                                } finally {
-                                    saving = false
-                                }
+                FoundationTextButton(stringResource(R.string.profile_media_cancel), onCancel, enabled = !saving)
+                FoundationTextButton(
+                    stringResource(R.string.profile_media_crop_save),
+                    {
+                        val photo = bitmap ?: return@FoundationTextButton
+                        val bounds = framing.bounds(photo.width, photo.height)
+                        saving = true
+                        saveFailed = false
+                        scope.launch {
+                            try {
+                                val cropped = cropProfilePhoto(source, bounds, maximumBytes)
+                                onSave(cropped)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: IOException) {
+                                saveFailed = true
+                            } catch (_: AuthException) {
+                                saveFailed = true
+                            } finally {
+                                saving = false
                             }
-                        },
-                        enabled = bitmap != null && !saving,
-                    )
-                }
-                Box(
-                    Modifier.weight(1f).fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (bitmap != null) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
-                        ) {
-                            val bounds = framing.bounds(bitmap.width, bitmap.height)
-                            val stageColor = MaterialTheme.colorScheme.surfaceVariant
-                            val shade = MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)
-                            val accent = MaterialTheme.colorScheme.primary
-                            Canvas(
-                                Modifier
-                                    .weight(1f, fill = false)
-                                    .widthIn(max = 352.dp)
-                                    .aspectRatio(PROFILE_PHOTO_ASPECT_RATIO)
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .testTag("profile-photo-crop-frame")
-                                    .semantics {
-                                        contentDescription = title
-                                        progressBarRangeInfo = ProgressBarRangeInfo(framing.zoom, 1f..maxZoom)
-                                        if (!saving) {
-                                            setProgress { zoom ->
-                                                framing =
-                                                    framing
-                                                        .copy(zoom = zoom.coerceIn(1f, maxZoom))
-                                                        .constrained(bitmap.width, bitmap.height)
-                                                true
-                                            }
-                                        }
-                                    }.pointerInput(bitmap, saving) {
-                                        if (!saving) {
-                                            detectTransformGestures { centroid, pan, zoom, _ ->
-                                                val window = photoCropWindow(size.width.toFloat(), size.height.toFloat())
-                                                val previous = framing.bounds(bitmap.width, bitmap.height)
-                                                val ratio = (framing.zoom * zoom).coerceIn(1f, maxZoom) / framing.zoom
-                                                val relative = centroid - window.center
-                                                val movement = relative * (1f - 1f / ratio) - pan / ratio
-                                                val center =
-                                                    framing.center +
-                                                        Offset(
-                                                            movement.x * previous.width / window.width,
-                                                            movement.y * previous.height / window.height,
-                                                        )
-                                                val updated = PhotoFraming(center, framing.zoom * ratio)
-                                                framing = updated.constrained(bitmap.width, bitmap.height)
-                                            }
-                                        }
-                                    },
-                            ) {
-                                drawRect(stageColor)
-                                val window = photoCropWindow(size.width, size.height)
-                                drawCropPreview(bitmap, bounds, window, shade, accent)
-                            }
-                            Text(
-                                stringResource(if (saveFailed) R.string.profile_media_invalid else R.string.profile_media_crop_hint),
-                                textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (saveFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         }
-                    } else if (loaded) {
-                        Text(stringResource(R.string.profile_media_invalid), textAlign = TextAlign.Center)
+                    },
+                    enabled = bitmap != null && !saving,
+                )
+            }
+            Box(
+                Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (bitmap != null) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
+                    ) {
+                        val bounds = framing.bounds(bitmap.width, bitmap.height)
+                        val surfaceColor = MaterialTheme.colorScheme.surface
+                        val shade = MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)
+                        val accent = MaterialTheme.colorScheme.primary
+                        Canvas(
+                            Modifier
+                                .weight(1f, fill = false)
+                                .widthIn(max = 352.dp)
+                                .aspectRatio(PROFILE_PHOTO_ASPECT_RATIO)
+                                .clip(MaterialTheme.shapes.medium)
+                                .testTag("profile-photo-crop-frame")
+                                .semantics {
+                                    contentDescription = title
+                                    progressBarRangeInfo = ProgressBarRangeInfo(framing.zoom, 1f..maxZoom)
+                                    if (!saving) {
+                                        setProgress { zoom ->
+                                            framing =
+                                                framing
+                                                    .copy(zoom = zoom.coerceIn(1f, maxZoom))
+                                                    .constrained(bitmap.width, bitmap.height)
+                                            true
+                                        }
+                                    }
+                                }.pointerInput(bitmap, saving) {
+                                    if (!saving) {
+                                        detectTransformGestures { centroid, pan, zoom, _ ->
+                                            val window = photoCropWindow(size.width.toFloat(), size.height.toFloat())
+                                            val previous = framing.bounds(bitmap.width, bitmap.height)
+                                            val ratio = (framing.zoom * zoom).coerceIn(1f, maxZoom) / framing.zoom
+                                            val relative = centroid - window.center
+                                            val movement = relative * (1f - 1f / ratio) - pan / ratio
+                                            val center =
+                                                framing.center +
+                                                    Offset(
+                                                        movement.x * previous.width / window.width,
+                                                        movement.y * previous.height / window.height,
+                                                    )
+                                            val updated = PhotoFraming(center, framing.zoom * ratio)
+                                            framing = updated.constrained(bitmap.width, bitmap.height)
+                                        }
+                                    }
+                                },
+                        ) {
+                            val window = photoCropWindow(size.width, size.height)
+                            drawCropPreview(bitmap, bounds, window, shade, accent, surfaceColor)
+                        }
+                        Text(
+                            stringResource(if (saveFailed) R.string.profile_media_invalid else R.string.profile_media_crop_hint),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (saveFailed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
+                } else if (loaded) {
+                    Text(stringResource(R.string.profile_media_invalid), textAlign = TextAlign.Center)
                 }
             }
         }
@@ -262,36 +266,33 @@ private fun DrawScope.drawCropPreview(
     window: Rect,
     shade: Color,
     accent: Color,
+    surface: Color,
 ) {
     val scale = window.width / bounds.width
     val imageLeft = window.left - bounds.left * scale
     val imageTop = window.top - bounds.top * scale
     // Keep the pixels outside the crop visible at the same scale as the selection.
+    val imageSize = IntSize((bitmap.width * scale).roundToInt(), (bitmap.height * scale).roundToInt())
     clipRect {
         translate(imageLeft, imageTop) {
-            drawImage(
-                bitmap,
-                dstSize = IntSize((bitmap.width * scale).roundToInt(), (bitmap.height * scale).roundToInt()),
-                filterQuality = FilterQuality.Medium,
-            )
+            drawImage(bitmap, dstSize = imageSize, filterQuality = FilterQuality.Medium)
+        }
+        clipRect(imageLeft, imageTop, imageLeft + imageSize.width, imageTop + imageSize.height) {
+            clipRect(0f, 0f, size.width, window.top) { drawRect(shade) }
+            clipRect(0f, window.bottom, size.width, size.height) { drawRect(shade) }
+            clipRect(0f, window.top, window.left, window.bottom) { drawRect(shade) }
+            clipRect(window.right, window.top, size.width, window.bottom) { drawRect(shade) }
         }
     }
-    clipRect(0f, 0f, size.width, window.top) { drawRect(shade) }
-    clipRect(0f, window.bottom, size.width, size.height) { drawRect(shade) }
-    clipRect(0f, window.top, window.left, window.bottom) { drawRect(shade) }
-    clipRect(window.right, window.top, size.width, window.bottom) { drawRect(shade) }
-    drawRect(Color.Black.copy(alpha = 0.7f), window.topLeft, window.size, style = Stroke(3.dp.toPx()))
-    drawRect(
-        Color.White,
-        window.topLeft,
-        window.size,
-        style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))),
-    )
-    val cornerLength = 14.dp.toPx()
+    val cornerLength = minOf(13.dp.toPx(), window.width / 4f)
+    val marks = Path()
     for (corner in listOf(window.topLeft, window.topRight, window.bottomLeft, window.bottomRight)) {
         val inwardX = if (corner.x == window.left) cornerLength else -cornerLength
         val inwardY = if (corner.y == window.top) cornerLength else -cornerLength
-        drawLine(accent, corner, corner + Offset(inwardX, 0f), 3.dp.toPx())
-        drawLine(accent, corner, corner + Offset(0f, inwardY), 3.dp.toPx())
+        marks.moveTo(corner.x + inwardX, corner.y)
+        marks.lineTo(corner.x, corner.y)
+        marks.lineTo(corner.x, corner.y + inwardY)
     }
+    drawPath(marks, surface.copy(alpha = 0.85f), style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(marks, accent, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
