@@ -10,6 +10,7 @@ export interface MediaPolicy {
   minPhotos: number;
   maxPhotos: number;
   maxVideos: number;
+  maxItems: number;
   photoOriginalMax: number;
   videoOriginalMax: number;
   photoTargetMin: number;

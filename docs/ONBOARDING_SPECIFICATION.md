@@ -40,7 +40,7 @@ D237 revises D236’s handling of a saved manual city. An explicit onboarding lo
 
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
-Require two to ten profile photos and allow one optional profile video. The five-prompt maximum still applies. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)
+Require at least two profile photos. D238 caps profile media at ten total items, including at most one optional video. Android presents one swipeable frame, a position indicator and a direct gallery action for both types. The five-prompt maximum still applies when prompts are offered. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)
 
 Support:
 

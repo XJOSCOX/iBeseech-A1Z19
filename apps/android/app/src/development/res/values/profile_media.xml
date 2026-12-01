@@ -29,4 +29,8 @@
     <string name="profile_media_add_photo">Add photo</string>
     <string name="profile_media_gallery_multiple">Choose photos</string>
     <string name="profile_media_review">Review profile media</string>
+    <string name="profile_media_photo_intro">Let others see how beautiful you are.</string>
+    <string name="profile_media_select">Select</string>
+    <string name="profile_media_slide_position">Item %1$d of %2$d</string>
+    <string name="profile_media_selection_limit">Choose up to %1$d more. This includes at most one video.</string>
 </resources>

@@ -2,10 +2,17 @@ package com.ibeseech.app
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -75,17 +82,18 @@ class ProfileMediaUiTest {
     }
 
     @Test
-    fun readyPhotosShowTheReviewGateAndPrimarySelectionUsesTheCurrentOrder() {
+    fun carouselShowsOneItemWithSwipePositionAndKeepsPrimarySelection() {
         val first = ProfileAsset("fixture-first", "photo", "review", 0, "image/jpeg", 32000)
         val second = first.copy(id = "fixture-second", position = 1)
-        var snapshot = ProfileMediaSnapshot(listOf(first, second), policy, 2, true, false)
+        val video = ProfileAsset("fixture-video", "video", "review", 0, "video/mp4", 32_000)
+        var snapshot = ProfileMediaSnapshot(listOf(first, second, video), policy, 2, true, false)
         val editor =
             ProfileMediaEditor(api = { mutation ->
                 if (mutation?.action == "reorder") {
                     assertEquals("reorder", mutation.action)
                     assertEquals(listOf(first.id, second.id), mutation.expectedOrder)
                     assertEquals(listOf(second.id, first.id), mutation.order)
-                    snapshot = snapshot.copy(items = listOf(second, first))
+                    snapshot = snapshot.copy(items = listOf(second, first, video))
                 }
                 snapshot
             })
@@ -95,8 +103,18 @@ class ProfileMediaUiTest {
             }
         }
         compose.waitUntil(10_000) { editor.snapshot != null }
-        compose.onNodeWithText("Required photos ready: 2/2").assertExists()
-        compose.onNodeWithText("Your media is ready for profile review. Verification is a separate step.").assertExists()
+        val pager = compose.onNodeWithTag("profile-media-carousel").performScrollTo()
+        val dots = compose.onNodeWithTag("profile-media-slide-position")
+        dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 1 of 3"))
+        compose.onNodeWithText("Choose a video").assertDoesNotExist()
+        compose.onNodeWithText("Review profile media").assertExists()
+        pager.performTouchInput { swipeRight() }
+        dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 2 of 3"))
+        pager.performTouchInput { swipeRight() }
+        dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 3 of 3"))
+        compose.onNodeWithText("Profile video").assertExists()
+        pager.performTouchInput { swipeLeft() }
+        dots.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 2 of 3"))
         compose.onNodeWithText("Profile photo").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.onNodeWithText("Make primary").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(10_000) {

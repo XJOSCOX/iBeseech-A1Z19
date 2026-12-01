@@ -8,7 +8,9 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -227,8 +229,8 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("onboarding-next").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
         compose.onNodeWithText("Progress", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Required photos ready: 2/2").assertExists()
-        compose.onNodeWithText("Add photo").assertExists()
+        compose.onNodeWithText("Let others see how beautiful you are.").assertExists()
+        compose.onNodeWithText("Select").assertExists()
         compose.onNodeWithText("Review profile media").performScrollTo().performClick()
         compose.onNodeWithText("Close").assertExists()
         compose.onNodeWithText("Close").performClick()
@@ -245,8 +247,8 @@ class EntryAuthUiTest {
             image.copyTo(secondImage, overwrite = true)
             val picked = FileProvider.getUriForFile(context, context.packageName + ".profile-media", image)
             val pickedSecond = FileProvider.getUriForFile(context, context.packageName + ".profile-media", secondImage)
-            compose.onNodeWithText("Add photo").performScrollTo().performClick()
-            compose.onNodeWithText("Choose photos").performClick()
+            compose.onNodeWithText("Select").performScrollTo().performClick()
+            compose.onNodeWithText("Choose photos").assertDoesNotExist()
             try {
                 compose.runOnIdle {
                     lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
@@ -260,7 +262,9 @@ class EntryAuthUiTest {
             }
             compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Upload").fetchSemanticsNodes().size == 1 }
-            compose.onAllNodesWithText("Upload pending").assertCountEquals(2)
+            compose
+                .onNodeWithTag("profile-media-slide-position")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 1 of 4"))
             compose.onNodeWithText("Cancel").performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Upload").fetchSemanticsNodes().size == 1 }
             compose.onNodeWithText("Cancel").performClick()

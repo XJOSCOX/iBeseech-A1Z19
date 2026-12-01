@@ -25,6 +25,7 @@ internal data class ProfileMediaPolicy(
     val maxDurationMs: Int,
     val photoTypes: List<String>,
     val videoTypes: List<String>,
+    val maxItems: Int = maxPhotos,
 )
 
 @Serializable
@@ -64,8 +65,15 @@ internal data class ProfileMediaSnapshot(
     val upload: MediaUpload? = null,
     val preview: MediaPreview? = null,
 ) {
+    val availableSlots: Int
+        get() = (policy.maxItems - items.count { it.state != "rejected" }).coerceAtLeast(0)
+
+    val availableVideoSlots: Int
+        get() = (policy.maxVideos - items.count { it.kind == "video" && it.state != "rejected" }).coerceAtLeast(0)
+
     fun valid() =
         !discoveryEligible && policy.minPhotos in 1..policy.maxPhotos && policy.maxPhotos in 1..10 &&
+            policy.maxItems in policy.minPhotos..10 &&
             policy.maxVideos == 1 && policy.photoOriginalMax in 1..15_000_000 && policy.videoOriginalMax in 1..25_000_000 &&
             photoCount in 0..policy.maxPhotos && mediaComplete == (photoCount >= policy.minPhotos)
 

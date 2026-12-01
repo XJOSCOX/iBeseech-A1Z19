@@ -29,4 +29,8 @@
     <string name="profile_media_add_photo">Adicionar foto</string>
     <string name="profile_media_gallery_multiple">Escolher fotos</string>
     <string name="profile_media_review">Revisar mídia do perfil</string>
+    <string name="profile_media_photo_intro">Deixe que outras pessoas vejam a sua beleza.</string>
+    <string name="profile_media_select">Selecionar</string>
+    <string name="profile_media_slide_position">Item %1$d de %2$d</string>
+    <string name="profile_media_selection_limit">Escolha até mais %1$d arquivos. Você pode incluir no máximo um vídeo.</string>
 </resources>

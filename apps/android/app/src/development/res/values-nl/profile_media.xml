@@ -29,4 +29,8 @@
     <string name="profile_media_add_photo">Foto toevoegen</string>
     <string name="profile_media_gallery_multiple">Foto’s kiezen</string>
     <string name="profile_media_review">Profielmedia bekijken</string>
+    <string name="profile_media_photo_intro">Laat anderen zien hoe mooi je bent.</string>
+    <string name="profile_media_select">Selecteren</string>
+    <string name="profile_media_slide_position">Item %1$d van %2$d</string>
+    <string name="profile_media_selection_limit">Kies maximaal %1$d extra bestanden. Je kunt maximaal één video toevoegen.</string>
 </resources>

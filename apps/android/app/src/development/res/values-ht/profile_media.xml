@@ -29,4 +29,8 @@
     <string name="profile_media_add_photo">Ajoute foto</string>
     <string name="profile_media_gallery_multiple">Chwazi foto</string>
     <string name="profile_media_review">Revize foto ak videyo pwofil la</string>
+    <string name="profile_media_photo_intro">Kite lòt moun wè jan ou bèl.</string>
+    <string name="profile_media_select">Chwazi</string>
+    <string name="profile_media_slide_position">Atik %1$d sou %2$d</string>
+    <string name="profile_media_selection_limit">Chwazi jiska %1$d fichye anplis. Ou ka mete yon sèl videyo pou pi plis.</string>
 </resources>

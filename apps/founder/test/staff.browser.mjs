@@ -200,7 +200,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 20);
+        assert.equal(migrations.length, 21);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -1728,7 +1728,20 @@ test(
               (await command(owner, 'init', randomUUID(), photo)).outcome,
               'conflict',
             );
-            for (let count = 0; count < 10; count++) {
+            const readyPhoto = (await command(owner)).items.find(
+              (item) => item.kind === 'photo' && item.state === 'review',
+            );
+            assert.ok(readyPhoto);
+            assert.equal(
+              (
+                await command(owner, 'init', randomUUID(), {
+                  ...photo,
+                  replaceId: readyPhoto.id,
+                })
+              ).outcome,
+              'ok',
+            );
+            for (let count = 0; count < 9; count++) {
               assert.equal(
                 (
                   await command(other, 'init', randomUUID(), {
@@ -1739,15 +1752,35 @@ test(
                 'ok',
               );
             }
+            const tenth = randomUUID();
+            const tenthVideo = { ...video, bytes: 25_000_000 };
+            assert.equal(
+              (await command(other, 'init', tenth, tenthVideo)).outcome,
+              'ok',
+            );
+            assert.equal(
+              (await command(other, 'init', tenth, tenthVideo)).outcome,
+              'ok',
+            );
+            assert.equal(
+              (await command(other, 'init', randomUUID(), photo)).outcome,
+              'conflict',
+            );
             assert.equal(
               (
-                await command(other, 'init', randomUUID(), {
-                  ...video,
-                  bytes: 25_000_000,
-                })
+                await command(
+                  other,
+                  'init',
+                  randomUUID(),
+                  photo,
+                  undefined,
+                  false,
+                )
               ).outcome,
               'conflict',
             );
+            assert.equal((await command(other)).policy.maxItems, 10);
+            assert.equal((await command(other)).items.length, 10);
           } finally {
             await client.end();
           }
