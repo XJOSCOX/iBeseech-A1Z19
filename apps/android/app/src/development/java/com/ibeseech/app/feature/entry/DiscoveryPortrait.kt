@@ -374,7 +374,7 @@ private fun DiscoveryPortraitSummary(
         key(person.id) {
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(DesignTokens.gap, Alignment.CenterHorizontally),
             ) {
                 DiscoveryPortraitAction(
                     R.drawable.discovery_action_not_like,
