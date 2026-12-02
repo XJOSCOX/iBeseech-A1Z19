@@ -254,7 +254,7 @@ internal fun DiscoveryScreen(
     var page by feed::page
     var failure by feed::failure
     var openingDetail by remember { mutableStateOf(false) }
-    var likeBurst by remember(sessionId) { mutableIntStateOf(0) }
+    var likeBurst by remember(sessionId) { mutableStateOf<Any?>(null) }
     val busy = feed.loading || openingDetail
     var filterOpen by remember { mutableStateOf(false) }
     var savedOpen by remember { mutableStateOf(false) }
@@ -373,6 +373,7 @@ internal fun DiscoveryScreen(
     }
 
     fun openFilters() {
+        likeBurst = null
         filterDraft.clear()
         filterDraft.putAll(filters)
         filterOpen = true
@@ -484,7 +485,15 @@ internal fun DiscoveryScreen(
         scrollState = if (detail == null) feedScroll else detailScroll,
         showBackdrop = false,
         showLoading = busy,
-        overlay = { DiscoveryLikeBurst(likeBurst) },
+        overlay = {
+            likeBurst?.let { burst ->
+                key(burst) {
+                    DiscoveryLikeBurst {
+                        if (likeBurst === burst) likeBurst = null
+                    }
+                }
+            }
+        },
     ) { compact ->
         capabilities?.let { config ->
             if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
@@ -580,7 +589,7 @@ internal fun DiscoveryScreen(
                     canAdvance = page?.let { cardIndex + 1 < it.items.size || it.nextCursor != null } == true,
                     reactionsEnabled = !busy,
                     onReaction = ::advance,
-                    onLike = { likeBurst++ },
+                    onLike = { if (!filterOpen) likeBurst = Any() },
                     sectionSpacing = if (compact) DiscoveryStyle.contentGap else DesignTokens.gap,
                 ) {
                     DiscoveryInlineProfile(shown, profileFields, kilometres)

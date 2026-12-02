@@ -771,6 +771,13 @@ class EntryAuthUiTest {
                     hearts.assertExists()
                     compose.mainClock.advanceTimeBy(500L)
                     hearts.assertDoesNotExist()
+                    tap("discovery-open-settings")
+                    compose.mainClock.advanceTimeByFrame()
+                    compose.onNodeWithTag("discovery-settings").assertExists()
+                    tap("discovery-settings-back")
+                    compose.mainClock.advanceTimeBy(96L)
+                    compose.onNodeWithText("Avery, 32").assertExists()
+                    hearts.assertDoesNotExist()
                 } finally {
                     compose.mainClock.autoAdvance = true
                 }
@@ -881,6 +888,26 @@ class EntryAuthUiTest {
         dragPortrait("Super Like", Offset(0f, 1f), complete = true)
         compose.waitUntil(10_000) {
             compose.onAllNodesWithText("Jordan, 30").fetchSemanticsNodes().isNotEmpty() && discoveryFeedReads.get() == 2
+        }
+        portrait.performScrollTo()
+        val lastPortrait = portrait.fetchSemanticsNode().boundsInRoot
+        val lastCenter = lastPortrait.center - discoverBounds.topLeft
+        compose.mainClock.autoAdvance = false
+        try {
+            discover.performTouchInput {
+                swipe(lastCenter - Offset(lastPortrait.width * 0.34f, 0f), lastCenter + Offset(lastPortrait.width * 0.31f, 0f))
+            }
+            compose.mainClock.advanceTimeBy(320L)
+            compose.onNodeWithTag("discovery-like-burst").assertExists()
+            tap("discovery-open-settings")
+            compose.mainClock.advanceTimeByFrame()
+            compose.onNodeWithTag("discovery-settings").assertExists()
+            pressBack()
+            compose.mainClock.advanceTimeBy(96L)
+            compose.onNodeWithText("Jordan, 30").assertExists()
+            compose.onNodeWithTag("discovery-like-burst").assertDoesNotExist()
+        } finally {
+            compose.mainClock.autoAdvance = true
         }
         tap("member-tab-Profile")
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()
