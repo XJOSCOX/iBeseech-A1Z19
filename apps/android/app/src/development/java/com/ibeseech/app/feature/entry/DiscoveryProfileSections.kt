@@ -227,12 +227,13 @@ internal fun DiscoveryProfilePanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val fill = DiscoveryStyle.profilePanelColor(colors, highlighted)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = DiscoveryStyle.profilePanelShape,
-        color = DiscoveryStyle.profilePanelColor(colors, highlighted),
+        color = fill,
         contentColor = colors.onSurface,
-        border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
+        border = BorderStroke(DesignTokens.borderWidth, DiscoveryStyle.profilePanelBorderColor(fill, colors.outlineVariant)),
     ) {
         Column(
             Modifier.padding(DesignTokens.gap),

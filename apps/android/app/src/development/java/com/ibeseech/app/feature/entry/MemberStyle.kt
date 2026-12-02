@@ -68,6 +68,11 @@ internal object DiscoveryStyle {
             lerp(colors.surface, colors.surfaceContainer, 0.25f)
         }
 
+    fun profilePanelBorderColor(
+        fill: Color,
+        outline: Color,
+    ): Color = lerp(fill, outline, 0.35f)
+
     fun profileHeadingShadow(
         tint: Color,
         density: Density,
