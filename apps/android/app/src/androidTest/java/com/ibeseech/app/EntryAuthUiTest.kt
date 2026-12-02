@@ -754,6 +754,7 @@ class EntryAuthUiTest {
             assertEquals(portraitBounds.center.x, stoppedIcon.center.x, 1f)
             assertEquals(portraitBounds.center.y, stoppedIcon.center.y, 1f)
             compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
+            if (complete) discover.performTouchInput { moveTo(center + axis * 0.27f - crossAxisTravel) }
             if (complete && direction.x > 0f) {
                 compose.mainClock.autoAdvance = false
                 try {
@@ -807,7 +808,7 @@ class EntryAuthUiTest {
         }
         val movedHeading = commonGround.fetchSemanticsNode().boundsInRoot
         assertTrue(movedHeading.right < heading.right)
-        discover.performTouchInput { moveTo(start - Offset(profileBounds.width * 0.65f, 0f)) }
+        discover.performTouchInput { moveTo(start - Offset(profileBounds.width * 0.55f, 0f)) }
         val swipeFeedback = compose.onNodeWithContentDescription("Not like").fetchSemanticsNode().boundsInRoot
         assertEquals(profileBounds.center.x, swipeFeedback.center.x, 1f)
         assertEquals(profileBounds.center.y, swipeFeedback.center.y, 1f)
@@ -818,7 +819,7 @@ class EntryAuthUiTest {
         assertEquals(heading.center.x, settledHeading.center.x, 1f)
         discover.performTouchInput {
             down(start)
-            moveTo(start - Offset(profileBounds.width * 0.75f, 0f))
+            moveTo(start - Offset(profileBounds.width * 0.65f, 0f))
             up()
         }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Riley, 31").fetchSemanticsNodes().isNotEmpty() }
