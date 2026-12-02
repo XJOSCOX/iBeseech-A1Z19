@@ -1,5 +1,10 @@
 # P6.1 Dynamic Onboarding Management release record
 
+**Completed for the current Development environment under D259.** The final
+accepted baseline is Backend Version 1, Build 9, 36 applied migrations and
+published onboarding revision 3. The earlier release sections retain their
+historical context. [Final acceptance](#final-development-acceptance-under-d259)
+
 ## Scope
 
 T000A–E are closed under D254. The owner’s physical Android confirmation applies to the existing restricted Development release. The targeted independent review and Codex validation remain recorded in the [T000 closure report](P6_1_ADMINISTRATION_FOUNDATION_ROLLOUT.md#t000-owner-acceptance-and-closure).
@@ -564,3 +569,67 @@ validation. The owner suggested showing name and verified email in the list
 and adding name search. D258 currently authorizes identity display within
 individual records. The proposed list and search scope awaits an explicit
 policy decision. P7 has not started.
+
+
+## Final Development acceptance under D259
+
+On 2026-12-01 the owner expressly accepted P6.1 for the current Development
+environment and authorized closure of T001 through T004 and the associated
+Founder Center improvements. T000A through T000E retain their D254 acceptance.
+
+| Acceptance check | Evidence and result |
+| --- | --- |
+| Updated Android APK works | Owner confirmed on physical Android. The documented Development APK on disk matched SHA-256 `9e529e36ef00b481b5450aa9d0f235d46175d1fef66ef98647955631f3cb5af1`. The package was previously verified as `com.ibeseech.app.dev` with version code and name 1. The owner did not supply a fresh hash from the physical installation. |
+| Existing profile answers and media are preserved | Owner confirmed. Hosted fingerprints for member profiles, onboarding drafts and writes, dating preferences, and media records and attempts still matched the migration 36 preflight snapshot. |
+| Administration Center works | Owner confirmed the signed-in workflow and the D258 identity panel. The accepted work includes configuration management, empty draft handling, navigation and page refinements, staff session and identity controls, and the D258 Founder-only record view. |
+| Draft saving and preview work | Owner confirmed. The earlier local browser flow verified empty state, validation, generation conflicts, draft save and reload, and applicability preview. |
+| A publication reaches the installed APK | Owner confirmed a policy change appeared without reinstalling. Hosted revision 2 was published with retention of existing incomplete cohorts. Revision 3 was published with an explicit incomplete-cohort transition. |
+| Rollback works on the installed APK | Owner confirmed this check in a local or other test environment. The earlier isolated PostgreSQL, API and installed Android scenario independently exercised rollback as a new revision on the same APK. Hosted Development contains no restore publication in its current history. |
+| Existing member data survives rollback | Owner confirmed in the rollback test. The isolated integrated scenario retained the member's saved answers, processed media and dating preferences. |
+
+### Hosted closure baseline
+
+A read-only check at 9:31 p.m. CST on 2026-12-01 confirmed that the canonical
+and Render origins served Version 1, Build 9 at
+`f84cd1a93e7373d9d1fddb90e341b1d3ef325b84`. Both returned HTTP 200 for version,
+readiness and member authentication availability. All 36 hosted migration
+names and SHA-256 checksums matched the exact Git inventory. Each completed
+one applied step, with zero pending, failed or rolled-back database migrations.
+The D258 routines and runtime privileges still matched the reviewed boundary.
+
+The hosted configuration head is revision **3** with no saved draft. Revision
+3 has predecessor 2, no restore source, and the explicit incomplete transition
+flag. The remaining incomplete cohort is assigned to revision 3. Religion
+remains required under the published configuration. This check did not publish,
+restore, reset or change member records.
+
+Fourteen protected table fingerprints still matched the migration 36 snapshot.
+Changes were limited to member sessions, staff authorization contexts, staff
+sessions and credentials, audit history, onboarding configuration versions
+and assignments. These are the evolving authentication, audit and configuration
+records. Member account, profile, answer, preference, media, provider identity,
+legal receipt and staff account fingerprints matched. The audit chain remained
+valid and D258 events contained no identity values.
+
+The Founder Center remains a manual-start loopback web application at
+`http://localhost:3200` under D248. Its server continues to use the existing
+signed hosted staff API. No new migration, Render deployment, hosted service,
+market activation or public access is part of closure.
+
+### Review and disposition
+
+D092 targeted reviews covered the exact Build 7 and migration 32 configuration
+changes under D255, Build 8 staff controls and migrations 33 through 35, and
+Build 9 D258 member identity access and migration 36. Those reviews accepted
+the documented controlled Development rollout scope subject to its checks.
+They were targeted source reviews. They did not establish an exhaustive
+security audit or independent reruns or independently recomputed checksums.
+Codex's tests, artifact checks, restore rehearsals and hosted verification
+are recorded separately in this release history. Later frontend refinements
+retain their local browser evidence and the owner's workspace acceptance
+without extending the earlier independent source review claims.
+
+T001 through T004 are Completed. Acceptance is limited to the current
+Development environment. The accepted scope does not include P7
+implementation or hosted activation. Production and qualified audit
+requirements remain separate.

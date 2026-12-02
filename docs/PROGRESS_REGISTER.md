@@ -289,11 +289,11 @@ T000 final hosted validation confirmed the exact Build 6 revision, Founder code 
 
 Under D254 the owner confirmed successful physical Android validation and accepted T000A–E for Development. T000 is complete. The verified live backend remains Version 1, Build 6 with 31 applied migrations. T001–T004 resume under D247 from the existing draft after the closure push. [Closure evidence](P6_1_ADMINISTRATION_FOUNDATION_ROLLOUT.md#t000-owner-acceptance-and-closure)
 
-P6.1-T001 resumed after D254. Disposable PostgreSQL and Chromium validated the additive configuration migration, signed publication, cohort rules and rollback. T001 awaits independent review and owner acceptance. T002 follows under the authorized D247 sequence. [T001 evidence](Tasks/In%20Progress/P6.1-T001.md)
+P6.1-T001 resumed after D254. Disposable PostgreSQL and Chromium validated the additive configuration migration, signed publication, cohort rules and rollback. T001 awaits independent review and owner acceptance. T002 follows under the authorized D247 sequence. [T001 evidence](Tasks/Completed/P6.1-T001.md)
 
-P6.1-T002 passed the Founder production build and all 35 local database and browser checks, including draft editing, validation, publication and rollback. T002 awaits independent review and owner acceptance. T003 follows under D247. [T002 evidence](Tasks/In%20Progress/P6.1-T002.md)
+P6.1-T002 passed the Founder production build and all 35 local database and browser checks, including draft editing, validation, publication and rollback. T002 awaits independent review and owner acceptance. T003 follows under D247. [T002 evidence](Tasks/Completed/P6.1-T002.md)
 
-P6.1-T003 passed Android JVM checks, lint, APK assembly and the corrected emulator completion and dashboard return flow. T003 awaits independent review and owner acceptance. T004 follows under D247. [T003 evidence](Tasks/In%20Progress/P6.1-T003.md)
+P6.1-T003 passed Android JVM checks, lint, APK assembly and the corrected emulator completion and dashboard return flow. T003 awaits independent review and owner acceptance. T004 follows under D247. [T003 evidence](Tasks/Completed/P6.1-T003.md)
 
 P6.1-T004 validated publication, cohort assignment, an in-flight upload, rollback and backup recovery on the local stack. The same installed Android APK rendered the baseline, changed and restored policies from the local API. T001–T004 await review and owner acceptance as the Version 1, Build 7 candidate. Hosted Development remains Version 1, Build 6 with 31 applied migrations. [Consolidated release record](P6_1_DYNAMIC_ONBOARDING_RELEASE.md)
 
@@ -338,3 +338,11 @@ checks passed. The owner confirmed the live D258 identity fields populated.
 The hosted audit chain and two value-free Founder identity-view events were
 verified. P6.1 remains open for final Founder Center and physical Android
 validation. [Build 9 postdeployment evidence](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#build-9-hosted-deployment-verification)
+
+
+The owner accepted all seven P6.1 checks for the current Development
+environment under D259. T001 through T004 and the associated Founder Center
+improvements are Completed. Build 9, all 36 applied migrations, onboarding
+revision 3 and the loopback Administration Center remain the accepted
+baseline. The owner verified rollback in a separate test environment.
+[Final P6.1 acceptance](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#final-development-acceptance-under-d259)

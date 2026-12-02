@@ -1,6 +1,6 @@
 # P6.1 Dynamic Onboarding Management
 
-**Authorized under D247.** T001 through T004 retain their order and scope. D251 inserts [P6.1-T000 Administration Center Foundation](Tasks/P6.1-T000.md) before further onboarding implementation. D254 closes the accepted T000 group and resumes sequential implementation of T001 through T004 from the preserved draft. P6 closure was pushed at `3ab66968bcd6ff1d3806200e734b7307388ce4d3`. Publication and external activation retain their own approval boundaries. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Task Register](Tasks/TASK_REGISTER.md)
+**Completed in Development under D259.** [Final acceptance](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#final-development-acceptance-under-d259). The implementation was authorized under D247. T001 through T004 retain their order and scope. D251 inserts [P6.1-T000 Administration Center Foundation](Tasks/P6.1-T000.md) before further onboarding implementation. D254 closes the accepted T000 group and resumes sequential implementation of T001 through T004 from the preserved draft. P6 closure was pushed at `3ab66968bcd6ff1d3806200e734b7307388ce4d3`. Publication and external activation retain their own approval boundaries. [P6 roadmap](P6_PROPOSED_IMPLEMENTATION_ROADMAP.md) · [Task Register](Tasks/TASK_REGISTER.md)
 
 ## Outcome
 
