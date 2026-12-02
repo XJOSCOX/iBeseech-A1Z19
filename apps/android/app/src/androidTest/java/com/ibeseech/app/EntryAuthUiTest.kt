@@ -55,6 +55,16 @@ import com.ibeseech.app.feature.entry.DatingCity
 import com.ibeseech.app.feature.entry.DatingPreferenceMutation
 import com.ibeseech.app.feature.entry.DatingPreferencePolicy
 import com.ibeseech.app.feature.entry.DatingPreferences
+import com.ibeseech.app.feature.entry.DiscoveryCapabilities
+import com.ibeseech.app.feature.entry.DiscoveryDistance
+import com.ibeseech.app.feature.entry.DiscoveryLocationLimits
+import com.ibeseech.app.feature.entry.DiscoveryMedia
+import com.ibeseech.app.feature.entry.DiscoveryPage
+import com.ibeseech.app.feature.entry.DiscoveryPaging
+import com.ibeseech.app.feature.entry.DiscoveryPolicy
+import com.ibeseech.app.feature.entry.DiscoveryProfile
+import com.ibeseech.app.feature.entry.DiscoveryProfileOrder
+import com.ibeseech.app.feature.entry.DiscoveryQuery
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
 import com.ibeseech.app.feature.entry.LegalRequirement
@@ -84,6 +94,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.Instant
 import java.util.UUID
@@ -168,6 +179,65 @@ class EntryAuthUiTest {
             )
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
+                private val candidates =
+                    listOf(
+                        DiscoveryProfile(
+                            id = "synthetic-discover-sam",
+                            firstName = "Sam",
+                            age = 29,
+                            media = listOf(DiscoveryMedia("photo-a", "photo"), DiscoveryMedia("photo-b", "photo")),
+                            aboutMe = "Synthetic profile details",
+                        ),
+                        DiscoveryProfile(
+                            id = "synthetic-discover-riley",
+                            firstName = "Riley",
+                            age = 31,
+                            media = listOf(DiscoveryMedia("photo-c", "photo")),
+                        ),
+                    )
+
+                override fun discoveryCapabilities(access: String) =
+                    DiscoveryCapabilities(
+                        revision = 1,
+                        policy =
+                            DiscoveryPolicy(
+                                "enabled",
+                                emptyList(),
+                                DiscoveryPaging(10, 20),
+                                DiscoveryProfileOrder(listOf("nameAge", "media", "aboutMe")),
+                                DiscoveryLocationLimits(emptyMap()),
+                                emptyMap(),
+                                DiscoveryDistance(listOf(5, 10, 25)),
+                            ),
+                        tier = "free",
+                        selectedLocations = emptyList(),
+                        locationReady = true,
+                    )
+
+                override fun discoveryQuery(
+                    access: String,
+                    query: DiscoveryQuery,
+                ) = DiscoveryPage(1, candidates.filter { query.detailId == null || query.detailId == it.id }, null)
+
+                override fun discoveryPhoto(
+                    access: String,
+                    memberId: String,
+                    mediaId: String,
+                    selectedSlot: Int?,
+                ): ByteArray {
+                    check(candidates.single { it.id == memberId }.media.any { it.id == mediaId })
+                    val bitmap = Bitmap.createBitmap(48, 72, Bitmap.Config.ARGB_8888)
+                    try {
+                        bitmap.eraseColor(0xFF758C82.toInt())
+                        return ByteArrayOutputStream().use { output ->
+                            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
+                            output.toByteArray()
+                        }
+                    } finally {
+                        bitmap.recycle()
+                    }
+                }
+
                 private val fields =
                     listOf(
                         OnboardingField("firstName", 80, true),
@@ -481,6 +551,16 @@ class EntryAuthUiTest {
         tap("member-complete-profile")
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
+        compose.onNodeWithText("Sam, 29").assertExists()
+        compose.onNodeWithContentDescription("Next photo").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
+        compose.onNodeWithText("View profile").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-back") }
+        compose.onNodeWithText("Synthetic profile details").assertExists()
+        tap("discovery-back")
+        compose.onNodeWithText("Next profile").performScrollTo().performClick()
+        compose.onNodeWithText("Riley, 31").assertExists()
         tap("discovery-open-search")
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-search") }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()

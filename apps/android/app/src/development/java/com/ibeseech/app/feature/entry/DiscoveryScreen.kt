@@ -1,6 +1,5 @@
 package com.ibeseech.app.feature.entry
 
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.widget.MediaController
 import android.widget.VideoView
@@ -240,6 +239,9 @@ internal fun DiscoveryScreen(
     var detail by remember { mutableStateOf<DiscoveryProfile?>(null) }
     var drag by remember { mutableStateOf(0f) }
     val filters = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
+    val feedScroll = rememberScrollState()
+    val detailScroll = rememberScrollState()
+    val shown = detail ?: if (searchMode) null else page?.items?.getOrNull(cardIndex)
 
     suspend fun refreshSaved() {
         try {
@@ -311,7 +313,24 @@ internal fun DiscoveryScreen(
         }
     }
 
+    fun advance() {
+        val current = page ?: return
+        if (busy) return
+        if (cardIndex + 1 < current.items.size) {
+            cardIndex++
+        } else {
+            current.nextCursor?.let { cursor -> scope.launch { load(cursor) } }
+        }
+    }
+
     LaunchedEffect(sessionId, searchMode) { load() }
+    LaunchedEffect(shown?.id, detail != null) {
+        if (detail != null) {
+            detailScroll.scrollTo(0)
+        } else if (!searchMode) {
+            feedScroll.scrollTo(0)
+        }
+    }
     BackHandler(enabled = detail != null || searchMode) { if (detail != null) detail = null else onBack() }
     EntryPanel(
         modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards"),
@@ -347,6 +366,7 @@ internal fun DiscoveryScreen(
                 }
             }
         },
+        scrollState = if (detail == null) feedScroll else detailScroll,
         showBackdrop = false,
         showLoading = busy,
     ) {
@@ -409,47 +429,48 @@ internal fun DiscoveryScreen(
             Text(failure!!.name, color = MaterialTheme.colorScheme.error)
             FoundationTextButton(stringResource(R.string.discovery_refresh), { scope.launch { load() } })
         }
-        val shown = detail ?: if (searchMode) null else page?.items?.getOrNull(cardIndex)
         if (shown != null) {
-            val gesture =
-                if (detail == null) {
+            val kilometres = capabilities?.distanceUnit == "km"
+            if (detail != null) {
+                DiscoveryProfileCard(
+                    shown,
+                    capabilities
+                        ?.policy
+                        ?.profile
+                        ?.allowedFieldOrder
+                        .orEmpty(),
+                    sessions,
+                    sessionId,
+                    selectedSlot,
+                    kilometres,
+                )
+            } else {
+                val count = page?.items?.size ?: 0
+                val canAdvance = cardIndex + 1 < count || page?.nextCursor != null
+                DiscoveryPortrait(
+                    shown,
+                    sessions,
+                    sessionId,
+                    selectedSlot,
+                    kilometres,
                     Modifier
-                        .pointerInput(cardIndex, page?.nextCursor) {
+                        .pointerInput(shown.id, canAdvance, busy) {
+                            if (!canAdvance || busy) return@pointerInput
+                            val threshold = DiscoveryStyle.portraitSwipeThreshold.toPx()
+                            val limit = DiscoveryStyle.portraitSwipeLimit.toPx()
                             detectHorizontalDragGestures(
                                 onDragEnd = {
-                                    if (drag < -80f) {
-                                        if (cardIndex + 1 < (page?.items?.size ?: 0)) {
-                                            cardIndex++
-                                        } else if (page?.nextCursor != null) {
-                                            scope.launch { load(page?.nextCursor) }
-                                        }
-                                    }
+                                    if (drag < -threshold) advance()
                                     drag = 0f
                                 },
+                                onDragCancel = { drag = 0f },
                                 onHorizontalDrag = { change, amount ->
                                     change.consume()
-                                    drag = (drag + amount).coerceIn(-160f, 0f)
+                                    drag = (drag + amount).coerceIn(-limit, 0f)
                                 },
                             )
-                        }.graphicsLayer { translationX = drag }
-                } else {
-                    Modifier
-                }
-            DiscoveryProfileCard(
-                shown,
-                capabilities
-                    ?.policy
-                    ?.profile
-                    ?.allowedFieldOrder
-                    .orEmpty(),
-                sessions,
-                sessionId,
-                selectedSlot,
-                capabilities?.distanceUnit == "km",
-                gesture,
-            )
-            if (detail == null) {
-                val count = page?.items?.size ?: 0
+                        }.graphicsLayer { translationX = drag },
+                )
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
@@ -463,12 +484,11 @@ internal fun DiscoveryScreen(
                         )
                     }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                        if (cardIndex + 1 < count) {
-                            PrimaryButton(stringResource(R.string.discovery_next), { cardIndex++ }, enabled = !busy)
-                        } else if (page?.nextCursor != null) {
+                        if (canAdvance) {
+                            val action = if (cardIndex + 1 < count) R.string.discovery_next else R.string.discovery_more
                             PrimaryButton(
-                                stringResource(R.string.discovery_more),
-                                { scope.launch { load(page?.nextCursor) } },
+                                stringResource(action),
+                                ::advance,
                                 enabled = !busy,
                             )
                         }
@@ -702,7 +722,7 @@ internal fun DiscoveryScreen(
 private fun DiscoveryPage?.orEmpty(): List<DiscoveryProfile> = this?.items.orEmpty()
 
 @Composable
-private fun discoveryDistanceLabel(
+internal fun discoveryDistanceLabel(
     miles: Int,
     kilometres: Boolean,
 ): String =
@@ -844,9 +864,8 @@ private fun DiscoveryProfileCard(
     sessionId: String,
     selectedSlot: Int?,
     kilometres: Boolean,
-    modifier: Modifier = Modifier,
 ) {
-    Surface(modifier.fillMaxWidth(), tonalElevation = DiscoveryStyle.cardElevation) {
+    Surface(Modifier.fillMaxWidth(), tonalElevation = DiscoveryStyle.cardElevation) {
         Column(Modifier.padding(DesignTokens.gap), verticalArrangement = Arrangement.spacedBy(DiscoveryStyle.contentGap)) {
             val fields =
                 order.ifEmpty {
@@ -937,19 +956,9 @@ private fun DiscoveryCardMedia(
     selectedSlot: Int?,
 ) {
     val photos = person.media.filter { it.kind == "photo" }
-    var photoIndex by remember(person.id) { mutableStateOf(0) }
+    var photoIndex by remember(person.id, photos) { mutableStateOf(0) }
     photos.getOrNull(photoIndex)?.let { photo ->
-        val bitmap by produceState<android.graphics.Bitmap?>(null, person.id, photo.id) {
-            value =
-                runCatching {
-                    withContext(Dispatchers.IO) {
-                        sessions.discoveryPhoto(sessionId, person.id, photo.id, selectedSlot)?.let { bytes ->
-                            val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-                        }
-                    }
-                }.getOrNull()
-        }
+        val bitmap = discoveryPhotoState(sessions, sessionId, person.id, photo.id, selectedSlot).bitmap
         bitmap?.let {
             Image(
                 it.asImageBitmap(),

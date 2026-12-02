@@ -1,3 +1,5 @@
 <resources>
     <string name="discovery_view_profile">Bekijk profiel</string>
+    <string name="discovery_photo_previous">Vorige foto</string>
+    <string name="discovery_photo_unavailable">Foto niet beschikbaar</string>
 </resources>

@@ -1,3 +1,5 @@
 <resources>
     <string name="discovery_view_profile">Gade pwofil</string>
+    <string name="discovery_photo_previous">Foto anvan an</string>
+    <string name="discovery_photo_unavailable">Foto a pa disponib</string>
 </resources>

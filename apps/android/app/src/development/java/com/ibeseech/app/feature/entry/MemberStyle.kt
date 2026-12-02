@@ -3,6 +3,7 @@ package com.ibeseech.app.feature.entry
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -31,4 +32,13 @@ internal object DiscoveryStyle {
     val photoMaxHeight = 430.dp
     val videoMinHeight = 180.dp
     val videoMaxHeight = 320.dp
+    val portraitMaxHeight = 580.dp
+    val portraitAspectRatio = 0.74f
+    val portraitSwipeThreshold = 44.dp
+    val portraitSwipeLimit = 96.dp
+    val badgeVerticalInset = 3.dp
+    val portraitInk = Color(0xFF1D1320)
+    val onPortrait = Color(0xFFFFFAFC)
+    val portraitControl = portraitInk.copy(alpha = 0.82f)
+    val portraitScrim = listOf(Color.Transparent, portraitInk.copy(alpha = 0.37f), portraitInk)
 }
