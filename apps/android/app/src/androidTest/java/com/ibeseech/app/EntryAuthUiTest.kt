@@ -118,6 +118,7 @@ class EntryAuthUiTest {
             }
         val allowRecheck = CountDownLatch(1)
         val restoreCalls = AtomicInteger()
+        val portraitPhotoReads = AtomicInteger()
         val photosReady = AtomicBoolean(false)
         val reviewedLocationReady = AtomicBoolean(false)
         val complete = AtomicBoolean(false)
@@ -227,6 +228,7 @@ class EntryAuthUiTest {
                     selectedSlot: Int?,
                 ): ByteArray {
                     check(candidates.single { it.id == memberId }.media.any { it.id == mediaId })
+                    portraitPhotoReads.incrementAndGet()
                     val bitmap = Bitmap.createBitmap(48, 72, Bitmap.Config.ARGB_8888)
                     try {
                         bitmap.eraseColor(0xFF758C82.toInt())
@@ -555,12 +557,14 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
         compose.onNodeWithText("Sam, 29").assertExists()
         val gallery = compose.onNodeWithTag("discovery-photo-gallery")
+        compose.waitUntil(10_000) { portraitPhotoReads.get() == 2 }
         compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
         gallery.performTouchInput { swipeLeft() }
         compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
         gallery.performTouchInput { swipeRight() }
         compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
+        assertEquals(2, portraitPhotoReads.get())
         compose.onNodeWithText("View profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-back") }
         compose.onNodeWithText("Synthetic profile details").assertExists()

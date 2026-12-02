@@ -102,6 +102,8 @@ internal fun DiscoveryPortrait(
                         HorizontalPager(
                             state = pager,
                             modifier = Modifier.fillMaxSize().testTag("discovery-photo-gallery"),
+                            // Preload neighboring photos while the current member's gallery is open.
+                            beyondViewportPageCount = 1,
                             key = { index -> photos[index].id },
                         ) { index ->
                             DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos[index], selectedSlot)
