@@ -11,4 +11,20 @@
     <string name="discovery_about">KonsÃ¨nan mwen</string>
     <string name="discovery_looking">M ap chÃ¨che</string>
     <string name="discovery_within">Nan yon distans %1$d mil</string>
+    <string name="discovery_verified">Verifye</string>
+    <string name="discovery_common_ground">Sa nou genyen an komen</string>
+    <string name="discovery_unavailable">Dekouvèt pa disponib pou kounye a.</string>
+    <string name="discovery_places">Kote</string>
+    <string name="discovery_places_help">Chèche yon vil pou dekouvri. Kote aparèy ou pa chanje.</string>
+    <string name="discovery_city_search">Chèche vil</string>
+    <string name="discovery_city_error">Rechèch la echwe. Eseye ankò.</string>
+    <string name="discovery_nearby">Toupre</string>
+    <string name="discovery_cancel">Anile</string>
+    <string name="discovery_photo_next">Pwochen foto</string>
+    <string name="discovery_saved">Filte ki sove</string>
+    <string name="discovery_filter_name">Non filte a</string>
+    <string name="discovery_save_filter">Sove filte aktyel yo</string>
+    <string name="discovery_saved_error">Nou pa t kapab mete filte yo ajou.</string>
+    <string name="discovery_delete_filter">Efase</string>
+    <string name="discovery_done">Fini</string>
 </resources>

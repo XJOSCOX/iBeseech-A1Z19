@@ -109,6 +109,51 @@ export function parseSelectedLocations(body: unknown) {
   return { operationId: body.operationId, cityIds: body.cityIds as number[] };
 }
 
+export function parseDiscoveryCitySearch(body: unknown) {
+  if (
+    !isRecord(body) ||
+    !exactKeys(body, ['query']) ||
+    typeof body.query !== 'string' ||
+    body.query.trim().length < 2 ||
+    body.query.trim().length > 80 ||
+    /[%_\\\p{Cc}]/u.test(body.query)
+  )
+    throw invalid();
+  return body.query.trim();
+}
+
+export function parseDiscoverySavedFilter(body: unknown) {
+  if (
+    !isRecord(body) ||
+    !['list', 'save', 'delete'].includes(String(body.action))
+  )
+    throw invalid();
+  if (body.action === 'list') {
+    if (!exactKeys(body, ['action'])) throw invalid();
+    return { action: 'list', input: {} };
+  }
+  if (typeof body.id !== 'string' || !uuidPattern.test(body.id))
+    throw invalid();
+  if (body.action === 'delete') {
+    if (!exactKeys(body, ['action', 'id'])) throw invalid();
+    return { action: 'delete', input: { id: body.id } };
+  }
+  if (
+    !exactKeys(body, ['action', 'id', 'label', 'filters']) ||
+    typeof body.label !== 'string' ||
+    body.label.trim().length < 1 ||
+    body.label.trim().length > 40 ||
+    /\p{Cc}/u.test(body.label) ||
+    !isRecord(body.filters) ||
+    JSON.stringify(body.filters).length > 4096
+  )
+    throw invalid();
+  return {
+    action: 'save',
+    input: { id: body.id, label: body.label.trim(), filters: body.filters },
+  };
+}
+
 export function parseDiscoveryMedia(body: unknown) {
   if (
     !isRecord(body) ||
@@ -237,6 +282,43 @@ export class DiscoveryService {
     return this.capabilities(owner);
   }
 
+  async searchCities(owner: Owner, query: string) {
+    const [row] = await this.client().$queryRaw<
+      {
+        result: {
+          outcome: string;
+          cities?: { cityId: number; label: string }[];
+        };
+      }[]
+    >`
+      SELECT ibeseech.discovery_city_search(${owner.accountId}::uuid,${owner.id}::uuid,
+        ${owner.accessDigest}::text,${owner.environment}::text,${query}::text) AS result`;
+    if (row?.result.outcome === 'invalid') throw invalid();
+    if (row?.result.outcome !== 'ok')
+      throw new ApplicationError('FORBIDDEN_OPERATION');
+    return { cities: row.result.cities ?? [] };
+  }
+
+  async savedFilters(
+    owner: Owner,
+    command: ReturnType<typeof parseDiscoverySavedFilter>,
+  ) {
+    const [row] = await this.client().$queryRaw<
+      { result: { outcome: string; filters?: unknown[]; id?: string } }[]
+    >`
+      SELECT ibeseech.discovery_saved_filter_command(${owner.accountId}::uuid,
+        ${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
+        ${command.action}::text,${JSON.stringify(command.input)}::jsonb) AS result`;
+    if (row?.result.outcome === 'invalid') throw invalid();
+    if (row?.result.outcome === 'limit')
+      throw new ApplicationError('RATE_LIMIT_EXCEEDED');
+    if (row?.result.outcome === 'conflict')
+      throw new ApplicationError('CONFLICT');
+    if (row?.result.outcome !== 'ok')
+      throw new ApplicationError('FORBIDDEN_OPERATION');
+    return { filters: row.result.filters ?? [], id: row.result.id ?? null };
+  }
+
   async query(owner: Owner, input: QueryInput) {
     const filterHash = createHash('sha256')
       .update(canonicalFilters(input.filters))
@@ -270,6 +352,7 @@ export class DiscoveryService {
       throw new ApplicationError('RATE_LIMIT_EXCEEDED');
     if (
       result?.outcome !== 'ok' ||
+      typeof result.revision !== 'number' ||
       !Number.isInteger(result.revision) ||
       !Array.isArray(result.items)
     )

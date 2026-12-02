@@ -23,10 +23,12 @@ class DiscoveryContractTest {
         val json = Json { ignoreUnknownKeys = true }
         val capabilities =
             json.decodeFromString<DiscoveryCapabilities>(
-                """{"revision":9,"tier":"gold","locationReady":true,"selectedLocations":[],"policy":{"paging":{"defaultSize":7,"maxSize":12},"filters":[{"filterId":"relationshipIntentions","enabled":true,"allowedTiers":["gold"],"valueType":"selection","allowedValues":["marriage","exploring"],"selectionLimit":2}],"newSetting":{"enabled":true}}}""",
+                """{"revision":9,"tier":"gold","locationReady":true,"selectedLocations":[],"policy":{"status":"enabled","savedFilters":{"free":0,"gold":3,"platinum":10},"paging":{"defaultSize":7,"maxSize":12},"profile":{"allowedFieldOrder":["nameAge","media","lookingFor"]},"location":{"maxSelected":{"free":0,"gold":1,"platinum":10}},"filters":[{"filterId":"relationshipIntentions","enabled":true,"allowedTiers":["gold"],"valueType":"selection","allowedValues":["marriage","exploring"],"selectionLimit":2}],"newSetting":{"enabled":true}}}""",
             )
         assertEquals(9, capabilities.revision)
         assertEquals(7, capabilities.policy.paging.defaultSize)
+        assertEquals(listOf("nameAge", "media", "lookingFor"), capabilities.policy.profile.allowedFieldOrder)
+        assertEquals(1, capabilities.policy.location.maxSelected["gold"])
         assertEquals(
             listOf("marriage", "exploring"),
             capabilities.policy.filters
@@ -35,11 +37,19 @@ class DiscoveryContractTest {
         )
         val page =
             json.decodeFromString<DiscoveryPage>(
-                """{"revision":9,"nextCursor":null,"items":[{"id":"11111111-1111-1111-1111-111111111111","firstName":"Sam","age":28,"media":[],"identityVerified":false}]}""",
+                """{"revision":9,"nextCursor":null,"items":[{"id":"11111111-1111-1111-1111-111111111111","firstName":"Sam","age":28,"media":[],"commonGround":{"interests":["music"]},"identityVerified":false}]}""",
             )
         assertEquals("Sam", page.items.single().firstName)
         assertNull(page.items.single().location)
         assertNull(page.items.single().distanceWithinMiles)
+        assertEquals(
+            "music",
+            page.items
+                .single()
+                .commonGround["interests"]
+                ?.toString()
+                ?.trim('[', ']', '"'),
+        )
     }
 
     @Test
@@ -66,5 +76,31 @@ class DiscoveryContractTest {
         val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
         val page = api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = mapOf("datingCategory" to JsonPrimitive("woman"))))
         assertTrue(page.items.isEmpty())
+    }
+
+    @Test
+    fun remoteMediaGrantCarriesSelectedDiscoveryLocation() {
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    assertEquals("/auth/discovery/media", request.url.encodedPath)
+                    val body = okio.Buffer().also { request.body?.writeTo(it) }.readUtf8()
+                    assertTrue(body.contains("\"selectedSlot\":2"))
+                    Response
+                        .Builder()
+                        .request(request)
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(
+                            """{"url":"https://fixture.example.test/video","expiresInSeconds":60}"""
+                                .toResponseBody("application/json".toMediaType()),
+                        ).build()
+                }.build()
+        val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
+        val grant = api.discoveryMediaGrant("synthetic-access", "member", "media", 2)
+        assertEquals(60, grant.expiresInSeconds)
     }
 }

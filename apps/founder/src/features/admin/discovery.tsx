@@ -505,6 +505,17 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
       >
         <section className="admin-surface">
           <h2>Page and location limits</h2>
+          <Checkbox
+            checked={settings.status === 'enabled'}
+            disabled={!state.canEdit}
+            onChange={(event) =>
+              change((draft) => {
+                draft.status = event.target.checked ? 'enabled' : 'disabled';
+              })
+            }
+          >
+            Discovery available
+          </Checkbox>
           <div className="discovery-control-grid">
             {(['defaultSize', 'maxSize'] as const).map((key) => (
               <label key={key}>
@@ -560,6 +571,31 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                       draft.savedFilters[tier] = number(
                         event.target.value,
                         draft.savedFilters[tier],
+                      );
+                    })
+                  }
+                />
+              </label>
+            ))}
+            {(
+              [
+                ['windowSeconds', 'Request window (seconds)'],
+                ['maxRequests', 'Requests per window'],
+                ['maxLocationChanges', 'Location changes per window'],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key}>
+                {label}
+                <TextInput
+                  type="number"
+                  min={1}
+                  value={settings.queryBudget[key]}
+                  disabled={!state.canEdit}
+                  onChange={(event) =>
+                    change((draft) => {
+                      draft.queryBudget[key] = number(
+                        event.target.value,
+                        draft.queryBudget[key] ?? 1,
                       );
                     })
                   }

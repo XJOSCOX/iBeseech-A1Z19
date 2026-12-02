@@ -391,6 +391,7 @@ export async function verifyAdminScreens(page, origin) {
     ['/audit-logs', 'Audit history', 'Audit events'],
     ['/configuration', 'Registration settings', 'Member capacity'],
     ['/onboarding', 'Onboarding', 'About questions'],
+    ['/discovery', 'Discovery Management', 'Published revision 1'],
     ['/account', 'Account and security', 'Staff profile'],
     ['/settings', 'Appearance', 'Display preferences'],
   ]) {
@@ -412,6 +413,16 @@ export async function verifyAdminScreens(page, origin) {
         .getByRole('tabpanel', { name: 'Preferences' })
         .getByLabel('Default (mi)')
         .waitFor();
+    }
+    if (path === '/discovery') {
+      await page.getByText('No saved draft').waitFor();
+      const tabs = page.getByRole('tablist', { name: 'Discovery settings' });
+      await tabs.getByRole('tab', { name: 'Filters' }).click();
+      await page
+        .getByRole('heading', { name: 'Available search filters' })
+        .waitFor();
+      await tabs.getByRole('tab', { name: 'Operations' }).click();
+      await page.getByText('Discovery available').waitFor();
     }
     if (path === '/account') {
       const tabs = page.getByRole('tablist', { name: 'Account sections' });

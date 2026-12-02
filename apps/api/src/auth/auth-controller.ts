@@ -13,8 +13,10 @@ import type { EnvironmentInput } from '@ibeseech/configuration/server';
 import { setTimeout as wait } from 'node:timers/promises';
 import { ApplicationError } from '../common/errors/application-error.js';
 import {
+  parseDiscoveryCitySearch,
   parseDiscoveryMedia,
   parseDiscoveryQuery,
+  parseDiscoverySavedFilter,
   parseSelectedLocations,
   type DiscoveryService,
 } from '../discovery/discovery-service.js';
@@ -476,6 +478,56 @@ export class AuthController {
         return this.options.discovery.setLocations(
           owner,
           parseSelectedLocations(body),
+        );
+      },
+      true,
+    );
+  }
+
+  @Post('discovery/cities')
+  @HttpCode(200)
+  discoveryCities(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'discovery',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('discovery', 'identity', owner.accountId);
+        if (!this.options.discovery)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.discovery.searchCities(
+          owner,
+          parseDiscoveryCitySearch(body),
+        );
+      },
+      true,
+    );
+  }
+
+  @Post('discovery/saved-filters')
+  @HttpCode(200)
+  discoverySavedFilters(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'discovery',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('discovery', 'identity', owner.accountId);
+        if (!this.options.discovery)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.discovery.savedFilters(
+          owner,
+          parseDiscoverySavedFilter(body),
         );
       },
       true,

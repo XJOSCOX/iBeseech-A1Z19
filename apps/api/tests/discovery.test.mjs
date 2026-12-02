@@ -3,7 +3,9 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import {
   DiscoveryService,
+  parseDiscoveryCitySearch,
   parseDiscoveryQuery,
+  parseDiscoverySavedFilter,
   parseSelectedLocations,
 } from '../dist/discovery/discovery-service.js';
 
@@ -35,6 +37,33 @@ test('discovery request validation rejects arbitrary fields and locations', () =
       operationId: owner.id,
       cityIds: [123],
     },
+  );
+  assert.equal(parseDiscoveryCitySearch({ query: '  Austin  ' }), 'Austin');
+  assert.throws(() => parseDiscoveryCitySearch({ query: '%' }));
+  assert.throws(() =>
+    parseDiscoveryCitySearch({ query: 'Austin', latitude: 30 }),
+  );
+  assert.deepEqual(parseDiscoverySavedFilter({ action: 'list' }), {
+    action: 'list',
+    input: {},
+  });
+  assert.throws(() =>
+    parseDiscoverySavedFilter({
+      action: 'save',
+      id: owner.id,
+      label: 'Home',
+      filters: {},
+      tier: 'gold',
+    }),
+  );
+  assert.deepEqual(
+    parseDiscoverySavedFilter({
+      action: 'save',
+      id: owner.id,
+      label: ' Home ',
+      filters: {},
+    }),
+    { action: 'save', input: { id: owner.id, label: 'Home', filters: {} } },
   );
 });
 

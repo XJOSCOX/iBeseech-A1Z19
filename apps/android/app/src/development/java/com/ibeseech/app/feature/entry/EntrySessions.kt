@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import java.io.File
 import java.io.IOException
 import java.security.GeneralSecurityException
@@ -209,6 +210,21 @@ internal class EntrySessions(
     suspend fun discoveryCapabilities(expectedSessionId: String): DiscoveryCapabilities =
         onboardingAccess(expectedSessionId) { access -> api.discoveryCapabilities(access) }
 
+    suspend fun discoveryCities(
+        expectedSessionId: String,
+        query: String,
+    ): DiscoveryCityResults = onboardingAccess(expectedSessionId) { access -> api.discoveryCities(access, query) }
+
+    suspend fun discoveryLocations(
+        expectedSessionId: String,
+        change: DiscoveryLocationChange,
+    ): DiscoveryCapabilities = onboardingAccess(expectedSessionId) { access -> api.discoveryLocations(access, change) }
+
+    suspend fun discoverySavedFilters(
+        expectedSessionId: String,
+        command: JsonObject,
+    ): DiscoverySavedFilters = onboardingAccess(expectedSessionId) { access -> api.discoverySavedFilters(access, command) }
+
     suspend fun discoveryQuery(
         expectedSessionId: String,
         query: DiscoveryQuery,
@@ -218,7 +234,18 @@ internal class EntrySessions(
         expectedSessionId: String,
         memberId: String,
         mediaId: String,
-    ): ByteArray? = onboardingAccess(expectedSessionId) { access -> api.discoveryPhoto(access, memberId, mediaId) }
+        selectedSlot: Int?,
+    ): ByteArray? = onboardingAccess(expectedSessionId) { access -> api.discoveryPhoto(access, memberId, mediaId, selectedSlot) }
+
+    suspend fun discoveryMediaGrant(
+        expectedSessionId: String,
+        memberId: String,
+        mediaId: String,
+        selectedSlot: Int?,
+    ): DiscoveryPhotoGrant =
+        onboardingAccess(expectedSessionId) { access ->
+            api.discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
+        }
 
     private suspend fun <T> onboardingAccess(
         expectedSessionId: String,

@@ -11,4 +11,20 @@
     <string name="discovery_about">About me</string>
     <string name="discovery_looking">Looking for</string>
     <string name="discovery_within">Within %1$d miles</string>
+    <string name="discovery_verified">Verified</string>
+    <string name="discovery_common_ground">In common</string>
+    <string name="discovery_unavailable">Discovery is temporarily unavailable.</string>
+    <string name="discovery_places">Places</string>
+    <string name="discovery_places_help">Search a supported city for discovery. Your device location stays unchanged.</string>
+    <string name="discovery_city_search">Search cities</string>
+    <string name="discovery_city_error">City search failed. Try again.</string>
+    <string name="discovery_nearby">Nearby</string>
+    <string name="discovery_cancel">Cancel</string>
+    <string name="discovery_photo_next">Next photo</string>
+    <string name="discovery_saved">Saved filters</string>
+    <string name="discovery_filter_name">Filter name</string>
+    <string name="discovery_save_filter">Save current filters</string>
+    <string name="discovery_saved_error">Could not update saved filters. Try again.</string>
+    <string name="discovery_delete_filter">Delete</string>
+    <string name="discovery_done">Done</string>
 </resources>

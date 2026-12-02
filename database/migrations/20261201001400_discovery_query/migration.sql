@@ -23,10 +23,19 @@ CREATE TABLE ibeseech.discovery_query_budget (
   requests integer NOT NULL CHECK (requests>0),
   PRIMARY KEY (account_id,window_start)
 );
+CREATE TABLE ibeseech.discovery_saved_filters (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  profile_id uuid NOT NULL REFERENCES ibeseech.member_profiles(id) ON DELETE RESTRICT,
+  label text NOT NULL CHECK (char_length(label) BETWEEN 1 AND 40 AND label !~ '[[:cntrl:]]'),
+  filters jsonb NOT NULL CHECK (jsonb_typeof(filters)='object' AND octet_length(filters::text)<=4096),
+  created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  updated_at timestamptz NOT NULL DEFAULT statement_timestamp()
+);
+CREATE UNIQUE INDEX discovery_saved_filter_name ON ibeseech.discovery_saved_filters(profile_id,lower(label));
 DO $access$
 DECLARE relation text;
 BEGIN
-  FOREACH relation IN ARRAY ARRAY['discovery_blocks','discovery_query_budget'] LOOP
+  FOREACH relation IN ARRAY ARRAY['discovery_blocks','discovery_query_budget','discovery_saved_filters'] LOOP
     EXECUTE format('ALTER TABLE ibeseech.%I ENABLE ROW LEVEL SECURITY',relation);
     EXECUTE format('ALTER TABLE ibeseech.%I FORCE ROW LEVEL SECURITY',relation);
     EXECUTE format('REVOKE ALL ON ibeseech.%I FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime',relation);
@@ -145,6 +154,73 @@ BEGIN
 END
 $$;
 
+CREATE FUNCTION ibeseech.discovery_saved_filter_command(
+  owner_id uuid, session_id uuid, verified_digest text, request_environment text,
+  action text, input jsonb
+) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path=pg_catalog,pg_temp AS $$
+DECLARE
+  profile uuid;
+  tier text;
+  policy jsonb;
+  maximum integer;
+  filter_id uuid;
+  result_id uuid;
+  title text;
+  denied constant jsonb := '{"outcome":"denied"}';
+BEGIN
+  IF request_environment NOT IN ('local','development') OR action NOT IN ('list','save','delete')
+    OR jsonb_typeof(input)<>'object' OR octet_length(input::text)>5000
+    THEN RETURN '{"outcome":"invalid"}'; END IF;
+  PERFORM ibeseech.lock_session_account(owner_id);
+  IF NOT EXISTS (
+    SELECT FROM ibeseech.account_sessions s
+    JOIN ibeseech.provider_identities i ON i.id=s.identity_id AND i.account_id=s.account_id
+    CROSS JOIN LATERAL ibeseech.password_account_routing(request_environment,i.issuer,i.subject) r
+    WHERE s.id=session_id AND s.account_id=owner_id AND r.account_id=owner_id
+      AND r.routing IN ('dashboard_ready','member_eligible') AND s.environment=request_environment
+      AND s.state='ACTIVE' AND s.access_digest=verified_digest
+      AND least(s.expires_at,s.idle_deadline,s.absolute_deadline)>statement_timestamp()
+      AND (s.refresh_until IS NULL OR s.refresh_until>statement_timestamp())
+  ) THEN RETURN denied; END IF;
+  SELECT id INTO profile FROM ibeseech.member_profiles WHERE account_id=owner_id;
+  IF profile IS NULL THEN RETURN denied; END IF;
+  policy:=ibeseech.discovery_policy(ibeseech.discovery_policy_current());
+  tier:=ibeseech.discovery_tier(owner_id,request_environment);
+  maximum:=(policy #>> ARRAY['savedFilters',tier])::integer;
+  IF action='list' THEN
+    RETURN jsonb_build_object('outcome','ok','filters',coalesce((
+      SELECT jsonb_agg(jsonb_build_object('id',f.id,'label',f.label,'filters',f.filters,
+        'active',ibeseech.discovery_filters_valid(f.filters,tier,policy)) ORDER BY f.created_at DESC)
+      FROM ibeseech.discovery_saved_filters f WHERE f.profile_id=profile),'[]'::jsonb));
+  END IF;
+  filter_id:=(input->>'id')::uuid;
+  IF action='delete' THEN
+    DELETE FROM ibeseech.discovery_saved_filters WHERE id=filter_id AND profile_id=profile;
+    RETURN CASE WHEN FOUND THEN '{"outcome":"ok"}'::jsonb ELSE denied END;
+  END IF;
+  title:=btrim(input->>'label');
+  IF filter_id IS NULL OR title IS NULL OR char_length(title) NOT BETWEEN 1 AND 40
+    OR title ~ '[[:cntrl:]]' OR maximum IS NULL OR maximum<1
+    OR NOT ibeseech.discovery_filters_valid(input->'filters',tier,policy)
+    THEN RETURN '{"outcome":"invalid"}'; END IF;
+  IF NOT EXISTS (SELECT FROM ibeseech.discovery_saved_filters WHERE id=filter_id AND profile_id=profile)
+    AND (SELECT count(*) FROM ibeseech.discovery_saved_filters WHERE profile_id=profile)>=maximum
+    THEN RETURN '{"outcome":"limit"}'; END IF;
+  INSERT INTO ibeseech.discovery_saved_filters(id,profile_id,label,filters)
+    VALUES(filter_id,profile,title,input->'filters')
+    ON CONFLICT (id) DO UPDATE SET label=excluded.label,filters=excluded.filters,
+      updated_at=statement_timestamp()
+      WHERE discovery_saved_filters.profile_id=profile
+    RETURNING id INTO result_id;
+  IF result_id IS NULL THEN RETURN denied; END IF;
+  RETURN jsonb_build_object('outcome','ok','id',result_id);
+EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range
+  THEN RETURN '{"outcome":"invalid"}';
+  WHEN unique_violation THEN RETURN '{"outcome":"conflict"}';
+END
+$$;
+
 -- Public badges and the Level 2 filter require the real verification issuer.
 -- Restricted Development attestations satisfy only the private Level 1 gate.
 CREATE FUNCTION ibeseech.discovery_public_verified(member_id uuid, env text)
@@ -186,6 +262,8 @@ BEGIN
     THEN RETURN '{"outcome":"invalid"}'; END IF;
   IF expected_policy_revision IS NOT NULL AND expected_policy_revision<>policy_revision
     THEN RETURN '{"outcome":"conflict"}'; END IF;
+  IF policy->>'status' IS DISTINCT FROM 'enabled'
+    THEN RETURN '{"outcome":"unavailable"}'; END IF;
   PERFORM ibeseech.lock_session_account(viewer_id);
   IF NOT EXISTS (
     SELECT FROM ibeseech.account_sessions s
@@ -397,6 +475,7 @@ REVOKE ALL ON FUNCTION ibeseech.discovery_csv(text),ibeseech.discovery_jaccard(t
   ibeseech.discovery_preference_accepts(text,text),ibeseech.discovery_age(text),
   ibeseech.discovery_filter_match(text,jsonb,jsonb,text[],integer,double precision,integer,boolean),
   ibeseech.discovery_filters_valid(jsonb,text,jsonb),
+  ibeseech.discovery_saved_filter_command(uuid,uuid,text,text,text,jsonb),
   ibeseech.discovery_public_verified(uuid,text),
   ibeseech.discovery_capabilities(uuid,uuid,text,text),
   ibeseech.discovery_media_authorize(uuid,uuid,text,text,uuid,uuid,integer),
@@ -407,5 +486,7 @@ GRANT EXECUTE ON FUNCTION ibeseech.discovery_query(uuid,uuid,text,text,jsonb,int
 GRANT EXECUTE ON FUNCTION ibeseech.discovery_capabilities(uuid,uuid,text,text)
   TO ibeseech_runtime;
 GRANT EXECUTE ON FUNCTION ibeseech.discovery_media_authorize(uuid,uuid,text,text,uuid,uuid,integer)
+  TO ibeseech_runtime;
+GRANT EXECUTE ON FUNCTION ibeseech.discovery_saved_filter_command(uuid,uuid,text,text,text,jsonb)
   TO ibeseech_runtime;
 COMMIT;

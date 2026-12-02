@@ -193,6 +193,21 @@ internal interface EntryAuthApi {
 
     fun discoveryCapabilities(access: String): DiscoveryCapabilities = throw AuthException(AuthFailure.Unavailable)
 
+    fun discoveryCities(
+        access: String,
+        query: String,
+    ): DiscoveryCityResults = throw AuthException(AuthFailure.Unavailable)
+
+    fun discoveryLocations(
+        access: String,
+        change: DiscoveryLocationChange,
+    ): DiscoveryCapabilities = throw AuthException(AuthFailure.Unavailable)
+
+    fun discoverySavedFilters(
+        access: String,
+        command: JsonObject,
+    ): DiscoverySavedFilters = throw AuthException(AuthFailure.Unavailable)
+
     fun discoveryQuery(
         access: String,
         query: DiscoveryQuery,
@@ -202,7 +217,15 @@ internal interface EntryAuthApi {
         access: String,
         memberId: String,
         mediaId: String,
+        selectedSlot: Int?,
     ): ByteArray? = throw AuthException(AuthFailure.Unavailable)
+
+    fun discoveryMediaGrant(
+        access: String,
+        memberId: String,
+        mediaId: String,
+        selectedSlot: Int?,
+    ): DiscoveryPhotoGrant = throw AuthException(AuthFailure.Unavailable)
 
     fun saveOnboarding(
         access: String,
@@ -313,6 +336,21 @@ internal class HttpEntryAuthApi(
 
     override fun discoveryCapabilities(access: String): DiscoveryCapabilities = decode(request("discovery/capabilities", access = access))
 
+    override fun discoveryCities(
+        access: String,
+        query: String,
+    ): DiscoveryCityResults = decode(request("discovery/cities", body = json.encodeToString(DiscoveryCitySearch(query)), access = access))
+
+    override fun discoveryLocations(
+        access: String,
+        change: DiscoveryLocationChange,
+    ): DiscoveryCapabilities = decode(request("discovery/locations", body = json.encodeToString(change), access = access))
+
+    override fun discoverySavedFilters(
+        access: String,
+        command: JsonObject,
+    ): DiscoverySavedFilters = decode(request("discovery/saved-filters", body = json.encodeToString(command), access = access))
+
     override fun discoveryQuery(
         access: String,
         query: DiscoveryQuery,
@@ -322,13 +360,10 @@ internal class HttpEntryAuthApi(
         access: String,
         memberId: String,
         mediaId: String,
+        selectedSlot: Int?,
     ): ByteArray? {
-        val grant =
-            decode<DiscoveryPhotoGrant>(
-                request("discovery/media", json.encodeToString(DiscoveryPhotoRequest(memberId, mediaId)), access),
-            )
+        val grant = discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
         val url = runCatching { grant.url.toHttpUrl() }.getOrNull() ?: throw AuthException(AuthFailure.Invalid)
-        if (url.scheme != "https" || grant.expiresInSeconds !in 1..120) throw AuthException(AuthFailure.Invalid)
         return try {
             client
                 .newCall(
@@ -356,6 +391,21 @@ internal class HttpEntryAuthApi(
         } catch (_: IOException) {
             null
         }
+    }
+
+    override fun discoveryMediaGrant(
+        access: String,
+        memberId: String,
+        mediaId: String,
+        selectedSlot: Int?,
+    ): DiscoveryPhotoGrant {
+        val grant =
+            decode<DiscoveryPhotoGrant>(
+                request("discovery/media", json.encodeToString(DiscoveryPhotoRequest(memberId, mediaId, selectedSlot)), access),
+            )
+        val url = runCatching { grant.url.toHttpUrl() }.getOrNull() ?: throw AuthException(AuthFailure.Invalid)
+        if (url.scheme != "https" || grant.expiresInSeconds !in 1..120) throw AuthException(AuthFailure.Invalid)
+        return grant
     }
 
     override fun saveOnboarding(

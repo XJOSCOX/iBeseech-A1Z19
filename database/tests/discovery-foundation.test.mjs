@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import process from 'node:process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -284,6 +284,15 @@ test(
           ),
           't',
         );
+        assert.equal(
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_runtime;
+          SELECT ibeseech.discovery_city_search('${memberId}',gen_random_uuid(),
+            'invalid','local','Austin')->>'outcome';`,
+          ),
+          'denied',
+        );
         const queryMigration = '20261201001400_discovery_query';
         if (names.includes(queryMigration)) {
           psql(
@@ -303,6 +312,24 @@ test(
               SELECT cardinality(ibeseech.discovery_policy_errors(ibeseech.discovery_policy(1)));`,
               ),
               '0',
+            );
+            assert.equal(
+              psql(
+                'p7_discovery_fixture',
+                `SET ROLE ibeseech_migrator;
+              SELECT cardinality(ibeseech.discovery_policy_errors(jsonb_set(
+                ibeseech.discovery_policy(1),'{status}','"disabled"'::jsonb)));`,
+              ),
+              '0',
+            );
+            assert.equal(
+              psql(
+                'p7_discovery_fixture',
+                `SET ROLE ibeseech_migrator;
+              SELECT ibeseech.discovery_policy_errors(jsonb_set(ibeseech.discovery_policy(1),
+                '{queryBudget,maxRequests}','1001'::jsonb)) @> ARRAY['queryBudget'];`,
+              ),
+              't',
             );
             assert.equal(
               psql(
@@ -495,6 +522,44 @@ test(
               verified_only,paused,shown,last_operation)
               SELECT id,1,1,'standard',false,false,ARRAY['city','approximateDistance'],gen_random_uuid()
               FROM ibeseech.member_profiles WHERE account_id='${otherId}';`,
+          );
+          const savedId = randomUUID();
+          const savedCommand = (action, input) =>
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+              SELECT ibeseech.discovery_saved_filter_command('${memberId}',
+                '${fixtureSession}','v1.'||repeat('1',64),'local','${action}',
+                '${JSON.stringify(input)}'::jsonb)->>'outcome';`,
+            );
+          assert.equal(
+            savedCommand('save', {
+              id: savedId,
+              label: 'Nearby',
+              filters: { datingCategory: 'woman' },
+            }),
+            'ok',
+          );
+          assert.equal(savedCommand('list', {}), 'ok');
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+              SELECT jsonb_array_length(ibeseech.discovery_saved_filter_command('${memberId}',
+                '${fixtureSession}','v1.'||repeat('1',64),'local','list','{}'::jsonb)->'filters');`,
+            ),
+            '1',
+          );
+          assert.equal(savedCommand('delete', { id: savedId }), 'ok');
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_staff_runtime;
+              SELECT has_table_privilege(current_user,'ibeseech.discovery_saved_filters','SELECT')
+                OR has_function_privilege(current_user,
+                'ibeseech.discovery_saved_filter_command(uuid,uuid,text,text,text,jsonb)','EXECUTE');`,
+            ),
+            'f',
           );
           assert.equal(queryCount({ interests: 'music' }), '0');
           assert.equal(queryCount({}), '1');

@@ -11,4 +11,20 @@
     <string name="discovery_about">Ã€ propos de moi</string>
     <string name="discovery_looking">Je recherche</string>
     <string name="discovery_within">Ã€ moins de %1$d miles</string>
+    <string name="discovery_verified">Vérifié</string>
+    <string name="discovery_common_ground">En commun</string>
+    <string name="discovery_unavailable">Découverte temporairement indisponible.</string>
+    <string name="discovery_places">Lieux</string>
+    <string name="discovery_places_help">Recherchez une ville pour la découverte. Votre position reste inchangée.</string>
+    <string name="discovery_city_search">Rechercher une ville</string>
+    <string name="discovery_city_error">Recherche impossible. Réessayez.</string>
+    <string name="discovery_nearby">À proximité</string>
+    <string name="discovery_cancel">Annuler</string>
+    <string name="discovery_photo_next">Photo suivante</string>
+    <string name="discovery_saved">Filtres enregistrés</string>
+    <string name="discovery_filter_name">Nom du filtre</string>
+    <string name="discovery_save_filter">Enregistrer les filtres actuels</string>
+    <string name="discovery_saved_error">Impossible de mettre à jour les filtres enregistrés.</string>
+    <string name="discovery_delete_filter">Supprimer</string>
+    <string name="discovery_done">Terminé</string>
 </resources>

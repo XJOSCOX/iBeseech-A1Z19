@@ -147,6 +147,48 @@ BEGIN
 END
 $$;
 
+CREATE INDEX discovery_city_label_prefix ON ibeseech.location_city_reference
+  (lower(label) text_pattern_ops);
+
+CREATE FUNCTION ibeseech.discovery_city_search(
+  owner_id uuid, session_id uuid, verified_digest text, request_environment text,
+  search_text text
+) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path=pg_catalog,pg_temp AS $$
+DECLARE
+  found jsonb;
+BEGIN
+  IF request_environment NOT IN ('local','development') OR search_text IS NULL
+    OR char_length(btrim(search_text)) NOT BETWEEN 2 AND 80
+    OR search_text ~ '[[:cntrl:]]' OR position('%' IN search_text)>0
+    OR position('_' IN search_text)>0 OR position(chr(92) IN search_text)>0
+    THEN RETURN '{"outcome":"invalid"}'; END IF;
+  IF NOT EXISTS (
+    SELECT FROM ibeseech.account_sessions s
+    JOIN ibeseech.provider_identities i ON i.id=s.identity_id AND i.account_id=s.account_id
+    CROSS JOIN LATERAL ibeseech.password_account_routing(request_environment,i.issuer,i.subject) r
+    WHERE s.id=session_id AND s.account_id=owner_id AND r.account_id=owner_id
+      AND r.routing IN ('dashboard_ready','member_eligible') AND s.environment=request_environment
+      AND s.state='ACTIVE' AND s.access_digest=verified_digest
+      AND least(s.expires_at,s.idle_deadline,s.absolute_deadline)>statement_timestamp()
+      AND (s.refresh_until IS NULL OR s.refresh_until>statement_timestamp())
+  ) OR NOT ibeseech.discovery_member_eligible(owner_id,request_environment)
+    OR ibeseech.discovery_tier(owner_id,request_environment)='free'
+    THEN RETURN '{"outcome":"denied"}'; END IF;
+  SELECT coalesce(jsonb_agg(jsonb_build_object('cityId',city_id,'label',label)
+    ORDER BY label),'[]'::jsonb) INTO found FROM (
+    SELECT c.geoname_id city_id,c.label
+    FROM ibeseech.location_city_reference c
+    JOIN ibeseech.location_catalog catalog ON catalog.version=c.version AND catalog.active
+    JOIN ibeseech.location_market_reference market
+      ON (market.version,market.market_code)=(c.version,c.market_code)
+    WHERE lower(c.label) LIKE lower(btrim(search_text))||'%'
+    ORDER BY c.label,c.geoname_id LIMIT 20
+  ) matching;
+  RETURN jsonb_build_object('outcome','ok','cities',found);
+END
+$$;
+
 -- Internal only: the public query function in T004 will recheck session and
 -- eligibility, then call this without disclosing points or exact metres.
 CREATE FUNCTION ibeseech.discovery_proximity(
@@ -223,5 +265,9 @@ REVOKE ALL ON FUNCTION ibeseech.discovery_location_set(uuid,uuid,text,text,uuid,
   ibeseech.discovery_disclosed_band(uuid,uuid,double precision,boolean,boolean)
   FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime;
 GRANT EXECUTE ON FUNCTION ibeseech.discovery_location_set(uuid,uuid,text,text,uuid,jsonb)
+  TO ibeseech_runtime;
+REVOKE ALL ON FUNCTION ibeseech.discovery_city_search(uuid,uuid,text,text,text)
+  FROM PUBLIC,ibeseech_staff_runtime;
+GRANT EXECUTE ON FUNCTION ibeseech.discovery_city_search(uuid,uuid,text,text,text)
   TO ibeseech_runtime;
 COMMIT;

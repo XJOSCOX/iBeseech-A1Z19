@@ -43,9 +43,10 @@ BEGIN
   IF proposed IS NULL OR jsonb_typeof(proposed)<>'object'
     OR octet_length(proposed::text)>30000 THEN RETURN ARRAY['settings']; END IF;
   IF NOT ibeseech.discovery_same_keys(proposed,baseline)
-    OR proposed->>'status' IS DISTINCT FROM 'enabled'
+    OR (proposed->>'status' IS DISTINCT FROM 'enabled'
+      AND proposed->>'status' IS DISTINCT FROM 'disabled')
     OR proposed->'algorithmVersion' IS DISTINCT FROM baseline->'algorithmVersion'
-    OR proposed->'queryBudget' IS DISTINCT FROM baseline->'queryBudget'
+    OR NOT ibeseech.discovery_same_keys(proposed->'queryBudget',baseline->'queryBudget')
     OR NOT ibeseech.discovery_same_keys(proposed->'ranking',baseline->'ranking')
     OR NOT ibeseech.discovery_same_keys(proposed->'distance',baseline->'distance')
     OR NOT ibeseech.discovery_same_keys(proposed->'paging',baseline->'paging')
@@ -64,6 +65,8 @@ BEGIN
         THEN errors:=array_append(errors,'ranking'); EXIT; END IF;
     END LOOP;
     IF (SELECT sum(value::integer) FROM jsonb_each_text(weights))<>100
+      THEN errors:=array_append(errors,'ranking'); END IF;
+    IF coalesce((weights->>'fairExposure')::integer,0)<1
       THEN errors:=array_append(errors,'ranking'); END IF;
   END IF;
   IF jsonb_typeof(proposed #> '{distance,bandsMiles}') IS DISTINCT FROM 'array'
@@ -99,6 +102,16 @@ BEGIN
     OR (proposed #>> '{fairExposure,windowHours}')::integer NOT BETWEEN 1 AND 168
     OR (proposed #>> '{fairExposure,perCandidateCap}')::integer NOT BETWEEN 1 AND 20
     THEN errors:=array_append(errors,'fairExposure'); END IF;
+  IF proposed #>> '{queryBudget,windowSeconds}' IS NULL
+    OR proposed #>> '{queryBudget,maxRequests}' IS NULL
+    OR proposed #>> '{queryBudget,maxLocationChanges}' IS NULL
+    OR proposed #>> '{queryBudget,windowSeconds}' !~ '^[0-9]{2,4}$'
+    OR proposed #>> '{queryBudget,maxRequests}' !~ '^[0-9]{1,4}$'
+    OR proposed #>> '{queryBudget,maxLocationChanges}' !~ '^[0-9]{1,2}$'
+    OR (proposed #>> '{queryBudget,windowSeconds}')::integer NOT BETWEEN 30 AND 3600
+    OR (proposed #>> '{queryBudget,maxRequests}')::integer NOT BETWEEN 1 AND 1000
+    OR (proposed #>> '{queryBudget,maxLocationChanges}')::integer NOT BETWEEN 1 AND 20
+    THEN errors:=array_append(errors,'queryBudget'); END IF;
   IF proposed #>> '{location,maxSelected,free}' IS DISTINCT FROM '0'
     OR proposed #>> '{location,maxSelected,gold}' IS DISTINCT FROM '1'
     OR proposed #>> '{location,maxSelected,platinum}' IS NULL

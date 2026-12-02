@@ -11,4 +11,20 @@
     <string name="discovery_about">Over mij</string>
     <string name="discovery_looking">Ik zoek</string>
     <string name="discovery_within">Binnen %1$d mijl</string>
+    <string name="discovery_verified">Geverifieerd</string>
+    <string name="discovery_common_ground">Gemeenschappelijk</string>
+    <string name="discovery_unavailable">Ontdekken is tijdelijk niet beschikbaar.</string>
+    <string name="discovery_places">Plaatsen</string>
+    <string name="discovery_places_help">Zoek een stad om te ontdekken. Je locatie blijft hetzelfde.</string>
+    <string name="discovery_city_search">Steden zoeken</string>
+    <string name="discovery_city_error">Zoeken mislukt. Probeer opnieuw.</string>
+    <string name="discovery_nearby">Dichtbij</string>
+    <string name="discovery_cancel">Annuleren</string>
+    <string name="discovery_photo_next">Volgende foto</string>
+    <string name="discovery_saved">Opgeslagen filters</string>
+    <string name="discovery_filter_name">Filternaam</string>
+    <string name="discovery_save_filter">Huidige filters opslaan</string>
+    <string name="discovery_saved_error">Opgeslagen filters konden niet worden bijgewerkt.</string>
+    <string name="discovery_delete_filter">Verwijderen</string>
+    <string name="discovery_done">Gereed</string>
 </resources>

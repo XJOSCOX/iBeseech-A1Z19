@@ -1,10 +1,14 @@
 package com.ibeseech.app.feature.entry
 
 import android.graphics.BitmapFactory
+import android.net.Uri
+import android.widget.MediaController
+import android.widget.VideoView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +42,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
@@ -49,9 +54,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.UUID
 
 @Serializable
 internal data class DiscoveryFilter(
@@ -71,8 +78,22 @@ internal data class DiscoveryPaging(
 
 @Serializable
 internal data class DiscoveryPolicy(
+    val status: String,
     val filters: List<DiscoveryFilter>,
     val paging: DiscoveryPaging,
+    val profile: DiscoveryProfileOrder,
+    val location: DiscoveryLocationLimits,
+    val savedFilters: Map<String, Int>,
+)
+
+@Serializable
+internal data class DiscoveryLocationLimits(
+    val maxSelected: Map<String, Int>,
+)
+
+@Serializable
+internal data class DiscoveryProfileOrder(
+    val allowedFieldOrder: List<String>,
 )
 
 @Serializable
@@ -80,6 +101,42 @@ internal data class DiscoverySelectedLocation(
     val slot: Int,
     val cityId: Int,
     val label: String,
+)
+
+@Serializable
+internal data class DiscoveryCity(
+    val cityId: Int,
+    val label: String,
+)
+
+@Serializable
+internal data class DiscoveryCityResults(
+    val cities: List<DiscoveryCity>,
+)
+
+@Serializable
+internal data class DiscoveryCitySearch(
+    val query: String,
+)
+
+@Serializable
+internal data class DiscoveryLocationChange(
+    val operationId: String,
+    val cityIds: List<Int>,
+)
+
+@Serializable
+internal data class DiscoverySavedFilter(
+    val id: String,
+    val label: String,
+    val filters: Map<String, JsonElement>,
+    val active: Boolean,
+)
+
+@Serializable
+internal data class DiscoverySavedFilters(
+    val filters: List<DiscoverySavedFilter> = emptyList(),
+    val id: String? = null,
 )
 
 @Serializable
@@ -118,6 +175,7 @@ internal data class DiscoveryProfile(
     val aboutMe: String? = null,
     val interests: String? = null,
     val lifestyle: JsonObject = JsonObject(emptyMap()),
+    val commonGround: JsonObject = JsonObject(emptyMap()),
     val identityVerified: Boolean = false,
 )
 
@@ -132,6 +190,7 @@ internal data class DiscoveryPage(
 internal data class DiscoveryPhotoRequest(
     val memberId: String,
     val mediaId: String,
+    val selectedSlot: Int? = null,
 )
 
 @Serializable
@@ -153,11 +212,32 @@ internal fun DiscoveryScreen(
     var failure by remember { mutableStateOf<AuthFailure?>(null) }
     var busy by remember { mutableStateOf(false) }
     var filterOpen by remember { mutableStateOf(false) }
+    var savedOpen by remember { mutableStateOf(false) }
+    var savedLabel by remember { mutableStateOf("") }
+    var savedList by remember { mutableStateOf<List<DiscoverySavedFilter>>(emptyList()) }
+    var savedError by remember { mutableStateOf(false) }
+    var locationOpen by remember { mutableStateOf(false) }
+    var cityQuery by remember { mutableStateOf("") }
+    var cityResults by remember { mutableStateOf<List<DiscoveryCity>>(emptyList()) }
+    var selectedCities by remember { mutableStateOf<List<Int>>(emptyList()) }
+    var locationError by remember { mutableStateOf(false) }
     var selectedSlot by remember { mutableStateOf<Int?>(null) }
     var cardIndex by remember { mutableStateOf(0) }
     var detail by remember { mutableStateOf<DiscoveryProfile?>(null) }
     var drag by remember { mutableStateOf(0f) }
     val filters = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
+
+    suspend fun refreshSaved() {
+        try {
+            savedError = false
+            savedList =
+                withContext(Dispatchers.IO) {
+                    sessions.discoverySavedFilters(sessionId, buildJsonObject { put("action", JsonPrimitive("list")) }).filters
+                }
+        } catch (_: AuthException) {
+            savedError = true
+        }
+    }
 
     suspend fun load(cursor: String? = null) {
         busy = true
@@ -165,6 +245,10 @@ internal fun DiscoveryScreen(
         try {
             val current =
                 capabilities ?: withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }.also { capabilities = it }
+            if (current.policy.status != "enabled") {
+                page = DiscoveryPage(current.revision, emptyList(), null)
+                return
+            }
             val result =
                 withContext(Dispatchers.IO) {
                     sessions.discoveryQuery(
@@ -200,25 +284,50 @@ internal fun DiscoveryScreen(
             style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
         )
         capabilities?.let { config ->
+            if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
             if (!config.locationReady) Text(stringResource(R.string.discovery_location_needed))
-            if (searchMode && detail == null) {
+            if (detail == null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FoundationTextButton(stringResource(R.string.discovery_filters), { filterOpen = true })
-                    if (config.selectedLocations.isNotEmpty()) {
+                    if (searchMode) FoundationTextButton(stringResource(R.string.discovery_filters), { filterOpen = true })
+                    if (searchMode && (config.policy.savedFilters[config.tier] ?: 0) > 0) {
+                        FoundationTextButton(stringResource(R.string.discovery_saved), {
+                            savedOpen = true
+                            scope.launch { refreshSaved() }
+                        })
+                    }
+                    if (config.tier != "free") {
                         FoundationTextButton(
-                            config.selectedLocations.firstOrNull { it.slot == selectedSlot }?.label ?: "Nearby",
+                            stringResource(R.string.discovery_places),
                             {
-                                selectedSlot =
-                                    if (selectedSlot ==
-                                        null
-                                    ) {
-                                        config.selectedLocations.first().slot
-                                    } else {
-                                        null
-                                    }
-                                ; scope.launch { load() }
+                                selectedCities = config.selectedLocations.map { it.cityId }
+                                cityResults = emptyList()
+                                cityQuery = ""
+                                locationError = false
+                                locationOpen = true
                             },
                         )
+                    }
+                }
+                if (config.tier != "free" && config.selectedLocations.isNotEmpty()) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selectedSlot == null,
+                            onClick = {
+                                selectedSlot = null
+                                scope.launch { load() }
+                            },
+                            label = { Text(stringResource(R.string.discovery_nearby)) },
+                        )
+                        config.selectedLocations.forEach { selected ->
+                            FilterChip(
+                                selectedSlot == selected.slot,
+                                onClick = {
+                                    selectedSlot = selected.slot
+                                    scope.launch { load() }
+                                },
+                                label = { Text(selected.label) },
+                            )
+                        }
                     }
                 }
             }
@@ -253,7 +362,18 @@ internal fun DiscoveryScreen(
                 } else {
                     Modifier
                 }
-            DiscoveryProfileCard(shown, sessions, sessionId, gesture)
+            DiscoveryProfileCard(
+                shown,
+                capabilities
+                    ?.policy
+                    ?.profile
+                    ?.allowedFieldOrder
+                    .orEmpty(),
+                sessions,
+                sessionId,
+                selectedSlot,
+                gesture,
+            )
             if (detail == null) {
                 val count = page?.items?.size ?: 0
                 if (cardIndex + 1 < count) {
@@ -314,6 +434,161 @@ internal fun DiscoveryScreen(
                     filterOpen = false
                     scope.launch { load() }
                 }) { Text("Clear") }
+            },
+        )
+    }
+    if (savedOpen) {
+        AlertDialog(
+            onDismissRequest = { savedOpen = false },
+            title = { Text(stringResource(R.string.discovery_saved)) },
+            text = {
+                Column(
+                    Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        savedLabel,
+                        { savedLabel = it },
+                        label = { Text(stringResource(R.string.discovery_filter_name)) },
+                    )
+                    TextButton(enabled = savedLabel.trim().isNotEmpty() && filters.isNotEmpty(), onClick = {
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) {
+                                    sessions.discoverySavedFilters(
+                                        sessionId,
+                                        buildJsonObject {
+                                            put("action", JsonPrimitive("save"))
+                                            put("id", JsonPrimitive(UUID.randomUUID().toString()))
+                                            put("label", JsonPrimitive(savedLabel.trim()))
+                                            put("filters", JsonObject(filters.toMap()))
+                                        },
+                                    )
+                                }
+                                savedLabel = ""
+                                refreshSaved()
+                            } catch (_: AuthException) {
+                                savedError = true
+                            }
+                        }
+                    }) { Text(stringResource(R.string.discovery_save_filter)) }
+                    if (savedError) {
+                        Text(
+                            stringResource(R.string.discovery_saved_error),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    savedList.forEach { saved ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(enabled = saved.active, onClick = {
+                                filters.clear()
+                                filters.putAll(saved.filters)
+                                savedOpen = false
+                                scope.launch { load() }
+                            }) { Text(saved.label) }
+                            TextButton(onClick = {
+                                scope.launch {
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            sessions.discoverySavedFilters(
+                                                sessionId,
+                                                buildJsonObject {
+                                                    put("action", JsonPrimitive("delete"))
+                                                    put("id", JsonPrimitive(saved.id))
+                                                },
+                                            )
+                                        }
+                                        refreshSaved()
+                                    } catch (_: AuthException) {
+                                        savedError = true
+                                    }
+                                }
+                            }) { Text(stringResource(R.string.discovery_delete_filter)) }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { savedOpen = false }) { Text(stringResource(R.string.discovery_done)) }
+            },
+        )
+    }
+    if (locationOpen) {
+        val limit =
+            capabilities
+                ?.policy
+                ?.location
+                ?.maxSelected
+                ?.get(capabilities?.tier) ?: 0
+        AlertDialog(
+            onDismissRequest = { locationOpen = false },
+            title = { Text(stringResource(R.string.discovery_places)) },
+            text = {
+                Column(
+                    Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(stringResource(R.string.discovery_places_help))
+                    OutlinedTextField(
+                        cityQuery,
+                        { cityQuery = it },
+                        label = { Text(stringResource(R.string.discovery_city_search)) },
+                    )
+                    TextButton(enabled = cityQuery.trim().length >= 2, onClick = {
+                        scope.launch {
+                            locationError = false
+                            try {
+                                cityResults =
+                                    withContext(Dispatchers.IO) {
+                                        sessions.discoveryCities(sessionId, cityQuery.trim()).cities
+                                    }
+                            } catch (_: AuthException) {
+                                locationError = true
+                            }
+                        }
+                    }) { Text(stringResource(R.string.discovery_city_search)) }
+                    if (locationError) {
+                        Text(
+                            stringResource(R.string.discovery_city_error),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    cityResults.forEach { city ->
+                        FilterChip(selectedCities.contains(city.cityId), onClick = {
+                            selectedCities =
+                                if (selectedCities.contains(city.cityId)) {
+                                    selectedCities - city.cityId
+                                } else if (selectedCities.size < limit) {
+                                    selectedCities + city.cityId
+                                } else {
+                                    selectedCities
+                                }
+                        }, label = { Text(city.label) })
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        try {
+                            capabilities =
+                                withContext(Dispatchers.IO) {
+                                    sessions.discoveryLocations(
+                                        sessionId,
+                                        DiscoveryLocationChange(UUID.randomUUID().toString(), selectedCities),
+                                    )
+                                }
+                            selectedSlot = null
+                            locationOpen = false
+                            load()
+                        } catch (_: AuthException) {
+                            locationError = true
+                        }
+                    }
+                }) { Text(stringResource(R.string.discovery_apply)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { locationOpen = false }) { Text(stringResource(R.string.discovery_cancel)) }
             },
         )
     }
@@ -420,47 +695,139 @@ private fun DiscoveryFilterEditor(
 @Composable
 private fun DiscoveryProfileCard(
     person: DiscoveryProfile,
+    order: List<String>,
     sessions: EntrySessions,
     sessionId: String,
+    selectedSlot: Int?,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxWidth(), tonalElevation = 2.dp) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            person.media.firstOrNull { it.kind == "photo" }?.let { photo ->
-                val bitmap by produceState<android.graphics.Bitmap?>(null, person.id, photo.id) {
-                    value =
-                        runCatching {
-                            withContext(Dispatchers.IO) {
-                                sessions.discoveryPhoto(sessionId, person.id, photo.id)?.let { bytes ->
-                                    val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-                                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-                                }
-                            }
-                        }.getOrNull()
-                }
-                bitmap?.let {
-                    Image(
-                        it.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 430.dp),
-                        contentScale = ContentScale.Crop,
+            val fields =
+                order.ifEmpty {
+                    listOf(
+                        "nameAge",
+                        "media",
+                        "verification",
+                        "location",
+                        "lookingFor",
+                        "aboutMe",
+                        "interests",
+                        "lifestyle",
                     )
                 }
+            fields.distinct().forEach { field ->
+                when (field) {
+                    "nameAge" -> {
+                        Text("${person.firstName}, ${person.age}", style = MaterialTheme.typography.headlineMedium)
+                    }
+
+                    "media" -> {
+                        DiscoveryCardMedia(person, sessions, sessionId, selectedSlot)
+                    }
+
+                    "verification" -> {
+                        if (person.identityVerified) Text(stringResource(R.string.discovery_verified))
+                    }
+
+                    "location" -> {
+                        person.location?.let { Text(it) }
+                        person.distanceWithinMiles?.let { Text(stringResource(R.string.discovery_within, it)) }
+                    }
+
+                    "lookingFor" -> {
+                        person.lookingFor?.let {
+                            Text(stringResource(R.string.discovery_looking), style = MaterialTheme.typography.titleMedium)
+                            Text(it.replace('_', ' '))
+                        }
+                    }
+
+                    "aboutMe" -> {
+                        person.aboutMe?.let {
+                            Text(stringResource(R.string.discovery_about), style = MaterialTheme.typography.titleMedium)
+                            Text(it)
+                        }
+                    }
+
+                    "interests" -> {
+                        person.interests?.let { Text(it.replace('_', ' ')) }
+                    }
+
+                    "lifestyle" -> {
+                        person.lifestyle.forEach { (key, value) ->
+                            Text("$key: ${value.jsonPrimitive.content.replace('_', ' ')}")
+                        }
+                    }
+                }
             }
-            Text("${person.firstName}, ${person.age}", style = MaterialTheme.typography.headlineMedium)
-            person.location?.let { Text(it) }
-            person.distanceWithinMiles?.let { Text(stringResource(R.string.discovery_within, it)) }
-            if (person.identityVerified) Text("Verified")
-            person.lookingFor?.let {
-                Text(stringResource(R.string.discovery_looking), style = MaterialTheme.typography.titleMedium)
-                Text(it.replace('_', ' '))
+            val shared =
+                person.commonGround.values
+                    .flatMap { value ->
+                        runCatching { value.jsonArray.map { it.jsonPrimitive.content } }.getOrDefault(emptyList())
+                    }.distinct()
+            if (shared.isNotEmpty()) {
+                Text(stringResource(R.string.discovery_common_ground), style = MaterialTheme.typography.titleMedium)
+                Text(shared.joinToString(", ") { it.replace('_', ' ') })
             }
-            person.aboutMe?.let {
-                Text(stringResource(R.string.discovery_about), style = MaterialTheme.typography.titleMedium)
-                Text(it)
-            }
-            person.interests?.let { Text(it.replace('_', ' ')) }
-            person.lifestyle.forEach { (key, value) -> Text("$key: ${value.jsonPrimitive.content.replace('_', ' ')}") }
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryCardMedia(
+    person: DiscoveryProfile,
+    sessions: EntrySessions,
+    sessionId: String,
+    selectedSlot: Int?,
+) {
+    val photos = person.media.filter { it.kind == "photo" }
+    var photoIndex by remember(person.id) { mutableStateOf(0) }
+    photos.getOrNull(photoIndex)?.let { photo ->
+        val bitmap by produceState<android.graphics.Bitmap?>(null, person.id, photo.id) {
+            value =
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        sessions.discoveryPhoto(sessionId, person.id, photo.id, selectedSlot)?.let { bytes ->
+                            val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                        }
+                    }
+                }.getOrNull()
+        }
+        bitmap?.let {
+            Image(
+                it.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier.fillMaxWidth().heightIn(max = 430.dp),
+                contentScale = ContentScale.Crop,
+            )
+        }
+        if (photos.size > 1) {
+            FoundationTextButton(stringResource(R.string.discovery_photo_next), {
+                photoIndex = (photoIndex + 1) % photos.size
+            })
+        }
+    }
+    person.media.firstOrNull { it.kind == "video" }?.let { video ->
+        val grant by produceState<DiscoveryPhotoGrant?>(null, person.id, video.id, selectedSlot) {
+            value =
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        sessions.discoveryMediaGrant(sessionId, person.id, video.id, selectedSlot)
+                    }
+                }.getOrNull()
+        }
+        grant?.let { authorized ->
+            AndroidView(
+                factory = { context ->
+                    VideoView(context).apply {
+                        setMediaController(MediaController(context))
+                        setVideoURI(Uri.parse(authorized.url))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 320.dp),
+                onRelease = { it.stopPlayback() },
+            )
         }
     }
 }
