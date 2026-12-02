@@ -331,3 +331,10 @@ onboarding revision 1 and runtime privilege isolation passed. Live Build 8
 member and signed staff checks passed after migration. Only the private
 approval SHA was staged for Build 9. Render deployment remains with the owner.
 [Build 9 rollout evidence](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#build-9-hosted-database-execution)
+
+The owner deployed Build 9. Both live origins reported the exact approved SHA,
+all 36 migration checksums matched, and readiness, member and signed staff
+checks passed. The owner confirmed the live D258 identity fields populated.
+The hosted audit chain and two value-free Founder identity-view events were
+verified. P6.1 remains open for final Founder Center and physical Android
+validation. [Build 9 postdeployment evidence](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#build-9-hosted-deployment-verification)

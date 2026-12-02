@@ -519,3 +519,48 @@ and choose **Save only**. Then use **Manual Deploy** and **Deploy a specific
 commit** for that exact SHA. Verify Build 9 on `/version` and readiness on
 `/health/ready`. P6.1 remains open for signed-in Founder Center and physical
 Android validation. P7 has not started.
+
+### Build 9 hosted deployment verification
+
+The owner deployed Build 9 to Render on 2026-12-01. At 9:07 p.m. CST, both the
+canonical Development API and Render alias reported Backend Version 1, Build 9
+at the approved revision `f84cd1a93e7373d9d1fddb90e341b1d3ef325b84`.
+Readiness and member authentication availability returned HTTP 200.
+Protected onboarding and media returned HTTP 401 without a member session.
+A signed Founder registration-mode request returned HTTP 200 and
+`invite_only`. The identity endpoint returned HTTP 404 without a client
+signature. With a valid client signature and a synthetic invalid staff
+session, it returned the generic denial with no identity fields.
+[Version](https://api-dev.ibeseech.com/version) · [Readiness](https://api-dev.ibeseech.com/health/ready) · [Member authentication availability](https://api-dev.ibeseech.com/auth/availability)
+
+- A TLS-verified read-only query matched all 36 hosted migration entries
+  against the exact Git artifact inventory, with one finished step per entry
+  and zero pending, failed or rolled-back migrations. The D258 helper and
+  dispatcher bodies and security attributes matched the reviewed artifact.
+  The staff runtime could execute only the signed dispatcher and had zero
+  direct application relation privileges. The member runtime retained its
+  onboarding entry point and could not execute the staff dispatcher. Direct
+  identity helper execution remained denied to both runtimes and PUBLIC.
+- Seventeen of 21 protected fingerprints still matched the pre-migration
+  snapshot, including member accounts and sessions, profiles, media records,
+  staff accounts and profiles, and onboarding configuration. The four
+  differences were confined to staff authorization contexts, audit history,
+  sessions and credentials. All 21 matched immediately after migration.
+  Published onboarding revision 1 remained current.
+- The owner confirmed that profile name, verified email and last sign-in
+  populated in a signed-in Founder record view against the live backend.
+  The hosted audit chain verified successfully and contained two allowed
+  `member.identity.view` events attributed to the Founder. Both had empty
+  before and after state payloads. Evidence uses aggregate audit metadata
+  and does not record member identity values.
+- The 38 local Chromium and PostgreSQL checks and 11 targeted API
+  runtime-authentication tests passed. Synthetic coverage verified
+  non-Founder and conflict denial, stale-MFA recovery, the positive Founder
+  identity response, provider-bound verified email retrieval and value-free
+  audit. No hosted accounts or role assignments were created for testing.
+
+P6.1 remains open for the owner's final Founder Center and physical Android
+validation. The owner suggested showing name and verified email in the list
+and adding name search. D258 currently authorizes identity display within
+individual records. The proposed list and search scope awaits an explicit
+policy decision. P7 has not started.
