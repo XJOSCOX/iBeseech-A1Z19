@@ -356,11 +356,6 @@ test(
               'f',
             );
           }
-          psql(
-            'p7_discovery_fixture',
-            'SET ROLE ibeseech_migrator;\n' +
-              migration('20261202000100_discovery_public_photo_verification'),
-          );
           assert.equal(
             psql(
               'p7_discovery_fixture',
@@ -409,7 +404,7 @@ test(
             INSERT INTO ibeseech.onboarding_drafts(profile_id,revision,requirements_version,answers)
               SELECT p.id,1,1,CASE WHEN p.account_id='${memberId}' THEN
                 '{"firstName":"Alex","birthDate":"1990-01-01","sex":"man","datingPreference":"women","relationshipIntentions":"long_term","interests":"music,travel"}'::jsonb
-                ELSE '{"firstName":"Sam","birthDate":"1992-01-01","sex":"woman","datingPreference":"men","relationshipIntentions":"long_term","interests":"music,reading"}'::jsonb END
+                ELSE '{"firstName":"Sam","birthDate":"1992-01-01","sex":"woman","datingPreference":"men","relationshipIntentions":"long_term,short_term","interests":"music,reading"}'::jsonb END
               FROM ibeseech.member_profiles p;
             INSERT INTO ibeseech.dating_preferences(profile_id,version,revision,answers)
               SELECT id,1,1,'{"radius":50}'::jsonb FROM ibeseech.member_profiles;
@@ -519,6 +514,55 @@ ${sql}`,
               memberSql(`SELECT ibeseech.discovery_query(${sessionArgs},
               '${JSON.stringify(filters)}'::jsonb,${slot},${detail},${size},${snapshot},${key},NULL);`),
             );
+          // Exercise the deployed 41-migration schema before adding public photo verification.
+          const candidateSession = migratorSql(`
+            INSERT INTO ibeseech.account_sessions(account_id,identity_id,provider_session_id,
+              original_method,environment,state,created_at,last_seen_at,expires_at,
+              access_digest,refresh_digest,sealed_provider,provider_expires_at,
+              absolute_deadline,idle_deadline)
+            SELECT i.account_id,i.id,'fixture-candidate-privacy','PASSWORD','local','ACTIVE',
+              now(),now(),now()+interval '1 hour','v1.'||repeat('5',64),'v1.'||repeat('6',64),
+              'v1.synthetic',now()+interval '1 hour',now()+interval '2160 hours',now()+interval '720 hours'
+            FROM ibeseech.provider_identities i WHERE i.account_id='${otherId}'
+            RETURNING id;`);
+          const candidatePrivacy = (change) =>
+            JSON.parse(
+              memberSql(`SELECT ibeseech.profile_privacy_full('${otherId}','${candidateSession}',
+                'v1.'||repeat('5',64),'local',${change ? `'${JSON.stringify(change)}'::jsonb` : 'NULL'});`),
+            );
+          const candidate = () => runPage({ detail: `'${otherId}'` }).items[0];
+          const preferences = candidatePrivacy();
+          assert.equal(preferences.outcome, 'ok');
+          assert.ok(
+            preferences.optionalFields.includes('relationshipIntentions'),
+          );
+          assert.equal(candidate().lookingFor, undefined);
+          const sharedIntentions = candidatePrivacy({
+            version: 1,
+            revision: preferences.revision,
+            operationId: randomUUID(),
+            mode: preferences.mode,
+            verifiedOnly: preferences.verifiedOnly,
+            paused: preferences.paused,
+            shown: [...preferences.shown, 'relationshipIntentions'],
+          });
+          assert.equal(sharedIntentions.outcome, 'ok');
+          assert.equal(runPage().items[0].lookingFor, 'long_term,short_term');
+          const hiddenIntentions = candidatePrivacy({
+            version: 1,
+            revision: sharedIntentions.revision,
+            operationId: randomUUID(),
+            mode: preferences.mode,
+            verifiedOnly: preferences.verifiedOnly,
+            paused: preferences.paused,
+            shown: preferences.shown,
+          });
+          assert.equal(hiddenIntentions.outcome, 'ok');
+          assert.equal(candidate().lookingFor, undefined);
+
+          migratorSql(
+            migration('20261202000100_discovery_public_photo_verification'),
+          );
           const impressions = () =>
             Number(
               migratorSql(`SELECT count(*) FROM ibeseech.discovery_exposure
@@ -527,7 +571,8 @@ ${sql}`,
           const impressionsBeforeDetail = impressions();
           const detail = () => runPage({ detail: `'${otherId}'` }).items[0];
           assert.equal(detail().photoVerified, false);
-          const queryArgs = 'uuid,uuid,text,text,jsonb,integer,uuid,integer,uuid,bigint,integer';
+          const queryArgs =
+            'uuid,uuid,text,text,jsonb,integer,uuid,integer,uuid,bigint,integer';
           assert.equal(
             migratorSql(`SELECT
               has_table_privilege('ibeseech_runtime','ibeseech.discovery_verification_evidence','SELECT'),
