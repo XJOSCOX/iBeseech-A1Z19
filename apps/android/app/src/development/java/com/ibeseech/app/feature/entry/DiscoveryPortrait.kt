@@ -14,9 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,18 +31,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import com.ibeseech.app.R
-import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -88,16 +87,6 @@ internal fun DiscoveryPortrait(
     modifier: Modifier = Modifier,
 ) {
     val photos = person.media.filter { it.kind == "photo" }
-    var index by remember(person.id, photos) { mutableIntStateOf(0) }
-    var retry by remember(person.id, index) { mutableIntStateOf(0) }
-    val photo = photos.getOrNull(index)
-    val state =
-        if (photo == null) {
-            DiscoveryPhotoState(loading = false)
-        } else {
-            discoveryPhotoState(sessions, sessionId, person.id, photo.id, selectedSlot, retry)
-        }
-
     Surface(
         modifier.fillMaxWidth().testTag("discovery-portrait"),
         shape = DesignTokens.shapes.large,
@@ -107,39 +96,24 @@ internal fun DiscoveryPortrait(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
             Box(Modifier.fillMaxWidth().height(height)) {
-                state.bitmap?.let { bitmap ->
-                    Image(
-                        bitmap.asImageBitmap(),
-                        contentDescription = stringResource(R.string.profile_media_photo),
-                        modifier = Modifier.fillMaxSize().testTag("discovery-portrait-photo"),
-                        contentScale = ContentScale.Crop,
-                    )
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(DiscoveryStyle.portraitScrim)))
-                }
-                if (state.loading) {
-                    EntryBusyIndicator(Modifier.align(Alignment.Center))
-                } else if (state.bitmap == null) {
-                    Column(
-                        Modifier.align(Alignment.Center).padding(horizontal = DesignTokens.gap),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(stringResource(R.string.discovery_photo_unavailable), color = DiscoveryStyle.onPortrait)
-                        if (photo != null) {
-                            TextButton(
-                                onClick = { retry++ },
-                                colors = ButtonDefaults.textButtonColors(contentColor = DiscoveryStyle.onPortrait),
-                            ) { Text(stringResource(R.string.auth_retry)) }
-                        }
-                    }
-                }
                 if (photos.size > 1) {
-                    DiscoveryPhotoControls(
-                        index = index,
-                        count = photos.size,
-                        onPrevious = { index-- },
-                        onNext = { index++ },
-                        modifier = Modifier.align(Alignment.TopEnd).padding(DesignTokens.compact),
-                    )
+                    key(person.id, sessionId, selectedSlot, photos) {
+                        val pager = rememberPagerState { photos.size }
+                        HorizontalPager(
+                            state = pager,
+                            modifier = Modifier.fillMaxSize().testTag("discovery-photo-gallery"),
+                            key = { index -> photos[index].id },
+                        ) { index ->
+                            DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos[index], selectedSlot)
+                        }
+                        DiscoveryPhotoDots(
+                            index = pager.currentPage,
+                            count = photos.size,
+                            modifier = Modifier.align(Alignment.TopCenter).padding(DesignTokens.compact),
+                        )
+                    }
+                } else {
+                    DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot)
                 }
                 DiscoveryPortraitSummary(person, kilometres, Modifier.align(Alignment.BottomStart))
             }
@@ -148,33 +122,76 @@ internal fun DiscoveryPortrait(
 }
 
 @Composable
-private fun DiscoveryPhotoControls(
+private fun DiscoveryPortraitPhoto(
+    sessions: EntrySessions,
+    sessionId: String,
+    memberId: String,
+    photo: DiscoveryMedia?,
+    selectedSlot: Int?,
+) {
+    var retry by remember(memberId, photo?.id) { mutableIntStateOf(0) }
+    val state =
+        if (photo == null) {
+            DiscoveryPhotoState(loading = false)
+        } else {
+            discoveryPhotoState(sessions, sessionId, memberId, photo.id, selectedSlot, retry)
+        }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        state.bitmap?.let { bitmap ->
+            Image(
+                bitmap.asImageBitmap(),
+                contentDescription = stringResource(R.string.profile_media_photo),
+                modifier = Modifier.fillMaxSize().testTag("discovery-portrait-photo"),
+                contentScale = ContentScale.Crop,
+            )
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(DiscoveryStyle.portraitScrim)))
+        }
+        if (state.loading) {
+            EntryBusyIndicator()
+        } else if (state.bitmap == null) {
+            Column(
+                Modifier.padding(horizontal = DesignTokens.gap),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.discovery_photo_unavailable), color = DiscoveryStyle.onPortrait)
+                if (photo != null) {
+                    TextButton(
+                        onClick = { retry++ },
+                        colors = ButtonDefaults.textButtonColors(contentColor = DiscoveryStyle.onPortrait),
+                    ) { Text(stringResource(R.string.auth_retry)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryPhotoDots(
     index: Int,
     count: Int,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val position = stringResource(R.string.profile_media_slide_position, index + 1, count)
-    Surface(modifier, shape = CircleShape, color = DiscoveryStyle.portraitControl, contentColor = DiscoveryStyle.onPortrait) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FoundationIconButton(
-                painterResource(R.drawable.entry_arrow_back),
-                stringResource(R.string.discovery_photo_previous),
-                onPrevious,
-                enabled = index > 0,
-            )
-            Text(
-                "${index + 1} / $count",
-                Modifier.clearAndSetSemantics { contentDescription = position },
-                style = MaterialTheme.typography.labelMedium,
-            )
-            FoundationIconButton(
-                painterResource(R.drawable.entry_chevron_end),
-                stringResource(R.string.discovery_photo_next),
-                onNext,
-                enabled = index < count - 1,
-            )
+    Surface(
+        modifier.clearAndSetSemantics { contentDescription = position },
+        shape = CircleShape,
+        color = DiscoveryStyle.portraitControl,
+    ) {
+        Row(
+            Modifier.padding(horizontal = DesignTokens.compact, vertical = DiscoveryStyle.photoDotGap),
+            horizontalArrangement = Arrangement.spacedBy(DiscoveryStyle.photoDotGap),
+        ) {
+            repeat(count) { dot ->
+                val active = index == dot
+                Box(
+                    Modifier
+                        .size(
+                            width = if (active) DiscoveryStyle.activePhotoDotWidth else DiscoveryStyle.photoDotSize,
+                            height = DiscoveryStyle.photoDotSize,
+                        ).clip(CircleShape)
+                        .background(if (active) DiscoveryStyle.onPortrait else DiscoveryStyle.inactivePhotoDot),
+                )
+            }
         }
     }
 }

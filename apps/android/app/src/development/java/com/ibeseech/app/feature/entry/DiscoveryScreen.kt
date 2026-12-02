@@ -447,6 +447,7 @@ internal fun DiscoveryScreen(
             } else {
                 val count = page?.items?.size ?: 0
                 val canAdvance = cardIndex + 1 < count || page?.nextCursor != null
+                val hasPhotoGallery = shown.media.count { it.kind == "photo" } > 1
                 DiscoveryPortrait(
                     shown,
                     sessions,
@@ -454,8 +455,8 @@ internal fun DiscoveryScreen(
                     selectedSlot,
                     kilometres,
                     Modifier
-                        .pointerInput(shown.id, canAdvance, busy) {
-                            if (!canAdvance || busy) return@pointerInput
+                        .pointerInput(shown.id, canAdvance, busy, hasPhotoGallery) {
+                            if (!canAdvance || busy || hasPhotoGallery) return@pointerInput
                             val threshold = DiscoveryStyle.portraitSwipeThreshold.toPx()
                             val limit = DiscoveryStyle.portraitSwipeLimit.toPx()
                             detectHorizontalDragGestures(

@@ -1,5 +1,4 @@
 <resources>
     <string name="discovery_view_profile">Profil ansehen</string>
-    <string name="discovery_photo_previous">Vorheriges Foto</string>
     <string name="discovery_photo_unavailable">Foto nicht verfügbar</string>
 </resources>

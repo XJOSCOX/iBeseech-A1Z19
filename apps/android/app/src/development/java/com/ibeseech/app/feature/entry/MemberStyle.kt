@@ -32,13 +32,17 @@ internal object DiscoveryStyle {
     val photoMaxHeight = 430.dp
     val videoMinHeight = 180.dp
     val videoMaxHeight = 320.dp
-    val portraitMaxHeight = 580.dp
-    val portraitAspectRatio = 0.74f
+    val portraitMaxHeight = 680.dp
+    val portraitAspectRatio = 0.62f
+    val photoDotSize = 5.dp
+    val activePhotoDotWidth = 14.dp
+    val photoDotGap = 5.dp
     val portraitSwipeThreshold = 44.dp
     val portraitSwipeLimit = 96.dp
     val badgeVerticalInset = 3.dp
     val portraitInk = Color(0xFF1D1320)
     val onPortrait = Color(0xFFFFFAFC)
+    val inactivePhotoDot = onPortrait.copy(alpha = 0.52f)
     val portraitControl = portraitInk.copy(alpha = 0.82f)
     val portraitScrim = listOf(Color.Transparent, portraitInk.copy(alpha = 0.37f), portraitInk)
 }

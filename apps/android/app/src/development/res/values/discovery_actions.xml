@@ -1,5 +1,4 @@
 <resources>
     <string name="discovery_view_profile">View profile</string>
-    <string name="discovery_photo_previous">Previous photo</string>
     <string name="discovery_photo_unavailable">Photo unavailable</string>
 </resources>

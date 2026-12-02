@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.FileProvider
@@ -553,8 +554,13 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
         compose.onNodeWithText("Sam, 29").assertExists()
-        compose.onNodeWithContentDescription("Next photo").performScrollTo().performClick()
+        val gallery = compose.onNodeWithTag("discovery-photo-gallery")
+        compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
+        gallery.performTouchInput { swipeLeft() }
         compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
+        compose.onNodeWithText("Sam, 29").assertExists()
+        gallery.performTouchInput { swipeRight() }
+        compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
         compose.onNodeWithText("View profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-back") }
         compose.onNodeWithText("Synthetic profile details").assertExists()
