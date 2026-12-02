@@ -1,7 +1,6 @@
 # P7 discovery implementation plan
 
-**D260 plan; D262 authorizes T001 only.** P7-T001 is active as a documentation
-contract. T002–T007 and hosted validation require separate authorization.
+**D260 plan; D263 accepts T001 and D264 authorizes T002–T007 sequentially.** Hosted migration and deployment remain separately gated.
 The [P7-T001 contract](P7_T001_DISCOVERY_CONTRACT.md) controls this plan where
 it settles an earlier assumption. P6.1 is closed under D259. The accepted Development
 baseline is Backend Version 1, Build 9, 36 migrations, published onboarding
@@ -86,7 +85,7 @@ before choosing it. Accuracy of enforcement takes precedence over caches.
   Sign opaque cursors and bind them to the authenticated viewer, filter and
   policy revisions, eligible scope and expiry. Revalidate candidates on each
   page. If the request scope or policy changes, restart paging rather than
-  continuing with stale visibility. D262 fixes the initial weights and the
+  continuing with stale visibility. D262/D263 fix the initial weights and the
   T001 contract specifies component normalization and missing-data behavior.
   No compatibility or relationship outcome guarantee.
 - **Privileges and recovery.** Grant execution on approved narrow member

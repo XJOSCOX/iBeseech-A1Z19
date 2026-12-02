@@ -362,4 +362,6 @@ bands, dynamic Discovery Management and a two-account Development evidence
 path. T001 awaits independent review and owner acceptance. No runtime code,
 hosted migration, configuration publication or deployment occurred. Backend
 Version 1, Build 9 and 36 hosted migrations remain the accepted baseline.
-[T001 contract](P7_T001_DISCOVERY_CONTRACT.md) · [Task](Tasks/In%20Progress/P7-T001.md)
+[T001 contract](P7_T001_DISCOVERY_CONTRACT.md) · [Task](Tasks/Completed/P7-T001.md)
+
+On 2026-12-01 the owner accepted P7-T001 after an independent design review of `22ccb2717d8c1bd034579d99a79c17b34b71cbd6`. D263 resolves Man/Woman categories, active-country selected discovery, P16 compatibility deferral and six approximate distance bands. The review methods and limits were not supplied. T001 is Completed; D264 authorizes T002–T007 sequentially, with hosted Build 9 and 36 migrations unchanged until separate rollout authority. [Accepted contract](P7_T001_DISCOVERY_CONTRACT.md)
