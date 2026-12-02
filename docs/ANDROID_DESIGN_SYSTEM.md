@@ -12,6 +12,15 @@ P3-T015 provides a provisional Material 3 design system. The owner’s branding 
 
 Use the shared `pageFrame` modifier for page headers and content so their start and end edges remain aligned as the available width changes. The frame caps the outer width at 600dp and uses equal gutters from 9.6dp to 21.6dp. The gutter depends on available width, so font size and keyboard changes do not shift the side alignment. Full-bleed backgrounds can extend beyond the frame. Current Development Back controls share the same 52dp minimum toolbar height, direction-aware arrow and localized label. [Android entry layout](ANDROID_ENTRY_EXPERIENCE.md#entry-ui-refresh).
 
+## Adaptive layouts
+
+D268 applies to every Android screen and interaction. Base layout decisions on the available window width and height. Keep content usable on compact phones, large phones and tablets, including portrait and landscape or a resizable window where supported.
+
+- Respect display cutouts, system bars, gesture areas and the on-screen keyboard.
+- Honor system text scaling and localized text expansion. Wrap or scroll content when space is limited and keep primary actions reachable with accessible touch targets.
+- Preserve readable line lengths and use larger windows for more useful space. Keep photo content framed within the available area.
+- For Android UI changes, check representative narrow and wide layouts, short available heights, and enlarged text. Verify that content and controls remain visible and operable, and record the configurations exercised.
+
 ## Validation
 
 Both debug APKs and both instrumentation APKs compiled, including the Compose preview. Gradle exited 0 with six JVM cases per variant and ktlint passed. Three new JVM tests per variant cover both palettes’ representative 4.5:1 contrast pairs and the touch target minimum. Two UI tests per variant compiled for password action semantics and disabled loading actions. The owner accepted the physical-phone design and component checks under D131. Automated instrumentation execution remains unverified.

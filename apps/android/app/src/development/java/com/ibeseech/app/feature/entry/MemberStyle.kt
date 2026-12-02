@@ -62,7 +62,8 @@ internal object DiscoveryStyle {
     val notLikeIconColor = Color(0xFFD6C3F2)
     val superLikeIconColor = Color(0xFFFFD77B)
     val likeIconColor = Color(0xFFFF91B9)
-    val portraitActionIconSize = 32.dp
+    val portraitActionIconSize = 38.dp
+    val portraitActionGap = DesignTokens.inset
     val portraitActionLift = 14.dp
     val portraitActionRise = tween<Float>(durationMillis = 120)
     val portraitActionBounce = spring<Float>(dampingRatio = 0.44f, stiffness = Spring.StiffnessMedium)

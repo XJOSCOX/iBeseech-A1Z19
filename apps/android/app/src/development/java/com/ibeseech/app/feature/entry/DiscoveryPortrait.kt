@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -372,22 +373,29 @@ private fun DiscoveryPortraitSummary(
             overflow = TextOverflow.Ellipsis,
         )
         key(person.id) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DesignTokens.gap, Alignment.CenterHorizontally),
-            ) {
-                DiscoveryPortraitAction(
-                    R.drawable.discovery_action_not_like,
-                    R.string.discovery_action_not_like,
-                    DiscoveryStyle.notLikeIconColor,
-                    clockwise = false,
-                )
-                DiscoveryPortraitAction(
-                    R.drawable.discovery_action_super_like,
-                    R.string.discovery_action_super_like,
-                    DiscoveryStyle.superLikeIconColor,
-                )
-                DiscoveryPortraitAction(R.drawable.member_nav_likes_active, R.string.discovery_action_like, DiscoveryStyle.likeIconColor)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val gap = ((maxWidth - DesignTokens.touchTarget * 3) / 2).coerceIn(0.dp, DiscoveryStyle.portraitActionGap)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                ) {
+                    DiscoveryPortraitAction(
+                        R.drawable.discovery_action_not_like,
+                        R.string.discovery_action_not_like,
+                        DiscoveryStyle.notLikeIconColor,
+                        clockwise = false,
+                    )
+                    DiscoveryPortraitAction(
+                        R.drawable.discovery_action_super_like,
+                        R.string.discovery_action_super_like,
+                        DiscoveryStyle.superLikeIconColor,
+                    )
+                    DiscoveryPortraitAction(
+                        R.drawable.member_nav_likes_active,
+                        R.string.discovery_action_like,
+                        DiscoveryStyle.likeIconColor,
+                    )
+                }
             }
         }
     }
