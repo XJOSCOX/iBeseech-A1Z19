@@ -42,10 +42,18 @@ CREATE TABLE ibeseech.discovery_distance_disclosures (
   CHECK (viewer_id<>subject_id)
 );
 
+-- Operational authorization is separate from geographic catalog coverage.
+-- Only the protected market activation process may provision these records.
+CREATE TABLE ibeseech.discovery_active_markets (
+  environment text NOT NULL CHECK (environment IN ('local','development','staging','production')),
+  country_code text NOT NULL CHECK (country_code ~ '^[A-Z]{2}$'),
+  PRIMARY KEY (environment,country_code)
+);
+
 DO $access$
 DECLARE relation text;
 BEGIN
-  FOREACH relation IN ARRAY ARRAY['discovery_selected_locations','discovery_location_writes',
+  FOREACH relation IN ARRAY ARRAY['discovery_active_markets','discovery_selected_locations','discovery_location_writes',
     'discovery_location_change_budget','discovery_distance_disclosures'] LOOP
     EXECUTE format('ALTER TABLE ibeseech.%I ENABLE ROW LEVEL SECURITY',relation);
     EXECUTE format('ALTER TABLE ibeseech.%I FORCE ROW LEVEL SECURITY',relation);
@@ -54,6 +62,14 @@ BEGIN
   END LOOP;
 END
 $access$;
+
+CREATE FUNCTION ibeseech.discovery_market_active(request_environment text, market_code text)
+RETURNS boolean LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT EXISTS (SELECT FROM ibeseech.discovery_active_markets m
+    WHERE m.environment=request_environment AND m.country_code=split_part(market_code,'-',1))
+$$;
+REVOKE ALL ON FUNCTION ibeseech.discovery_market_active(text,text)
+  FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime;
 
 -- The verified member session is checked under the existing account lock.
 -- Only catalog city IDs are accepted; caller-supplied coordinates never enter.
@@ -109,12 +125,13 @@ BEGIN
   SELECT count(DISTINCT value::text) INTO unique_count FROM jsonb_array_elements(city_ids) value;
   IF unique_count<>input_count OR (SELECT count(*) FROM ibeseech.location_city_reference c
     JOIN ibeseech.location_market_reference m USING (version,market_code)
-    WHERE c.version=catalog AND c.geoname_id IN
+    WHERE c.version=catalog AND ibeseech.discovery_market_active(request_environment,c.market_code)
+      AND c.geoname_id IN
       (SELECT value::text::integer FROM jsonb_array_elements(city_ids) value))<>input_count
     THEN RETURN '{"outcome":"invalid"}'; END IF;
-  SELECT array_agg(value::text::integer ORDER BY value::text::integer) INTO requested_ids
-    FROM jsonb_array_elements(city_ids) value;
-  SELECT array_agg(city_id ORDER BY city_id) INTO current_ids
+  SELECT array_agg(value::text::integer ORDER BY ordinality) INTO requested_ids
+    FROM jsonb_array_elements(city_ids) WITH ORDINALITY AS chosen(value,ordinality);
+  SELECT array_agg(city_id ORDER BY slot) INTO current_ids
     FROM ibeseech.discovery_selected_locations WHERE profile_id=profile AND version=catalog;
   fingerprint := encode(sha256(convert_to(city_ids::text,'UTF8')),'hex');
   SELECT w.fingerprint INTO previous FROM ibeseech.discovery_location_writes w
@@ -182,7 +199,8 @@ BEGIN
     JOIN ibeseech.location_catalog catalog ON catalog.version=c.version AND catalog.active
     JOIN ibeseech.location_market_reference market
       ON (market.version,market.market_code)=(c.version,c.market_code)
-    WHERE lower(c.label) LIKE lower(btrim(search_text))||'%'
+    WHERE ibeseech.discovery_market_active(request_environment,c.market_code)
+      AND lower(c.label) LIKE lower(btrim(search_text))||'%'
     ORDER BY c.label,c.geoname_id LIMIT 20
   ) matching;
   RETURN jsonb_build_object('outcome','ok','cities',found);
@@ -197,7 +215,7 @@ CREATE FUNCTION ibeseech.discovery_proximity(
 LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
   WITH catalog AS (SELECT version FROM ibeseech.location_catalog WHERE active),
   origins AS (
-    SELECT p.id,coalesce(l.precise_point,l.coarse_point,c.center) AS point
+    SELECT p.id,coalesce(l.precise_point,l.coarse_point,c.center) AS point, c.center, c.market_code
     FROM ibeseech.member_profiles p CROSS JOIN catalog
     JOIN ibeseech.device_dating_location l ON l.profile_id=p.id AND l.version=catalog.version
       AND l.expires_at>statement_timestamp()
@@ -209,11 +227,16 @@ LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
     JOIN catalog ON catalog.version=s.version
     JOIN ibeseech.member_profiles p ON p.id=s.profile_id
     WHERE s.profile_id=viewer_profile AND s.slot=selected_slot
+      AND ibeseech.discovery_market_active(request_environment,c.market_code)
+      AND s.slot <= (ibeseech.discovery_policy(ibeseech.discovery_policy_current())
+        #>> ARRAY['location','maxSelected',ibeseech.discovery_tier(p.account_id,request_environment)])::integer
       AND ibeseech.discovery_tier(p.account_id,request_environment) IN ('gold','platinum')
   ), points AS (
     SELECT CASE WHEN selected_slot IS NULL THEN (SELECT point FROM origins WHERE id=viewer_profile)
       ELSE (SELECT center FROM selected) END AS viewer,
-      (SELECT point FROM origins WHERE id=subject_profile) AS subject,
+      (SELECT CASE WHEN selected_slot IS NULL THEN point
+        WHEN ibeseech.discovery_market_active(request_environment,market_code) THEN center END
+        FROM origins WHERE id=subject_profile) AS subject,
       EXISTS(SELECT FROM selected) AS remote
   ), radius AS (
     SELECT coalesce((v.answers->>'radius')::integer,25) AS viewer_miles,
@@ -240,11 +263,20 @@ DECLARE
   pinned integer;
 BEGIN
   IF NOT coalesce(visible,false) OR coalesce(remote_origin,true)
-    OR distance_metres IS NULL OR distance_metres<0 OR distance_metres>200*1609.344
+    OR distance_metres IS NULL OR distance_metres<0
     OR viewer_id IS NULL OR subject_id IS NULL OR viewer_id=subject_id
     THEN RETURN NULL; END IF;
   IF hours NOT BETWEEN 1 AND 168 THEN RETURN NULL; END IF;
-  epoch := to_timestamp(floor(extract(epoch FROM statement_timestamp())/(hours*3600))*(hours*3600));
+  PERFORM ibeseech.lock_session_account(viewer_id);
+  SELECT band_miles INTO pinned FROM ibeseech.discovery_distance_disclosures d
+    WHERE d.viewer_id=discovery_disclosed_band.viewer_id
+      AND d.subject_id=discovery_disclosed_band.subject_id
+      AND d.epoch_start>statement_timestamp()-make_interval(hours=>hours)
+    ORDER BY d.epoch_start DESC LIMIT 1;
+  IF FOUND THEN
+    RETURN CASE WHEN settings #> '{distance,bandsMiles}' @> to_jsonb(ARRAY[pinned]) THEN pinned END;
+  END IF;
+  epoch := statement_timestamp();
   SELECT min(value::text::integer) INTO candidate
   FROM jsonb_array_elements(settings #> '{distance,bandsMiles}') value
   WHERE value::text::integer*1609.344>=distance_metres;

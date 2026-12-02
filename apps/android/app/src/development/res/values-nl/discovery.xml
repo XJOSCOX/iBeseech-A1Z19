@@ -11,6 +11,7 @@
     <string name="discovery_about">Over mij</string>
     <string name="discovery_looking">Ik zoek</string>
     <string name="discovery_within">Binnen %1$d mijl</string>
+    <string name="discovery_within_km">Binnen %1$d km</string>
     <string name="discovery_verified">Geverifieerd</string>
     <string name="discovery_common_ground">Gemeenschappelijk</string>
     <string name="discovery_unavailable">Ontdekken is tijdelijk niet beschikbaar.</string>

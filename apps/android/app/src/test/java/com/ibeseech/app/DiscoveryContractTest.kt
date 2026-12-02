@@ -23,7 +23,7 @@ class DiscoveryContractTest {
         val json = Json { ignoreUnknownKeys = true }
         val capabilities =
             json.decodeFromString<DiscoveryCapabilities>(
-                """{"revision":9,"tier":"gold","locationReady":true,"selectedLocations":[],"policy":{"status":"enabled","savedFilters":{"free":0,"gold":3,"platinum":10},"paging":{"defaultSize":7,"maxSize":12},"profile":{"allowedFieldOrder":["nameAge","media","lookingFor"]},"location":{"maxSelected":{"free":0,"gold":1,"platinum":10}},"filters":[{"filterId":"relationshipIntentions","enabled":true,"allowedTiers":["gold"],"valueType":"selection","allowedValues":["marriage","exploring"],"selectionLimit":2}],"newSetting":{"enabled":true}}}""",
+                """{"revision":9,"tier":"gold","locationReady":true,"selectedLocations":[],"policy":{"status":"enabled","distance":{"bandsMiles":[10,50]},"savedFilters":{"free":0,"gold":3,"platinum":10},"paging":{"defaultSize":7,"maxSize":12},"profile":{"allowedFieldOrder":["nameAge","media","lookingFor"]},"location":{"maxSelected":{"free":0,"gold":1,"platinum":10}},"filters":[{"filterId":"relationshipIntentions","enabled":true,"allowedTiers":["gold"],"valueType":"selection","allowedValues":["marriage","exploring"],"selectionLimit":2}],"newSetting":{"enabled":true}}}""",
             )
         assertEquals(9, capabilities.revision)
         assertEquals(7, capabilities.policy.paging.defaultSize)

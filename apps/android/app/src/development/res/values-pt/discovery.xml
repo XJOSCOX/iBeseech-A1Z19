@@ -11,6 +11,7 @@
     <string name="discovery_about">Sobre mim</string>
     <string name="discovery_looking">√Ä procura de</string>
     <string name="discovery_within">A at√© %1$d milhas</string>
+    <string name="discovery_within_km">A at√© %1$d km</string>
     <string name="discovery_verified">Verificado</string>
     <string name="discovery_common_ground">Em comum</string>
     <string name="discovery_unavailable">A descoberta est· temporariamente indisponÌvel.</string>

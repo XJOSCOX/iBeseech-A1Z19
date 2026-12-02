@@ -4,22 +4,30 @@
 
 ## Candidate artifacts
 
-The candidate commit is the P7-T007 implementation commit recorded in Git history. Its artifact checksums are:
+The candidate is the P7 review corrections commit on main, based on `4359756c78c59ed7d65e44ff9d3e7eee30ffa54c`. The following checksums identify its migration artifacts.
 
 | Pending migration, in order | SHA-256 |
 | --- | --- |
 | `20261201001200_discovery_foundation` | `45B59B6788254A5EBBB3F53C1A6F31999467B3CC48485BCBAB554DAEC60DB5F0` |
-| `20261201001300_discovery_geography` | `6AB18171B35F453AC22D113E58C1A7BE7AB26427F17670607BC8BF1C9933F3EC` |
-| `20261201001400_discovery_query` | `1EFBC21DCA90B619AB01022E51F81E3A7E229FFFB26E5B0F2F5076727AF0CF70` |
+| `20261201001300_discovery_geography` | `9B411B766138E341CA1F72FFB0BA2FC1235C4296C95274057CA42235DE8D3715` |
+| `20261201001400_discovery_query` | `E92366FF8A4CA47AAC178ADB245EF6D45EB360D046E609D9D04A875BC2C31B26` |
 | `20261201001500_discovery_management` | `D3D30DD0DE821A9D21D15F384893904E94F29CA5451F0096C2897BF12FC84A8A` |
 
-Development APK: `apps/android/app/build/outputs/apk/development/debug/app-development-debug.apk`; SHA-256 `BD8B6FBB99123AC7FFADCF06629EBF2D45834ECF108E2CA9B5F1403288A68061`. The APK is a local build artifact and is not tracked by Git.
+The Development APK is at `apps/android/app/build/outputs/apk/development/debug/app-development-debug.apk` with SHA-256 `4A19C5F336628E77474C7B1677634B11CEF532B4E0DA1839F8C09A29E2FB43B8`.
 
 Migration hashes above are of the committed Git SQL bytes. The four P7 migration paths are pinned to LF in `.gitattributes` so a Windows checkout presents the same migration bytes to Prisma. A local worktree with older CRLF files must be normalized or freshly checked out before computing or applying migration checksums.
 
 ## Validation and remaining gates
 
-The disposable PostgreSQL fixture applies all 40 migrations and passes its two-member, location, privacy, saved-filter and role-isolation assertions. API: 75 passed, 1 conditional skip. Android unit, ktlint, lint and APK assembly passed. Founder Chromium browser fixture: 38 passed, 0 failed as reported by the owner from this worktree. Founder and database TypeScript checks, scoped ESLint and Prettier passed. [Detailed command evidence](Tasks/In%20Progress/P7-T007.md).
+The corrected PostgreSQL fixture applies all 40 migrations and passes the stable paging, privacy, market, budget and impression regressions. The API suite passed 75 tests with one existing conditional skip. Android unit tests, ktlint, lint and APK assembly passed. The corrected Founder Chromium fixture passed all 38 tests. [Detailed command evidence](Tasks/In%20Progress/P7-T007.md).
+
+### Contract comparison
+
+The five approved weights remain in the versioned policy. Distance ranking uses the same coarse disclosure band as search, with a neutral contribution when the band is suppressed. Precise local coordinates remain internal to the mandatory reciprocal radius check. A change in mandatory eligibility can still remove a nearby result. Remote proximity uses permitted city centers and requires both the selected origin and the candidate country to remain active.
+
+Country access is controlled by protected, environment-scoped discovery market records. Migration 38 seeds no authorizations. Selected locations become usable when the appropriate country authorization is confirmed and provisioned through the separately approved market process. Ordinary nearby discovery between admitted Development members continues under the existing D261 verification evidence and location requirements.
+
+The current baseline does not demonstrate every filter listed in T001. Some fields, including cannabis, pets and recently active, lack a supported value source or member visibility control for discovery. Full filter catalog coverage remains unresolved. The four targeted corrections are ready for independent review without claiming full T001 acceptance.
 
 Independent repository-level review of the final commit and migration hashes remains pending under D092. A local disposable fixture is not a hosted backup, restore, or live compatibility proof. The owner has not yet accepted a physical Android discovery journey. P7 tasks therefore remain In Progress.
 

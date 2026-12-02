@@ -68,19 +68,25 @@ test('discovery request validation rejects arbitrary fields and locations', () =
 });
 
 test('discovery cursor is opaque, authenticated and bound to the member and filters', async () => {
+  const snapshotId = randomUUID();
+  const queries = [];
   const service = new DiscoveryService(
     () => ({
-      $queryRaw: async () => [
-        {
-          result: {
-            outcome: 'ok',
-            revision: 1,
-            items: [{ firstName: 'Synthetic' }],
-            hasMore: true,
-            nextOffset: 1,
+      $queryRaw: async (_sql, ...args) => {
+        queries.push(args);
+        return [
+          {
+            result: {
+              outcome: 'ok',
+              revision: 1,
+              items: [{ firstName: 'Synthetic' }],
+              hasMore: true,
+              snapshotId,
+              nextKey: 7,
+            },
           },
-        },
-      ],
+        ];
+      },
     }),
     randomBytes(32),
   );
@@ -90,6 +96,7 @@ test('discovery cursor is opaque, authenticated and bound to the member and filt
   assert.ok(first.nextCursor);
   assert.doesNotMatch(first.nextCursor, /Synthetic|accountId|revision/);
   await service.query(owner, { ...input, cursor: first.nextCursor });
+  assert.deepEqual(queries[1].slice(-3), [snapshotId, 7, 1]);
   await assert.rejects(() =>
     service.query(
       { ...owner, accountId: randomUUID() },

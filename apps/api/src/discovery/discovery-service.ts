@@ -34,7 +34,8 @@ interface Cursor {
   selectedSlot: number | null;
   detailId: string | null;
   pageSize: number;
-  offset: number;
+  snapshotId: string;
+  key: number;
   expiresAt: number;
 }
 interface QueryResult {
@@ -42,7 +43,8 @@ interface QueryResult {
   revision?: number;
   items?: unknown[];
   hasMore?: boolean;
-  nextOffset?: number | null;
+  snapshotId?: string | null;
+  nextKey?: number | null;
 }
 
 const invalid = () =>
@@ -239,7 +241,11 @@ export class DiscoveryService {
         typeof value.revision !== 'number' ||
         typeof value.filterHash !== 'string' ||
         typeof value.pageSize !== 'number' ||
-        typeof value.offset !== 'number' ||
+        typeof value.snapshotId !== 'string' ||
+        !uuidPattern.test(value.snapshotId) ||
+        typeof value.key !== 'number' ||
+        !Number.isSafeInteger(value.key) ||
+        value.key < 1 ||
         typeof value.expiresAt !== 'number'
       )
         throw invalid();
@@ -333,17 +339,15 @@ export class DiscoveryService {
         cursor.selectedSlot !== input.selectedSlot ||
         cursor.detailId !== input.detailId ||
         cursor.pageSize !== input.pageSize ||
-        cursor.expiresAt <= Date.now() ||
-        !Number.isInteger(cursor.offset) ||
-        cursor.offset < 0 ||
-        cursor.offset > 1000)
+        cursor.expiresAt <= Date.now())
     )
       throw invalid();
     const [row] = await this.client().$queryRaw<{ result: QueryResult }[]>`
       SELECT ibeseech.discovery_query(${owner.accountId}::uuid,${owner.id}::uuid,
         ${owner.accessDigest}::text,${owner.environment}::text,
         ${canonicalFilters(input.filters)}::jsonb,${input.selectedSlot}::integer,
-        ${input.detailId}::uuid,${input.pageSize}::integer,${cursor?.offset ?? 0}::integer,
+        ${input.detailId}::uuid,${input.pageSize}::integer,${cursor?.snapshotId ?? null}::uuid,
+        ${cursor?.key ?? null}::bigint,
         ${cursor?.revision ?? null}::integer) AS result`;
     const result = row?.result;
     if (result?.outcome === 'invalid') throw invalid();
@@ -359,8 +363,8 @@ export class DiscoveryService {
       throw new ApplicationError('CONFLICT');
     const nextCursor =
       result.hasMore &&
-      result.nextOffset !== null &&
-      result.nextOffset !== undefined
+      typeof result.snapshotId === 'string' &&
+      typeof result.nextKey === 'number'
         ? this.seal({
             owner: owner.accountId,
             session: owner.id,
@@ -370,8 +374,9 @@ export class DiscoveryService {
             selectedSlot: input.selectedSlot,
             detailId: input.detailId,
             pageSize: input.pageSize,
-            offset: result.nextOffset,
-            expiresAt: Date.now() + 5 * 60_000,
+            snapshotId: result.snapshotId,
+            key: result.nextKey,
+            expiresAt: cursor?.expiresAt ?? Date.now() + 5 * 60_000,
           })
         : null;
     return { revision: result.revision, items: result.items, nextCursor };

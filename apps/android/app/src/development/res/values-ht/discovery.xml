@@ -11,6 +11,7 @@
     <string name="discovery_about">Konsènan mwen</string>
     <string name="discovery_looking">M ap chèche</string>
     <string name="discovery_within">Nan yon distans %1$d mil</string>
+    <string name="discovery_within_km">Nan yon distans %1$d km</string>
     <string name="discovery_verified">Verifye</string>
     <string name="discovery_common_ground">Sa nou genyen an komen</string>
     <string name="discovery_unavailable">Dekouv�t pa disponib pou kounye a.</string>

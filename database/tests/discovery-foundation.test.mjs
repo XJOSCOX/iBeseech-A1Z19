@@ -365,7 +365,7 @@ test(
               'p7_discovery_fixture',
               `SET ROLE ibeseech_runtime;
             SELECT ibeseech.discovery_query('${memberId}',gen_random_uuid(),'0','local',
-              '{}'::jsonb,NULL,NULL,10,0,NULL)->>'outcome';`,
+              '{}'::jsonb,NULL,NULL,10,NULL,NULL,NULL)->>'outcome';`,
             ),
             'unavailable',
           );
@@ -441,7 +441,7 @@ test(
               'p7_discovery_fixture',
               `SET ROLE ibeseech_runtime;
             SELECT ibeseech.discovery_query('${memberId}','${fixtureSession}',
-              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,0,NULL)
+              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,NULL,NULL,NULL)
               #>> '{items,0,firstName}';`,
             ),
             'Sam',
@@ -452,7 +452,7 @@ test(
               `SET ROLE ibeseech_runtime;
             SELECT jsonb_array_length(ibeseech.discovery_query('${memberId}','${fixtureSession}',
               'v1.'||repeat('1',64),'local','${JSON.stringify(filter)}'::jsonb,
-              NULL,NULL,10,0,NULL)->'items');`,
+              NULL,NULL,10,NULL,NULL,NULL)->'items');`,
             );
           assert.equal(queryCount({ datingCategory: 'woman' }), '1');
           assert.equal(queryCount({ datingCategory: 'man' }), '0');
@@ -461,7 +461,7 @@ test(
               'p7_discovery_fixture',
               `SET ROLE ibeseech_runtime;
             SELECT ibeseech.discovery_query('${memberId}','${fixtureSession}',
-              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,0,999)->>'outcome';`,
+              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,NULL,NULL,999)->>'outcome';`,
             ),
             'conflict',
           );
@@ -470,11 +470,49 @@ test(
               'p7_discovery_fixture',
               `SET ROLE ibeseech_runtime;
             SELECT ibeseech.discovery_query('${memberId}','${fixtureSession}',
-              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,0,NULL)
+              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,NULL,NULL,NULL)
               #>> '{items,0,identityVerified}';`,
             ),
             'false',
           );
+          const memberSql = (sql) =>
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+${sql}`,
+            );
+          const migratorSql = (sql) =>
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_migrator;
+${sql}`,
+            );
+          const sessionArgs = `'${memberId}','${fixtureSession}','v1.'||repeat('1',64),'local'`;
+          const runPage = ({
+            slot = 'NULL',
+            detail = 'NULL',
+            size = 1,
+            snapshot = 'NULL',
+            key = 'NULL',
+            filters = {},
+          } = {}) =>
+            JSON.parse(
+              memberSql(`SELECT ibeseech.discovery_query(${sessionArgs},
+              '${JSON.stringify(filters)}'::jsonb,${slot},${detail},${size},${snapshot},${key},NULL);`),
+            );
+          const impressions = () =>
+            Number(
+              migratorSql(`SELECT count(*) FROM ibeseech.discovery_exposure
+            WHERE viewer_id='${memberId}';`),
+            );
+          const impressionsBeforeDetail = impressions();
+          assert.equal(runPage({ detail: `'${otherId}'` }).items.length, 1);
+          assert.equal(impressions(), impressionsBeforeDetail);
+          assert.equal(
+            runPage({ filters: { distance: 6 } }).outcome,
+            'invalid',
+          );
+          assert.equal(runPage({ filters: { distance: 5 } }).items.length, 1);
           const mediaId = psql(
             'p7_discovery_fixture',
             `SET ROLE ibeseech_migrator;
@@ -502,6 +540,7 @@ test(
             ),
             'denied',
           );
+          assert.equal(impressions(), impressionsBeforeDetail + 1);
           psql(
             'p7_discovery_fixture',
             `SET ROLE ibeseech_migrator;
@@ -520,7 +559,7 @@ test(
               VALUES('${memberId}','local','gold','development_attestation',now()+interval '1 day');
             INSERT INTO ibeseech.member_profile_privacy(profile_id,version,revision,mode,
               verified_only,paused,shown,last_operation)
-              SELECT id,1,1,'standard',false,false,ARRAY['city','approximateDistance'],gen_random_uuid()
+              SELECT id,1,1,'standard',false,false,ARRAY['city'],gen_random_uuid()
               FROM ibeseech.member_profiles WHERE account_id='${otherId}';`,
           );
           const savedId = randomUUID();
@@ -561,6 +600,110 @@ test(
             ),
             'f',
           );
+          assert.equal(runPage({ filters: { distance: 200 } }).items.length, 0);
+          const citySearch = () =>
+            JSON.parse(
+              memberSql(
+                `SELECT ibeseech.discovery_city_search(${sessionArgs},'Fixture');`,
+              ),
+            ).cities;
+          const chooseCity = () =>
+            JSON.parse(
+              memberSql(
+                `SELECT ibeseech.discovery_location_set(${sessionArgs},gen_random_uuid(),'[1]'::jsonb);`,
+              ),
+            ).outcome;
+          assert.deepEqual(citySearch(), []);
+          assert.equal(chooseCity(), 'invalid');
+          migratorSql(
+            "INSERT INTO ibeseech.discovery_active_markets VALUES ('local','US');",
+          );
+          assert.equal(citySearch().length, 2);
+          assert.equal(chooseCity(), 'ok');
+          assert.equal(
+            runPage({ slot: 1 }).items[0].distanceWithinMiles,
+            undefined,
+          );
+          assert.equal(
+            runPage({ slot: 1, filters: { distance: 200 } }).items.length,
+            0,
+          );
+          migratorSql(`
+            INSERT INTO ibeseech.location_market_reference(version,market_code,boundary)
+              SELECT version,'CA',boundary FROM ibeseech.location_market_reference
+              WHERE version='fixture1' AND market_code='US-TX';
+            UPDATE ibeseech.location_city_reference SET market_code='CA'
+              WHERE version='fixture1' AND geoname_id=2;`);
+          assert.equal(citySearch().length, 1);
+          assert.equal(runPage({ slot: 1 }).items.length, 0);
+          migratorSql(`UPDATE ibeseech.location_city_reference SET market_code='US-TX'
+            WHERE version='fixture1' AND geoname_id=2;`);
+          migratorSql(
+            "DELETE FROM ibeseech.discovery_active_markets WHERE environment='local';",
+          );
+          assert.equal(runPage({ slot: 1 }).outcome, 'invalid');
+          assert.equal(runPage().items.length, 1);
+
+          const additional = [randomUUID(), randomUUID(), randomUUID()];
+          const accounts = additional.map((id) => `('${id}'::uuid)`).join(',');
+          migratorSql(`
+            INSERT INTO ibeseech.accounts(id,onboarding_completed_at)
+              SELECT id,now() FROM (VALUES ${accounts}) accounts(id);
+            INSERT INTO ibeseech.legal_receipts(account_id,reference_id)
+              SELECT a.id,l.id FROM (VALUES ${accounts}) a(id) CROSS JOIN ibeseech.legal_policy_references l;
+            INSERT INTO ibeseech.provider_identities(account_id,issuer,subject,verified_method)
+              SELECT id,'https://fixture.invalid',id::text,'PASSWORD' FROM (VALUES ${accounts}) a(id);
+            INSERT INTO ibeseech.member_profiles(account_id) SELECT id FROM (VALUES ${accounts}) a(id);
+            INSERT INTO ibeseech.onboarding_drafts(profile_id,revision,requirements_version,answers)
+              SELECT p.id,1,1,d.answers FROM ibeseech.member_profiles p
+              JOIN (VALUES ${accounts}) a(id) ON a.id=p.account_id
+              CROSS JOIN ibeseech.onboarding_drafts d
+              WHERE d.profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');
+            INSERT INTO ibeseech.dating_preferences(profile_id,version,revision,answers)
+              SELECT p.id,1,1,'{"radius":50}'::jsonb FROM ibeseech.member_profiles p
+              JOIN (VALUES ${accounts}) a(id) ON a.id=p.account_id;
+            INSERT INTO ibeseech.device_dating_location(profile_id,version,city_id,observed_at,expires_at,precise_point)
+              SELECT p.id,'fixture1',2,now(),now()+interval '1 day',c.center
+              FROM ibeseech.member_profiles p JOIN (VALUES ${accounts}) a(id) ON a.id=p.account_id
+              CROSS JOIN ibeseech.location_city_reference c WHERE c.version='fixture1' AND c.geoname_id=2;
+            INSERT INTO ibeseech.profile_media(id,profile_id,kind,original_mime,declared_bytes,position,
+                state,expires_at,width,height,processed_bytes)
+              SELECT gen_random_uuid(),p.id,'photo','image/jpeg',300000,n,'review',
+                now()+interval '1 day',1080,1350,300000
+              FROM ibeseech.member_profiles p JOIN (VALUES ${accounts}) a(id) ON a.id=p.account_id
+              CROSS JOIN generate_series(0,1) n;
+            INSERT INTO ibeseech.discovery_verification_evidence(account_id,environment,level,issuer,expires_at)
+              SELECT id,'local','photo','development_attestation',now()+interval '1 day'
+              FROM (VALUES ${accounts}) a(id);`);
+          const page1 = runPage();
+          assert.ok(page1.snapshotId && page1.nextKey);
+          const order =
+            migratorSql(`SELECT subject_id FROM ibeseech.discovery_page_keys
+            WHERE snapshot_id='${page1.snapshotId}' ORDER BY key;`).split(
+              /\r?\n/,
+            );
+          assert.equal(order.length, 4);
+          assert.equal(page1.items[0].id, order[0]);
+          migratorSql(`INSERT INTO ibeseech.discovery_blocks(blocker_id,blocked_id)
+            VALUES('${memberId}','${order[1]}');`);
+          migratorSql(`INSERT INTO ibeseech.discovery_exposure(viewer_id,subject_id,shown_at)
+            SELECT '${memberId}','${order[2]}',now() FROM generate_series(1,5);`);
+          const continuation = {
+            snapshot: `'${page1.snapshotId}'`,
+            key: page1.nextKey,
+          };
+          const page2 = runPage(continuation);
+          assert.equal(page2.items[0].id, order[2]);
+          const impressionsAfterPage = impressions();
+          assert.equal(runPage(continuation).items[0].id, order[2]);
+          assert.equal(impressions(), impressionsAfterPage);
+          assert.equal(
+            runPage({ ...continuation, key: page2.nextKey }).items[0].id,
+            order[3],
+          );
+          migratorSql(`UPDATE ibeseech.accounts SET lifecycle='SUSPENDED'
+            WHERE id IN (SELECT id FROM (VALUES ${accounts}) a(id));
+            DELETE FROM ibeseech.discovery_blocks WHERE blocker_id='${memberId}';`);
           assert.equal(queryCount({ interests: 'music' }), '0');
           assert.equal(queryCount({}), '1');
           psql(
@@ -571,6 +714,18 @@ test(
               WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');`,
           );
           assert.equal(queryCount({}), '0');
+          migratorSql(`INSERT INTO ibeseech.discovery_query_budget(account_id,window_start,requests)
+            SELECT '${memberId}',date_trunc('minute',now())+offset_minutes*interval '1 minute',60
+            FROM generate_series(0,1) offset_minutes
+            ON CONFLICT (account_id,window_start) DO UPDATE SET requests=excluded.requests;`);
+          assert.equal(
+            runPage({ filters: { distance: 200 } }).outcome,
+            'rate_limited',
+          );
+          assert.equal(
+            runPage({ detail: `'${otherId}'` }).outcome,
+            'rate_limited',
+          );
         }
       }
     } finally {

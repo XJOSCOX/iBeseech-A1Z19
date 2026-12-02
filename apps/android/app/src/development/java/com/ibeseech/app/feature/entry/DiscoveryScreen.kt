@@ -59,6 +59,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
+import kotlin.math.roundToInt
 
 @Serializable
 internal data class DiscoveryFilter(
@@ -84,6 +85,12 @@ internal data class DiscoveryPolicy(
     val profile: DiscoveryProfileOrder,
     val location: DiscoveryLocationLimits,
     val savedFilters: Map<String, Int>,
+    val distance: DiscoveryDistance,
+)
+
+@Serializable
+internal data class DiscoveryDistance(
+    val bandsMiles: List<Int>,
 )
 
 @Serializable
@@ -146,6 +153,7 @@ internal data class DiscoveryCapabilities(
     val tier: String,
     val selectedLocations: List<DiscoverySelectedLocation>,
     val locationReady: Boolean,
+    val distanceUnit: String = "mi",
 )
 
 @Serializable
@@ -266,11 +274,37 @@ internal fun DiscoveryScreen(
             if (cursor == null) cardIndex = 0
         } catch (error: AuthException) {
             failure = error.reason
-            if (error.reason == AuthFailure.Conflict) capabilities = null
+            if (error.reason == AuthFailure.Conflict) {
+                capabilities = null
+                page = null
+                detail = null
+            }
         } finally {
             busy = false
         }
     }
+
+    suspend fun openDetail(person: DiscoveryProfile) {
+        busy = true
+        failure = null
+        try {
+            val result =
+                withContext(Dispatchers.IO) {
+                    sessions.discoveryQuery(
+                        sessionId,
+                        DiscoveryQuery(pageSize = 1, selectedSlot = selectedSlot, detailId = person.id),
+                    )
+                }
+            detail = result.items.singleOrNull()
+            if (detail == null) load()
+        } catch (error: AuthException) {
+            failure = error.reason
+            page = null
+        } finally {
+            busy = false
+        }
+    }
+
     LaunchedEffect(sessionId, searchMode) { load() }
     BackHandler { if (detail != null) detail = null else onBack() }
     EntryPanel(
@@ -372,6 +406,7 @@ internal fun DiscoveryScreen(
                 sessions,
                 sessionId,
                 selectedSlot,
+                capabilities?.distanceUnit == "km",
                 gesture,
             )
             if (detail == null) {
@@ -384,11 +419,14 @@ internal fun DiscoveryScreen(
             }
         } else if (searchMode && detail == null) {
             page?.items?.forEach { person ->
-                Surface(Modifier.fillMaxWidth().clickable { detail = person }, tonalElevation = 2.dp) {
+                Surface(
+                    Modifier.fillMaxWidth().clickable(enabled = !busy) { scope.launch { openDetail(person) } },
+                    tonalElevation = 2.dp,
+                ) {
                     Column(Modifier.padding(16.dp)) {
                         Text("${person.firstName}, ${person.age}", style = MaterialTheme.typography.titleLarge)
                         person.location?.let { Text(it) }
-                        person.distanceWithinMiles?.let { Text(stringResource(R.string.discovery_within, it)) }
+                        person.distanceWithinMiles?.let { Text(discoveryDistanceLabel(it, capabilities?.distanceUnit == "km")) }
                     }
                 }
             }
@@ -416,7 +454,16 @@ internal fun DiscoveryScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     available.forEach { spec ->
-                        DiscoveryFilterEditor(spec, filters[spec.filterId]) { value ->
+                        DiscoveryFilterEditor(
+                            spec,
+                            filters[spec.filterId],
+                            capabilities
+                                ?.policy
+                                ?.distance
+                                ?.bandsMiles
+                                .orEmpty(),
+                            capabilities?.distanceUnit == "km",
+                        ) { value ->
                             if (value == null) filters.remove(spec.filterId) else filters[spec.filterId] = value
                         }
                     }
@@ -597,9 +644,22 @@ internal fun DiscoveryScreen(
 private fun DiscoveryPage?.orEmpty(): List<DiscoveryProfile> = this?.items.orEmpty()
 
 @Composable
+private fun discoveryDistanceLabel(
+    miles: Int,
+    kilometres: Boolean,
+): String =
+    if (kilometres) {
+        stringResource(R.string.discovery_within_km, (miles * 1.609344).roundToInt())
+    } else {
+        stringResource(R.string.discovery_within, miles)
+    }
+
+@Composable
 private fun DiscoveryFilterEditor(
     spec: DiscoveryFilter,
     current: JsonElement?,
+    distanceBands: List<Int>,
+    kilometres: Boolean,
     onChange: (JsonElement?) -> Unit,
 ) {
     Text(spec.filterId.replaceFirstChar(Char::uppercaseChar), style = MaterialTheme.typography.titleSmall)
@@ -651,7 +711,16 @@ private fun DiscoveryFilterEditor(
                 }
             }, label = { Text("To") }, modifier = Modifier.weight(1f))
         }
-    } else if (spec.filterId == "distance" || spec.filterId == "minimumPhotos") {
+    } else if (spec.filterId == "distance") {
+        distanceBands.forEach { miles ->
+            val selected = current?.jsonPrimitive?.intOrNull == miles
+            FilterChip(
+                selected,
+                onClick = { onChange(if (selected) null else JsonPrimitive(miles)) },
+                label = { Text(discoveryDistanceLabel(miles, kilometres)) },
+            )
+        }
+    } else if (spec.filterId == "minimumPhotos") {
         OutlinedTextField(
             current
                 ?.jsonPrimitive
@@ -659,7 +728,7 @@ private fun DiscoveryFilterEditor(
                 ?.toString()
                 .orEmpty(),
             { input -> onChange(input.toIntOrNull()?.let(::JsonPrimitive)) },
-            label = { Text(if (spec.filterId == "distance") "Miles" else "Photos") },
+            label = { Text("Photos") },
         )
     } else if (spec.allowedValues.isEmpty()) {
         FilterChip(current != null, onClick = { onChange(if (current == null) JsonPrimitive(true) else null) }, label = { Text("Yes") })
@@ -699,6 +768,7 @@ private fun DiscoveryProfileCard(
     sessions: EntrySessions,
     sessionId: String,
     selectedSlot: Int?,
+    kilometres: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxWidth(), tonalElevation = 2.dp) {
@@ -732,7 +802,7 @@ private fun DiscoveryProfileCard(
 
                     "location" -> {
                         person.location?.let { Text(it) }
-                        person.distanceWithinMiles?.let { Text(stringResource(R.string.discovery_within, it)) }
+                        person.distanceWithinMiles?.let { Text(discoveryDistanceLabel(it, kilometres)) }
                     }
 
                     "lookingFor" -> {
