@@ -236,6 +236,12 @@ class EntryAuthUiTest {
                             photoVerified = true,
                             identityVerified = true,
                         ),
+                        DiscoveryProfile(
+                            id = "synthetic-discover-jordan",
+                            firstName = "Jordan",
+                            age = 30,
+                            media = listOf(DiscoveryMedia("photo-e", "photo")),
+                        ),
                     )
 
                 override fun discoveryCapabilities(access: String): DiscoveryCapabilities {
@@ -695,17 +701,18 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Sam, 29").assertExists()
         assertEquals(1, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
-        assertEquals(2, portraitPhotoReads.get())
+        assertEquals(3, portraitPhotoReads.get())
         tap("member-tab-Events")
         tap("member-tab-Discover")
         coverPhoto.assertExists()
         assertEquals(1, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
-        assertEquals(2, portraitPhotoReads.get())
+        assertEquals(3, portraitPhotoReads.get())
 
         fun dragPortrait(
             label: String,
             direction: Offset,
+            complete: Boolean,
         ) {
             val feedback = compose.onNodeWithContentDescription(label)
             val cover = compose.onNodeWithTag("discovery-portrait-photo")
@@ -717,20 +724,21 @@ class EntryAuthUiTest {
             val center = portraitBounds.center - discoverBounds.topLeft
             val axis = Offset(portraitBounds.width * direction.x, portraitBounds.height * direction.y)
             discover.performTouchInput {
-                val start = center - axis * 0.32f
+                val start = center - axis * 0.38f
                 down(start)
                 moveTo(start + axis * 0.25f)
             }
             feedback.assertExists()
+            compose.onNodeWithTag("discovery-next-preview").assertExists()
             val initialBounds = feedback.fetchSemanticsNode().boundsInRoot
-            discover.performTouchInput { moveTo(center + axis * 0.23f) }
+            discover.performTouchInput { moveTo(center + axis * 0.17f) }
             val centeredIcon = feedback.fetchSemanticsNode().boundsInRoot
             val iconTravel = centeredIcon.center - initialBounds.center
             assertTrue(if (vertical) iconTravel.y > 0f else iconTravel.x * direction.x > 0f)
             assertEquals(portraitBounds.center.x, centeredIcon.center.x, 1f)
             assertEquals(portraitBounds.center.y, centeredIcon.center.y, 1f)
             val middleCover = cover.fetchSemanticsNode().boundsInRoot
-            discover.performTouchInput { moveTo(center + axis * 0.38f) }
+            if (complete) discover.performTouchInput { moveTo(center + axis * 0.38f) }
             val farCover = cover.fetchSemanticsNode().boundsInRoot
             val stoppedIcon = feedback.fetchSemanticsNode().boundsInRoot
             val coverTravel =
@@ -740,11 +748,24 @@ class EntryAuthUiTest {
                     else -> middleCover.right - farCover.right
                 }
             val extent = if (vertical) portraitBounds.height else portraitBounds.width
-            assertTrue(coverTravel > extent * 0.1f)
+            if (complete) assertTrue(coverTravel > extent * 0.1f)
             assertEquals(portraitBounds.center.x, stoppedIcon.center.x, 1f)
             assertEquals(portraitBounds.center.y, stoppedIcon.center.y, 1f)
             compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
-            discover.performTouchInput { up() }
+            if (complete && direction.x > 0f) {
+                compose.mainClock.autoAdvance = false
+                try {
+                    discover.performTouchInput { up() }
+                    compose.mainClock.advanceTimeBy(96L)
+                    compose.onNodeWithTag("discovery-next-preview").assertExists()
+                    val exitingCover = cover.fetchSemanticsNode().boundsInRoot
+                    assertTrue(exitingCover.isEmpty || exitingCover.left > farCover.left)
+                } finally {
+                    compose.mainClock.autoAdvance = true
+                }
+            } else {
+                discover.performTouchInput { up() }
+            }
         }
         portrait.performScrollTo().performTouchInput {
             down(center)
@@ -776,11 +797,20 @@ class EntryAuthUiTest {
         }
         val movedHeading = commonGround.fetchSemanticsNode().boundsInRoot
         assertTrue(movedHeading.right < heading.right)
-        discover.performTouchInput { moveTo(start - Offset(profileBounds.width * 0.55f, 0f)) }
+        discover.performTouchInput { moveTo(start - Offset(profileBounds.width * 0.65f, 0f)) }
         val swipeFeedback = compose.onNodeWithContentDescription("Not like").fetchSemanticsNode().boundsInRoot
         assertEquals(profileBounds.center.x, swipeFeedback.center.x, 1f)
         assertTrue(kotlin.math.abs(heading.center.y - swipeFeedback.center.y) <= swipeFeedback.height)
         discover.performTouchInput { up() }
+        compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-next-preview") }
+        compose.onNodeWithText("Sam, 29").assertExists()
+        val settledHeading = commonGround.fetchSemanticsNode().boundsInRoot
+        assertEquals(heading.center.x, settledHeading.center.x, 1f)
+        discover.performTouchInput {
+            down(start)
+            moveTo(start - Offset(profileBounds.width * 0.75f, 0f))
+            up()
+        }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Riley, 31").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Riley, 31").assertExists()
         compose.onNodeWithText("Essentials").assertDoesNotExist()
@@ -825,14 +855,20 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Riley, 31").assertExists()
         assertEquals(2, discoveryCapabilityReads.get())
         assertEquals(2, discoveryFeedReads.get())
-        dragPortrait("Like", Offset(1f, 0f))
+        dragPortrait("Like", Offset(1f, 0f), complete = false)
+        compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-next-preview") }
+        compose.onNodeWithText("Riley, 31").assertExists()
+        dragPortrait("Like", Offset(1f, 0f), complete = true)
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Avery, 32").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Avery, 32").assertExists()
         compose.onNodeWithContentDescription("Photo and identity verified").assertExists()
         compose.onNodeWithText("Photo Verified").assertDoesNotExist()
-        dragPortrait("Super Like", Offset(0f, 1f))
+        dragPortrait("Super Like", Offset(0f, 1f), complete = false)
+        compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-next-preview") }
+        compose.onNodeWithText("Avery, 32").assertExists()
+        dragPortrait("Super Like", Offset(0f, 1f), complete = true)
         compose.waitUntil(10_000) {
-            compose.onAllNodesWithText("Avery, 32").fetchSemanticsNodes().isNotEmpty() && discoveryFeedReads.get() == 2
+            compose.onAllNodesWithText("Jordan, 30").fetchSemanticsNodes().isNotEmpty() && discoveryFeedReads.get() == 2
         }
         tap("member-tab-Profile")
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()

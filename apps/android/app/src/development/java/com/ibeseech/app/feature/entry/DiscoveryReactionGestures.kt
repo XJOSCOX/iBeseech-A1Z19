@@ -22,19 +22,21 @@ internal fun Modifier.discoveryReactionGestures(
     memberId: String,
     enabled: Boolean,
     portraitHeight: Dp,
+    visibleHeight: () -> Float?,
     onDrag: (DiscoveryReaction?, Offset, Float, Float) -> Unit,
-    onRelease: (DiscoveryReaction) -> Unit,
+    onRelease: (DiscoveryReaction?) -> Unit,
 ): Modifier =
     pointerInput(memberId, enabled, portraitHeight) {
         if (!enabled) return@pointerInput
         val photoHeight = portraitHeight.toPx()
-        val threshold = DiscoveryStyle.portraitSwipeThreshold.toPx()
         val touchSlop = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             val startedOnPhoto = down.position.y < photoHeight
             val anchorY = if (startedOnPhoto) photoHeight / 2f else down.position.y
+            val pageHeight = visibleHeight()?.takeIf { it > 0f } ?: photoHeight
             var reaction: DiscoveryReaction? = null
+            var completed: DiscoveryReaction? = null
             var distance = 0f
             try {
                 while (true) {
@@ -42,7 +44,8 @@ internal fun Modifier.discoveryReactionGestures(
                     val change = event.changes.singleOrNull() ?: break
                     if (change.id != down.id || change.isConsumed) break
                     if (!change.pressed) {
-                        if (distance >= threshold) reaction?.let(onRelease)
+                        val extent = if (reaction == DiscoveryReaction.SuperLike) pageHeight else size.width.toFloat()
+                        if (distance >= extent * DiscoveryStyle.PORTRAIT_SWIPE_COMMIT_FRACTION) completed = reaction
                         break
                     }
                     val delta = change.position - down.position
@@ -67,7 +70,7 @@ internal fun Modifier.discoveryReactionGestures(
                     onDrag(reaction, delta, progress, anchorY)
                 }
             } finally {
-                onDrag(null, Offset.Zero, 0f, anchorY)
+                if (reaction != null) onRelease(completed)
             }
         }
     }

@@ -362,13 +362,12 @@ internal fun DiscoveryScreen(
         }
     }
 
-    fun advance() {
+    suspend fun advance() {
         val current = page ?: return
         if (busy) return
-        if (cardIndex + 1 < current.items.size) {
+        if (cardIndex + 1 >= current.items.size) current.nextCursor?.let { load(it) }
+        if (cardIndex + 1 < (page?.items?.size ?: 0)) {
             cardIndex++
-        } else {
-            current.nextCursor?.let { cursor -> feedScope.launch { load(cursor) } }
         }
     }
 
@@ -575,6 +574,8 @@ internal fun DiscoveryScreen(
                     sessionId,
                     selectedSlot,
                     feed.portraitPhotos,
+                    next = page?.items?.getOrNull(cardIndex + 1),
+                    canAdvance = page?.let { cardIndex + 1 < it.items.size || it.nextCursor != null } == true,
                     reactionsEnabled = !busy,
                     onReaction = ::advance,
                     sectionSpacing = if (compact) DiscoveryStyle.contentGap else DesignTokens.gap,

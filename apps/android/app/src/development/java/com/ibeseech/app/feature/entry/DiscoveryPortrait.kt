@@ -4,8 +4,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -60,6 +64,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -71,7 +76,6 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 internal data class DiscoveryPhotoState(
@@ -145,8 +149,10 @@ internal fun DiscoverySwipeProfile(
     sessionId: String,
     selectedSlot: Int?,
     portraitPhotos: DiscoveryPortraitPhotos,
+    next: DiscoveryProfile?,
+    canAdvance: Boolean,
     reactionsEnabled: Boolean,
-    onReaction: () -> Unit,
+    onReaction: suspend () -> Unit,
     sectionSpacing: Dp,
     details: @Composable () -> Unit,
 ) {
@@ -154,34 +160,58 @@ internal fun DiscoverySwipeProfile(
     var photoOpen by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf(false) }
     var preview by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
     var committed by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
+    var settling by remember(person.id) { mutableStateOf(false) }
     var offset by remember(person.id) { mutableStateOf(Offset.Zero) }
     var progress by remember(person.id) { mutableStateOf(0f) }
     var feedbackCenterY by remember(person.id) { mutableStateOf<Float?>(null) }
     var profileCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val badgeRadius = with(LocalDensity.current) { (DiscoveryStyle.portraitReactionIconSize / 2 + DesignTokens.gap).toPx() }
     val advance by rememberUpdatedState(onReaction)
-    val enabled = reactionsEnabled && committed == null && !photoOpen
+    val enabled = reactionsEnabled && !settling && !photoOpen
     val settledProgress by animateFloatAsState(
         targetValue = if (committed != null) 1f else progress,
         animationSpec = if (committed != null) DiscoveryStyle.portraitReactionSettle else snap(),
         label = "Discover reaction progress",
     )
-    LaunchedEffect(person.id, committed) {
-        if (committed != null) {
-            delay(DiscoveryStyle.portraitReactionFeedbackMillis)
+    LaunchedEffect(person.id, settling) {
+        if (settling) {
+            val visible = profileCoordinates.visibleProfileBounds()
+            val horizontalExit = (visible?.width ?: 0f) + (visible?.height ?: 0f) / 4f
+            val target =
+                if (canAdvance) {
+                    when (committed) {
+                        DiscoveryReaction.NotLike -> Offset(-horizontalExit, offset.y)
+                        DiscoveryReaction.Like -> Offset(horizontalExit, offset.y)
+                        DiscoveryReaction.SuperLike -> Offset(offset.x, visible?.bottom ?: offset.y)
+                        null -> Offset.Zero
+                    }
+                } else {
+                    Offset.Zero
+                }
+            val startDistance = offset.getDistance().coerceAtLeast(1f)
+            val startProgress = progress
+            Animatable(offset, Offset.VectorConverter).animateTo(target, tween(DesignTokens.MOTION_MILLIS)) {
+                offset = value
+                if (committed == null) progress = startProgress * (value.getDistance() / startDistance).coerceIn(0f, 1f)
+            }
+            if (committed != null && canAdvance) advance()
+            offset = Offset.Zero
+            progress = 0f
+            preview = null
             committed = null
-            advance()
+            settling = false
         }
     }
     val actions =
         if (enabled) {
             DiscoveryReaction.entries.map { reaction ->
                 CustomAccessibilityAction(stringResource(reaction.label)) {
-                    if (committed != null) {
+                    if (settling) {
                         false
                     } else {
                         feedbackCenterY = null
                         committed = reaction
+                        settling = true
                         true
                     }
                 }
@@ -203,17 +233,15 @@ internal fun DiscoverySwipeProfile(
                     person.id,
                     enabled,
                     height,
+                    visibleHeight = { profileCoordinates.visibleProfileBounds()?.height },
                     onDrag = { reaction, position, fraction, anchorY ->
                         if (reaction != null && preview == null) {
-                            val coordinates = profileCoordinates?.takeIf { it.isAttached }
+                            val visible = profileCoordinates.visibleProfileBounds()
                             feedbackCenterY =
-                                if (coordinates != null) {
-                                    val visibleBounds = coordinates.boundsInWindow()
-                                    val center = coordinates.localToWindow(Offset(0f, anchorY))
-                                    val min = visibleBounds.top + badgeRadius
-                                    val max = visibleBounds.bottom - badgeRadius
-                                    val visibleY = if (min <= max) center.y.coerceIn(min, max) else visibleBounds.center.y
-                                    coordinates.windowToLocal(Offset(center.x, visibleY)).y
+                                if (visible != null) {
+                                    val min = visible.top + badgeRadius
+                                    val max = visible.bottom - badgeRadius
+                                    if (min <= max) anchorY.coerceIn(min, max) else visible.center.y
                                 } else {
                                     anchorY
                                 }
@@ -222,9 +250,39 @@ internal fun DiscoverySwipeProfile(
                         offset = position
                         progress = fraction
                     },
-                    onRelease = { committed = it },
+                    onRelease = { reaction ->
+                        if (!settling) {
+                            committed = reaction
+                            settling = true
+                        }
+                    },
                 ),
         ) {
+            if (next != null) {
+                val showNext = preview != null || settling
+                val visible = if (showNext) profileCoordinates.visibleProfileBounds() else null
+                val previewHeight = with(LocalDensity.current) { visible?.height?.toDp()?.coerceAtMost(height) ?: height }
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .clipToBounds()
+                        .graphicsLayer { alpha = if (showNext) 1f else 0f }
+                        .then(if (showNext) Modifier.testTag("discovery-next-preview") else Modifier)
+                        .clearAndSetSemantics {},
+                ) {
+                    DiscoveryPortraitCover(
+                        next,
+                        sessions,
+                        sessionId,
+                        selectedSlot,
+                        portraitPhotos,
+                        Modifier
+                            .fillMaxWidth()
+                            .height(previewHeight)
+                            .graphicsLayer { translationY = visible?.top ?: 0f },
+                    )
+                }
+            }
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -235,26 +293,23 @@ internal fun DiscoverySwipeProfile(
                         transformOrigin = TransformOrigin(0.5f, pivotY.coerceIn(0f, 1f))
                         val tiltFraction = (offset.x / halfWidth.toPx().coerceAtLeast(1f)).coerceIn(-1f, 1f)
                         rotationZ = tiltFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
-                        if (preview == DiscoveryReaction.SuperLike) {
+                        if ((committed ?: preview) == DiscoveryReaction.SuperLike) {
                             val pitchFraction = (offset.y / halfHeight.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f)
                             cameraDistance = height.toPx() * 2f
                             rotationX = -pitchFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
                         }
-                    },
+                    }.background(MaterialTheme.colorScheme.surface),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
-                Surface(
+                DiscoveryPortraitCover(
+                    person,
+                    sessions,
+                    sessionId,
+                    selectedSlot,
+                    portraitPhotos,
                     Modifier.fillMaxWidth().height(height).testTag("discovery-portrait"),
-                    shape = DesignTokens.shapes.large,
-                    color = DiscoveryStyle.portraitInk,
-                    contentColor = DiscoveryStyle.onPortrait,
                 ) {
-                    Box(Modifier.fillMaxSize()) {
-                        DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos) {
-                            if (committed == null) photoOpen = true
-                        }
-                        DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
-                    }
+                    if (!settling) photoOpen = true
                 }
                 details()
             }
@@ -286,6 +341,44 @@ internal fun DiscoverySwipeProfile(
     }
     if (photoOpen) {
         DiscoveryPhotoViewer(photos, 0, sessions, sessionId, person.id, selectedSlot, portraitPhotos) { photoOpen = false }
+    }
+}
+
+private fun LayoutCoordinates?.visibleProfileBounds(): Rect? {
+    val coordinates = this?.takeIf { it.isAttached } ?: return null
+    val visible = coordinates.boundsInWindow()
+    return Rect(coordinates.windowToLocal(visible.topLeft), coordinates.windowToLocal(visible.bottomRight))
+}
+
+@Composable
+private fun DiscoveryPortraitCover(
+    person: DiscoveryProfile,
+    sessions: EntrySessions,
+    sessionId: String,
+    selectedSlot: Int?,
+    portraitPhotos: DiscoveryPortraitPhotos,
+    modifier: Modifier,
+    onPhotoClick: (() -> Unit)? = null,
+) {
+    Surface(
+        modifier,
+        shape = DesignTokens.shapes.large,
+        color = DiscoveryStyle.portraitInk,
+        contentColor = DiscoveryStyle.onPortrait,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            DiscoveryPortraitPhoto(
+                sessions,
+                sessionId,
+                person.id,
+                person.media.firstOrNull { it.kind == "photo" },
+                selectedSlot,
+                portraitPhotos,
+                onPhotoClick = onPhotoClick,
+                allowRetry = onPhotoClick != null,
+            )
+            DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
+        }
     }
 }
 
@@ -346,6 +439,7 @@ private fun DiscoveryPortraitPhoto(
     portraitPhotos: DiscoveryPortraitPhotos,
     expanded: Boolean = false,
     onPhotoClick: (() -> Unit)? = null,
+    allowRetry: Boolean = true,
 ) {
     var retry by remember(memberId, photo?.id) { mutableIntStateOf(0) }
     val state =
@@ -365,7 +459,13 @@ private fun DiscoveryPortraitPhoto(
                     Modifier
                         .fillMaxSize()
                         .then(interaction)
-                        .testTag(if (expanded) "discovery-expanded-photo" else "discovery-portrait-photo"),
+                        .then(
+                            if (onPhotoClick != null) {
+                                Modifier.testTag(if (expanded) "discovery-expanded-photo" else "discovery-portrait-photo")
+                            } else {
+                                Modifier
+                            },
+                        ),
                 contentScale = if (expanded) ContentScale.Fit else ContentScale.Crop,
             )
             if (!expanded) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(DiscoveryStyle.portraitScrim)))
@@ -386,7 +486,7 @@ private fun DiscoveryPortraitPhoto(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(stringResource(R.string.discovery_photo_unavailable), color = DiscoveryStyle.onPortrait)
-                if (photo != null) {
+                if (photo != null && allowRetry) {
                     TextButton(
                         onClick = { retry++ },
                         colors = ButtonDefaults.textButtonColors(contentColor = DiscoveryStyle.onPortrait),
