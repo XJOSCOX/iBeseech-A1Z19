@@ -132,21 +132,21 @@ internal fun MemberNavigationLayout(
                         ) {
                             Box(
                                 Modifier
-                                    .size(width = 42.dp, height = 28.dp)
+                                    .size(width = 44.dp, height = 32.dp)
                                     .then(if (active) Modifier.background(colors.surfaceContainerHighest, CircleShape) else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     painterResource(tab.icon(active)),
                                     contentDescription = null,
-                                    modifier = Modifier.size(DesignTokens.iconSize),
+                                    modifier = Modifier.size(28.dp),
                                     tint = Color.Unspecified,
                                 )
                             }
                             Text(
                                 stringResource(tab.title),
                                 color = if (active) colors.primary else colors.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelMedium,
+                                style = entryTypography.labelMedium,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                 textAlign = TextAlign.Center,
                             )
