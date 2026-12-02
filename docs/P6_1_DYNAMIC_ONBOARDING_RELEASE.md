@@ -202,7 +202,8 @@ No blocker was found in that targeted source review. The final Founder build,
 four Founder unit checks, 37 PostgreSQL and Chromium checks, and two staff
 transport tests passed locally. All three pending checksums were recomputed
 from Git and matched the current file bytes. This is implementation-side
-evidence. D092 independent review and owner authorization remain pending.
+evidence. The owner subsequently authorized the hosted Development migration
+rollout for this candidate. D092 independent review remains pending.
 
 Before hosted writes, refresh and verify the encrypted Development backup
 and restore it to the disposable fixture. Rehearse migrations 33–35 against
@@ -213,3 +214,29 @@ apply. Build 8's directory command depends on migration 35. Keep Render
 Auto-Deploy off and set the approved SHA only after database verification.
 Hosted schema, configuration and Render settings were untouched during this
 review.
+
+### Authorized backup and isolated rehearsal
+
+On 2026-12-01 at 7:26:35 p.m. CST, the TLS-verified Development snapshot
+confirmed the dedicated runtime and migration boundaries and all 32 applied
+ledger checksums. The 12,873,910-byte application-schema backup was encrypted
+with Windows current-user DPAPI and retained in the ignored rollout directory.
+Its ciphertext SHA-256 is
+`0e0365af4c064d917d561dfa93caa38dc6af6d84e63c36b6085396af7445f0a7`.
+The backup excludes provider schemas and transient unlogged device location data.
+
+The encryption round trip and restore to disposable, network-isolated
+PostgreSQL/PostGIS passed. Restored ledger entries, aggregate counts and
+protected row fingerprints matched the snapshot. The three exact Git migration
+files rehearsed successfully using the dedicated migration role in the
+restore. Member, staff and onboarding configuration fingerprints matched
+after rehearsal, with the new nullable MFA-renewal field excluded from
+comparison and verified empty. The existing signed staff-mode command
+succeeded. The staff runtime retained access only to the signed dispatcher,
+and member runtime separation and its existing onboarding entry point
+remained valid. This database check did not use an authenticated physical
+device or a signed-in Founder browser against the migrated fixture.
+
+No hosted migration, deployment profile change, or Render action occurred.
+Before applying the migration, record the independent review outcome for the
+exact candidate and recheck the live ledger and backup freshness.
