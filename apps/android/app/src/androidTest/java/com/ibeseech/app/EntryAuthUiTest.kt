@@ -23,6 +23,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -119,6 +120,8 @@ class EntryAuthUiTest {
         val allowRecheck = CountDownLatch(1)
         val restoreCalls = AtomicInteger()
         val portraitPhotoReads = AtomicInteger()
+        val discoveryCapabilityReads = AtomicInteger()
+        val discoveryFeedReads = AtomicInteger()
         val photosReady = AtomicBoolean(false)
         val reviewedLocationReady = AtomicBoolean(false)
         val complete = AtomicBoolean(false)
@@ -198,8 +201,9 @@ class EntryAuthUiTest {
                         ),
                     )
 
-                override fun discoveryCapabilities(access: String) =
-                    DiscoveryCapabilities(
+                override fun discoveryCapabilities(access: String): DiscoveryCapabilities {
+                    discoveryCapabilityReads.incrementAndGet()
+                    return DiscoveryCapabilities(
                         revision = 1,
                         policy =
                             DiscoveryPolicy(
@@ -215,11 +219,15 @@ class EntryAuthUiTest {
                         selectedLocations = emptyList(),
                         locationReady = true,
                     )
+                }
 
                 override fun discoveryQuery(
                     access: String,
                     query: DiscoveryQuery,
-                ) = DiscoveryPage(1, candidates.filter { query.detailId == null || query.detailId == it.id }, null)
+                ): DiscoveryPage {
+                    if (query.detailId == null) discoveryFeedReads.incrementAndGet()
+                    return DiscoveryPage(1, candidates.filter { query.detailId == null || query.detailId == it.id }, null)
+                }
 
                 override fun discoveryPhoto(
                     access: String,
@@ -562,6 +570,12 @@ class EntryAuthUiTest {
         gallery.performTouchInput { swipeLeft() }
         compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
+        tap("member-tab-Events")
+        tap("member-tab-Discover")
+        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
+        assertEquals(2, compose.onAllNodesWithTag("discovery-portrait-photo").fetchSemanticsNodes().size)
+        assertEquals(1, discoveryCapabilityReads.get())
+        assertEquals(1, discoveryFeedReads.get())
         gallery.performTouchInput { swipeRight() }
         compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
         assertEquals(2, portraitPhotoReads.get())
@@ -579,7 +593,9 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Riley, 31").assertExists()
         tap("discovery-open-settings")
         tap("discovery-open-search")
-        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-search") }
+        compose.waitUntil(10_000) {
+            compose.hasEntryNode("discovery-search") && discoveryFeedReads.get() >= 2
+        }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         tap("discovery-back")
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
@@ -588,9 +604,16 @@ class EntryAuthUiTest {
             compose.onNodeWithTag("member-tab-$tab").assertIsSelected()
             compose.onNodeWithTag("member-placeholder-$tab").assertExists()
             compose.onNodeWithText("Coming soon").assertExists()
+            tap("member-tab-Discover")
+            compose.onNodeWithText("Riley, 31").assertExists()
         }
         tap("member-tab-Profile")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
+        tap("member-tab-Discover")
+        compose.onNodeWithText("Riley, 31").assertExists()
+        assertEquals(2, discoveryCapabilityReads.get())
+        assertEquals(2, discoveryFeedReads.get())
+        tap("member-tab-Profile")
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
         compose.onNodeWithTag("member-profile-field-firstName").performScrollTo().performClick()

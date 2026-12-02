@@ -2,6 +2,7 @@ package com.ibeseech.app.feature.entry
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +51,33 @@ internal data class DiscoveryPhotoState(
     val loading: Boolean = true,
 )
 
+internal data class DiscoveryPhotoKey(
+    val memberId: String,
+    val mediaId: String,
+    val slot: Int?,
+)
+
+internal class DiscoveryPortraitPhotos {
+    private val photos =
+        object : LruCache<DiscoveryPhotoKey, Bitmap>(12 * 1024 * 1024) {
+            override fun sizeOf(
+                key: DiscoveryPhotoKey,
+                value: Bitmap,
+            ): Int = value.allocationByteCount
+        }
+
+    operator fun get(key: DiscoveryPhotoKey): Bitmap? = photos.get(key)
+
+    operator fun set(
+        key: DiscoveryPhotoKey,
+        bitmap: Bitmap,
+    ) {
+        photos.put(key, bitmap)
+    }
+
+    fun clear() = photos.evictAll()
+}
+
 @Composable
 internal fun discoveryPhotoState(
     sessions: EntrySessions,
@@ -58,9 +86,13 @@ internal fun discoveryPhotoState(
     mediaId: String,
     selectedSlot: Int?,
     retry: Int = 0,
+    portraitPhotos: DiscoveryPortraitPhotos? = null,
 ): DiscoveryPhotoState =
     key(sessionId, memberId, mediaId, selectedSlot, retry) {
-        val state by produceState(DiscoveryPhotoState()) {
+        val photoKey = DiscoveryPhotoKey(memberId, mediaId, selectedSlot)
+        val cached = remember { portraitPhotos?.get(photoKey) }
+        val state by produceState(DiscoveryPhotoState(cached, loading = cached == null)) {
+            if (cached != null) return@produceState
             val bitmap =
                 try {
                     withContext(Dispatchers.IO) {
@@ -72,6 +104,7 @@ internal fun discoveryPhotoState(
                 } catch (_: AuthException) {
                     null
                 }
+            if (bitmap != null) portraitPhotos?.set(photoKey, bitmap)
             value = DiscoveryPhotoState(bitmap, loading = false)
         }
         state
@@ -84,6 +117,7 @@ internal fun DiscoveryPortrait(
     sessionId: String,
     selectedSlot: Int?,
     kilometres: Boolean,
+    portraitPhotos: DiscoveryPortraitPhotos,
     modifier: Modifier = Modifier,
 ) {
     val photos = person.media.filter { it.kind == "photo" }
@@ -106,7 +140,7 @@ internal fun DiscoveryPortrait(
                             beyondViewportPageCount = 1,
                             key = { index -> photos[index].id },
                         ) { index ->
-                            DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos[index], selectedSlot)
+                            DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos[index], selectedSlot, portraitPhotos)
                         }
                         DiscoveryPhotoDots(
                             index = pager.currentPage,
@@ -115,7 +149,7 @@ internal fun DiscoveryPortrait(
                         )
                     }
                 } else {
-                    DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot)
+                    DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos)
                 }
                 DiscoveryPortraitSummary(person, kilometres, Modifier.align(Alignment.BottomStart))
             }
@@ -130,13 +164,14 @@ private fun DiscoveryPortraitPhoto(
     memberId: String,
     photo: DiscoveryMedia?,
     selectedSlot: Int?,
+    portraitPhotos: DiscoveryPortraitPhotos,
 ) {
     var retry by remember(memberId, photo?.id) { mutableIntStateOf(0) }
     val state =
         if (photo == null) {
             DiscoveryPhotoState(loading = false)
         } else {
-            discoveryPhotoState(sessions, sessionId, memberId, photo.id, selectedSlot, retry)
+            discoveryPhotoState(sessions, sessionId, memberId, photo.id, selectedSlot, retry, portraitPhotos)
         }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         state.bitmap?.let { bitmap ->

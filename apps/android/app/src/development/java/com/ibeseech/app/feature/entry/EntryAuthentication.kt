@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -437,28 +438,46 @@ internal fun LoginPreview(
         val details = { memberPage = MemberPage.Details }
         when (memberPage) {
             MemberPage.Dashboard, MemberPage.Discover, MemberPage.Search, MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> {
-                val discover = { memberPage = MemberPage.Discover }
-                MemberNavigationLayout(memberPage, onSelect = { memberPage = it }) {
-                    when (memberPage) {
-                        MemberPage.Dashboard -> {
-                            MemberDashboard { memberPage = it }
-                        }
+                key(sessions, expectedSessionId) {
+                    val discoverFeed = remember { DiscoveryFeedState() }
+                    val searchFeed = remember { DiscoveryFeedState() }
+                    val discoveryScope = rememberCoroutineScope()
+                    val screenState = rememberSaveableStateHolder()
 
-                        MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> {
-                            MemberPlaceholder(memberPage, discover)
+                    fun selectPage(page: MemberPage) {
+                        if (page == memberPage) return
+                        when (page) {
+                            MemberPage.Discover -> discoverFeed.expireTraversal()
+                            MemberPage.Search -> searchFeed.expireTraversal()
+                            else -> Unit
                         }
+                        memberPage = page
+                    }
+                    val discover = { selectPage(MemberPage.Discover) }
+                    MemberNavigationLayout(memberPage, onSelect = ::selectPage) {
+                        when (memberPage) {
+                            MemberPage.Dashboard -> {
+                                MemberDashboard { memberPage = it }
+                            }
 
-                        else -> {
-                            if (sessions != null && expectedSessionId != null) {
-                                key(memberPage) {
-                                    val search = memberPage == MemberPage.Search
-                                    DiscoveryScreen(
-                                        sessions = sessions,
-                                        sessionId = expectedSessionId,
-                                        searchMode = search,
-                                        onSearch = { memberPage = MemberPage.Search },
-                                        onBack = discover,
-                                    )
+                            MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> {
+                                MemberPlaceholder(memberPage, discover)
+                            }
+
+                            else -> {
+                                if (sessions != null && expectedSessionId != null) {
+                                    screenState.SaveableStateProvider(memberPage.name) {
+                                        val search = memberPage == MemberPage.Search
+                                        DiscoveryScreen(
+                                            sessions = sessions,
+                                            sessionId = expectedSessionId,
+                                            searchMode = search,
+                                            feed = if (search) searchFeed else discoverFeed,
+                                            feedScope = discoveryScope,
+                                            onSearch = { selectPage(MemberPage.Search) },
+                                            onBack = discover,
+                                        )
+                                    }
                                 }
                             }
                         }

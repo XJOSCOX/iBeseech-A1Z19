@@ -1,6 +1,7 @@
 package com.ibeseech.app.feature.entry
 
 import android.net.Uri
+import android.os.SystemClock
 import android.widget.MediaController
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
@@ -28,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -49,6 +51,7 @@ import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -63,6 +66,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.minutes
 
 @Serializable
 internal data class DiscoveryFilter(
@@ -211,19 +215,47 @@ internal data class DiscoveryPhotoGrant(
     val expiresInSeconds: Int,
 )
 
+internal class DiscoveryFeedState {
+    var capabilities by mutableStateOf<DiscoveryCapabilities?>(null)
+    var page by mutableStateOf<DiscoveryPage?>(null)
+    var failure by mutableStateOf<AuthFailure?>(null)
+    var loading by mutableStateOf(false)
+    var selectedSlot by mutableStateOf<Int?>(null)
+    var cardIndex by mutableIntStateOf(0)
+    val filters = mutableStateMapOf<String, JsonElement>()
+    val portraitPhotos = DiscoveryPortraitPhotos()
+    var loadedAt: Long? = null
+    var lastVisibleCardId: String? = null
+
+    fun expireTraversal() {
+        val issuedAt = loadedAt ?: return
+        // Match the server's pinned discovery traversal window.
+        if (loading || SystemClock.elapsedRealtime() - issuedAt < 5.minutes.inWholeMilliseconds) return
+        capabilities = null
+        page = null
+        failure = null
+        cardIndex = 0
+        loadedAt = null
+        portraitPhotos.clear()
+    }
+}
+
 @Composable
 internal fun DiscoveryScreen(
     sessions: EntrySessions,
     sessionId: String,
     searchMode: Boolean,
+    feed: DiscoveryFeedState,
+    feedScope: CoroutineScope,
     onSearch: () -> Unit,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var capabilities by remember(sessionId) { mutableStateOf<DiscoveryCapabilities?>(null) }
-    var page by remember(sessionId) { mutableStateOf<DiscoveryPage?>(null) }
-    var failure by remember { mutableStateOf<AuthFailure?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    var capabilities by feed::capabilities
+    var page by feed::page
+    var failure by feed::failure
+    var openingDetail by remember { mutableStateOf(false) }
+    val busy = feed.loading || openingDetail
     var filterOpen by remember { mutableStateOf(false) }
     var savedOpen by remember { mutableStateOf(false) }
     var savedLabel by remember { mutableStateOf("") }
@@ -234,11 +266,11 @@ internal fun DiscoveryScreen(
     var cityResults by remember { mutableStateOf<List<DiscoveryCity>>(emptyList()) }
     var selectedCities by remember { mutableStateOf<List<Int>>(emptyList()) }
     var locationError by remember { mutableStateOf(false) }
-    var selectedSlot by remember { mutableStateOf<Int?>(null) }
-    var cardIndex by remember { mutableStateOf(0) }
+    var selectedSlot by feed::selectedSlot
+    var cardIndex by feed::cardIndex
     var detail by remember { mutableStateOf<DiscoveryProfile?>(null) }
     var drag by remember { mutableStateOf(0f) }
-    val filters = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
+    val filters = feed.filters
     val filterDraft = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
     val feedScroll = rememberScrollState()
     val detailScroll = rememberScrollState()
@@ -256,14 +288,26 @@ internal fun DiscoveryScreen(
         }
     }
 
-    suspend fun load(cursor: String? = null) {
-        busy = true
+    suspend fun load(
+        cursor: String? = null,
+        refreshPolicy: Boolean = false,
+    ) {
+        if (feed.loading) return
+        feed.loading = true
         failure = null
+        val startedAt = SystemClock.elapsedRealtime()
+        if (cursor == null) {
+            page = null
+            feed.portraitPhotos.clear()
+            feed.loadedAt = null
+        }
+        if (refreshPolicy) capabilities = null
         try {
             val current =
                 capabilities ?: withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }.also { capabilities = it }
             if (current.policy.status != "enabled") {
                 page = DiscoveryPage(current.revision, emptyList(), null)
+                feed.loadedAt = startedAt
                 return
             }
             val result =
@@ -280,21 +324,26 @@ internal fun DiscoveryScreen(
                     )
                 }
             page = if (cursor == null) result else result.copy(items = page.orEmpty() + result.items)
-            if (cursor == null) cardIndex = 0
+            if (cursor == null) {
+                cardIndex = 0
+                feed.loadedAt = startedAt
+            }
         } catch (error: AuthException) {
             failure = error.reason
             if (error.reason == AuthFailure.Conflict) {
                 capabilities = null
                 page = null
                 detail = null
+                feed.portraitPhotos.clear()
             }
         } finally {
-            busy = false
+            feed.loading = false
         }
     }
 
     suspend fun openDetail(person: DiscoveryProfile) {
-        busy = true
+        if (feed.loading || openingDetail) return
+        openingDetail = true
         failure = null
         try {
             val result =
@@ -309,8 +358,9 @@ internal fun DiscoveryScreen(
         } catch (error: AuthException) {
             failure = error.reason
             page = null
+            feed.portraitPhotos.clear()
         } finally {
-            busy = false
+            openingDetail = false
         }
     }
 
@@ -320,7 +370,7 @@ internal fun DiscoveryScreen(
         if (cardIndex + 1 < current.items.size) {
             cardIndex++
         } else {
-            current.nextCursor?.let { cursor -> scope.launch { load(cursor) } }
+            current.nextCursor?.let { cursor -> feedScope.launch { load(cursor) } }
         }
     }
 
@@ -331,17 +381,21 @@ internal fun DiscoveryScreen(
     }
 
     fun applyFilters(clear: Boolean = false) {
+        if (busy) return
         filters.clear()
         if (!clear) filters.putAll(filterDraft)
         filterOpen = false
-        scope.launch { load() }
+        feedScope.launch { load() }
     }
 
-    LaunchedEffect(sessionId, searchMode) { load() }
+    LaunchedEffect(feed) {
+        if (page == null && failure == null) feedScope.launch { load() }
+    }
     LaunchedEffect(shown?.id, detail != null) {
         if (detail != null) {
             detailScroll.scrollTo(0)
-        } else if (!searchMode) {
+        } else if (!searchMode && shown?.id != feed.lastVisibleCardId) {
+            feed.lastVisibleCardId = shown?.id
             feedScroll.scrollTo(0)
         }
     }
@@ -419,7 +473,7 @@ internal fun DiscoveryScreen(
                         FoundationTextButton(stringResource(R.string.discovery_filters), ::openFilters)
                     } else if (!searchMode) {
                         FoundationIconButton(
-                            painterResource(R.drawable.discovery_sliders_inactive),
+                            painterResource(R.drawable.discovery_settings_gear),
                             stringResource(R.string.discovery_filters),
                             ::openFilters,
                             Modifier.testTag("discovery-open-settings"),
@@ -468,18 +522,20 @@ internal fun DiscoveryScreen(
                     ) {
                         FilterChip(
                             selectedSlot == null,
+                            enabled = !busy,
                             onClick = {
                                 selectedSlot = null
-                                scope.launch { load() }
+                                feedScope.launch { load() }
                             },
                             label = { Text(stringResource(R.string.discovery_nearby)) },
                         )
                         config.selectedLocations.forEach { selected ->
                             FilterChip(
                                 selectedSlot == selected.slot,
+                                enabled = !busy,
                                 onClick = {
                                     selectedSlot = selected.slot
-                                    scope.launch { load() }
+                                    feedScope.launch { load() }
                                 },
                                 label = { Text(selected.label) },
                             )
@@ -488,9 +544,10 @@ internal fun DiscoveryScreen(
                 }
             }
         }
-        if (failure != null) {
-            Text(failure!!.name, color = MaterialTheme.colorScheme.error)
-            FoundationTextButton(stringResource(R.string.discovery_refresh), { scope.launch { load() } })
+        failure?.let { reason ->
+            val message = if (reason == AuthFailure.RateLimited) stringResource(R.string.auth_rate_limited) else reason.name
+            Text(message, color = MaterialTheme.colorScheme.error)
+            FoundationTextButton(stringResource(R.string.discovery_refresh), { feedScope.launch { load(refreshPolicy = true) } })
         }
         if (shown != null) {
             val kilometres = capabilities?.distanceUnit == "km"
@@ -517,6 +574,7 @@ internal fun DiscoveryScreen(
                     sessionId,
                     selectedSlot,
                     kilometres,
+                    feed.portraitPhotos,
                     Modifier
                         .pointerInput(shown.id, canAdvance, busy, hasPhotoGallery) {
                             if (!canAdvance || busy || hasPhotoGallery) return@pointerInput
@@ -575,7 +633,11 @@ internal fun DiscoveryScreen(
             if (page?.nextCursor !=
                 null
             ) {
-                FoundationTextButton(stringResource(R.string.discovery_more), { scope.launch { load(page?.nextCursor) } })
+                FoundationTextButton(
+                    stringResource(R.string.discovery_more),
+                    { feedScope.launch { load(page?.nextCursor) } },
+                    enabled = !busy,
+                )
             }
         }
         if (page?.items?.isEmpty() == true && !busy) Text(stringResource(R.string.discovery_empty))
@@ -653,7 +715,7 @@ internal fun DiscoveryScreen(
                                 filters.clear()
                                 filters.putAll(saved.filters)
                                 savedOpen = false
-                                scope.launch { load() }
+                                feedScope.launch { load() }
                             }) { Text(saved.label) }
                             TextButton(onClick = {
                                 scope.launch {
