@@ -11,4 +11,5 @@
     <string name="nav_events_description">Voorbeeld van de plek voor datingprogramma’s en evenementen.</string>
     <string name="nav_chats_description">Voorbeeld van de plek voor gesprekken.</string>
     <string name="nav_profile_description">Voorbeeld van de plek voor je ledenprofiel.</string>
+    <string name="nav_coming_soon">Binnenkort</string>
 </resources>

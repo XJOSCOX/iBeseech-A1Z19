@@ -477,7 +477,22 @@ class EntryAuthUiTest {
         tap("onboarding-next")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-complete-profile") }
         compose.onNodeWithText("Long-term relationship, Short-term relationship").assertExists()
+        compose.onNodeWithTag("member-navigation").assertDoesNotExist()
         tap("member-complete-profile")
+        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
+        compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+        tap("discovery-open-search")
+        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-search") }
+        compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+        tap("discovery-back")
+        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
+        for (tab in listOf("Events", "Likes", "Chat")) {
+            tap("member-tab-$tab")
+            compose.onNodeWithTag("member-tab-$tab").assertIsSelected()
+            compose.onNodeWithTag("member-placeholder-$tab").assertExists()
+            compose.onNodeWithText("Coming soon").assertExists()
+        }
+        tap("member-tab-Profile")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
@@ -503,7 +518,8 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-password-page") }
         compose.onNode(hasSetTextAction() and hasText("Password")).performTextReplacement("Fixture1!")
         tap("entry-login-next")
-        compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
+        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
+        compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         compose.onNodeWithTag("entry-continue-onboarding").assertDoesNotExist()
     }
 

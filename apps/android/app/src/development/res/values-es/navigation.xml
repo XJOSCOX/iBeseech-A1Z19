@@ -11,4 +11,5 @@
     <string name="nav_events_description">Vista previa de la sección de programas de citas y eventos.</string>
     <string name="nav_chats_description">Vista previa de la sección de conversaciones.</string>
     <string name="nav_profile_description">Vista previa de la sección de tu perfil.</string>
+    <string name="nav_coming_soon">Próximamente</string>
 </resources>

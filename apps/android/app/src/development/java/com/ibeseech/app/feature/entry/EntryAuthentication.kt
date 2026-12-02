@@ -120,7 +120,7 @@ internal fun LoginPreview(
     val scope = rememberCoroutineScope()
     val expectedSessionId = sessionId
     val dashboardReady = routing == AccountRouting.Dashboard || routing == AccountRouting.Member
-    var memberPage by remember(sessions, expectedSessionId) { mutableStateOf(MemberPage.Dashboard) }
+    var memberPage by remember(sessions, expectedSessionId) { mutableStateOf(MemberPage.Discover) }
     val onboarding =
         remember(sessions, expectedSessionId) {
             if (sessions != null && expectedSessionId != null) {
@@ -427,24 +427,42 @@ internal fun LoginPreview(
     }
     if (step == LoginStep.Verified && onboarding != null && (
             dashboardReady ||
-                (routing == AccountRouting.Onboarding && openOnboarding && showProfileReview && memberPage != MemberPage.Dashboard)
+                (
+                    routing == AccountRouting.Onboarding && openOnboarding && showProfileReview &&
+                        (memberPage == MemberPage.ReviewField || memberPage == MemberPage.Location)
+                )
         )
     ) {
         val home = { memberPage = MemberPage.Dashboard }
         val details = { memberPage = MemberPage.Details }
         when (memberPage) {
-            MemberPage.Dashboard -> {
-                MemberDashboard { memberPage = it }
-            }
+            MemberPage.Dashboard, MemberPage.Discover, MemberPage.Search, MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> {
+                val discover = { memberPage = MemberPage.Discover }
+                MemberNavigationLayout(memberPage, onSelect = { memberPage = it }) {
+                    when (memberPage) {
+                        MemberPage.Dashboard -> {
+                            MemberDashboard { memberPage = it }
+                        }
 
-            MemberPage.Discover, MemberPage.Search -> {
-                if (sessions != null && expectedSessionId != null) {
-                    DiscoveryScreen(
-                        sessions = sessions,
-                        sessionId = expectedSessionId,
-                        searchMode = memberPage == MemberPage.Search,
-                        onBack = home,
-                    )
+                        MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> {
+                            MemberPlaceholder(memberPage, discover)
+                        }
+
+                        else -> {
+                            if (sessions != null && expectedSessionId != null) {
+                                key(memberPage) {
+                                    val search = memberPage == MemberPage.Search
+                                    DiscoveryScreen(
+                                        sessions = sessions,
+                                        sessionId = expectedSessionId,
+                                        searchMode = search,
+                                        onSearch = { memberPage = MemberPage.Search },
+                                        onBack = discover,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -505,6 +523,7 @@ internal fun LoginPreview(
                     showProfileReview = false
                     showProfileMedia = false
                     openOnboarding = false
+                    memberPage = MemberPage.Discover
                     recheck()
                 },
                 onRecheck = recheck,

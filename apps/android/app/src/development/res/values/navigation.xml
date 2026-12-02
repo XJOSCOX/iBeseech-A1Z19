@@ -2,7 +2,7 @@
     <string name="nav_discover">Discover</string>
     <string name="nav_likes">Likes</string>
     <string name="nav_events">Events</string>
-    <string name="nav_chats">Chats</string>
+    <string name="nav_chats">Chat</string>
     <string name="nav_profile">Profile</string>
     <string name="nav_tools">Development tools</string>
     <string name="nav_placeholder">This feature is not available in the preview.</string>
@@ -11,4 +11,5 @@
     <string name="nav_events_description">Preview the destination for dating programs and events.</string>
     <string name="nav_chats_description">Preview the destination for conversations.</string>
     <string name="nav_profile_description">Preview the destination for your member profile.</string>
+    <string name="nav_coming_soon">Coming soon</string>
 </resources>

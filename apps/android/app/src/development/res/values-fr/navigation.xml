@@ -11,4 +11,5 @@
     <string name="nav_events_description">Aperçu de l’espace des programmes de rencontre et des événements.</string>
     <string name="nav_chats_description">Aperçu de l’espace des conversations.</string>
     <string name="nav_profile_description">Aperçu de l’espace de votre profil de membre.</string>
+    <string name="nav_coming_soon">Bientôt disponible</string>
 </resources>

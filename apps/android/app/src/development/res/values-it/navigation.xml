@@ -11,4 +11,5 @@
     <string name="nav_events_description">Anteprima dell’area dei programmi di appuntamenti e degli eventi.</string>
     <string name="nav_chats_description">Anteprima dell’area delle conversazioni.</string>
     <string name="nav_profile_description">Anteprima dell’area del tuo profilo.</string>
+    <string name="nav_coming_soon">Prossimamente</string>
 </resources>

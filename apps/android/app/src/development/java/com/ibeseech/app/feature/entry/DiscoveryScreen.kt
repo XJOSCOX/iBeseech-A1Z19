@@ -34,16 +34,19 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import kotlinx.coroutines.Dispatchers
@@ -213,6 +216,7 @@ internal fun DiscoveryScreen(
     sessions: EntrySessions,
     sessionId: String,
     searchMode: Boolean,
+    onSearch: () -> Unit,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -307,17 +311,32 @@ internal fun DiscoveryScreen(
     }
 
     LaunchedEffect(sessionId, searchMode) { load() }
-    BackHandler { if (detail != null) detail = null else onBack() }
+    BackHandler(enabled = detail != null || searchMode) { if (detail != null) detail = null else onBack() }
     EntryPanel(
         modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards"),
-        header = { EntryBackToolbar({ if (detail != null) detail = null else onBack() }, "discovery-back") },
+        header = {
+            if (detail != null || searchMode) {
+                EntryBackToolbar({ if (detail != null) detail = null else onBack() }, "discovery-back")
+            }
+        },
         showBackdrop = false,
         showLoading = busy,
     ) { compact ->
-        Text(
-            stringResource(if (searchMode) R.string.discovery_search else R.string.discovery_discover),
-            style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(if (searchMode) R.string.discovery_search else R.string.discovery_discover),
+                modifier = Modifier.weight(1f),
+                style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+            )
+            if (!searchMode && detail == null) {
+                FoundationIconButton(
+                    painterResource(R.drawable.nav_search),
+                    stringResource(R.string.discovery_search),
+                    onSearch,
+                    Modifier.testTag("discovery-open-search"),
+                )
+            }
+        }
         capabilities?.let { config ->
             if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
             if (!config.locationReady) Text(stringResource(R.string.discovery_location_needed))
