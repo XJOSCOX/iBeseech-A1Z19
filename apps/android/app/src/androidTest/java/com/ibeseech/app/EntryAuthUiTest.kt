@@ -171,6 +171,7 @@ class EntryAuthUiTest {
                 private val fields =
                     listOf(
                         OnboardingField("firstName", 80, true),
+                        OnboardingField("datingPreference", 32, true, listOf("men", "women", "both")),
                         OnboardingField("relationshipIntentions", 100, true, listOf("long_term", "short_term"), multiple = true),
                         OnboardingField("height", 30, false),
                         OnboardingField("biography", 1500, false),
@@ -181,6 +182,7 @@ class EntryAuthUiTest {
                 private var draftAnswers =
                     mapOf<String, String?>(
                         "firstName" to "Synthetic",
+                        "datingPreference" to "women",
                         "relationshipIntentions" to "long_term",
                         "prompt1" to "Saved prompt",
                         "height" to null,
@@ -212,6 +214,10 @@ class EntryAuthUiTest {
                 ): OnboardingDraft {
                     when (mutation.field) {
                         "firstName" -> check(complete.get())
+                        "datingPreference" -> {
+                            check(complete.get())
+                            assertEquals("both", mutation.value)
+                        }
                         "relationshipIntentions" -> assertEquals("long_term,short_term", mutation.value)
                         "biography" -> check(!complete.get())
                         else -> error("Unexpected profile edit")
@@ -463,11 +469,15 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
-        compose.onNodeWithText("First name").performScrollTo().performClick()
+        compose.onNodeWithTag("member-profile-field-firstName").performScrollTo().performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("Updated fixture")
         tap("onboarding-next")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
         compose.onNodeWithText("Updated fixture").assertExists()
+        compose.onNodeWithTag("member-profile-field-datingPreference").performScrollTo().performClick()
+        compose.onNodeWithText("Both").performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
+        compose.onNodeWithText("Both").assertExists()
         compose.onNodeWithTag("member-profile-details-back").performClick()
 
         compose.onNodeWithText("Profile privacy").performScrollTo().performClick()

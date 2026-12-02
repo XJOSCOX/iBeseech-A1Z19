@@ -336,13 +336,16 @@ internal fun MemberProfileDetails(
         MemberHeading(R.string.member_profile_edit, compact)
         editor.draft?.let { draft ->
             draft.fields.visibleDetails(draft).forEach { field ->
-                Column {
-                    FoundationTextButton(onboardingFieldLabel(field.key), {
+                ProfileReviewRow(
+                    onboardingFieldLabel(field.key),
+                    draft.answers[field.key]?.let { profileAnswer(field, it) },
+                    {
                         editor.openField(field.key)
                         if (editor.field?.key == field.key) onSelect()
-                    }, enabled = !editor.busy && !editor.retryPending)
-                    draft.answers[field.key]?.let { Text(profileAnswer(field, it)) }
-                }
+                    },
+                    Modifier.testTag("member-profile-field-" + field.key),
+                    enabled = !editor.busy && !editor.retryPending,
+                )
                 FoundationDivider()
             }
         }
