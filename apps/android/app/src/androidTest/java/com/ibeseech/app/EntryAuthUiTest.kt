@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
@@ -268,6 +269,8 @@ class EntryAuthUiTest {
                                     DiscoveryFilter("children", true, allTiers, "selection", listOf("have_children", "no_children"), 1),
                                     DiscoveryFilter("relationshipIntentions", true, allTiers, "selection", listOf("long_term"), 10),
                                     DiscoveryFilter("religion", true, allTiers, "selection", listOf("christian"), 1),
+                                    DiscoveryFilter("minimumPhotos", true, allTiers, "range", emptyList(), 1),
+                                    DiscoveryFilter("height", true, paidTiers, "range", emptyList(), 1),
                                     DiscoveryFilter("education", true, paidTiers, "selection", listOf("bachelor"), 1),
                                     DiscoveryFilter("interests", true, paidTiers, "selection", listOf("music"), 20),
                                 ),
@@ -975,6 +978,15 @@ class EntryAuthUiTest {
         compose.onAllNodes(ageThumbs)[0].performSemanticsAction(SemanticsActions.SetProgress) { set ->
             assertTrue(set(27f))
         }
+        val anyAge = compose.onNodeWithTag("discovery-age-any")
+        anyAge
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
+            .assertIsOn()
+        compose.onNodeWithText("27–42").assertDoesNotExist()
+        anyAge.performClick().assertIsOff()
+        compose.onNodeWithText("27–42").assertExists()
         compose.onNodeWithText("Within 25 miles").performScrollTo().assertExists()
         compose
             .onNodeWithTag("discovery-distance-slider")
@@ -992,6 +1004,10 @@ class EntryAuthUiTest {
         tap("discovery-settings-deeper")
         compose.onNodeWithTag("discovery-settings-deeper").assertIsSelected()
         compose.onNodeWithTag("discovery-settings-filter-age").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-minimumPhotos").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-height").assertDoesNotExist()
+        compose.onNodeWithText("Height").assertExists()
+        compose.onNodeWithText("Weight").assertExists()
         compose.onNodeWithTag("discovery-settings-filter-education").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-filter-religion").assertExists()
         compose.onNodeWithTag("discovery-settings-filter-relationshipIntentions").assertExists()

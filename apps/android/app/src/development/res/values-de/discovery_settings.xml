@@ -11,4 +11,5 @@
     <string name="discovery_filter_on">Aktiv</string>
     <string name="discovery_filter_ethnicity">Ethnische Zugehörigkeit</string>
     <string name="discovery_filter_unavailable">Nicht verfügbar</string>
+    <string name="discovery_filter_weight">Gewicht</string>
 </resources>

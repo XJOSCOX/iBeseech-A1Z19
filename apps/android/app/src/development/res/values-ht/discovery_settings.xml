@@ -11,4 +11,5 @@
     <string name="discovery_filter_on">Aktive</string>
     <string name="discovery_filter_ethnicity">Orijin etnik</string>
     <string name="discovery_filter_unavailable">Pa disponib</string>
+    <string name="discovery_filter_weight">Pwa</string>
 </resources>

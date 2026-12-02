@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
@@ -66,6 +68,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -82,6 +85,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlin.math.roundToInt
 
 private val quickFilterIds = listOf("datingCategory", "age", "distance", "interests", "identityVerified", "languages")
+private val featuredDeeperFilterIds = listOf("height", "weight")
 private val discoveryAgeRange = 18f..120f
 
 @Composable
@@ -173,7 +177,11 @@ internal fun DiscoverySettings(
     val filtersById = filters.associateBy { it.filterId }
     val sectionIds =
         if (deeper) {
-            filters.map { it.filterId }.filterNot { it in quickFilterIds }
+            val additionalIds =
+                filters.map { it.filterId }.filterNot {
+                    it in quickFilterIds || it in featuredDeeperFilterIds || it == "minimumPhotos"
+                }
+            featuredDeeperFilterIds + additionalIds
         } else {
             quickFilterIds.filter { it in discoveryProfilePreferenceIds || it in filtersById }
         }
@@ -219,6 +227,10 @@ internal fun DiscoverySettings(
             if (!saveFailed) FoundationTextButton(stringResource(R.string.auth_retry), onRetry, enabled = !profilePreferences.busy)
         }
         sectionIds.forEach { id ->
+            if (id !in discoveryProfilePreferenceIds && id !in filtersById) {
+                DiscoveryUnavailableFilter(discoveryFilterLabel(id))
+                return@forEach
+            }
             val current = if (id in discoveryProfilePreferenceIds) profilePreferences.value(id) else draft[id]
             val rowTag = "discovery-settings-filter-$id"
             Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
@@ -232,14 +244,14 @@ internal fun DiscoverySettings(
                             .testTag(rowTag)
                             .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
                     ) {
-                        Text(discoveryFilterLabel(id), style = MaterialTheme.typography.titleSmall)
-                        profilePreferences.policy?.let { policy ->
-                            if (id == "age") {
-                                DiscoveryAgeRange(current, profilePreferences.canClearAge, !saving, update)
-                            } else {
-                                val radii = (policy.minMiles..policy.maxMiles step policy.stepMiles).toList()
-                                DiscoveryDistanceRange(current, radii, profilePreferences.kilometres, !saving, update)
-                            }
+                        val policy = profilePreferences.policy
+                        if (policy == null) {
+                            Text(discoveryFilterLabel(id), style = MaterialTheme.typography.titleSmall)
+                        } else if (id == "age") {
+                            DiscoveryAgeRange(current, profilePreferences.canClearAge, !saving, update)
+                        } else {
+                            val radii = (policy.minMiles..policy.maxMiles step policy.stepMiles).toList()
+                            DiscoveryDistanceRange(current, radii, profilePreferences.kilometres, !saving, update)
                         }
                     }
                     return@Surface
@@ -295,12 +307,7 @@ internal fun DiscoverySettings(
             }
         }
         if (!deeper) {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
-            ) {
-                Text(stringResource(R.string.discovery_filter_ethnicity), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.discovery_filter_unavailable), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            DiscoveryUnavailableFilter(stringResource(R.string.discovery_filter_ethnicity))
         }
     }
     editing?.let { id ->
@@ -319,6 +326,18 @@ internal fun DiscoverySettings(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DiscoveryUnavailableFilter(label: String) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact)) {
+        Text(label, style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.discovery_filter_unavailable),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -374,6 +393,7 @@ internal fun discoveryFilterLabel(id: String): String {
             "datingCategory" -> R.string.discovery_filter_interest_in
             "age" -> R.string.onboarding_age_range
             "distance" -> R.string.onboarding_distance
+            "weight" -> R.string.discovery_filter_weight
             "interests" -> R.string.discovery_filter_common_interests
             "identityVerified" -> R.string.discovery_filter_verification
             "recentlyActive" -> R.string.discovery_profile_recently_active
@@ -452,24 +472,71 @@ private fun DiscoveryAgeRange(
     val values = (current as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }.orEmpty()
     val lower = values.getOrNull(0)?.toFloat() ?: discoveryAgeRange.start
     val upper = values.getOrNull(1)?.toFloat() ?: discoveryAgeRange.endInclusive
-    var range by remember(current) { mutableStateOf(lower..upper) }
+    var previousRange by remember { mutableStateOf<ClosedFloatingPointRange<Float>?>(null) }
+    var range by remember(current) { mutableStateOf(if (current == null) previousRange ?: lower..upper else lower..upper) }
+    val any = canClear && current == null
+    val sliderEnabled = enabled && !any
     val colors = preferenceSliderColors()
-    Text("${range.start.roundToInt()}–${range.endInclusive.roundToInt()}", style = MaterialTheme.typography.titleMedium)
+    val saveRange = {
+        onChange(JsonArray(listOf(JsonPrimitive(range.start.roundToInt()), JsonPrimitive(range.endInclusive.roundToInt()))))
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(discoveryFilterLabel("age"), style = MaterialTheme.typography.titleSmall)
+            if (!any) {
+                Text(
+                    "${range.start.roundToInt()}–${range.endInclusive.roundToInt()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (canClear) {
+            Row(
+                Modifier
+                    .heightIn(min = DesignTokens.touchTarget)
+                    .testTag("discovery-age-any")
+                    .padding(start = DesignTokens.compact)
+                    .toggleable(
+                        value = any,
+                        enabled = enabled,
+                        role = Role.Switch,
+                        onValueChange = { checked ->
+                            if (checked) {
+                                previousRange = range
+                                onChange(null)
+                            } else {
+                                saveRange()
+                            }
+                        },
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.discovery_filter_any), style = MaterialTheme.typography.bodySmall)
+                Switch(
+                    checked = any,
+                    onCheckedChange = null,
+                    enabled = enabled,
+                    modifier = Modifier.scale(DiscoveryStyle.SETTINGS_ANY_SWITCH_SCALE),
+                )
+            }
+        }
+    }
     RangeSlider(
         modifier = Modifier.testTag("discovery-age-slider"),
         value = range,
         onValueChange = { range = it },
-        onValueChangeFinished = {
-            onChange(JsonArray(listOf(JsonPrimitive(range.start.roundToInt()), JsonPrimitive(range.endInclusive.roundToInt()))))
-        },
+        onValueChangeFinished = saveRange,
         valueRange = discoveryAgeRange.start..maxOf(discoveryAgeRange.endInclusive, upper),
-        enabled = enabled,
+        enabled = sliderEnabled,
         colors = colors,
-        startThumb = { DiscoverySliderThumb(enabled) },
-        endThumb = { DiscoverySliderThumb(enabled) },
+        startThumb = { DiscoverySliderThumb(sliderEnabled) },
+        endThumb = { DiscoverySliderThumb(sliderEnabled) },
         track = {
             SliderDefaults.Track(
                 rangeSliderState = it,
+                modifier = Modifier.height(DiscoveryStyle.settingsTrackHeight),
+                enabled = sliderEnabled,
                 colors = colors,
                 drawTick = { _, _ -> },
                 drawStopIndicator = null,
@@ -477,9 +544,6 @@ private fun DiscoveryAgeRange(
             )
         },
     )
-    if (current != null && canClear) {
-        FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) }, enabled = enabled)
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -503,7 +567,20 @@ private fun DiscoveryDistanceRange(
         } else {
             discoveryDistanceLabel(miles, kilometres)
         }
-    Text(label, style = MaterialTheme.typography.titleMedium)
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(discoveryFilterLabel("distance"), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        Text(
+            label,
+            Modifier.weight(1f),
+            textAlign = TextAlign.End,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (lastIndex > 0) {
         val colors = preferenceSliderColors()
         Slider(
@@ -518,6 +595,8 @@ private fun DiscoveryDistanceRange(
             track = {
                 SliderDefaults.Track(
                     sliderState = it,
+                    modifier = Modifier.height(DiscoveryStyle.settingsTrackHeight),
+                    enabled = enabled,
                     colors = colors,
                     drawTick = { _, _ -> },
                     drawStopIndicator = null,

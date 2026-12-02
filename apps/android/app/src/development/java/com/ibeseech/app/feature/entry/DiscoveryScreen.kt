@@ -317,6 +317,7 @@ internal fun DiscoveryScreen(
                 return
             }
             val activeFilters = filters.toMutableMap()
+            if (!searchMode) activeFilters.remove("minimumPhotos")
             val canFilterAge = current.policy.filters.any { it.filterId == "age" && it.enabled && current.tier in it.allowedTiers }
             if (activeFilters["age"] == null && canFilterAge) {
                 profilePreferences.savedAgeFilter()?.let { activeFilters["age"] = it }
@@ -390,6 +391,7 @@ internal fun DiscoveryScreen(
         filterDraft.putAll(filters)
         if (!searchMode) {
             discoveryProfilePreferenceIds.forEach(filterDraft::remove)
+            filterDraft.remove("minimumPhotos")
             profilePreferences.reset()
             preferenceSaveFailed = false
         }

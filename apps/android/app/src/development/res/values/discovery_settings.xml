@@ -11,4 +11,5 @@
     <string name="discovery_filter_on">On</string>
     <string name="discovery_filter_ethnicity">Ethnicity</string>
     <string name="discovery_filter_unavailable">Unavailable</string>
+    <string name="discovery_filter_weight">Weight</string>
 </resources>
