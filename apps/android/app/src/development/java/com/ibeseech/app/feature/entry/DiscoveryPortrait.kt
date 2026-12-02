@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -148,6 +150,11 @@ internal fun DiscoveryPortrait(
     var progress by remember(person.id) { mutableStateOf(0f) }
     val advance by rememberUpdatedState(onReaction)
     val enabled = reactionsEnabled && committed == null && !photoOpen
+    val settledProgress by animateFloatAsState(
+        targetValue = if (committed != null) 1f else progress,
+        animationSpec = if (committed != null) DiscoveryStyle.portraitReactionSettle else snap(),
+        label = "Discover reaction progress",
+    )
     LaunchedEffect(person.id, committed) {
         if (committed != null) {
             delay(DiscoveryStyle.portraitReactionFeedbackMillis)
@@ -187,6 +194,7 @@ internal fun DiscoveryPortrait(
             ),
     ) {
         val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
+        val halfWidth = maxWidth / 2
         Surface(
             Modifier
                 .fillMaxWidth()
@@ -194,6 +202,8 @@ internal fun DiscoveryPortrait(
                 .graphicsLayer {
                     translationX = offset.x
                     translationY = offset.y
+                    val tiltFraction = (offset.x / halfWidth.toPx().coerceAtLeast(1f)).coerceIn(-1f, 1f)
+                    rotationZ = tiltFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
                 },
             shape = DesignTokens.shapes.large,
             color = DiscoveryStyle.portraitInk,
@@ -206,15 +216,14 @@ internal fun DiscoveryPortrait(
                 DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
             }
         }
-        val shownProgress = if (committed != null) 1f else progress
+        val shownProgress = if (committed != null) settledProgress else progress
         (committed ?: preview)?.let { reaction ->
             if (shownProgress > 0f && (reaction != DiscoveryReaction.SuperLike || shownProgress == 1f)) {
-                val iconTravel = maxWidth / 2 + DiscoveryStyle.portraitReactionIconSize / 2 + DesignTokens.gap
                 Box(Modifier.matchParentSize().clipToBounds(), contentAlignment = Alignment.Center) {
                     DiscoveryReactionFeedback(
                         reaction,
                         Modifier.graphicsLayer {
-                            val remaining = iconTravel.toPx() * (1f - shownProgress)
+                            val remaining = halfWidth.toPx() * (1f - shownProgress)
                             translationX =
                                 when (reaction) {
                                     DiscoveryReaction.Like -> -remaining

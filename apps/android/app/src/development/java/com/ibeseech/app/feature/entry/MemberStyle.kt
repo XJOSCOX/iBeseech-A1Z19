@@ -45,9 +45,10 @@ internal object DiscoveryStyle {
     val photoViewerHeightFraction = 0.84f
     val photoViewerDimAmount = 0.85f
     val portraitSwipeThreshold = 44.dp
-    val portraitSwipeLimit = 96.dp
+    const val PORTRAIT_MAX_TILT_DEGREES = 8f
     val portraitReactionIconSize = 96.dp
     val portraitReactionFeedbackMillis = 320L
+    val portraitReactionSettle = tween<Float>(durationMillis = DesignTokens.MOTION_MILLIS)
     val badgeVerticalInset = 3.dp
     val verificationBadgeSize = 24.dp
     val verificationLabelIconSize = 18.dp

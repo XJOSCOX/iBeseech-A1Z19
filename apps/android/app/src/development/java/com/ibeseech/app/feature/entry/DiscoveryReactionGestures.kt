@@ -26,7 +26,8 @@ internal fun Modifier.discoveryReactionGestures(
     pointerInput(memberId, enabled) {
         if (!enabled) return@pointerInput
         val threshold = DiscoveryStyle.portraitSwipeThreshold.toPx()
-        val limit = DiscoveryStyle.portraitSwipeLimit.toPx()
+        val horizontalTravel = size.width / 2f
+        val touchSlop = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             var reaction: DiscoveryReaction? = null
@@ -42,7 +43,7 @@ internal fun Modifier.discoveryReactionGestures(
                     }
                     val delta = change.position - down.position
                     if (reaction == null) {
-                        if (delta.getDistance() <= viewConfiguration.touchSlop) continue
+                        if (delta.getDistance() <= touchSlop) continue
                         reaction =
                             when {
                                 abs(delta.x) >= abs(delta.y) -> if (delta.x < 0) DiscoveryReaction.NotLike else DiscoveryReaction.Like
@@ -56,16 +57,10 @@ internal fun Modifier.discoveryReactionGestures(
                             DiscoveryReaction.NotLike -> -delta.x
                             DiscoveryReaction.Like -> delta.x
                             DiscoveryReaction.SuperLike -> delta.y
-                        }.coerceIn(0f, limit)
-                    val position =
-                        when (reaction) {
-                            DiscoveryReaction.NotLike -> Offset(-distance, 0f)
-                            DiscoveryReaction.Like -> Offset(distance, 0f)
-                            DiscoveryReaction.SuperLike -> Offset(0f, distance)
                         }
-                    val touchSlop = viewConfiguration.touchSlop
-                    val progress = ((distance - touchSlop) / (threshold - touchSlop).coerceAtLeast(1f)).coerceIn(0f, 1f)
-                    onDrag(reaction, position, progress)
+                    val iconTravel = if (reaction == DiscoveryReaction.SuperLike) threshold else horizontalTravel
+                    val progress = ((distance - touchSlop) / (iconTravel - touchSlop).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    onDrag(reaction, delta, progress)
                 }
             } finally {
                 onDrag(null, Offset.Zero, 0f)
