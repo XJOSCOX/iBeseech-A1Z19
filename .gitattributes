@@ -45,3 +45,4 @@ apps/android/gradlew text eol=lf
 /database/migrations/20261201001300_discovery_geography/migration.sql text eol=lf
 /database/migrations/20261201001400_discovery_query/migration.sql text eol=lf
 /database/migrations/20261201001500_discovery_management/migration.sql text eol=lf
+/database/migrations/20261202000000_discovery_profile_catalog/migration.sql text eol=lf

@@ -1,0 +1,12 @@
+<resources>
+    <string name="discovery_profile_cannabis">Cannabis</string>
+    <string name="discovery_profile_pets">Animali domestici</string>
+    <string name="discovery_profile_fitness">AttivitÃ  fisica</string>
+    <string name="discovery_profile_diet">Alimentazione</string>
+    <string name="discovery_profile_zodiac">Segno zodiacale</string>
+    <string name="discovery_profile_love_language">Linguaggio dellâ€™amore</string>
+    <string name="discovery_profile_communication_style">Stile di comunicazione</string>
+    <string name="discovery_profile_personality_type">Tipo di personalitÃ </string>
+    <string name="discovery_profile_occupation_category">Settore professionale</string>
+    <string name="discovery_profile_recently_active">AttivitÃ  recente</string>
+</resources>

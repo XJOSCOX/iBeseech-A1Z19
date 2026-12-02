@@ -157,7 +157,7 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
             </p>
             <p>
               {saved
-                ? `Saved draft · generation ${saved.generation}`
+                ? `Saved draft Â· generation ${saved.generation}`
                 : 'No saved draft'}
             </p>
           </div>
@@ -283,6 +283,8 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                           'age',
                           'distance',
                           'minimumPhotos',
+                          'height',
+                          'recentlyActive',
                           'identityVerified',
                           'hasBiography',
                         ].includes(filter.filterId))
@@ -301,7 +303,10 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                       <Checkbox
                         key={tier}
                         checked={filter.allowedTiers.includes(tier)}
-                        disabled={!state.canEdit}
+                        disabled={
+                          !state.canEdit ||
+                          !supported?.allowedTiers.includes(tier)
+                        }
                         onChange={(event) =>
                           change((draft) => {
                             const target = draft.filters[index];
@@ -470,7 +475,7 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                       })
                     }
                   >
-                    ↑
+                    â†‘
                   </Button>
                   <Button
                     variant="secondary"
@@ -490,7 +495,7 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                       })
                     }
                   >
-                    ↓
+                    â†“
                   </Button>
                 </div>
               </li>

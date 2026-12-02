@@ -469,6 +469,7 @@ internal class HttpEntryAuthApi(
                 .url(target)
                 .tag(RequestProgress::class.java, progress)
                 .header("Accept", "application/json")
+                .header("X-iBeseech-Profile-Catalog", "2")
                 .header("Cache-Control", "no-store")
                 .apply {
                     if (access != null) header("Authorization", "Bearer $access")

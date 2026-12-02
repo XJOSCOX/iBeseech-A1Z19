@@ -60,6 +60,7 @@ private val privacyFieldLabels =
     onboardingFieldLabels +
         mapOf(
             "city" to R.string.dating_location_title,
+            "recentlyActive" to R.string.discovery_profile_recently_active,
             "approximateDistance" to R.string.profile_privacy_approximate_distance,
         )
 
@@ -206,7 +207,7 @@ internal fun ProfilePrivacyScreen(
                             if (index > 0) FoundationDivider()
                             val choices = if (key == "languages" || key == "interests") value.split(',') else listOf(value)
                             val displayValue =
-                                if (key in onboardingChoiceFieldKeys && choices.all(::supportedOnboardingChoice)) {
+                                if (key in onboardingChoiceFieldKeys && choices.all { supportedOnboardingFieldChoice(key, it) }) {
                                     choices.map { onboardingChoiceLabel(it) }.joinToString(", ")
                                 } else {
                                     value

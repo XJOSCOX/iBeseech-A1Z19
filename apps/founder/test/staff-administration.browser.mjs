@@ -421,6 +421,20 @@ export async function verifyAdminScreens(page, origin) {
       await page
         .getByRole('heading', { name: 'Available search filters' })
         .waitFor();
+      for (const field of ['cannabis', 'pets', 'recentlyActive']) {
+        const row = page.locator('.discovery-filter-row').filter({
+          has: page
+            .locator('strong')
+            .filter({ hasText: new RegExp(`^${field}$`) }),
+        });
+        await row.getByRole('checkbox', { name: 'Available' }).waitFor();
+        assert.equal(
+          await row
+            .getByRole('checkbox', { name: 'free', exact: true })
+            .isEnabled(),
+          field === 'cannabis',
+        );
+      }
       await tabs.getByRole('tab', { name: 'Operations' }).click();
       await page.getByText('Discovery available').waitFor();
     }

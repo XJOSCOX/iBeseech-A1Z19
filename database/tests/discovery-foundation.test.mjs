@@ -305,6 +305,11 @@ test(
               'p7_discovery_fixture',
               'SET ROLE ibeseech_migrator;\n' + migration(managementMigration),
             );
+            psql(
+              'p7_discovery_fixture',
+              'SET ROLE ibeseech_migrator;\n' +
+                migration('20261202000000_discovery_profile_catalog'),
+            );
             assert.equal(
               psql(
                 'p7_discovery_fixture',
@@ -454,6 +459,15 @@ test(
               'v1.'||repeat('1',64),'local','${JSON.stringify(filter)}'::jsonb,
               NULL,NULL,10,NULL,NULL,NULL)->'items');`,
             );
+          assert.equal(queryCount({ datingCategory: 'woman' }), '0');
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+            INSERT INTO ibeseech.member_profile_privacy(profile_id,version,revision,mode,
+              verified_only,paused,shown,last_operation)
+            SELECT id,1,1,'standard',false,false,ARRAY['city','approximateDistance','sex'],gen_random_uuid()
+            FROM ibeseech.member_profiles WHERE account_id='${otherId}';`,
+          );
           assert.equal(queryCount({ datingCategory: 'woman' }), '1');
           assert.equal(queryCount({ datingCategory: 'man' }), '0');
           assert.equal(
@@ -560,7 +574,8 @@ ${sql}`,
             INSERT INTO ibeseech.member_profile_privacy(profile_id,version,revision,mode,
               verified_only,paused,shown,last_operation)
               SELECT id,1,1,'standard',false,false,ARRAY['city'],gen_random_uuid()
-              FROM ibeseech.member_profiles WHERE account_id='${otherId}';`,
+              FROM ibeseech.member_profiles WHERE account_id='${otherId}'
+              ON CONFLICT (profile_id) DO UPDATE SET shown=excluded.shown;`,
           );
           const savedId = randomUUID();
           const savedCommand = (action, input) =>
@@ -704,6 +719,204 @@ ${sql}`,
           migratorSql(`UPDATE ibeseech.accounts SET lifecycle='SUSPENDED'
             WHERE id IN (SELECT id FROM (VALUES ${accounts}) a(id));
             DELETE FROM ibeseech.discovery_blocks WHERE blocker_id='${memberId}';`);
+          const oldHead = Number(
+            migratorSql('SELECT ibeseech.onboarding_configuration_current()'),
+          );
+          const extendedDraft = (patch = null) => {
+            const args = patch
+              ? `gen_random_uuid(),${patch.revision},'${JSON.stringify(patch.answers)}'::jsonb`
+              : 'NULL,NULL,NULL';
+            return JSON.parse(
+              memberSql(`SELECT ibeseech.onboarding_draft_full(
+              ${sessionArgs},1,${args},${oldHead});`),
+            );
+          };
+          const previousDraft = extendedDraft();
+          assert.equal(previousDraft.outcome, 'ok');
+          for (const key of ['cannabis', 'pets', 'occupationCategory']) {
+            assert.equal(
+              previousDraft.fields.find((field) => field.key === key).required,
+              false,
+            );
+          }
+          const cannabisSaved = extendedDraft({
+            revision: previousDraft.revision,
+            answers: { cannabis: 'never' },
+          });
+          assert.equal(cannabisSaved.answers.cannabis, 'never');
+          assert.equal(
+            cannabisSaved.answers.firstName,
+            previousDraft.answers.firstName,
+          );
+          const legacyDraft = JSON.parse(
+            memberSql(`SELECT ibeseech.onboarding_draft(
+            ${sessionArgs},1,NULL,NULL,NULL,NULL);`),
+          );
+          assert.equal(legacyDraft.answers.cannabis, undefined);
+          assert.equal(
+            legacyDraft.fields.some((field) => field.key === 'cannabis'),
+            false,
+          );
+          const privacy = (extended, revision, shown) => {
+            const change = JSON.stringify({
+              version: 1,
+              revision,
+              operationId: randomUUID(),
+              mode: 'standard',
+              verifiedOnly: false,
+              paused: false,
+              shown,
+            });
+            return JSON.parse(
+              memberSql(
+                `SELECT ibeseech.${extended ? 'profile_privacy_full' : 'profile_privacy_command'}(
+                ${sessionArgs},'${change}'::jsonb);`,
+              ),
+            );
+          };
+          const shared = privacy(true, 0, [
+            'cannabis',
+            'recentlyActive',
+            'city',
+          ]);
+          assert.deepEqual(shared.shown, [
+            'cannabis',
+            'city',
+            'recentlyActive',
+          ]);
+          assert.equal(shared.preview.cannabis, 'never');
+          const oldClient = privacy(false, shared.revision, []);
+          assert.deepEqual(oldClient.shown, []);
+          const afterLegacyEdit = JSON.parse(
+            memberSql(
+              `SELECT ibeseech.profile_privacy_full(${sessionArgs},NULL);`,
+            ),
+          );
+          assert.deepEqual(afterLegacyEdit.shown, [
+            'cannabis',
+            'recentlyActive',
+          ]);
+          assert.equal(
+            migratorSql(`SELECT onboarding_completed_at IS NOT NULL FROM ibeseech.accounts
+            WHERE id='${memberId}';`),
+            't',
+          );
+          assert.equal(
+            migratorSql(`SELECT ibeseech.onboarding_configuration(1)->'fields' @>
+            '[{"key":"cannabis","enabled":false}]'::jsonb;`),
+            't',
+          );
+
+          const catalogCases = {
+            datingCategory: 'woman',
+            relationshipIntentions: 'long_term',
+            relationshipStructure: 'monogamous',
+            children: 'no_children',
+            familyPlans: 'want_children',
+            religion: 'christian',
+            languages: 'lang_en',
+            smoking: 'never_smoke',
+            drinking: 'never_drink',
+            cannabis: 'never',
+            hasBiography: true,
+            age: [18, 90],
+            distance: 50,
+            identityVerified: true,
+            minimumPhotos: 2,
+            height: [160, 180],
+            education: 'bachelor',
+            occupation: 'technology',
+            fitness: 'regularly',
+            pets: 'dog',
+            diet: 'vegan',
+            zodiac: 'leo',
+            loveLanguage: 'quality_time',
+            communicationStyle: 'texting',
+            interests: 'music',
+            personalityType: 'introvert',
+            recentlyActive: true,
+          };
+          const answers = {
+            sex: 'woman',
+            relationshipIntentions: 'long_term,marriage',
+            relationshipStructure: 'monogamous',
+            children: 'no_children',
+            familyPlans: 'want_children',
+            religion: 'christian',
+            languages: 'lang_en,lang_fr',
+            smoking: 'never_smoke',
+            drinking: 'never_drink',
+            cannabis: 'never',
+            biography: 'Fixture biography',
+            height: '170 cm',
+            educationLevel: 'bachelor',
+            occupationCategory: 'technology',
+            fitness: 'regularly',
+            pets: 'dog,cat',
+            diet: 'vegan',
+            zodiac: 'leo',
+            loveLanguage: 'quality_time',
+            communicationStyle: 'texting',
+            interests: 'music,reading',
+            personalityType: 'introvert',
+          };
+          const sqlCases = Object.entries(catalogCases)
+            .map(([id, value]) => `('${id}','${JSON.stringify(value)}'::jsonb)`)
+            .join(',');
+          assert.equal(
+            migratorSql(`SELECT count(*) FROM (VALUES ${sqlCases}) filters(id,value)
+            WHERE ibeseech.discovery_filter_match(id,value,'${JSON.stringify(answers)}'::jsonb,
+              ibeseech.profile_optional_visibility_fields(),30,5,2,true,true)
+              AND ibeseech.discovery_filters_valid(jsonb_build_object(id,value),'gold',ibeseech.discovery_policy(1));`),
+            String(Object.keys(catalogCases).length),
+          );
+          assert.equal(
+            migratorSql(`SELECT count(*) FROM (VALUES ${sqlCases}) filters(id,value)
+            WHERE ibeseech.discovery_filters_valid(jsonb_build_object(id,value),'free',ibeseech.discovery_policy(1));`),
+            '15',
+          );
+          const hidden = [
+            'datingCategory',
+            'relationshipIntentions',
+            'religion',
+            'cannabis',
+            'pets',
+            'height',
+            'recentlyActive',
+          ];
+          assert.equal(
+            migratorSql(`SELECT count(*) FROM (VALUES ${sqlCases}) filters(id,value)
+            WHERE id=ANY(ARRAY[${hidden.map((id) => `'${id}'`).join(',')}]) AND ibeseech.discovery_filter_match(
+              id,value,'${JSON.stringify(answers)}'::jsonb,'{}'::text[],30,5,2,true,true);`),
+            '0',
+          );
+
+          migratorSql(`
+            UPDATE ibeseech.onboarding_drafts d SET answers=d.answers||'${JSON.stringify(answers)}'::jsonb
+              FROM ibeseech.member_profiles p WHERE p.id=d.profile_id AND p.account_id='${otherId}';
+            INSERT INTO ibeseech.account_sessions(account_id,identity_id,provider_session_id,
+              original_method,environment,state,created_at,last_seen_at,expires_at,access_digest,refresh_digest,
+              sealed_provider,provider_expires_at,absolute_deadline,idle_deadline)
+            SELECT i.account_id,i.id,'fixture-recent','PASSWORD','local','ACTIVE',now(),now(),now()+interval '1 hour',
+              'v1.'||repeat('3',64),'v1.'||repeat('4',64),'v1.synthetic',now()+interval '1 hour',
+              now()+interval '2160 hours',now()+interval '720 hours'
+            FROM ibeseech.provider_identities i WHERE i.account_id='${otherId}';`);
+          assert.equal(
+            runPage({ filters: { recentlyActive: true } }).items.length,
+            0,
+          );
+          assert.equal(runPage({ filters: { pets: 'dog' } }).items.length, 0);
+          migratorSql(`UPDATE ibeseech.member_profile_privacy SET shown=shown||ARRAY['recentlyActive','pets','cannabis']
+            WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');`);
+          const visible = runPage({
+            filters: { recentlyActive: true, pets: 'dog', cannabis: 'never' },
+          }).items[0];
+          assert.equal(visible.recentlyActive, true);
+          assert.equal(visible.lifestyle.pets, 'dog,cat');
+          assert.equal(visible.lifestyle.cannabis, 'never');
+          assert.equal(visible.lookingFor, undefined);
+          assert.equal(visible.commonGround.intentions, undefined);
+          assert.equal(visible.lastActivityAt, undefined);
           assert.equal(queryCount({ interests: 'music' }), '0');
           assert.equal(queryCount({}), '1');
           psql(

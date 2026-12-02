@@ -166,7 +166,7 @@ export class OnboardingDrafts {
     private readonly locationCatalog?: string,
   ) {}
 
-  async privacy(owner: Owner, change?: unknown) {
+  async privacy(owner: Owner, change?: unknown, extended = false) {
     if (
       change !== undefined &&
       (!isRecord(change) || Object.keys(change).length !== 7)
@@ -181,9 +181,11 @@ export class OnboardingDrafts {
     const [row] = await this.client().$queryRaw<
       { result: Record<string, unknown> }[]
     >`
-      SELECT ibeseech.profile_privacy_command(
+      SELECT CASE WHEN ${extended}::boolean THEN ibeseech.profile_privacy_full(
         ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,${payload}::jsonb
-      ) AS result
+      ) ELSE ibeseech.profile_privacy_command(
+        ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,${payload}::jsonb
+      ) END AS result
     `;
     const { outcome, ...snapshot } = row?.result ?? {};
     if (outcome !== 'ok') onboardingError(outcome);
@@ -208,7 +210,7 @@ export class OnboardingDrafts {
     return snapshot;
   }
 
-  async completion(owner: Owner, reviewedToken?: string) {
+  async completion(owner: Owner, reviewedToken?: string, extended = false) {
     const [row] = await this.client().$queryRaw<
       {
         result:
@@ -233,10 +235,13 @@ export class OnboardingDrafts {
           | { outcome: 'denied' | 'conflict' | 'invalid' };
       }[]
     >`
-      SELECT ibeseech.profile_completion(
+      SELECT CASE WHEN ${extended}::boolean THEN ibeseech.profile_completion_full(
         ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
         ${this.locationCatalog ?? null}::text,${reviewedToken ?? null}::text
-      ) AS result
+      ) ELSE ibeseech.profile_completion(
+        ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
+        ${this.locationCatalog ?? null}::text,${reviewedToken ?? null}::text
+      ) END AS result
     `;
     const result = row?.result;
     if (result?.outcome !== 'ok') onboardingError(result?.outcome);
@@ -259,7 +264,11 @@ export class OnboardingDrafts {
     };
   }
 
-  async access(owner: Owner, mutation?: ReturnType<typeof parseDraftMutation>) {
+  async access(
+    owner: Owner,
+    mutation?: ReturnType<typeof parseDraftMutation>,
+    extended = false,
+  ) {
     const [row] = await this.client().$queryRaw<
       {
         result:
@@ -273,11 +282,15 @@ export class OnboardingDrafts {
           | { outcome: 'denied' | 'conflict' | 'invalid' | 'age_required' };
       }[]
     >`
-      SELECT ibeseech.onboarding_draft(
+      SELECT CASE WHEN ${extended}::boolean THEN ibeseech.onboarding_draft_full(
         ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
         ${requirementsVersion}::integer,${mutation?.operationId ?? null}::uuid,${mutation?.revision ?? null}::integer,
         ${mutation ? JSON.stringify(mutation.patch) : null}::jsonb, ${mutation?.configurationRevision ?? null}::integer
-      ) AS result
+      ) ELSE ibeseech.onboarding_draft(
+        ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
+        ${requirementsVersion}::integer,${mutation?.operationId ?? null}::uuid,${mutation?.revision ?? null}::integer,
+        ${mutation ? JSON.stringify(mutation.patch) : null}::jsonb, ${mutation?.configurationRevision ?? null}::integer
+      ) END AS result
     `;
     const result = row?.result;
     if (result?.outcome !== 'ok') onboardingError(result?.outcome);

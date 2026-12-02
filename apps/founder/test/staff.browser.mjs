@@ -240,7 +240,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 40);
+        assert.equal(migrations.length, 41);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -448,7 +448,8 @@ test(
                 );
               const state = await signed('state');
               assert.equal(state.ok, true);
-              assert.equal(state.revision, 1);
+              const initialRevision = state.revision;
+              assert.equal(initialRevision, 2);
               assert.equal(state.canPublish, true);
               assert.equal(state.draft.id, null);
               assert.equal(state.draft.generation, null);
@@ -500,7 +501,7 @@ test(
                   headers: { authorization: 'Bearer ' + memberToken },
                 });
               const baseline = {
-                revision: 1,
+                revision: initialRevision,
                 first: 'firstName',
                 title: 'Religion',
                 occupationRequired: false,
@@ -574,10 +575,13 @@ test(
                 (await signed('preview', { settings: invalid })).errors,
                 ['fields.birthDate'],
               );
-              const saved = await signed('save', { revision: 1, settings });
+              const saved = await signed('save', {
+                revision: initialRevision,
+                settings,
+              });
               assert.equal(saved.ok, true);
               const publication = {
-                revision: 1,
+                revision: initialRevision,
                 draftId: saved.draft.id,
                 generation: saved.draft.generation,
                 reason: 'Local configuration fixture',
@@ -589,35 +593,35 @@ test(
               ]);
               assert.deepEqual(races.map(({ ok }) => ok).sort(), [false, true]);
               const after = await signed('state');
-              assert.equal(after.revision, 2);
+              assert.equal(after.revision, initialRevision + 1);
               assert.equal(after.published.dating.defaultMiles, 35);
               const cohort = () =>
                 fixture.admin.query(
                   'SELECT ibeseech.onboarding_configuration_effective(id) AS revision FROM ibeseech.accounts ORDER BY revision',
                 );
               assert.deepEqual((await cohort()).rows, [
-                { revision: 1 },
-                { revision: 2 },
-                { revision: 2 },
+                { revision: initialRevision },
+                { revision: initialRevision + 1 },
+                { revision: initialRevision + 1 },
               ]);
               assert.equal(
                 (await memberGet('')).json().configurationRevision,
-                1,
+                initialRevision,
               );
               const transitionDraft = await signed('save', {
-                revision: 2,
+                revision: initialRevision + 1,
                 settings,
               });
               const transition = await signed('publish', {
-                revision: 2,
+                revision: initialRevision + 1,
                 draftId: transitionDraft.draft.id,
                 generation: transitionDraft.draft.generation,
                 reason: 'Explicitly transition the local fixture',
                 transitionIncomplete: true,
               });
-              assert.equal(transition.revision, 3);
+              assert.equal(transition.revision, initialRevision + 2);
               const updated = (await memberGet('')).json();
-              assert.equal(updated.configurationRevision, 3);
+              assert.equal(updated.configurationRevision, initialRevision + 2);
               assert.equal(updated.fields[0].key, 'occupation');
               assert.equal(updated.answers.firstName, baseline.answer);
               assert.equal(
@@ -635,7 +639,7 @@ test(
                     {
                       operationId: randomUUID(),
                       version: 1,
-                      configurationRevision: 1,
+                      configurationRevision: initialRevision,
                       revision: updated.revision,
                       field: 'occupation',
                       value: 'Synthetic work',
@@ -647,7 +651,7 @@ test(
               );
               await android?.({
                 ...baseline,
-                revision: 3,
+                revision: initialRevision + 2,
                 first: 'occupation',
                 title: 'Occupation',
                 occupationRequired: true,
@@ -669,25 +673,35 @@ test(
               assert.equal(processed.photoCount, 3);
               assert.equal(processed.mediaComplete, false);
               const rolled = await signed('rollback', {
-                revision: 3,
-                restore: 1,
+                revision: initialRevision + 2,
+                restore: initialRevision,
                 reason: 'Restore local baseline',
                 transitionIncomplete: true,
               });
-              assert.equal(rolled.revision, 4);
+              assert.equal(rolled.revision, initialRevision + 3);
               assert.deepEqual((await cohort()).rows, [
-                { revision: 4 },
-                { revision: 4 },
-                { revision: 4 },
+                { revision: initialRevision + 3 },
+                { revision: initialRevision + 3 },
+                { revision: initialRevision + 3 },
               ]);
-              await android?.({ ...baseline, revision: 4, photoCount: 3 });
+              await android?.({
+                ...baseline,
+                revision: initialRevision + 3,
+                photoCount: 3,
+              });
               assert.equal((await memberGet('/media')).json().photoCount, 3);
               const history = (await signed('history')).versions;
               assert.deepEqual(
                 history.map(({ revision }) => revision),
-                [4, 3, 2, 1],
+                [
+                  initialRevision + 3,
+                  initialRevision + 2,
+                  initialRevision + 1,
+                  initialRevision,
+                  1,
+                ],
               );
-              assert.equal(history[0].restored_from, 1);
+              assert.equal(history[0].restored_from, initialRevision);
               const checks = await fixture.admin.query(`
               SELECT has_function_privilege('ibeseech_staff_runtime',
                 'ibeseech.staff_onboarding_configuration_api(text,text,text,jsonb)','EXECUTE') AS direct,
@@ -1094,8 +1108,8 @@ test(
             assert.equal(initial.outcome, 'ok');
             assert.equal(initial.revision, 0);
             assert.deepEqual(initial.answers, {});
-            assert.equal(initial.fields.length, 18);
-            assert.equal(initial.configurationRevision, 1);
+            assert.equal(initial.fields.length, 27);
+            assert.equal(initial.configurationRevision, 2);
             assert.equal(initial.fields[0].key, 'firstName');
 
             // Exercise the trusted SQL entry point directly as the runtime role.
@@ -1175,7 +1189,7 @@ test(
               revision: 1,
               answers: { firstName: 'Synthetic' },
               fields: initial.fields,
-              configurationRevision: 1,
+              configurationRevision: initial.configurationRevision,
             });
             assert.deepEqual(
               await call(one, one.account_id, operation, 0, {
@@ -3541,7 +3555,7 @@ test(
               for (const [label, value] of [
                 ['Member accounts', counts.members],
                 ['Staff accounts', counts.staff],
-                ['Onboarding revision', 1],
+                ['Onboarding revision', 2],
               ]) {
                 const metric = main.locator('.overview-statistic').filter({
                   has: page.getByText(label, { exact: true }),
@@ -3589,7 +3603,7 @@ test(
                 .getByRole('link', { name: 'Onboarding', exact: true })
                 .click();
               await page
-                .getByRole('heading', { name: 'Published revision 1' })
+                .getByRole('heading', { name: 'Published revision 2' })
                 .waitFor();
               const show = (name) =>
                 page.getByRole('tab', { name, exact: true }).click();
@@ -3630,7 +3644,13 @@ test(
                 .fill('occupation');
               const question = page
                 .getByRole('tabpanel', { name: 'About' })
-                .locator('.onboarding-field');
+                .locator('.onboarding-field')
+                .filter({
+                  has: page.getByRole('button', {
+                    name: 'Occupation settings',
+                    exact: true,
+                  }),
+                });
               assert.equal(await question.count(), 1);
               await question
                 .getByRole('button', { name: 'Occupation settings' })
@@ -3656,14 +3676,14 @@ test(
               await page.getByRole('button', { name: 'Save draft' }).click();
               await page.getByText('Draft saved.', { exact: true }).waitFor();
               await page
-                .getByText('Draft 1 is based on revision 1.', { exact: true })
+                .getByText('Draft 1 is based on revision 2.', { exact: true })
                 .waitFor();
               await page.reload();
               await page
-                .getByRole('heading', { name: 'Published revision 1' })
+                .getByRole('heading', { name: 'Published revision 2' })
                 .waitFor();
               await page
-                .getByText('Draft 1 is based on revision 1.', { exact: true })
+                .getByText('Draft 1 is based on revision 2.', { exact: true })
                 .waitFor();
               await show('Preferences');
               assert.equal(
@@ -3673,7 +3693,7 @@ test(
               await page.getByLabel('Default (mi)').fill('40');
               await page.getByRole('button', { name: 'Save draft' }).click();
               await page
-                .getByText('Draft 2 is based on revision 1.', { exact: true })
+                .getByText('Draft 2 is based on revision 2.', { exact: true })
                 .waitFor();
               await show('Review and publish');
               await page
@@ -3689,7 +3709,7 @@ test(
                 .fill('Browser publication fixture');
               await page.getByRole('button', { name: 'Publish draft' }).click();
               await page
-                .getByRole('heading', { name: 'Published revision 2' })
+                .getByRole('heading', { name: 'Published revision 3' })
                 .waitFor();
               await noDraft.waitFor();
               await show('Preferences');
@@ -3699,17 +3719,19 @@ test(
               );
               await show('History');
               await page
+                .getByRole('listitem')
+                .filter({ has: page.getByText('Revision 2', { exact: true }) })
                 .getByRole('button', { name: 'Preview rollback' })
                 .click();
               await page
-                .getByRole('heading', { name: 'Restore revision 1' })
+                .getByRole('heading', { name: 'Restore revision 2' })
                 .waitFor();
               await page.getByLabel('Reason').fill('Browser rollback fixture');
               await page
                 .getByRole('button', { name: 'Restore revision' })
                 .click();
               await page
-                .getByRole('heading', { name: 'Published revision 3' })
+                .getByRole('heading', { name: 'Published revision 4' })
                 .waitFor();
               await noDraft.waitFor();
               await show('Preferences');
@@ -3719,7 +3741,7 @@ test(
               );
               await show('History');
               await page
-                .getByText('Restored revision 1', { exact: true })
+                .getByText('Restored revision 2', { exact: true })
                 .waitFor();
             },
           );
@@ -3785,7 +3807,7 @@ test(
               await page.clock.install();
               await page.goto(origin + '/onboarding');
               await page
-                .getByRole('heading', { name: 'Published revision 3' })
+                .getByRole('heading', { name: 'Published revision 4' })
                 .waitFor();
               await page.getByRole('tab', { name: 'Preferences' }).click();
               await page.getByLabel('Default (mi)').fill('40');
@@ -3793,7 +3815,7 @@ test(
               await page.getByText('Draft saved.', { exact: true }).waitFor();
               await page.reload();
               await page
-                .getByText('Draft 1 is based on revision 3.', { exact: true })
+                .getByText('Draft 1 is based on revision 4.', { exact: true })
                 .waitFor();
               await page
                 .getByRole('tab', { name: 'Review and publish' })
@@ -3859,7 +3881,7 @@ test(
               );
               await page.getByRole('button', { name: 'Save draft' }).click();
               await page
-                .getByText('Draft 2 is based on revision 3.', { exact: true })
+                .getByText('Draft 2 is based on revision 4.', { exact: true })
                 .waitFor();
               await pool.query(
                 'UPDATE ibeseech.authorization_contexts SET mfa_renewed_at=NULL WHERE id=$1',
@@ -3892,7 +3914,7 @@ test(
                 .waitFor();
               assert.equal(
                 await page
-                  .getByRole('heading', { name: 'Published revision 3' })
+                  .getByRole('heading', { name: 'Published revision 4' })
                   .count(),
                 0,
               );
@@ -3927,7 +3949,7 @@ test(
                 .waitFor();
               await page.goto(origin + '/onboarding');
               await page
-                .getByText('Draft 2 is based on revision 3.', { exact: true })
+                .getByText('Draft 2 is based on revision 4.', { exact: true })
                 .waitFor();
             },
           );

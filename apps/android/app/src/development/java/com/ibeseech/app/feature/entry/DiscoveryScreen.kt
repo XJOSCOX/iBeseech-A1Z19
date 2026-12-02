@@ -185,6 +185,7 @@ internal data class DiscoveryProfile(
     val lifestyle: JsonObject = JsonObject(emptyMap()),
     val commonGround: JsonObject = JsonObject(emptyMap()),
     val identityVerified: Boolean = false,
+    val recentlyActive: Boolean = false,
 )
 
 @Serializable
@@ -662,8 +663,25 @@ private fun DiscoveryFilterEditor(
     kilometres: Boolean,
     onChange: (JsonElement?) -> Unit,
 ) {
-    Text(spec.filterId.replaceFirstChar(Char::uppercaseChar), style = MaterialTheme.typography.titleSmall)
-    if (spec.filterId == "age") {
+    val field =
+        when (spec.filterId) {
+            "education" -> "educationLevel"
+            "occupation" -> "occupationCategory"
+            "datingCategory" -> "sex"
+            else -> spec.filterId
+        }
+    val label =
+        if (field == "recentlyActive") {
+            R.string.discovery_profile_recently_active
+        } else {
+            onboardingFieldLabels[field]
+        }
+    Text(
+        label?.let { stringResource(it) } ?: spec.filterId.replaceFirstChar(Char::uppercaseChar),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    if (spec.filterId == "age" || spec.filterId == "height") {
+        val heightFilter = spec.filterId == "height"
         val values = current?.let { runCatching { it.jsonArray }.getOrNull() }
         val low =
             values
@@ -689,12 +707,12 @@ private fun DiscoveryFilterEditor(
                         buildJsonArray {
                             add(JsonPrimitive(next))
                             add(
-                                JsonPrimitive(high.toIntOrNull() ?: 120),
+                                JsonPrimitive(high.toIntOrNull() ?: if (heightFilter) 300 else 120),
                             )
                         },
                     )
                 }
-            }, label = { Text("From") }, modifier = Modifier.weight(1f))
+            }, label = { Text(if (heightFilter) "From (cm)" else "From") }, modifier = Modifier.weight(1f))
             OutlinedTextField(high, { input ->
                 val next = input.toIntOrNull()
                 if (next ==
@@ -704,12 +722,12 @@ private fun DiscoveryFilterEditor(
                 } else {
                     onChange(
                         buildJsonArray {
-                            add(JsonPrimitive(low.toIntOrNull() ?: 18))
+                            add(JsonPrimitive(low.toIntOrNull() ?: if (heightFilter) 30 else 18))
                             add(JsonPrimitive(next))
                         },
                     )
                 }
-            }, label = { Text("To") }, modifier = Modifier.weight(1f))
+            }, label = { Text(if (heightFilter) "To (cm)" else "To") }, modifier = Modifier.weight(1f))
         }
     } else if (spec.filterId == "distance") {
         distanceBands.forEach { miles ->
@@ -755,7 +773,7 @@ private fun DiscoveryFilterEditor(
                         onChange(if (updated.isEmpty()) null else buildJsonArray { updated.forEach { add(JsonPrimitive(it)) } })
                     }
                 },
-                label = { Text(option.replace('_', ' ')) },
+                label = { Text(onboardingChoiceLabel(option)) },
             )
         }
     }
@@ -824,8 +842,19 @@ private fun DiscoveryProfileCard(
                     }
 
                     "lifestyle" -> {
+                        if (person.recentlyActive) Text(stringResource(R.string.discovery_profile_recently_active))
                         person.lifestyle.forEach { (key, value) ->
-                            Text("$key: ${value.jsonPrimitive.content.replace('_', ' ')}")
+                            val label = onboardingFieldLabels[key]?.let { stringResource(it) } ?: key
+                            val text =
+                                if (key in onboardingChoiceFieldKeys) {
+                                    value.jsonPrimitive.content
+                                        .split(',')
+                                        .map { onboardingChoiceLabel(it) }
+                                        .joinToString(", ")
+                                } else {
+                                    value.jsonPrimitive.content
+                                }
+                            Text("$label: $text")
                         }
                     }
                 }

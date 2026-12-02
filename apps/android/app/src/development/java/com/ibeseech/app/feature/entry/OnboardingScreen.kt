@@ -58,6 +58,15 @@ internal val onboardingFieldLabels =
         "educationLevel" to R.string.onboarding_education,
         "school" to R.string.onboarding_school,
         "occupation" to R.string.onboarding_occupation,
+        "cannabis" to R.string.discovery_profile_cannabis,
+        "pets" to R.string.discovery_profile_pets,
+        "fitness" to R.string.discovery_profile_fitness,
+        "diet" to R.string.discovery_profile_diet,
+        "zodiac" to R.string.discovery_profile_zodiac,
+        "loveLanguage" to R.string.discovery_profile_love_language,
+        "communicationStyle" to R.string.discovery_profile_communication_style,
+        "personalityType" to R.string.discovery_profile_personality_type,
+        "occupationCategory" to R.string.discovery_profile_occupation_category,
         "smoking" to R.string.onboarding_smoking,
         "drinking" to R.string.onboarding_drinking,
         "relationshipStructure" to R.string.onboarding_structure,
@@ -151,7 +160,8 @@ internal val onboardingChoiceLabels =
 @Composable
 internal fun onboardingChoiceLabel(option: String): String {
     onboardingChoiceLabels[option]?.let { return stringResource(it) }
-    val code = checkNotNull(onboardingLanguageCode(option))
+    val code = onboardingLanguageCode(option)
+    if (code == null) return option.replace('_', ' ').replaceFirstChar(Char::uppercaseChar)
     val locale = LocalConfiguration.current.locales[0]
     return Locale.forLanguageTag(code).getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
 }
@@ -574,7 +584,7 @@ internal fun OnboardingChoiceChip(
             ),
         leadingIcon = {
             Box(Modifier.size(DesignTokens.iconSize), contentAlignment = Alignment.Center) {
-                if (selected) Text("✓", Modifier.clearAndSetSemantics {})
+                if (selected) Text("âœ“", Modifier.clearAndSetSemantics {})
             }
         },
         label = { Text(label) },

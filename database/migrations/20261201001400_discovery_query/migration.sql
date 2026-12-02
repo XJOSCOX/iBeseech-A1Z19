@@ -85,12 +85,54 @@ RETURNS integer LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
     THEN date_part('year',age((statement_timestamp() AT TIME ZONE 'UTC')::date,birth_text::date))::integer END
 $$;
 
+CREATE FUNCTION ibeseech.discovery_filter_field(filter_id text) RETURNS text
+LANGUAGE sql IMMUTABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT CASE filter_id WHEN 'education' THEN 'educationLevel' WHEN 'occupation' THEN 'occupationCategory'
+    WHEN 'datingCategory' THEN 'sex' ELSE filter_id END
+$$;
+
+-- The discovery revision owns tier availability and filter settings. Enabled
+-- onboarding questions and their choices bound what discovery can search.
+CREATE FUNCTION ibeseech.discovery_effective_policy(revision integer) RETURNS jsonb
+LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  WITH settings AS (SELECT ibeseech.discovery_policy(revision) AS policy),
+  questions AS (
+    SELECT f FROM jsonb_array_elements(
+      ibeseech.onboarding_configuration_fields(ibeseech.onboarding_configuration_current())) f
+  )
+  SELECT jsonb_set(policy,'{filters}',(
+    SELECT jsonb_agg(CASE
+      WHEN x.f->>'filterId' IN ('age','distance','minimumPhotos','identityVerified','recentlyActive') THEN x.f
+      ELSE x.f || jsonb_build_object('allowedValues', choices.valid,
+        'enabled',x.f->'enabled'='true'::jsonb AND q.f IS NOT NULL
+          AND (x.f->>'valueType'<>'selection' OR x.f->>'filterId'='hasBiography' OR choices.valid<>'[]'::jsonb)) END
+      ORDER BY x.ordinal)
+    FROM jsonb_array_elements(policy->'filters') WITH ORDINALITY x(f,ordinal)
+    LEFT JOIN questions q ON q.f->>'key'=ibeseech.discovery_filter_field(
+      CASE x.f->>'filterId' WHEN 'hasBiography' THEN 'biography' ELSE x.f->>'filterId' END)
+    CROSS JOIN LATERAL (
+      SELECT coalesce(jsonb_agg(choice ORDER BY position),'[]'::jsonb) AS valid
+      FROM jsonb_array_elements_text(x.f->'allowedValues') WITH ORDINALITY v(choice,position)
+      WHERE q.f->'options' ? choice
+    ) choices
+  )) FROM settings
+$$;
+
+-- Only enabled, still-valid answers participate in Discovery. Keep saved
+-- answers in the member draft so disabling an optional field is reversible.
+CREATE FUNCTION ibeseech.discovery_profile_answers(answer_set jsonb, policy_fields jsonb) RETURNS jsonb
+LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT coalesce(jsonb_object_agg(a.key,a.value),'{}'::jsonb)
+  FROM jsonb_each(answer_set) a JOIN jsonb_array_elements(policy_fields) f ON f->>'key'=a.key
+  WHERE jsonb_typeof(a.value)='string' AND ibeseech.onboarding_answer_format(f,a.value #>> '{}')
+$$;
+
 CREATE FUNCTION ibeseech.discovery_filter_match(
   filter_id text, selection jsonb, answers jsonb, shown text[],
   age_years integer, distance_band integer, photo_count integer,
-  identity_verified boolean
+  identity_verified boolean, recently_active boolean
 ) RETURNS boolean LANGUAGE plpgsql STABLE SET search_path=pg_catalog,pg_temp AS $$
-DECLARE field_id text := CASE filter_id WHEN 'education' THEN 'educationLevel' ELSE filter_id END;
+DECLARE field_id text := ibeseech.discovery_filter_field(filter_id);
   answer text;
 BEGIN
   IF filter_id='age' THEN
@@ -106,20 +148,20 @@ BEGIN
     RETURN selection='true'::jsonb AND shown @> ARRAY['biography']
       AND nullif(btrim(answers->>'biography'),'') IS NOT NULL;
   END IF;
-  IF field_id='datingCategory' THEN field_id:='sex'; END IF;
-  IF field_id<>'sex' AND field_id NOT IN ('relationshipIntentions')
-    AND NOT shown @> ARRAY[field_id] THEN RETURN false; END IF;
+  IF NOT shown @> ARRAY[field_id] THEN RETURN false; END IF;
+  IF field_id='recentlyActive' THEN RETURN selection='true'::jsonb AND recently_active; END IF;
+  IF field_id='height' THEN
+    RETURN coalesce(substring(answers->>'height' FROM '^([1-9][0-9]{0,2}) cm$')::integer
+      BETWEEN (selection->>0)::integer AND (selection->>1)::integer,false);
+  END IF;
   answer := answers->>field_id;
   IF answer IS NULL THEN RETURN false; END IF;
   IF jsonb_typeof(selection)='string' THEN
-    RETURN CASE WHEN field_id IN ('relationshipIntentions','languages','interests')
-      THEN selection#>>'{}'=ANY(ibeseech.discovery_csv(answer))
-      ELSE answer=selection#>>'{}' END;
+    RETURN selection#>>'{}'=ANY(ibeseech.discovery_csv(answer));
   END IF;
   IF jsonb_typeof(selection)='array' THEN
     RETURN EXISTS (SELECT FROM jsonb_array_elements_text(selection) chosen
-      WHERE CASE WHEN field_id IN ('relationshipIntentions','languages','interests')
-        THEN chosen=ANY(ibeseech.discovery_csv(answer)) ELSE chosen=answer END);
+      WHERE chosen=ANY(ibeseech.discovery_csv(answer)));
   END IF;
   RETURN false;
 END
@@ -141,12 +183,14 @@ BEGIN
       WHERE f->>'filterId'=field.key AND f->'enabled'='true'::jsonb
         AND f->'allowedTiers' ? tier LIMIT 1;
     IF definition IS NULL OR octet_length(field.value::text)>512 THEN RETURN false; END IF;
-    IF field.key='age' THEN
+    IF field.key IN ('age','height') THEN
       IF jsonb_typeof(field.value)<>'array' OR jsonb_array_length(field.value)<>2
-        OR field.value->>0 !~ '^[0-9]{2,3}$' OR field.value->>1 !~ '^[0-9]{2,3}$'
+        OR coalesce(field.value->>0,'') !~ '^[0-9]{2,3}$' OR coalesce(field.value->>1,'') !~ '^[0-9]{2,3}$'
         THEN RETURN false; END IF;
       low := (field.value->>0)::integer; high := (field.value->>1)::integer;
-      IF low NOT BETWEEN 18 AND 120 OR high NOT BETWEEN low AND 120 THEN RETURN false; END IF;
+      IF (field.key='age' AND (low NOT BETWEEN 18 AND 120 OR high NOT BETWEEN low AND 120))
+        OR (field.key='height' AND (low NOT BETWEEN 30 AND 300 OR high NOT BETWEEN low AND 300))
+        THEN RETURN false; END IF;
     ELSIF field.key IN ('distance','minimumPhotos') THEN
       IF jsonb_typeof(field.value)<>'number' OR field.value::text !~ '^[0-9]{1,3}$'
         THEN RETURN false; END IF;
@@ -154,7 +198,7 @@ BEGIN
       IF (field.key='distance' AND NOT (policy #> '{distance,bandsMiles}' @> to_jsonb(ARRAY[low])))
         OR (field.key='minimumPhotos' AND low NOT BETWEEN 2 AND 10)
         THEN RETURN false; END IF;
-    ELSIF field.key IN ('identityVerified','hasBiography') THEN
+    ELSIF field.key IN ('identityVerified','hasBiography','recentlyActive') THEN
       IF field.value<>'true'::jsonb THEN RETURN false; END IF;
     ELSIF jsonb_typeof(field.value)='string' THEN
       IF NOT (definition->'allowedValues' ? (field.value #>> '{}')) THEN RETURN false; END IF;
@@ -203,7 +247,7 @@ BEGIN
   ) THEN RETURN denied; END IF;
   SELECT id INTO profile FROM ibeseech.member_profiles WHERE account_id=owner_id;
   IF profile IS NULL THEN RETURN denied; END IF;
-  policy:=ibeseech.discovery_policy(ibeseech.discovery_policy_current());
+  policy:=ibeseech.discovery_effective_policy(ibeseech.discovery_policy_current());
   tier:=ibeseech.discovery_tier(owner_id,request_environment);
   maximum:=(policy #>> ARRAY['savedFilters',tier])::integer;
   IF action='list' THEN
@@ -258,7 +302,7 @@ CREATE FUNCTION ibeseech.discovery_query(
 ) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER
 SET search_path=pg_catalog,pg_temp AS $$
 DECLARE
-  policy jsonb := ibeseech.discovery_policy(ibeseech.discovery_policy_current());
+  policy jsonb := ibeseech.discovery_effective_policy(ibeseech.discovery_policy_current());
   policy_revision integer := ibeseech.discovery_policy_current();
   tier text;
   window_seconds integer;
@@ -328,7 +372,16 @@ BEGIN
     DO UPDATE SET requests=discovery_query_budget.requests+1
     WHERE discovery_query_budget.requests<max_requests;
   IF NOT FOUND THEN RETURN '{"outcome":"rate_limited"}'; END IF;
-  SELECT p.id,d.answers,coalesce(v.shown,ibeseech.profile_optional_visibility_fields())
+  -- Explicit feed requests are meaningful member activity. Refresh, detail and
+  -- media requests do not update it. Record at most once per UTC day.
+  IF detail_id IS NULL AND snapshot_id IS NULL THEN
+    UPDATE ibeseech.account_sessions s SET last_seen_at=statement_timestamp(),
+      idle_deadline=statement_timestamp()+interval '720 hours'
+    WHERE s.id=session_id AND s.account_id=viewer_id
+      AND s.last_seen_at < date_trunc('day',statement_timestamp(),'UTC');
+  END IF;
+  SELECT p.id,ibeseech.discovery_profile_answers(d.answers,
+      ibeseech.onboarding_configuration_fields(ibeseech.onboarding_configuration_effective(viewer_id))),coalesce(v.shown,ibeseech.discovery_default_shown())
     INTO viewer_profile,viewer_answers,viewer_shown
     FROM ibeseech.member_profiles p JOIN ibeseech.onboarding_drafts d ON d.profile_id=p.id
     LEFT JOIN ibeseech.member_profile_privacy v ON v.profile_id=p.id
@@ -342,7 +395,8 @@ BEGIN
       JOIN ibeseech.onboarding_drafts d ON d.profile_id=p.id
       LEFT JOIN ibeseech.member_profile_privacy v ON v.profile_id=p.id
       WHERE p.id=viewer_profile;
-    query_scope := jsonb_build_array(request_environment,policy_revision,tier,origin,filters,page_size,viewer_state);
+    query_scope := jsonb_build_array(request_environment,policy_revision,
+      ibeseech.onboarding_configuration_current(),tier,origin,filters,page_size,viewer_state);
     DELETE FROM ibeseech.discovery_page_snapshots WHERE expires_at<=statement_timestamp();
     IF traversal IS NULL THEN
       traversal := gen_random_uuid();
@@ -356,13 +410,21 @@ BEGIN
 
   FOR item IN
     WITH eligible AS MATERIALIZED (
-      SELECT a.id AS member_id,p.id AS profile_id,d.answers,
-        coalesce(v.shown,ibeseech.profile_optional_visibility_fields()) AS shown,
+      SELECT a.id AS member_id,p.id AS profile_id,
+        ibeseech.discovery_profile_answers(d.answers,
+          ibeseech.onboarding_configuration_fields(ibeseech.onboarding_configuration_effective(a.id))) AS answers,
+        coalesce(v.shown,ibeseech.discovery_default_shown()) AS shown,
         geo.distance_metres,geo.remote_origin,
         ibeseech.discovery_age(d.answers->>'birthDate') AS age_years,
         (SELECT count(*)::integer FROM ibeseech.profile_media m
           WHERE m.profile_id=p.id AND m.kind='photo' AND m.state='review') AS photo_count,
-        ibeseech.discovery_public_verified(a.id,request_environment) AS identity_verified
+        ibeseech.discovery_public_verified(a.id,request_environment) AS identity_verified,
+        coalesce(v.shown @> ARRAY['recentlyActive'],false) AND EXISTS (
+          SELECT FROM ibeseech.account_sessions active
+          WHERE active.account_id=a.id AND active.environment=request_environment
+            AND active.last_seen_at >= date_trunc('day',statement_timestamp(),'UTC')-interval '24 hours'
+            AND active.last_seen_at <= statement_timestamp()
+        ) AS recently_active
       FROM ibeseech.accounts a
       JOIN ibeseech.member_profiles p ON p.account_id=a.id
       JOIN ibeseech.onboarding_drafts d ON d.profile_id=p.id
@@ -379,7 +441,7 @@ BEGIN
           WHERE (b.blocker_id=viewer_id AND b.blocked_id=a.id)
              OR (b.blocker_id=a.id AND b.blocked_id=viewer_id))
         AND geo.within_radius
-        AND (NOT geo.remote_origin OR coalesce(v.shown,ibeseech.profile_optional_visibility_fields()) @> ARRAY['city'])
+        AND (NOT geo.remote_origin OR coalesce(v.shown,ibeseech.discovery_default_shown()) @> ARRAY['city'])
         AND (discovery_query.snapshot_id IS NULL OR EXISTS (SELECT FROM ibeseech.discovery_page_keys k
           WHERE k.snapshot_id=traversal AND k.subject_id=a.id AND k.key>after_key))
         AND ibeseech.discovery_preference_accepts(viewer_answers->>'datingPreference',d.answers->>'sex')
@@ -398,7 +460,7 @@ BEGIN
       SELECT * FROM disclosed e WHERE NOT EXISTS (
         SELECT FROM jsonb_each(filters) f(id,selection)
         WHERE NOT ibeseech.discovery_filter_match(f.id,f.selection,e.answers,e.shown,
-          e.age_years,e.disclosed_band,e.photo_count,e.identity_verified))
+          e.age_years,e.disclosed_band,e.photo_count,e.identity_verified,e.recently_active))
     ), scored AS (
       SELECT e.*,
         (policy #>> '{ranking,weights,distance}')::double precision *
@@ -406,9 +468,9 @@ BEGIN
             coalesce((SELECT (answers->>'radius')::integer FROM ibeseech.dating_preferences
               WHERE profile_id=viewer_profile),25)))) END +
         (policy #>> '{ranking,weights,intentions}')::double precision *
-          ibeseech.discovery_jaccard(
-            ibeseech.discovery_csv(viewer_answers->>'relationshipIntentions'),
-            ibeseech.discovery_csv(e.answers->>'relationshipIntentions')) +
+          CASE WHEN viewer_shown @> ARRAY['relationshipIntentions'] AND e.shown @> ARRAY['relationshipIntentions']
+            THEN ibeseech.discovery_jaccard(ibeseech.discovery_csv(viewer_answers->>'relationshipIntentions'),
+              ibeseech.discovery_csv(e.answers->>'relationshipIntentions')) ELSE 0.5 END +
         (policy #>> '{ranking,weights,interests}')::double precision *
           CASE WHEN viewer_shown @> ARRAY['interests'] AND e.shown @> ARRAY['interests']
             THEN ibeseech.discovery_jaccard(ibeseech.discovery_csv(viewer_answers->>'interests'),
@@ -452,7 +514,8 @@ BEGIN
           JOIN ibeseech.location_city_reference c ON (c.version,c.geoname_id)=(l.version,l.city_id)
           WHERE l.profile_id=item.profile_id AND l.expires_at>statement_timestamp()) END,
       'distanceWithinMiles',band,
-      'lookingFor',item.answers->>'relationshipIntentions',
+      'lookingFor',CASE WHEN item.shown @> ARRAY['relationshipIntentions'] THEN item.answers->>'relationshipIntentions' END,
+      'recentlyActive',CASE WHEN item.recently_active THEN true END,
       'commonGround',jsonb_strip_nulls(jsonb_build_object(
         'interests',CASE WHEN item.shown @> ARRAY['interests']
           AND viewer_shown @> ARRAY['interests']
@@ -460,14 +523,15 @@ BEGIN
             WHERE h->>'templateId'='sharedInterests')
           THEN to_jsonb(ARRAY(SELECT unnest(ibeseech.discovery_csv(viewer_answers->>'interests'))
             INTERSECT SELECT unnest(ibeseech.discovery_csv(item.answers->>'interests')))) END,
-        'intentions',CASE WHEN EXISTS (SELECT FROM jsonb_array_elements(policy->'highlights') h
+        'intentions',CASE WHEN item.shown @> ARRAY['relationshipIntentions']
+          AND viewer_shown @> ARRAY['relationshipIntentions'] AND EXISTS (SELECT FROM jsonb_array_elements(policy->'highlights') h
             WHERE h->>'templateId'='sharedIntentions')
           THEN to_jsonb(ARRAY(SELECT unnest(ibeseech.discovery_csv(viewer_answers->>'relationshipIntentions'))
             INTERSECT SELECT unnest(ibeseech.discovery_csv(item.answers->>'relationshipIntentions')))) END)),
       'aboutMe',CASE WHEN item.shown @> ARRAY['biography'] THEN item.answers->>'biography' END,
       'interests',CASE WHEN item.shown @> ARRAY['interests'] THEN item.answers->>'interests' END,
       'lifestyle',ibeseech.profile_visible_fields(item.answers,item.shown) -
-        ARRAY['firstName','interests','biography',
+        ARRAY['firstName','interests','biography','relationshipIntentions','sex',
           'prompt1','prompt2','prompt3','prompt4','prompt5'],
       'identityVerified',item.identity_verified)));
     IF detail_id IS NULL THEN
@@ -506,7 +570,7 @@ BEGIN
       AND least(s.expires_at,s.idle_deadline,s.absolute_deadline)>statement_timestamp()
       AND (s.refresh_until IS NULL OR s.refresh_until>statement_timestamp())
   ) THEN RETURN '{"outcome":"denied"}'; END IF;
-  policy := ibeseech.discovery_policy(ibeseech.discovery_policy_current());
+  policy := ibeseech.discovery_effective_policy(ibeseech.discovery_policy_current());
   current_tier := ibeseech.discovery_tier(owner_id,request_environment);
   SELECT coalesce(jsonb_agg(jsonb_build_object('slot',s.slot,'cityId',s.city_id,
     'label',c.label,'marketCode',c.market_code) ORDER BY s.slot),'[]'::jsonb)
@@ -553,7 +617,9 @@ $$;
 
 REVOKE ALL ON FUNCTION ibeseech.discovery_csv(text),ibeseech.discovery_jaccard(text[],text[]),
   ibeseech.discovery_preference_accepts(text,text),ibeseech.discovery_age(text),
-  ibeseech.discovery_filter_match(text,jsonb,jsonb,text[],integer,integer,integer,boolean),
+  ibeseech.discovery_filter_field(text),ibeseech.discovery_effective_policy(integer),
+  ibeseech.discovery_profile_answers(jsonb,jsonb),
+  ibeseech.discovery_filter_match(text,jsonb,jsonb,text[],integer,integer,integer,boolean,boolean),
   ibeseech.discovery_filters_valid(jsonb,text,jsonb),
   ibeseech.discovery_saved_filter_command(uuid,uuid,text,text,text,jsonb),
   ibeseech.discovery_public_verified(uuid,text),

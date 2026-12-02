@@ -140,7 +140,7 @@ BEGIN
       ids:=array_append(ids,value_id);
       IF jsonb_array_length(field->'allowedTiers')=0 OR EXISTS (
         SELECT FROM jsonb_array_elements_text(field->'allowedTiers') tier
-        WHERE tier NOT IN ('free','gold','platinum')
+        WHERE NOT (source->'allowedTiers' ? tier)
       ) OR (SELECT count(*) FROM jsonb_array_elements_text(field->'allowedTiers'))
           <> (SELECT count(DISTINCT tier) FROM jsonb_array_elements_text(field->'allowedTiers') tier)
         THEN errors:=array_append(errors,'filters'); EXIT; END IF;
@@ -152,7 +152,7 @@ BEGIN
         (SELECT count(DISTINCT value) FROM jsonb_array_elements_text(field->'allowedValues') value)
         THEN errors:=array_append(errors,'filters'); EXIT; END IF;
       IF field->'enabled'='true'::jsonb AND jsonb_array_length(field->'allowedValues')=0
-        AND value_id NOT IN ('age','distance','minimumPhotos','identityVerified','hasBiography')
+        AND value_id NOT IN ('age','distance','minimumPhotos','identityVerified','hasBiography','height','recentlyActive')
         THEN errors:=array_append(errors,'filters'); EXIT; END IF;
       source:=NULL;
     END LOOP;

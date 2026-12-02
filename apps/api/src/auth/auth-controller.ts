@@ -572,7 +572,11 @@ export class AuthController {
       this.options.limits?.consume('onboarding', 'identity', owner.accountId);
       if (!this.options.onboarding)
         throw new ApplicationError('RESOURCE_NOT_FOUND');
-      return this.options.onboarding.access(owner);
+      return this.options.onboarding.access(
+        owner,
+        undefined,
+        request.headers['x-ibeseech-profile-catalog'] === '2',
+      );
     });
   }
 
@@ -592,7 +596,11 @@ export class AuthController {
         this.options.limits?.consume('onboarding', 'identity', owner.accountId);
         if (!this.options.onboarding)
           throw new ApplicationError('RESOURCE_NOT_FOUND');
-        return this.options.onboarding.access(owner, parseDraftMutation(body));
+        return this.options.onboarding.access(
+          owner,
+          parseDraftMutation(body),
+          request.headers['x-ibeseech-profile-catalog'] === '2',
+        );
       },
       true,
     );
@@ -608,7 +616,11 @@ export class AuthController {
       this.options.limits?.consume('onboarding', 'identity', owner.accountId);
       if (!this.options.onboarding)
         throw new ApplicationError('RESOURCE_NOT_FOUND');
-      return this.options.onboarding.completion(owner);
+      return this.options.onboarding.completion(
+        owner,
+        undefined,
+        request.headers['x-ibeseech-profile-catalog'] === '2',
+      );
     });
   }
 
@@ -631,6 +643,7 @@ export class AuthController {
         return this.options.onboarding.completion(
           owner,
           parseProfileCompletion(body),
+          request.headers['x-ibeseech-profile-catalog'] === '2',
         );
       },
       true,
@@ -700,7 +713,11 @@ export class AuthController {
       this.options.limits?.consume('onboarding', 'identity', owner.accountId);
       if (!this.options.onboarding)
         throw new ApplicationError('RESOURCE_NOT_FOUND');
-      return this.options.onboarding.privacy(owner);
+      return this.options.onboarding.privacy(
+        owner,
+        undefined,
+        request.headers['x-ibeseech-profile-catalog'] === '2',
+      );
     });
   }
 
@@ -724,7 +741,11 @@ export class AuthController {
         this.options.limits?.consume('onboarding', 'identity', owner.accountId);
         if (!this.options.onboarding)
           throw new ApplicationError('RESOURCE_NOT_FOUND');
-        return this.options.onboarding.privacy(owner, body);
+        return this.options.onboarding.privacy(
+          owner,
+          body,
+          request.headers['x-ibeseech-profile-catalog'] === '2',
+        );
       },
       true,
     );

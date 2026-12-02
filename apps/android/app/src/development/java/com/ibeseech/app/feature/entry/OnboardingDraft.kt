@@ -24,7 +24,7 @@ internal data class OnboardingField(
 
     fun valid(legacy: Boolean): Boolean =
         key in onboardingFieldLabels && max in 1..1500 &&
-            options.distinct() == options && options.all(::supportedOnboardingChoice) &&
+            options.distinct() == options && options.all { supportedOnboardingFieldChoice(key, it) } &&
             if (multiple) {
                 (legacy && options.isEmpty() && minSelections == null && maxSelections == null) ||
                     (selectionMinimum in 1..selectionMaximum && selectionMaximum <= options.size)
@@ -161,12 +161,22 @@ private val legacyChoices =
             ),
     )
 
-internal val onboardingChoiceFieldKeys = legacyChoices.keys + setOf("datingPreference", "relationshipIntentions", "relationshipStructure")
+private val discoveryProfileQuestionKeys =
+    setOf("cannabis", "pets", "fitness", "diet", "zodiac", "loveLanguage", "communicationStyle", "personalityType", "occupationCategory")
+private val discoveryProfileChoiceId = Regex("[a-z][a-z0-9_]{0,63}")
+
+internal val onboardingChoiceFieldKeys =
+    legacyChoices.keys + setOf("datingPreference", "relationshipIntentions", "relationshipStructure") + discoveryProfileQuestionKeys
 
 internal fun onboardingLanguageCode(choice: String): String? =
     choice.removePrefix("lang_").takeIf { choice.startsWith("lang_") && choice in legacyChoices.getValue("languages") }
 
 internal fun supportedOnboardingChoice(choice: String): Boolean = choice in onboardingChoiceLabels || onboardingLanguageCode(choice) != null
+
+internal fun supportedOnboardingFieldChoice(
+    key: String,
+    choice: String,
+): Boolean = supportedOnboardingChoice(choice) || (key in discoveryProfileQuestionKeys && discoveryProfileChoiceId.matches(choice))
 
 private fun OnboardingField.acceptsChoice(answer: String): Boolean {
     if (options.isEmpty()) return true

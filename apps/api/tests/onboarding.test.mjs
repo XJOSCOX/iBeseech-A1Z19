@@ -211,7 +211,7 @@ test('authenticated onboarding forwards only the verified owner session and neve
   assert.equal(result.statusCode, 200);
   assert.equal(result.headers['cache-control'], 'no-store');
   assert.equal(result.json().progress.discoveryEligible, false);
-  assert.deepEqual(queries[0].slice(0, 3), [
+  assert.deepEqual(queries[0].slice(1, 4), [
     owner.accountId,
     owner.id,
     owner.accessDigest,
@@ -224,8 +224,9 @@ test('authenticated onboarding forwards only the verified owner session and neve
   });
   assert.equal(wrong.statusCode, 400);
   assert.equal(queries.length, 1);
-  assert.equal(queries[0].length, 9);
-  assert.equal(queries[0][8], 12);
+  assert.equal(queries[0][0], false);
+  assert.equal(queries[0].length, 19);
+  assert.equal(queries[0][9], 12);
   for (const [rejected, statusCode] of [
     ['invalid', 400],
     ['age_required', 400],
@@ -245,14 +246,15 @@ test('authenticated onboarding forwards only the verified owner session and neve
   assert.equal((await http.inject('/auth/onboarding/review')).statusCode, 401);
   const reviewed = await http.inject({
     url: '/auth/onboarding/review',
-    headers,
+    headers: { ...headers, 'x-ibeseech-profile-catalog': '2' },
   });
   assert.equal(reviewed.statusCode, 200);
   assert.equal(reviewed.headers['cache-control'], 'no-store');
   assert.equal(reviewed.json().ready, false);
   assert.equal(reviewed.json().locationReady, false);
   assert.equal(reviewed.json().draft.progress.discoveryEligible, false);
-  assert.deepEqual(queries.at(-1), [
+  assert.equal(queries.at(-1)[0], true);
+  assert.deepEqual(queries.at(-1).slice(1, 7), [
     owner.accountId,
     owner.id,
     owner.accessDigest,
