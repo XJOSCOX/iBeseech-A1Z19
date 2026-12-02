@@ -348,7 +348,7 @@ internal fun DiscoveryScreen(
                     )
                 }
                 Text(
-                    stringResource(if (searchMode) R.string.discovery_search else R.string.discovery_discover),
+                    stringResource(if (searchMode) R.string.discovery_search else R.string.discovery_brand_name),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.headlineMedium,
                 )
@@ -357,10 +357,10 @@ internal fun DiscoveryScreen(
                         FoundationTextButton(stringResource(R.string.discovery_filters), { filterOpen = true })
                     } else if (!searchMode) {
                         FoundationIconButton(
-                            painterResource(R.drawable.nav_search),
-                            stringResource(R.string.discovery_search),
-                            onSearch,
-                            Modifier.testTag("discovery-open-search"),
+                            painterResource(if (filterOpen) R.drawable.discovery_sliders_active else R.drawable.discovery_sliders_inactive),
+                            stringResource(R.string.discovery_filters),
+                            { filterOpen = true },
+                            Modifier.testTag("discovery-open-settings"),
                         )
                     }
                 }
@@ -532,6 +532,12 @@ internal fun DiscoveryScreen(
                     Modifier.heightIn(max = DiscoveryStyle.filterSheetMaxHeight).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
+                    if (!searchMode) {
+                        FoundationTextButton(stringResource(R.string.discovery_search), {
+                            filterOpen = false
+                            onSearch()
+                        }, Modifier.testTag("discovery-open-search"))
+                    }
                     available.forEach { spec ->
                         DiscoveryFilterEditor(
                             spec,
@@ -549,17 +555,23 @@ internal fun DiscoveryScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    filterOpen = false
-                    scope.launch { load() }
-                }) { Text(stringResource(R.string.discovery_apply)) }
+                if (available.isEmpty()) {
+                    TextButton(onClick = { filterOpen = false }) { Text(stringResource(R.string.discovery_done)) }
+                } else {
+                    TextButton(onClick = {
+                        filterOpen = false
+                        scope.launch { load() }
+                    }) { Text(stringResource(R.string.discovery_apply)) }
+                }
             },
             dismissButton = {
-                TextButton(onClick = {
-                    filters.clear()
-                    filterOpen = false
-                    scope.launch { load() }
-                }) { Text("Clear") }
+                if (available.isNotEmpty()) {
+                    TextButton(onClick = {
+                        filters.clear()
+                        filterOpen = false
+                        scope.launch { load() }
+                    }) { Text("Clear") }
+                }
             },
         )
     }
