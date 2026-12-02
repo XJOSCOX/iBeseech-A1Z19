@@ -25,11 +25,9 @@ export default async function AccountPage() {
       }
     >
       <section aria-labelledby="account-title">
-        <header className="overview-intro">
-          <h1 id="account-title">{account?.label}</h1>
-          <p>{account?.description}</p>
-        </header>
         <StaffAccountPanel
+          title={account?.label ?? 'Account and security'}
+          description={account?.description ?? ''}
           supportsMfaRenewal={staff.supportsMfaRenewal ?? false}
         />
       </section>

@@ -52,12 +52,14 @@ export default async function SectionPage({ params }: SectionProps) {
       }
     >
       <section aria-labelledby="section-title">
-        {section !== 'staff' && section !== 'invitations' && (
-          <header className="overview-intro">
-            <h1 id="section-title">{destination.label}</h1>
-            <p>{destination.description}</p>
-          </header>
-        )}
+        {section !== 'staff' &&
+          section !== 'invitations' &&
+          section !== 'configuration' && (
+            <header className="overview-intro">
+              <h1 id="section-title">{destination.label}</h1>
+              <p>{destination.description}</p>
+            </header>
+          )}
         {section === 'settings' ? (
           <Preferences />
         ) : section === 'staff' ? (
@@ -83,7 +85,10 @@ export default async function SectionPage({ params }: SectionProps) {
             supportsMfaRenewal={staff.supportsMfaRenewal ?? false}
           />
         ) : section === 'configuration' ? (
-          <RegistrationAdministration />
+          <RegistrationAdministration
+            title={destination.label}
+            description={destination.description}
+          />
         ) : section === 'system-status' ? (
           <SystemStatus statistics={await systemStatusData()} />
         ) : (

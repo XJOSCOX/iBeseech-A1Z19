@@ -60,7 +60,8 @@ export const navigation = [
   {
     slug: 'configuration',
     label: 'Registration settings',
-    description: 'Registration capacity and policy revisions.',
+    description:
+      'See how many members can register, review proposals, and track published policy changes.',
     icon: SlidersHorizontal,
     group: 'Governance',
   },

@@ -3400,6 +3400,9 @@ test(
             })
             .click();
           await page
+            .getByRole('tab', { name: 'Sessions', exact: true })
+            .click();
+          await page
             .getByRole('button', { name: 'Sign out on all devices' })
             .click();
           await page
@@ -3645,7 +3648,8 @@ test(
                 .getByRole('button', { name: 'Preview changes' })
                 .click();
               await page
-                .getByText('Dating radius · Default (mi)', { exact: true })
+                .getByRole('status')
+                .getByText('Dating', { exact: true })
                 .waitFor();
               await show('Preferences');
               await page.getByLabel('Default (mi)').fill('35');

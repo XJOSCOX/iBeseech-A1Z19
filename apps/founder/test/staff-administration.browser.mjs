@@ -391,7 +391,7 @@ export async function verifyAdminScreens(page, origin) {
     ['/audit-logs', 'Audit history', 'Audit events'],
     ['/configuration', 'Registration settings', 'Member capacity'],
     ['/onboarding', 'Onboarding', 'About questions'],
-    ['/account', 'Account and security', 'Active sessions'],
+    ['/account', 'Account and security', 'Staff profile'],
     ['/settings', 'Appearance', 'Display preferences'],
   ]) {
     await page.goto(origin + path);
@@ -411,6 +411,29 @@ export async function verifyAdminScreens(page, origin) {
       await page
         .getByRole('tabpanel', { name: 'Preferences' })
         .getByLabel('Default (mi)')
+        .waitFor();
+    }
+    if (path === '/account') {
+      const tabs = page.getByRole('tablist', { name: 'Account sections' });
+      const profile = page.getByRole('tabpanel', { name: 'Profile' });
+      await profile.getByLabel('Full name').waitFor();
+      assert.equal(
+        await profile.getByLabel('Staff email').getAttribute('readonly'),
+        '',
+      );
+      await tabs.getByRole('tab', { name: 'Profile' }).press('ArrowRight');
+      const password = page.getByRole('tabpanel', { name: 'Password' });
+      assert.equal(
+        await password
+          .getByLabel('Current password', { exact: true })
+          .getAttribute('type'),
+        'password',
+      );
+      await tabs.getByRole('tab', { name: 'Sessions' }).click();
+      const sessions = page.getByRole('tabpanel', { name: 'Sessions' });
+      await sessions.getByRole('heading', { name: 'This session' }).waitFor();
+      await sessions
+        .getByRole('button', { name: 'Sign out on all devices' })
         .waitFor();
     }
     assert.ok(

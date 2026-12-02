@@ -526,33 +526,23 @@
   color: var(--muted);
   margin-block-start: var(--space-3);
 }
-.staff-account-forms {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: var(--space-4);
-  margin-block: var(--space-4);
-}
-.staff-account-form {
-  display: grid;
-  justify-items: start;
-  align-content: start;
-  gap: var(--space-3);
-  margin: 0;
-}
-.staff-account-form label {
-  display: grid;
-  width: min(100%, 27rem);
-  gap: var(--space-1);
+.staff-account-form .settings-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
 }
 .staff-account-sessions {
   display: grid;
   gap: var(--space-3);
 }
 .staff-account-sessions h3 {
-  margin-block-start: 0;
+  margin: 0;
 }
-.staff-account-sessions .button {
-  margin-block-start: var(--space-3);
+.staff-account-sessions .admin-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+@media (max-width: 560px) {
+  .staff-account-form .settings-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @theme inline {
@@ -1298,6 +1288,72 @@ thead {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.settings-workspace {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.settings-workspace .overview-intro {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.registration-capacity-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-2);
+}
+.registration-capacity-metrics > div {
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+}
+.registration-capacity-metrics dt,
+.registration-policy-details dt,
+.settings-help,
+.registration-proposal-form small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.registration-policy-details > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--line);
+}
+.registration-policy-details > div:last-child {
+  border-block-end: 0;
+}
+.registration-policy-details dd {
+  text-align: end;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.settings-help {
+  margin-block-start: var(--space-1);
+}
+.registration-proposal-form small {
+  display: block;
+  margin-block-start: var(--space-1);
+}
+.settings-form-actions {
+  justify-content: flex-end;
+  margin-block-end: 0;
+}
+.registration-impact {
+  margin-block-start: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+.registration-impact h3 {
+  margin-block-start: 0;
+}
+.registration-impact .registration-capacity-metrics {
+  margin-block-end: var(--space-4);
+}
+
 .navigation-group {
   display: grid;
   gap: 0.2rem;
@@ -1522,7 +1578,7 @@ thead {
   border-block-end: 0;
 }
 .onboarding-question-row,
-.onboarding-setting-row {
+.settings-row {
   display: grid;
   align-items: center;
   gap: var(--space-3);
@@ -1532,18 +1588,18 @@ thead {
 .onboarding-question-row {
   grid-template-columns: minmax(0, 1fr) minmax(7rem, 10rem) auto;
 }
-.onboarding-setting-row {
+.settings-row {
   grid-template-columns: minmax(0, 1fr) minmax(0, 12rem);
   border-block-end: 1px solid var(--line);
 }
-.onboarding-setting-row > :last-child {
+.settings-row > :last-child {
   min-inline-size: 0;
 }
-.onboarding-setting-row > .admin-actions {
+.settings-row > .admin-actions {
   justify-content: flex-end;
 }
 .onboarding-question-row .field,
-.onboarding-setting-row .field,
+.settings-row .field,
 .onboarding-question-row .onboarding-question-disclosure {
   min-height: 2.25rem;
 }
@@ -1575,7 +1631,7 @@ thead {
     grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 7.25rem) auto;
     gap: var(--space-2);
   }
-  .onboarding-setting-row {
+  .settings-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 7rem);
     gap: var(--space-2);
   }

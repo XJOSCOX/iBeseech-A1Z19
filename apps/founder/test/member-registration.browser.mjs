@@ -409,10 +409,38 @@ export async function verifyMemberScreens(page, origin) {
   await page.setViewportSize(viewport);
   await page.getByRole('columnheader', { name: 'Registered' }).waitFor();
   await page.goto(origin + '/configuration');
-  await page.getByText('Environment ceiling', { exact: true }).waitFor();
-  await page.getByLabel('Proposed operational capacity').fill('2');
+  const registrationTabs = page.getByRole('tablist', {
+    name: 'Registration sections',
+  });
+  const currentPolicy = page.getByRole('tabpanel', { name: 'Current policy' });
+  await currentPolicy
+    .getByText('Environment ceiling', { exact: true })
+    .waitFor();
+  await currentPolicy.getByText('Available slots', { exact: true }).waitFor();
+  await registrationTabs
+    .getByRole('tab', { name: 'Current policy' })
+    .press('ArrowRight');
+  const proposals = page.getByRole('tabpanel', { name: 'Proposals' });
+  const capacity = proposals.getByLabel('Proposed operational capacity');
+  await capacity.fill('2');
+  await registrationTabs.getByRole('tab', { name: 'Policy history' }).click();
+  await page
+    .getByRole('tabpanel', { name: 'Policy history' })
+    .getByRole('columnheader', { name: 'Published' })
+    .waitFor();
+  await registrationTabs.getByRole('tab', { name: 'Proposals' }).click();
+  assert.equal(await capacity.inputValue(), '2');
   await page.getByRole('button', { name: 'Review change' }).click();
   await page.getByRole('heading', { name: 'Projected impact' }).waitFor();
+  await page.setViewportSize({ width: 320, height: 850 });
+  assert.ok(
+    await page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth <=
+        globalThis.window.innerWidth,
+    ),
+  );
+  await page.setViewportSize(viewport);
   await page
     .getByRole('button', { name: 'Submit for independent approval' })
     .click();
@@ -424,6 +452,6 @@ export async function verifyMemberScreens(page, origin) {
   await page
     .getByRole('cell', { name: 'Pending review', exact: true })
     .waitFor();
-  await page.getByRole('button', { name: 'Policy history' }).click();
+  await registrationTabs.getByRole('tab', { name: 'Policy history' }).click();
   await page.getByRole('columnheader', { name: 'Published' }).waitFor();
 }

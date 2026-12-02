@@ -308,12 +308,12 @@ function FieldEditor({
         disabled={disabled}
       >
         <legend className="sr-only">{name} settings</legend>
-        <div className="onboarding-setting-row">
+        <div className="settings-row">
           <span>Question order</span>
           <Ordering title={name} index={index} count={count} onMove={reorder} />
         </div>
         <div className="onboarding-setting-list">
-          <label className="onboarding-setting-row">
+          <label className="settings-row">
             Maximum characters
             <TextInput
               type="number"
@@ -327,7 +327,7 @@ function FieldEditor({
             />
           </label>
           {field.options && (
-            <label className="onboarding-setting-row">
+            <label className="settings-row">
               Selection type
               <Select
                 value={field.multiple ? 'multiple' : 'single'}
@@ -343,7 +343,7 @@ function FieldEditor({
           )}
           {field.multiple && (
             <>
-              <label className="onboarding-setting-row">
+              <label className="settings-row">
                 Minimum selections
                 <TextInput
                   type="number"
@@ -355,7 +355,7 @@ function FieldEditor({
                   }
                 />
               </label>
-              <label className="onboarding-setting-row">
+              <label className="settings-row">
                 Maximum selections
                 <TextInput
                   type="number"
@@ -399,7 +399,7 @@ function FieldEditor({
               ))}
             </ol>
             {available.length > 0 && (
-              <label className="onboarding-setting-row">
+              <label className="settings-row">
                 Add a supported choice
                 <Select
                   value=""
@@ -512,7 +512,7 @@ function PolicyNumbers({
   change: (key: string, value: number) => void;
 }) {
   return Object.entries(labels).map(([key, title]) => (
-    <label key={key} className="onboarding-setting-row">
+    <label key={key} className="settings-row">
       {title}
       <TextInput
         type="number"
@@ -806,7 +806,7 @@ function Workspace({
                     }
                   />
                   {'compression' in group && (
-                    <label className="onboarding-setting-row">
+                    <label className="settings-row">
                       Compression preset
                       <Select
                         value={settings.media.compressionPreset}

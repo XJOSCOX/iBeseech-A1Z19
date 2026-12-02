@@ -1,8 +1,13 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, TextInput } from '@/components/ui/controls';
+import { Notice } from '@/components/ui/surfaces';
+import {
+  WorkspaceTabs,
+  WorkspaceTabPanel,
+} from '@/components/ui/workspace-tabs';
 import { staffMfaRenewed, staffRequest } from './client';
 import { StaffSignOut } from './session-controls';
 
@@ -22,12 +27,20 @@ function account(operation: string, input: Record<string, unknown> = {}) {
   return staffRequest('admin', { operation: `account.${operation}`, input });
 }
 
+const accountViews = ['Profile', 'Password', 'Sessions'] as const;
+
 export function StaffAccountPanel({
+  title,
+  description,
   supportsMfaRenewal,
 }: {
+  title: string;
+  description: string;
   supportsMfaRenewal: boolean;
 }) {
   const router = useRouter();
+  const tabsId = useId();
+  const [tab, setTab] = useState<(typeof accountViews)[number]>('Profile');
   const [contact, setContact] = useState<Contact>();
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [recent, setRecent] = useState(false);
@@ -113,32 +126,57 @@ export function StaffAccountPanel({
 
   return (
     <>
+      <div className="settings-workspace">
+        <header className="overview-intro">
+          <h1 id="account-title">{title}</h1>
+          <p>{description}</p>
+        </header>
+        <WorkspaceTabs
+          label="Account sections"
+          tabsId={tabsId}
+          views={accountViews}
+          tab={tab}
+          onSelect={setTab}
+        />
+      </div>
       {available === undefined && (
-        <p role="status">Loading account settings.</p>
+        <p className="admin-surface" role="status">
+          Loading account settings.
+        </p>
       )}
       {available === false && (
-        <p role="alert">
+        <p className="admin-surface" role="alert">
           Account settings are unavailable. Sign in again to retry.
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p className="admin-surface" role="status">
+          {notice}
+        </p>
+      )}
       {available && (
         <>
           {!recent && (
-            <p>
+            <Notice title="Recent verification required">
               {supportsMfaRenewal
                 ? 'Renew MFA before changing your profile, password, or sessions.'
                 : 'Sign in with your authenticator again before changing your profile, password, or sessions.'}
-            </p>
+            </Notice>
           )}
-          <div className="staff-account-forms">
+          <WorkspaceTabPanel
+            tabsId={tabsId}
+            view="Profile"
+            active={tab === 'Profile'}
+          >
             <form
               className="admin-surface admin-directory staff-account-form"
               key={contact?.name ?? 'profile'}
               onSubmit={(event) => void post(event, 'profile.save')}
             >
-              <h2 className="admin-card-title">Staff profile</h2>
-              <label>
+              <div className="admin-card-heading">
+                <h2 className="admin-card-title">Staff profile</h2>
+              </div>
+              <label className="settings-row">
                 Full name
                 <TextInput
                   name="name"
@@ -148,7 +186,7 @@ export function StaffAccountPanel({
                   required
                 />
               </label>
-              <label>
+              <label className="settings-row">
                 Staff email
                 <TextInput
                   name="email"
@@ -159,17 +197,31 @@ export function StaffAccountPanel({
                   required
                 />
               </label>
-              <Button type="submit" disabled={busy || !recent}>
-                Save profile
-              </Button>
+              <div className="admin-actions settings-form-actions">
+                <Button type="submit" disabled={busy || !recent}>
+                  Save profile
+                </Button>
+              </div>
             </form>
+          </WorkspaceTabPanel>
+          <WorkspaceTabPanel
+            tabsId={tabsId}
+            view="Password"
+            active={tab === 'Password'}
+          >
             <form
               className="admin-surface admin-directory staff-account-form"
               onSubmit={(event) => void post(event, 'password.change')}
             >
-              <h2 className="admin-card-title">Change password</h2>
-              <p>Changing your password signs you out on every device.</p>
-              <label>
+              <div className="admin-card-heading">
+                <div>
+                  <h2 className="admin-card-title">Change password</h2>
+                  <p className="settings-help">
+                    Changing your password signs you out on every device.
+                  </p>
+                </div>
+              </div>
+              <label className="settings-row">
                 Current password
                 <TextInput
                   name="current"
@@ -178,7 +230,7 @@ export function StaffAccountPanel({
                   required
                 />
               </label>
-              <label>
+              <label className="settings-row">
                 New password
                 <TextInput
                   name="next"
@@ -188,7 +240,7 @@ export function StaffAccountPanel({
                   required
                 />
               </label>
-              <label>
+              <label className="settings-row">
                 Confirm new password
                 <TextInput
                   name="confirmation"
@@ -198,52 +250,69 @@ export function StaffAccountPanel({
                   required
                 />
               </label>
-              <Button type="submit" disabled={busy || !recent}>
-                Change password
-              </Button>
+              <div className="admin-actions settings-form-actions">
+                <Button type="submit" disabled={busy || !recent}>
+                  Change password
+                </Button>
+              </div>
             </form>
-          </div>
-          <section
-            className="admin-surface admin-directory"
-            aria-labelledby="active-sessions"
+          </WorkspaceTabPanel>
+          <WorkspaceTabPanel
+            tabsId={tabsId}
+            view="Sessions"
+            active={tab === 'Sessions'}
           >
-            <div className="admin-card-heading">
-              <h2 id="active-sessions" className="admin-card-title">
-                Active sessions
-              </h2>
-              <StaffSignOut all />
-            </div>
-            <ul className="staff-account-sessions">
-              {sessions.map((session) => (
-                <li className="admin-record-details" key={session.id}>
-                  <h3>{session.current ? 'This session' : 'Staff session'}</h3>
-                  <dl className="admin-metrics">
-                    <div>
-                      <dt>Signed in</dt>
-                      <dd>{new Date(session.createdAt).toLocaleString()}</dd>
+            <section
+              className="admin-surface admin-directory"
+              aria-labelledby="active-sessions"
+            >
+              <div className="admin-card-heading">
+                <h2 id="active-sessions" className="admin-card-title">
+                  Active sessions
+                </h2>
+                <StaffSignOut all />
+              </div>
+              {!sessions.length && (
+                <p className="admin-state">No active sessions.</p>
+              )}
+              <ul className="staff-account-sessions">
+                {sessions.map((session) => (
+                  <li className="admin-record-details" key={session.id}>
+                    <div className="admin-card-heading">
+                      <h3>
+                        {session.current ? 'This session' : 'Staff session'}
+                      </h3>
+                      <Button
+                        variant="secondary"
+                        disabled={busy || !recent}
+                        onClick={() => void revoke(session)}
+                      >
+                        {session.current
+                          ? 'Sign out of this session'
+                          : 'Revoke session'}
+                      </Button>
                     </div>
-                    <div>
-                      <dt>Last active</dt>
-                      <dd>{new Date(session.lastActivity).toLocaleString()}</dd>
-                    </div>
-                    <div>
-                      <dt>Expires</dt>
-                      <dd>{new Date(session.expiresAt).toLocaleString()}</dd>
-                    </div>
-                  </dl>
-                  <Button
-                    variant="secondary"
-                    disabled={busy || !recent}
-                    onClick={() => void revoke(session)}
-                  >
-                    {session.current
-                      ? 'Sign out of this session'
-                      : 'Revoke session'}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </section>
+                    <dl className="admin-metrics">
+                      <div>
+                        <dt>Signed in</dt>
+                        <dd>{new Date(session.createdAt).toLocaleString()}</dd>
+                      </div>
+                      <div>
+                        <dt>Last active</dt>
+                        <dd>
+                          {new Date(session.lastActivity).toLocaleString()}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Expires</dt>
+                        <dd>{new Date(session.expiresAt).toLocaleString()}</dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </WorkspaceTabPanel>
         </>
       )}
     </>
