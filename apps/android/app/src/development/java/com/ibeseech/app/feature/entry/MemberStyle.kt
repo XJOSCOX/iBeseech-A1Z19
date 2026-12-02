@@ -1,5 +1,6 @@
 package com.ibeseech.app.feature.entry
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -10,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -30,6 +32,12 @@ internal object MemberNavigationStyle {
 }
 
 internal object DiscoveryStyle {
+    data class BurstHeart(
+        val direction: Offset,
+        val size: Dp,
+        val delayFraction: Float,
+    )
+
     val contentGap = 12.dp
     val settingsIconSize = 30.dp
     val cardElevation = 2.dp
@@ -60,7 +68,24 @@ internal object DiscoveryStyle {
     val notLikeReactionColor = Color(0xFFD6C3F2)
     val superLikeReactionColor = Color(0xFFFFD77B)
     val likeReactionColor = Color(0xFFFF91B9)
+    val likeBurstColor = Color(0xFFFF8F96)
+    val likeBurstMotion = tween<Float>(durationMillis = 1400, easing = LinearEasing)
+    const val LIKE_BURST_RADIUS_FRACTION = 0.34f
+    const val LIKE_BURST_TILT_DEGREES = 25f
+    val likeBurstHearts =
+        listOf(
+            BurstHeart(Offset(-0.87f, -0.33f), 18.dp, 0.06f),
+            BurstHeart(Offset(-0.55f, -0.78f), 24.dp, 0.02f),
+            BurstHeart(Offset(-0.11f, -1f), 16.dp, 0.13f),
+            BurstHeart(Offset(0.39f, -0.85f), 26.dp, 0f),
+            BurstHeart(Offset(0.8f, -0.49f), 18.dp, 0.10f),
+            BurstHeart(Offset(0.89f, 0.12f), 21.dp, 0.04f),
+            BurstHeart(Offset(0.48f, 0.58f), 16.dp, 0.16f),
+            BurstHeart(Offset(-0.49f, 0.62f), 20.dp, 0.11f),
+        )
     val portraitScrim = listOf(Color.Transparent, portraitInk.copy(alpha = 0.37f), portraitInk)
+
+    fun likeBurstAlpha(phase: Float): Float = minOf(phase * 8f, (1f - phase) * 2f, 1f)
 
     fun profilePanelColor(
         colors: ColorScheme,

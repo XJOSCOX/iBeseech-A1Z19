@@ -153,6 +153,7 @@ internal fun DiscoverySwipeProfile(
     canAdvance: Boolean,
     reactionsEnabled: Boolean,
     onReaction: suspend () -> Unit,
+    onLike: () -> Unit,
     sectionSpacing: Dp,
     details: @Composable () -> Unit,
 ) {
@@ -164,9 +165,11 @@ internal fun DiscoverySwipeProfile(
     var offset by remember(person.id) { mutableStateOf(Offset.Zero) }
     var progress by remember(person.id) { mutableStateOf(0f) }
     var feedbackCenterY by remember(person.id) { mutableStateOf<Float?>(null) }
+    var horizontalCenterY by remember(person.id) { mutableStateOf<Float?>(null) }
     var profileCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val badgeRadius = with(LocalDensity.current) { (DiscoveryStyle.portraitReactionIconSize / 2 + DesignTokens.gap).toPx() }
     val advance by rememberUpdatedState(onReaction)
+    val celebrateLike by rememberUpdatedState(onLike)
     val enabled = reactionsEnabled && !settling && !photoOpen
     val settledProgress by animateFloatAsState(
         targetValue = if (committed != null) 1f else progress,
@@ -194,6 +197,7 @@ internal fun DiscoverySwipeProfile(
                 offset = value
                 if (committed == null) progress = startProgress * (value.getDistance() / startDistance).coerceIn(0f, 1f)
             }
+            if (committed == DiscoveryReaction.Like) celebrateLike()
             if (committed != null && canAdvance) advance()
             offset = Offset.Zero
             progress = 0f
@@ -210,6 +214,7 @@ internal fun DiscoverySwipeProfile(
                         false
                     } else {
                         feedbackCenterY = null
+                        horizontalCenterY = profileCoordinates.visibleProfileBounds()?.center?.y
                         committed = reaction
                         settling = true
                         true
@@ -237,6 +242,7 @@ internal fun DiscoverySwipeProfile(
                     onDrag = { reaction, position, fraction, anchorY ->
                         if (reaction != null && preview == null) {
                             val visible = profileCoordinates.visibleProfileBounds()
+                            horizontalCenterY = visible?.center?.y
                             feedbackCenterY =
                                 if (visible != null) {
                                     val min = visible.top + badgeRadius
@@ -327,10 +333,13 @@ internal fun DiscoverySwipeProfile(
                                         DiscoveryReaction.NotLike -> remaining
                                         DiscoveryReaction.SuperLike -> 0f
                                     }
-                                translationY = (feedbackCenterY ?: halfHeight.toPx()) - badgeRadius
-                                if (reaction == DiscoveryReaction.SuperLike) {
-                                    translationY -= halfHeight.toPx() * (1f - shownProgress)
-                                }
+                                val centerY =
+                                    if (reaction == DiscoveryReaction.SuperLike) {
+                                        (feedbackCenterY ?: halfHeight.toPx()) - halfHeight.toPx() * (1f - shownProgress)
+                                    } else {
+                                        horizontalCenterY ?: halfHeight.toPx()
+                                    }
+                                translationY = centerY - badgeRadius
                                 alpha = shownProgress
                             },
                         )

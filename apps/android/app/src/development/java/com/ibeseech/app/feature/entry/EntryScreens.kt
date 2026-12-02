@@ -79,6 +79,7 @@ internal fun EntryPanel(
     showBackdrop: Boolean = true,
     contentAlignment: Alignment.Vertical = Alignment.Top,
     showLoading: Boolean = false,
+    overlay: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(compact: Boolean) -> Unit,
 ) {
     MaterialTheme(typography = entryTypography, shapes = entryShapes) {
@@ -114,6 +115,7 @@ internal fun EntryPanel(
                     ) {
                         content(compact)
                     }
+                    overlay?.invoke()
                 }
                 if (footer != null) {
                     Box(Modifier.fillMaxWidth().padding(bottom = DesignTokens.inset)) {

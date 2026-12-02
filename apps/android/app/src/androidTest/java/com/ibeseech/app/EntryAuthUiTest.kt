@@ -731,14 +731,16 @@ class EntryAuthUiTest {
             feedback.assertExists()
             compose.onNodeWithTag("discovery-next-preview").assertExists()
             val initialBounds = feedback.fetchSemanticsNode().boundsInRoot
-            discover.performTouchInput { moveTo(center + axis * 0.17f) }
+            val crossAxisTravel = if (vertical) Offset.Zero else Offset(0f, portraitBounds.height * 0.05f)
+            discover.performTouchInput { moveTo(center + axis * 0.17f + crossAxisTravel) }
             val centeredIcon = feedback.fetchSemanticsNode().boundsInRoot
             val iconTravel = centeredIcon.center - initialBounds.center
             assertTrue(if (vertical) iconTravel.y > 0f else iconTravel.x * direction.x > 0f)
+            if (!vertical) assertEquals(initialBounds.center.y, centeredIcon.center.y, 1f)
             assertEquals(portraitBounds.center.x, centeredIcon.center.x, 1f)
             assertEquals(portraitBounds.center.y, centeredIcon.center.y, 1f)
             val middleCover = cover.fetchSemanticsNode().boundsInRoot
-            if (complete) discover.performTouchInput { moveTo(center + axis * 0.38f) }
+            if (complete) discover.performTouchInput { moveTo(center + axis * 0.38f - crossAxisTravel) }
             val farCover = cover.fetchSemanticsNode().boundsInRoot
             val stoppedIcon = feedback.fetchSemanticsNode().boundsInRoot
             val coverTravel =
@@ -760,6 +762,14 @@ class EntryAuthUiTest {
                     compose.onNodeWithTag("discovery-next-preview").assertExists()
                     val exitingCover = cover.fetchSemanticsNode().boundsInRoot
                     assertTrue(exitingCover.isEmpty || exitingCover.left > farCover.left)
+                    compose.mainClock.advanceTimeBy(192L)
+                    compose.onNodeWithText("Avery, 32").assertExists()
+                    val hearts = compose.onNodeWithTag("discovery-like-burst")
+                    hearts.assertExists()
+                    compose.mainClock.advanceTimeBy(950L)
+                    hearts.assertExists()
+                    compose.mainClock.advanceTimeBy(500L)
+                    hearts.assertDoesNotExist()
                 } finally {
                     compose.mainClock.autoAdvance = true
                 }
@@ -800,7 +810,7 @@ class EntryAuthUiTest {
         discover.performTouchInput { moveTo(start - Offset(profileBounds.width * 0.65f, 0f)) }
         val swipeFeedback = compose.onNodeWithContentDescription("Not like").fetchSemanticsNode().boundsInRoot
         assertEquals(profileBounds.center.x, swipeFeedback.center.x, 1f)
-        assertTrue(kotlin.math.abs(heading.center.y - swipeFeedback.center.y) <= swipeFeedback.height)
+        assertEquals(profileBounds.center.y, swipeFeedback.center.y, 1f)
         discover.performTouchInput { up() }
         compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-next-preview") }
         compose.onNodeWithText("Sam, 29").assertExists()
@@ -858,6 +868,7 @@ class EntryAuthUiTest {
         dragPortrait("Like", Offset(1f, 0f), complete = false)
         compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-next-preview") }
         compose.onNodeWithText("Riley, 31").assertExists()
+        compose.onNodeWithTag("discovery-like-burst").assertDoesNotExist()
         dragPortrait("Like", Offset(1f, 0f), complete = true)
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Avery, 32").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Avery, 32").assertExists()
