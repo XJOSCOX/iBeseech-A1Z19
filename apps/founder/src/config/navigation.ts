@@ -96,3 +96,14 @@ export const navigation = [
 export function visibleNavigation(areas: readonly string[]) {
   return navigation.filter(({ slug }) => areas.includes(slug));
 }
+
+const sectionIntros = new Set([
+  'members',
+  'staff',
+  'invitations',
+  'system-status',
+]);
+
+export function hasSectionIntro(section: string) {
+  return sectionIntros.has(section);
+}

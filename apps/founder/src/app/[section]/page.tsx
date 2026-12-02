@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { navigation } from '@/config/navigation';
+import { hasSectionIntro, navigation } from '@/config/navigation';
 import { Preferences } from '@/features/settings/preferences';
 import { FounderShell } from '@/components/layout/founder-shell';
 import { founderConfig } from '@/config/founder';
@@ -11,7 +11,7 @@ import {
 } from '@/features/access/server';
 import { StaffSignIn } from '@/features/access/sign-in';
 import { StaffAccessRequired } from '@/features/access/session-controls';
-import { StaffAdministration } from '@/features/admin/staff';
+import { StaffAdministration, StaffInvitations } from '@/features/admin/staff';
 import { PackageAdministration } from '@/features/admin/packages';
 import { AuditAdministration } from '@/features/admin/audit';
 import { MemberAdministration } from '@/features/admin/members';
@@ -54,7 +54,7 @@ export default async function SectionPage({ params }: SectionProps) {
       <section aria-labelledby="section-title">
         <header
           className={
-            section === 'system-status' ? 'overview-intro' : 'page-heading'
+            hasSectionIntro(section) ? 'overview-intro' : 'page-heading'
           }
         >
           <h1 id="section-title">{destination.label}</h1>
@@ -63,15 +63,9 @@ export default async function SectionPage({ params }: SectionProps) {
         {section === 'settings' ? (
           <Preferences />
         ) : section === 'staff' ? (
-          <StaffAdministration
-            founder={staff.role === 'founder'}
-            canSeeInvitations={staff.areas.includes('invitations')}
-          />
+          <StaffAdministration founder={staff.role === 'founder'} />
         ) : section === 'invitations' ? (
-          <StaffAdministration
-            founder={staff.role === 'founder'}
-            invitationsOnly
-          />
+          <StaffInvitations founder={staff.role === 'founder'} />
         ) : section === 'packages' ? (
           <PackageAdministration actorId={staff.staff ?? ''} />
         ) : section === 'audit-logs' ? (

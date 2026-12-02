@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Checkbox, Select, TextInput } from '@/components/ui/controls';
 import { staffRequest } from '@/features/access/client';
 import {
@@ -10,6 +10,7 @@ import {
   ListView,
   obj,
   pageSize,
+  RecordStatus,
   ScopeFields,
   Status,
   str,
@@ -40,14 +41,41 @@ function StaffCapacitySettings() {
   const ceilings = obj(capacity?.ceilings);
   const occupancy = obj(capacity?.occupancy);
   return (
-    <section className="admin-surface" aria-labelledby="staff-capacity-title">
-      <h2 id="staff-capacity-title">Staff registration and capacity</h2>
+    <section
+      className="admin-surface admin-directory"
+      aria-labelledby="staff-capacity-title"
+    >
+      <h2 id="staff-capacity-title" className="admin-card-title">
+        Staff registration and capacity
+      </h2>
       <Status result={capacity}>
-        <p>
-          Registration mode:{' '}
-          {registrationModes.find(([mode]) => mode === capacity?.mode)?.[1]}
-        </p>
+        <dl className="admin-metrics admin-record-details">
+          <div>
+            <dt>Registration mode</dt>
+            <dd>
+              {registrationModes.find(
+                ([mode]) => mode === capacity?.mode,
+              )?.[1] ?? 'Unavailable'}
+            </dd>
+          </div>
+          {typeof occupancy.total === 'number' &&
+            typeof limits.total === 'number' && (
+              <>
+                <div>
+                  <dt>Staff accounts</dt>
+                  <dd>
+                    {occupancy.total} / {limits.total}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Remaining capacity</dt>
+                  <dd>{Math.max(0, limits.total - occupancy.total)}</dd>
+                </div>
+              </>
+            )}
+        </dl>
         <Table
+          responsive
           data={capacityRoles.map(([role, label]) => ({ role, label }))}
           empty="Staff capacity is unavailable."
           columns={[
@@ -130,62 +158,58 @@ function StaffCapacitySettings() {
   );
 }
 
-export function StaffAdministration({
-  founder,
-  canSeeInvitations = false,
-  invitationsOnly = false,
-}: {
-  founder: boolean;
-  canSeeInvitations?: boolean;
-  invitationsOnly?: boolean;
-}) {
-  const [tab, setTab] = useState(invitationsOnly ? 'Invitations' : 'Directory');
+export function StaffAdministration({ founder }: { founder: boolean }) {
+  const [tab, setTab] = useState<'Directory' | 'Permissions'>('Directory');
   const [selected, setSelected] = useState('');
-  const [invitation, setInvitation] = useState('');
-  const [invitationEmail, setInvitationEmail] = useState('');
   const [revision, setRevision] = useState(0);
   const staff = useList();
-  const inviteList = useList();
   const [grantOffset, setGrantOffset] = useState(0);
   const [packageGrant, setPackageGrant] = useState(false);
+  const detailHeading = useRef<HTMLHeadingElement>(null);
   const list = useAdmin(
-    tab === 'Directory'
-      ? 'staff.list'
-      : tab === 'Invitations'
-        ? 'invitation.list'
-        : 'catalog',
-    tab === 'Invitations'
-      ? { offset: inviteList.offset }
-      : { query: staff.query, status: staff.status, offset: staff.offset },
+    tab === 'Directory' ? 'staff.list' : '',
+    { query: staff.query, status: staff.status, offset: staff.offset },
     revision,
   );
   const detail = useAdmin(
-    'staff.detail',
+    selected ? 'staff.detail' : '',
     { id: selected || undefined, offset: grantOffset },
     revision,
   );
-  const catalog = useAdmin('catalog', {}, revision);
+  const catalog = useAdmin(
+    tab === 'Permissions' || selected ? 'catalog' : '',
+    {},
+    revision,
+  );
   const [packageQuery, setPackageQuery] = useState('');
-  const packages = useAdmin('packages.list', { query: packageQuery }, revision);
+  const packages = useAdmin(
+    selected && packageGrant ? 'packages.list' : '',
+    { query: packageQuery },
+    revision,
+  );
   const current = obj(detail?.staff);
   const refresh = () => setRevision((value) => value + 1);
   const canRole = current.canRole === true;
   const canGrant = current.canGrant === true;
   const [selectedPackage, setSelectedPackage] = useState('');
   const versions = useAdmin(
-    'package.detail',
+    selected && packageGrant && selectedPackage ? 'package.detail' : '',
     { id: selectedPackage || undefined },
     revision,
   );
+  useEffect(() => {
+    if (selected) detailHeading.current?.focus();
+  }, [selected]);
 
   return (
     <>
-      {!invitationsOnly && (
-        <div className="admin-actions" aria-label="Staff administration views">
-          {(canSeeInvitations
-            ? ['Directory', 'Invitations', 'Permissions']
-            : ['Directory', 'Permissions']
-          ).map((view) => (
+      {!selected && (
+        <div
+          className="admin-view-switcher"
+          role="group"
+          aria-label="Staff administration views"
+        >
+          {(['Directory', 'Permissions'] as const).map((view) => (
             <Button
               key={view}
               aria-pressed={tab === view}
@@ -193,7 +217,6 @@ export function StaffAdministration({
               onClick={() => {
                 setTab(view);
                 setSelected('');
-                setInvitation('');
               }}
             >
               {view}
@@ -201,8 +224,9 @@ export function StaffAdministration({
           ))}
         </div>
       )}
-      {tab === 'Directory' && (
+      {tab === 'Directory' && !selected && (
         <ListView
+          heading="Staff accounts"
           state={staff}
           result={list}
           label="Staff ID, role, or exact email"
@@ -210,157 +234,59 @@ export function StaffAdministration({
           empty="No staff match these filters."
           columns={[
             {
-              label: 'Staff ID',
+              label: 'Staff account',
               cell: (row) => (
-                <Button
-                  variant="secondary"
+                <button
+                  type="button"
+                  className={
+                    row.name
+                      ? 'admin-record-link admin-record-name'
+                      : 'admin-record-link'
+                  }
+                  aria-label={`View staff account ${str(row.name) || str(row.id)}`}
                   onClick={() => {
                     setSelected(str(row.id));
+                    setPackageGrant(false);
+                    setSelectedPackage('');
+                    setPackageQuery('');
                     setGrantOffset(0);
                   }}
                 >
-                  {str(row.id)}
-                </Button>
+                  {str(row.name) || str(row.id)}
+                </button>
               ),
             },
+            { label: 'Email', cell: (row) => str(row.email) || '—' },
             { label: 'Role', cell: (row) => str(row.role) },
             {
               label: 'Status',
-              cell: (row) => (
-                <span className="admin-status">{str(row.status)}</span>
-              ),
+              cell: (row) => <RecordStatus value={row.status} />,
             },
             { label: 'Department', cell: (row) => str(row.department) || '—' },
+            {
+              label: 'Last sign-in',
+              cell: (row) => (row.lastSignInAt ? when(row.lastSignInAt) : '—'),
+            },
+            {
+              label: 'Enrolled',
+              cell: (row) =>
+                row.enrolledAt ? when(row.enrolledAt) : 'Not yet enrolled',
+            },
+            {
+              label: 'Access expires',
+              cell: (row) =>
+                row.roleUntil ? when(row.roleUntil) : 'No expiry set',
+            },
           ]}
         />
       )}
-      {tab === 'Invitations' && (
-        <>
-          {founder && <StaffCapacitySettings />}
-          <div className="admin-surface">
-            {invitationEmail && (
-              <p role="status">
-                Application selected. Open Create invitation to assign a role.
-              </p>
-            )}
-            {list?.canInvite === true && (
-              <Confirm
-                title="Create invitation"
-                onSubmit={(form) => staffRequest('invite', values(form))}
-                onDone={(result) => {
-                  setInvitation(str(result.invitation));
-                  setInvitationEmail('');
-                  refresh();
-                }}
-              >
-                <label>
-                  Staff email
-                  <TextInput
-                    key={invitationEmail}
-                    name="email"
-                    type="email"
-                    defaultValue={invitationEmail}
-                    required
-                  />
-                </label>
-                <label>
-                  Role
-                  <Select name="role">
-                    {(founder
-                      ? ['reviewer', 'moderator', 'administrator']
-                      : ['reviewer', 'moderator']
-                    ).map((role) => (
-                      <option key={role}>{role}</option>
-                    ))}
-                  </Select>
-                </label>
-                <label>
-                  Department reference
-                  <TextInput name="department" />
-                </label>
-                <label>
-                  Invitation expires after (hours)
-                  <TextInput
-                    name="expiresHours"
-                    type="number"
-                    min={1}
-                    max={168}
-                    defaultValue={24}
-                    required
-                  />
-                </label>
-              </Confirm>
-            )}
-            {invitation && (
-              <p role="status">
-                Share this code privately with the intended recipient.{' '}
-                <code>{invitation}</code>
-              </p>
-            )}
-            <Status result={list}>
-              <Table
-                data={items(list?.rows).slice(0, pageSize)}
-                empty="No invitations in this scope."
-                columns={[
-                  { label: 'Role', cell: (row) => str(row.role) },
-                  { label: 'Status', cell: (row) => str(row.status) },
-                  {
-                    label: 'Department',
-                    cell: (row) => str(row.department) || '—',
-                  },
-                  { label: 'Expires', cell: (row) => when(row.expires) },
-                  {
-                    label: 'Action',
-                    cell: (row) =>
-                      row.canRevoke === true && (
-                        <Confirm
-                          title="Revoke invitation"
-                          onSubmit={() =>
-                            command('invitation.revoke', { id: row.id })
-                          }
-                          onDone={refresh}
-                        >
-                          <p>Revoke this pending invitation?</p>
-                        </Confirm>
-                      ),
-                  },
-                ]}
-              />
-              <div className="admin-actions">
-                <Button
-                  variant="secondary"
-                  disabled={!inviteList.offset}
-                  onClick={() =>
-                    inviteList.setOffset(inviteList.offset - pageSize)
-                  }
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={items(list?.rows).length <= pageSize}
-                  onClick={() =>
-                    inviteList.setOffset(inviteList.offset + pageSize)
-                  }
-                >
-                  Next
-                </Button>
-              </div>
-            </Status>
-            {founder && (
-              <StaffApplications
-                onSelect={setInvitationEmail}
-                revision={revision}
-              />
-            )}
-          </div>
-        </>
-      )}
       {tab === 'Permissions' && (
-        <div className="admin-surface">
-          <Status result={list}>
+        <div className="admin-surface admin-directory">
+          <h2 className="admin-card-title">Permission catalog</h2>
+          <Status result={catalog}>
             <Table
-              data={items(list?.rows)}
+              responsive
+              data={items(catalog?.rows)}
               empty="No registered permissions."
               columns={[
                 { label: 'Permission', cell: (row) => str(row.id) },
@@ -389,13 +315,75 @@ export function StaffAdministration({
         </div>
       )}
       {selected && (
-        <div className="admin-surface">
+        <div className="admin-surface admin-directory">
+          <div className="admin-card-heading">
+            <h2 className="admin-card-title" ref={detailHeading} tabIndex={-1}>
+              Staff account
+            </h2>
+            <Button variant="secondary" onClick={() => setSelected('')}>
+              Back to staff directory
+            </Button>
+          </div>
           <Status result={detail}>
-            <h2>Staff account</h2>
-            <p className="admin-reference">{selected}</p>
-            <p>
-              {str(current.role)} · {str(current.status)}
-            </p>
+            <dl className="admin-record-summary">
+              <div className="admin-record-details">
+                <dt>Role</dt>
+                <dd>{str(current.role)}</dd>
+              </div>
+              <div className="admin-record-details">
+                <dt>Status</dt>
+                <dd>
+                  <RecordStatus value={current.status} />
+                </dd>
+              </div>
+              <div className="admin-record-details">
+                <dt>Access expires</dt>
+                <dd>
+                  {current.roleUntil
+                    ? when(current.roleUntil)
+                    : 'No expiry set'}
+                </dd>
+              </div>
+            </dl>
+            <h3>Staff record</h3>
+            <dl className="admin-metrics admin-record-details">
+              {typeof current.name === 'string' && (
+                <div>
+                  <dt>Name</dt>
+                  <dd>{current.name}</dd>
+                </div>
+              )}
+              {typeof current.email === 'string' && (
+                <div>
+                  <dt>Email</dt>
+                  <dd className="admin-reference">{current.email}</dd>
+                </div>
+              )}
+              {typeof current.lastSignInAt === 'string' && (
+                <div>
+                  <dt>Last sign-in</dt>
+                  <dd>{when(current.lastSignInAt)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Staff ID</dt>
+                <dd className="admin-reference">{selected}</dd>
+              </div>
+              <div>
+                <dt>Department</dt>
+                <dd className="admin-reference">
+                  {str(current.department) || 'None assigned'}
+                </dd>
+              </div>
+              <div>
+                <dt>Enrolled</dt>
+                <dd>
+                  {current.enrolledAt
+                    ? when(current.enrolledAt)
+                    : 'Not yet enrolled'}
+                </dd>
+              </div>
+            </dl>
             <div className="admin-actions">
               {canRole && current.status === 'active' && (
                 <>
@@ -552,6 +540,7 @@ export function StaffAdministration({
             </div>
             <h3>Effective permissions</h3>
             <Table
+              responsive
               data={items(detail?.effective)}
               empty="No active scoped grants."
               columns={[
@@ -567,6 +556,7 @@ export function StaffAdministration({
             />
             <h3>Assignment history</h3>
             <Table
+              responsive
               data={items(detail?.grants).slice(0, pageSize)}
               empty="No grant history."
               columns={[
@@ -619,6 +609,7 @@ export function StaffAdministration({
             )}
             <h3>Staff audit history</h3>
             <Table
+              responsive
               data={items(detail?.history)}
               empty="No staff changes recorded."
               columns={[
@@ -635,6 +626,147 @@ export function StaffAdministration({
   );
 }
 
+export function StaffInvitations({ founder }: { founder: boolean }) {
+  const [offset, setOffset] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const [invitation, setInvitation] = useState('');
+  const [invitationEmail, setInvitationEmail] = useState('');
+  const list = useAdmin('invitation.list', { offset }, revision);
+  const rows = items(list?.rows);
+  const refresh = () => setRevision((value) => value + 1);
+
+  return (
+    <>
+      <div className="admin-surface admin-directory">
+        <div className="admin-card-heading">
+          <h2 className="admin-card-title">Invitation history</h2>
+          {list?.canInvite === true && (
+            <Confirm
+              title="Create invitation"
+              variant="primary"
+              onSubmit={(form) => staffRequest('invite', values(form))}
+              onDone={(result) => {
+                setInvitation(str(result.invitation));
+                setInvitationEmail('');
+                refresh();
+              }}
+            >
+              <label>
+                Staff email
+                <TextInput
+                  key={invitationEmail}
+                  name="email"
+                  type="email"
+                  defaultValue={invitationEmail}
+                  required
+                />
+              </label>
+              <label>
+                Role
+                <Select name="role">
+                  {(founder
+                    ? ['reviewer', 'moderator', 'administrator']
+                    : ['reviewer', 'moderator']
+                  ).map((role) => (
+                    <option key={role}>{role}</option>
+                  ))}
+                </Select>
+              </label>
+              <label>
+                Department reference
+                <TextInput name="department" />
+              </label>
+              <label>
+                Invitation expires after (hours)
+                <TextInput
+                  name="expiresHours"
+                  type="number"
+                  min={1}
+                  max={168}
+                  defaultValue={24}
+                  required
+                />
+              </label>
+            </Confirm>
+          )}
+        </div>
+        {invitationEmail && (
+          <p role="status">
+            Application selected. Open Create invitation to assign a role.
+          </p>
+        )}
+        {invitation && (
+          <p role="status" className="admin-invitation-code">
+            Share this code privately with the intended recipient.{' '}
+            <code>{invitation}</code>
+          </p>
+        )}
+        <Status result={list}>
+          <Table
+            responsive
+            data={rows.slice(0, pageSize)}
+            empty="No invitations in this scope."
+            columns={[
+              { label: 'Role', cell: (row) => str(row.role) },
+              {
+                label: 'Status',
+                cell: (row) => <RecordStatus value={row.status} />,
+              },
+              {
+                label: 'Department',
+                cell: (row) => str(row.department) || '—',
+              },
+              { label: 'Expires', cell: (row) => when(row.expires) },
+              {
+                label: 'Action',
+                cell: (row) =>
+                  row.canRevoke === true && (
+                    <Confirm
+                      title="Revoke invitation"
+                      onSubmit={() =>
+                        command('invitation.revoke', { id: row.id })
+                      }
+                      onDone={refresh}
+                    >
+                      <p>Revoke this pending invitation?</p>
+                    </Confirm>
+                  ),
+              },
+            ]}
+          />
+          {(offset > 0 || rows.length > pageSize) && (
+            <div className="admin-actions">
+              <Button
+                variant="secondary"
+                disabled={!offset}
+                onClick={() => setOffset(offset - pageSize)}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={rows.length <= pageSize}
+                onClick={() => setOffset(offset + pageSize)}
+              >
+                Next
+              </Button>
+            </div>
+          )}
+        </Status>
+      </div>
+      {founder && (
+        <>
+          <StaffApplications
+            onSelect={setInvitationEmail}
+            revision={revision}
+          />
+          <StaffCapacitySettings />
+        </>
+      )}
+    </>
+  );
+}
+
 function StaffApplications({
   onSelect,
   revision,
@@ -646,10 +778,14 @@ function StaffApplications({
   const result = useAdmin('staff.applications', { offset }, revision);
   const rows = items(result?.rows);
   return (
-    <section className="admin-surface" aria-label="Staff applications">
-      <h2>Staff applications</h2>
+    <section
+      className="admin-surface admin-directory"
+      aria-label="Staff applications"
+    >
+      <h2 className="admin-card-title">Staff applications</h2>
       <Status result={result}>
         <Table
+          responsive
           data={rows.slice(0, pageSize)}
           empty="No pending staff applications."
           columns={[
@@ -669,22 +805,24 @@ function StaffApplications({
             },
           ]}
         />
-        <div className="admin-actions">
-          <Button
-            variant="secondary"
-            disabled={!offset}
-            onClick={() => setOffset(offset - pageSize)}
-          >
-            Previous
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={rows.length <= pageSize}
-            onClick={() => setOffset(offset + pageSize)}
-          >
-            Next
-          </Button>
-        </div>
+        {(offset > 0 || rows.length > pageSize) && (
+          <div className="admin-actions">
+            <Button
+              variant="secondary"
+              disabled={!offset}
+              onClick={() => setOffset(offset - pageSize)}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={rows.length <= pageSize}
+              onClick={() => setOffset(offset + pageSize)}
+            >
+              Next
+            </Button>
+          </div>
+        )}
       </Status>
     </section>
   );

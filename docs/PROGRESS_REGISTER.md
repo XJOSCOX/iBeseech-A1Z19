@@ -306,3 +306,5 @@ The owner deployed Build 7. Both live origins report the exact candidate revisio
 The owner approved a five-minute idle lock across the Administration Center under D256. Build 8 and migration 33 passed local validation. Build 7 remains hosted while the staff authorization change awaits independent review and separate rollout authorization. [Founder workspace idle lock](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#d256-founder-workspace-idle-lock)
 
 The owner directed server-backed statistics for Overview and System Status, and in-session renewal for stale MFA under D257. The Build 8 candidate now includes migrations 33 and 34. Hosted changes remain gated. [MFA renewal record](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#d257-in-session-mfa-renewal)
+
+Members, Staff directory and Invitations now use the updated Administration Center layout. The Build 8 candidate adds migration 35 for scoped staff name, email and last sign-in. Hosted rollout and acceptance remain pending. [Staff directory release record](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#staff-directory-identity)

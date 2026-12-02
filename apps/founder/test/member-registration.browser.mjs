@@ -242,10 +242,30 @@ export async function verifyMemberAdministration(
 
 export async function verifyMemberScreens(page, origin) {
   await page.goto(origin + '/members');
+  await page.getByRole('heading', { name: 'Member directory' }).waitFor();
   await page.getByRole('columnheader', { name: 'Registered' }).waitFor();
-  await page.getByRole('row').nth(1).getByRole('button').click();
+  await page.getByRole('columnheader', { name: 'Onboarding' }).waitFor();
+  await page.getByRole('columnheader', { name: 'Eligible' }).waitFor();
+  const viewport = page.viewportSize();
+  assert.ok(viewport);
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page
+    .getByRole('button', { name: /^View member / })
+    .first()
+    .click();
   await page.getByRole('heading', { name: 'Member details' }).waitFor();
+  await page.getByRole('heading', { name: 'Account record' }).waitFor();
+  await page.getByText('Onboarding completed', { exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Administrative history' }).waitFor();
+  assert.ok(
+    await page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth <=
+        globalThis.window.innerWidth,
+    ),
+  );
   await page.getByRole('button', { name: 'Back to members' }).click();
+  await page.setViewportSize(viewport);
   await page.getByRole('columnheader', { name: 'Registered' }).waitFor();
   await page.goto(origin + '/configuration');
   await page.getByText('Environment ceiling', { exact: true }).waitFor();

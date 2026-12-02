@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Button, Select, TextInput } from '@/components/ui/controls';
 import { Modal } from '@/components/ui/overlays';
+import { Status as Badge } from '@/components/ui/surfaces';
 import {
   staffMfaRenewed,
   staffRequest,
@@ -95,10 +96,14 @@ export function Filters({
   label,
   statuses = [],
   onSearch,
+  query = '',
+  status = '',
 }: {
   label: string;
   statuses?: string[];
   onSearch: (query: string, status: string) => void;
+  query?: string;
+  status?: string;
 }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -109,12 +114,12 @@ export function Filters({
     <form className="admin-tools" onSubmit={submit}>
       <label>
         {label}
-        <TextInput name="query" maxLength={120} />
+        <TextInput name="query" maxLength={120} defaultValue={query} />
       </label>
       {statuses.length > 0 && (
         <label>
           Status
-          <Select name="status">
+          <Select name="status" defaultValue={status}>
             <option value="">All statuses</option>
             {statuses.map((status) => (
               <option key={status} value={status}>
@@ -135,17 +140,21 @@ export function Table({
   data,
   columns,
   empty,
+  responsive = false,
 }: {
   data: Row[];
   columns: { label: string; cell: (row: Row) => ReactNode }[];
   empty: string;
+  responsive?: boolean;
 }) {
   if (!data.length) return <p className="admin-state">{empty}</p>;
   return (
-    <div className="admin-table">
-      <table>
-        <thead>
-          <tr>
+    <div
+      className={responsive ? 'admin-table admin-record-table' : 'admin-table'}
+    >
+      <table role={responsive ? 'table' : undefined}>
+        <thead role={responsive ? 'rowgroup' : undefined}>
+          <tr role={responsive ? 'row' : undefined}>
             {columns.map(({ label }) => (
               <th scope="col" key={label}>
                 {label}
@@ -153,11 +162,25 @@ export function Table({
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role={responsive ? 'rowgroup' : undefined}>
           {data.map((row, index) => (
-            <tr key={str(row.id) || JSON.stringify(row) + index}>
+            <tr
+              key={str(row.id) || JSON.stringify(row) + index}
+              role={responsive ? 'row' : undefined}
+            >
               {columns.map(({ label, cell }) => (
-                <td key={label}>{cell(row)}</td>
+                <td key={label} role={responsive ? 'cell' : undefined}>
+                  {responsive ? (
+                    <>
+                      <span className="admin-record-label" aria-hidden="true">
+                        {label}
+                      </span>
+                      <div className="admin-record-value">{cell(row)}</div>
+                    </>
+                  ) : (
+                    cell(row)
+                  )}
+                </td>
               ))}
             </tr>
           ))}
@@ -174,6 +197,7 @@ export function ListView({
   statuses,
   columns,
   empty,
+  heading,
 }: {
   result: StaffResponse | undefined;
   label: string;
@@ -181,13 +205,28 @@ export function ListView({
   statuses?: string[];
   columns: { label: string; cell: (row: Row) => ReactNode }[];
   empty: string;
+  heading?: string;
 }) {
   const rows = items(result?.rows);
   return (
-    <div className="admin-surface">
-      <Filters label={label} statuses={statuses} onSearch={state.search} />
+    <div
+      className={heading ? 'admin-surface admin-directory' : 'admin-surface'}
+    >
+      {heading && <h2 className="admin-card-title">{heading}</h2>}
+      <Filters
+        label={label}
+        statuses={statuses}
+        onSearch={state.search}
+        query={state.query}
+        status={state.status}
+      />
       <Status result={result}>
-        <Table data={rows.slice(0, pageSize)} columns={columns} empty={empty} />
+        <Table
+          data={rows.slice(0, pageSize)}
+          columns={columns}
+          empty={empty}
+          responsive={Boolean(heading)}
+        />
         {(state.offset > 0 || rows.length > pageSize) && (
           <div className="admin-actions">
             <Button
@@ -209,6 +248,33 @@ export function ListView({
         )}
       </Status>
     </div>
+  );
+}
+
+export function RecordStatus({ value }: { value: unknown }) {
+  const status = str(value).toLowerCase();
+  const label = status.replaceAll('_', ' ');
+  const tone =
+    status === 'active' ||
+    status === 'accepted' ||
+    status === 'eligible' ||
+    status === 'complete'
+      ? 'success'
+      : status === 'pending' ||
+          status === 'pending_deletion' ||
+          status === 'expired' ||
+          status === 'in_progress'
+        ? 'warning'
+        : status === 'revoked' ||
+            status === 'banned' ||
+            status === 'disabled' ||
+            status === 'suspended'
+          ? 'error'
+          : 'neutral';
+  return (
+    <Badge tone={tone}>
+      {label ? label.charAt(0).toUpperCase() + label.slice(1) : 'Unavailable'}
+    </Badge>
   );
 }
 
@@ -239,11 +305,13 @@ export function Confirm({
   onSubmit,
   children,
   onDone,
+  variant = 'secondary',
 }: {
   title: string;
   onSubmit: (data: FormData) => Promise<StaffResponse>;
   children?: ReactNode;
   onDone: (result: StaffResponse) => void;
+  variant?: 'primary' | 'secondary';
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -269,7 +337,7 @@ export function Confirm({
   return (
     <>
       <Button
-        variant="secondary"
+        variant={variant}
         onClick={() => {
           setError(false);
           ref.current?.showModal();

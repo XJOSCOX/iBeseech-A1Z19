@@ -58,14 +58,161 @@
   color: var(--muted);
   padding-block: var(--space-3);
 }
-.admin-status {
-  border-radius: var(--radius-round);
-  background: var(--secondary);
-  padding: var(--space-1) var(--space-2);
-}
 .admin-reference {
   overflow-wrap: anywhere;
   font-family: monospace;
+}
+
+.admin-directory {
+  padding: clamp(1rem, 2.4vw, 1.75rem);
+}
+.admin-directory .admin-card-title {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+.admin-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+.admin-directory .admin-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(9rem, 12rem) auto;
+  justify-content: start;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.admin-directory .admin-tools label {
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.admin-record-table {
+  margin-block-start: var(--space-4);
+}
+.admin-record-table thead {
+  background: var(--raised);
+}
+.admin-record-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+.admin-record-label {
+  display: none;
+}
+.admin-record-value {
+  min-width: 0;
+}
+.admin-record-link {
+  min-height: 2rem;
+  color: var(--accent-text);
+  border-radius: var(--radius-small);
+  font-family: monospace;
+  font-size: 0.875rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.admin-record-name {
+  font-family: inherit;
+  font-size: inherit;
+}
+.admin-record-details {
+  padding: var(--space-4);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+}
+.admin-record-details dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.admin-record-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
+}
+.admin-record-summary dd {
+  margin-block-start: var(--space-2);
+}
+.admin-view-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+.admin-invitation-code {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+}
+.admin-invitation-code code {
+  overflow-wrap: anywhere;
+}
+
+@media (width < 42rem) {
+  .admin-directory .admin-tools {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-content: stretch;
+  }
+  .admin-directory .admin-tools label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (width < 27rem) {
+  .admin-directory .admin-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (width < 54rem) {
+  .admin-record-table {
+    position: relative;
+    overflow: visible;
+  }
+  .admin-record-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .admin-record-table table,
+  .admin-record-table tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .admin-record-table tbody tr {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+  }
+  .admin-record-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: 0;
+    border: 0;
+  }
+  .admin-record-table tbody td:has(.admin-record-link) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+  .admin-record-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
 }
 
 .staff-access-panel {

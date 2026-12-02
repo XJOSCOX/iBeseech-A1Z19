@@ -240,7 +240,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 34);
+        assert.equal(migrations.length, 35);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -3721,6 +3721,16 @@ test(
                   .getByRole('heading', { name: heading, exact: true })
                   .first()
                   .waitFor();
+                if (path === '/staff') {
+                  await page.getByRole('table').waitFor();
+                  assert.equal(
+                    await page
+                      .getByRole('table')
+                      .getByText('founder@fixture.invalid')
+                      .count(),
+                    0,
+                  );
+                }
               }
               await page.clock.install();
               await page.goto(origin + '/onboarding');

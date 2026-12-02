@@ -9,7 +9,7 @@ import {
   PanelLeftOpen,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { visibleNavigation } from '@/config/navigation';
+import { hasSectionIntro, visibleNavigation } from '@/config/navigation';
 import { sidebarStorageKey } from '@/config/appearance';
 import { text } from '@/config/copy';
 import { staffRequest } from '@/features/access/client';
@@ -269,7 +269,7 @@ export function FounderShell({
         {mfaRemainingMs !== undefined && (
           <MfaRenewal remainingMs={mfaRemainingMs} />
         )}
-        {current?.slug && current.slug !== 'system-status' && (
+        {current?.slug && !hasSectionIntro(current.slug) && (
           <nav aria-label={text.shell.breadcrumb} className="breadcrumb">
             <Link href="/" prefetch={false}>
               {text.overview.title}

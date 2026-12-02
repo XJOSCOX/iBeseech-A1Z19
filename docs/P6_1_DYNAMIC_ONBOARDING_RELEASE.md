@@ -130,3 +130,33 @@ seven targeted API tests passed. The renewal test verified an in-place
 authenticator check, preservation of an unsaved edit, the original session
 expiry, rejection of a reused code, and the separate inactivity lock. The
 staff transport test confirmed that unsigned renewal requests are denied.
+
+## Staff directory identity
+
+The Staff directory and its account detail show the staff profile name and
+email and the latest authenticated staff session time when available. All
+three fields require recent MFA. The database applies the existing directory
+scope and permits identity projection for the Founder, the account holder,
+and administrators with delegated role-management authority over the
+subordinate account. Existing Member projections remain subject to the
+member data controls.
+
+Build 8 adds migration `20261201001000_staff_directory_identity` (35),
+after migrations 33 and 34. Its SHA-256 is
+`92125d70cf94b6535dabc87c3fb7c8c625c25ef2582862ca9baa847220464c33`.
+A dedicated signed command uses the existing database dispatcher. Profile
+contact is decrypted on the staff server and its encrypted payload is omitted
+from the response. The pre-upgrade staff command retains its original response.
+The migration adds no direct runtime privileges and performs no data backfill.
+Existing staff sign-in timestamps come from retained authorization contexts.
+
+The hosted release remains Build 7 with 32 migrations. Build 8 and pending
+migrations 33–35 require independent review and separate hosted authorization.
+
+Local validation used `npm run build:api`, the Founder production build and
+`npm run test:browser --workspace @ibeseech/founder`. All 37 PostgreSQL and
+Chromium checks passed, including clean and upgrade migration application,
+runtime privilege isolation, scoped identity and stale MFA, and navigation
+through the revised screens at desktop and 320 px. The four Founder unit
+checks and two staff transport checks passed via `node --test`. Focused lint,
+formatting and Git whitespace checks passed.

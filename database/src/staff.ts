@@ -513,7 +513,13 @@ export class StaffGateway {
     try {
       const query = typeof input.query === 'string' ? input.query : '';
       const email = staffEmail(query);
-      return await this.databaseCommand('admin', {
+      const directory =
+        operation === 'staff.list' || operation === 'staff.detail';
+      const result = await this.databaseCommand<{
+        ok: boolean;
+        rows?: Record<string, unknown>[];
+        staff?: Record<string, unknown>;
+      }>(directory ? 'staff.directory' : 'admin', {
         session,
         action: operation,
         input: {
@@ -522,6 +528,15 @@ export class StaffGateway {
           emailDigest: email ? this.crypto.digest('email', email) : undefined,
         },
       });
+      if (!directory || !result.ok) return result;
+      const project = ({ contactSealed, ...staff }: Record<string, unknown>) =>
+        typeof contactSealed === 'string'
+          ? { ...staff, ...this.crypto.openContact(contactSealed, 'profile') }
+          : staff;
+      if (result.rows) return { ...result, rows: result.rows.map(project) };
+      return result.staff
+        ? { ...result, staff: project(result.staff) }
+        : result;
     } catch (error) {
       if (
         error instanceof Error &&

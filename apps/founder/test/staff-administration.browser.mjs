@@ -39,11 +39,16 @@ export async function verifyStaffAdministration(
   await t.test(
     'scoped search, delegated administration and immediate staff revocation',
     async () => {
-      assert.equal(
-        (await call('staff.list', { query: 'admin@fixture.invalid' })).rows[0]
-          ?.id,
-        staffId,
-      );
+      const [listed] = (
+        await call('staff.list', {
+          query: 'admin@fixture.invalid',
+        })
+      ).rows;
+      assert.equal(listed.id, staffId);
+      assert.equal(listed.name, 'Fixture staff');
+      assert.equal(listed.email, 'admin@fixture.invalid');
+      assert.ok(Number.isFinite(Date.parse(listed.lastSignInAt)));
+      assert.equal(Object.hasOwn(listed, 'contactSealed'), false);
       assert.equal((await admin('staff.detail', { id: reviewerId })).ok, false);
       assert.equal(
         (
@@ -56,7 +61,10 @@ export async function verifyStaffAdministration(
         ).ok,
         true,
       );
-      assert.equal((await admin('staff.detail', { id: reviewerId })).ok, true);
+      const readOnly = await admin('staff.detail', { id: reviewerId });
+      assert.equal(readOnly.ok, true);
+      for (const field of ['name', 'email', 'lastSignInAt', 'contactSealed'])
+        assert.equal(Object.hasOwn(readOnly.staff, field), false);
       assert.equal(
         (await admin('staff.role', { id: staffId, role: 'administrator' })).ok,
         false,
@@ -227,6 +235,7 @@ export async function verifyAdminScreens(page, origin) {
   await page
     .getByRole('heading', { name: 'Staff directory', exact: true })
     .waitFor();
+  await page.getByRole('heading', { name: 'Staff accounts' }).waitFor();
   await page
     .getByLabel('Staff ID, role, or exact email')
     .fill('admin@fixture.invalid');
@@ -235,7 +244,42 @@ export async function verifyAdminScreens(page, origin) {
     .getByRole('table')
     .getByText('administrator', { exact: true })
     .waitFor();
-  await page.getByRole('button', { name: 'Invitations', exact: true }).click();
+  await page.getByRole('columnheader', { name: 'Enrolled' }).waitFor();
+  await page.getByRole('columnheader', { name: 'Access expires' }).waitFor();
+  await page.getByRole('columnheader', { name: 'Last sign-in' }).waitFor();
+  const table = page.getByRole('table');
+  await table.getByText('Fixture staff', { exact: true }).waitFor();
+  await table.getByText('admin@fixture.invalid', { exact: true }).waitFor();
+  const viewport = page.viewportSize();
+  assert.ok(viewport);
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.getByRole('button', { name: /^View staff account / }).click();
+  await page
+    .getByRole('heading', { name: 'Staff account', exact: true })
+    .waitFor();
+  await page
+    .getByRole('heading', { name: 'Staff record', exact: true })
+    .waitFor();
+  await page.getByText('Effective permissions', { exact: true }).waitFor();
+  await page.getByText('admin@fixture.invalid', { exact: true }).waitFor();
+  assert.ok(
+    await page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth <=
+        globalThis.window.innerWidth,
+    ),
+  );
+  await page.getByRole('button', { name: 'Back to staff directory' }).click();
+  assert.equal(
+    await page.getByLabel('Staff ID, role, or exact email').inputValue(),
+    'admin@fixture.invalid',
+  );
+  await page.setViewportSize(viewport);
+  await page
+    .getByRole('navigation', { name: 'Administration Center navigation' })
+    .getByRole('link', { name: 'Invitations', exact: true })
+    .click();
+  await page.getByRole('heading', { name: 'Invitation history' }).waitFor();
   await page
     .getByRole('button', { name: 'Create invitation', exact: true })
     .click();
@@ -243,6 +287,15 @@ export async function verifyAdminScreens(page, origin) {
   await dialog.getByLabel('Staff email').fill('browser@fixture.invalid');
   await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
   await page.getByText('Share this code privately', { exact: false }).waitFor();
+  await page.setViewportSize({ width: 320, height: 780 });
+  assert.ok(
+    await page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth <=
+        globalThis.window.innerWidth,
+    ),
+  );
+  await page.setViewportSize(viewport);
   await page.goto(origin + '/packages');
   await page.getByRole('button', { name: 'Auditor', exact: true }).click();
   await page
