@@ -3,7 +3,6 @@ package com.ibeseech.app
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
@@ -26,6 +25,8 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
+import com.ibeseech.app.core.designsystem.tokens.DarkColors
+import com.ibeseech.app.core.designsystem.tokens.LightColors
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
 import com.ibeseech.app.feature.entry.MemberNavigationLayout
@@ -49,7 +50,7 @@ class NavigationStateTest {
     val compose = createComposeRule()
 
     @Test
-    fun memberNavKeepsSuppliedIconColorsInBothThemes() {
+    fun memberNavUsesThemeIconColorsAndRespondsToTouch() {
         val dark = mutableStateOf(false)
         val selected = mutableStateOf(MemberPage.Discover)
         compose.setContent {
@@ -69,18 +70,28 @@ class NavigationStateTest {
                 "Chat" to MemberPage.Chat,
                 "Profile" to MemberPage.Dashboard,
             )
-        listOf(false to Color(0xFF7040E8), true to Color(0xFFA78BFA)).forEach { (darkTheme, iconColor) ->
+
+        fun iconArea(
+            tab: String,
+            color: Int,
+        ): Int {
+            val pixels = compose.onNodeWithTag("member-tab-icon-$tab", useUnmergedTree = true).captureToImage().toPixelMap()
+            return (0 until pixels.height).sumOf { y ->
+                (0 until pixels.width).count { x -> pixels[x, y].toArgb() == color }
+            }
+        }
+
+        listOf(false to LightColors, true to DarkColors).forEach { (darkTheme, colors) ->
             compose.runOnIdle { dark.value = darkTheme }
-            tabs.forEach { (tab, page) ->
+            tabs.forEachIndexed { index, (tab, page) ->
                 compose.runOnIdle { selected.value = page }
-                val item = compose.onNodeWithTag("member-tab-$tab").assertIsSelected()
-                val pixels = item.captureToImage().toPixelMap()
-                val expected = iconColor.toArgb()
-                val hasIconColor =
-                    (0 until pixels.height).any { y ->
-                        (0 until pixels.width).any { x -> pixels[x, y].toArgb() == expected }
-                    }
-                assertTrue("Missing supplied color for $tab (dark=$darkTheme)", hasIconColor)
+                compose.onNodeWithTag("member-tab-$tab").assertIsSelected()
+                assertTrue("Missing active color for $tab (dark=$darkTheme)", iconArea(tab, colors.primary.toArgb()) > 0)
+                val inactiveTab = tabs[(index + 1) % tabs.size].first
+                assertTrue(
+                    "Missing inactive color for $inactiveTab (dark=$darkTheme)",
+                    iconArea(inactiveTab, colors.onSurfaceVariant.toArgb()) > 0,
+                )
             }
         }
 
@@ -89,25 +100,18 @@ class NavigationStateTest {
             selected.value = MemberPage.Discover
         }
         val discover = compose.onNodeWithTag("member-tab-Discover")
-        val activeColor = Color(0xFF7040E8).toArgb()
+        val activeColor = LightColors.primary.toArgb()
 
-        fun activeIconArea(): Int {
-            val pixels = discover.captureToImage().toPixelMap()
-            return (0 until pixels.height).sumOf { y ->
-                (0 until pixels.width).count { x -> pixels[x, y].toArgb() == activeColor }
-            }
-        }
-
-        val restingArea = activeIconArea()
+        val restingArea = iconArea("Discover", activeColor)
         discover.performTouchInput { down(center) }
         val pressedArea =
             try {
-                activeIconArea()
+                iconArea("Discover", activeColor)
             } finally {
                 discover.performTouchInput { up() }
             }
         assertTrue("The icon should compress while held", pressedArea in 1 until restingArea)
-        assertTrue("The icon should return to its active size on release", activeIconArea() > pressedArea)
+        assertTrue("The icon should return to its active size on release", iconArea("Discover", activeColor) > pressedArea)
     }
 
     @Test

@@ -32,7 +32,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -41,66 +40,47 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.ibeseech.app.R
-import com.ibeseech.app.core.designsystem.theme.LocalIbeseechDarkTheme
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 
 private enum class MemberTab(
     val page: MemberPage,
     val title: Int,
-    val lightActive: Int,
-    val lightInactive: Int,
-    val darkActive: Int,
-    val darkInactive: Int,
+    val activeIcon: Int,
+    val inactiveIcon: Int,
 ) {
     Discover(
         MemberPage.Discover,
         R.string.discovery_discover,
-        R.drawable.member_nav_light_discover_active,
-        R.drawable.member_nav_light_discover_inactive,
-        R.drawable.member_nav_dark_discover_active,
-        R.drawable.member_nav_dark_discover_inactive,
+        R.drawable.member_nav_discover_active,
+        R.drawable.member_nav_discover_inactive,
     ),
     Events(
         MemberPage.Events,
         R.string.nav_events,
-        R.drawable.member_nav_light_events_active,
-        R.drawable.member_nav_light_events_inactive,
-        R.drawable.member_nav_dark_events_active,
-        R.drawable.member_nav_dark_events_inactive,
+        R.drawable.member_nav_events_active,
+        R.drawable.member_nav_events_inactive,
     ),
     Likes(
         MemberPage.Likes,
         R.string.nav_likes,
-        R.drawable.member_nav_light_likes_active,
-        R.drawable.member_nav_light_likes_inactive,
-        R.drawable.member_nav_dark_likes_active,
-        R.drawable.member_nav_dark_likes_inactive,
+        R.drawable.member_nav_likes_active,
+        R.drawable.member_nav_likes_inactive,
     ),
     Chat(
         MemberPage.Chat,
         R.string.nav_chats,
-        R.drawable.member_nav_light_chats_active,
-        R.drawable.member_nav_light_chats_inactive,
-        R.drawable.member_nav_dark_chats_active,
-        R.drawable.member_nav_dark_chats_inactive,
+        R.drawable.member_nav_chats_active,
+        R.drawable.member_nav_chats_inactive,
     ),
     Profile(
         MemberPage.Dashboard,
         R.string.nav_profile,
-        R.drawable.member_nav_light_profile_active,
-        R.drawable.member_nav_light_profile_inactive,
-        R.drawable.member_nav_dark_profile_active,
-        R.drawable.member_nav_dark_profile_inactive,
+        R.drawable.member_nav_profile_active,
+        R.drawable.member_nav_profile_inactive,
     ),
     ;
 
-    @Composable
-    fun icon(active: Boolean): Int =
-        if (LocalIbeseechDarkTheme.current) {
-            if (active) darkActive else darkInactive
-        } else {
-            if (active) lightActive else lightInactive
-        }
+    fun icon(active: Boolean): Int = if (active) activeIcon else inactiveIcon
 }
 
 @Composable
@@ -155,11 +135,14 @@ internal fun MemberNavigationLayout(
                             Crossfade(
                                 targetState = active,
                                 modifier =
-                                    Modifier.size(MemberNavigationStyle.iconSize).graphicsLayer {
-                                        scaleX = iconScale
-                                        scaleY = iconScale
-                                        translationY = (1f - iconScale) * MemberNavigationStyle.iconTravel.toPx()
-                                    },
+                                    Modifier
+                                        .size(MemberNavigationStyle.iconSize)
+                                        .testTag("member-tab-icon-${tab.name}")
+                                        .graphicsLayer {
+                                            scaleX = iconScale
+                                            scaleY = iconScale
+                                            translationY = (1f - iconScale) * MemberNavigationStyle.iconTravel.toPx()
+                                        },
                                 animationSpec = MemberNavigationStyle.artworkMotion,
                                 label = "Member tab icon artwork",
                             ) { selectedIcon ->
@@ -167,7 +150,7 @@ internal fun MemberNavigationLayout(
                                     painterResource(tab.icon(selectedIcon)),
                                     contentDescription = null,
                                     modifier = Modifier.fillMaxSize(),
-                                    tint = Color.Unspecified,
+                                    tint = if (selectedIcon) colors.primary else colors.onSurfaceVariant,
                                 )
                             }
                             Text(
@@ -201,7 +184,7 @@ internal fun MemberPlaceholder(
             painterResource(tab.icon(active = true)),
             contentDescription = null,
             modifier = Modifier.align(Alignment.CenterHorizontally).size(MemberNavigationStyle.placeholderIconSize),
-            tint = Color.Unspecified,
+            tint = MaterialTheme.colorScheme.primary,
         )
         Text(
             stringResource(tab.title),
