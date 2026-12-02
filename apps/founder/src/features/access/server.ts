@@ -83,7 +83,8 @@ export async function protectedStaff() {
         request.get('sec-purpose') ?? request.get('purpose') ?? '',
       );
     const result = await local.service.session(token, !prefetch);
-    if (!result.ok) return undefined;
+    if (!result.ok)
+      return result.locked ? { locked: true as const } : undefined;
     const navigation = await local.service.admin(token, 'navigation');
     const areas =
       navigation.ok && Array.isArray(navigation.areas)
@@ -91,7 +92,7 @@ export async function protectedStaff() {
             (area): area is string => typeof area === 'string',
           )
         : ['', 'account', 'system-status', 'settings'];
-    return { ...result, areas };
+    return { ...result, areas, locked: false as const };
   } catch {
     return undefined;
   }

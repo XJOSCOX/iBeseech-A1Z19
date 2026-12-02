@@ -2,6 +2,8 @@
 
 export interface StaffResponse {
   ok: boolean;
+  locked?: boolean;
+  lockRemainingMs?: number;
   csrf?: string;
   setupKey?: string;
   codes?: string[];
@@ -38,7 +40,9 @@ export async function staffRequest(
           { action, ...values, ...(entry ? { entry } : {}) },
           prepared.csrf,
         )
-      : { ok: false };
+      : prepared.locked
+        ? { ok: false, locked: true }
+        : { ok: false };
   } catch {
     return { ok: false };
   }

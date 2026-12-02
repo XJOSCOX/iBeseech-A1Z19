@@ -14,6 +14,8 @@ import { founderConfig } from '@/config/founder';
 import { visibleNavigation } from '@/config/navigation';
 import { sidebarStorageKey } from '@/config/appearance';
 import { text } from '@/config/copy';
+import { staffRequest } from '@/features/access/client';
+import { StaffAccessRequired } from '@/features/access/session-controls';
 import { IconButton } from '../ui/controls';
 import { Modal } from '../ui/overlays';
 import { AppearanceControl } from './appearance-control';
@@ -66,17 +68,20 @@ export function FounderShell({
   children,
   areas,
   role,
+  lockRemainingMs,
 }: {
   name: string;
   children: ReactNode;
   areas: readonly string[];
   role?: string | undefined;
+  lockRemainingMs?: number | undefined;
 }) {
   const path = usePathname();
   const current = visibleNavigation(areas).find(
     ({ slug }) => '/' + slug === path,
   );
   const [collapsed, setCollapsed] = useState(false);
+  const [locked, setLocked] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -96,6 +101,70 @@ export function FounderShell({
     return () => desktop.removeEventListener('change', closeDrawer);
   }, []);
 
+  useEffect(() => {
+    if (lockRemainingMs === undefined || locked) return;
+    let stopped = false;
+    let until = Date.now() + lockRemainingMs;
+    let lastTouch = 0;
+    let pending = false;
+    let timer: number;
+
+    function schedule() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        () => void verify(false),
+        Math.max(100, until - Date.now()),
+      );
+    }
+
+    async function verify(touch: boolean) {
+      if (pending) return;
+      pending = true;
+      const result = await staffRequest(
+        touch ? 'activity' : 'session-status',
+        {},
+      );
+      pending = false;
+      if (stopped) return;
+      if (result.ok && typeof result.lockRemainingMs === 'number') {
+        until = Date.now() + result.lockRemainingMs;
+        schedule();
+      } else if (result.locked || Date.now() >= until) {
+        setLocked(true);
+      } else {
+        schedule();
+      }
+    }
+
+    function activity(event: Event) {
+      const now = Date.now();
+      if (!event.isTrusted || document.hidden || now - lastTouch < 10_000)
+        return;
+      lastTouch = now;
+      void verify(now < until);
+    }
+
+    function checkOnReturn() {
+      if (!document.hidden && Date.now() >= until) void verify(false);
+    }
+
+    schedule();
+    document.addEventListener('pointerdown', activity);
+    document.addEventListener('keydown', activity);
+    document.addEventListener('wheel', activity, { passive: true });
+    document.addEventListener('touchmove', activity, { passive: true });
+    document.addEventListener('visibilitychange', checkOnReturn);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      document.removeEventListener('pointerdown', activity);
+      document.removeEventListener('keydown', activity);
+      document.removeEventListener('wheel', activity);
+      document.removeEventListener('touchmove', activity);
+      document.removeEventListener('visibilitychange', checkOnReturn);
+    };
+  }, [lockRemainingMs, locked]);
+
   function toggleSidebar() {
     const next = !collapsed;
     setCollapsed(next);
@@ -105,6 +174,8 @@ export function FounderShell({
       /* The current view still updates. */
     }
   }
+
+  if (locked) return <StaffAccessRequired locked />;
 
   return (
     <div className="shell" data-collapsed={collapsed}>

@@ -15,6 +15,7 @@ Require:
 - Supported TOTP.
 - No SMS-only staff MFA.
 - Recent authentication within five minutes for sensitive actions.
+- Lock the Administration Center after five minutes without staff activity. Active staff may continue routine work with their current scoped authority. Reopen a locked workspace through the existing private sign-in and MFA flow.
 - Staff inactivity timeout of 15 minutes.
 - Maximum staff session duration of eight hours.
 - Immediate session revocation.
@@ -36,6 +37,12 @@ Require recent authentication for:
 - Event cancellation.
 - Policy publication.
 - Emergency access.
+
+The workspace lock and the recent-MFA requirement are separate. Foreground
+interaction and deliberate navigation can extend the workspace activity
+window. Status checks and prefetch do not extend it. Activity does not renew
+the MFA timestamp or the hard session lifetime. The signed backend dispatcher
+checks the lock before allowing authenticated workspace commands.
 
 Design independent approval requirements for designated high-impact operations.
 

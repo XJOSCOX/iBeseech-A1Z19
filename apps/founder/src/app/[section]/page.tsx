@@ -37,13 +37,15 @@ export default async function SectionPage({ params }: SectionProps) {
   const destination = navigation.find(({ slug }) => slug === section);
   if (!destination || !destination.slug) notFound();
   const staff = await protectedStaff();
-  if (!staff) return <StaffAccessRequired />;
+  if (!staff || staff.locked)
+    return <StaffAccessRequired locked={staff?.locked ?? false} />;
   if (!staff.areas.includes(section)) notFound();
   return (
     <FounderShell
       name={founderConfig.application}
       areas={staff.areas}
       role={staff.role}
+      lockRemainingMs={staff.lockRemainingMs}
     >
       <section aria-labelledby="section-title">
         <header className="page-heading">

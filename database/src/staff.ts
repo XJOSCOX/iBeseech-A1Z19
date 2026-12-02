@@ -55,6 +55,8 @@ interface Reply {
   readonly role?: string;
   readonly staff?: string;
   readonly recent?: boolean;
+  readonly locked?: boolean;
+  readonly lockRemainingMs?: number;
   readonly setup?: boolean;
   readonly profileRequired?: boolean;
   readonly showRecovery?: boolean;

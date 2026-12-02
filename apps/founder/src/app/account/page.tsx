@@ -8,12 +8,14 @@ export const dynamic = 'force-dynamic';
 
 export default async function AccountPage() {
   const staff = await protectedStaff();
-  if (!staff) return <StaffAccessRequired />;
+  if (!staff || staff.locked)
+    return <StaffAccessRequired locked={staff?.locked ?? false} />;
   return (
     <FounderShell
       name={founderConfig.application}
       areas={staff.areas}
       role={staff.role}
+      lockRemainingMs={staff.lockRemainingMs}
     >
       <StaffAccountPanel />
     </FounderShell>

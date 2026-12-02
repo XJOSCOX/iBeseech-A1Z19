@@ -81,3 +81,30 @@ The owner deployed Build 7. On 2026-12-01 both the canonical API and Render serv
 - The final Development APK on disk matched the SHA-256 in the artifacts table. Verification used PowerShell `Invoke-WebRequest` and `Get-FileHash`, and the private `node .tmp/p6.1/live-build7-ledger.mjs` and `node .tmp/p6.1/live-build7-staff.mjs` checks.
 
 T001–T004 remain open pending the owner's Administration Center and physical Android validation.
+
+## D256 Founder workspace idle lock
+
+The owner confirmed the whole Administration Center scope. Routine authorized
+work remains available during activity. A staff workspace locks after five idle
+minutes and requires the existing private sign-in with MFA. The existing
+15-minute inactivity expiration, eight-hour maximum and fresh-MFA requirement
+for sensitive actions remain in force. Audit change details and staff
+registration application contacts still require recent authentication.
+
+The new candidate is Backend Version 1, Build 8 with migration
+`20261201000800_staff_workspace_idle_lock`. The migration updates the signed
+staff dispatcher and affected operation guards without changing member records,
+staff credentials, session records, or published onboarding configuration.
+Migration SHA-256 is
+`0e4ec65f48f525567e33255d199723ab0769106cc62004c8f23d6cbc06a6f420`.
+Hosted Development remains on Build 7 with 32 applied migrations. Build 8 and
+migration 33 require separate independent review and hosted authorization.
+
+Local Founder and API builds passed. All 36 Chromium and database checks
+passed with migration 33, including clean application and upgrade, scoped staff
+access, signed-request replay protection, continued workspace navigation and
+draft saving after MFA aged past five minutes, rejection of publication with
+stale MFA, idle locking before and after reload, and sign-in to recover the
+saved draft. Five targeted API checks passed. Workspace lint passed with the
+pre-existing untracked migration scratch file excluded. Formatting and Git
+whitespace checks passed.

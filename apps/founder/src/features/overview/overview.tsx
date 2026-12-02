@@ -26,8 +26,7 @@ export function Overview({
       </header>
       {recent === false && (
         <p className="admin-auth-note">
-          Sign in again with your authenticator to reopen areas that require
-          recent MFA.
+          Sensitive actions require a fresh authenticator check.
         </p>
       )}
       <div className="workspace-grid">

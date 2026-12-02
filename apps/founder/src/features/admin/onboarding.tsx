@@ -503,9 +503,11 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
         setMessage(
           result.error === 'conflict'
             ? 'The published revision or draft changed. Reload to retrieve the current version.'
-            : issues.length
-              ? 'Check the settings listed below.'
-              : 'This action is unavailable. Check your staff session and MFA.',
+            : result.error === 'recent_mfa_required'
+              ? 'Sign in again with your authenticator before publishing or restoring a revision.'
+              : issues.length
+                ? 'Check the settings listed below.'
+                : 'This action is unavailable. Check your staff session and MFA.',
         );
         return;
       }

@@ -85,14 +85,15 @@ export function StaffSessionControls({ canInvite }: { canInvite: boolean }) {
   );
 }
 
-export function StaffAccessRequired() {
+export function StaffAccessRequired({ locked = false }: { locked?: boolean }) {
   return (
     <main className="staff-access">
       <section className="staff-access-panel">
-        <h1>Staff sign-in required</h1>
+        <h1>{locked ? 'Workspace locked' : 'Staff sign-in required'}</h1>
         <p>
-          If your session expired, reopen the private entry link and sign in
-          again.
+          {locked
+            ? 'The workspace locked after inactivity. Reopen the private entry link and sign in with your authenticator.'
+            : 'Reopen the private entry link and sign in with your authenticator to access the workspace.'}
         </p>
       </section>
     </main>

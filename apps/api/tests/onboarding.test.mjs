@@ -105,7 +105,7 @@ test('version is public without database work and reports only trusted Developme
   const expected = {
     application: 'iBeseech',
     version: 1,
-    build: 7,
+    build: 8,
     environment: 'local',
   };
   const app = await createApiApplication(config, async () => ({

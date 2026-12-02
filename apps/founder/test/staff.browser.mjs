@@ -240,7 +240,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 32);
+        assert.equal(migrations.length, 33);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -3613,6 +3613,117 @@ test(
           await screens.test(
             'T004 member and registration browser workflow',
             () => verifyMemberScreens(page, origin),
+          );
+          await screens.test(
+            'active work survives the MFA age limit and five idle minutes lock the workspace',
+            async () => {
+              const {
+                rows: [founder],
+              } = await pool.query(
+                "SELECT id FROM ibeseech.authorization_staff WHERE environment='local' AND primary_role='founder'",
+              );
+              await pool.query(
+                `UPDATE ibeseech.authorization_contexts
+                 SET authenticated_at=clock_timestamp()-interval '6 minutes',
+                     expires_at=clock_timestamp()+interval '7 hours'
+                 WHERE staff_id=$1 AND revoked_at IS NULL`,
+                [founder.id],
+              );
+              for (const [path, heading] of [
+                ['', 'Overview'],
+                ['/staff', 'Staff directory'],
+                ['/invitations', 'Invitations'],
+                ['/packages', 'Roles and permissions'],
+                ['/audit-logs', 'Audit history'],
+                ['/members', 'Members'],
+                ['/configuration', 'Registration settings'],
+              ]) {
+                await page.goto(origin + (path || '/'));
+                await page
+                  .getByRole('heading', { name: heading, exact: true })
+                  .first()
+                  .waitFor();
+              }
+              await page.clock.install();
+              await page.goto(origin + '/onboarding');
+              await page
+                .getByRole('heading', { name: 'Published revision 3' })
+                .waitFor();
+              await page.getByLabel('Default (mi)').fill('40');
+              await page.getByRole('button', { name: 'Save draft' }).click();
+              await page.getByText('Draft saved.', { exact: true }).waitFor();
+              await page.reload();
+              await page
+                .getByText('Draft 1 is based on revision 3.', { exact: true })
+                .waitFor();
+              await page
+                .getByRole('button', { name: 'Preview changes' })
+                .click();
+              await page
+                .getByLabel('Reason')
+                .fill('Expired MFA must prevent publication');
+              await page.getByRole('button', { name: 'Publish draft' }).click();
+              await page
+                .getByRole('status')
+                .getByText(
+                  'Sign in again with your authenticator before publishing or restoring a revision.',
+                )
+                .waitFor();
+
+              await pool.query(
+                `UPDATE ibeseech.staff_sessions
+                 SET last_activity=clock_timestamp()-interval '5 minutes 1 second'
+                 WHERE staff_id=$1`,
+                [founder.id],
+              );
+              await page.clock.fastForward(301_000);
+              await page
+                .getByRole('heading', { name: 'Workspace locked' })
+                .waitFor();
+              await page.reload();
+              await page
+                .getByRole('heading', { name: 'Workspace locked' })
+                .waitFor();
+              assert.equal(
+                await page
+                  .getByRole('heading', { name: 'Published revision 3' })
+                  .count(),
+                0,
+              );
+              const result = await pool.query(
+                `SELECT count(*)::int AS live FROM ibeseech.staff_sessions s
+                 JOIN ibeseech.authorization_contexts c ON c.id=s.context_id
+                 WHERE s.staff_id=$1 AND c.revoked_at IS NULL
+                   AND s.last_activity + make_interval(secs=>s.idle_seconds)>clock_timestamp()`,
+                [founder.id],
+              );
+              assert.ok(result.rows[0].live > 0);
+              await pool.query(
+                'UPDATE ibeseech.staff_credentials SET last_step=-1 WHERE staff_id=$1',
+                [founder.id],
+              );
+              await page.goto(origin + privateEntry);
+              await page.getByLabel('Email').fill(founderEmail);
+              await page
+                .getByLabel('Password', { exact: true })
+                .fill(localPassword);
+              await page
+                .getByRole('button', { name: 'Sign in', exact: true })
+                .click();
+              await page
+                .getByLabel('Authenticator code')
+                .fill(totp(founderKey));
+              await page
+                .getByRole('button', { name: 'Verify authenticator' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Overview', exact: true })
+                .waitFor();
+              await page.goto(origin + '/onboarding');
+              await page
+                .getByText('Draft 1 is based on revision 3.', { exact: true })
+                .waitFor();
+            },
           );
         } finally {
           await admin.close();

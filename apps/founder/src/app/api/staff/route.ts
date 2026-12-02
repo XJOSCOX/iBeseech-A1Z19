@@ -73,8 +73,13 @@ export async function POST(request: NextRequest) {
   const { service } = local;
   try {
     if (payload.action === 'prepare') {
-      if (field('entry') !== local.path && !(await service.session(session)).ok)
-        return denied();
+      if (field('entry') !== local.path) {
+        const status = await service.session(session);
+        if (!status.ok)
+          return status.locked
+            ? reply({ ok: false, locked: true }, 401)
+            : denied();
+      }
       const existing = stored('browser');
       const browser = opaque.test(existing) ? existing : staffToken();
       const response = reply({
@@ -93,6 +98,15 @@ export async function POST(request: NextRequest) {
       )
     )
       return denied();
+    if (payload.action === 'activity' || payload.action === 'session-status') {
+      const status = await service.session(
+        session,
+        payload.action === 'activity',
+      );
+      return status.ok
+        ? reply({ ok: true, lockRemainingMs: status.lockRemainingMs })
+        : reply({ ok: false, locked: status.locked }, 401);
+    }
     if (payload.action === 'password' || payload.action === 'enroll') {
       if (field('entry') !== local.path) return denied();
       const result =
@@ -191,6 +205,8 @@ export async function POST(request: NextRequest) {
       );
       if (!result.ok) {
         if (field('operation').startsWith('onboarding.')) {
+          if (result.error === 'recent_mfa_required')
+            return reply({ ok: false, error: result.error }, 403);
           if (result.error === 'conflict')
             return reply({ ok: false, error: 'conflict' }, 409);
           if (Array.isArray(result.errors))
