@@ -1,5 +1,8 @@
 package com.ibeseech.app.feature.entry
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -11,8 +14,12 @@ internal object MemberNavigationStyle {
     val iconSize = 28.dp
     val placeholderIconSize = 32.dp
     val label = entryTypography.labelMedium.copy(fontSize = 9.sp, lineHeight = 13.sp)
-    const val SELECTION_MOTION_MILLIS = DesignTokens.MOTION_MILLIS
+    val iconTravel = 18.dp
+    val pressMotion = tween<Float>(durationMillis = 65)
+    val releaseMotion = spring<Float>(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium)
+    val artworkMotion = tween<Float>(durationMillis = DesignTokens.MOTION_MILLIS)
     const val ACTIVE_ICON_SCALE = 1.08f
+    const val PRESSED_ICON_SCALE = 0.86f
 }
 
 internal object DiscoveryStyle {

@@ -3,8 +3,9 @@ package com.ibeseech.app.feature.entry
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -123,6 +125,8 @@ internal fun MemberNavigationLayout(
                 ) {
                     MemberTab.entries.forEach { tab ->
                         val active = selected == tab.page || (selected == MemberPage.Search && tab == MemberTab.Discover)
+                        val interactions = remember { MutableInteractionSource() }
+                        val pressed by interactions.collectIsPressedAsState()
                         Column(
                             Modifier
                                 .weight(1f)
@@ -130,7 +134,7 @@ internal fun MemberNavigationLayout(
                                 .testTag("member-tab-${tab.name}")
                                 .selectable(
                                     selected = active,
-                                    interactionSource = null,
+                                    interactionSource = interactions,
                                     indication = null,
                                     role = Role.Tab,
                                     onClick = { if (selected != tab.page) onSelect(tab.page) },
@@ -139,8 +143,13 @@ internal fun MemberNavigationLayout(
                             verticalArrangement = Arrangement.spacedBy(MemberNavigationStyle.labelGap, Alignment.CenterVertically),
                         ) {
                             val iconScale by animateFloatAsState(
-                                targetValue = if (active) MemberNavigationStyle.ACTIVE_ICON_SCALE else 1f,
-                                animationSpec = tween(MemberNavigationStyle.SELECTION_MOTION_MILLIS),
+                                targetValue =
+                                    when {
+                                        pressed -> MemberNavigationStyle.PRESSED_ICON_SCALE
+                                        active -> MemberNavigationStyle.ACTIVE_ICON_SCALE
+                                        else -> 1f
+                                    },
+                                animationSpec = if (pressed) MemberNavigationStyle.pressMotion else MemberNavigationStyle.releaseMotion,
                                 label = "Member tab icon scale",
                             )
                             Crossfade(
@@ -149,8 +158,9 @@ internal fun MemberNavigationLayout(
                                     Modifier.size(MemberNavigationStyle.iconSize).graphicsLayer {
                                         scaleX = iconScale
                                         scaleY = iconScale
+                                        translationY = (1f - iconScale) * MemberNavigationStyle.iconTravel.toPx()
                                     },
-                                animationSpec = tween(MemberNavigationStyle.SELECTION_MOTION_MILLIS),
+                                animationSpec = MemberNavigationStyle.artworkMotion,
                                 label = "Member tab icon artwork",
                             ) { selectedIcon ->
                                 Icon(

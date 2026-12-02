@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -82,6 +83,31 @@ class NavigationStateTest {
                 assertTrue("Missing supplied color for $tab (dark=$darkTheme)", hasIconColor)
             }
         }
+
+        compose.runOnIdle {
+            dark.value = false
+            selected.value = MemberPage.Discover
+        }
+        val discover = compose.onNodeWithTag("member-tab-Discover")
+        val activeColor = Color(0xFF7040E8).toArgb()
+
+        fun activeIconArea(): Int {
+            val pixels = discover.captureToImage().toPixelMap()
+            return (0 until pixels.height).sumOf { y ->
+                (0 until pixels.width).count { x -> pixels[x, y].toArgb() == activeColor }
+            }
+        }
+
+        val restingArea = activeIconArea()
+        discover.performTouchInput { down(center) }
+        val pressedArea =
+            try {
+                activeIconArea()
+            } finally {
+                discover.performTouchInput { up() }
+            }
+        assertTrue("The icon should compress while held", pressedArea in 1 until restingArea)
+        assertTrue("The icon should return to its active size on release", activeIconArea() > pressedArea)
     }
 
     @Test
