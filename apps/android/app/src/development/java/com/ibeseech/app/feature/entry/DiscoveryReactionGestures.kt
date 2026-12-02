@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import com.ibeseech.app.R
 import kotlin.math.abs
 
@@ -20,15 +21,19 @@ internal enum class DiscoveryReaction(
 internal fun Modifier.discoveryReactionGestures(
     memberId: String,
     enabled: Boolean,
-    onDrag: (DiscoveryReaction?, Offset, Float) -> Unit,
+    portraitHeight: Dp,
+    onDrag: (DiscoveryReaction?, Offset, Float, Float) -> Unit,
     onRelease: (DiscoveryReaction) -> Unit,
 ): Modifier =
-    pointerInput(memberId, enabled) {
+    pointerInput(memberId, enabled, portraitHeight) {
         if (!enabled) return@pointerInput
+        val photoHeight = portraitHeight.toPx()
         val threshold = DiscoveryStyle.portraitSwipeThreshold.toPx()
         val touchSlop = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
+            val startedOnPhoto = down.position.y < photoHeight
+            val anchorY = if (startedOnPhoto) photoHeight / 2f else down.position.y
             var reaction: DiscoveryReaction? = null
             var distance = 0f
             try {
@@ -46,7 +51,7 @@ internal fun Modifier.discoveryReactionGestures(
                         reaction =
                             when {
                                 abs(delta.x) >= abs(delta.y) -> if (delta.x < 0) DiscoveryReaction.NotLike else DiscoveryReaction.Like
-                                delta.y > 0 -> DiscoveryReaction.SuperLike
+                                delta.y > 0 && startedOnPhoto -> DiscoveryReaction.SuperLike
                                 else -> break
                             }
                     }
@@ -57,12 +62,12 @@ internal fun Modifier.discoveryReactionGestures(
                             DiscoveryReaction.Like -> delta.x
                             DiscoveryReaction.SuperLike -> delta.y
                         }
-                    val iconTravel = if (reaction == DiscoveryReaction.SuperLike) size.height / 2f else size.width / 2f
+                    val iconTravel = if (reaction == DiscoveryReaction.SuperLike) photoHeight / 2f else size.width / 2f
                     val progress = ((distance - touchSlop) / (iconTravel - touchSlop).coerceAtLeast(1f)).coerceIn(0f, 1f)
-                    onDrag(reaction, delta, progress)
+                    onDrag(reaction, delta, progress, anchorY)
                 }
             } finally {
-                onDrag(null, Offset.Zero, 0f)
+                onDrag(null, Offset.Zero, 0f, anchorY)
             }
         }
     }

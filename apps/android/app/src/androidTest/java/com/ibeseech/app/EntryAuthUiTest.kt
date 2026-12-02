@@ -37,6 +37,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.core.app.ActivityOptionsCompat
@@ -635,9 +636,11 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
         compose.onNodeWithText("Sam, 29").assertExists()
         val portrait = compose.onNodeWithTag("discovery-portrait")
+        val swipeProfile = compose.onNodeWithTag("discovery-swipe-profile")
+        val discover = compose.onNodeWithTag("discovery-cards")
         val reactionLabels = listOf("Not like", "Like", "Super Like")
         for (label in reactionLabels) compose.onNodeWithContentDescription(label).assertDoesNotExist()
-        assertEquals(reactionLabels, portrait.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label })
+        assertEquals(reactionLabels, swipeProfile.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label })
         assertEquals(1, discoveryFeedReads.get())
         compose.onNodeWithText("Photo unverified").assertExists()
         compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
@@ -708,27 +711,26 @@ class EntryAuthUiTest {
             val cover = compose.onNodeWithTag("discovery-portrait-photo")
             val vertical = direction.y != 0f
             compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
-            portrait.performScrollTo().performTouchInput {
-                val axis = Offset(width * direction.x, height * direction.y)
+            portrait.performScrollTo()
+            val portraitBounds = portrait.fetchSemanticsNode().boundsInRoot
+            val discoverBounds = discover.fetchSemanticsNode().boundsInRoot
+            val center = portraitBounds.center - discoverBounds.topLeft
+            val axis = Offset(portraitBounds.width * direction.x, portraitBounds.height * direction.y)
+            discover.performTouchInput {
                 val start = center - axis * 0.32f
                 down(start)
                 moveTo(start + axis * 0.25f)
             }
             feedback.assertExists()
             val initialBounds = feedback.fetchSemanticsNode().boundsInRoot
-            portrait.performTouchInput {
-                moveTo(center + Offset(width * direction.x, height * direction.y) * 0.23f)
-            }
+            discover.performTouchInput { moveTo(center + axis * 0.23f) }
             val centeredIcon = feedback.fetchSemanticsNode().boundsInRoot
-            val portraitBounds = portrait.fetchSemanticsNode().boundsInRoot
             val iconTravel = centeredIcon.center - initialBounds.center
             assertTrue(if (vertical) iconTravel.y > 0f else iconTravel.x * direction.x > 0f)
             assertEquals(portraitBounds.center.x, centeredIcon.center.x, 1f)
             assertEquals(portraitBounds.center.y, centeredIcon.center.y, 1f)
             val middleCover = cover.fetchSemanticsNode().boundsInRoot
-            portrait.performTouchInput {
-                moveTo(center + Offset(width * direction.x, height * direction.y) * 0.38f)
-            }
+            discover.performTouchInput { moveTo(center + axis * 0.38f) }
             val farCover = cover.fetchSemanticsNode().boundsInRoot
             val stoppedIcon = feedback.fetchSemanticsNode().boundsInRoot
             val coverTravel =
@@ -742,7 +744,7 @@ class EntryAuthUiTest {
             assertEquals(portraitBounds.center.x, stoppedIcon.center.x, 1f)
             assertEquals(portraitBounds.center.y, stoppedIcon.center.y, 1f)
             compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
-            portrait.performTouchInput { up() }
+            discover.performTouchInput { up() }
         }
         portrait.performScrollTo().performTouchInput {
             down(center)
@@ -750,7 +752,35 @@ class EntryAuthUiTest {
             up()
         }
         compose.onNodeWithText("Sam, 29").assertExists()
-        dragPortrait("Not like", Offset(-1f, 0f))
+
+        val discoverBounds = discover.fetchSemanticsNode().boundsInRoot
+        val lifestyle = compose.onNodeWithText("Lifestyle").performScrollTo()
+        val lifestyleBounds = lifestyle.fetchSemanticsNode().boundsInRoot
+        val scrollNode = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        val scrollRange = scrollNode.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        val beforeScroll = compose.runOnIdle { scrollRange.value() }
+        val scrollStart = lifestyleBounds.center - discoverBounds.topLeft
+        discover.performTouchInput {
+            swipe(scrollStart, scrollStart + Offset(0f, height * 0.12f))
+        }
+        compose.onNodeWithContentDescription("Super Like").assertDoesNotExist()
+        assertTrue(compose.runOnIdle { scrollRange.value() } < beforeScroll)
+
+        val commonGround = compose.onNodeWithText("In common").performScrollTo()
+        val heading = commonGround.fetchSemanticsNode().boundsInRoot
+        val profileBounds = swipeProfile.fetchSemanticsNode().boundsInRoot
+        val start = Offset(profileBounds.center.x + profileBounds.width * 0.32f, heading.center.y) - discoverBounds.topLeft
+        discover.performTouchInput {
+            down(start)
+            moveTo(start - Offset(profileBounds.width * 0.1f, 0f))
+        }
+        val movedHeading = commonGround.fetchSemanticsNode().boundsInRoot
+        assertTrue(movedHeading.right < heading.right)
+        discover.performTouchInput { moveTo(start - Offset(profileBounds.width * 0.55f, 0f)) }
+        val swipeFeedback = compose.onNodeWithContentDescription("Not like").fetchSemanticsNode().boundsInRoot
+        assertEquals(profileBounds.center.x, swipeFeedback.center.x, 1f)
+        assertTrue(kotlin.math.abs(heading.center.y - swipeFeedback.center.y) <= swipeFeedback.height)
+        discover.performTouchInput { up() }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Riley, 31").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Riley, 31").assertExists()
         compose.onNodeWithText("Essentials").assertDoesNotExist()

@@ -47,9 +47,14 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -59,6 +64,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -133,7 +139,7 @@ internal fun discoveryPhotoState(
     }
 
 @Composable
-internal fun DiscoveryPortrait(
+internal fun DiscoverySwipeProfile(
     person: DiscoveryProfile,
     sessions: EntrySessions,
     sessionId: String,
@@ -141,6 +147,8 @@ internal fun DiscoveryPortrait(
     portraitPhotos: DiscoveryPortraitPhotos,
     reactionsEnabled: Boolean,
     onReaction: () -> Unit,
+    sectionSpacing: Dp,
+    details: @Composable () -> Unit,
 ) {
     val photos = person.media.filter { it.kind == "photo" }
     var photoOpen by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf(false) }
@@ -148,6 +156,9 @@ internal fun DiscoveryPortrait(
     var committed by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
     var offset by remember(person.id) { mutableStateOf(Offset.Zero) }
     var progress by remember(person.id) { mutableStateOf(0f) }
+    var feedbackCenterY by remember(person.id) { mutableStateOf<Float?>(null) }
+    var profileCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val badgeRadius = with(LocalDensity.current) { (DiscoveryStyle.portraitReactionIconSize / 2 + DesignTokens.gap).toPx() }
     val advance by rememberUpdatedState(onReaction)
     val enabled = reactionsEnabled && committed == null && !photoOpen
     val settledProgress by animateFloatAsState(
@@ -169,6 +180,7 @@ internal fun DiscoveryPortrait(
                     if (committed != null) {
                         false
                     } else {
+                        feedbackCenterY = null
                         committed = reaction
                         true
                     }
@@ -177,71 +189,97 @@ internal fun DiscoveryPortrait(
         } else {
             emptyList()
         }
-    BoxWithConstraints(
-        Modifier
-            .fillMaxWidth()
-            .testTag("discovery-portrait")
-            .semantics { customActions = actions }
-            .discoveryReactionGestures(
-                person.id,
-                enabled,
-                onDrag = { reaction, position, fraction ->
-                    preview = reaction
-                    offset = position
-                    progress = fraction
-                },
-                onRelease = { committed = it },
-            ),
-    ) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
         val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
         val halfWidth = maxWidth / 2
         val halfHeight = height / 2
-        Surface(
+        Box(
             Modifier
                 .fillMaxWidth()
-                .height(height)
-                .graphicsLayer {
-                    translationX = offset.x
-                    translationY = offset.y
-                    val tiltFraction = (offset.x / halfWidth.toPx().coerceAtLeast(1f)).coerceIn(-1f, 1f)
-                    rotationZ = tiltFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
-                    if (preview == DiscoveryReaction.SuperLike) {
-                        val pitchFraction = (offset.y / halfHeight.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f)
-                        cameraDistance = size.height * 2f
-                        rotationX = -pitchFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
-                    }
-                },
-            shape = DesignTokens.shapes.large,
-            color = DiscoveryStyle.portraitInk,
-            contentColor = DiscoveryStyle.onPortrait,
-        ) {
-            Box(Modifier.fillMaxSize()) {
-                DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos) {
-                    if (committed == null) photoOpen = true
-                }
-                DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
-            }
-        }
-        val shownProgress = if (committed != null) settledProgress else progress
-        (committed ?: preview)?.let { reaction ->
-            if (shownProgress > 0f) {
-                Box(Modifier.matchParentSize().clipToBounds(), contentAlignment = Alignment.Center) {
-                    DiscoveryReactionFeedback(
-                        reaction,
-                        Modifier.graphicsLayer {
-                            val remaining = halfWidth.toPx() * (1f - shownProgress)
-                            translationX =
-                                when (reaction) {
-                                    DiscoveryReaction.Like -> -remaining
-                                    DiscoveryReaction.NotLike -> remaining
-                                    DiscoveryReaction.SuperLike -> 0f
+                .testTag("discovery-swipe-profile")
+                .onGloballyPositioned { profileCoordinates = it }
+                .semantics { customActions = actions }
+                .discoveryReactionGestures(
+                    person.id,
+                    enabled,
+                    height,
+                    onDrag = { reaction, position, fraction, anchorY ->
+                        if (reaction != null && preview == null) {
+                            val coordinates = profileCoordinates?.takeIf { it.isAttached }
+                            feedbackCenterY =
+                                if (coordinates != null) {
+                                    val visibleBounds = coordinates.boundsInWindow()
+                                    val center = coordinates.localToWindow(Offset(0f, anchorY))
+                                    val min = visibleBounds.top + badgeRadius
+                                    val max = visibleBounds.bottom - badgeRadius
+                                    val visibleY = if (min <= max) center.y.coerceIn(min, max) else visibleBounds.center.y
+                                    coordinates.windowToLocal(Offset(center.x, visibleY)).y
+                                } else {
+                                    anchorY
                                 }
-                            if (reaction == DiscoveryReaction.SuperLike) {
-                                translationY = -halfHeight.toPx() * (1f - shownProgress)
-                            }
-                            alpha = shownProgress
-                        },
-                    )
+                        }
+                        preview = reaction
+                        offset = position
+                        progress = fraction
+                    },
+                    onRelease = { committed = it },
+                ),
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        translationX = offset.x
+                        translationY = offset.y
+                        val pivotY = (feedbackCenterY ?: halfHeight.toPx()) / size.height.coerceAtLeast(1f)
+                        transformOrigin = TransformOrigin(0.5f, pivotY.coerceIn(0f, 1f))
+                        val tiltFraction = (offset.x / halfWidth.toPx().coerceAtLeast(1f)).coerceIn(-1f, 1f)
+                        rotationZ = tiltFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
+                        if (preview == DiscoveryReaction.SuperLike) {
+                            val pitchFraction = (offset.y / halfHeight.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f)
+                            cameraDistance = height.toPx() * 2f
+                            rotationX = -pitchFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
+                        }
+                    },
+                verticalArrangement = Arrangement.spacedBy(sectionSpacing),
+            ) {
+                Surface(
+                    Modifier.fillMaxWidth().height(height).testTag("discovery-portrait"),
+                    shape = DesignTokens.shapes.large,
+                    color = DiscoveryStyle.portraitInk,
+                    contentColor = DiscoveryStyle.onPortrait,
+                ) {
+                    Box(Modifier.fillMaxSize()) {
+                        DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos) {
+                            if (committed == null) photoOpen = true
+                        }
+                        DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
+                    }
+                }
+                details()
+            }
+            val shownProgress = if (committed != null) settledProgress else progress
+            (committed ?: preview)?.let { reaction ->
+                if (shownProgress > 0f) {
+                    Box(Modifier.matchParentSize().clipToBounds(), contentAlignment = Alignment.TopCenter) {
+                        DiscoveryReactionFeedback(
+                            reaction,
+                            Modifier.graphicsLayer {
+                                val remaining = halfWidth.toPx() * (1f - shownProgress)
+                                translationX =
+                                    when (reaction) {
+                                        DiscoveryReaction.Like -> -remaining
+                                        DiscoveryReaction.NotLike -> remaining
+                                        DiscoveryReaction.SuperLike -> 0f
+                                    }
+                                translationY = (feedbackCenterY ?: halfHeight.toPx()) - badgeRadius
+                                if (reaction == DiscoveryReaction.SuperLike) {
+                                    translationY -= halfHeight.toPx() * (1f - shownProgress)
+                                }
+                                alpha = shownProgress
+                            },
+                        )
+                    }
                 }
             }
         }

@@ -484,7 +484,7 @@ internal fun DiscoveryScreen(
         scrollState = if (detail == null) feedScroll else detailScroll,
         showBackdrop = false,
         showLoading = busy,
-    ) {
+    ) { compact ->
         capabilities?.let { config ->
             if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
             if (!config.locationReady) Text(stringResource(R.string.discovery_location_needed))
@@ -563,7 +563,13 @@ internal fun DiscoveryScreen(
                     kilometres,
                 )
             } else {
-                DiscoveryPortrait(
+                val profileFields =
+                    capabilities
+                        ?.policy
+                        ?.profile
+                        ?.allowedFieldOrder
+                        .orEmpty()
+                DiscoverySwipeProfile(
                     shown,
                     sessions,
                     sessionId,
@@ -571,15 +577,11 @@ internal fun DiscoveryScreen(
                     feed.portraitPhotos,
                     reactionsEnabled = !busy,
                     onReaction = ::advance,
-                )
-                val profileFields =
-                    capabilities
-                        ?.policy
-                        ?.profile
-                        ?.allowedFieldOrder
-                        .orEmpty()
-                DiscoveryInlineProfile(shown, profileFields, kilometres)
-                DiscoveryProfileVideo(shown, sessions, sessionId, selectedSlot)
+                    sectionSpacing = if (compact) DiscoveryStyle.contentGap else DesignTokens.gap,
+                ) {
+                    DiscoveryInlineProfile(shown, profileFields, kilometres)
+                    DiscoveryProfileVideo(shown, sessions, sessionId, selectedSlot)
+                }
             }
         } else if (searchMode && detail == null) {
             page?.items?.forEach { person ->
