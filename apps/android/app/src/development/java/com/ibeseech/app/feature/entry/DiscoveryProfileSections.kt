@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -228,7 +230,7 @@ internal fun DiscoveryProfilePanel(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = DiscoveryStyle.profilePanelShape,
-        color = if (highlighted) colors.tertiaryContainer else colors.surfaceContainerLow,
+        color = if (highlighted) colors.tertiaryContainer else colors.surfaceContainer,
         border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
     ) {
         Column(
@@ -236,10 +238,11 @@ internal fun DiscoveryProfilePanel(
             verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
         ) {
             if (title != null) {
+                val headingShadow = DiscoveryStyle.profileHeadingShadow(LocalContentColor.current, LocalDensity.current)
                 Text(
                     stringResource(title),
                     modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(shadow = headingShadow),
                 )
             }
             content()
