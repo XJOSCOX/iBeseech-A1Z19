@@ -316,3 +316,10 @@ The owner deployed Build 8. The exact live SHA, readiness, signed Founder API, m
 The focused Build 8 follow-up matched nine live staff routines to the reviewed Git SQL, verified unsigned and invalid-session denial, and observed successful hosted MFA renewal and audit evidence. Member, staff profile and onboarding configuration custody remained intact. All 37 local authenticated regression checks passed. P6.1 remains open. [Focused staff verification](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#focused-hosted-staff-verification)
 
 D258 authorizes audited Founder-only access to name, verified email and last sign-in in individual member records. Build 9 and migration 36 passed local API, authorization and browser validation. Hosted Development remains on Build 8 while the identity change awaits independent review and rollout approval. [Member identity release record](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#d258-founder-member-identity)
+
+The owner supplied the conditional D092 independent review of the exact D258
+Build 9 candidate and migration 36. All 35 hosted migration checksums,
+encrypted backup restoration, isolated migration 36 rehearsal, protected
+table preservation, Build 8 compatibility and staff/member privilege
+isolation passed. Hosted Development remains on Build 8. Migration execution
+awaits separate owner authorization. [Build 9 preflight](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#build-9-hosted-rollout-preflight)

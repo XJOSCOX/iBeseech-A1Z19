@@ -385,8 +385,8 @@ Backend Version 1, Build 9 introduces migration
 `20261201001100_founder_member_identity` (36). The migration leaves existing
 data and callable runtime grants intact. Its SHA-256 is
 `12c90c1b8da1ada9b4105e5282a6a8148eea0c7d341cfb3231f0376b36044692`.
-Build 8 remains hosted. Build 9 and migration 36 require independent review
-and separate rollout approval.
+Build 8 was the hosted baseline when Build 9 was prepared. See the
+independent review and rollout preflight below.
 
 The API and Founder production builds passed. The 18 targeted API tests and
 all 38 local PostgreSQL and Chromium tests passed. Coverage included verified
@@ -394,3 +394,84 @@ provider subject binding, delegated and conflicted staff denial, the exact
 identity response and value-free audit event, the standard member projection,
 and the expired-MFA prompt in the authenticated browser. Focused ESLint,
 Prettier and Git whitespace checks passed.
+
+
+### D092 independent Build 9 review
+
+On 2026-12-01 the owner supplied the independent D092 review of Backend
+Version 1, Build 9 at `f84cd1a93e7373d9d1fddb90e341b1d3ef325b84` and migration
+`20261201001100_founder_member_identity`. Targeted GitHub source inspection
+covered the migration, signed staff dispatcher, staff gateway, Supabase
+verified email lookup, and Founder Center member identity interface.
+
+The review confirmed Founder-only authorization, recent MFA, active session
+enforcement, member scope checks, audited identity access, provider identity
+matching, authorization revalidation after the provider lookup, and direct
+database runtime access restrictions. No blocking defect was identified
+within that scope. The outcome was conditional acceptance for controlled
+Development rollout.
+
+The review was targeted source inspection. It was not an exhaustive security
+audit. The reviewer did not independently rerun tests or recompute artifact
+checksums. The owner authorized preflight and isolated rehearsal. Hosted
+migration execution and Render deployment require separate authorization.
+
+### Build 9 hosted rollout preflight
+
+At 8:49:57 p.m. CST on 2026-12-01, the dedicated migration login took a
+repeatable-read, read-only snapshot of hosted Development using the
+configured Supabase CA and full TLS verification. The first connection
+lacked the process-scoped CA and stopped before database reads. The retry
+used the existing CA. The private member runtime profile matched the Render
+profile, retained the registration ceiling of two, and denied access to
+sealed provider session custody.
+
+- **Hosted baseline.** The canonical API and Render alias both reported
+  Backend Version 1, Build 8 at
+  `3bf89e171a5cfce1cec0a4ba7f24678c166207cd`. Version, readiness and member
+  authentication availability returned HTTP 200. Unauthenticated onboarding
+  and media requests returned HTTP 401. All 35 hosted ledger entries matched
+  the SHA-256 of the exact Git migration artifacts in both the Build 8 and
+  Build 9 revisions. Each was finished in one step with no failures or
+  rollbacks. Migration 36 was the only pending migration.
+- **Encrypted backup and restore.** The scoped PostgreSQL archive was streamed
+  into memory and saved with Windows CurrentUser DPAPI encryption at
+  `.tmp/p6.1/ibeseech-development-build9-preflight-20261202T024957519Z.dump.dpapi`.
+  Ciphertext is 12,885,046 bytes with SHA-256
+  `270454c5e6958adfcc975f5c65f866f1216274156edbe5bb63dc19dd45447a31`.
+  The decrypt comparison, archive scope check and transactional restore
+  passed. The disposable restore used a PostgreSQL 17 fixture with no network
+  and memory-backed storage. The restored ledger, aggregate counts and
+  protected fingerprints matched the snapshot. The fixture was removed.
+  The app-schema archive excludes provider-managed schemas, storage object
+  binaries and unlogged transient location records.
+- **Migration rehearsal and preservation.** The exact Git SQL for
+  `20261201001100_founder_member_identity` was applied as the dedicated
+  migrator in the restored fixture. Codex recomputed its SHA-256 and confirmed
+  `12c90c1b8da1ada9b4105e5282a6a8148eea0c7d341cfb3231f0376b36044692`.
+  All 21 protected table fingerprints and durable counts matched after
+  rehearsal, including account and session custody, provider associations,
+  legal receipts, onboarding answers, dating preferences, media records,
+  staff accounts, authentication contexts, credentials, grants and audits.
+  Published onboarding revision 1 remained current.
+- **Build 8 compatibility and privilege isolation.** A legacy signed Build 8
+  staff registration-mode command returned success against the migrated
+  fixture. Exact Git comparison found only the new identity session-gate entry
+  and dispatch case in the Build 9 replacement dispatcher. The staff runtime
+  had zero direct application relation privileges and could execute only
+  the signed dispatcher on both the hosted baseline and migrated fixture.
+  The member runtime retained its onboarding entry point, with staff dispatcher
+  execution denied. The new identity helper denied direct execute to both
+  runtimes and PUBLIC. The targeted runtime-authentication test command
+  `node --test apps/api/tests/runtime-authentication.test.mjs` passed all
+  11 tests, including provider-bound verified email lookup.
+
+Preflight is ready for a separately authorized database rollout. Before
+executing, reconfirm the deployed Build 8 SHA, the expected ledger and backup
+freshness. Use the dedicated migration profile and the exact Build 9 Git
+artifacts for Prisma status, deployment of migration 36 only, and final
+status and verification of all 36 checksums. Recheck the protected data and
+Build 8 compatibility before preparing the later Render deployment. No hosted
+migration was applied, the private deployment approval SHA was not changed,
+and no Render change or deployment was made. P6.1 remains open for signed-in
+Founder Center and physical Android validation. P7 has not started.
