@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { DiscoveryService } from '../discovery/discovery-service.js';
 import {
   parseServerConfiguration,
   type EnvironmentInput,
@@ -149,6 +150,7 @@ export function createRuntimeAuthentication(
       policy,
       limits,
       onboarding: new OnboardingDrafts(database, config.locationCatalog),
+      discovery: new DiscoveryService(database, keyBytes(active.digestKey)),
       ...(sharedDevelopmentBudget
         ? { sharedDevelopmentBudget: true as const }
         : {

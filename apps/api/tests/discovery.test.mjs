@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { test } from 'node:test';
+import {
+  DiscoveryService,
+  parseDiscoveryQuery,
+  parseSelectedLocations,
+} from '../dist/discovery/discovery-service.js';
+
+const owner = {
+  accountId: randomUUID(),
+  id: randomUUID(),
+  accessDigest: 'v1.' + '1'.repeat(64),
+  environment: 'local',
+};
+
+test('discovery request validation rejects arbitrary fields and locations', () => {
+  assert.deepEqual(parseDiscoveryQuery({ filters: {}, pageSize: 10 }), {
+    filters: {},
+    pageSize: 10,
+    selectedSlot: null,
+    detailId: null,
+    cursor: null,
+  });
+  assert.throws(() => parseDiscoveryQuery({ filters: {}, pageSize: 21 }));
+  assert.throws(() =>
+    parseDiscoveryQuery({ filters: {}, coordinates: [0, 0] }),
+  );
+  assert.throws(() =>
+    parseSelectedLocations({ operationId: randomUUID(), cityIds: [-1] }),
+  );
+  assert.deepEqual(
+    parseSelectedLocations({ operationId: owner.id, cityIds: [123] }),
+    {
+      operationId: owner.id,
+      cityIds: [123],
+    },
+  );
+});
+
+test('discovery cursor is opaque, authenticated and bound to the member and filters', async () => {
+  const service = new DiscoveryService(
+    () => ({
+      $queryRaw: async () => [
+        {
+          result: {
+            outcome: 'ok',
+            revision: 1,
+            items: [{ firstName: 'Synthetic' }],
+            hasMore: true,
+            nextOffset: 1,
+          },
+        },
+      ],
+    }),
+    randomBytes(32),
+  );
+  const input = parseDiscoveryQuery({ filters: {}, pageSize: 10 });
+  const first = await service.query(owner, input);
+  assert.equal(first.items.length, 1);
+  assert.ok(first.nextCursor);
+  assert.doesNotMatch(first.nextCursor, /Synthetic|accountId|revision/);
+  await service.query(owner, { ...input, cursor: first.nextCursor });
+  await assert.rejects(() =>
+    service.query(
+      { ...owner, accountId: randomUUID() },
+      { ...input, cursor: first.nextCursor },
+    ),
+  );
+  await assert.rejects(() =>
+    service.query(owner, {
+      ...input,
+      filters: { religion: 'christian' },
+      cursor: first.nextCursor,
+    }),
+  );
+  const last = first.nextCursor.at(-1);
+  await assert.rejects(() =>
+    service.query(owner, {
+      ...input,
+      cursor: first.nextCursor.slice(0, -1) + (last === 'A' ? 'B' : 'A'),
+    }),
+  );
+});

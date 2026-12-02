@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import process from 'node:process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -283,6 +284,195 @@ test(
           ),
           't',
         );
+        const queryMigration = '20261201001400_discovery_query';
+        if (names.includes(queryMigration)) {
+          psql(
+            'p7_discovery_fixture',
+            'SET ROLE ibeseech_migrator;\n' + migration(queryMigration),
+          );
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_migrator;
+            SELECT ibeseech.discovery_csv('a,b,a')='{"a","b"}'::text[],
+              ibeseech.discovery_jaccard(ARRAY['a','b'],ARRAY['b','c']);`,
+            ),
+            't|0.3333333333333333',
+          );
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+            SELECT ibeseech.discovery_query('${memberId}',gen_random_uuid(),'0','local',
+              '{}'::jsonb,NULL,NULL,10,0,NULL)->>'outcome';`,
+            ),
+            'unavailable',
+          );
+          assert.throws(
+            () =>
+              psql(
+                'p7_discovery_fixture',
+                `SET ROLE ibeseech_runtime;
+            SELECT * FROM ibeseech.discovery_blocks;`,
+              ),
+            /permission denied/,
+          );
+          const fixtureSession = psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+            UPDATE ibeseech.accounts SET onboarding_completed_at=now(),updated_at=now()
+              WHERE id IN ('${memberId}','${otherId}');
+            INSERT INTO ibeseech.admission_policy(id,environment,required_policy_keys)
+              VALUES(true,'local',ARRAY['terms']);
+            INSERT INTO ibeseech.legal_policy_references(policy_key,version,language,digest,kind)
+              VALUES('terms','1','en',repeat('a',64),'ACCEPTANCE');
+            INSERT INTO ibeseech.required_legal_policies(policy_key,language,reference_id)
+              SELECT policy_key,language,id FROM ibeseech.legal_policy_references;
+            INSERT INTO ibeseech.legal_receipts(account_id,reference_id)
+              SELECT a.id,l.id FROM ibeseech.accounts a CROSS JOIN ibeseech.legal_policy_references l;
+            INSERT INTO ibeseech.provider_identities(account_id,issuer,subject,verified_method)
+              VALUES('${memberId}','https://fixture.invalid','viewer','PASSWORD'),
+                ('${otherId}','https://fixture.invalid','subject','PASSWORD');
+            INSERT INTO ibeseech.member_profiles(account_id)
+              VALUES('${memberId}'),('${otherId}');
+            INSERT INTO ibeseech.onboarding_drafts(profile_id,revision,requirements_version,answers)
+              SELECT p.id,1,1,CASE WHEN p.account_id='${memberId}' THEN
+                '{"firstName":"Alex","birthDate":"1990-01-01","sex":"man","datingPreference":"women","relationshipIntentions":"long_term","interests":"music,travel"}'::jsonb
+                ELSE '{"firstName":"Sam","birthDate":"1992-01-01","sex":"woman","datingPreference":"men","relationshipIntentions":"long_term","interests":"music,reading"}'::jsonb END
+              FROM ibeseech.member_profiles p;
+            INSERT INTO ibeseech.dating_preferences(profile_id,version,revision,answers)
+              SELECT id,1,1,'{"radius":50}'::jsonb FROM ibeseech.member_profiles;
+            INSERT INTO ibeseech.location_catalog(version,city_sha256,boundary_sha256,boundary_source,active)
+              VALUES('fixture1',repeat('a',64),repeat('b',64),'synthetic fixture',true);
+            INSERT INTO ibeseech.location_market_reference(version,market_code,boundary)
+              VALUES('fixture1','US-TX',extensions.st_multi(extensions.st_geomfromtext(
+                'POLYGON((-98 30,-97 30,-97 31,-98 31,-98 30))',4326)));
+            INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,label,center)
+              VALUES('fixture1',1,'US-TX','Fixture One',
+                extensions.st_setsrid(extensions.st_makepoint(-97.74,30.27),4326)::extensions.geography),
+                ('fixture1',2,'US-TX','Fixture Two',
+                extensions.st_setsrid(extensions.st_makepoint(-97.75,30.28),4326)::extensions.geography);
+            INSERT INTO ibeseech.device_dating_location(profile_id,version,city_id,observed_at,expires_at,precise_point)
+              SELECT p.id,'fixture1',CASE WHEN p.account_id='${memberId}' THEN 1 ELSE 2 END,
+                now(),now()+interval '1 day',c.center
+              FROM ibeseech.member_profiles p JOIN ibeseech.location_city_reference c
+                ON c.version='fixture1' AND c.geoname_id=CASE WHEN p.account_id='${memberId}' THEN 1 ELSE 2 END;
+            INSERT INTO ibeseech.profile_media(id,profile_id,kind,original_mime,declared_bytes,position,
+                state,expires_at,width,height,processed_bytes)
+              SELECT gen_random_uuid(),p.id,'photo','image/jpeg',300000,n,'review',
+                now()+interval '1 day',1080,1350,300000
+              FROM ibeseech.member_profiles p CROSS JOIN generate_series(0,1) n;
+            INSERT INTO ibeseech.discovery_verification_evidence(account_id,environment,level,issuer,expires_at)
+              VALUES('${otherId}','local','photo','development_attestation',now()+interval '1 day');
+            INSERT INTO ibeseech.account_sessions(account_id,identity_id,provider_session_id,
+                original_method,environment,state,created_at,last_seen_at,expires_at,
+                access_digest,refresh_digest,sealed_provider,provider_expires_at,
+                absolute_deadline,idle_deadline)
+              SELECT '${memberId}',i.id,'fixture-session','PASSWORD','local','ACTIVE',now(),now(),
+                now()+interval '720 hours','v1.'||repeat('1',64),'v1.'||repeat('2',64),
+                'v1.synthetic',now()+interval '720 hours',now()+interval '2160 hours',
+                now()+interval '720 hours'
+              FROM ibeseech.provider_identities i WHERE i.account_id='${memberId}';
+            SELECT id FROM ibeseech.account_sessions WHERE account_id='${memberId}';`,
+          );
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+            SELECT ibeseech.discovery_query('${memberId}','${fixtureSession}',
+              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,0,NULL)
+              #>> '{items,0,firstName}';`,
+            ),
+            'Sam',
+          );
+          const queryCount = (filter) =>
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+            SELECT jsonb_array_length(ibeseech.discovery_query('${memberId}','${fixtureSession}',
+              'v1.'||repeat('1',64),'local','${JSON.stringify(filter)}'::jsonb,
+              NULL,NULL,10,0,NULL)->'items');`,
+            );
+          assert.equal(queryCount({ datingCategory: 'woman' }), '1');
+          assert.equal(queryCount({ datingCategory: 'man' }), '0');
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+            SELECT ibeseech.discovery_query('${memberId}','${fixtureSession}',
+              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,0,999)->>'outcome';`,
+            ),
+            'conflict',
+          );
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+            SELECT ibeseech.discovery_query('${memberId}','${fixtureSession}',
+              'v1.'||repeat('1',64),'local','{}'::jsonb,NULL,NULL,10,0,NULL)
+              #>> '{items,0,identityVerified}';`,
+            ),
+            'false',
+          );
+          const mediaId = psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+            UPDATE ibeseech.profile_media SET attempt_id=gen_random_uuid(),member_storage=true
+              WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');
+            SELECT id FROM ibeseech.profile_media
+              WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}')
+              ORDER BY position LIMIT 1;`,
+          );
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+            SELECT ibeseech.discovery_media_authorize('${memberId}','${fixtureSession}',
+              'v1.'||repeat('1',64),'local','${otherId}','${mediaId}',NULL)->>'outcome';`,
+            ),
+            'ok',
+          );
+          assert.equal(
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+            SELECT ibeseech.discovery_media_authorize('${memberId}',gen_random_uuid(),
+              'v1.'||repeat('1',64),'local','${otherId}','${mediaId}',NULL)->>'outcome';`,
+            ),
+            'denied',
+          );
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+            UPDATE ibeseech.onboarding_drafts SET answers=jsonb_set(answers,
+              '{datingPreference}','"women"'::jsonb)
+              WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');`,
+          );
+          assert.equal(queryCount({}), '0');
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+            UPDATE ibeseech.onboarding_drafts SET answers=jsonb_set(answers,
+              '{datingPreference}','"men"'::jsonb)
+              WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');
+            INSERT INTO ibeseech.discovery_entitlement_evidence(account_id,environment,tier,issuer,expires_at)
+              VALUES('${memberId}','local','gold','development_attestation',now()+interval '1 day');
+            INSERT INTO ibeseech.member_profile_privacy(profile_id,version,revision,mode,
+              verified_only,paused,shown,last_operation)
+              SELECT id,1,1,'standard',false,false,ARRAY['city','approximateDistance'],gen_random_uuid()
+              FROM ibeseech.member_profiles WHERE account_id='${otherId}';`,
+          );
+          assert.equal(queryCount({ interests: 'music' }), '0');
+          assert.equal(queryCount({}), '1');
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+            UPDATE ibeseech.device_dating_location SET observed_at=now()-interval '2 days',
+              expires_at=now()-interval '1 day'
+              WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');`,
+          );
+          assert.equal(queryCount({}), '0');
+        }
       }
     } finally {
       docker(['rm', '-f', container]);

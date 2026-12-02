@@ -13,6 +13,12 @@ import type { EnvironmentInput } from '@ibeseech/configuration/server';
 import { setTimeout as wait } from 'node:timers/promises';
 import { ApplicationError } from '../common/errors/application-error.js';
 import {
+  parseDiscoveryMedia,
+  parseDiscoveryQuery,
+  parseSelectedLocations,
+  type DiscoveryService,
+} from '../discovery/discovery-service.js';
+import {
   parseMediaCommand,
   type ProfileMedia,
 } from '../media/profile-media.js';
@@ -54,6 +60,7 @@ export interface AuthenticationOptions {
   readonly limits?: AuthRequestLimits;
   readonly onboarding?: OnboardingDrafts;
   readonly profileMedia?: ProfileMedia;
+  readonly discovery?: DiscoveryService;
 }
 
 export interface IsolatedAuthenticationOptions {
@@ -72,6 +79,7 @@ const budgets = {
   refresh: [20, 4],
   status: [30, 4],
   onboarding: [60, 6],
+  discovery: [60, 6],
   signout: [15, 4],
   revoke: [6, 2],
 } as const;
@@ -410,6 +418,95 @@ export class AuthController {
   ) {
     return this.execute('status', request, reply, () =>
       this.sessions().routingStatus(bearer(request)),
+    );
+  }
+
+  @Get('discovery/capabilities')
+  discoveryCapabilities(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute('discovery', request, reply, async () => {
+      const owner = await this.sessions().onboardingOwner(bearer(request));
+      this.options.limits?.consume('discovery', 'identity', owner.accountId);
+      if (!this.options.discovery)
+        throw new ApplicationError('RESOURCE_NOT_FOUND');
+      return this.options.discovery.capabilities(owner);
+    });
+  }
+
+  @Post('discovery/query')
+  @HttpCode(200)
+  discoveryQuery(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'discovery',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('discovery', 'identity', owner.accountId);
+        if (!this.options.discovery)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.discovery.query(owner, parseDiscoveryQuery(body));
+      },
+      true,
+    );
+  }
+
+  @Post('discovery/locations')
+  @HttpCode(200)
+  discoveryLocations(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'discovery',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('discovery', 'identity', owner.accountId);
+        if (!this.options.discovery)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.discovery.setLocations(
+          owner,
+          parseSelectedLocations(body),
+        );
+      },
+      true,
+    );
+  }
+
+  @Post('discovery/media')
+  @HttpCode(200)
+  discoveryMedia(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'discovery',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('discovery', 'identity', owner.accountId);
+        if (!this.options.profileMedia)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        const { memberId, mediaId, selectedSlot } = parseDiscoveryMedia(body);
+        return this.options.profileMedia.discoveryRead(
+          owner,
+          memberId,
+          mediaId,
+          selectedSlot,
+        );
+      },
+      true,
     );
   }
 

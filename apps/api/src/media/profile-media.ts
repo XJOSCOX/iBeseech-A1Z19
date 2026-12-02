@@ -146,6 +146,49 @@ export class ProfileMedia {
     await this.processing;
   }
 
+  async discoveryRead(
+    owner: Owner,
+    memberId: string,
+    mediaId: string,
+    selectedSlot: number | null,
+  ) {
+    const [row] = await this.database().$queryRaw<
+      {
+        result: {
+          outcome: string;
+          id?: string;
+          accountId?: string;
+          kind?: MediaKind;
+          attemptId?: string;
+          memberStorage?: boolean;
+        };
+      }[]
+    >`
+      SELECT ibeseech.discovery_media_authorize(${owner.accountId}::uuid,${owner.id}::uuid,
+        ${owner.accessDigest}::text,${owner.environment}::text,${memberId}::uuid,
+        ${mediaId}::uuid,${selectedSlot}::integer) AS result`;
+    const asset = row?.result;
+    if (
+      asset?.outcome !== 'ok' ||
+      !asset.id ||
+      !asset.accountId ||
+      !asset.attemptId ||
+      (asset.kind !== 'photo' && asset.kind !== 'video') ||
+      typeof asset.memberStorage !== 'boolean'
+    )
+      throw new ApplicationError('RESOURCE_NOT_FOUND');
+    const url = await this.storage.readGrant(
+      mediaPath(
+        asset.accountId,
+        { id: asset.id, kind: asset.kind, member_storage: asset.memberStorage },
+        asset.attemptId,
+      ),
+      derivativeMime(asset.kind),
+      60,
+    );
+    return { id: asset.id, url, expiresInSeconds: 60 };
+  }
+
   private async command(
     owner: Owner,
     action: DbAction,
