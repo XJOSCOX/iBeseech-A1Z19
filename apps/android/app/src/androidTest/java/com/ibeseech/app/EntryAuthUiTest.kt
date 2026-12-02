@@ -122,6 +122,8 @@ class EntryAuthUiTest {
         val portraitPhotoReads = AtomicInteger()
         val discoveryCapabilityReads = AtomicInteger()
         val discoveryFeedReads = AtomicInteger()
+        val pauseForegroundCheck = AtomicBoolean(false)
+        val allowForegroundCheck = CountDownLatch(1)
         val photosReady = AtomicBoolean(false)
         val reviewedLocationReady = AtomicBoolean(false)
         val complete = AtomicBoolean(false)
@@ -271,6 +273,7 @@ class EntryAuthUiTest {
 
                 override fun restore(access: String): ActiveSession {
                     if (restoreCalls.incrementAndGet() == 3) check(allowRecheck.await(20, TimeUnit.SECONDS))
+                    if (pauseForegroundCheck.compareAndSet(true, false)) check(allowForegroundCheck.await(20, TimeUnit.SECONDS))
                     return ActiveSession(
                         "active",
                         ownerId,
@@ -570,6 +573,22 @@ class EntryAuthUiTest {
         gallery.performTouchInput { swipeLeft() }
         compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
+        val checksBeforeBackground = restoreCalls.get()
+        pauseForegroundCheck.set(true)
+        try {
+            compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.CREATED }
+            compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED }
+            compose.waitUntil(10_000) { restoreCalls.get() > checksBeforeBackground && compose.hasEntryNode("entry-restoring") }
+            compose.onNodeWithTag("discovery-cards").assertDoesNotExist()
+        } finally {
+            allowForegroundCheck.countDown()
+        }
+        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
+        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
+        compose.onNodeWithText("Sam, 29").assertExists()
+        assertEquals(1, discoveryCapabilityReads.get())
+        assertEquals(1, discoveryFeedReads.get())
+        assertEquals(2, portraitPhotoReads.get())
         tap("member-tab-Events")
         tap("member-tab-Discover")
         compose.onNodeWithContentDescription("Item 2 of 2").assertExists()

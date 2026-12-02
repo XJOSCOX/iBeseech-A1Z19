@@ -227,10 +227,10 @@ internal class DiscoveryFeedState {
     var loadedAt: Long? = null
     var lastVisibleCardId: String? = null
 
-    fun expireTraversal() {
+    fun expireTraversal(force: Boolean = false) {
         val issuedAt = loadedAt ?: return
         // Match the server's pinned discovery traversal window.
-        if (loading || SystemClock.elapsedRealtime() - issuedAt < 5.minutes.inWholeMilliseconds) return
+        if (loading || (!force && SystemClock.elapsedRealtime() - issuedAt < 5.minutes.inWholeMilliseconds)) return
         capabilities = null
         page = null
         failure = null

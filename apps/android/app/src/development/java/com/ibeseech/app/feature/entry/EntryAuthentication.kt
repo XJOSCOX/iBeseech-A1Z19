@@ -122,6 +122,17 @@ internal fun LoginPreview(
     val expectedSessionId = sessionId
     val dashboardReady = routing == AccountRouting.Dashboard || routing == AccountRouting.Member
     var memberPage by remember(sessions, expectedSessionId) { mutableStateOf(MemberPage.Discover) }
+    val retainMemberNavigation =
+        dashboardReady &&
+            when (memberPage) {
+                MemberPage.Dashboard, MemberPage.Discover, MemberPage.Search, MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> true
+                else -> false
+            }
+    // A foreground session check temporarily removes the member UI.
+    val discoverFeed = remember(sessions, expectedSessionId, accountId, retainMemberNavigation) { DiscoveryFeedState() }
+    val searchFeed = remember(discoverFeed) { DiscoveryFeedState() }
+    val discoveryScope = key(discoverFeed) { rememberCoroutineScope() }
+    val memberScreenState = key(discoverFeed) { rememberSaveableStateHolder() }
     val onboarding =
         remember(sessions, expectedSessionId) {
             if (sessions != null && expectedSessionId != null) {
@@ -261,6 +272,12 @@ internal fun LoginPreview(
             routing = session?.routing
             restoreFailure = null
             if (session != null) {
+                if (session.sessionId == expectedSessionId && session.accountId == accountId && retainMemberNavigation) {
+                    val location = datingPreferences?.snapshot
+                    val locationNeedsCheck = location?.realLocation == true && !location.hasUsableDeviceLocation(locationContext)
+                    discoverFeed.expireTraversal(force = locationNeedsCheck && discoverFeed.capabilities?.locationReady == true)
+                    searchFeed.expireTraversal(force = locationNeedsCheck && searchFeed.capabilities?.locationReady == true)
+                }
                 verified(session)
             } else if (step == LoginStep.Verified) {
                 sessionId = null
@@ -438,12 +455,7 @@ internal fun LoginPreview(
         val details = { memberPage = MemberPage.Details }
         when (memberPage) {
             MemberPage.Dashboard, MemberPage.Discover, MemberPage.Search, MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> {
-                key(sessions, expectedSessionId) {
-                    val discoverFeed = remember { DiscoveryFeedState() }
-                    val searchFeed = remember { DiscoveryFeedState() }
-                    val discoveryScope = rememberCoroutineScope()
-                    val screenState = rememberSaveableStateHolder()
-
+                key(discoverFeed) {
                     fun selectPage(page: MemberPage) {
                         if (page == memberPage) return
                         when (page) {
@@ -466,7 +478,7 @@ internal fun LoginPreview(
 
                             else -> {
                                 if (sessions != null && expectedSessionId != null) {
-                                    screenState.SaveableStateProvider(memberPage.name) {
+                                    memberScreenState.SaveableStateProvider(memberPage.name) {
                                         val search = memberPage == MemberPage.Search
                                         DiscoveryScreen(
                                             sessions = sessions,
