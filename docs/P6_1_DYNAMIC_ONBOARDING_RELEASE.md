@@ -475,3 +475,47 @@ Build 8 compatibility before preparing the later Render deployment. No hosted
 migration was applied, the private deployment approval SHA was not changed,
 and no Render change or deployment was made. P6.1 remains open for signed-in
 Founder Center and physical Android validation. P7 has not started.
+
+### Build 9 hosted database execution
+
+On 2026-12-01 the owner authorized migration 36 in hosted Development for
+the exact Build 9 candidate `f84cd1a93e7373d9d1fddb90e341b1d3ef325b84`.
+Render deployment remains with the owner. The preflight backup ciphertext
+checksum was reconfirmed, and the immediate baseline query matched all 35
+applied checksums and all 21 protected fingerprints from that snapshot.
+
+Prisma 7.10.1 ran status, deploy and final status against the TLS-verified
+`ibeseech` schema through the dedicated `ibeseech_migrator` login. The migration
+directory, lock file and Prisma schema were pinned from the approved Git
+commit. Initial status found only `20261201001100_founder_member_identity`.
+It applied at 8:55:56 p.m. CST. The exact artifact SHA-256 was
+`12c90c1b8da1ada9b4105e5282a6a8148eea0c7d341cfb3231f0376b36044692`.
+
+- Final Prisma status exited successfully with zero pending migrations. All
+  36 names and checksums matched the exact Git inventory, with one finished
+  step per entry and zero failed or rolled-back entries.
+- All 21 protected table fingerprints matched the backup snapshot immediately
+  after deployment. Published onboarding revision 1 remained current.
+- The installed dispatcher and identity helper matched the reviewed Git SQL
+  bodies and the expected owner and security attributes. The staff runtime
+  had zero direct application relation privileges and could execute only the
+  signed dispatcher. The member runtime retained its onboarding entry point.
+  The staff dispatcher remained inaccessible to the member runtime, and the
+  new identity helper remained inaccessible to both runtime roles and PUBLIC.
+- Both live origins still reported Build 8 at
+  `3bf89e171a5cfce1cec0a4ba7f24678c166207cd`. Readiness and member
+  authentication availability returned HTTP 200. Unauthenticated onboarding
+  and media routes returned HTTP 401. The configured signed Founder
+  registration-mode probe returned HTTP 200 and `invite_only`. Signed-in
+  validation of the new identity panel follows the Build 9 deployment.
+
+Only `APPROVED_DEPLOY_SHA` in the ignored private `.env.render` was changed,
+to `f84cd1a93e7373d9d1fddb90e341b1d3ef325b84`. A byte comparison verified
+the rest of the profile. No Render settings or deployment were changed.
+
+For the owner's manual deployment, keep Auto-Deploy Off. Set
+`APPROVED_DEPLOY_SHA` to the approved candidate in the existing Render service
+and choose **Save only**. Then use **Manual Deploy** and **Deploy a specific
+commit** for that exact SHA. Verify Build 9 on `/version` and readiness on
+`/health/ready`. P6.1 remains open for signed-in Founder Center and physical
+Android validation. P7 has not started.

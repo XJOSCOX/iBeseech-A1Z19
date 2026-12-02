@@ -323,3 +323,11 @@ encrypted backup restoration, isolated migration 36 rehearsal, protected
 table preservation, Build 8 compatibility and staff/member privilege
 isolation passed. Hosted Development remains on Build 8. Migration execution
 awaits separate owner authorization. [Build 9 preflight](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#build-9-hosted-rollout-preflight)
+
+The owner authorized the D258 database rollout for the exact Build 9 candidate.
+Migration 36 applied through the dedicated Prisma workflow. All 36 hosted
+checksums, zero pending or failed migrations, 21 protected table fingerprints,
+onboarding revision 1 and runtime privilege isolation passed. Live Build 8
+member and signed staff checks passed after migration. Only the private
+approval SHA was staged for Build 9. Render deployment remains with the owner.
+[Build 9 rollout evidence](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#build-9-hosted-database-execution)
