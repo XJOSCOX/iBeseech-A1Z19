@@ -353,3 +353,13 @@ D260 authorizes P7 planning only. The proposed sequence describes the
 eligibility and location contract, PostgreSQL, member API, Android, scoped
 Founder controls and integrated acceptance. Implementation task registration,
 hosting and activation remain unapproved. [P7 plan](P7_DISCOVERY_IMPLEMENTATION_PLAN.md)
+
+On 2026-12-01 the owner authorized P7-T001 under D262 and reaffirmed D186,
+D199, D221 and D225 as standing direction D261 for all later phases. The
+documentation contract fixes the Discover/Search common eligibility pipeline,
+40/25/20/10/5 initial ranking, projected profile, filter tiers, broad distance
+bands, dynamic Discovery Management and a two-account Development evidence
+path. T001 awaits independent review and owner acceptance. No runtime code,
+hosted migration, configuration publication or deployment occurred. Backend
+Version 1, Build 9 and 36 hosted migrations remain the accepted baseline.
+[T001 contract](P7_T001_DISCOVERY_CONTRACT.md) · [Task](Tasks/In%20Progress/P7-T001.md)

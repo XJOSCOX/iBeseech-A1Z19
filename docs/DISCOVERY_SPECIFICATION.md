@@ -1,6 +1,6 @@
 # Discovery Specification
 
-D090 defines [P7 architecture independent of P16](MATCHMAKING_ARCHITECTURE.md). Exact scoring and measurable criteria remain pending. Protected reciprocal requirements and eligibility apply before ranking.
+D090 defines [P7 architecture independent of P16](MATCHMAKING_ARCHITECTURE.md). D262 approves an initial P7 ranking of distance 40%, relationship intentions 25%, common interests 20%, lifestyle compatibility 10% and fair exposure 5%, after protected reciprocal requirements and eligibility. [P7-T001 contract](P7_T001_DISCOVERY_CONTRACT.md) specifies normalization and missing data. P16 advanced scoring and separate real-world acceptance evidence remain pending.
 
 D243 requires foreground device evidence for physical dating location, using authorized precise or approximate fixes. Members cannot select an arbitrary physical location. Treat physical, ordinary dating, selected discovery and event locations separately. Free is local, Gold gains location change and worldwide discovery, and Platinum also gains multiple discovery locations. Separate selected discovery features remain subject to tier, event and market restrictions. [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
 

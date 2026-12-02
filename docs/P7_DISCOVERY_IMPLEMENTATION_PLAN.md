@@ -1,8 +1,9 @@
 # P7 discovery implementation plan
 
-**Planning only under D260.** P7 remains Planned. All task identifiers below
-are proposed, with implementation and any hosted validation requiring
-separate authorization. P6.1 is closed under D259. The accepted Development
+**D260 plan; D262 authorizes T001 only.** P7-T001 is active as a documentation
+contract. T002–T007 and hosted validation require separate authorization.
+The [P7-T001 contract](P7_T001_DISCOVERY_CONTRACT.md) controls this plan where
+it settles an earlier assumption. P6.1 is closed under D259. The accepted Development
 baseline is Backend Version 1, Build 9, 36 migrations, published onboarding
 revision 3, and the loopback Administration Center. [P6.1 acceptance](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#final-development-acceptance-under-d259)
 
@@ -85,8 +86,9 @@ before choosing it. Accuracy of enforcement takes precedence over caches.
   Sign opaque cursors and bind them to the authenticated viewer, filter and
   policy revisions, eligible scope and expiry. Revalidate candidates on each
   page. If the request scope or policy changes, restart paging rather than
-  continuing with stale visibility. Exact weights and exposure rules await
-  approval. No compatibility or relationship outcome guarantee.
+  continuing with stale visibility. D262 fixes the initial weights and the
+  T001 contract specifies component normalization and missing-data behavior.
+  No compatibility or relationship outcome guarantee.
 - **Privileges and recovery.** Grant execution on approved narrow member
   operations only. Keep direct protected relation reads denied to member and
   staff runtimes. Reuse the signed staff dispatcher and transactional audit.
@@ -180,7 +182,7 @@ expose private data or widen D258 staff identity access.
 | --- | --- |
 | OD-015 and OD-016 | Confirm paging-level distance bands, small-cohort suppression, abuse bounds, lifecycle precedence, travel rules and catalog fallback. Preserve D243 while resolving older manual-location wording. |
 | OD-017 | Approve which profile fields and filter outcomes can be disclosed and how protected identity fields may contribute to reciprocal eligibility without exposure. |
-| OD-035, OD-036 and OD-037 | Approve the initial ranking and fairness contract, missing-data behavior, allowed tier filters and saved-filter downgrade semantics. Keep advanced scoring and standalone interaction counters in their approved phases. |
+| OD-035, OD-036 and OD-037 | D262 approves initial ranking weights and T001 defines missing-data and fairness criteria. Validate them in later tasks. Advanced compatibility scoring and standalone interaction counters remain in their assigned phases. |
 | OD-019, OD-021, D084 and D061 | Set the verification contract and separate readiness gates for real-user and geographic activation. Local synthetic evidence does not authorize provider or market operation. |
 | OD-048 and OD-049 | Approve operational ranges, publication authority, test thresholds, evidence owners and rollback criteria. Keep production capacity tests in their applicable later phases under D221. |
 

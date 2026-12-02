@@ -269,6 +269,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P6 Group C planning](P6_GROUP_C_PLAN.md)
 - [Registered P6.1 Dynamic Onboarding Management roadmap](P6_1_DYNAMIC_ONBOARDING_PLAN.md)
 - [Proposed P7 discovery implementation plan](P7_DISCOVERY_IMPLEMENTATION_PLAN.md)
+- [P7-T001 eligibility, geography and privacy contract](P7_T001_DISCOVERY_CONTRACT.md) · [active task](Tasks/In%20Progress/P7-T001.md)
 - [Administration Center Foundation task group](Tasks/P6.1-T000.md) and [T000 independent review and rollout record](P6_1_ADMINISTRATION_FOUNDATION_ROLLOUT.md)
 - [P4-T006 task record](Tasks/Completed/P4-T006.md)
 - [Configurable registration and durable sessions](P4_CONFIGURABLE_REGISTRATION_AND_DURABLE_SESSIONS.md)
