@@ -42,6 +42,9 @@ internal object DiscoveryStyle {
     val portraitSwipeLimit = 96.dp
     val badgeVerticalInset = 3.dp
     val verificationBadgeSize = 24.dp
+    val verificationLabelIconSize = 18.dp
+    val profileChipVerticalInset = 6.dp
+    val profileDetailIconSize = 20.dp
     val portraitInk = Color(0xFF1D1320)
     val onPortrait = Color(0xFFFFFAFC)
     val inactivePhotoDot = onPortrait.copy(alpha = 0.52f)

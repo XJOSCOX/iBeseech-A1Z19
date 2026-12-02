@@ -93,6 +93,7 @@ import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import com.ibeseech.app.feature.entry.profileMediaCache
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -123,6 +124,7 @@ class EntryAuthUiTest {
         val portraitPhotoReads = AtomicInteger()
         val discoveryCapabilityReads = AtomicInteger()
         val discoveryFeedReads = AtomicInteger()
+        val discoveryVideoRequests = AtomicInteger()
         val pauseForegroundCheck = AtomicBoolean(false)
         val allowForegroundCheck = CountDownLatch(1)
         val photosReady = AtomicBoolean(false)
@@ -193,10 +195,18 @@ class EntryAuthUiTest {
                             id = "synthetic-discover-sam",
                             firstName = "Sam",
                             age = 29,
-                            media = listOf(DiscoveryMedia("photo-a", "photo"), DiscoveryMedia("photo-b", "photo")),
+                            media =
+                                listOf(
+                                    DiscoveryMedia("photo-a", "photo"),
+                                    DiscoveryMedia("photo-b", "photo"),
+                                    DiscoveryMedia("video-a", "video"),
+                                ),
+                            location = "Austin, Texas",
+                            distanceWithinMiles = 5,
                             aboutMe = "Synthetic profile details",
                             lookingFor = "long_term",
                             interests = "music",
+                            lifestyle = JsonObject(mapOf("height" to JsonPrimitive("178 cm"), "smoking" to JsonPrimitive("never_smoke"))),
                         ),
                         DiscoveryProfile(
                             id = "synthetic-discover-riley",
@@ -224,7 +234,7 @@ class EntryAuthUiTest {
                                 "enabled",
                                 emptyList(),
                                 DiscoveryPaging(10, 20),
-                                DiscoveryProfileOrder(listOf("nameAge", "media", "lookingFor", "aboutMe", "interests")),
+                                DiscoveryProfileOrder(listOf("nameAge", "media", "lookingFor", "aboutMe", "interests", "lifestyle")),
                                 DiscoveryLocationLimits(emptyMap()),
                                 emptyMap(),
                                 DiscoveryDistance(listOf(5, 10, 25)),
@@ -261,6 +271,17 @@ class EntryAuthUiTest {
                     } finally {
                         bitmap.recycle()
                     }
+                }
+
+                override fun discoveryMediaGrant(
+                    access: String,
+                    memberId: String,
+                    mediaId: String,
+                    selectedSlot: Int?,
+                ): Nothing {
+                    check(memberId == "synthetic-discover-sam" && mediaId == "video-a")
+                    discoveryVideoRequests.incrementAndGet()
+                    throw AuthException(AuthFailure.Unavailable)
                 }
 
                 private val fields =
@@ -580,9 +601,21 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
         compose.onNodeWithText("Sam, 29").assertExists()
         compose.onNodeWithText("Photo unverified").assertExists()
+        compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
+        compose.onNodeWithContentDescription("Dating location").assertExists()
+        compose.onNodeWithText("Austin, Texas").assertExists()
+        compose.onNodeWithContentDescription("Approximate distance").assertExists()
         compose.onNodeWithText("Synthetic profile details").performScrollTo().assertExists()
         compose.onNodeWithText("Looking for").performScrollTo().assertExists()
         compose.onNodeWithText("Interests and hobbies").performScrollTo().assertExists()
+        compose.onNodeWithText("178 cm").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Height").assertExists()
+        compose.onNodeWithContentDescription("Smoking habits").assertExists()
+        compose.onNodeWithText("Height").assertDoesNotExist()
+        compose.onNodeWithText("View profile").assertDoesNotExist()
+        assertEquals(0, discoveryVideoRequests.get())
+        compose.onNodeWithText("Profile video").performScrollTo().performClick()
+        compose.waitUntil(10_000) { discoveryVideoRequests.get() == 1 }
         val gallery = compose.onNodeWithTag("discovery-photo-gallery")
         gallery.performScrollTo()
         compose.waitUntil(10_000) { portraitPhotoReads.get() == 2 }
@@ -591,6 +624,7 @@ class EntryAuthUiTest {
         compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
         gallery.performTouchInput { click(center) }
         compose.onNodeWithTag("discovery-photo-viewer").assertExists()
+        compose.onNodeWithText("Back").assertExists()
         compose.onNodeWithTag("discovery-expanded-photo").assertExists()
         compose.onNodeWithTag("discovery-photo-viewer-gallery").performTouchInput { swipeRight() }
         compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
@@ -623,13 +657,10 @@ class EntryAuthUiTest {
         gallery.performTouchInput { swipeRight() }
         compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
         assertEquals(2, portraitPhotoReads.get())
-        compose.onNodeWithText("View profile").performScrollTo().performClick()
-        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-back") }
-        compose.onNodeWithText("Synthetic profile details").assertExists()
-        tap("discovery-back")
         compose.onNodeWithText("Next profile").performScrollTo().performClick()
         compose.onNodeWithText("Riley, 31").assertExists()
         compose.onNodeWithText("Photo Verified").assertExists()
+        compose.onNodeWithTag("discovery-photo-verified-icon").assertExists()
         compose.onNodeWithContentDescription("Photo and identity verified").assertDoesNotExist()
         compose.onNodeWithText("iBeseech").assertExists()
         tap("discovery-open-settings")
@@ -643,6 +674,13 @@ class EntryAuthUiTest {
             compose.hasEntryNode("discovery-search") && discoveryFeedReads.get() >= 2
         }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+        compose.onNodeWithText("Sam, 29").performScrollTo().performClick()
+        tap("discovery-detail-photo", scroll = true)
+        compose.onNodeWithTag("discovery-photo-viewer").assertExists()
+        pressBack()
+        compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-back").assertExists()
+        tap("discovery-back")
         tap("discovery-back")
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
         for (tab in listOf("Events", "Likes", "Chat")) {

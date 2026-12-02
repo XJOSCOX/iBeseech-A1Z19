@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.widget.MediaController
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -12,6 +13,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -21,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -29,15 +33,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -45,8 +50,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationDivider
 import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
@@ -61,6 +69,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
@@ -606,27 +615,11 @@ internal fun DiscoveryScreen(
                     if (field in listOf("lookingFor", "interests", "lifestyle")) DiscoveryProfileSection(shown, field)
                 }
                 DiscoveryCommonGround(shown)
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        FoundationTextButton(
-                            stringResource(R.string.discovery_view_profile),
-                            { scope.launch { openDetail(shown) } },
-                            enabled = !busy,
-                        )
-                    }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                        if (canAdvance) {
-                            val action = if (cardIndex + 1 < count) R.string.discovery_next else R.string.discovery_more
-                            PrimaryButton(
-                                stringResource(action),
-                                ::advance,
-                                enabled = !busy,
-                            )
-                        }
+                DiscoveryProfileVideo(shown, sessions, sessionId, selectedSlot)
+                if (canAdvance) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        val action = if (cardIndex + 1 < count) R.string.discovery_next else R.string.discovery_more
+                        PrimaryButton(stringResource(action), ::advance, enabled = !busy)
                     }
                 }
             }
@@ -1014,8 +1007,7 @@ private fun DiscoveryProfileCard(
                     }
 
                     "location" -> {
-                        person.location?.let { Text(it) }
-                        person.distanceWithinMiles?.let { Text(discoveryDistanceLabel(it, kilometres)) }
+                        DiscoveryLocationValues(person, kilometres)
                     }
 
                     else -> {
@@ -1036,31 +1028,119 @@ private fun DiscoveryProfileSection(
     when (field) {
         "lookingFor" -> {
             person.lookingFor?.takeIf(String::isNotBlank)?.let {
-                DiscoveryProfileText(R.string.discovery_looking, discoveryChoiceList(it))
+                DiscoveryProfilePanel(R.string.discovery_looking) { DiscoveryProfileChips(it.split(',')) }
             }
         }
 
         "aboutMe" -> {
             person.aboutMe?.takeIf(String::isNotBlank)?.let {
-                DiscoveryProfileText(R.string.discovery_about, it)
+                DiscoveryProfilePanel(R.string.discovery_about) {
+                    Text(it, style = MaterialTheme.typography.bodyLarge)
+                }
             }
         }
 
         "interests" -> {
             person.interests?.takeIf(String::isNotBlank)?.let {
-                DiscoveryProfileText(R.string.onboarding_interests, discoveryChoiceList(it))
+                DiscoveryProfilePanel(R.string.onboarding_interests) { DiscoveryProfileChips(it.split(',')) }
             }
         }
 
         "lifestyle" -> {
-            if (person.recentlyActive) Text(stringResource(R.string.discovery_profile_recently_active))
-            person.lifestyle.forEach { (key, value) ->
-                val label = onboardingFieldLabels[key]?.let { stringResource(it) } ?: key
-                val raw = value.jsonPrimitive.content
-                val text = if (key in onboardingChoiceFieldKeys) discoveryChoiceList(raw) else raw
-                Text("$label: $text")
+            val fields =
+                person.lifestyle.mapNotNull { (key, value) ->
+                    (value as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)?.let { key to it }
+                }
+            if (person.recentlyActive || fields.isNotEmpty()) {
+                DiscoveryProfilePanel {
+                    if (person.recentlyActive) {
+                        Text(
+                            stringResource(R.string.discovery_profile_recently_active),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    fields.forEachIndexed { index, (key, raw) ->
+                        if (index > 0 || person.recentlyActive) FoundationDivider()
+                        val label = onboardingFieldLabels[key]?.let { stringResource(it) } ?: key
+                        val text = if (key in onboardingChoiceFieldKeys) discoveryChoiceList(raw) else raw
+                        val icon = discoveryProfileIcon(key)
+                        if (icon != null) {
+                            DiscoveryIconValue(icon, label, text)
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                                Text(
+                                    label,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                                Text(text, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+private fun discoveryProfileIcon(field: String): Int? =
+    when (field) {
+        "height" -> R.drawable.discovery_attribute_height
+        "smoking" -> R.drawable.discovery_attribute_smoking
+        "drinking" -> R.drawable.discovery_attribute_drink
+        "cannabis" -> R.drawable.discovery_attribute_cannabis
+        "educationLevel", "school" -> R.drawable.discovery_attribute_education
+        "occupation", "occupationCategory" -> R.drawable.discovery_attribute_work
+        "languages" -> R.drawable.discovery_attribute_language
+        "fitness" -> R.drawable.discovery_attribute_fitness
+        "pets" -> R.drawable.discovery_attribute_pets
+        "diet" -> R.drawable.discovery_attribute_diet
+        "zodiac" -> R.drawable.discovery_attribute_zodiac
+        "religion" -> R.drawable.discovery_attribute_faith
+        "children", "familyPlans" -> R.drawable.discovery_attribute_family
+        "relationshipStructure", "loveLanguage" -> R.drawable.member_nav_likes_inactive
+        "communicationStyle" -> R.drawable.member_nav_chats_inactive
+        "personalityType" -> R.drawable.member_nav_profile_inactive
+        else -> null
+    }
+
+@Composable
+internal fun DiscoveryLocationValues(
+    person: DiscoveryProfile,
+    kilometres: Boolean,
+) {
+    val city = person.location?.takeIf(String::isNotBlank)
+    val distance = person.distanceWithinMiles
+    if (city == null && distance == null) return
+
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.gap),
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
+        if (city != null) DiscoveryIconValue(R.drawable.discovery_attribute_location, stringResource(R.string.dating_location_title), city)
+        if (distance != null) {
+            DiscoveryIconValue(
+                R.drawable.discovery_attribute_distance,
+                stringResource(R.string.profile_privacy_approximate_distance),
+                discoveryDistanceLabel(distance, kilometres),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryIconValue(
+    icon: Int,
+    description: String,
+    value: String,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(icon), description, Modifier.size(DiscoveryStyle.profileDetailIconSize))
+        Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -1068,13 +1148,53 @@ private fun DiscoveryProfileSection(
 private fun discoveryChoiceList(value: String): String = value.split(',').map { onboardingChoiceLabel(it.trim()) }.joinToString(", ")
 
 @Composable
-private fun DiscoveryProfileText(
-    title: Int,
-    body: String,
+private fun DiscoveryProfilePanel(
+    title: Int? = null,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-        Text(body)
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = DesignTokens.shapes.large,
+        color = colors.surfaceContainerLow,
+        border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
+    ) {
+        Column(
+            Modifier.padding(DesignTokens.gap),
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        ) {
+            if (title != null) {
+                Text(
+                    stringResource(title),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryProfileChips(values: List<String>) {
+    val colors = MaterialTheme.colorScheme
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
+        values.map(String::trim).filter(String::isNotEmpty).distinct().forEach { value ->
+            Surface(
+                shape = DesignTokens.shapes.large,
+                color = colors.secondaryContainer,
+                contentColor = colors.onSecondaryContainer,
+            ) {
+                Text(
+                    onboardingChoiceLabel(value),
+                    Modifier.padding(horizontal = DesignTokens.gap, vertical = DiscoveryStyle.profileChipVerticalInset),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
     }
 }
 
@@ -1086,7 +1206,7 @@ private fun DiscoveryCommonGround(person: DiscoveryProfile) {
                 runCatching { value.jsonArray.map { it.jsonPrimitive.content } }.getOrDefault(emptyList())
             }.distinct()
     if (shared.isNotEmpty()) {
-        DiscoveryProfileText(R.string.discovery_common_ground, discoveryChoiceList(shared.joinToString(",")))
+        DiscoveryProfilePanel(R.string.discovery_common_ground) { DiscoveryProfileChips(shared) }
     }
 }
 
@@ -1099,13 +1219,22 @@ private fun DiscoveryCardMedia(
 ) {
     val photos = person.media.filter { it.kind == "photo" }
     var photoIndex by remember(person.id, photos) { mutableStateOf(0) }
+    var openPhotoIndex by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf<Int?>(null) }
+    val photoCache = remember(person.id, photos, sessionId, selectedSlot) { DiscoveryPortraitPhotos() }
     photos.getOrNull(photoIndex)?.let { photo ->
-        val bitmap = discoveryPhotoState(sessions, sessionId, person.id, photo.id, selectedSlot).bitmap
+        val bitmap = discoveryPhotoState(sessions, sessionId, person.id, photo.id, selectedSlot, portraitPhotos = photoCache).bitmap
         bitmap?.let {
+            val openLabel = stringResource(R.string.discovery_open_photo)
             Image(
                 it.asImageBitmap(),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth().heightIn(max = DiscoveryStyle.photoMaxHeight),
+                contentDescription = stringResource(R.string.profile_media_photo),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = DiscoveryStyle.photoMaxHeight)
+                        .clip(DesignTokens.shapes.large)
+                        .clickable(onClickLabel = openLabel) { openPhotoIndex = photoIndex }
+                        .testTag("discovery-detail-photo"),
                 contentScale = ContentScale.Crop,
             )
         }
@@ -1115,26 +1244,62 @@ private fun DiscoveryCardMedia(
             })
         }
     }
-    person.media.firstOrNull { it.kind == "video" }?.let { video ->
-        val grant by produceState<DiscoveryPhotoGrant?>(null, person.id, video.id, selectedSlot) {
-            value =
-                runCatching {
-                    withContext(Dispatchers.IO) {
-                        sessions.discoveryMediaGrant(sessionId, person.id, video.id, selectedSlot)
-                    }
-                }.getOrNull()
-        }
-        grant?.let { authorized ->
-            AndroidView(
-                factory = { context ->
-                    VideoView(context).apply {
-                        setMediaController(MediaController(context))
-                        setVideoURI(Uri.parse(authorized.url))
+    openPhotoIndex?.let { index ->
+        DiscoveryPhotoViewer(photos, index, sessions, sessionId, person.id, selectedSlot, photoCache) { openPhotoIndex = null }
+    }
+    DiscoveryProfileVideo(person, sessions, sessionId, selectedSlot)
+}
+
+@Composable
+private fun DiscoveryProfileVideo(
+    person: DiscoveryProfile,
+    sessions: EntrySessions,
+    sessionId: String,
+    selectedSlot: Int?,
+) {
+    val video = person.media.firstOrNull { it.kind == "video" } ?: return
+    val scope = key(person.id, video.id, sessionId, selectedSlot) { rememberCoroutineScope() }
+    var grant by remember(person.id, video.id, sessionId, selectedSlot) { mutableStateOf<DiscoveryPhotoGrant?>(null) }
+    var requesting by remember(person.id, video.id, sessionId, selectedSlot) { mutableStateOf(false) }
+    var failed by remember(person.id, video.id, sessionId, selectedSlot) { mutableStateOf(false) }
+    if (grant == null) {
+        DiscoveryProfilePanel {
+            if (failed) Text(stringResource(R.string.auth_unavailable))
+            FoundationTextButton(
+                stringResource(if (failed) R.string.auth_retry else R.string.profile_media_video_label),
+                {
+                    if (!requesting) {
+                        requesting = true
+                        scope.launch {
+                            try {
+                                grant =
+                                    withContext(Dispatchers.IO) {
+                                        sessions.discoveryMediaGrant(sessionId, person.id, video.id, selectedSlot)
+                                    }
+                                failed = false
+                            } catch (_: AuthException) {
+                                failed = true
+                            } finally {
+                                requesting = false
+                            }
+                        }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().heightIn(min = DiscoveryStyle.videoMinHeight, max = DiscoveryStyle.videoMaxHeight),
-                onRelease = { it.stopPlayback() },
+                enabled = !requesting,
             )
         }
+        return
     }
+    val authorized = checkNotNull(grant)
+    AndroidView(
+        factory = { context ->
+            VideoView(context).apply {
+                setMediaController(MediaController(context))
+                setOnPreparedListener { start() }
+                setVideoURI(Uri.parse(authorized.url))
+            }
+        },
+        modifier = Modifier.fillMaxWidth().heightIn(min = DiscoveryStyle.videoMinHeight, max = DiscoveryStyle.videoMaxHeight),
+        onRelease = { it.stopPlayback() },
+    )
 }

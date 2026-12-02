@@ -173,7 +173,7 @@ internal fun DiscoveryPortrait(
 }
 
 @Composable
-private fun DiscoveryPhotoViewer(
+internal fun DiscoveryPhotoViewer(
     photos: List<DiscoveryMedia>,
     initialPage: Int,
     sessions: EntrySessions,
@@ -191,12 +191,26 @@ private fun DiscoveryPhotoViewer(
             contentColor = DiscoveryStyle.onPortrait,
         ) {
             Column(Modifier.systemBarsPadding()) {
-                Box(Modifier.fillMaxWidth().padding(horizontal = DesignTokens.gap)) {
-                    TextButton(onClick = onClose, modifier = Modifier.testTag("discovery-photo-viewer-close")) {
-                        Text(stringResource(R.string.discovery_done), color = DiscoveryStyle.onPortrait)
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = DesignTokens.compact),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(
+                        onClick = onClose,
+                        modifier = Modifier.testTag("discovery-photo-viewer-close"),
+                        colors = ButtonDefaults.textButtonColors(contentColor = DiscoveryStyle.onPortrait),
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(painterResource(R.drawable.entry_arrow_back), null, Modifier.size(DesignTokens.iconSize))
+                            Text(stringResource(R.string.entry_back))
+                        }
                     }
                     if (photos.size > 1) {
-                        DiscoveryPhotoDots(pager.currentPage, photos.size, Modifier.align(Alignment.CenterEnd))
+                        DiscoveryPhotoDots(pager.currentPage, photos.size)
                     }
                 }
                 HorizontalPager(
@@ -313,14 +327,32 @@ private fun DiscoveryPortraitSummary(
                 tint = DiscoveryStyle.onPortrait,
             )
         } else {
-            Text(
-                stringResource(if (person.photoVerified) R.string.discovery_photo_verified else R.string.discovery_photo_unverified),
+            Row(
                 Modifier.background(DiscoveryStyle.portraitControl, CircleShape).padding(
                     horizontal = DesignTokens.compact,
                     vertical = DiscoveryStyle.badgeVerticalInset,
                 ),
-                style = MaterialTheme.typography.labelMedium,
-            )
+                horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val icon =
+                    if (person.photoVerified) {
+                        R.drawable.discovery_verification_scalloped
+                    } else {
+                        R.drawable.discovery_verification_scalloped_unverified
+                    }
+                Icon(
+                    painterResource(icon),
+                    contentDescription = null,
+                    modifier =
+                        Modifier
+                            .size(DiscoveryStyle.verificationLabelIconSize)
+                            .testTag(if (person.photoVerified) "discovery-photo-verified-icon" else "discovery-photo-unverified-icon"),
+                    tint = DiscoveryStyle.onPortrait,
+                )
+                val label = if (person.photoVerified) R.string.discovery_photo_verified else R.string.discovery_photo_unverified
+                Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+            }
         }
         Text(
             "${person.firstName}, ${person.age}",
@@ -328,13 +360,6 @@ private fun DiscoveryPortraitSummary(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        val place =
-            listOfNotNull(
-                person.location,
-                person.distanceWithinMiles?.let { discoveryDistanceLabel(it, kilometres) },
-            )
-        if (place.isNotEmpty()) {
-            Text(place.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
+        DiscoveryLocationValues(person, kilometres)
     }
 }
