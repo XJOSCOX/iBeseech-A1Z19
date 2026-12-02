@@ -3,6 +3,7 @@ package com.ibeseech.app.feature.entry
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -190,7 +191,12 @@ internal fun DiscoveryPhotoViewer(
 ) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setDimAmount(DiscoveryStyle.photoViewerDimAmount) }
+        SideEffect {
+            window?.apply {
+                addFlags(FLAG_DIM_BEHIND)
+                setDimAmount(DiscoveryStyle.photoViewerDimAmount)
+            }
+        }
         val pager = rememberPagerState(initialPage = initialPage) { photos.size }
         val position = stringResource(R.string.profile_media_slide_position, pager.currentPage + 1, photos.size)
         HorizontalPager(
