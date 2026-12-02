@@ -1,14 +1,11 @@
 'use client';
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { DirectoryFilters } from './directory-filters';
+import {
+  WorkspaceTabs,
+  WorkspaceTabPanel,
+} from '@/components/ui/workspace-tabs';
 import { Button, Checkbox, Select, TextInput } from '@/components/ui/controls';
 import { staffRequest } from '@/features/access/client';
 import {
@@ -183,32 +180,6 @@ function StaffWorkspaceHeader<View extends string>({
   onSelect: (view: View) => void;
   action?: ReactNode;
 }) {
-  function navigateTabs(event: KeyboardEvent<HTMLDivElement>) {
-    const index = views.indexOf(tab);
-    let target: number;
-    switch (event.key) {
-      case 'Home':
-        target = 0;
-        break;
-      case 'End':
-        target = views.length - 1;
-        break;
-      case 'ArrowLeft':
-        target = (index + views.length - 1) % views.length;
-        break;
-      case 'ArrowRight':
-        target = (index + 1) % views.length;
-        break;
-      default:
-        return;
-    }
-    const view = views[target];
-    if (!view) return;
-    event.preventDefault();
-    onSelect(view);
-    document.getElementById(tabsId + '-' + view)?.focus();
-  }
-
   return (
     <div className="card staff-workspace">
       <header className="overview-intro staff-workspace-heading">
@@ -219,52 +190,14 @@ function StaffWorkspaceHeader<View extends string>({
         {action}
       </header>
       {views.length > 1 && (
-        <div
-          className="staff-workspace-tabs"
-          role="tablist"
-          aria-label={title + ' views'}
-          onKeyDown={navigateTabs}
-        >
-          {views.map((view) => (
-            <button
-              key={view}
-              type="button"
-              id={tabsId + '-' + view}
-              role="tab"
-              aria-selected={tab === view}
-              aria-controls={tabsId + '-' + view + '-panel'}
-              tabIndex={tab === view ? 0 : -1}
-              onClick={() => onSelect(view)}
-            >
-              {view}
-            </button>
-          ))}
-        </div>
+        <WorkspaceTabs
+          label={title + ' views'}
+          tabsId={tabsId}
+          views={views}
+          tab={tab}
+          onSelect={onSelect}
+        />
       )}
-    </div>
-  );
-}
-
-function StaffWorkspacePanel({
-  tabsId,
-  view,
-  active,
-  children,
-}: {
-  tabsId: string;
-  view: string;
-  active: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      id={tabsId + '-' + view + '-panel'}
-      aria-labelledby={tabsId + '-' + view}
-      role="tabpanel"
-      hidden={!active}
-      tabIndex={0}
-    >
-      {children}
     </div>
   );
 }
@@ -347,7 +280,7 @@ export function StaffAdministration({
         tab={tab}
         onSelect={switchView}
       />
-      <StaffWorkspacePanel
+      <WorkspaceTabPanel
         tabsId={tabsId}
         view="Directory"
         active={tab === 'Directory'}
@@ -737,8 +670,8 @@ export function StaffAdministration({
             </Status>
           </div>
         )}
-      </StaffWorkspacePanel>
-      <StaffWorkspacePanel
+      </WorkspaceTabPanel>
+      <WorkspaceTabPanel
         tabsId={tabsId}
         view="Permissions"
         active={tab === 'Permissions'}
@@ -777,7 +710,7 @@ export function StaffAdministration({
             </Status>
           </div>
         )}
-      </StaffWorkspacePanel>
+      </WorkspaceTabPanel>
     </>
   );
 }
@@ -975,14 +908,14 @@ export function StaffInvitations({
       />
       {founder ? (
         <>
-          <StaffWorkspacePanel
+          <WorkspaceTabPanel
             tabsId={tabsId}
             view="History"
             active={view === 'History'}
           >
             {view === 'History' && history}
-          </StaffWorkspacePanel>
-          <StaffWorkspacePanel
+          </WorkspaceTabPanel>
+          <WorkspaceTabPanel
             tabsId={tabsId}
             view="Applications"
             active={view === 'Applications'}
@@ -997,14 +930,14 @@ export function StaffInvitations({
                 }}
               />
             )}
-          </StaffWorkspacePanel>
-          <StaffWorkspacePanel
+          </WorkspaceTabPanel>
+          <WorkspaceTabPanel
             tabsId={tabsId}
             view="Capacity"
             active={view === 'Capacity'}
           >
             {view === 'Capacity' && <StaffCapacitySettings />}
-          </StaffWorkspacePanel>
+          </WorkspaceTabPanel>
         </>
       ) : (
         history

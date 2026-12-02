@@ -3588,6 +3588,8 @@ test(
               await page
                 .getByRole('heading', { name: 'Published revision 1' })
                 .waitFor();
+              const show = (name) =>
+                page.getByRole('tab', { name, exact: true }).click();
               const noDraft = page.getByText('No saved draft', { exact: true });
               await noDraft.waitFor();
               assert.equal(
@@ -3596,15 +3598,18 @@ test(
                   .count(),
                 0,
               );
+              await show('Review and publish');
               await page
                 .getByRole('button', { name: 'Preview changes' })
                 .click();
               await page
                 .getByText('No setting changes.', { exact: true })
                 .waitFor();
+              await show('History');
               await page
                 .getByText('Verified P6 baseline', { exact: false })
                 .waitFor();
+              await show('Review and publish');
               assert.doesNotMatch(
                 await page.getByRole('main').innerText(),
                 /\b(?:null|undefined|NaN)\b/,
@@ -3616,17 +3621,33 @@ test(
                   .isEnabled(),
                 false,
               );
+              await show('About');
               await page
-                .getByText('Occupation Optional', { exact: true })
+                .getByRole('searchbox', { name: 'Search questions' })
+                .fill('occupation');
+              const question = page
+                .getByRole('tabpanel', { name: 'About' })
+                .locator('.onboarding-field');
+              assert.equal(await question.count(), 1);
+              await question
+                .getByRole('button', { name: 'Occupation settings' })
                 .click();
+              await question
+                .getByRole('spinbutton', { name: 'Maximum characters' })
+                .waitFor();
               await page
                 .getByLabel('Occupation requirement')
                 .selectOption('required');
+              await show('Preferences');
               await page.getByLabel('Default (mi)').fill('32');
+              await show('Review and publish');
               await page
                 .getByRole('button', { name: 'Preview changes' })
                 .click();
-              await page.getByRole('status').getByText('Dating').waitFor();
+              await page
+                .getByText('Dating radius · Default (mi)', { exact: true })
+                .waitFor();
+              await show('Preferences');
               await page.getByLabel('Default (mi)').fill('35');
               await page.getByRole('button', { name: 'Save draft' }).click();
               await page.getByText('Draft saved.', { exact: true }).waitFor();
@@ -3640,6 +3661,7 @@ test(
               await page
                 .getByText('Draft 1 is based on revision 1.', { exact: true })
                 .waitFor();
+              await show('Preferences');
               assert.equal(
                 await page.getByLabel('Default (mi)').inputValue(),
                 '35',
@@ -3649,6 +3671,7 @@ test(
               await page
                 .getByText('Draft 2 is based on revision 1.', { exact: true })
                 .waitFor();
+              await show('Review and publish');
               await page
                 .getByRole('button', { name: 'Preview changes' })
                 .click();
@@ -3665,10 +3688,12 @@ test(
                 .getByRole('heading', { name: 'Published revision 2' })
                 .waitFor();
               await noDraft.waitFor();
+              await show('Preferences');
               assert.equal(
                 await page.getByLabel('Default (mi)').inputValue(),
                 '40',
               );
+              await show('History');
               await page
                 .getByRole('button', { name: 'Preview rollback' })
                 .click();
@@ -3683,10 +3708,12 @@ test(
                 .getByRole('heading', { name: 'Published revision 3' })
                 .waitFor();
               await noDraft.waitFor();
+              await show('Preferences');
               assert.equal(
                 await page.getByLabel('Default (mi)').inputValue(),
                 '25',
               );
+              await show('History');
               await page
                 .getByText('Restored revision 1', { exact: true })
                 .waitFor();
@@ -3756,6 +3783,7 @@ test(
               await page
                 .getByRole('heading', { name: 'Published revision 3' })
                 .waitFor();
+              await page.getByRole('tab', { name: 'Preferences' }).click();
               await page.getByLabel('Default (mi)').fill('40');
               await page.getByRole('button', { name: 'Save draft' }).click();
               await page.getByText('Draft saved.', { exact: true }).waitFor();
@@ -3763,6 +3791,9 @@ test(
               await page
                 .getByText('Draft 1 is based on revision 3.', { exact: true })
                 .waitFor();
+              await page
+                .getByRole('tab', { name: 'Review and publish' })
+                .click();
               await page
                 .getByRole('button', { name: 'Preview changes' })
                 .click();
@@ -3785,6 +3816,7 @@ test(
                  WHERE c.staff_id=$1 AND c.revoked_at IS NULL ORDER BY s.last_activity DESC LIMIT 1`,
                 [founder.id],
               );
+              await page.getByRole('tab', { name: 'Preferences' }).click();
               await page.getByLabel('Default (mi)').fill('45');
               const renewal = page.getByRole('dialog', { name: 'Renew MFA' });
               await page

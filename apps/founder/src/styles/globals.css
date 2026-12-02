@@ -234,14 +234,14 @@
   justify-content: space-between;
   gap: var(--space-4);
 }
-.staff-workspace-tabs {
+.workspace-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
   padding: var(--space-2) clamp(var(--space-2), 2vw, var(--space-4));
   border-block-start: 1px solid var(--line);
 }
-.staff-workspace-tabs button {
+.workspace-tabs button {
   min-height: var(--control);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-small);
@@ -249,11 +249,11 @@
   font-size: 0.875rem;
   font-weight: 680;
 }
-.staff-workspace-tabs button:hover {
+.workspace-tabs button:hover {
   background: var(--raised);
   color: var(--accent-text);
 }
-.staff-workspace-tabs button[aria-selected='true'] {
+.workspace-tabs button[aria-selected='true'] {
   background: var(--secondary);
   color: var(--accent-text);
 }
@@ -1463,22 +1463,53 @@ thead {
 .onboarding-editor {
   min-inline-size: 0;
 }
-.onboarding-section-links {
+.onboarding-version-heading,
+.onboarding-version-title,
+.onboarding-version-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  padding-block: var(--space-2);
+  align-items: center;
+  gap: var(--space-2);
 }
-.onboarding-section-links a {
-  color: var(--accent-text);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.onboarding-version-heading {
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
 }
-.onboarding-admin h2[id] {
-  scroll-margin-top: 5rem;
+.onboarding-version-title h2 {
+  font-size: 1.2rem;
+  font-weight: 680;
 }
-.onboarding-admin .admin-card-title + .onboarding-field {
-  margin-block-start: var(--space-3);
+.onboarding-version-heading p {
+  margin-block-start: var(--space-1);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.onboarding-feedback:not(:empty) {
+  margin: 0 var(--space-5) var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+.onboarding-feedback ul {
+  list-style: disc;
+  padding-inline-start: var(--space-5);
+}
+.onboarding-question-search {
+  position: relative;
+  width: min(100%, 18rem);
+}
+.onboarding-question-search svg {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-3);
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.onboarding-question-search .field {
+  padding-inline-start: var(--space-8);
 }
 .settings-theme-help {
   color: var(--muted);
@@ -1486,16 +1517,86 @@ thead {
 }
 .onboarding-field {
   border-block-end: 1px solid var(--line);
-  padding-block: var(--space-3);
 }
-.onboarding-field summary {
-  cursor: pointer;
+.onboarding-field:last-child {
+  border-block-end: 0;
+}
+.onboarding-question-row,
+.onboarding-setting-row {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3rem;
+  padding-block: var(--space-2);
+}
+.onboarding-question-row {
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 10rem) auto;
+}
+.onboarding-setting-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 12rem);
+  border-block-end: 1px solid var(--line);
+}
+.onboarding-setting-row > :last-child {
+  min-inline-size: 0;
+}
+.onboarding-setting-row > .admin-actions {
+  justify-content: flex-end;
+}
+.onboarding-question-row .field,
+.onboarding-setting-row .field,
+.onboarding-question-row .onboarding-question-disclosure {
+  min-height: 2.25rem;
+}
+.onboarding-question-row .onboarding-question-disclosure {
+  padding: 0 var(--space-2);
+}
+.onboarding-question-disclosure[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.onboarding-question-name {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
-.onboarding-field summary span {
-  color: var(--muted);
-  font-weight: 400;
-  margin-inline-start: var(--space-2);
+.onboarding-field-content {
+  margin-block-end: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+}
+.onboarding-field-content h3,
+.onboarding-media-group h3 {
+  margin-block: var(--space-3) var(--space-1);
+}
+.onboarding-setting-list {
+  margin-block-end: var(--space-3);
+}
+@media (max-width: 420px) {
+  .onboarding-question-row {
+    grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 7.25rem) auto;
+    gap: var(--space-2);
+  }
+  .onboarding-setting-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 7rem);
+    gap: var(--space-2);
+  }
+}
+.onboarding-media-group + .onboarding-media-group {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: var(--space-2);
+}
+.onboarding-changes {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.onboarding-changes dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin-block-start: var(--space-2);
+}
+.onboarding-changes dd {
+  overflow-wrap: anywhere;
 }
 .onboarding-settings-grid {
   display: grid;

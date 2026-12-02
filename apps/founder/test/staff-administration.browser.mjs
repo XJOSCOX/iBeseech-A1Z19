@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { URL } from 'node:url';
 
 export async function verifyStaffAdministration(
   t,
@@ -391,7 +390,7 @@ export async function verifyAdminScreens(page, origin) {
   for (const [path, title, panel] of [
     ['/audit-logs', 'Audit history', 'Audit events'],
     ['/configuration', 'Registration settings', 'Member capacity'],
-    ['/onboarding', 'Onboarding', 'Questions and prompts'],
+    ['/onboarding', 'Onboarding', 'About questions'],
     ['/account', 'Account and security', 'Active sessions'],
     ['/settings', 'Appearance', 'Display preferences'],
   ]) {
@@ -402,11 +401,17 @@ export async function verifyAdminScreens(page, origin) {
       .waitFor();
     await page.getByRole('heading', { name: panel, exact: true }).waitFor();
     if (path === '/onboarding') {
+      const tabs = page.getByRole('tablist', { name: 'Onboarding sections' });
+      await tabs.getByRole('tab', { name: 'Biography' }).click();
       await page
-        .getByRole('navigation', { name: 'Onboarding sections' })
-        .getByRole('link', { name: 'Dating radius' })
-        .click();
-      assert.equal(new URL(page.url()).hash, '#onboarding-radius');
+        .getByRole('tabpanel', { name: 'Biography' })
+        .getByLabel('Biography requirement')
+        .waitFor();
+      await tabs.getByRole('tab', { name: 'Preferences' }).click();
+      await page
+        .getByRole('tabpanel', { name: 'Preferences' })
+        .getByLabel('Default (mi)')
+        .waitFor();
     }
     assert.ok(
       await page.evaluate(
