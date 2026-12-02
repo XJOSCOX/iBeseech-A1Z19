@@ -120,13 +120,18 @@ internal fun DiscoverySettingsDrawer(
                 enter = slideInHorizontally(tween(DiscoveryStyle.SETTINGS_DRAWER_MILLIS)) { it },
                 exit = slideOutHorizontally(tween(DiscoveryStyle.SETTINGS_DRAWER_MILLIS)) { it },
             ) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+                Surface(
+                    Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
-                    content()
+                    Box(
+                        Modifier.windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                        ),
+                    ) {
+                        content()
+                    }
                 }
             }
         }
