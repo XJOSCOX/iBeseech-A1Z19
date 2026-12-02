@@ -227,7 +227,7 @@ internal fun DiscoveryProfilePanel(
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = DesignTokens.shapes.large,
+        shape = DesignTokens.shapes.medium,
         color = if (highlighted) colors.tertiaryContainer else colors.surfaceContainerLow,
         border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
     ) {
@@ -262,7 +262,7 @@ private fun DiscoveryChipGrid(chips: List<DiscoveryChip>) {
     ) {
         chips.forEach { chip ->
             Surface(
-                shape = DesignTokens.shapes.medium,
+                shape = DesignTokens.shapes.small,
                 color = colors.secondaryContainer,
                 contentColor = colors.onSecondaryContainer,
             ) {
