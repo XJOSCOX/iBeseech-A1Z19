@@ -108,3 +108,25 @@ stale MFA, idle locking before and after reload, and sign-in to recover the
 saved draft. Five targeted API checks passed. Workspace lint passed with the
 pre-existing untracked migration scratch file excluded. Formatting and Git
 whitespace checks passed.
+
+## D257 In-session MFA renewal
+
+The owner requested renewal of expired recent MFA during active work. The
+Administration Center accepts a fresh authenticator code in place. The signed
+backend checks the existing session and workspace lock, applies the shared
+staff factor rate limit, rejects reused codes, and audits success. Renewal
+does not extend the session's absolute lifetime or change its role, scope,
+password, or factor enrollment.
+
+The Build 8 candidate adds migration
+`20261201000900_staff_mfa_renewal` after migration 33. Its SHA-256 is
+`a1ab5a923e1be0aaf9f9471b577d5d6502bb8bda34379d7d17a3e5fec78b0378`.
+The local Founder Center enables the option only when the backend and database
+both support it. The migrations and backend deployment still require
+independent review and separate hosted authorization.
+
+The Founder and API builds, all 37 local browser and database tests, and
+seven targeted API tests passed. The renewal test verified an in-place
+authenticator check, preservation of an unsaved edit, the original session
+expiry, rejection of a reused code, and the separate inactivity lock. The
+staff transport test confirmed that unsigned renewal requests are denied.

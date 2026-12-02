@@ -10,7 +10,11 @@ import {
 } from 'react';
 import { Button, Select, TextInput } from '@/components/ui/controls';
 import { Modal } from '@/components/ui/overlays';
-import { staffRequest, type StaffResponse } from '@/features/access/client';
+import {
+  staffMfaRenewed,
+  staffRequest,
+  type StaffResponse,
+} from '@/features/access/client';
 
 export type Row = Record<string, unknown>;
 export const pageSize = 20;
@@ -48,11 +52,19 @@ export function useAdmin(operation: string, input: Row, revision: number) {
   useEffect(() => {
     if (!operation) return;
     let current = true;
-    void command(operation, JSON.parse(request) as Row).then((result) => {
-      if (current) setResult({ request, operation, revision, result });
-    });
+    let attempt = 0;
+    function load() {
+      const sequence = ++attempt;
+      void command(operation, JSON.parse(request) as Row).then((result) => {
+        if (current && sequence === attempt)
+          setResult({ request, operation, revision, result });
+      });
+    }
+    load();
+    window.addEventListener(staffMfaRenewed, load);
     return () => {
       current = false;
+      window.removeEventListener(staffMfaRenewed, load);
     };
   }, [operation, request, revision]);
   return result?.request === request &&

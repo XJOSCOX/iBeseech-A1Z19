@@ -684,21 +684,6 @@ svg {
   max-width: 38ch;
   font-size: 0.9rem;
 }
-.connection-list {
-  padding-inline: var(--space-5);
-}
-.connection-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-block: var(--space-3);
-  border-bottom: 1px solid var(--line);
-  font-size: 0.87rem;
-}
-.connection-list li:last-child {
-  border: 0;
-}
 .placeholder-details {
   border-top: 1px solid var(--line);
   padding: var(--space-4) var(--space-8);
@@ -1034,51 +1019,144 @@ thead {
   display: none;
 }
 
-.admin-overview-heading {
+.overview-intro {
+  margin-block-end: var(--space-5);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.overview-intro h1 {
+  font-size: clamp(1.9rem, 3vw, 2.75rem);
+  line-height: 1.08;
+  font-weight: 720;
+  letter-spacing: -0.04em;
+}
+
+.overview-intro-content {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
-.admin-auth-note {
-  margin-block: 0 1.2rem;
-}
-
-.workspace-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 0.9rem;
-  margin-block-end: 1.25rem;
-}
-
-.workspace-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.workspace-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.75rem;
-  height: 100%;
-  padding: var(--space-4);
-}
-
-.workspace-card h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
-}
-
-.workspace-card p {
-  margin: 0;
+.overview-health {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
-.workspace-arrow {
-  width: 1rem;
-  height: 1rem;
+.overview-intro p,
+.overview-capacity-heading p {
+  margin-block-start: var(--space-2);
+  color: var(--muted);
+}
+
+.overview-intro .admin-auth-note {
+  margin-block-start: var(--space-4);
+  font-size: 0.875rem;
+}
+
+.overview-statistics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: var(--space-4);
+  margin-block-end: var(--space-5);
+}
+
+.overview-statistic,
+.overview-capacity {
+  padding: var(--space-5);
+}
+
+.overview-statistic dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 680;
+  line-height: 1.2;
+}
+
+.overview-statistic dd {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: var(--space-4);
+}
+
+.overview-statistic strong {
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.overview-statistic dd span,
+.overview-capacity-totals {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.overview-capacity-heading,
+.overview-capacity-totals {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.overview-capacity h2,
+.overview-subheading {
+  font-size: 1.2rem;
+  font-weight: 680;
+}
+
+.overview-subheading {
+  margin-block-end: var(--space-3);
+}
+
+.overview-capacity meter {
+  display: block;
+  width: 100%;
+  height: 0.8rem;
+  margin-block-start: var(--space-4);
+  accent-color: var(--primary);
+}
+
+.overview-capacity meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--secondary);
+}
+
+.overview-capacity meter::-webkit-meter-optimum-value,
+.overview-capacity meter::-webkit-meter-suboptimum-value,
+.overview-capacity meter::-webkit-meter-even-less-good-value {
+  border-radius: var(--radius-round);
+  background: var(--primary);
+}
+
+.overview-capacity-totals {
+  margin-block-start: var(--space-2);
+}
+
+.mfa-renewal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .onboarding-editor {

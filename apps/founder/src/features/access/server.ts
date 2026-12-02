@@ -109,24 +109,29 @@ export async function protectedStaff() {
   }
 }
 
-export async function developmentStatus() {
+export async function developmentStatus(): Promise<{
+  status: 'ready' | 'not-ready' | 'fixture' | 'unavailable';
+  responseMs?: number;
+}> {
   const remote = readFounderApi(process.env);
-  if (!remote) return 'fixture';
+  if (!remote) return { status: 'fixture' };
   try {
+    const start = performance.now();
     const result = await fetch(new URL('/health/ready', remote.origin), {
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.timeout(3500),
     });
-    if (result.status === 503) return 'not-ready';
+    const responseMs = Math.round(performance.now() - start);
+    if (result.status === 503) return { status: 'not-ready', responseMs };
     const payload: unknown = result.ok ? await result.json() : undefined;
     return typeof payload === 'object' &&
       payload &&
       'status' in payload &&
       payload.status === 'ready'
-      ? 'ready'
-      : 'unavailable';
+      ? { status: 'ready', responseMs }
+      : { status: 'unavailable' };
   } catch {
-    return 'unavailable';
+    return { status: 'unavailable' };
   }
 }

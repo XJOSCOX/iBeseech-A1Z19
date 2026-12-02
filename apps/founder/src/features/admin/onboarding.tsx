@@ -452,7 +452,15 @@ function PolicyNumbers({
   ));
 }
 
-function Workspace({ state, reload }: { state: State; reload: () => void }) {
+function Workspace({
+  state,
+  reload,
+  supportsMfaRenewal,
+}: {
+  state: State;
+  reload: () => void;
+  supportsMfaRenewal: boolean;
+}) {
   const [draft, setDraft] = useState(() => savedDraft(state.draft));
   const [settings, setSettings] = useState(draft?.settings ?? state.published);
   const [reason, setReason] = useState('');
@@ -504,7 +512,9 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
           result.error === 'conflict'
             ? 'The published revision or draft changed. Reload to retrieve the current version.'
             : result.error === 'recent_mfa_required'
-              ? 'Sign in again with your authenticator before publishing or restoring a revision.'
+              ? supportsMfaRenewal
+                ? 'Renew MFA before publishing or restoring a revision.'
+                : 'Sign in again with your authenticator before publishing or restoring a revision.'
               : issues.length
                 ? 'Check the settings listed below.'
                 : 'This action is unavailable. Check your staff session and MFA.',
@@ -813,7 +823,11 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
   );
 }
 
-export function OnboardingAdministration() {
+export function OnboardingAdministration({
+  supportsMfaRenewal,
+}: {
+  supportsMfaRenewal: boolean;
+}) {
   const [generation, setGeneration] = useState(0);
   const result = useAdmin('onboarding.state', {}, generation);
   const state = result as unknown as State | undefined;
@@ -823,6 +837,7 @@ export function OnboardingAdministration() {
         <Workspace
           key={generation}
           state={state}
+          supportsMfaRenewal={supportsMfaRenewal}
           reload={() => setGeneration((n) => n + 1)}
         />
       )}

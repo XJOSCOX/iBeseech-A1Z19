@@ -10,6 +10,7 @@ import { StaffCrypto, type StaffGateway } from '@ibeseech/database/staff';
 type StaffMethods = Pick<
   StaffGateway,
   | 'session'
+  | 'renewMfa'
   | 'signOut'
   | 'password'
   | 'enroll'
@@ -78,6 +79,7 @@ export function remoteStaff(
         .digest('base64url'),
     ),
     session: (token, touch = false) => send('session', token, touch),
+    renewMfa: (...args) => send('renewMfa', ...args),
     signOut: (...args) => send('signOut', ...args),
     password: (...args) => send('password', ...args),
     enroll: (...args) => send('enroll', ...args),

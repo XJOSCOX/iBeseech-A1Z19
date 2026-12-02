@@ -107,6 +107,10 @@ export async function POST(request: NextRequest) {
         ? reply({ ok: true, lockRemainingMs: status.lockRemainingMs })
         : reply({ ok: false, locked: status.locked }, 401);
     }
+    if (payload.action === 'renew-mfa') {
+      const result = await service.renewMfa(session, field('code'));
+      return result.ok ? reply({ ok: true }) : denied();
+    }
     if (payload.action === 'password' || payload.action === 'enroll') {
       if (field('entry') !== local.path) return denied();
       const result =

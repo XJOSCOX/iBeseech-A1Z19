@@ -86,6 +86,7 @@ async function dispatch(service: StaffGateway, body: unknown) {
     return service.signOut(a, b);
   if (typeof b !== 'string') return denied;
   if (args.length === 2) {
+    if (body.method === 'renewMfa') return service.renewMfa(a, b);
     if (body.method === 'applyForStaff') return service.applyForStaff(a, b);
     if (body.method === 'redeem') return service.redeem(a, b);
     if (body.method === 'disable') return service.disable(a, b);

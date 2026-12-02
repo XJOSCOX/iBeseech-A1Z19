@@ -8,7 +8,6 @@ import {
   hasLocalOrigin,
   localStaffRuntime,
   protectedStaff,
-  developmentStatus,
 } from '@/features/access/server';
 import { StaffSignIn } from '@/features/access/sign-in';
 import { StaffAccessRequired } from '@/features/access/session-controls';
@@ -19,6 +18,7 @@ import { MemberAdministration } from '@/features/admin/members';
 import { OnboardingAdministration } from '@/features/admin/onboarding';
 import { RegistrationAdministration } from '@/features/admin/registration';
 import { SystemStatus } from '@/features/overview/overview';
+import { systemStatusData } from '@/features/overview/overview-data';
 
 type SectionProps = { params: Promise<{ section: string }> };
 
@@ -47,9 +47,16 @@ export default async function SectionPage({ params }: SectionProps) {
       role={staff.role}
       staffName={staff.name}
       lockRemainingMs={staff.lockRemainingMs}
+      mfaRemainingMs={
+        staff.supportsMfaRenewal ? staff.mfaRemainingMs : undefined
+      }
     >
       <section aria-labelledby="section-title">
-        <header className="page-heading">
+        <header
+          className={
+            section === 'system-status' ? 'overview-intro' : 'page-heading'
+          }
+        >
           <h1 id="section-title">{destination.label}</h1>
           <p>{destination.description}</p>
         </header>
@@ -72,11 +79,13 @@ export default async function SectionPage({ params }: SectionProps) {
         ) : section === 'members' ? (
           <MemberAdministration />
         ) : section === 'onboarding' ? (
-          <OnboardingAdministration />
+          <OnboardingAdministration
+            supportsMfaRenewal={staff.supportsMfaRenewal ?? false}
+          />
         ) : section === 'configuration' ? (
           <RegistrationAdministration />
         ) : section === 'system-status' ? (
-          <SystemStatus status={await developmentStatus()} />
+          <SystemStatus statistics={await systemStatusData()} />
         ) : (
           notFound()
         )}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { staffRequest } from './client';
+import { staffMfaRenewed, staffRequest } from './client';
 import { StaffSignOut } from './session-controls';
 
 interface Contact {
@@ -21,7 +21,11 @@ function account(operation: string, input: Record<string, unknown> = {}) {
   return staffRequest('admin', { operation: `account.${operation}`, input });
 }
 
-export function StaffAccountPanel() {
+export function StaffAccountPanel({
+  supportsMfaRenewal,
+}: {
+  supportsMfaRenewal: boolean;
+}) {
   const router = useRouter();
   const [contact, setContact] = useState<Contact>();
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
@@ -47,6 +51,12 @@ export function StaffAccountPanel() {
     return () => {
       current = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const renewed = () => setRecent(true);
+    window.addEventListener(staffMfaRenewed, renewed);
+    return () => window.removeEventListener(staffMfaRenewed, renewed);
   }, []);
 
   async function post(event: FormEvent<HTMLFormElement>, operation: string) {
@@ -116,8 +126,9 @@ export function StaffAccountPanel() {
         <>
           {!recent && (
             <p>
-              Sign in with your authenticator again before changing your
-              profile, password or sessions.
+              {supportsMfaRenewal
+                ? 'Renew MFA before changing your profile, password, or sessions.'
+                : 'Sign in with your authenticator again before changing your profile, password, or sessions.'}
             </p>
           )}
           <form

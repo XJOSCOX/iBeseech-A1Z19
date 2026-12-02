@@ -80,6 +80,7 @@ test('HMAC binds the client, key ID, method, raw target, body and timestamp', ()
 test('HTTPS staff transport rejects tampering, duplicate use and browser traffic before dispatch', async () => {
   const key = signingKey('active');
   const calls = [];
+  const renewals = [];
   const nonces = new Set();
   let revoked = false;
   const gateway = {
@@ -91,6 +92,10 @@ test('HTTPS staff transport rejects tampering, duplicate use and browser traffic
     async admin(...args) {
       calls.push(args);
       return { ok: false };
+    },
+    async renewMfa(...args) {
+      renewals.push(args);
+      return { ok: true };
     },
     async close() {},
   };
@@ -175,6 +180,24 @@ test('HTTPS staff transport rejects tampering, duplicate use and browser traffic
     assert.deepEqual(response.json(), { ok: false });
     assert.deepEqual(calls, [payload.args]);
     assert.equal((await request({ authorization })).statusCode, 404);
+    const renewal = {
+      method: 'renewMfa',
+      args: ['synthetic-staff-session', '012345'],
+    };
+    const renewalBody = JSON.stringify(renewal);
+    const renewalAuthorization = signStaffRequest(
+      { method: 'POST', target: staffApiPath, body: Buffer.from(renewalBody) },
+      key,
+    );
+    assert.equal((await request({}, renewalBody)).statusCode, 404);
+    assert.equal(renewals.length, 0);
+    const renewalResponse = await request(
+      { authorization: renewalAuthorization },
+      renewalBody,
+    );
+    assert.equal(renewalResponse.statusCode, 200);
+    assert.deepEqual(renewalResponse.json(), { ok: true });
+    assert.deepEqual(renewals, [renewal.args]);
     revoked = true;
     const next = signStaffRequest(
       { method: 'POST', target: staffApiPath, body: Buffer.from(body) },

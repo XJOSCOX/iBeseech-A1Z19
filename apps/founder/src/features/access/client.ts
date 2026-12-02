@@ -1,5 +1,7 @@
 'use client';
 
+export const staffMfaRenewed = 'ibeseech:staff-mfa-renewed';
+
 export interface StaffResponse {
   ok: boolean;
   locked?: boolean;

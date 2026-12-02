@@ -54,6 +54,17 @@ export async function verifyFounderShell(
         ),
       );
       const main = page.getByRole('main');
+      await main.getByText('Your sessions', { exact: true }).waitFor();
+      await main.getByText('Backend status', { exact: true }).waitFor();
+      assert.equal(await main.getByRole('link').count(), 0);
+      assert.equal(
+        await main.getByText('Member accounts', { exact: true }).count(),
+        0,
+      );
+      assert.equal(
+        await main.getByText('Staff accounts', { exact: true }).count(),
+        0,
+      );
       const side = await page.locator('#founder-sidebar').boundingBox();
       const content = await main.boundingBox();
       assert.ok(
@@ -91,6 +102,25 @@ export async function verifyFounderShell(
       await nav.getByRole('link', { name: 'System status' }).click();
       await page.getByRole('heading', { name: 'Backend readiness' }).waitFor();
       await page.getByText('Local fixture', { exact: true }).waitFor();
+      await main.getByText('Verified', { exact: true }).waitFor();
+      assert.equal(
+        await main.getByRole('navigation', { name: 'Breadcrumb' }).count(),
+        0,
+      );
+      assert.equal(
+        await main.getByText('Backend build', { exact: true }).count(),
+        0,
+      );
+      assert.equal(
+        await main
+          .getByText('Readiness response time', { exact: true })
+          .count(),
+        0,
+      );
+      assert.equal(
+        await main.locator('.overview-intro h1').innerText(),
+        'System status',
+      );
       const missing = await page.goto(origin + '/not-a-destination');
       assert.equal(missing.status(), 404);
       await page.getByText('Page not found', { exact: true }).waitFor();

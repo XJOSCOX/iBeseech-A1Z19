@@ -57,6 +57,8 @@ interface Reply {
   readonly recent?: boolean;
   readonly locked?: boolean;
   readonly lockRemainingMs?: number;
+  readonly mfaRemainingMs?: number;
+  readonly supportsMfaRenewal?: boolean;
   readonly setup?: boolean;
   readonly profileRequired?: boolean;
   readonly showRecovery?: boolean;
@@ -353,9 +355,33 @@ export class StaffGateway {
     return this.crypto.digest('session', token);
   }
 
-  session(token: string, touch = false): Promise<Reply> {
-    if (!opaque.test(token)) return Promise.resolve(denied);
-    return this.call('session', { session: this.sessionKey(token), touch });
+  async session(token: string, touch = false): Promise<Reply> {
+    if (!opaque.test(token)) return denied;
+    const result: Reply = await this.call('session', {
+      session: this.sessionKey(token),
+      touch,
+    });
+    return result.ok && typeof result.mfaRemainingMs === 'number'
+      ? { ...result, supportsMfaRenewal: true }
+      : result;
+  }
+
+  async renewMfa(token: string, code: string) {
+    if (!opaque.test(token) || !/^\d{6}$/.test(code)) return denied;
+    const session = this.sessionKey(token);
+    const result = await this.databaseCommand<{ ok: boolean; sealed?: string }>(
+      'mfa.renew.lookup',
+      { session },
+    );
+    if (!result.ok || !('sealed' in result) || !result.sealed) return denied;
+    const step = this.crypto.verifyFactor(result.sealed, code);
+    if (step === undefined) return denied;
+    const confirmed = await this.databaseCommand('mfa.renew.complete', {
+      session,
+      sealed: result.sealed,
+      step,
+    });
+    return { ok: confirmed.ok };
   }
 
   signOut(token: string, all: boolean) {

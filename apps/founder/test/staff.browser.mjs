@@ -240,7 +240,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 33);
+        assert.equal(migrations.length, 34);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -3519,6 +3519,35 @@ test(
             .getByRole('heading', { name: 'Overview', exact: true })
             .waitFor();
           await screens.test(
+            'Founder Overview shows server counts and no shortcut links',
+            async () => {
+              const main = page.getByRole('main');
+              const {
+                rows: [counts],
+              } = await pool.query(`
+                SELECT (SELECT count(*)::int FROM ibeseech.accounts) AS members,
+                       (SELECT count(*)::int FROM ibeseech.authorization_staff WHERE environment='local') AS staff
+              `);
+              for (const [label, value] of [
+                ['Member accounts', counts.members],
+                ['Staff accounts', counts.staff],
+                ['Onboarding revision', 1],
+              ]) {
+                const metric = main.locator('.overview-statistic').filter({
+                  has: page.getByText(label, { exact: true }),
+                });
+                assert.equal(
+                  await metric.locator('strong').innerText(),
+                  String(value),
+                );
+              }
+              await main
+                .getByRole('heading', { name: 'Registration capacity' })
+                .waitFor();
+              assert.equal(await main.getByRole('link').count(), 0);
+            },
+          );
+          await screens.test(
             'Founder saves operational capacity through the browser',
             async () => {
               await page.goto(origin + '/invitations');
@@ -3664,7 +3693,7 @@ test(
             () => verifyMemberScreens(page, origin),
           );
           await screens.test(
-            'active work survives the MFA age limit and five idle minutes lock the workspace',
+            'active work survives stale MFA, renews in place, and locks after inactivity',
             async () => {
               const {
                 rows: [founder],
@@ -3715,9 +3744,72 @@ test(
               await page
                 .getByRole('status')
                 .getByText(
-                  'Sign in again with your authenticator before publishing or restoring a revision.',
+                  'Renew MFA before publishing or restoring a revision.',
                 )
                 .waitFor();
+
+              const {
+                rows: [beforeRenewal],
+              } = await pool.query(
+                `SELECT c.id,c.authenticated_at,c.expires_at FROM ibeseech.authorization_contexts c
+                 JOIN ibeseech.staff_sessions s ON s.context_id=c.id
+                 WHERE c.staff_id=$1 AND c.revoked_at IS NULL ORDER BY s.last_activity DESC LIMIT 1`,
+                [founder.id],
+              );
+              await page.getByLabel('Default (mi)').fill('45');
+              const renewal = page.getByRole('dialog', { name: 'Renew MFA' });
+              await page
+                .getByRole('button', { name: 'Renew MFA', exact: true })
+                .click();
+              const code = totp(founderKey, 1);
+              await renewal.getByLabel('Authenticator code').fill(code);
+              await renewal
+                .getByRole('button', { name: 'Verify code' })
+                .click();
+              await renewal.waitFor({ state: 'hidden' });
+              await page
+                .getByRole('button', { name: 'Renew MFA', exact: true })
+                .waitFor({ state: 'hidden' });
+              assert.equal(
+                await page.getByLabel('Default (mi)').inputValue(),
+                '45',
+              );
+              const {
+                rows: [afterRenewal],
+              } = await pool.query(
+                `SELECT authenticated_at,expires_at,mfa_renewed_at
+                 FROM ibeseech.authorization_contexts WHERE id=$1`,
+                [beforeRenewal.id],
+              );
+              assert.deepEqual(
+                afterRenewal.authenticated_at,
+                beforeRenewal.authenticated_at,
+              );
+              assert.deepEqual(
+                afterRenewal.expires_at,
+                beforeRenewal.expires_at,
+              );
+              assert.ok(
+                afterRenewal.mfa_renewed_at > afterRenewal.authenticated_at,
+              );
+              await page.getByRole('button', { name: 'Save draft' }).click();
+              await page
+                .getByText('Draft 2 is based on revision 3.', { exact: true })
+                .waitFor();
+              await pool.query(
+                'UPDATE ibeseech.authorization_contexts SET mfa_renewed_at=NULL WHERE id=$1',
+                [beforeRenewal.id],
+              );
+              await page.reload();
+              await page
+                .getByRole('button', { name: 'Renew MFA', exact: true })
+                .click();
+              await renewal.getByLabel('Authenticator code').fill(code);
+              await renewal
+                .getByRole('button', { name: 'Verify code' })
+                .click();
+              await renewal.getByRole('alert').waitFor();
+              await renewal.getByRole('button', { name: 'Close' }).click();
 
               await pool.query(
                 `UPDATE ibeseech.staff_sessions
@@ -3770,7 +3862,7 @@ test(
                 .waitFor();
               await page.goto(origin + '/onboarding');
               await page
-                .getByText('Draft 1 is based on revision 3.', { exact: true })
+                .getByText('Draft 2 is based on revision 3.', { exact: true })
                 .waitFor();
             },
           );

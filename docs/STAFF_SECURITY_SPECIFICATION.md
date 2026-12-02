@@ -44,6 +44,12 @@ window. Status checks and prefetch do not extend it. Activity does not renew
 the MFA timestamp or the hard session lifetime. The signed backend dispatcher
 checks the lock before allowing authenticated workspace commands.
 
+Staff with an active, unlocked session can renew recent authentication by
+entering a fresh authenticator code in the Administration Center. The server
+uses the existing staff factor rate limit and single-use TOTP step check,
+audits successful renewal, and updates only the current session's MFA time.
+Renewal preserves the original sign-in time and absolute session limit.
+
 Design independent approval requirements for designated high-impact operations.
 
 ### Emergency access

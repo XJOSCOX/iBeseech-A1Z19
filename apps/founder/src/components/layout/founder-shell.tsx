@@ -13,6 +13,7 @@ import { visibleNavigation } from '@/config/navigation';
 import { sidebarStorageKey } from '@/config/appearance';
 import { text } from '@/config/copy';
 import { staffRequest } from '@/features/access/client';
+import { MfaRenewal } from '@/features/access/mfa-renewal';
 import {
   StaffAccessRequired,
   StaffSignOut,
@@ -72,6 +73,7 @@ export function FounderShell({
   role,
   staffName,
   lockRemainingMs,
+  mfaRemainingMs,
 }: {
   name: string;
   children: ReactNode;
@@ -79,6 +81,7 @@ export function FounderShell({
   role?: string | undefined;
   staffName?: string | undefined;
   lockRemainingMs?: number | undefined;
+  mfaRemainingMs?: number | undefined;
 }) {
   const path = usePathname();
   const current = visibleNavigation(areas).find(
@@ -263,7 +266,10 @@ export function FounderShell({
         />
       </Modal>
       <main id="main-content" tabIndex={-1} className="shell-main">
-        {current?.slug && (
+        {mfaRemainingMs !== undefined && (
+          <MfaRenewal remainingMs={mfaRemainingMs} />
+        )}
+        {current?.slug && current.slug !== 'system-status' && (
           <nav aria-label={text.shell.breadcrumb} className="breadcrumb">
             <Link href="/" prefetch={false}>
               {text.overview.title}

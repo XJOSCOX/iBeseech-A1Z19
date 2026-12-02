@@ -17,8 +17,13 @@ export default async function AccountPage() {
       role={staff.role}
       staffName={staff.name}
       lockRemainingMs={staff.lockRemainingMs}
+      mfaRemainingMs={
+        staff.supportsMfaRenewal ? staff.mfaRemainingMs : undefined
+      }
     >
-      <StaffAccountPanel />
+      <StaffAccountPanel
+        supportsMfaRenewal={staff.supportsMfaRenewal ?? false}
+      />
     </FounderShell>
   );
 }
