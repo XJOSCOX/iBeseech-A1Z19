@@ -306,3 +306,25 @@ then use **Manual Deploy → Deploy a specific commit** with the exact SHA above
 After deployment, verify Build 8 and the exact revision on `/version` and
 confirm readiness at `/health/ready`. P6.1 remains open for signed-in hosted
 Founder Center and physical Android validation. P7 has not started.
+
+## Build 8 postdeployment verification
+
+The owner performed the manual Render deployment. On 2026-12-01, the
+canonical Development API reported Backend Version 1, Build 8 at the reviewed
+revision `3bf89e171a5cfce1cec0a4ba7f24678c166207cd`.
+
+- Readiness and member authentication availability returned HTTP 200. Protected
+  onboarding and media requests without a member session returned HTTP 401.
+- The signed Founder API probe succeeded with HTTP 200 and the existing
+  `invite_only` registration mode.
+- A TLS-verified, read-only database check matched all 35 migration names and
+  SHA-256 checksums to the deployed Git revision. Each migration finished with
+  one applied step, and none were pending, failed or rolled back. Onboarding
+  revision 1 remained current. Only the signed dispatcher was executable by
+  the staff runtime. The member runtime could not execute it, and the
+  directory helper remained private.
+
+The local Founder Center loopback probe could not connect on port 3200.
+Owner-started Founder Center operation remains under D248. These checks
+verified API and schema continuity. P6.1 remains open for an authenticated
+Founder Center browser check and physical Android validation.
