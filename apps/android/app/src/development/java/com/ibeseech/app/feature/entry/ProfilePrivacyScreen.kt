@@ -65,7 +65,7 @@ private val privacyFieldLabels =
         )
 
 private val privacyPreviewFieldOrder =
-    listOf("firstName", "height", "languages", "occupation", "educationLevel", "school", "interests", "biography")
+    listOf("firstName", "height", "languages", "occupation", "educationLevel", "school", "relationshipIntentions", "interests", "biography")
 
 @Serializable
 internal data class ProfilePrivacy(
@@ -205,17 +205,24 @@ internal fun ProfilePrivacyScreen(
                     PrivacyCard {
                         visible.forEachIndexed { index, (key, value) ->
                             if (index > 0) FoundationDivider()
-                            val choices = if (key == "languages" || key == "interests") value.split(',') else listOf(value)
+                            val choices =
+                                when (key) {
+                                    "languages", "interests", "relationshipIntentions" -> value.split(',').map(String::trim)
+                                    else -> listOf(value)
+                                }
                             val displayValue =
                                 if (key in onboardingChoiceFieldKeys && choices.all { supportedOnboardingFieldChoice(key, it) }) {
                                     choices.map { onboardingChoiceLabel(it) }.joinToString(", ")
                                 } else {
                                     value
                                 }
-                            Text(
-                                stringResource(onboardingFieldLabels.getValue(key)),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
+                            val label =
+                                if (key == "relationshipIntentions") {
+                                    R.string.discovery_looking
+                                } else {
+                                    onboardingFieldLabels.getValue(key)
+                                }
+                            Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
                             Text(displayValue, style = MaterialTheme.typography.bodyMedium)
                         }
                     }

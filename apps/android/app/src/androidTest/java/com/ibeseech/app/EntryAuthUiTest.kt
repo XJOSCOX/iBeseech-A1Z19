@@ -17,6 +17,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
@@ -205,7 +206,7 @@ class EntryAuthUiTest {
                             location = "Austin, Texas",
                             distanceWithinMiles = 5,
                             aboutMe = "Synthetic profile details",
-                            lookingFor = "long_term",
+                            lookingFor = "long_term,short_term",
                             interests = "music",
                             lifestyle =
                                 JsonObject(
@@ -426,10 +427,29 @@ class EntryAuthUiTest {
                     )
                 }
 
+                private var sharedPrivacyFields = emptySet<String>()
+                private var privacyRevision = 0
+
                 override fun profilePrivacy(
                     access: String,
                     change: PrivacyChange?,
-                ) = ProfilePrivacy(1, 0, "standard", false, false, emptySet(), emptyList(), emptyMap(), false)
+                ): ProfilePrivacy {
+                    if (change != null) {
+                        sharedPrivacyFields = change.shown
+                        privacyRevision++
+                    }
+                    return ProfilePrivacy(
+                        1,
+                        privacyRevision,
+                        "standard",
+                        false,
+                        false,
+                        sharedPrivacyFields,
+                        listOf("relationshipIntentions"),
+                        draftAnswers.filterKeys { it in sharedPrivacyFields },
+                        false,
+                    )
+                }
 
                 override fun signOut(
                     access: String,
@@ -476,6 +496,7 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Let others see how beautiful you are.").assertDoesNotExist()
         compose.onNodeWithText("Profile privacy").performScrollTo().performClick()
         compose.onNodeWithText("Profile preview").performScrollTo().performClick()
+        compose.onNodeWithText("Looking for").assertDoesNotExist()
         compose.onNodeWithText("Done").performClick()
         compose.onNodeWithText("Your profile details are complete").assertExists()
         compose.onNodeWithTag("onboarding-continue-location").performClick()
@@ -619,6 +640,8 @@ class EntryAuthUiTest {
         compose.onNodeWithContentDescription("Approximate distance").assertExists()
         compose.onNodeWithText("Synthetic profile details").performScrollTo().assertExists()
         compose.onNodeWithText("Looking for").performScrollTo().assertExists()
+        compose.onNodeWithText("Long-term relationship").assertExists()
+        compose.onNodeWithText("Short-term relationship").assertExists()
         compose.onNodeWithText("Essentials").performScrollTo().assertExists()
         compose.onNodeWithText("Interests and hobbies").performScrollTo().assertExists()
         compose.onNodeWithText("178 cm").performScrollTo().assertExists()
@@ -739,7 +762,13 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("member-profile-details-back").performClick()
 
         compose.onNodeWithText("Profile privacy").performScrollTo().performClick()
-        tap("profile-privacy-back")
+        val intentionsToggle = compose.onNodeWithText("Relationship intentions")
+        intentionsToggle.performScrollTo().assertIsNotSelected().performClick()
+        intentionsToggle.assertIsSelected()
+        compose.onNodeWithText("Profile preview").performScrollTo().performClick()
+        compose.onNodeWithText("Looking for").performScrollTo().assertExists()
+        compose.onNodeWithText("Long-term relationship, Short-term relationship").assertExists()
+        compose.onNodeWithText("Done").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         compose.onNodeWithText("Account settings").performScrollTo().performClick()
         compose.onNodeWithText("Sign out").performScrollTo().performClick()
