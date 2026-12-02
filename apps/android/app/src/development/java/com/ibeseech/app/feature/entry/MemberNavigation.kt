@@ -1,6 +1,9 @@
 package com.ibeseech.app.feature.entry
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,9 +27,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -133,12 +138,28 @@ internal fun MemberNavigationLayout(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(MemberNavigationStyle.labelGap, Alignment.CenterVertically),
                         ) {
-                            Icon(
-                                painterResource(tab.icon(active)),
-                                contentDescription = null,
-                                modifier = Modifier.size(MemberNavigationStyle.iconSize),
-                                tint = Color.Unspecified,
+                            val iconScale by animateFloatAsState(
+                                targetValue = if (active) MemberNavigationStyle.ACTIVE_ICON_SCALE else 1f,
+                                animationSpec = tween(MemberNavigationStyle.SELECTION_MOTION_MILLIS),
+                                label = "Member tab icon scale",
                             )
+                            Crossfade(
+                                targetState = active,
+                                modifier =
+                                    Modifier.size(MemberNavigationStyle.iconSize).graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    },
+                                animationSpec = tween(MemberNavigationStyle.SELECTION_MOTION_MILLIS),
+                                label = "Member tab icon artwork",
+                            ) { selectedIcon ->
+                                Icon(
+                                    painterResource(tab.icon(selectedIcon)),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                    tint = Color.Unspecified,
+                                )
+                            }
                             Text(
                                 stringResource(tab.title),
                                 color = if (active) colors.primary else colors.onSurfaceVariant,
