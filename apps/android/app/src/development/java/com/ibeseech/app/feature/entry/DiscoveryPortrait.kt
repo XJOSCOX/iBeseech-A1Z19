@@ -57,7 +57,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -373,29 +372,25 @@ private fun DiscoveryPortraitSummary(
             overflow = TextOverflow.Ellipsis,
         )
         key(person.id) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val gap = ((maxWidth - DesignTokens.touchTarget * 3) / 2).coerceIn(0.dp, DiscoveryStyle.portraitActionGap)
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
-                ) {
-                    DiscoveryPortraitAction(
-                        R.drawable.discovery_action_not_like,
-                        R.string.discovery_action_not_like,
-                        DiscoveryStyle.notLikeIconColor,
-                        clockwise = false,
-                    )
-                    DiscoveryPortraitAction(
-                        R.drawable.discovery_action_super_like,
-                        R.string.discovery_action_super_like,
-                        DiscoveryStyle.superLikeIconColor,
-                    )
-                    DiscoveryPortraitAction(
-                        R.drawable.member_nav_likes_active,
-                        R.string.discovery_action_like,
-                        DiscoveryStyle.likeIconColor,
-                    )
-                }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                DiscoveryPortraitAction(
+                    R.drawable.discovery_action_not_like,
+                    R.string.discovery_action_not_like,
+                    DiscoveryStyle.notLikeIconColor,
+                )
+                DiscoveryPortraitAction(
+                    R.drawable.discovery_action_super_like,
+                    R.string.discovery_action_super_like,
+                    DiscoveryStyle.superLikeIconColor,
+                )
+                DiscoveryPortraitAction(
+                    R.drawable.member_nav_likes_active,
+                    R.string.discovery_action_like,
+                    DiscoveryStyle.likeIconColor,
+                )
             }
         }
     }
@@ -406,15 +401,14 @@ private fun DiscoveryPortraitAction(
     icon: Int,
     label: Int,
     tint: Color,
-    clockwise: Boolean = true,
 ) {
-    val jump = remember { Animatable(0f) }
+    val scale = remember { Animatable(1f) }
     var taps by remember { mutableIntStateOf(0) }
     val placeholder = stringResource(R.string.nav_coming_soon)
     LaunchedEffect(taps) {
         if (taps != 0) {
-            jump.animateTo(1f, DiscoveryStyle.portraitActionRise)
-            jump.animateTo(0f, DiscoveryStyle.portraitActionBounce)
+            scale.animateTo(DiscoveryStyle.PORTRAIT_ACTION_PRESSED_SCALE, DiscoveryStyle.portraitActionPress)
+            scale.animateTo(1f, DiscoveryStyle.portraitActionRelease)
         }
     }
     Box(
@@ -431,12 +425,8 @@ private fun DiscoveryPortraitAction(
                 Modifier
                     .size(DiscoveryStyle.portraitActionIconSize)
                     .graphicsLayer {
-                        val lift = jump.value
-                        val scale = 1f + lift * DiscoveryStyle.PORTRAIT_ACTION_SCALE_BOOST
-                        scaleX = scale
-                        scaleY = scale
-                        translationY = -lift * DiscoveryStyle.portraitActionLift.toPx()
-                        rotationZ = lift * DiscoveryStyle.PORTRAIT_ACTION_TILT * (if (clockwise) 1f else -1f)
+                        scaleX = scale.value
+                        scaleY = scale.value
                     },
             tint = tint,
         )
