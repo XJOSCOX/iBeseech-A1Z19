@@ -328,3 +328,36 @@ The local Founder Center loopback probe could not connect on port 3200.
 Owner-started Founder Center operation remains under D248. These checks
 verified API and schema continuity. P6.1 remains open for an authenticated
 Founder Center browser check and physical Android validation.
+
+### Focused hosted staff verification
+
+A subsequent read-only check confirmed the same Build 8 revision, successful
+readiness and member authentication availability, and all 35 exact migration
+checksums with zero pending, failed, or rolled-back entries. All nine
+deployed routines for the reviewed staff controls matched the exact Git SQL
+bodies and their security attributes. The staff runtime still could execute
+only the signed dispatcher, had no direct application table privileges, and
+could not invoke the directory or MFA helpers directly. The member runtime
+retained its onboarding entry point and could not invoke the staff dispatcher.
+
+The live staff API accepted the configured signed Founder request and
+rejected an unsigned request. A synthetic invalid session returned the
+generic denial for session status, MFA renewal, member-independent staff
+directory listing, and staff detail. Hosted Development already contained
+a successful renewal timestamp and a verified MFA-renewal audit event.
+Codex observed those records without using any real staff credentials or
+sessions. The five-minute idle lock, in-place renewal and authenticator
+replay rejection, and recent-MFA and scoped identity projection passed
+the authenticated synthetic Chromium/PostgreSQL suite locally. The final
+Founder production build and all 37 checks passed on the repeat run.
+
+Seventeen of the 21 protected fingerprints still matched the migration
+snapshot, including member profiles and media, staff accounts and profiles,
+grants, invitations, and onboarding configuration. The four changed
+fingerprints were in staff authentication contexts, the staff audit log,
+staff sessions, and staff credentials. Staff sign-in and renewal activity
+was observed after migration. All 21 fingerprints matched immediately after
+the migration. Published onboarding revision 1 remained current.
+
+P6.1 remains open pending the owner's signed-in Founder Center and physical
+Android validation. P7 has not started.
