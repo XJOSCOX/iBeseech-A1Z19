@@ -203,7 +203,7 @@ four Founder unit checks, 37 PostgreSQL and Chromium checks, and two staff
 transport tests passed locally. All three pending checksums were recomputed
 from Git and matched the current file bytes. This is implementation-side
 evidence. The owner subsequently authorized the hosted Development migration
-rollout for this candidate. D092 independent review remains pending.
+rollout for this candidate. The independent review outcome is recorded below.
 
 Before hosted writes, refresh and verify the encrypted Development backup
 and restore it to the disposable fixture. Rehearse migrations 33–35 against
@@ -246,5 +246,63 @@ locally pinned migration files from the exact candidate and connected with
 verified TLS to the hosted `ibeseech` schema using the dedicated migration
 profile. `prisma migrate status` reported precisely migrations 33–35 pending,
 with its expected pending-status exit code and no Prisma errors. The owner
-reconfirmed rollout approval. The independent review result remains required
-before applying migrations and handing off the candidate for Render deployment.
+reconfirmed rollout approval.
+
+## D092 independent Build 8 review
+
+The owner supplied the independent review outcome and authorized continuation
+for Backend Version 1, Build 8 at
+`3bf89e171a5cfce1cec0a4ba7f24678c166207cd`. The review included targeted
+GitHub source inspection of the Founder Center changes and migrations 33–35.
+It covered workspace inactivity locking, recent MFA enforcement, in-session
+MFA renewal, authenticator replay protection, renewal auditing, scoped
+staff identity projection, and signed database dispatcher protections.
+The reviewer found no blocking defect in that scope and conditionally
+accepted the candidate for controlled Development rollout.
+
+The review was targeted source inspection. Tests and artifact checksums
+were outside the independent verification. Codex's local tests and exact
+Git checksum verification are recorded separately above.
+
+## Build 8 hosted database rollout
+
+On 2026-12-01, the live Development API reported Backend Version 1, Build 7 at
+`862a7e2f5c5ee49adbe7a9cd02f0fe327b6079f0` before and after the database
+rollout. Readiness and public member authentication availability returned
+HTTP 200 before and after. The legacy signed Founder registration-mode probe
+returned HTTP 200 and `invite_only` both times. After rollout the protected
+onboarding and media routes returned HTTP 401 without a member session.
+Authenticated browser and physical Android validation remain open.
+
+The fresh read-only snapshot cutoff was 7:37:35 p.m. CST. All 32 existing ledger
+entries matched exact Git SHA-256 checksums. The private 12,873,910-byte DPAPI
+archive has ciphertext SHA-256
+`88501d530a3c20a3bb744b646a93c29af6ad145c701bcf8e5b3ed71b89b778b6`.
+The encryption round trip, network-isolated restore, ledger and protected
+fingerprints, and rehearsal of all three pinned migrations passed.
+
+Prisma 7.10.1 ran `migrate status`, `migrate deploy`, and `migrate status`
+against the TLS-verified `ibeseech` schema through the dedicated
+`ibeseech_migrator` login. Deployment finished at 7:39:28 p.m. CST. All three
+reviewed migrations applied in order. Final Prisma status exited successfully
+with zero pending migrations. All 35 ledger names and checksums matched the
+exact Git inventory. Each entry finished in one recorded step, with zero
+failed or rolled-back entries.
+
+All 21 protected member, staff, and onboarding configuration table
+fingerprints matched the refreshed snapshot. The new MFA renewal column was
+empty and excluded from the existing-record comparison. Published onboarding
+revision 1 remained current. The staff runtime could execute only the signed
+dispatcher and held zero direct application relation privileges. The member
+runtime retained its onboarding entry point and lacked access to the staff
+dispatcher. Both runtimes lacked direct access to the new directory and MFA
+renewal helpers.
+
+Only `APPROVED_DEPLOY_SHA` in the private `.env.render` was changed, to
+`3bf89e171a5cfce1cec0a4ba7f24678c166207cd`. A byte comparison verified the
+rest of that profile. Render settings and deployment remain with the owner.
+Keep Auto-Deploy Off. Update that one environment variable using **Save only**,
+then use **Manual Deploy → Deploy a specific commit** with the exact SHA above.
+After deployment, verify Build 8 and the exact revision on `/version` and
+confirm readiness at `/health/ready`. P6.1 remains open for signed-in hosted
+Founder Center and physical Android validation. P7 has not started.
