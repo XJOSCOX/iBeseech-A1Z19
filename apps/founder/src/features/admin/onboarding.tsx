@@ -2,7 +2,17 @@
 
 import { useState } from 'react';
 import { Button, Checkbox, Select, TextInput } from '@/components/ui/controls';
-import { command, items, obj, Status, useAdmin, when, words } from './shared';
+import {
+  command,
+  items,
+  obj,
+  type Row,
+  Status,
+  str,
+  useAdmin,
+  when,
+  words,
+} from './shared';
 
 interface Field {
   key: string;
@@ -21,18 +31,42 @@ interface Settings {
   dating: Record<string, string | number | string[]>;
 }
 
+interface Draft {
+  id: string;
+  generation: number;
+  base_revision: number;
+  settings: Settings;
+}
+
 interface State {
   revision: number;
   published: Settings;
   supported: Settings;
-  draft: {
-    id: string;
-    generation: number;
-    base_revision: number;
-    settings: Settings;
-  } | null;
+  draft?: unknown;
   canEdit: boolean;
   canPublish: boolean;
+}
+
+function savedDraft(value: unknown): Draft | null {
+  const draft = obj(value);
+  const settings = obj(draft.settings);
+  // Build 7 serializes an empty PostgreSQL row as an object with null fields.
+  if (
+    typeof draft.id !== 'string' ||
+    !draft.id ||
+    typeof draft.generation !== 'number' ||
+    typeof draft.base_revision !== 'number' ||
+    !Array.isArray(settings.fields) ||
+    !settings.media ||
+    !settings.dating
+  )
+    return null;
+  return {
+    id: draft.id,
+    generation: draft.generation,
+    base_revision: draft.base_revision,
+    settings: draft.settings as Settings,
+  };
 }
 
 const mandatory = new Set([
@@ -373,8 +407,8 @@ function differences(before: Settings, after: Settings) {
       if (previous[key] !== next[key])
         changes.push({
           title,
-          previous: String(previous[key]),
-          next: String(next[key]),
+          previous: String(previous[key] ?? '—'),
+          next: String(next[key] ?? '—'),
         });
     });
   };
@@ -411,7 +445,7 @@ function PolicyNumbers({
       <TextInput
         type="number"
         min={0}
-        value={Number(values[key])}
+        value={typeof values[key] === 'number' ? values[key] : ''}
         onChange={(event) => change(key, Number(event.target.value))}
       />
     </label>
@@ -419,7 +453,7 @@ function PolicyNumbers({
 }
 
 function Workspace({ state, reload }: { state: State; reload: () => void }) {
-  const [draft, setDraft] = useState(state.draft);
+  const [draft, setDraft] = useState(() => savedDraft(state.draft));
   const [settings, setSettings] = useState(draft?.settings ?? state.published);
   const [reason, setReason] = useState('');
   const [transition, setTransition] = useState(false);
@@ -437,7 +471,11 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
     before === undefined ? {} : { before },
     state.revision,
   );
-  const versions = items(history?.versions);
+  const versions = items(history?.versions).filter(
+    (version): version is Row & { revision: number } =>
+      typeof version.revision === 'number',
+  );
+  const oldestRevision = versions.at(-1)?.revision;
   const changed = !same(settings, draft?.settings ?? state.published);
   const currentDraft = draft?.base_revision === state.revision ? draft : null;
   const target = review ? differences(state.published, review.settings) : [];
@@ -478,7 +516,14 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
             cohorts: obj(result.cohorts),
           });
       } else if (action === 'save') {
-        setDraft(result.draft as State['draft']);
+        const saved = savedDraft(result.draft);
+        if (!saved) {
+          setMessage(
+            'The saved draft could not be confirmed. Reload to check the current version.',
+          );
+          return;
+        }
+        setDraft(saved);
         setReview(undefined);
         setRestore(undefined);
         setMessage('Draft saved.');
@@ -497,7 +542,7 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
         <p>
           {draft
             ? `Draft ${draft.generation} is based on revision ${draft.base_revision}.`
-            : 'There is no saved draft.'}
+            : 'No saved draft'}
         </p>
         {draft && !currentDraft && (
           <p>
@@ -657,10 +702,13 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
             ) : (
               <p>No setting changes.</p>
             )}
-            <p>
-              {Number(review.cohorts.incomplete)} incomplete and{' '}
-              {Number(review.cohorts.completed)} completed profiles.
-            </p>
+            {typeof review.cohorts.incomplete === 'number' &&
+              typeof review.cohorts.completed === 'number' && (
+                <p>
+                  {review.cohorts.incomplete} incomplete and{' '}
+                  {review.cohorts.completed} completed profiles.
+                </p>
+              )}
             <p>
               New members use the next revision. Completed profiles keep their
               completion status and use current settings for future edits.
@@ -715,11 +763,12 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
         <Status result={history}>
           <ol className="onboarding-history">
             {versions.map((version) => (
-              <li key={String(version.revision)}>
+              <li key={version.revision}>
                 <div>
-                  <strong>Revision {String(version.revision)}</strong>
+                  <strong>Revision {version.revision}</strong>
                   <p>
-                    {when(version.published_at)} · {String(version.reason)}
+                    {when(version.published_at)}
+                    {str(version.reason) && ' · ' + str(version.reason)}
                   </p>
                   {typeof version.restored_from === 'number' && (
                     <p>Restored revision {version.restored_from}</p>
@@ -730,7 +779,7 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                     variant="secondary"
                     disabled={busy}
                     onClick={() => {
-                      setRestore(Number(version.revision));
+                      setRestore(version.revision);
                       setReview(undefined);
                       void run('preview', { restore: version.revision });
                     }}
@@ -747,10 +796,10 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                 Latest revisions
               </Button>
             )}
-            {versions.length === 50 && (
+            {versions.length === 50 && oldestRevision !== undefined && (
               <Button
                 variant="secondary"
-                onClick={() => setBefore(Number(versions.at(-1)?.revision))}
+                onClick={() => setBefore(oldestRevision)}
               >
                 Older revisions
               </Button>

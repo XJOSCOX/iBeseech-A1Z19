@@ -450,6 +450,10 @@ test(
               assert.equal(state.ok, true);
               assert.equal(state.revision, 1);
               assert.equal(state.canPublish, true);
+              assert.equal(state.draft.id, null);
+              assert.equal(state.draft.generation, null);
+              assert.equal(state.draft.base_revision, null);
+              assert.equal(state.draft.settings, null);
               assert.equal(
                 (await staff.admin(memberToken, 'onboarding.state')).ok,
                 false,
@@ -3498,6 +3502,34 @@ test(
               await page
                 .getByRole('heading', { name: 'Published revision 1' })
                 .waitFor();
+              const noDraft = page.getByText('No saved draft', { exact: true });
+              await noDraft.waitFor();
+              assert.equal(
+                await page
+                  .getByText('Review and save this draft', { exact: false })
+                  .count(),
+                0,
+              );
+              await page
+                .getByRole('button', { name: 'Preview changes' })
+                .click();
+              await page
+                .getByText('No setting changes.', { exact: true })
+                .waitFor();
+              await page
+                .getByText('Verified P6 baseline', { exact: false })
+                .waitFor();
+              assert.doesNotMatch(
+                await page.getByRole('main').innerText(),
+                /\b(?:null|undefined|NaN)\b/,
+              );
+              await page.getByLabel('Reason').fill('No saved draft');
+              assert.equal(
+                await page
+                  .getByRole('button', { name: 'Publish draft' })
+                  .isEnabled(),
+                false,
+              );
               await page
                 .getByText('Occupation Optional', { exact: true })
                 .click();
@@ -3512,14 +3544,25 @@ test(
               await page.getByLabel('Default (mi)').fill('35');
               await page.getByRole('button', { name: 'Save draft' }).click();
               await page.getByText('Draft saved.', { exact: true }).waitFor();
+              await page
+                .getByText('Draft 1 is based on revision 1.', { exact: true })
+                .waitFor();
               await page.reload();
               await page
                 .getByRole('heading', { name: 'Published revision 1' })
+                .waitFor();
+              await page
+                .getByText('Draft 1 is based on revision 1.', { exact: true })
                 .waitFor();
               assert.equal(
                 await page.getByLabel('Default (mi)').inputValue(),
                 '35',
               );
+              await page.getByLabel('Default (mi)').fill('40');
+              await page.getByRole('button', { name: 'Save draft' }).click();
+              await page
+                .getByText('Draft 2 is based on revision 1.', { exact: true })
+                .waitFor();
               await page
                 .getByRole('button', { name: 'Preview changes' })
                 .click();
@@ -3535,6 +3578,11 @@ test(
               await page
                 .getByRole('heading', { name: 'Published revision 2' })
                 .waitFor();
+              await noDraft.waitFor();
+              assert.equal(
+                await page.getByLabel('Default (mi)').inputValue(),
+                '40',
+              );
               await page
                 .getByRole('button', { name: 'Preview rollback' })
                 .click();
@@ -3548,6 +3596,7 @@ test(
               await page
                 .getByRole('heading', { name: 'Published revision 3' })
                 .waitFor();
+              await noDraft.waitFor();
               assert.equal(
                 await page.getByLabel('Default (mi)').inputValue(),
                 '25',
