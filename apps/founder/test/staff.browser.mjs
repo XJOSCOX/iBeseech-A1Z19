@@ -240,7 +240,10 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 41);
+        assert.ok(
+          migrations.length >= 41,
+          'The browser fixture requires the P7 profile catalog',
+        );
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -2150,11 +2153,23 @@ test(
             };
             const initialPrivacy = await privacy(owner);
             assert.equal(initialPrivacy.mode, 'standard');
-            assert.deepEqual(initialPrivacy.preview, { firstName: 'Fixture' });
+            const defaultPreview = { firstName: 'Fixture' };
+            const seedsSharingDefaults = migrations.length >= 43;
+            assert.equal(initialPrivacy.revision, seedsSharingDefaults ? 1 : 0);
+            if (seedsSharingDefaults) {
+              Object.assign(defaultPreview, {
+                educationLevel: 'ged',
+                height: '175 cm',
+                interests: 'music,travel',
+                languages: 'lang_en,lang_ht',
+                occupation: 'Synthetic occupation',
+              });
+            }
+            assert.deepEqual(initialPrivacy.preview, defaultPreview);
             assert.equal(initialPrivacy.publicationAvailable, false);
             const privacyChange = {
               version: 1,
-              revision: 0,
+              revision: initialPrivacy.revision,
               operationId: randomUUID(),
               mode: 'matches',
               verifiedOnly: true,
@@ -2171,7 +2186,7 @@ test(
               'invalid',
             );
             const savedPrivacy = await privacy(owner, privacyChange);
-            assert.equal(savedPrivacy.revision, 1);
+            assert.equal(savedPrivacy.revision, initialPrivacy.revision + 1);
             assert.equal(savedPrivacy.paused, true);
             assert.equal(savedPrivacy.verifiedOnly, true);
             assert.deepEqual(await privacy(owner, privacyChange), savedPrivacy);

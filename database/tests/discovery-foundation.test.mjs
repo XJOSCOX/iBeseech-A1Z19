@@ -1008,6 +1008,120 @@ ${sql}`,
               WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');`,
           );
           assert.equal(queryCount({}), '0');
+
+          const privacyRows = () =>
+            migratorSql(`SELECT jsonb_agg(to_jsonb(p) ORDER BY p.profile_id)
+            FROM ibeseech.member_profile_privacy p;`);
+          const existingPrivacy = privacyRows();
+          migratorSql(migration('20261202000200_new_profile_sharing_defaults'));
+          assert.equal(privacyRows(), existingPrivacy);
+          assert.equal(
+            memberSql(`SELECT has_function_privilege(current_user,
+              'ibeseech.initialize_new_profile_sharing()','EXECUTE');`),
+            'f',
+          );
+
+          const newMember = randomUUID();
+          const newSession = migratorSql(`
+            INSERT INTO ibeseech.accounts(id) VALUES('${newMember}');
+            INSERT INTO ibeseech.legal_receipts(account_id,reference_id)
+              SELECT '${newMember}',id FROM ibeseech.legal_policy_references;
+            INSERT INTO ibeseech.provider_identities(account_id,issuer,subject,verified_method)
+              VALUES('${newMember}','https://fixture.invalid','new-sharing-defaults','PASSWORD');
+            INSERT INTO ibeseech.account_sessions(account_id,identity_id,provider_session_id,
+              original_method,environment,state,created_at,last_seen_at,expires_at,
+              access_digest,refresh_digest,sealed_provider,provider_expires_at,absolute_deadline,idle_deadline)
+            SELECT i.account_id,i.id,'fixture-new-sharing','PASSWORD','local','ACTIVE',
+              now(),now(),now()+interval '1 hour','v1.'||repeat('7',64),'v1.'||repeat('8',64),
+              'v1.synthetic',now()+interval '1 hour',now()+interval '2160 hours',now()+interval '720 hours'
+            FROM ibeseech.provider_identities i WHERE i.account_id='${newMember}'
+            RETURNING id;`);
+          const newMemberArgs = `'${newMember}','${newSession}','v1.'||repeat('7',64),'local'`;
+          const newDraft = JSON.parse(
+            memberSql(`SELECT ibeseech.onboarding_draft_full(
+              ${newMemberArgs},1,NULL,NULL,NULL,NULL);`),
+          );
+          assert.equal(newDraft.outcome, 'ok');
+          const firstAnswer = JSON.parse(
+            memberSql(`SELECT ibeseech.onboarding_draft_full(
+              ${newMemberArgs},1,gen_random_uuid(),0,'{"firstName":"Casey"}',${newDraft.configurationRevision});`),
+          );
+          assert.equal(firstAnswer.outcome, 'ok');
+          const newPrivacy = JSON.parse(
+            memberSql(
+              `SELECT ibeseech.profile_privacy_full(${newMemberArgs},NULL);`,
+            ),
+          );
+          assert.equal(newPrivacy.outcome, 'ok');
+          assert.equal(newPrivacy.revision, 1);
+          for (const field of [
+            'relationshipIntentions',
+            'biography',
+            'pets',
+            'smoking',
+            'approximateDistance',
+          ]) {
+            assert.ok(newPrivacy.shown.includes(field), field);
+          }
+          for (const field of [
+            'birthDate',
+            'sex',
+            'datingPreference',
+            'religion',
+            'children',
+            'familyPlans',
+            'relationshipStructure',
+            'cannabis',
+            'recentlyActive',
+          ]) {
+            assert.ok(!newPrivacy.shown.includes(field), field);
+          }
+          migratorSql(`
+            UPDATE ibeseech.accounts SET onboarding_completed_at=now() WHERE id='${newMember}';
+            UPDATE ibeseech.onboarding_drafts d SET answers=prior.answers||'{"firstName":"Casey"}'::jsonb
+              FROM ibeseech.onboarding_drafts prior
+              WHERE prior.profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}')
+                AND d.profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${newMember}');
+            INSERT INTO ibeseech.dating_preferences(profile_id,version,revision,answers)
+              SELECT id,1,1,'{"radius":50}' FROM ibeseech.member_profiles WHERE account_id='${newMember}';
+            INSERT INTO ibeseech.device_dating_location(profile_id,version,city_id,observed_at,expires_at,precise_point)
+              SELECT p.id,'fixture1',2,now(),now()+interval '1 day',c.center
+              FROM ibeseech.member_profiles p CROSS JOIN ibeseech.location_city_reference c
+              WHERE p.account_id='${newMember}' AND c.version='fixture1' AND c.geoname_id=2;
+            INSERT INTO ibeseech.profile_media(id,profile_id,kind,original_mime,declared_bytes,position,
+              state,expires_at,width,height,processed_bytes)
+              SELECT gen_random_uuid(),p.id,'photo','image/jpeg',300000,n,'review',
+                now()+interval '1 day',1080,1350,300000
+              FROM ibeseech.member_profiles p CROSS JOIN generate_series(0,1) n
+              WHERE p.account_id='${newMember}';
+            INSERT INTO ibeseech.discovery_verification_evidence(account_id,environment,level,issuer,expires_at)
+              VALUES('${newMember}','local','photo','development_attestation',now()+interval '1 day');`);
+          const discoverNewProfile = () =>
+            runPage({ detail: `'${newMember}'` }).items[0];
+          const projected = discoverNewProfile();
+          assert.equal(projected.lookingFor, 'long_term,marriage');
+          assert.equal(projected.lifestyle.religion, undefined);
+          assert.equal(projected.lifestyle.cannabis, undefined);
+          assert.equal(projected.birthDate, undefined);
+          const hideIntentions = JSON.stringify({
+            version: 1,
+            revision: newPrivacy.revision,
+            operationId: randomUUID(),
+            mode: newPrivacy.mode,
+            verifiedOnly: newPrivacy.verifiedOnly,
+            paused: newPrivacy.paused,
+            shown: newPrivacy.shown.filter(
+              (field) => field !== 'relationshipIntentions',
+            ),
+          });
+          const savedNewPrivacy = JSON.parse(
+            memberSql(
+              `SELECT ibeseech.profile_privacy_full(${newMemberArgs},'${hideIntentions}'::jsonb);`,
+            ),
+          );
+          assert.equal(savedNewPrivacy.outcome, 'ok');
+          assert.equal(discoverNewProfile().lookingFor, undefined);
+
           migratorSql(`INSERT INTO ibeseech.discovery_query_budget(account_id,window_start,requests)
             SELECT '${memberId}',date_trunc('minute',now())+offset_minutes*interval '1 minute',60
             FROM generate_series(0,1) offset_minutes
