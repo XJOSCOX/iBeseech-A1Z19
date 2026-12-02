@@ -240,3 +240,11 @@ device or a signed-in Founder browser against the migrated fixture.
 No hosted migration, deployment profile change, or Render action occurred.
 Before applying the migration, record the independent review outcome for the
 exact candidate and recheck the live ledger and backup freshness.
+
+The final read-only Prisma 7.10.1 preflight on 2026-12-01 verified all 35
+locally pinned migration files from the exact candidate and connected with
+verified TLS to the hosted `ibeseech` schema using the dedicated migration
+profile. `prisma migrate status` reported precisely migrations 33–35 pending,
+with its expected pending-status exit code and no Prisma errors. The owner
+reconfirmed rollout approval. The independent review result remains required
+before applying migrations and handing off the candidate for Render deployment.
