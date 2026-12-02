@@ -7,7 +7,6 @@ import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +25,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -52,6 +51,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -376,9 +376,18 @@ private fun DiscoveryPortraitSummary(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(DesignTokens.gap, Alignment.CenterHorizontally),
             ) {
-                DiscoveryPortraitAction(R.drawable.discovery_action_not_like, R.string.discovery_action_not_like)
-                DiscoveryPortraitAction(R.drawable.discovery_action_super_like, R.string.discovery_action_super_like)
-                DiscoveryPortraitAction(R.drawable.member_nav_likes_active, R.string.discovery_action_like)
+                DiscoveryPortraitAction(
+                    R.drawable.discovery_action_not_like,
+                    R.string.discovery_action_not_like,
+                    DiscoveryStyle.notLikeIconColor,
+                    clockwise = false,
+                )
+                DiscoveryPortraitAction(
+                    R.drawable.discovery_action_super_like,
+                    R.string.discovery_action_super_like,
+                    DiscoveryStyle.superLikeIconColor,
+                )
+                DiscoveryPortraitAction(R.drawable.member_nav_likes_active, R.string.discovery_action_like, DiscoveryStyle.likeIconColor)
             }
         }
     }
@@ -388,36 +397,40 @@ private fun DiscoveryPortraitSummary(
 private fun DiscoveryPortraitAction(
     icon: Int,
     label: Int,
+    tint: Color,
+    clockwise: Boolean = true,
 ) {
-    val pulse = remember { Animatable(1f) }
+    val jump = remember { Animatable(0f) }
     var taps by remember { mutableIntStateOf(0) }
     val placeholder = stringResource(R.string.nav_coming_soon)
     LaunchedEffect(taps) {
         if (taps != 0) {
-            pulse.snapTo(DiscoveryStyle.PORTRAIT_ACTION_PRESSED_SCALE)
-            pulse.animateTo(1f, DiscoveryStyle.portraitActionBounce)
+            jump.animateTo(1f, DiscoveryStyle.portraitActionRise)
+            jump.animateTo(0f, DiscoveryStyle.portraitActionBounce)
         }
     }
-    IconButton(
-        onClick = { taps++ },
-        modifier = Modifier.size(DesignTokens.touchTarget).semantics { stateDescription = placeholder },
+    Box(
+        Modifier
+            .size(DesignTokens.touchTarget)
+            .clickable(interactionSource = null, indication = null, role = Role.Button) { taps++ }
+            .semantics { stateDescription = placeholder },
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = pulse.value
-                    scaleY = pulse.value
-                }.background(DiscoveryStyle.portraitControl, CircleShape)
-                .border(DesignTokens.borderWidth, DiscoveryStyle.portraitActionOutline, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painterResource(icon),
-                contentDescription = stringResource(label),
-                modifier = Modifier.size(DesignTokens.iconSize),
-                tint = DiscoveryStyle.onPortrait,
-            )
-        }
+        Icon(
+            painterResource(icon),
+            contentDescription = stringResource(label),
+            modifier =
+                Modifier
+                    .size(DiscoveryStyle.portraitActionIconSize)
+                    .graphicsLayer {
+                        val lift = jump.value
+                        val scale = 1f + lift * DiscoveryStyle.PORTRAIT_ACTION_SCALE_BOOST
+                        scaleX = scale
+                        scaleY = scale
+                        translationY = -lift * DiscoveryStyle.portraitActionLift.toPx()
+                        rotationZ = lift * DiscoveryStyle.PORTRAIT_ACTION_TILT * (if (clockwise) 1f else -1f)
+                    },
+            tint = tint,
+        )
     }
 }

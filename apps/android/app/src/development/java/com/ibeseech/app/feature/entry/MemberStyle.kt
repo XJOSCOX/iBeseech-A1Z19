@@ -59,9 +59,15 @@ internal object DiscoveryStyle {
     val onPortrait = Color(0xFFFFFAFC)
     val inactivePhotoDot = onPortrait.copy(alpha = 0.52f)
     val portraitControl = portraitInk.copy(alpha = 0.82f)
-    val portraitActionOutline = onPortrait.copy(alpha = 0.46f)
+    val notLikeIconColor = Color(0xFFD6C3F2)
+    val superLikeIconColor = Color(0xFFFFD77B)
+    val likeIconColor = Color(0xFFFF91B9)
+    val portraitActionIconSize = 32.dp
+    val portraitActionLift = 14.dp
+    val portraitActionRise = tween<Float>(durationMillis = 120)
     val portraitActionBounce = spring<Float>(dampingRatio = 0.44f, stiffness = Spring.StiffnessMedium)
-    const val PORTRAIT_ACTION_PRESSED_SCALE = 0.82f
+    const val PORTRAIT_ACTION_SCALE_BOOST = 0.16f
+    const val PORTRAIT_ACTION_TILT = 26f
     val portraitScrim = listOf(Color.Transparent, portraitInk.copy(alpha = 0.37f), portraitInk)
 
     fun profilePanelColor(
