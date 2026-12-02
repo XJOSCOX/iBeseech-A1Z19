@@ -22,7 +22,7 @@ test(
   'P7-T002 disposable PostgreSQL upgrade and role isolation',
   { timeout: 180_000 },
   async () => {
-    assert.equal(names.at(-1), proposed);
+    assert.ok(names.includes(proposed));
     const password = randomBytes(24).toString('hex');
     const container = docker(
       [
@@ -73,6 +73,9 @@ test(
           await delay(500);
         }
       }
+      // Supabase's image briefly accepts connections before restarting into its
+      // final postmaster; do not provision roles during that transient window.
+      await delay(4000);
       for (let i = 0; i < 60; i++) {
         try {
           docker([
@@ -120,7 +123,10 @@ test(
       psql(
         'p7_discovery_fixture',
         'SET ROLE ibeseech_migrator;\n' +
-          names.slice(0, -1).map(migration).join('\n'),
+          names
+            .filter((name) => name < proposed)
+            .map(migration)
+            .join('\n'),
       );
       const before = psql(
         'p7_discovery_fixture',
@@ -148,11 +154,14 @@ test(
         ),
         '1',
       );
-    assert.equal(
-      psql('p7_discovery_fixture', `SET ROLE ibeseech_migrator;
-        SELECT settings #>> '{ranking,weights,distance}' FROM ibeseech.discovery_policy_versions WHERE revision=1;`),
-      '40',
-    );
+      assert.equal(
+        psql(
+          'p7_discovery_fixture',
+          `SET ROLE ibeseech_migrator;
+        SELECT settings #>> '{ranking,weights,distance}' FROM ibeseech.discovery_policy_versions WHERE revision=1;`,
+        ),
+        '40',
+      );
       assert.equal(
         psql(
           'p7_discovery_fixture',
@@ -213,6 +222,66 @@ test(
         SELECT * FROM ibeseech.discovery_verification_evidence;`,
             ),
           /permission denied/,
+        );
+      }
+      const geography = '20261201001300_discovery_geography';
+      if (names.includes(geography)) {
+        const memberId = psql(
+          'p7_discovery_fixture',
+          'SET ROLE ibeseech_migrator; SELECT id FROM ibeseech.accounts LIMIT 1;',
+        );
+        psql(
+          'p7_discovery_fixture',
+          'SET ROLE ibeseech_migrator;\n' + migration(geography),
+        );
+        assert.equal(
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_runtime;
+            SELECT ibeseech.discovery_location_set('${memberId}',
+              gen_random_uuid(),'0','local',gen_random_uuid(),'[]'::jsonb);`,
+          ),
+          '{"outcome": "denied"}',
+        );
+        assert.throws(
+          () =>
+            psql(
+              'p7_discovery_fixture',
+              `SET ROLE ibeseech_runtime;
+          SELECT * FROM ibeseech.discovery_selected_locations;`,
+            ),
+          /permission denied/,
+        );
+        const otherId = psql(
+          'p7_discovery_fixture',
+          'SET ROLE ibeseech_migrator; INSERT INTO ibeseech.accounts DEFAULT VALUES RETURNING id;',
+        );
+        assert.equal(
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+          SELECT ibeseech.discovery_disclosed_band('${memberId}','${otherId}',
+            2*1609.344,true,false);`,
+          ),
+          '5',
+        );
+        assert.equal(
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+          SELECT ibeseech.discovery_disclosed_band('${memberId}','${otherId}',
+            45*1609.344,true,false);`,
+          ),
+          '5',
+        );
+        assert.equal(
+          psql(
+            'p7_discovery_fixture',
+            `SET ROLE ibeseech_migrator;
+          SELECT ibeseech.discovery_disclosed_band('${memberId}','${otherId}',
+            2*1609.344,true,true) IS NULL;`,
+          ),
+          't',
         );
       }
     } finally {
