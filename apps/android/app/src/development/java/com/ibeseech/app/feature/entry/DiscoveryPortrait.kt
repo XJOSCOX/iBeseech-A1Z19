@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,14 +42,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.Dispatchers
@@ -184,58 +189,31 @@ internal fun DiscoveryPhotoViewer(
     onClose: () -> Unit,
 ) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.setDimAmount(DiscoveryStyle.photoViewerDimAmount) }
         val pager = rememberPagerState(initialPage = initialPage) { photos.size }
-        Surface(
+        val position = stringResource(R.string.profile_media_slide_position, pager.currentPage + 1, photos.size)
+        HorizontalPager(
+            state = pager,
             modifier =
                 Modifier
                     .widthIn(max = DesignTokens.readableWidth)
                     .fillMaxWidth(DiscoveryStyle.photoViewerWidthFraction)
                     .fillMaxHeight(DiscoveryStyle.photoViewerHeightFraction)
-                    .testTag("discovery-photo-viewer"),
-            shape = DesignTokens.shapes.large,
-            color = DiscoveryStyle.portraitInk,
-            contentColor = DiscoveryStyle.onPortrait,
-        ) {
-            Column {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = DesignTokens.compact),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextButton(
-                        onClick = onClose,
-                        modifier = Modifier.testTag("discovery-photo-viewer-close"),
-                        colors = ButtonDefaults.textButtonColors(contentColor = DiscoveryStyle.onPortrait),
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(painterResource(R.drawable.entry_arrow_back), null, Modifier.size(DesignTokens.iconSize))
-                            Text(stringResource(R.string.entry_back))
-                        }
-                    }
-                    if (photos.size > 1) {
-                        DiscoveryPhotoDots(pager.currentPage, photos.size)
-                    }
-                }
-                HorizontalPager(
-                    state = pager,
-                    modifier = Modifier.fillMaxWidth().weight(1f).testTag("discovery-photo-viewer-gallery"),
-                    key = { photos[it].id },
-                ) { index ->
-                    DiscoveryPortraitPhoto(
-                        sessions,
-                        sessionId,
-                        memberId,
-                        photos[index],
-                        selectedSlot,
-                        portraitPhotos,
-                        expanded = true,
-                        onPhotoClick = onClose,
-                    )
-                }
-            }
+                    .testTag("discovery-photo-viewer")
+                    .semantics { stateDescription = position },
+            key = { photos[it].id },
+        ) { index ->
+            DiscoveryPortraitPhoto(
+                sessions,
+                sessionId,
+                memberId,
+                photos[index],
+                selectedSlot,
+                portraitPhotos,
+                expanded = true,
+                onPhotoClick = onClose,
+            )
         }
     }
 }
@@ -277,8 +255,16 @@ private fun DiscoveryPortraitPhoto(
         if (state.loading) {
             EntryBusyIndicator()
         } else if (state.bitmap == null) {
+            val feedback =
+                if (expanded) {
+                    Modifier
+                        .background(DiscoveryStyle.portraitControl, DesignTokens.shapes.medium)
+                        .padding(DesignTokens.gap)
+                } else {
+                    Modifier.padding(horizontal = DesignTokens.gap)
+                }
             Column(
-                Modifier.padding(horizontal = DesignTokens.gap),
+                feedback,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(stringResource(R.string.discovery_photo_unavailable), color = DiscoveryStyle.onPortrait)

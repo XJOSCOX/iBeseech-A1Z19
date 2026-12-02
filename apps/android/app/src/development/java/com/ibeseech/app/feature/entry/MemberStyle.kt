@@ -43,6 +43,7 @@ internal object DiscoveryStyle {
     val portraitAspectRatio = 0.62f
     val photoViewerWidthFraction = 0.92f
     val photoViewerHeightFraction = 0.84f
+    val photoViewerDimAmount = 0.58f
     val photoDotSize = 5.dp
     val activePhotoDotWidth = 14.dp
     val photoDotGap = 5.dp
