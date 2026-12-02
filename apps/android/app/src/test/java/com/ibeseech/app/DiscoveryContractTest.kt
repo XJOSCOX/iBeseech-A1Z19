@@ -1,5 +1,8 @@
 package com.ibeseech.app
 
+import com.ibeseech.app.core.network.client.HealthHttpClient
+import com.ibeseech.app.feature.entry.AuthException
+import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.DiscoveryCapabilities
 import com.ibeseech.app.feature.entry.DiscoveryPage
 import com.ibeseech.app.feature.entry.DiscoveryQuery
@@ -13,8 +16,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -111,6 +116,60 @@ class DiscoveryContractTest {
     }
 
     @Test
+    fun discoveryPhotosUseSeparateTrustedStorageWithoutTheMemberBearer() {
+        val origin = "https://api.example.test/".toHttpUrl()
+        var storageUrl = "https://fixture.storage.supabase.co/storage/v1/s3/test/photo.jpg"
+        val bytes = ByteArray(32_768) { 42 }
+        var storageRequests = 0
+        val apiClient =
+            HealthHttpClient
+                .builder(origin)
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    assertEquals("/auth/discovery/media", request.url.encodedPath)
+                    assertEquals("Bearer synthetic-access", request.header("Authorization"))
+                    Response
+                        .Builder()
+                        .request(request)
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(
+                            """{"url":"$storageUrl","expiresInSeconds":60}"""
+                                .toResponseBody("application/json".toMediaType()),
+                        ).build()
+                }.build()
+        val mediaClient =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    storageRequests++
+                    val request = chain.request()
+                    assertEquals(storageUrl, request.url.toString())
+                    assertEquals("GET", request.method)
+                    assertNull(request.header("Authorization"))
+                    Response
+                        .Builder()
+                        .request(request)
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(bytes.toResponseBody("image/jpeg".toMediaType()))
+                        .build()
+                }.build()
+        val api = HttpEntryAuthApi(origin, apiClient, mediaClient)
+
+        assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null))
+        storageUrl = "https://unapproved.example.test/photo.jpg"
+        val denied =
+            assertThrows(AuthException::class.java) {
+                api.discoveryPhoto("synthetic-access", "member", "media", null)
+            }
+        assertEquals(AuthFailure.Invalid, denied.reason)
+        assertEquals(1, storageRequests)
+    }
+
+    @Test
     fun remoteMediaGrantCarriesSelectedDiscoveryLocation() {
         val client =
             OkHttpClient
@@ -127,7 +186,7 @@ class DiscoveryContractTest {
                         .code(200)
                         .message("OK")
                         .body(
-                            """{"url":"https://fixture.example.test/video","expiresInSeconds":60}"""
+                            """{"url":"https://fixture.storage.supabase.co/video","expiresInSeconds":60}"""
                                 .toResponseBody("application/json".toMediaType()),
                         ).build()
                 }.build()

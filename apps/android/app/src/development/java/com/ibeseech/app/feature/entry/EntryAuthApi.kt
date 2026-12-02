@@ -17,7 +17,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.time.Instant
@@ -245,6 +244,7 @@ internal interface EntryAuthApi {
 internal class HttpEntryAuthApi(
     private val origin: HttpUrl,
     client: OkHttpClient = HealthHttpClient.builder(origin).build(),
+    private val storageClient: OkHttpClient = profileMediaClient,
 ) : EntryAuthApi {
     private class RequestProgress {
         @Volatile
@@ -363,9 +363,9 @@ internal class HttpEntryAuthApi(
         selectedSlot: Int?,
     ): ByteArray? {
         val grant = discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
-        val url = runCatching { grant.url.toHttpUrl() }.getOrNull() ?: throw AuthException(AuthFailure.Invalid)
+        val url = trustedStorageUrl(grant.url)
         return try {
-            client
+            storageClient
                 .newCall(
                     Request
                         .Builder()
@@ -376,17 +376,10 @@ internal class HttpEntryAuthApi(
                 .use { response ->
                     if (!response.isSuccessful) return@use null
                     val payload = response.body ?: return@use null
-                    if (payload.contentLength() > 8_388_608) return@use null
-                    payload.byteStream().use { input ->
-                        val output = ByteArrayOutputStream()
-                        val buffer = ByteArray(8_192)
-                        while (output.size() <= 8_388_608) {
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            output.write(buffer, 0, count)
-                        }
-                        output.toByteArray().takeIf { it.size <= 8_388_608 }
-                    }
+                    val maxBytes = 8_388_608L
+                    if (payload.contentLength() > maxBytes) return@use null
+                    val source = payload.source()
+                    if (source.request(maxBytes + 1)) null else source.readByteArray()
                 }
         } catch (_: IOException) {
             null
@@ -403,8 +396,8 @@ internal class HttpEntryAuthApi(
             decode<DiscoveryPhotoGrant>(
                 request("discovery/media", json.encodeToString(DiscoveryPhotoRequest(memberId, mediaId, selectedSlot)), access),
             )
-        val url = runCatching { grant.url.toHttpUrl() }.getOrNull() ?: throw AuthException(AuthFailure.Invalid)
-        if (url.scheme != "https" || grant.expiresInSeconds !in 1..120) throw AuthException(AuthFailure.Invalid)
+        trustedStorageUrl(grant.url)
+        if (grant.expiresInSeconds !in 1..120) throw AuthException(AuthFailure.Invalid)
         return grant
     }
 

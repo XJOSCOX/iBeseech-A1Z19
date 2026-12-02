@@ -28,7 +28,7 @@ import kotlin.coroutines.resumeWithException
 import kotlin.math.max
 import kotlin.math.min
 
-private val mediaClient =
+internal val profileMediaClient =
     OkHttpClient
         .Builder()
         .followRedirects(false)
@@ -36,7 +36,7 @@ private val mediaClient =
         .callTimeout(45, TimeUnit.SECONDS)
         .build()
 
-private fun trustedStorageUrl(raw: String) =
+internal fun trustedStorageUrl(raw: String) =
     raw.toHttpUrlOrNull()?.takeIf {
         it.scheme == "https" && it.username.isEmpty() && it.password.isEmpty() && it.fragment == null &&
             (it.host == "127.0.0.1" || it.host.matches(Regex("[a-z0-9]+\\.storage\\.supabase\\.co")))
@@ -105,7 +105,7 @@ internal suspend fun uploadProfileMedia(
             .header("Cache-Control", "private, no-store")
             .put(body)
             .build()
-    mediaClient.newCall(request).await().use {
+    profileMediaClient.newCall(request).await().use {
         if (!it.isSuccessful) throw AuthException(if (it.code in 400..499) AuthFailure.Conflict else AuthFailure.Network)
     }
 }
@@ -117,7 +117,7 @@ internal suspend fun downloadProfilePreview(
 ): File =
     withContext(Dispatchers.IO) {
         val request = Request.Builder().url(trustedStorageUrl(preview.url)).build()
-        mediaClient.newCall(request).await().use { response ->
+        profileMediaClient.newCall(request).await().use { response ->
             if (!response.isSuccessful) throw AuthException(AuthFailure.Unavailable)
             val file = File.createTempFile("preview-", if (video) ".mp4" else ".jpg", profileMediaCache(context))
             try {
