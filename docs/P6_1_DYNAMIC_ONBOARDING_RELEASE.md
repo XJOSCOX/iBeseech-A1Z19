@@ -160,3 +160,56 @@ runtime privilege isolation, scoped identity and stale MFA, and navigation
 through the revised screens at desktop and 320 px. The four Founder unit
 checks and two staff transport checks passed via `node --test`. Focused lint,
 formatting and Git whitespace checks passed.
+
+## Build 8 targeted review handoff
+
+The candidate for independent review is Backend Version 1, Build 8 at
+`3bf89e171a5cfce1cec0a4ba7f24678c166207cd`. It includes the Founder Center
+presentation changes. The runtime API and database operations match the
+implementation at `9d8db8b6c53d5d3ed366a5a6083aeba69cabcadf`.
+
+On 2026-12-01, `/version` reported Development Build 7 at
+`862a7e2f5c5ee49adbe7a9cd02f0fe327b6079f0` and readiness returned HTTP 200.
+A TLS-verified, read-only Development transaction matched all 32 applied
+migration names and checksums to that Git revision and found each migration
+finished with one applied step and no rollbacks. The staff database role
+could execute only the signed dispatcher in the application schema. The
+member runtime had no execute privilege on that dispatcher.
+
+| Order | Migration | Exact Git SHA-256 |
+| --- | --- | --- |
+| 33 | `20261201000800_staff_workspace_idle_lock` | `0e4ec65f48f525567e33255d199723ab0769106cc62004c8f23d6cbc06a6f420` |
+| 34 | `20261201000900_staff_mfa_renewal` | `a1ab5a923e1be0aaf9f9471b577d5d6502bb8bda34379d7d17a3e5fec78b0378` |
+| 35 | `20261201001000_staff_directory_identity` | `92125d70cf94b6535dabc87c3fb7c8c625c25ef2582862ca9baa847220464c33` |
+
+Codex reviewed the candidate source against the approved workspace idle lock,
+MFA renewal, and staff profile scope. Review focused on these paths.
+
+- Migration 33 checks the live workspace lock before activity is recorded.
+  Sensitive operations retain their recent-MFA checks. Sign-out remains
+  callable after the workspace locks.
+- Migration 34 adds a nullable renewal timestamp and checks an unlocked
+  session, a fresh unused authenticator step, and the existing rate limit.
+  Renewal preserves absolute expiry and initial sign-in time, and records
+  its audit entry in the transaction.
+- Migration 35 adds a separate signed command for staff directory identity.
+  The legacy admin response never contains encrypted contact data. The new
+  projection checks recent MFA and existing staff scope, then the server
+  decrypts contact data and strips the encrypted payload from its response.
+  The new database helpers are unavailable to direct runtime execution.
+
+No blocker was found in that targeted source review. The final Founder build,
+four Founder unit checks, 37 PostgreSQL and Chromium checks, and two staff
+transport tests passed locally. All three pending checksums were recomputed
+from Git and matched the current file bytes. This is implementation-side
+evidence. D092 independent review and owner authorization remain pending.
+
+Before hosted writes, refresh and verify the encrypted Development backup
+and restore it to the disposable fixture. Rehearse migrations 33–35 against
+that restored ledger with exact Git SQL bytes, including an existing Build 7
+staff session and a member smoke check against the migrated schema. Verify
+all 35 ledger entries and protected record continuity after the authorized
+apply. Build 8's directory command depends on migration 35. Keep Render
+Auto-Deploy off and set the approved SHA only after database verification.
+Hosted schema, configuration and Render settings were untouched during this
+review.
