@@ -310,6 +310,37 @@ internal class OnboardingEditor(
         save(advance = advance)
     }
 
+    suspend fun updateSavedChoice(
+        fieldKey: String,
+        option: String,
+    ) {
+        if (busy) return
+        pending?.let { request ->
+            if (request.mutation.field != fieldKey) return
+            perform(request)
+            if (failure != null) return
+        }
+        val snapshot = draft ?: return
+        val target = snapshot.fields.firstOrNull { it.key == fieldKey } ?: return
+        if (target.multiple || option !in target.options || snapshot.answers[fieldKey] == option) return
+        rememberUnsentEdit()
+        perform(
+            Pending(
+                OnboardingMutation(
+                    UUID.randomUUID().toString(),
+                    snapshot.version,
+                    snapshot.revision,
+                    fieldKey,
+                    option,
+                    snapshot.configurationRevision,
+                ),
+                position,
+                position,
+                advanceEarly = false,
+            ),
+        )
+    }
+
     suspend fun resume() {
         if (busy) return
         if (pending != null && failure?.recoverableSessionCheck == true) {

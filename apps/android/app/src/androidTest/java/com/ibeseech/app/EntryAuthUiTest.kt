@@ -22,8 +22,10 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -377,7 +379,7 @@ class EntryAuthUiTest {
 
                         "datingPreference" -> {
                             check(complete.get())
-                            assertEquals("both", mutation.value)
+                            check(mutation.value in setOf("men", "both"))
                         }
 
                         "relationshipIntentions" -> {
@@ -397,15 +399,29 @@ class EntryAuthUiTest {
                     return onboarding(access)
                 }
 
+                private var preferenceRevision = 0
+                private var savedPreferences =
+                    JsonObject(
+                        mapOf(
+                            "ageRange" to JsonArray(listOf(JsonPrimitive(24), JsonPrimitive(42))),
+                            "radius" to JsonPrimitive(25),
+                        ),
+                    )
+
                 override fun datingPreferences(
                     access: String,
                     mutation: DatingPreferenceMutation?,
-                ): DatingPreferences =
-                    DatingPreferences(
-                        0,
+                ): DatingPreferences {
+                    if (mutation != null && mutation.field in setOf("ageRange", "radius")) {
+                        assertEquals(preferenceRevision, mutation.revision)
+                        savedPreferences = JsonObject(savedPreferences + (mutation.field to mutation.value))
+                        preferenceRevision++
+                    }
+                    return DatingPreferences(
+                        preferenceRevision,
                         preferencesPolicy,
                         emptyMap(),
-                        JsonObject(emptyMap()),
+                        savedPreferences,
                         false,
                         city,
                         true,
@@ -413,6 +429,7 @@ class EntryAuthUiTest {
                         realLocation = true,
                         deviceCity = city,
                     )
+                }
 
                 override fun profileMedia(
                     access: String,
@@ -948,11 +965,17 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-settings-filter-interests").assertDoesNotExist()
         tap("discovery-settings-filter-datingCategory")
         compose.onNodeWithTag("discovery-filter-sheet").assertExists()
-        compose.onNode(hasText("All") and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).assertExists()
+        compose.onNode(hasText("Women") and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).assertExists()
         compose.onNodeWithText("Non-binary").assertIsNotEnabled()
-        compose.onNodeWithText("Women").performClick()
+        compose.onNodeWithText("Men").performClick()
         tap("discovery-filter-done")
-        compose.onNodeWithText("18–120").performScrollTo().assertExists()
+        compose.onNodeWithText("24–42").performScrollTo().assertExists()
+        val ageThumbs =
+            hasAnyAncestor(hasTestTag("discovery-age-slider")) and SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
+        compose.onAllNodes(ageThumbs)[0].performSemanticsAction(SemanticsActions.SetProgress) { set ->
+            assertTrue(set(27f))
+        }
+        compose.onNodeWithText("Within 25 miles").performScrollTo().assertExists()
         compose
             .onNodeWithTag("discovery-distance-slider")
             .performScrollTo()
@@ -979,14 +1002,17 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { discoveryFeedReads.get() == 3 }
         assertEquals(
             mapOf(
-                "datingCategory" to JsonPrimitive("woman"),
-                "distance" to JsonPrimitive(10),
+                "age" to JsonArray(listOf(JsonPrimitive(27), JsonPrimitive(42))),
                 "identityVerified" to JsonPrimitive(true),
                 "languages" to JsonArray(listOf(JsonPrimitive("lang_en"))),
                 "children" to JsonPrimitive("have_children"),
             ),
             discoveryFilters.get(),
         )
+        tap("discovery-open-settings")
+        compose.onNodeWithText("27–42").performScrollTo().assertExists()
+        compose.onNodeWithText("Within 10 miles").performScrollTo().assertExists()
+        tap("discovery-settings-back")
         tap("member-tab-Profile")
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
@@ -996,6 +1022,7 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
         compose.onNodeWithText("Updated fixture").assertExists()
         compose.onNodeWithTag("member-profile-field-datingPreference").performScrollTo().performClick()
+        compose.onNodeWithText("Men").assertIsSelected()
         compose.onNodeWithText("Both").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
         compose.onNodeWithText("Both").assertExists()

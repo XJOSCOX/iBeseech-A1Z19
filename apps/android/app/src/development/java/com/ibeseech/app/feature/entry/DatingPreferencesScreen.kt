@@ -437,7 +437,7 @@ internal fun preferenceSliderColors() =
     )
 
 @Composable
-internal fun PreferenceSliderThumb(enabled: Boolean) {
+private fun PreferenceSliderThumb(enabled: Boolean) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.size(20.dp).background(if (enabled) colors.primary else colors.outline, CircleShape))
 }

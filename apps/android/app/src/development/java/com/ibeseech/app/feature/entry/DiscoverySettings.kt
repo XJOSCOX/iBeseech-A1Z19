@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -54,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -156,6 +159,10 @@ internal fun DiscoverySettings(
     draft: MutableMap<String, JsonElement>,
     distanceBands: List<Int>,
     kilometres: Boolean,
+    profilePreferences: DiscoveryPreferenceDraft,
+    saving: Boolean,
+    saveFailed: Boolean,
+    onRetry: () -> Unit,
     onBack: () -> Unit,
     onApply: () -> Unit,
     onClear: () -> Unit,
@@ -163,12 +170,12 @@ internal fun DiscoverySettings(
     var deeper by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     val scroll = key(deeper) { rememberScrollState() }
-    val sectionFilters =
+    val filtersById = filters.associateBy { it.filterId }
+    val sectionIds =
         if (deeper) {
-            filters.filterNot { it.filterId in quickFilterIds }
+            filters.map { it.filterId }.filterNot { it in quickFilterIds }
         } else {
-            val byId = filters.associateBy { it.filterId }
-            quickFilterIds.mapNotNull(byId::get)
+            quickFilterIds.filter { it in discoveryProfilePreferenceIds || it in filtersById }
         }
     EntryPanel(
         modifier = Modifier.testTag("discovery-settings"),
@@ -190,31 +197,34 @@ internal fun DiscoverySettings(
             }
         },
         footer =
-            if (filters.isNotEmpty()) {
-                {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        PrimaryButton(
-                            stringResource(R.string.discovery_apply),
-                            onApply,
-                            Modifier.fillMaxWidth().testTag("discovery-settings-apply"),
-                        )
-                        FoundationTextButton(stringResource(R.string.discovery_clear_filters), onClear)
+            {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    PrimaryButton(
+                        stringResource(R.string.discovery_apply),
+                        onApply,
+                        Modifier.fillMaxWidth().testTag("discovery-settings-apply"),
+                        enabled = !saving && !profilePreferences.busy,
+                    )
+                    if (filters.isNotEmpty()) {
+                        FoundationTextButton(stringResource(R.string.discovery_clear_filters), onClear, enabled = !saving)
                     }
                 }
-            } else {
-                null
             },
         scrollState = scroll,
         showBackdrop = false,
+        showLoading = saving || profilePreferences.busy,
     ) {
-        sectionFilters.forEach { spec ->
-            val id = spec.filterId
-            val current = draft[id]
+        if (saveFailed || profilePreferences.failure != null) {
+            Text(stringResource(R.string.auth_unavailable), color = MaterialTheme.colorScheme.error)
+            if (!saveFailed) FoundationTextButton(stringResource(R.string.auth_retry), onRetry, enabled = !profilePreferences.busy)
+        }
+        sectionIds.forEach { id ->
+            val current = if (id in discoveryProfilePreferenceIds) profilePreferences.value(id) else draft[id]
             val rowTag = "discovery-settings-filter-$id"
             Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 if (id == "age" || id == "distance") {
                     val update: (JsonElement?) -> Unit = { value ->
-                        if (value == null) draft.remove(id) else draft[id] = value
+                        profilePreferences.edit(id, value)
                     }
                     Column(
                         Modifier
@@ -223,10 +233,13 @@ internal fun DiscoverySettings(
                             .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
                     ) {
                         Text(discoveryFilterLabel(id), style = MaterialTheme.typography.titleSmall)
-                        if (id == "age") {
-                            DiscoveryAgeRange(current, update)
-                        } else {
-                            DiscoveryDistanceRange(current, distanceBands, kilometres, update)
+                        profilePreferences.policy?.let { policy ->
+                            if (id == "age") {
+                                DiscoveryAgeRange(current, profilePreferences.canClearAge, !saving, update)
+                            } else {
+                                val radii = (policy.minMiles..policy.maxMiles step policy.stepMiles).toList()
+                                DiscoveryDistanceRange(current, radii, profilePreferences.kilometres, !saving, update)
+                            }
                         }
                     }
                     return@Surface
@@ -239,7 +252,10 @@ internal fun DiscoverySettings(
                         Modifier
                             .testTag(rowTag)
                             .semantics { stateDescription = selectedSummary }
-                            .clickable(role = Role.Button) { editing = id }
+                            .clickable(
+                                enabled = !saving && (id != "datingCategory" || profilePreferences.categories.isNotEmpty()),
+                                role = Role.Button,
+                            ) { editing = id }
                     }
                 Row(
                     Modifier
@@ -262,6 +278,7 @@ internal fun DiscoverySettings(
                     if (id == "identityVerified") {
                         Switch(
                             checked = current == JsonPrimitive(true),
+                            enabled = !saving,
                             onCheckedChange = { checked ->
                                 if (checked) draft[id] = JsonPrimitive(true) else draft.remove(id)
                             },
@@ -286,16 +303,20 @@ internal fun DiscoverySettings(
             }
         }
     }
-    filters.firstOrNull { it.filterId == editing && editing != "age" && editing != "distance" }?.let { spec ->
-        DiscoveryFilterSheet(discoveryFilterLabel(spec.filterId), onDismiss = { editing = null }) {
-            val id = spec.filterId
-            val current = draft[id]
-            val update: (JsonElement?) -> Unit = { value ->
-                if (value == null) draft.remove(id) else draft[id] = value
+    editing?.let { id ->
+        if (id == "datingCategory") {
+            DiscoveryFilterSheet(discoveryFilterLabel(id), onDismiss = { editing = null }) {
+                DiscoveryCategoryFilter(profilePreferences.categories, profilePreferences.value(id)) { value ->
+                    profilePreferences.edit(id, value)
+                }
             }
-            when (id) {
-                "datingCategory" -> DiscoveryCategoryFilter(spec, current, update)
-                else -> DiscoveryFilterEditor(spec, current, distanceBands, kilometres, showLabel = false, onChange = update)
+        } else {
+            filtersById[id]?.let { spec ->
+                DiscoveryFilterSheet(discoveryFilterLabel(id), onDismiss = { editing = null }) {
+                    DiscoveryFilterEditor(spec, draft[id], distanceBands, kilometres, showLabel = false) { value ->
+                        if (value == null) draft.remove(id) else draft[id] = value
+                    }
+                }
             }
         }
     }
@@ -383,20 +404,20 @@ private fun discoveryFilterSummary(
 private fun discoveryCategoryLabel(value: String?): String =
     stringResource(
         when (value) {
-            "man" -> R.string.onboarding_men
-            "woman" -> R.string.onboarding_women
+            "men" -> R.string.onboarding_men
+            "women" -> R.string.onboarding_women
             else -> R.string.discovery_filter_all
         },
     )
 
 @Composable
 private fun DiscoveryCategoryFilter(
-    spec: DiscoveryFilter,
+    categories: List<String>,
     current: JsonElement?,
     onChange: (JsonElement?) -> Unit,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-        spec.allowedValues.forEach { option ->
+        categories.filterNot { it == "both" }.forEach { option ->
             val value = JsonPrimitive(option)
             FilterChip(
                 selected = current == value,
@@ -410,11 +431,13 @@ private fun DiscoveryCategoryFilter(
             enabled = false,
             label = { Text(stringResource(R.string.discovery_filter_nonbinary)) },
         )
-        FilterChip(
-            selected = current == null,
-            onClick = { onChange(null) },
-            label = { Text(discoveryCategoryLabel(null)) },
-        )
+        if ("both" in categories) {
+            FilterChip(
+                selected = current == JsonPrimitive("both"),
+                onClick = { onChange(JsonPrimitive("both")) },
+                label = { Text(discoveryCategoryLabel("both")) },
+            )
+        }
     }
 }
 
@@ -422,6 +445,8 @@ private fun DiscoveryCategoryFilter(
 @Composable
 private fun DiscoveryAgeRange(
     current: JsonElement?,
+    canClear: Boolean,
+    enabled: Boolean,
     onChange: (JsonElement?) -> Unit,
 ) {
     val values = (current as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }.orEmpty()
@@ -431,15 +456,17 @@ private fun DiscoveryAgeRange(
     val colors = preferenceSliderColors()
     Text("${range.start.roundToInt()}–${range.endInclusive.roundToInt()}", style = MaterialTheme.typography.titleMedium)
     RangeSlider(
+        modifier = Modifier.testTag("discovery-age-slider"),
         value = range,
         onValueChange = { range = it },
         onValueChangeFinished = {
             onChange(JsonArray(listOf(JsonPrimitive(range.start.roundToInt()), JsonPrimitive(range.endInclusive.roundToInt()))))
         },
-        valueRange = discoveryAgeRange,
+        valueRange = discoveryAgeRange.start..maxOf(discoveryAgeRange.endInclusive, upper),
+        enabled = enabled,
         colors = colors,
-        startThumb = { PreferenceSliderThumb(true) },
-        endThumb = { PreferenceSliderThumb(true) },
+        startThumb = { DiscoverySliderThumb(enabled) },
+        endThumb = { DiscoverySliderThumb(enabled) },
         track = {
             SliderDefaults.Track(
                 rangeSliderState = it,
@@ -450,7 +477,9 @@ private fun DiscoveryAgeRange(
             )
         },
     )
-    if (current != null) FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) })
+    if (current != null && canClear) {
+        FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) }, enabled = enabled)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -459,6 +488,7 @@ private fun DiscoveryDistanceRange(
     current: JsonElement?,
     distanceBands: List<Int>,
     kilometres: Boolean,
+    enabled: Boolean,
     onChange: (JsonElement?) -> Unit,
 ) {
     if (distanceBands.isEmpty()) return
@@ -482,8 +512,9 @@ private fun DiscoveryDistanceRange(
             onValueChangeFinished = { onChange(JsonPrimitive(distanceBands[index.roundToInt()])) },
             valueRange = 0f..lastIndex.toFloat(),
             steps = lastIndex - 1,
+            enabled = enabled,
             colors = colors,
-            thumb = { PreferenceSliderThumb(true) },
+            thumb = { DiscoverySliderThumb(enabled) },
             track = {
                 SliderDefaults.Track(
                     sliderState = it,
@@ -500,7 +531,23 @@ private fun DiscoveryDistanceRange(
             selected = savedMiles != null,
             onClick = { onChange(JsonPrimitive(miles)) },
             label = { Text(discoveryDistanceLabel(miles, kilometres)) },
+            enabled = enabled,
         )
     }
-    if (current != null) FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) })
+}
+
+@Composable
+private fun DiscoverySliderThumb(enabled: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val accent = if (enabled) colors.primary else colors.outline
+    Box(
+        Modifier
+            .size(DiscoveryStyle.settingsThumbSize)
+            .shadow(if (enabled) DesignTokens.cardElevation else 0.dp, CircleShape)
+            .background(colors.surface, CircleShape)
+            .border(DesignTokens.borderWidth, accent, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(DiscoveryStyle.settingsThumbCoreSize).background(accent, CircleShape))
+    }
 }

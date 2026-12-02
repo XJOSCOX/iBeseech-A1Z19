@@ -477,7 +477,7 @@ internal fun LoginPreview(
                             }
 
                             else -> {
-                                if (sessions != null && expectedSessionId != null) {
+                                if (sessions != null && expectedSessionId != null && onboarding != null && datingPreferences != null) {
                                     memberScreenState.SaveableStateProvider(memberPage.name) {
                                         val search = memberPage == MemberPage.Search
                                         DiscoveryScreen(
@@ -486,6 +486,9 @@ internal fun LoginPreview(
                                             searchMode = search,
                                             feed = if (search) searchFeed else discoverFeed,
                                             feedScope = discoveryScope,
+                                            onboarding = onboarding,
+                                            datingPreferences = datingPreferences,
+                                            onPreferencesSaved = { searchFeed.expireTraversal(force = true) },
                                             onSearch = { selectPage(MemberPage.Search) },
                                             onBack = discover,
                                         )

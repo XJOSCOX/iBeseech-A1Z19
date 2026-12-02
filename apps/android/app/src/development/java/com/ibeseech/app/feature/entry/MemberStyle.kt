@@ -45,6 +45,8 @@ internal object DiscoveryStyle {
     const val SETTINGS_SCRIM_ALPHA = 0.25f
     const val SETTINGS_PICKER_HEIGHT_FRACTION = 0.30f
     val settingsPickerMinimumHeight = 156.dp
+    val settingsThumbSize = 24.dp
+    val settingsThumbCoreSize = 9.dp
     val cardElevation = 2.dp
     val filterSheetMaxHeight = 520.dp
     val savedFiltersSheetMaxHeight = 480.dp

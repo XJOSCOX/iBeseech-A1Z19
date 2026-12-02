@@ -247,6 +247,9 @@ internal fun DiscoveryScreen(
     searchMode: Boolean,
     feed: DiscoveryFeedState,
     feedScope: CoroutineScope,
+    onboarding: OnboardingEditor,
+    datingPreferences: DatingPreferenceEditor,
+    onPreferencesSaved: () -> Unit,
     onSearch: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -272,6 +275,9 @@ internal fun DiscoveryScreen(
     var detail by remember { mutableStateOf<DiscoveryProfile?>(null) }
     val filters = feed.filters
     val filterDraft = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
+    val profilePreferences = remember(onboarding, datingPreferences) { DiscoveryPreferenceDraft(onboarding, datingPreferences) }
+    var savingPreferences by remember { mutableStateOf(false) }
+    var preferenceSaveFailed by remember { mutableStateOf(false) }
     val feedScroll = rememberScrollState()
     val detailScroll = rememberScrollState()
     val shown = detail ?: if (searchMode) null else page?.items?.getOrNull(cardIndex)
@@ -310,12 +316,17 @@ internal fun DiscoveryScreen(
                 feed.loadedAt = startedAt
                 return
             }
+            val activeFilters = filters.toMutableMap()
+            val canFilterAge = current.policy.filters.any { it.filterId == "age" && it.enabled && current.tier in it.allowedTiers }
+            if (activeFilters["age"] == null && canFilterAge) {
+                profilePreferences.savedAgeFilter()?.let { activeFilters["age"] = it }
+            }
             val result =
                 withContext(Dispatchers.IO) {
                     sessions.discoveryQuery(
                         sessionId,
                         DiscoveryQuery(
-                            filters.toMap(),
+                            activeFilters,
                             current.policy.paging.defaultSize
                                 .coerceIn(1, current.policy.paging.maxSize),
                             selectedSlot,
@@ -377,15 +388,42 @@ internal fun DiscoveryScreen(
         likeBurst = null
         filterDraft.clear()
         filterDraft.putAll(filters)
+        if (!searchMode) {
+            discoveryProfilePreferenceIds.forEach(filterDraft::remove)
+            profilePreferences.reset()
+            preferenceSaveFailed = false
+        }
         filterOpen = true
     }
 
     fun applyFilters(clear: Boolean = false) {
-        if (busy) return
-        filters.clear()
-        if (!clear) filters.putAll(filterDraft)
+        if (busy || savingPreferences) return
+        savingPreferences = !searchMode && !clear && profilePreferences.modified
+        preferenceSaveFailed = false
+        feedScope.launch {
+            try {
+                if (savingPreferences && !profilePreferences.save()) {
+                    preferenceSaveFailed = true
+                    return@launch
+                }
+                if (profilePreferences.takeCommittedChanges()) onPreferencesSaved()
+                filters.clear()
+                if (!clear) filters.putAll(filterDraft)
+                filterOpen = false
+                load()
+            } finally {
+                savingPreferences = false
+            }
+        }
+    }
+
+    fun closeSettings() {
+        if (savingPreferences) return
         filterOpen = false
-        feedScope.launch { load() }
+        if (profilePreferences.takeCommittedChanges()) {
+            onPreferencesSaved()
+            feedScope.launch { load() }
+        }
     }
 
     LaunchedEffect(feed) {
@@ -400,9 +438,12 @@ internal fun DiscoveryScreen(
         }
     }
     val settingsOpen = filterOpen && !searchMode
+    LaunchedEffect(settingsOpen) {
+        if (settingsOpen) profilePreferences.load()
+    }
     BackHandler(enabled = settingsOpen || detail != null || searchMode) {
         when {
-            settingsOpen -> filterOpen = false
+            settingsOpen -> closeSettings()
             detail != null -> detail = null
             else -> onBack()
         }
@@ -610,8 +651,7 @@ internal fun DiscoveryScreen(
         if (page?.items?.isEmpty() == true && !busy) Text(stringResource(R.string.discovery_empty))
     }
     if (!searchMode) {
-        val closeSettings = { filterOpen = false }
-        DiscoverySettingsDrawer(open = settingsOpen, onDismiss = closeSettings) {
+        DiscoverySettingsDrawer(open = settingsOpen, onDismiss = ::closeSettings) {
             DiscoverySettings(
                 filters = availableFilters,
                 draft = filterDraft,
@@ -622,7 +662,11 @@ internal fun DiscoveryScreen(
                         ?.bandsMiles
                         .orEmpty(),
                 kilometres = capabilities?.distanceUnit == "km",
-                onBack = closeSettings,
+                profilePreferences = profilePreferences,
+                saving = savingPreferences,
+                saveFailed = preferenceSaveFailed,
+                onRetry = { scope.launch { profilePreferences.load() } },
+                onBack = ::closeSettings,
                 onApply = { applyFilters() },
                 onClear = { applyFilters(clear = true) },
             )

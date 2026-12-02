@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -143,8 +144,12 @@ internal class DatingPreferenceEditor(
         field: String,
         value: JsonElement,
     ) {
+        if (pending?.field == field) {
+            retry()
+            if (failure != null) return
+        }
         val current = snapshot ?: return
-        if (!canEdit || current.preferences[field] == value) return
+        if (!canEdit || (current.preferences[field] ?: JsonNull) == value) return
         pending = DatingPreferenceMutation(UUID.randomUUID().toString(), current.revision, current.policy.version, field, value)
         retry()
     }
