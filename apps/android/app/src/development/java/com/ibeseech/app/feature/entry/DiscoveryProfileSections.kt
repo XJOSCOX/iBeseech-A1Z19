@@ -227,7 +227,7 @@ internal fun DiscoveryProfilePanel(
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = DesignTokens.shapes.small,
+        shape = DiscoveryStyle.profilePanelShape,
         color = if (highlighted) colors.tertiaryContainer else colors.surfaceContainerLow,
         border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
     ) {

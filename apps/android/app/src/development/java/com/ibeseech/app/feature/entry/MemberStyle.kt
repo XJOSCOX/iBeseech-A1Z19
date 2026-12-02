@@ -3,6 +3,7 @@ package com.ibeseech.app.feature.entry
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,6 +44,7 @@ internal object DiscoveryStyle {
     val badgeVerticalInset = 3.dp
     val verificationBadgeSize = 24.dp
     val verificationLabelIconSize = 18.dp
+    val profilePanelShape = RoundedCornerShape(6.dp)
     val profileChipVerticalInset = 6.dp
     val profileDetailIconSize = 20.dp
     val portraitInk = Color(0xFF1D1320)
