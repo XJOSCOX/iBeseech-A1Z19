@@ -230,7 +230,8 @@ internal fun DiscoveryProfilePanel(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = DiscoveryStyle.profilePanelShape,
-        color = if (highlighted) colors.tertiaryContainer else colors.surfaceContainer,
+        color = DiscoveryStyle.profilePanelColor(colors, highlighted),
+        contentColor = colors.onSurface,
         border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
     ) {
         Column(

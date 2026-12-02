@@ -4,9 +4,11 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +57,16 @@ internal object DiscoveryStyle {
     val inactivePhotoDot = onPortrait.copy(alpha = 0.52f)
     val portraitControl = portraitInk.copy(alpha = 0.82f)
     val portraitScrim = listOf(Color.Transparent, portraitInk.copy(alpha = 0.37f), portraitInk)
+
+    fun profilePanelColor(
+        colors: ColorScheme,
+        highlighted: Boolean,
+    ): Color =
+        if (highlighted) {
+            lerp(colors.surface, colors.tertiaryContainer, 0.15f)
+        } else {
+            lerp(colors.surface, colors.surfaceContainer, 0.25f)
+        }
 
     fun profileHeadingShadow(
         tint: Color,
