@@ -93,16 +93,16 @@
 .admin-directory .admin-search-only {
   grid-template-columns: minmax(0, 22rem) auto;
 }
-.member-filters {
+.directory-filters {
   margin-block: var(--space-3);
 }
-.member-toolbar {
+.directory-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
-.member-search {
+.directory-search {
   flex: 1 1 8.5rem;
   min-width: 0;
   max-width: 28rem;
@@ -110,25 +110,25 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
 }
-.member-toolbar .member-filter-toggle {
+.directory-toolbar .directory-filter-toggle {
   padding-inline: var(--space-2);
   color: var(--accent-text);
   font-size: 0.875rem;
 }
-.member-filter-selection {
+.directory-filter-selection {
   color: var(--accent-text);
   background: var(--raised);
   border-radius: var(--radius-small);
   padding: 0.125rem 0.35rem;
   font-size: 0.75rem;
 }
-.member-filter-toggle[aria-expanded='true'] .member-filter-chevron {
+.directory-filter-toggle[aria-expanded='true'] .directory-filter-chevron {
   transform: rotate(180deg);
 }
-.member-filter-control {
+.directory-filter-control {
   position: relative;
 }
-.member-filter-panel:not([hidden]) {
+.directory-filter-panel:not([hidden]) {
   position: absolute;
   z-index: 2;
   inset-block-start: calc(100% + var(--space-1));
@@ -142,13 +142,13 @@
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.member-filter-panel p {
+.directory-filter-panel p {
   padding: var(--space-2) var(--space-2) var(--space-1);
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 650;
 }
-.member-filter-panel button {
+.directory-filter-panel button {
   display: flex;
   width: 100%;
   min-height: 2.45rem;
@@ -160,8 +160,8 @@
   text-align: start;
   font-size: 0.875rem;
 }
-.member-filter-panel button:hover,
-.member-filter-panel button[aria-pressed='true'] {
+.directory-filter-panel button:hover,
+.directory-filter-panel button[aria-pressed='true'] {
   color: var(--accent-text);
   background: var(--raised);
 }
@@ -221,22 +221,79 @@
 .admin-record-summary dd {
   margin-block-start: var(--space-2);
 }
-.admin-view-switcher {
+.staff-workspace > .overview-intro {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.staff-workspace-heading {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block-end: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.staff-workspace-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2) clamp(var(--space-2), 2vw, var(--space-4));
+  border-block-start: 1px solid var(--line);
+}
+.staff-workspace-tabs button {
+  min-height: var(--control);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 680;
+}
+.staff-workspace-tabs button:hover {
+  background: var(--raised);
+  color: var(--accent-text);
+}
+.staff-workspace-tabs button[aria-selected='true'] {
+  background: var(--secondary);
+  color: var(--accent-text);
 }
 .admin-invitation-code {
   display: grid;
   gap: var(--space-2);
+  margin-block: var(--space-4);
   padding: var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
   background: var(--raised);
 }
+.admin-invitation-code .admin-card-heading,
+.admin-invitation-code h3 {
+  margin: 0;
+}
 .admin-invitation-code code {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
   overflow-wrap: anywhere;
+}
+.admin-invitation-code p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.invitation-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.invitation-form-wide {
+  grid-column: 1 / -1;
+}
+.invitation-role {
+  text-transform: capitalize;
 }
 
 @media (width < 42rem) {
@@ -250,6 +307,9 @@
 }
 @media (width < 27rem) {
   .admin-directory .admin-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invitation-form-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 }

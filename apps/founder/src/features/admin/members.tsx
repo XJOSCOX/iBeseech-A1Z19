@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, ChevronDown, ListFilter, Search } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Button, IconButton, TextInput } from '@/components/ui/controls';
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/controls';
+import { DirectoryFilters } from './directory-filters';
 import {
   ListView,
   RecordStatus,
@@ -18,127 +18,12 @@ import {
 } from './shared';
 
 const memberStatuses: Record<string, string> = {
-  '': 'All statuses',
   ACTIVE: 'Active',
   SUSPENDED: 'Suspended',
   BANNED: 'Banned',
   DEACTIVATED: 'Deactivated',
   PENDING_DELETION: 'Pending deletion',
 };
-
-function MemberFilters({
-  state: { query, search, status },
-}: {
-  state: ReturnType<typeof useList>;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const panel = useId();
-  const control = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!expanded) return;
-    function dismissOutside(event: PointerEvent) {
-      if (
-        event.target instanceof Node &&
-        !control.current?.contains(event.target)
-      )
-        setExpanded(false);
-    }
-    function dismissOnEscape(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-      setExpanded(false);
-      if (control.current?.contains(document.activeElement))
-        toggle.current?.focus();
-    }
-    document.addEventListener('pointerdown', dismissOutside);
-    document.addEventListener('keydown', dismissOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', dismissOutside);
-      document.removeEventListener('keydown', dismissOnEscape);
-    };
-  }, [expanded]);
-
-  function apply(nextStatus: string) {
-    search(query, nextStatus);
-    setExpanded(false);
-    toggle.current?.focus();
-  }
-
-  return (
-    <div className="member-filters">
-      <div className="member-toolbar">
-        <div className="member-filter-control" ref={control}>
-          <Button
-            ref={toggle}
-            className="member-filter-toggle"
-            variant="secondary"
-            aria-expanded={expanded}
-            aria-controls={panel}
-            onClick={() => setExpanded((open) => !open)}
-          >
-            <ListFilter size={16} aria-hidden="true" />
-            <span>Filters</span>
-            {status && (
-              <span className="member-filter-selection">
-                {memberStatuses[status]}
-              </span>
-            )}
-            <ChevronDown
-              className="member-filter-chevron"
-              size={14}
-              aria-hidden="true"
-            />
-          </Button>
-          <div
-            id={panel}
-            className="member-filter-panel"
-            hidden={!expanded}
-            role="group"
-            aria-label="Account status"
-          >
-            <p>Account status</p>
-            {Object.entries(memberStatuses).map(([value, label]) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={value === status}
-                onClick={() => apply(value)}
-              >
-                {label}
-                {value === status && <Check aria-hidden="true" size={16} />}
-              </button>
-            ))}
-          </div>
-        </div>
-        <form
-          className="member-search"
-          role="search"
-          aria-label="Member search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            search(
-              str(new FormData(event.currentTarget).get('query')).trim(),
-              status,
-            );
-          }}
-        >
-          <TextInput
-            type="search"
-            name="query"
-            aria-label="Account ID"
-            placeholder="Search by account ID"
-            defaultValue={query}
-            maxLength={120}
-          />
-          <IconButton type="submit" aria-label="Search" title="Search">
-            <Search size={18} aria-hidden="true" />
-          </IconButton>
-        </form>
-      </div>
-    </div>
-  );
-}
 
 export function MemberAdministration() {
   const state = useList();
@@ -252,7 +137,14 @@ export function MemberAdministration() {
       result={list}
       label="Account ID"
       state={state}
-      filters={<MemberFilters state={state} />}
+      filters={
+        <DirectoryFilters
+          state={state}
+          queryLabel="Account ID"
+          placeholder="Search by account ID"
+          statuses={memberStatuses}
+        />
+      }
       empty="No matching members."
       columns={[
         {

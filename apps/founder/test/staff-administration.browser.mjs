@@ -237,6 +237,12 @@ export async function verifyAdminScreens(page, origin) {
     .getByRole('heading', { name: 'Staff directory', exact: true })
     .waitFor();
   await page.getByRole('heading', { name: 'Staff accounts' }).waitFor();
+  const tabs = page.getByRole('tablist', { name: 'Staff directory views' });
+  const directoryTab = tabs.getByRole('tab', {
+    name: 'Directory',
+    selected: true,
+  });
+  await directoryTab.waitFor();
   await page
     .getByLabel('Staff ID, role, or exact email')
     .fill('admin@fixture.invalid');
@@ -254,6 +260,25 @@ export async function verifyAdminScreens(page, origin) {
   const viewport = page.viewportSize();
   assert.ok(viewport);
   await page.setViewportSize({ width: 320, height: 780 });
+  await directoryTab.press('ArrowRight');
+  const permissions = page.getByRole('tabpanel', { name: 'Permissions' });
+  await permissions
+    .getByRole('heading', { name: 'Permission catalog' })
+    .waitFor();
+  await permissions
+    .getByRole('columnheader', { name: 'Authentication' })
+    .waitFor();
+  assert.equal(
+    await page.getByRole('heading', { name: 'Staff accounts' }).count(),
+    0,
+  );
+  await tabs
+    .getByRole('tab', { name: 'Permissions', selected: true })
+    .press('Home');
+  assert.equal(
+    await page.getByLabel('Staff ID, role, or exact email').inputValue(),
+    'admin@fixture.invalid',
+  );
   await page.getByRole('button', { name: /^View staff account / }).click();
   await page
     .getByRole('heading', { name: 'Staff account', exact: true })
@@ -281,6 +306,19 @@ export async function verifyAdminScreens(page, origin) {
     .getByRole('link', { name: 'Invitations', exact: true })
     .click();
   await page.getByRole('heading', { name: 'Invitation history' }).waitFor();
+  const invitationTabs = page.getByRole('tablist', {
+    name: 'Invitations views',
+  });
+  await invitationTabs.getByRole('tab', { name: 'Applications' }).click();
+  await page.getByRole('heading', { name: 'Staff applications' }).waitFor();
+  assert.equal(
+    await page.getByRole('heading', { name: 'Invitation history' }).count(),
+    0,
+  );
+  await invitationTabs.getByRole('tab', { name: 'Capacity' }).click();
+  await page
+    .getByRole('heading', { name: 'Staff registration and capacity' })
+    .waitFor();
   await page
     .getByRole('button', { name: 'Create invitation', exact: true })
     .click();
@@ -288,6 +326,27 @@ export async function verifyAdminScreens(page, origin) {
   await dialog.getByLabel('Staff email').fill('browser@fixture.invalid');
   await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
   await page.getByText('Share this code privately', { exact: false }).waitFor();
+  await invitationTabs
+    .getByRole('tab', { name: 'History', selected: true })
+    .waitFor();
+  await page.evaluate(() => {
+    Object.defineProperty(globalThis.navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (value) => {
+          if (
+            value !==
+            globalThis.document.querySelector('.admin-invitation-code code')
+              ?.textContent
+          )
+            return Promise.reject(new Error('Unexpected invitation code.'));
+          return Promise.resolve();
+        },
+      },
+    });
+  });
+  await page.getByRole('button', { name: 'Copy code', exact: true }).click();
+  await page.getByText('Invitation code copied.', { exact: true }).waitFor();
   await page.setViewportSize({ width: 320, height: 780 });
   assert.ok(
     await page.evaluate(

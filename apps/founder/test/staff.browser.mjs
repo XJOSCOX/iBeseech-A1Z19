@@ -3551,6 +3551,7 @@ test(
             'Founder saves operational capacity through the browser',
             async () => {
               await page.goto(origin + '/invitations');
+              await page.getByRole('tab', { name: 'Capacity' }).click();
               await page
                 .getByRole('heading', {
                   name: 'Staff registration and capacity',

@@ -52,16 +52,26 @@ export default async function SectionPage({ params }: SectionProps) {
       }
     >
       <section aria-labelledby="section-title">
-        <header className="overview-intro">
-          <h1 id="section-title">{destination.label}</h1>
-          <p>{destination.description}</p>
-        </header>
+        {section !== 'staff' && section !== 'invitations' && (
+          <header className="overview-intro">
+            <h1 id="section-title">{destination.label}</h1>
+            <p>{destination.description}</p>
+          </header>
+        )}
         {section === 'settings' ? (
           <Preferences />
         ) : section === 'staff' ? (
-          <StaffAdministration founder={staff.role === 'founder'} />
+          <StaffAdministration
+            founder={staff.role === 'founder'}
+            title={destination.label}
+            description={destination.description}
+          />
         ) : section === 'invitations' ? (
-          <StaffInvitations founder={staff.role === 'founder'} />
+          <StaffInvitations
+            founder={staff.role === 'founder'}
+            title={destination.label}
+            description={destination.description}
+          />
         ) : section === 'packages' ? (
           <PackageAdministration actorId={staff.staff ?? ''} />
         ) : section === 'audit-logs' ? (
