@@ -1,0 +1,13 @@
+<resources>
+    <string name="discovery_settings_title">Discover-Einstellungen</string>
+    <string name="discovery_quick_view">Schnellansicht</string>
+    <string name="discovery_deeper">Weitere Filter</string>
+    <string name="discovery_filter_show_me">Anzeigen</string>
+    <string name="discovery_filter_common_interests">Gemeinsame Interessen</string>
+    <string name="discovery_filter_verification">Verifizierung</string>
+    <string name="discovery_filter_identity_verified_only">Nur mit Identitätsprüfung</string>
+    <string name="discovery_filter_any">Alle</string>
+    <string name="discovery_filter_on">Aktiv</string>
+    <string name="discovery_filter_ethnicity">Ethnische Zugehörigkeit</string>
+    <string name="discovery_filter_unavailable">Nicht verfügbar</string>
+</resources>

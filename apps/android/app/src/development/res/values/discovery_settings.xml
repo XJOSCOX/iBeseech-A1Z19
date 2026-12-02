@@ -1,0 +1,13 @@
+<resources>
+    <string name="discovery_settings_title">Discover settings</string>
+    <string name="discovery_quick_view">Quick View</string>
+    <string name="discovery_deeper">Deeper</string>
+    <string name="discovery_filter_show_me">Show me</string>
+    <string name="discovery_filter_common_interests">Common interests</string>
+    <string name="discovery_filter_verification">Verification</string>
+    <string name="discovery_filter_identity_verified_only">Identity verified only</string>
+    <string name="discovery_filter_any">Any</string>
+    <string name="discovery_filter_on">On</string>
+    <string name="discovery_filter_ethnicity">Ethnicity</string>
+    <string name="discovery_filter_unavailable">Unavailable</string>
+</resources>

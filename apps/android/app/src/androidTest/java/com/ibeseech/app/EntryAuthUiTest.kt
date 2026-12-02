@@ -62,6 +62,7 @@ import com.ibeseech.app.feature.entry.DatingPreferencePolicy
 import com.ibeseech.app.feature.entry.DatingPreferences
 import com.ibeseech.app.feature.entry.DiscoveryCapabilities
 import com.ibeseech.app.feature.entry.DiscoveryDistance
+import com.ibeseech.app.feature.entry.DiscoveryFilter
 import com.ibeseech.app.feature.entry.DiscoveryLocationLimits
 import com.ibeseech.app.feature.entry.DiscoveryMedia
 import com.ibeseech.app.feature.entry.DiscoveryPage
@@ -95,6 +96,7 @@ import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import com.ibeseech.app.feature.entry.profileMediaCache
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -128,6 +130,7 @@ class EntryAuthUiTest {
         val portraitPhotoReads = AtomicInteger()
         val discoveryCapabilityReads = AtomicInteger()
         val discoveryFeedReads = AtomicInteger()
+        val discoveryFilters = AtomicReference<Map<String, JsonElement>>(emptyMap())
         val discoveryVideoRequests = AtomicInteger()
         val pauseForegroundCheck = AtomicBoolean(false)
         val allowForegroundCheck = CountDownLatch(1)
@@ -246,12 +249,25 @@ class EntryAuthUiTest {
 
                 override fun discoveryCapabilities(access: String): DiscoveryCapabilities {
                     discoveryCapabilityReads.incrementAndGet()
+                    val allTiers = listOf("free", "gold", "platinum")
+                    val paidTiers = listOf("gold", "platinum")
                     return DiscoveryCapabilities(
                         revision = 1,
                         policy =
                             DiscoveryPolicy(
                                 "enabled",
-                                emptyList(),
+                                listOf(
+                                    DiscoveryFilter("age", true, allTiers, "range", emptyList(), 1),
+                                    DiscoveryFilter("distance", true, allTiers, "range", emptyList(), 1),
+                                    DiscoveryFilter("datingCategory", true, allTiers, "selection", listOf("man", "woman"), 1),
+                                    DiscoveryFilter("languages", true, allTiers, "selection", listOf("lang_en", "lang_es"), 10),
+                                    DiscoveryFilter("identityVerified", true, allTiers, "selection", emptyList(), 1),
+                                    DiscoveryFilter("children", true, allTiers, "selection", listOf("have_children", "no_children"), 1),
+                                    DiscoveryFilter("relationshipIntentions", true, allTiers, "selection", listOf("long_term"), 10),
+                                    DiscoveryFilter("religion", true, allTiers, "selection", listOf("christian"), 1),
+                                    DiscoveryFilter("education", true, paidTiers, "selection", listOf("bachelor"), 1),
+                                    DiscoveryFilter("interests", true, paidTiers, "selection", listOf("music"), 20),
+                                ),
                                 DiscoveryPaging(10, 20),
                                 DiscoveryProfileOrder(
                                     listOf("nameAge", "media", "lookingFor", "aboutMe", "location", "interests", "lifestyle"),
@@ -270,7 +286,10 @@ class EntryAuthUiTest {
                     access: String,
                     query: DiscoveryQuery,
                 ): DiscoveryPage {
-                    if (query.detailId == null) discoveryFeedReads.incrementAndGet()
+                    if (query.detailId == null) {
+                        discoveryFilters.set(query.filters)
+                        discoveryFeedReads.incrementAndGet()
+                    }
                     return DiscoveryPage(1, candidates.filter { query.detailId == null || query.detailId == it.id }, null)
                 }
 
@@ -909,6 +928,42 @@ class EntryAuthUiTest {
         } finally {
             compose.mainClock.autoAdvance = true
         }
+        tap("discovery-open-settings")
+        compose.onNodeWithTag("discovery-settings-quick").assertIsSelected()
+        compose.onNodeWithTag("discovery-settings-filter-children").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-interests").assertDoesNotExist()
+        tap("discovery-settings-filter-datingCategory")
+        compose.onNode(hasText("Both") and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).assertExists()
+        compose.onNodeWithText("Women").performClick()
+        tap("discovery-settings-filter-age", scroll = true)
+        compose.onNodeWithText("18–120").assertExists()
+        tap("discovery-settings-filter-distance", scroll = true)
+        compose.onNodeWithText("Within 10 miles").performScrollTo().performClick()
+        tap("discovery-settings-filter-identityVerified", scroll = true)
+        compose.onNodeWithText("Identity verified only").performScrollTo().performClick()
+        tap("discovery-settings-filter-languages", scroll = true)
+        compose.onNodeWithText("English").performScrollTo().performClick()
+        compose.onNodeWithText("Ethnicity").performScrollTo().assertExists()
+        tap("discovery-settings-deeper")
+        compose.onNodeWithTag("discovery-settings-deeper").assertIsSelected()
+        compose.onNodeWithTag("discovery-settings-filter-age").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-education").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-religion").assertExists()
+        compose.onNodeWithTag("discovery-settings-filter-relationshipIntentions").assertExists()
+        tap("discovery-settings-filter-children", scroll = true)
+        compose.onNodeWithText("I have children").performScrollTo().performClick()
+        tap("discovery-settings-apply")
+        compose.waitUntil(10_000) { discoveryFeedReads.get() == 3 }
+        assertEquals(
+            mapOf(
+                "datingCategory" to JsonPrimitive("woman"),
+                "distance" to JsonPrimitive(10),
+                "identityVerified" to JsonPrimitive(true),
+                "languages" to JsonArray(listOf(JsonPrimitive("lang_en"))),
+                "children" to JsonPrimitive("have_children"),
+            ),
+            discoveryFilters.get(),
+        )
         tap("member-tab-Profile")
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }

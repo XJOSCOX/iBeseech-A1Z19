@@ -11,6 +11,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -429,22 +430,24 @@ internal fun DiscoveryScreen(
         }
     }
     if (settingsOpen) {
-        EntryPanel(
-            modifier = Modifier.testTag("discovery-settings"),
-            header = { EntryBackToolbar({ filterOpen = false }, "discovery-settings-back") },
-            showBackdrop = false,
-        ) {
-            Text(stringResource(R.string.discovery_filters), style = MaterialTheme.typography.headlineMedium)
-            FoundationTextButton(stringResource(R.string.discovery_search), {
+        DiscoverySettings(
+            filters = availableFilters,
+            draft = filterDraft,
+            distanceBands =
+                capabilities
+                    ?.policy
+                    ?.distance
+                    ?.bandsMiles
+                    .orEmpty(),
+            kilometres = capabilities?.distanceUnit == "km",
+            onBack = { filterOpen = false },
+            onSearch = {
                 filterOpen = false
                 onSearch()
-            }, Modifier.testTag("discovery-open-search"))
-            filterFields()
-            if (availableFilters.isNotEmpty()) {
-                PrimaryButton(stringResource(R.string.discovery_apply), { applyFilters() }, Modifier.fillMaxWidth())
-                FoundationTextButton(stringResource(R.string.discovery_clear_filters), { applyFilters(clear = true) })
-            }
-        }
+            },
+            onApply = { applyFilters() },
+            onClear = { applyFilters(clear = true) },
+        )
         return
     }
     EntryPanel(
@@ -818,30 +821,15 @@ internal fun discoveryDistanceLabel(
     }
 
 @Composable
-private fun DiscoveryFilterEditor(
+internal fun DiscoveryFilterEditor(
     spec: DiscoveryFilter,
     current: JsonElement?,
     distanceBands: List<Int>,
     kilometres: Boolean,
+    showLabel: Boolean = true,
     onChange: (JsonElement?) -> Unit,
 ) {
-    val field =
-        when (spec.filterId) {
-            "education" -> "educationLevel"
-            "occupation" -> "occupationCategory"
-            "datingCategory" -> "sex"
-            else -> spec.filterId
-        }
-    val label =
-        if (field == "recentlyActive") {
-            R.string.discovery_profile_recently_active
-        } else {
-            onboardingFieldLabels[field]
-        }
-    Text(
-        label?.let { stringResource(it) } ?: spec.filterId.replaceFirstChar(Char::uppercaseChar),
-        style = MaterialTheme.typography.titleSmall,
-    )
+    if (showLabel) Text(discoveryFilterLabel(spec.filterId), style = MaterialTheme.typography.titleSmall)
     if (spec.filterId == "age" || spec.filterId == "height") {
         val heightFilter = spec.filterId == "height"
         val values = current?.let { runCatching { it.jsonArray }.getOrNull() }
@@ -892,13 +880,15 @@ private fun DiscoveryFilterEditor(
             }, label = { Text(if (heightFilter) "To (cm)" else "To") }, modifier = Modifier.weight(1f))
         }
     } else if (spec.filterId == "distance") {
-        distanceBands.forEach { miles ->
-            val selected = current?.jsonPrimitive?.intOrNull == miles
-            FilterChip(
-                selected,
-                onClick = { onChange(if (selected) null else JsonPrimitive(miles)) },
-                label = { Text(discoveryDistanceLabel(miles, kilometres)) },
-            )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+            distanceBands.forEach { miles ->
+                val selected = current?.jsonPrimitive?.intOrNull == miles
+                FilterChip(
+                    selected,
+                    onClick = { onChange(if (selected) null else JsonPrimitive(miles)) },
+                    label = { Text(discoveryDistanceLabel(miles, kilometres)) },
+                )
+            }
         }
     } else if (spec.filterId == "minimumPhotos") {
         OutlinedTextField(
@@ -913,30 +903,32 @@ private fun DiscoveryFilterEditor(
     } else if (spec.allowedValues.isEmpty()) {
         FilterChip(current != null, onClick = { onChange(if (current == null) JsonPrimitive(true) else null) }, label = { Text("Yes") })
     } else {
-        spec.allowedValues.forEach { option ->
-            val chosen =
-                current?.let { value ->
-                    if (value is kotlinx.serialization.json.JsonArray) {
-                        value.any { it.jsonPrimitive.content == option }
-                    } else {
-                        value.jsonPrimitive.content == option
-                    }
-                } == true
-            FilterChip(
-                chosen,
-                onClick = {
-                    if (spec.selectionLimit <= 1) {
-                        onChange(if (chosen) null else JsonPrimitive(option))
-                    } else {
-                        val existing =
-                            (current as? kotlinx.serialization.json.JsonArray)?.map { it.jsonPrimitive.content }
-                                ?: current?.let { listOf(it.jsonPrimitive.content) }.orEmpty()
-                        val updated = if (chosen) existing - option else (existing + option).take(spec.selectionLimit)
-                        onChange(if (updated.isEmpty()) null else buildJsonArray { updated.forEach { add(JsonPrimitive(it)) } })
-                    }
-                },
-                label = { Text(onboardingChoiceLabel(option)) },
-            )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+            spec.allowedValues.forEach { option ->
+                val chosen =
+                    current?.let { value ->
+                        if (value is kotlinx.serialization.json.JsonArray) {
+                            value.any { it.jsonPrimitive.content == option }
+                        } else {
+                            value.jsonPrimitive.content == option
+                        }
+                    } == true
+                FilterChip(
+                    chosen,
+                    onClick = {
+                        if (spec.selectionLimit <= 1) {
+                            onChange(if (chosen) null else JsonPrimitive(option))
+                        } else {
+                            val existing =
+                                (current as? kotlinx.serialization.json.JsonArray)?.map { it.jsonPrimitive.content }
+                                    ?: current?.let { listOf(it.jsonPrimitive.content) }.orEmpty()
+                            val updated = if (chosen) existing - option else (existing + option).take(spec.selectionLimit)
+                            onChange(if (updated.isEmpty()) null else buildJsonArray { updated.forEach { add(JsonPrimitive(it)) } })
+                        }
+                    },
+                    label = { Text(onboardingChoiceLabel(option)) },
+                )
+            }
         }
     }
 }
