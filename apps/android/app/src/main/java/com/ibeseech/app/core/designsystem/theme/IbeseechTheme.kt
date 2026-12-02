@@ -12,13 +12,17 @@ import com.ibeseech.app.core.designsystem.tokens.LightColors
 import com.ibeseech.app.core.designsystem.tokens.LightFeedback
 
 internal val LocalFeedbackColors = staticCompositionLocalOf { LightFeedback }
+internal val LocalIbeseechDarkTheme = staticCompositionLocalOf { false }
 
 @Composable
 internal fun IbeseechTheme(
     dark: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalFeedbackColors provides if (dark) DarkFeedback else LightFeedback) {
+    CompositionLocalProvider(
+        LocalFeedbackColors provides if (dark) DarkFeedback else LightFeedback,
+        LocalIbeseechDarkTheme provides dark,
+    ) {
         MaterialTheme(
             colorScheme = if (dark) DarkColors else LightColors,
             typography = DesignTokens.typography,

@@ -3,8 +3,12 @@ package com.ibeseech.app
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -23,6 +27,8 @@ import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.feature.entry.MemberNavigationLayout
+import com.ibeseech.app.feature.entry.MemberPage
 import com.ibeseech.app.navigation.DiscoverHome
 import com.ibeseech.app.navigation.DiscoverTab
 import com.ibeseech.app.navigation.EventsHome
@@ -40,6 +46,43 @@ import org.junit.Test
 class NavigationStateTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun memberNavKeepsSuppliedIconColorsInBothThemes() {
+        val dark = mutableStateOf(false)
+        val selected = mutableStateOf(MemberPage.Discover)
+        compose.setContent {
+            val current = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(current.density, fontScale = 1.6f)) {
+                IbeseechTheme(dark = dark.value) {
+                    MemberNavigationLayout(selected.value, onSelect = { selected.value = it }) {}
+                }
+            }
+        }
+
+        val tabs =
+            listOf(
+                "Discover" to MemberPage.Discover,
+                "Events" to MemberPage.Events,
+                "Likes" to MemberPage.Likes,
+                "Chat" to MemberPage.Chat,
+                "Profile" to MemberPage.Dashboard,
+            )
+        listOf(false to Color(0xFF7040E8), true to Color(0xFFA78BFA)).forEach { (darkTheme, iconColor) ->
+            compose.runOnIdle { dark.value = darkTheme }
+            tabs.forEach { (tab, page) ->
+                compose.runOnIdle { selected.value = page }
+                val item = compose.onNodeWithTag("member-tab-$tab").assertIsSelected()
+                val pixels = item.captureToImage().toPixelMap()
+                val expected = iconColor.toArgb()
+                val hasIconColor =
+                    (0 until pixels.height).any { y ->
+                        (0 until pixels.width).any { x -> pixels[x, y].toArgb() == expected }
+                    }
+                assertTrue("Missing supplied color for $tab (dark=$darkTheme)", hasIconColor)
+            }
+        }
+    }
 
     @Test
     fun savedStateRestoresSelectedTab() {
