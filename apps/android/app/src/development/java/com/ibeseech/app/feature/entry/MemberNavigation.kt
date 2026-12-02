@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.theme.LocalIbeseechDarkTheme
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -114,7 +112,7 @@ internal fun MemberNavigationLayout(
                     Modifier
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                        .padding(horizontal = DesignTokens.compact, vertical = 2.dp)
+                        .padding(horizontal = DesignTokens.compact, vertical = MemberNavigationStyle.barVerticalInset)
                         .selectableGroup()
                         .testTag("member-navigation"),
                 ) {
@@ -125,28 +123,26 @@ internal fun MemberNavigationLayout(
                                 .weight(1f)
                                 .heightIn(min = DesignTokens.touchTarget)
                                 .testTag("member-tab-${tab.name}")
-                                .selectable(selected = active, role = Role.Tab) { if (selected != tab.page) onSelect(tab.page) }
-                                .padding(horizontal = 4.dp, vertical = 4.dp),
+                                .selectable(
+                                    selected = active,
+                                    interactionSource = null,
+                                    indication = null,
+                                    role = Role.Tab,
+                                    onClick = { if (selected != tab.page) onSelect(tab.page) },
+                                ).padding(MemberNavigationStyle.itemInset),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                            verticalArrangement = Arrangement.spacedBy(MemberNavigationStyle.labelGap, Alignment.CenterVertically),
                         ) {
-                            Box(
-                                Modifier
-                                    .size(width = 44.dp, height = 32.dp)
-                                    .then(if (active) Modifier.background(colors.surfaceContainerHighest, CircleShape) else Modifier),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    painterResource(tab.icon(active)),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(28.dp),
-                                    tint = Color.Unspecified,
-                                )
-                            }
+                            Icon(
+                                painterResource(tab.icon(active)),
+                                contentDescription = null,
+                                modifier = Modifier.size(MemberNavigationStyle.iconSize),
+                                tint = Color.Unspecified,
+                            )
                             Text(
                                 stringResource(tab.title),
                                 color = if (active) colors.primary else colors.onSurfaceVariant,
-                                style = entryTypography.labelMedium,
+                                style = MemberNavigationStyle.label,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                 textAlign = TextAlign.Center,
                             )
@@ -173,7 +169,7 @@ internal fun MemberPlaceholder(
         Icon(
             painterResource(tab.icon(active = true)),
             contentDescription = null,
-            modifier = Modifier.align(Alignment.CenterHorizontally).size(32.dp),
+            modifier = Modifier.align(Alignment.CenterHorizontally).size(MemberNavigationStyle.placeholderIconSize),
             tint = Color.Unspecified,
         )
         Text(

@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,12 +44,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
+import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -315,55 +316,73 @@ internal fun DiscoveryScreen(
     EntryPanel(
         modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards"),
         header = {
-            if (detail != null || searchMode) {
-                EntryBackToolbar({ if (detail != null) detail = null else onBack() }, "discovery-back")
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (detail != null || searchMode) {
+                    FoundationIconButton(
+                        painterResource(R.drawable.entry_arrow_back),
+                        stringResource(R.string.entry_back),
+                        { if (detail != null) detail = null else onBack() },
+                        Modifier.testTag("discovery-back"),
+                    )
+                }
+                Text(
+                    stringResource(if (searchMode) R.string.discovery_search else R.string.discovery_discover),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                if (detail == null) {
+                    if (searchMode && capabilities != null) {
+                        FoundationTextButton(stringResource(R.string.discovery_filters), { filterOpen = true })
+                    } else if (!searchMode) {
+                        FoundationIconButton(
+                            painterResource(R.drawable.nav_search),
+                            stringResource(R.string.discovery_search),
+                            onSearch,
+                            Modifier.testTag("discovery-open-search"),
+                        )
+                    }
+                }
             }
         },
         showBackdrop = false,
         showLoading = busy,
-    ) { compact ->
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(if (searchMode) R.string.discovery_search else R.string.discovery_discover),
-                modifier = Modifier.weight(1f),
-                style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
-            )
-            if (!searchMode && detail == null) {
-                FoundationIconButton(
-                    painterResource(R.drawable.nav_search),
-                    stringResource(R.string.discovery_search),
-                    onSearch,
-                    Modifier.testTag("discovery-open-search"),
-                )
-            }
-        }
+    ) {
         capabilities?.let { config ->
             if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
             if (!config.locationReady) Text(stringResource(R.string.discovery_location_needed))
             if (detail == null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (searchMode) FoundationTextButton(stringResource(R.string.discovery_filters), { filterOpen = true })
-                    if (searchMode && (config.policy.savedFilters[config.tier] ?: 0) > 0) {
-                        FoundationTextButton(stringResource(R.string.discovery_saved), {
-                            savedOpen = true
-                            scope.launch { refreshSaved() }
-                        })
-                    }
-                    if (config.tier != "free") {
-                        FoundationTextButton(
-                            stringResource(R.string.discovery_places),
-                            {
-                                selectedCities = config.selectedLocations.map { it.cityId }
-                                cityResults = emptyList()
-                                cityQuery = ""
-                                locationError = false
-                                locationOpen = true
-                            },
-                        )
+                val canSave = searchMode && (config.policy.savedFilters[config.tier] ?: 0) > 0
+                if (canSave || config.tier != "free") {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            if (canSave) {
+                                FoundationTextButton(stringResource(R.string.discovery_saved), {
+                                    savedOpen = true
+                                    scope.launch { refreshSaved() }
+                                })
+                            }
+                        }
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                            if (config.tier != "free") {
+                                FoundationTextButton(stringResource(R.string.discovery_places), {
+                                    selectedCities = config.selectedLocations.map { it.cityId }
+                                    cityResults = emptyList()
+                                    cityQuery = ""
+                                    locationError = false
+                                    locationOpen = true
+                                })
+                            }
+                        }
                     }
                 }
                 if (config.tier != "free" && config.selectedLocations.isNotEmpty()) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                    ) {
                         FilterChip(
                             selectedSlot == null,
                             onClick = {
@@ -431,19 +450,38 @@ internal fun DiscoveryScreen(
             )
             if (detail == null) {
                 val count = page?.items?.size ?: 0
-                if (cardIndex + 1 < count) {
-                    PrimaryButton(stringResource(R.string.discovery_next), { cardIndex++ })
-                } else if (page?.nextCursor != null) {
-                    PrimaryButton(stringResource(R.string.discovery_more), { scope.launch { load(page?.nextCursor) } })
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        FoundationTextButton(
+                            stringResource(R.string.discovery_view_profile),
+                            { scope.launch { openDetail(shown) } },
+                            enabled = !busy,
+                        )
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                        if (cardIndex + 1 < count) {
+                            PrimaryButton(stringResource(R.string.discovery_next), { cardIndex++ }, enabled = !busy)
+                        } else if (page?.nextCursor != null) {
+                            PrimaryButton(
+                                stringResource(R.string.discovery_more),
+                                { scope.launch { load(page?.nextCursor) } },
+                                enabled = !busy,
+                            )
+                        }
+                    }
                 }
             }
         } else if (searchMode && detail == null) {
             page?.items?.forEach { person ->
                 Surface(
                     Modifier.fillMaxWidth().clickable(enabled = !busy) { scope.launch { openDetail(person) } },
-                    tonalElevation = 2.dp,
+                    tonalElevation = DiscoveryStyle.cardElevation,
                 ) {
-                    Column(Modifier.padding(16.dp)) {
+                    Column(Modifier.padding(DesignTokens.gap)) {
                         Text("${person.firstName}, ${person.age}", style = MaterialTheme.typography.titleLarge)
                         person.location?.let { Text(it) }
                         person.distanceWithinMiles?.let { Text(discoveryDistanceLabel(it, capabilities?.distanceUnit == "km")) }
@@ -470,8 +508,8 @@ internal fun DiscoveryScreen(
             title = { Text(stringResource(R.string.discovery_filters)) },
             text = {
                 Column(
-                    Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.heightIn(max = DiscoveryStyle.filterSheetMaxHeight).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
                     available.forEach { spec ->
                         DiscoveryFilterEditor(
@@ -510,8 +548,8 @@ internal fun DiscoveryScreen(
             title = { Text(stringResource(R.string.discovery_saved)) },
             text = {
                 Column(
-                    Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.heightIn(max = DiscoveryStyle.savedFiltersSheetMaxHeight).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
                     OutlinedTextField(
                         savedLabel,
@@ -546,7 +584,7 @@ internal fun DiscoveryScreen(
                         )
                     }
                     savedList.forEach { saved ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
                             TextButton(enabled = saved.active, onClick = {
                                 filters.clear()
                                 filters.putAll(saved.filters)
@@ -592,8 +630,8 @@ internal fun DiscoveryScreen(
             title = { Text(stringResource(R.string.discovery_places)) },
             text = {
                 Column(
-                    Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.heightIn(max = DiscoveryStyle.placesSheetMaxHeight).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
                     Text(stringResource(R.string.discovery_places_help))
                     OutlinedTextField(
@@ -714,7 +752,7 @@ private fun DiscoveryFilterEditor(
                 ?.jsonPrimitive
                 ?.content
                 .orEmpty()
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
             OutlinedTextField(low, { input ->
                 val next = input.toIntOrNull()
                 if (next ==
@@ -808,8 +846,8 @@ private fun DiscoveryProfileCard(
     kilometres: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier.fillMaxWidth(), tonalElevation = 2.dp) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Surface(modifier.fillMaxWidth(), tonalElevation = DiscoveryStyle.cardElevation) {
+        Column(Modifier.padding(DesignTokens.gap), verticalArrangement = Arrangement.spacedBy(DiscoveryStyle.contentGap)) {
             val fields =
                 order.ifEmpty {
                     listOf(
@@ -916,7 +954,7 @@ private fun DiscoveryCardMedia(
             Image(
                 it.asImageBitmap(),
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().heightIn(max = 430.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(max = DiscoveryStyle.photoMaxHeight),
                 contentScale = ContentScale.Crop,
             )
         }
@@ -943,7 +981,7 @@ private fun DiscoveryCardMedia(
                         setVideoURI(Uri.parse(authorized.url))
                     }
                 },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 320.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = DiscoveryStyle.videoMinHeight, max = DiscoveryStyle.videoMaxHeight),
                 onRelease = { it.stopPlayback() },
             )
         }
