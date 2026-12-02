@@ -5,6 +5,7 @@ import com.ibeseech.app.feature.entry.DiscoveryPage
 import com.ibeseech.app.feature.entry.DiscoveryQuery
 import com.ibeseech.app.feature.entry.HttpEntryAuthApi
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -76,6 +77,37 @@ class DiscoveryContractTest {
         val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
         val page = api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = mapOf("datingCategory" to JsonPrimitive("woman"))))
         assertTrue(page.items.isEmpty())
+    }
+
+    @Test
+    fun feedAndDetailRequestsSendRequiredEmptyFilters() {
+        val requestBodies = mutableListOf<JsonObject>()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    val body = okio.Buffer().also { request.body?.writeTo(it) }.readUtf8()
+                    requestBodies.add(Json.decodeFromString<JsonObject>(body))
+                    Response
+                        .Builder()
+                        .request(request)
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body("""{"revision":1,"items":[],"nextCursor":null}""".toResponseBody("application/json".toMediaType()))
+                        .build()
+                }.build()
+        val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
+        val detailId = "11111111-1111-1111-1111-111111111111"
+        api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = emptyMap()))
+        api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = emptyMap(), pageSize = 1, detailId = detailId))
+
+        assertEquals(
+            listOf("""{"filters":{}}""", """{"filters":{},"pageSize":1,"detailId":"$detailId"}""")
+                .map { Json.decodeFromString<JsonObject>(it) },
+            requestBodies,
+        )
     }
 
     @Test

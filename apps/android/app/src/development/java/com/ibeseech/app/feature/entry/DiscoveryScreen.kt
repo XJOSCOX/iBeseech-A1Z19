@@ -158,7 +158,7 @@ internal data class DiscoveryCapabilities(
 
 @Serializable
 internal data class DiscoveryQuery(
-    val filters: Map<String, JsonElement> = emptyMap(),
+    val filters: Map<String, JsonElement>,
     val pageSize: Int = 10,
     val selectedSlot: Int? = null,
     val detailId: String? = null,
@@ -293,7 +293,7 @@ internal fun DiscoveryScreen(
                 withContext(Dispatchers.IO) {
                     sessions.discoveryQuery(
                         sessionId,
-                        DiscoveryQuery(pageSize = 1, selectedSlot = selectedSlot, detailId = person.id),
+                        DiscoveryQuery(filters = emptyMap(), pageSize = 1, selectedSlot = selectedSlot, detailId = person.id),
                     )
                 }
             detail = result.items.singleOrNull()

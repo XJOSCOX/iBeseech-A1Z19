@@ -213,14 +213,26 @@ class EntryAuthUiTest {
                     mutation: OnboardingMutation,
                 ): OnboardingDraft {
                     when (mutation.field) {
-                        "firstName" -> check(complete.get())
+                        "firstName" -> {
+                            check(complete.get())
+                        }
+
                         "datingPreference" -> {
                             check(complete.get())
                             assertEquals("both", mutation.value)
                         }
-                        "relationshipIntentions" -> assertEquals("long_term,short_term", mutation.value)
-                        "biography" -> check(!complete.get())
-                        else -> error("Unexpected profile edit")
+
+                        "relationshipIntentions" -> {
+                            assertEquals("long_term,short_term", mutation.value)
+                        }
+
+                        "biography" -> {
+                            check(!complete.get())
+                        }
+
+                        else -> {
+                            error("Unexpected profile edit")
+                        }
                     }
                     draftAnswers = draftAnswers + (mutation.field to mutation.value)
                     revision++
