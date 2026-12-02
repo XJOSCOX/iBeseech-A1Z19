@@ -92,7 +92,7 @@ internal fun MemberNavigationLayout(
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().background(colors.surface)) {
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
-        Surface(modifier = Modifier.fillMaxWidth(), color = colors.surfaceContainerLow) {
+        Surface(modifier = Modifier.fillMaxWidth(), color = colors.surface) {
             Column {
                 HorizontalDivider(color = colors.outlineVariant)
                 Row(

@@ -41,6 +41,7 @@ import com.ibeseech.app.navigation.PreviewNavigation
 import com.ibeseech.app.navigation.PreviewTab
 import com.ibeseech.app.navigation.selectPreviewTab
 import kotlinx.serialization.Serializable
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -83,6 +84,8 @@ class NavigationStateTest {
 
         listOf(false to LightColors, true to DarkColors).forEach { (darkTheme, colors) ->
             compose.runOnIdle { dark.value = darkTheme }
+            val bar = compose.onNodeWithTag("member-navigation").captureToImage().toPixelMap()
+            assertEquals("Navigation background (dark=$darkTheme)", colors.surface.toArgb(), bar[0, 0].toArgb())
             tabs.forEachIndexed { index, (tab, page) ->
                 compose.runOnIdle { selected.value = page }
                 compose.onNodeWithTag("member-tab-$tab").assertIsSelected()
