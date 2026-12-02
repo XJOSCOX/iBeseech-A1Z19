@@ -670,6 +670,11 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-expanded-photo").assertExists()
         compose.onNodeWithTag("discovery-photo-viewer-gallery").performTouchInput { swipeRight() }
         compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
+        compose.onNodeWithTag("discovery-expanded-photo").performTouchInput { click(center) }
+        compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
+        gallery.performTouchInput { click(center) }
+        compose.onNodeWithTag("discovery-photo-viewer").assertExists()
         tap("discovery-photo-viewer-close")
         compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
         compose.onNodeWithContentDescription("Item 2 of 2").assertExists()

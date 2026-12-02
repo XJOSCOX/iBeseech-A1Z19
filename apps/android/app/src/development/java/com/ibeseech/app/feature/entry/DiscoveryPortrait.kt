@@ -11,12 +11,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -185,11 +186,17 @@ internal fun DiscoveryPhotoViewer(
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val pager = rememberPagerState(initialPage = initialPage) { photos.size }
         Surface(
-            modifier = Modifier.fillMaxSize().testTag("discovery-photo-viewer"),
+            modifier =
+                Modifier
+                    .widthIn(max = DesignTokens.readableWidth)
+                    .fillMaxWidth(DiscoveryStyle.photoViewerWidthFraction)
+                    .fillMaxHeight(DiscoveryStyle.photoViewerHeightFraction)
+                    .testTag("discovery-photo-viewer"),
+            shape = DesignTokens.shapes.large,
             color = DiscoveryStyle.portraitInk,
             contentColor = DiscoveryStyle.onPortrait,
         ) {
-            Column(Modifier.systemBarsPadding()) {
+            Column {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = DesignTokens.compact),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -217,7 +224,16 @@ internal fun DiscoveryPhotoViewer(
                     modifier = Modifier.fillMaxWidth().weight(1f).testTag("discovery-photo-viewer-gallery"),
                     key = { photos[it].id },
                 ) { index ->
-                    DiscoveryPortraitPhoto(sessions, sessionId, memberId, photos[index], selectedSlot, portraitPhotos, expanded = true)
+                    DiscoveryPortraitPhoto(
+                        sessions,
+                        sessionId,
+                        memberId,
+                        photos[index],
+                        selectedSlot,
+                        portraitPhotos,
+                        expanded = true,
+                        onPhotoClick = onClose,
+                    )
                 }
             }
         }
@@ -233,7 +249,7 @@ private fun DiscoveryPortraitPhoto(
     selectedSlot: Int?,
     portraitPhotos: DiscoveryPortraitPhotos,
     expanded: Boolean = false,
-    onOpen: (() -> Unit)? = null,
+    onPhotoClick: (() -> Unit)? = null,
 ) {
     var retry by remember(memberId, photo?.id) { mutableIntStateOf(0) }
     val state =
@@ -244,8 +260,8 @@ private fun DiscoveryPortraitPhoto(
         }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         state.bitmap?.let { bitmap ->
-            val openPhoto = stringResource(R.string.discovery_open_photo)
-            val interaction = if (onOpen != null) Modifier.clickable(onClickLabel = openPhoto, onClick = onOpen) else Modifier
+            val actionLabel = stringResource(if (expanded) R.string.entry_back else R.string.discovery_open_photo)
+            val interaction = if (onPhotoClick != null) Modifier.clickable(onClickLabel = actionLabel, onClick = onPhotoClick) else Modifier
             Image(
                 bitmap.asImageBitmap(),
                 contentDescription = stringResource(R.string.profile_media_photo),
