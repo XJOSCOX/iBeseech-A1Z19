@@ -1,8 +1,9 @@
 <resources>
-    <string name="discovery_settings_title">Discover-Einstellungen</string>
     <string name="discovery_quick_view">Schnellansicht</string>
     <string name="discovery_deeper">Weitere Filter</string>
-    <string name="discovery_filter_show_me">Anzeigen</string>
+    <string name="discovery_filter_interest_in">Interesse an</string>
+    <string name="discovery_filter_all">Alle</string>
+    <string name="discovery_filter_nonbinary">Nichtbinär</string>
     <string name="discovery_filter_common_interests">Gemeinsame Interessen</string>
     <string name="discovery_filter_verification">Verifizierung</string>
     <string name="discovery_filter_identity_verified_only">Nur mit Identitätsprüfung</string>

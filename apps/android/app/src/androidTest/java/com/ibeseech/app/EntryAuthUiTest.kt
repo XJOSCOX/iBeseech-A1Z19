@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
@@ -875,7 +876,6 @@ class EntryAuthUiTest {
         tap("discovery-settings-dismiss")
         compose.onNodeWithTag("discovery-settings").assertDoesNotExist()
         compose.onNodeWithText("Riley, 31").assertExists()
-        tap("discovery-open-settings")
         tap("discovery-open-search")
         compose.waitUntil(10_000) {
             compose.hasEntryNode("discovery-search") && discoveryFeedReads.get() >= 2
@@ -947,16 +947,24 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-settings-filter-children").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-filter-interests").assertDoesNotExist()
         tap("discovery-settings-filter-datingCategory")
-        compose.onNode(hasText("Both") and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).assertExists()
+        compose.onNodeWithTag("discovery-filter-sheet").assertExists()
+        compose.onNode(hasText("All") and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).assertExists()
+        compose.onNodeWithText("Non-binary").assertIsNotEnabled()
         compose.onNodeWithText("Women").performClick()
+        tap("discovery-filter-done")
         tap("discovery-settings-filter-age", scroll = true)
         compose.onNodeWithText("18–120").assertExists()
+        tap("discovery-filter-done")
         tap("discovery-settings-filter-distance", scroll = true)
-        compose.onNodeWithText("Within 10 miles").performScrollTo().performClick()
+        compose.onNodeWithTag("discovery-distance-slider").performSemanticsAction(SemanticsActions.SetProgress) { increment ->
+            assertTrue(increment(1f))
+        }
+        tap("discovery-filter-done")
         tap("discovery-settings-filter-identityVerified", scroll = true)
-        compose.onNodeWithText("Identity verified only").performScrollTo().performClick()
+        compose.onNodeWithTag("discovery-settings-filter-identityVerified").assertIsOn()
         tap("discovery-settings-filter-languages", scroll = true)
         compose.onNodeWithText("English").performScrollTo().performClick()
+        tap("discovery-filter-done")
         compose.onNodeWithText("Ethnicity").performScrollTo().assertExists()
         tap("discovery-settings-deeper")
         compose.onNodeWithTag("discovery-settings-deeper").assertIsSelected()
@@ -966,6 +974,7 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-settings-filter-relationshipIntentions").assertExists()
         tap("discovery-settings-filter-children", scroll = true)
         compose.onNodeWithText("I have children").performScrollTo().performClick()
+        tap("discovery-filter-done")
         tap("discovery-settings-apply")
         compose.waitUntil(10_000) { discoveryFeedReads.get() == 3 }
         assertEquals(

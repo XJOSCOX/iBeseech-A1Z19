@@ -454,6 +454,12 @@ internal fun DiscoveryScreen(
                         FoundationTextButton(stringResource(R.string.discovery_filters), ::openFilters)
                     } else if (!searchMode) {
                         FoundationIconButton(
+                            painterResource(R.drawable.discovery_search_icon),
+                            stringResource(R.string.discovery_search),
+                            onSearch,
+                            Modifier.testTag("discovery-open-search"),
+                        )
+                        FoundationIconButton(
                             painterResource(R.drawable.discovery_settings_gear),
                             stringResource(R.string.discovery_filters),
                             ::openFilters,
@@ -617,10 +623,6 @@ internal fun DiscoveryScreen(
                         .orEmpty(),
                 kilometres = capabilities?.distanceUnit == "km",
                 onBack = closeSettings,
-                onSearch = {
-                    closeSettings()
-                    onSearch()
-                },
                 onApply = { applyFilters() },
                 onClear = { applyFilters(clear = true) },
             )

@@ -430,14 +430,14 @@ private fun DatingAgeFields(
 }
 
 @Composable
-private fun preferenceSliderColors() =
+internal fun preferenceSliderColors() =
     SliderDefaults.colors(
         activeTrackColor = MaterialTheme.colorScheme.primary,
         inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
     )
 
 @Composable
-private fun PreferenceSliderThumb(enabled: Boolean) {
+internal fun PreferenceSliderThumb(enabled: Boolean) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.size(20.dp).background(if (enabled) colors.primary else colors.outline, CircleShape))
 }

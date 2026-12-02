@@ -1,8 +1,9 @@
 <resources>
-    <string name="discovery_settings_title">Configurações de Descobrir</string>
     <string name="discovery_quick_view">Visão rápida</string>
     <string name="discovery_deeper">Mais filtros</string>
-    <string name="discovery_filter_show_me">Mostrar</string>
+    <string name="discovery_filter_interest_in">Interesse em</string>
+    <string name="discovery_filter_all">Todas as pessoas</string>
+    <string name="discovery_filter_nonbinary">Não binário</string>
     <string name="discovery_filter_common_interests">Interesses em comum</string>
     <string name="discovery_filter_verification">Verificação</string>
     <string name="discovery_filter_identity_verified_only">Só com identidade verificada</string>

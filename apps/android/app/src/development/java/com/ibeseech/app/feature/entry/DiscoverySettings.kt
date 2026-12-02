@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -26,33 +27,43 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -60,6 +71,7 @@ import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -145,12 +157,11 @@ internal fun DiscoverySettings(
     distanceBands: List<Int>,
     kilometres: Boolean,
     onBack: () -> Unit,
-    onSearch: () -> Unit,
     onApply: () -> Unit,
     onClear: () -> Unit,
 ) {
     var deeper by rememberSaveable { mutableStateOf(false) }
-    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
     val scroll = key(deeper) { rememberScrollState() }
     val sectionFilters =
         if (deeper) {
@@ -163,18 +174,6 @@ internal fun DiscoverySettings(
         modifier = Modifier.testTag("discovery-settings"),
         header = {
             EntryBackToolbar(onBack, "discovery-settings-back")
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(R.string.discovery_settings_title),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                FoundationTextButton(stringResource(R.string.discovery_search), onSearch, Modifier.testTag("discovery-open-search"))
-            }
             PrimaryTabRow(selectedTabIndex = if (deeper) 1 else 0) {
                 Tab(
                     selected = !deeper,
@@ -210,69 +209,51 @@ internal fun DiscoverySettings(
     ) {
         sectionFilters.forEach { spec ->
             val id = spec.filterId
-            val isExpanded = expanded == id
             val current = draft[id]
             val selectedSummary = discoveryFilterSummary(id, current, kilometres)
+            val rowTag = "discovery-settings-filter-$id"
+            val interaction =
+                if (id == "identityVerified") {
+                    Modifier
+                } else {
+                    Modifier
+                        .testTag(rowTag)
+                        .semantics { stateDescription = selectedSummary }
+                        .clickable(role = Role.Button) { editing = id }
+                }
             Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                Column {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .testTag("discovery-settings-filter-$id")
-                            .semantics { stateDescription = selectedSummary }
-                            .clickable(role = Role.Button) { expanded = if (isExpanded) null else id }
-                            .heightIn(min = DesignTokens.touchTarget)
-                            .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
-                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(discoveryFilterLabel(id), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                selectedSummary,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Icon(
-                            painterResource(R.drawable.entry_chevron_down),
-                            null,
-                            Modifier.size(DesignTokens.iconSize).rotate(if (isExpanded) 180f else 0f),
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(interaction)
+                        .heightIn(min = DesignTokens.touchTarget)
+                        .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
+                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val label = discoveryFilterLabel(id)
+                    Column(Modifier.weight(1f)) {
+                        Text(label, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            selectedSummary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (isExpanded) {
-                        Column(
-                            Modifier.padding(start = DesignTokens.gap, end = DesignTokens.gap, bottom = DesignTokens.gap),
-                            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                        ) {
-                            val update: (JsonElement?) -> Unit = { value ->
-                                if (value == null) draft.remove(id) else draft[id] = value
-                            }
-                            when (id) {
-                                "datingCategory" -> {
-                                    DiscoveryCategoryFilter(spec, current, update)
-                                }
-
-                                "age" -> {
-                                    DiscoveryAgeRange(current, update)
-                                }
-
-                                "identityVerified" -> {
-                                    DiscoveryVerificationFilter(current, update)
-                                }
-
-                                else -> {
-                                    DiscoveryFilterEditor(
-                                        spec,
-                                        current,
-                                        distanceBands,
-                                        kilometres,
-                                        showLabel = false,
-                                        onChange = update,
-                                    )
-                                }
-                            }
-                        }
+                    if (id == "identityVerified") {
+                        Switch(
+                            checked = current == JsonPrimitive(true),
+                            onCheckedChange = { checked ->
+                                if (checked) draft[id] = JsonPrimitive(true) else draft.remove(id)
+                            },
+                            modifier = Modifier.testTag(rowTag).semantics { contentDescription = label },
+                        )
+                    } else {
+                        Icon(
+                            painterResource(R.drawable.entry_chevron_end),
+                            null,
+                            Modifier.size(DesignTokens.iconSize),
+                        )
                     }
                 }
             }
@@ -286,13 +267,73 @@ internal fun DiscoverySettings(
             }
         }
     }
+    filters.firstOrNull { it.filterId == editing }?.let { spec ->
+        DiscoveryFilterSheet(discoveryFilterLabel(spec.filterId), onDismiss = { editing = null }) {
+            val id = spec.filterId
+            val current = draft[id]
+            val update: (JsonElement?) -> Unit = { value ->
+                if (value == null) draft.remove(id) else draft[id] = value
+            }
+            when (id) {
+                "datingCategory" -> DiscoveryCategoryFilter(spec, current, update)
+                "age" -> DiscoveryAgeRange(current, update)
+                "distance" -> DiscoveryDistanceRange(current, distanceBands, kilometres, update)
+                else -> DiscoveryFilterEditor(spec, current, distanceBands, kilometres, showLabel = false, onChange = update)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DiscoveryFilterSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val maxHeight = LocalConfiguration.current.screenHeightDp.dp * DiscoveryStyle.SETTINGS_PICKER_HEIGHT_FRACTION
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        sheetMaxWidth = DesignTokens.readableWidth,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(max = maxOf(maxHeight, DiscoveryStyle.settingsPickerMinimumHeight))
+                .testTag("discovery-filter-sheet")
+                .padding(horizontal = DesignTokens.inset),
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                content = { content() },
+            )
+            FoundationTextButton(
+                stringResource(R.string.discovery_done),
+                {
+                    scope.launch {
+                        sheetState.hide()
+                        onDismiss()
+                    }
+                },
+                Modifier.align(Alignment.End).testTag("discovery-filter-done"),
+            )
+        }
+    }
 }
 
 @Composable
 internal fun discoveryFilterLabel(id: String): String {
     val label =
         when (id) {
-            "datingCategory" -> R.string.discovery_filter_show_me
+            "datingCategory" -> R.string.discovery_filter_interest_in
             "age" -> R.string.onboarding_age_range
             "distance" -> R.string.onboarding_distance
             "interests" -> R.string.discovery_filter_common_interests
@@ -329,7 +370,7 @@ private fun discoveryCategoryLabel(value: String?): String =
         when (value) {
             "man" -> R.string.onboarding_men
             "woman" -> R.string.onboarding_women
-            else -> R.string.onboarding_both
+            else -> R.string.discovery_filter_all
         },
     )
 
@@ -340,17 +381,29 @@ private fun DiscoveryCategoryFilter(
     onChange: (JsonElement?) -> Unit,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-        (spec.allowedValues + null).forEach { option ->
-            val value = option?.let(::JsonPrimitive)
+        spec.allowedValues.forEach { option ->
+            val value = JsonPrimitive(option)
             FilterChip(
                 selected = current == value,
                 onClick = { onChange(value) },
                 label = { Text(discoveryCategoryLabel(option)) },
             )
         }
+        FilterChip(
+            selected = false,
+            onClick = {},
+            enabled = false,
+            label = { Text(stringResource(R.string.discovery_filter_nonbinary)) },
+        )
+        FilterChip(
+            selected = current == null,
+            onClick = { onChange(null) },
+            label = { Text(discoveryCategoryLabel(null)) },
+        )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DiscoveryAgeRange(
     current: JsonElement?,
@@ -360,6 +413,7 @@ private fun DiscoveryAgeRange(
     val lower = values.getOrNull(0)?.toFloat() ?: discoveryAgeRange.start
     val upper = values.getOrNull(1)?.toFloat() ?: discoveryAgeRange.endInclusive
     var range by remember(current) { mutableStateOf(lower..upper) }
+    val colors = preferenceSliderColors()
     Text("${range.start.roundToInt()}–${range.endInclusive.roundToInt()}", style = MaterialTheme.typography.titleMedium)
     RangeSlider(
         value = range,
@@ -368,25 +422,70 @@ private fun DiscoveryAgeRange(
             onChange(JsonArray(listOf(JsonPrimitive(range.start.roundToInt()), JsonPrimitive(range.endInclusive.roundToInt()))))
         },
         valueRange = discoveryAgeRange,
+        colors = colors,
+        startThumb = { PreferenceSliderThumb(true) },
+        endThumb = { PreferenceSliderThumb(true) },
+        track = {
+            SliderDefaults.Track(
+                rangeSliderState = it,
+                colors = colors,
+                drawTick = { _, _ -> },
+                drawStopIndicator = null,
+                thumbTrackGapSize = 0.dp,
+            )
+        },
     )
     FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) }, enabled = current != null)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DiscoveryVerificationFilter(
+private fun DiscoveryDistanceRange(
     current: JsonElement?,
+    distanceBands: List<Int>,
+    kilometres: Boolean,
     onChange: (JsonElement?) -> Unit,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-        FilterChip(
-            selected = current == null,
-            onClick = { onChange(null) },
-            label = { Text(stringResource(R.string.discovery_filter_any)) },
+    if (distanceBands.isEmpty()) return
+    val savedMiles = (current as? JsonPrimitive)?.intOrNull
+    val lastIndex = distanceBands.lastIndex
+    val savedIndex = savedMiles?.let(distanceBands::indexOf)?.takeIf { it >= 0 } ?: lastIndex
+    var index by remember(current, distanceBands) { mutableStateOf(savedIndex.toFloat()) }
+    val miles = distanceBands[index.roundToInt()]
+    val label =
+        if (savedMiles == null && index == savedIndex.toFloat()) {
+            stringResource(R.string.discovery_filter_any)
+        } else {
+            discoveryDistanceLabel(miles, kilometres)
+        }
+    Text(label, style = MaterialTheme.typography.titleMedium)
+    if (lastIndex > 0) {
+        val colors = preferenceSliderColors()
+        Slider(
+            value = index,
+            onValueChange = { index = it },
+            onValueChangeFinished = { onChange(JsonPrimitive(distanceBands[index.roundToInt()])) },
+            valueRange = 0f..lastIndex.toFloat(),
+            steps = lastIndex - 1,
+            colors = colors,
+            thumb = { PreferenceSliderThumb(true) },
+            track = {
+                SliderDefaults.Track(
+                    sliderState = it,
+                    colors = colors,
+                    drawTick = { _, _ -> },
+                    drawStopIndicator = null,
+                    thumbTrackGapSize = 0.dp,
+                )
+            },
+            modifier = Modifier.testTag("discovery-distance-slider"),
         )
+    } else {
         FilterChip(
-            selected = current == JsonPrimitive(true),
-            onClick = { onChange(JsonPrimitive(true)) },
-            label = { Text(stringResource(R.string.discovery_filter_identity_verified_only)) },
+            selected = savedMiles != null,
+            onClick = { onChange(JsonPrimitive(miles)) },
+            label = { Text(discoveryDistanceLabel(miles, kilometres)) },
         )
     }
+    FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) }, enabled = current != null)
 }

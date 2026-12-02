@@ -1,8 +1,9 @@
 <resources>
-    <string name="discovery_settings_title">Instellingen voor Ontdekken</string>
     <string name="discovery_quick_view">Snel overzicht</string>
     <string name="discovery_deeper">Meer filters</string>
-    <string name="discovery_filter_show_me">Toon mij</string>
+    <string name="discovery_filter_interest_in">Interesse in</string>
+    <string name="discovery_filter_all">Iedereen</string>
+    <string name="discovery_filter_nonbinary">Non-binair</string>
     <string name="discovery_filter_common_interests">Gedeelde interesses</string>
     <string name="discovery_filter_verification">Verificatie</string>
     <string name="discovery_filter_identity_verified_only">Alleen geverifieerde identiteit</string>

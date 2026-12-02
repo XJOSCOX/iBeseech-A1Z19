@@ -1,8 +1,9 @@
 <resources>
-    <string name="discovery_settings_title">Paramèt Dekouvri</string>
     <string name="discovery_quick_view">Vi rapid</string>
     <string name="discovery_deeper">Plis filtè</string>
-    <string name="discovery_filter_show_me">Montre m</string>
+    <string name="discovery_filter_interest_in">Enterese nan</string>
+    <string name="discovery_filter_all">Tout moun</string>
+    <string name="discovery_filter_nonbinary">Non binè</string>
     <string name="discovery_filter_common_interests">Enterè an komen</string>
     <string name="discovery_filter_verification">Verifikasyon</string>
     <string name="discovery_filter_identity_verified_only">Idantite verifye sèlman</string>
