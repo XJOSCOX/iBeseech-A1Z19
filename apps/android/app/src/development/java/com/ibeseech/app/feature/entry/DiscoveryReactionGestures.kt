@@ -20,7 +20,7 @@ internal enum class DiscoveryReaction(
 internal fun Modifier.discoveryReactionGestures(
     memberId: String,
     enabled: Boolean,
-    onDrag: (DiscoveryReaction?, Offset) -> Unit,
+    onDrag: (DiscoveryReaction?, Offset, Float) -> Unit,
     onRelease: (DiscoveryReaction) -> Unit,
 ): Modifier =
     pointerInput(memberId, enabled) {
@@ -63,10 +63,12 @@ internal fun Modifier.discoveryReactionGestures(
                             DiscoveryReaction.Like -> Offset(distance, 0f)
                             DiscoveryReaction.SuperLike -> Offset(0f, distance)
                         }
-                    onDrag(reaction.takeIf { distance >= threshold }, position)
+                    val touchSlop = viewConfiguration.touchSlop
+                    val progress = ((distance - touchSlop) / (threshold - touchSlop).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    onDrag(reaction, position, progress)
                 }
             } finally {
-                onDrag(null, Offset.Zero)
+                onDrag(null, Offset.Zero, 0f)
             }
         }
     }

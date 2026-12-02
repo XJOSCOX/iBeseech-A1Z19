@@ -39,6 +39,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
@@ -98,6 +99,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -704,11 +706,25 @@ class EntryAuthUiTest {
             xFraction: Float,
             yFraction: Float,
         ) {
+            val feedback = compose.onNodeWithContentDescription(label)
             portrait.performScrollTo().performTouchInput {
                 down(center)
+                if (xFraction != 0f) {
+                    val previewDistance = if (xFraction > 0f) 28.dp.toPx() else -28.dp.toPx()
+                    moveTo(center + Offset(previewDistance, 0f))
+                }
+            }
+            val initialBounds = if (xFraction != 0f) feedback.fetchSemanticsNode().boundsInRoot else null
+            portrait.performTouchInput {
                 moveTo(center + Offset(width * xFraction, height * yFraction))
             }
-            compose.onNodeWithContentDescription(label).assertExists()
+            feedback.assertExists()
+            if (initialBounds != null) {
+                val finalBounds = feedback.fetchSemanticsNode().boundsInRoot
+                val portraitBounds = portrait.fetchSemanticsNode().boundsInRoot
+                assertTrue((finalBounds.center.x - initialBounds.center.x) * xFraction > 0f)
+                assertEquals(portraitBounds.center.x, finalBounds.center.x, 1f)
+            }
             compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
             portrait.performTouchInput { up() }
         }

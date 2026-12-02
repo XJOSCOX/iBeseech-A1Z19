@@ -41,6 +41,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -144,6 +145,7 @@ internal fun DiscoveryPortrait(
     var preview by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
     var committed by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
     var offset by remember(person.id) { mutableStateOf(Offset.Zero) }
+    var progress by remember(person.id) { mutableStateOf(0f) }
     val advance by rememberUpdatedState(onReaction)
     val enabled = reactionsEnabled && committed == null && !photoOpen
     LaunchedEffect(person.id, committed) {
@@ -168,7 +170,7 @@ internal fun DiscoveryPortrait(
         } else {
             emptyList()
         }
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .testTag("discovery-portrait")
@@ -176,32 +178,53 @@ internal fun DiscoveryPortrait(
             .discoveryReactionGestures(
                 person.id,
                 enabled,
-                onDrag = { reaction, position ->
+                onDrag = { reaction, position, fraction ->
                     preview = reaction
                     offset = position
+                    progress = fraction
                 },
                 onRelease = { committed = it },
             ),
     ) {
+        val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
         Surface(
-            Modifier.fillMaxWidth().graphicsLayer {
-                translationX = offset.x
-                translationY = offset.y
-            },
+            Modifier
+                .fillMaxWidth()
+                .height(height)
+                .graphicsLayer {
+                    translationX = offset.x
+                    translationY = offset.y
+                },
             shape = DesignTokens.shapes.large,
             color = DiscoveryStyle.portraitInk,
             contentColor = DiscoveryStyle.onPortrait,
         ) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
-                Box(Modifier.fillMaxWidth().height(height)) {
-                    DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos) {
-                        if (committed == null) photoOpen = true
-                    }
-                    DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
-                    (preview ?: committed)?.let { reaction ->
-                        DiscoveryReactionFeedback(reaction, Modifier.align(Alignment.Center))
-                    }
+            Box(Modifier.fillMaxSize()) {
+                DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos) {
+                    if (committed == null) photoOpen = true
+                }
+                DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
+            }
+        }
+        val shownProgress = if (committed != null) 1f else progress
+        (committed ?: preview)?.let { reaction ->
+            if (shownProgress > 0f && (reaction != DiscoveryReaction.SuperLike || shownProgress == 1f)) {
+                val iconTravel = maxWidth / 2 + DiscoveryStyle.portraitReactionIconSize / 2 + DesignTokens.gap
+                Box(Modifier.matchParentSize().clipToBounds(), contentAlignment = Alignment.Center) {
+                    DiscoveryReactionFeedback(
+                        reaction,
+                        Modifier.graphicsLayer {
+                            val remaining = iconTravel.toPx() * (1f - shownProgress)
+                            translationX =
+                                when (reaction) {
+                                    DiscoveryReaction.Like -> -remaining
+                                    DiscoveryReaction.NotLike -> remaining
+                                    DiscoveryReaction.SuperLike -> 0f
+                                }
+                            if (reaction == DiscoveryReaction.SuperLike) translationY = offset.y
+                            alpha = shownProgress
+                        },
+                    )
                 }
             }
         }
