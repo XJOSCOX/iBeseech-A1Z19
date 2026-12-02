@@ -3,4 +3,8 @@
     <string name="discovery_view_profile">View profile</string>
     <string name="discovery_photo_unavailable">Photo unavailable</string>
     <string name="discovery_clear_filters">Clear filters</string>
+    <string name="discovery_photo_unverified">Photo unverified</string>
+    <string name="discovery_photo_verified">Photo Verified</string>
+    <string name="discovery_photo_and_identity_verified">Photo and identity verified</string>
+    <string name="discovery_open_photo">Open photo</string>
 </resources>

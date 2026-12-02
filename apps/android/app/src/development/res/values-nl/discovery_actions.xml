@@ -2,4 +2,8 @@
     <string name="discovery_view_profile">Bekijk profiel</string>
     <string name="discovery_photo_unavailable">Foto niet beschikbaar</string>
     <string name="discovery_clear_filters">Filters wissen</string>
+    <string name="discovery_photo_unverified">Foto niet geverifieerd</string>
+    <string name="discovery_photo_verified">Foto geverifieerd</string>
+    <string name="discovery_photo_and_identity_verified">Foto en identiteit geverifieerd</string>
+    <string name="discovery_open_photo">Foto openen</string>
 </resources>

@@ -2,4 +2,8 @@
     <string name="discovery_view_profile">Ver perfil</string>
     <string name="discovery_photo_unavailable">Foto no disponible</string>
     <string name="discovery_clear_filters">Borrar filtros</string>
+    <string name="discovery_photo_unverified">Foto sin verificar</string>
+    <string name="discovery_photo_verified">Foto verificada</string>
+    <string name="discovery_photo_and_identity_verified">Foto e identidad verificadas</string>
+    <string name="discovery_open_photo">Abrir foto</string>
 </resources>

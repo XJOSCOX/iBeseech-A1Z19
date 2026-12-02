@@ -192,6 +192,7 @@ internal data class DiscoveryProfile(
     val lifestyle: JsonObject = JsonObject(emptyMap()),
     val commonGround: JsonObject = JsonObject(emptyMap()),
     val identityVerified: Boolean = false,
+    val photoVerified: Boolean = false,
     val recentlyActive: Boolean = false,
 )
 
@@ -593,6 +594,18 @@ internal fun DiscoveryScreen(
                             )
                         }.graphicsLayer { translationX = drag },
                 )
+                val profileFields =
+                    capabilities
+                        ?.policy
+                        ?.profile
+                        ?.allowedFieldOrder
+                        .orEmpty()
+                val details = profileFields.ifEmpty { listOf("aboutMe", "lookingFor", "interests", "lifestyle") }
+                if ("aboutMe" in details) DiscoveryProfileSection(shown, "aboutMe")
+                details.distinct().forEach { field ->
+                    if (field in listOf("lookingFor", "interests", "lifestyle")) DiscoveryProfileSection(shown, field)
+                }
+                DiscoveryCommonGround(shown)
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
@@ -1005,52 +1018,75 @@ private fun DiscoveryProfileCard(
                         person.distanceWithinMiles?.let { Text(discoveryDistanceLabel(it, kilometres)) }
                     }
 
-                    "lookingFor" -> {
-                        person.lookingFor?.let {
-                            Text(stringResource(R.string.discovery_looking), style = MaterialTheme.typography.titleMedium)
-                            Text(it.replace('_', ' '))
-                        }
-                    }
-
-                    "aboutMe" -> {
-                        person.aboutMe?.let {
-                            Text(stringResource(R.string.discovery_about), style = MaterialTheme.typography.titleMedium)
-                            Text(it)
-                        }
-                    }
-
-                    "interests" -> {
-                        person.interests?.let { Text(it.replace('_', ' ')) }
-                    }
-
-                    "lifestyle" -> {
-                        if (person.recentlyActive) Text(stringResource(R.string.discovery_profile_recently_active))
-                        person.lifestyle.forEach { (key, value) ->
-                            val label = onboardingFieldLabels[key]?.let { stringResource(it) } ?: key
-                            val text =
-                                if (key in onboardingChoiceFieldKeys) {
-                                    value.jsonPrimitive.content
-                                        .split(',')
-                                        .map { onboardingChoiceLabel(it) }
-                                        .joinToString(", ")
-                                } else {
-                                    value.jsonPrimitive.content
-                                }
-                            Text("$label: $text")
-                        }
+                    else -> {
+                        DiscoveryProfileSection(person, field)
                     }
                 }
             }
-            val shared =
-                person.commonGround.values
-                    .flatMap { value ->
-                        runCatching { value.jsonArray.map { it.jsonPrimitive.content } }.getOrDefault(emptyList())
-                    }.distinct()
-            if (shared.isNotEmpty()) {
-                Text(stringResource(R.string.discovery_common_ground), style = MaterialTheme.typography.titleMedium)
-                Text(shared.joinToString(", ") { it.replace('_', ' ') })
+            DiscoveryCommonGround(person)
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryProfileSection(
+    person: DiscoveryProfile,
+    field: String,
+) {
+    when (field) {
+        "lookingFor" -> {
+            person.lookingFor?.takeIf(String::isNotBlank)?.let {
+                DiscoveryProfileText(R.string.discovery_looking, discoveryChoiceList(it))
             }
         }
+
+        "aboutMe" -> {
+            person.aboutMe?.takeIf(String::isNotBlank)?.let {
+                DiscoveryProfileText(R.string.discovery_about, it)
+            }
+        }
+
+        "interests" -> {
+            person.interests?.takeIf(String::isNotBlank)?.let {
+                DiscoveryProfileText(R.string.onboarding_interests, discoveryChoiceList(it))
+            }
+        }
+
+        "lifestyle" -> {
+            if (person.recentlyActive) Text(stringResource(R.string.discovery_profile_recently_active))
+            person.lifestyle.forEach { (key, value) ->
+                val label = onboardingFieldLabels[key]?.let { stringResource(it) } ?: key
+                val raw = value.jsonPrimitive.content
+                val text = if (key in onboardingChoiceFieldKeys) discoveryChoiceList(raw) else raw
+                Text("$label: $text")
+            }
+        }
+    }
+}
+
+@Composable
+private fun discoveryChoiceList(value: String): String = value.split(',').map { onboardingChoiceLabel(it.trim()) }.joinToString(", ")
+
+@Composable
+private fun DiscoveryProfileText(
+    title: Int,
+    body: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+        Text(body)
+    }
+}
+
+@Composable
+private fun DiscoveryCommonGround(person: DiscoveryProfile) {
+    val shared =
+        person.commonGround.values
+            .flatMap { value ->
+                runCatching { value.jsonArray.map { it.jsonPrimitive.content } }.getOrDefault(emptyList())
+            }.distinct()
+    if (shared.isNotEmpty()) {
+        DiscoveryProfileText(R.string.discovery_common_ground, discoveryChoiceList(shared.joinToString(",")))
     }
 }
 

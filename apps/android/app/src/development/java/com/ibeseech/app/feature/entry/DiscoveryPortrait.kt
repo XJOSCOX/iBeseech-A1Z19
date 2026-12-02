@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,10 +16,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,10 +41,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.Dispatchers
@@ -121,6 +128,7 @@ internal fun DiscoveryPortrait(
     modifier: Modifier = Modifier,
 ) {
     val photos = person.media.filter { it.kind == "photo" }
+    var enlargedPhoto by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf<Int?>(null) }
     Surface(
         modifier.fillMaxWidth().testTag("discovery-portrait"),
         shape = DesignTokens.shapes.large,
@@ -140,7 +148,9 @@ internal fun DiscoveryPortrait(
                             beyondViewportPageCount = 1,
                             key = { index -> photos[index].id },
                         ) { index ->
-                            DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos[index], selectedSlot, portraitPhotos)
+                            DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos[index], selectedSlot, portraitPhotos) {
+                                enlargedPhoto = index
+                            }
                         }
                         DiscoveryPhotoDots(
                             index = pager.currentPage,
@@ -149,9 +159,53 @@ internal fun DiscoveryPortrait(
                         )
                     }
                 } else {
-                    DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos)
+                    DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos) {
+                        enlargedPhoto = 0
+                    }
                 }
                 DiscoveryPortraitSummary(person, kilometres, Modifier.align(Alignment.BottomStart))
+            }
+        }
+    }
+    enlargedPhoto?.let { index ->
+        DiscoveryPhotoViewer(photos, index, sessions, sessionId, person.id, selectedSlot, portraitPhotos) { enlargedPhoto = null }
+    }
+}
+
+@Composable
+private fun DiscoveryPhotoViewer(
+    photos: List<DiscoveryMedia>,
+    initialPage: Int,
+    sessions: EntrySessions,
+    sessionId: String,
+    memberId: String,
+    selectedSlot: Int?,
+    portraitPhotos: DiscoveryPortraitPhotos,
+    onClose: () -> Unit,
+) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val pager = rememberPagerState(initialPage = initialPage) { photos.size }
+        Surface(
+            modifier = Modifier.fillMaxSize().testTag("discovery-photo-viewer"),
+            color = DiscoveryStyle.portraitInk,
+            contentColor = DiscoveryStyle.onPortrait,
+        ) {
+            Column(Modifier.systemBarsPadding()) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = DesignTokens.gap)) {
+                    TextButton(onClick = onClose, modifier = Modifier.testTag("discovery-photo-viewer-close")) {
+                        Text(stringResource(R.string.discovery_done), color = DiscoveryStyle.onPortrait)
+                    }
+                    if (photos.size > 1) {
+                        DiscoveryPhotoDots(pager.currentPage, photos.size, Modifier.align(Alignment.CenterEnd))
+                    }
+                }
+                HorizontalPager(
+                    state = pager,
+                    modifier = Modifier.fillMaxWidth().weight(1f).testTag("discovery-photo-viewer-gallery"),
+                    key = { photos[it].id },
+                ) { index ->
+                    DiscoveryPortraitPhoto(sessions, sessionId, memberId, photos[index], selectedSlot, portraitPhotos, expanded = true)
+                }
             }
         }
     }
@@ -165,6 +219,8 @@ private fun DiscoveryPortraitPhoto(
     photo: DiscoveryMedia?,
     selectedSlot: Int?,
     portraitPhotos: DiscoveryPortraitPhotos,
+    expanded: Boolean = false,
+    onOpen: (() -> Unit)? = null,
 ) {
     var retry by remember(memberId, photo?.id) { mutableIntStateOf(0) }
     val state =
@@ -175,13 +231,19 @@ private fun DiscoveryPortraitPhoto(
         }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         state.bitmap?.let { bitmap ->
+            val openPhoto = stringResource(R.string.discovery_open_photo)
+            val interaction = if (onOpen != null) Modifier.clickable(onClickLabel = openPhoto, onClick = onOpen) else Modifier
             Image(
                 bitmap.asImageBitmap(),
                 contentDescription = stringResource(R.string.profile_media_photo),
-                modifier = Modifier.fillMaxSize().testTag("discovery-portrait-photo"),
-                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .then(interaction)
+                        .testTag(if (expanded) "discovery-expanded-photo" else "discovery-portrait-photo"),
+                contentScale = if (expanded) ContentScale.Fit else ContentScale.Crop,
             )
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(DiscoveryStyle.portraitScrim)))
+            if (!expanded) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(DiscoveryStyle.portraitScrim)))
         }
         if (state.loading) {
             EntryBusyIndicator()
@@ -243,9 +305,16 @@ private fun DiscoveryPortraitSummary(
         modifier.fillMaxWidth().padding(DesignTokens.gap),
         verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
     ) {
-        if (person.identityVerified) {
+        if (person.photoVerified && person.identityVerified) {
+            Icon(
+                painterResource(R.drawable.discovery_verification_scalloped),
+                contentDescription = stringResource(R.string.discovery_photo_and_identity_verified),
+                modifier = Modifier.size(DiscoveryStyle.verificationBadgeSize),
+                tint = DiscoveryStyle.onPortrait,
+            )
+        } else {
             Text(
-                stringResource(R.string.discovery_verified),
+                stringResource(if (person.photoVerified) R.string.discovery_photo_verified else R.string.discovery_photo_unverified),
                 Modifier.background(DiscoveryStyle.portraitControl, CircleShape).padding(
                     horizontal = DesignTokens.compact,
                     vertical = DiscoveryStyle.badgeVerticalInset,

@@ -356,6 +356,11 @@ test(
               'f',
             );
           }
+          psql(
+            'p7_discovery_fixture',
+            'SET ROLE ibeseech_migrator;\n' +
+              migration('20261202000100_discovery_public_photo_verification'),
+          );
           assert.equal(
             psql(
               'p7_discovery_fixture',
@@ -520,13 +525,44 @@ ${sql}`,
             WHERE viewer_id='${memberId}';`),
             );
           const impressionsBeforeDetail = impressions();
-          assert.equal(runPage({ detail: `'${otherId}'` }).items.length, 1);
+          const detail = () => runPage({ detail: `'${otherId}'` }).items[0];
+          assert.equal(detail().photoVerified, false);
+          const queryArgs = 'uuid,uuid,text,text,jsonb,integer,uuid,integer,uuid,bigint,integer';
+          assert.equal(
+            migratorSql(`SELECT
+              has_table_privilege('ibeseech_runtime','ibeseech.discovery_verification_evidence','SELECT'),
+              has_function_privilege('ibeseech_staff_runtime','ibeseech.discovery_query(${queryArgs})','EXECUTE');`),
+            'f|f',
+          );
+          migratorSql(`INSERT INTO ibeseech.discovery_verification_evidence
+            (account_id,environment,level,issuer,issued_at,expires_at) VALUES
+            ('${otherId}','development','photo','p12',now(),now()+interval '1 day'),
+            ('${otherId}','local','photo','p12',now()-interval '2 days',now()-interval '1 day');`);
+          assert.equal(detail().photoVerified, false);
+          migratorSql(`INSERT INTO ibeseech.discovery_verification_evidence
+            (account_id,environment,level,issuer,expires_at)
+            VALUES ('${otherId}','local','photo','p12',now()+interval '1 day');`);
+          const photoOnly = detail();
+          assert.equal(photoOnly.photoVerified, true);
+          assert.equal(photoOnly.identityVerified, false);
+          migratorSql(`INSERT INTO ibeseech.discovery_verification_evidence
+            (account_id,environment,level,issuer,expires_at)
+            VALUES ('${otherId}','local','identity','p12',now()+interval '1 day');`);
           assert.equal(impressions(), impressionsBeforeDetail);
+          const both = runPage({ filters: { distance: 5 } }).items[0];
+          assert.equal(both.photoVerified, true);
+          assert.equal(both.identityVerified, true);
+          const impressionsAfterDelivery = impressions();
+          migratorSql(`UPDATE ibeseech.discovery_verification_evidence SET revoked_at=now()
+            WHERE account_id='${otherId}' AND issuer='p12';`);
+          const revoked = detail();
+          assert.equal(revoked.photoVerified, false);
+          assert.equal(revoked.identityVerified, false);
+          assert.equal(impressions(), impressionsAfterDelivery);
           assert.equal(
             runPage({ filters: { distance: 6 } }).outcome,
             'invalid',
           );
-          assert.equal(runPage({ filters: { distance: 5 } }).items.length, 1);
           const mediaId = psql(
             'p7_discovery_fixture',
             `SET ROLE ibeseech_migrator;

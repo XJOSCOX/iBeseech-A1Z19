@@ -2,4 +2,8 @@
     <string name="discovery_view_profile">Gade pwofil</string>
     <string name="discovery_photo_unavailable">Foto a pa disponib</string>
     <string name="discovery_clear_filters">Efase filtè yo</string>
+    <string name="discovery_photo_unverified">Foto pa verifye</string>
+    <string name="discovery_photo_verified">Foto verifye</string>
+    <string name="discovery_photo_and_identity_verified">Foto ak idantite verifye</string>
+    <string name="discovery_open_photo">Louvri foto a</string>
 </resources>

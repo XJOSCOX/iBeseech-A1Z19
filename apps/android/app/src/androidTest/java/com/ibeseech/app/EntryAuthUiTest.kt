@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -194,12 +195,23 @@ class EntryAuthUiTest {
                             age = 29,
                             media = listOf(DiscoveryMedia("photo-a", "photo"), DiscoveryMedia("photo-b", "photo")),
                             aboutMe = "Synthetic profile details",
+                            lookingFor = "long_term",
+                            interests = "music",
                         ),
                         DiscoveryProfile(
                             id = "synthetic-discover-riley",
                             firstName = "Riley",
                             age = 31,
                             media = listOf(DiscoveryMedia("photo-c", "photo")),
+                            photoVerified = true,
+                        ),
+                        DiscoveryProfile(
+                            id = "synthetic-discover-avery",
+                            firstName = "Avery",
+                            age = 32,
+                            media = listOf(DiscoveryMedia("photo-d", "photo")),
+                            photoVerified = true,
+                            identityVerified = true,
                         ),
                     )
 
@@ -212,7 +224,7 @@ class EntryAuthUiTest {
                                 "enabled",
                                 emptyList(),
                                 DiscoveryPaging(10, 20),
-                                DiscoveryProfileOrder(listOf("nameAge", "media", "aboutMe")),
+                                DiscoveryProfileOrder(listOf("nameAge", "media", "lookingFor", "aboutMe", "interests")),
                                 DiscoveryLocationLimits(emptyMap()),
                                 emptyMap(),
                                 DiscoveryDistance(listOf(5, 10, 25)),
@@ -567,10 +579,23 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
         compose.onNodeWithText("Sam, 29").assertExists()
+        compose.onNodeWithText("Photo unverified").assertExists()
+        compose.onNodeWithText("Synthetic profile details").performScrollTo().assertExists()
+        compose.onNodeWithText("Looking for").performScrollTo().assertExists()
+        compose.onNodeWithText("Interests and hobbies").performScrollTo().assertExists()
         val gallery = compose.onNodeWithTag("discovery-photo-gallery")
+        gallery.performScrollTo()
         compose.waitUntil(10_000) { portraitPhotoReads.get() == 2 }
         compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
         gallery.performTouchInput { swipeLeft() }
+        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
+        gallery.performTouchInput { click(center) }
+        compose.onNodeWithTag("discovery-photo-viewer").assertExists()
+        compose.onNodeWithTag("discovery-expanded-photo").assertExists()
+        compose.onNodeWithTag("discovery-photo-viewer-gallery").performTouchInput { swipeRight() }
+        compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
+        tap("discovery-photo-viewer-close")
+        compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
         compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
         val checksBeforeBackground = restoreCalls.get()
@@ -604,6 +629,8 @@ class EntryAuthUiTest {
         tap("discovery-back")
         compose.onNodeWithText("Next profile").performScrollTo().performClick()
         compose.onNodeWithText("Riley, 31").assertExists()
+        compose.onNodeWithText("Photo Verified").assertExists()
+        compose.onNodeWithContentDescription("Photo and identity verified").assertDoesNotExist()
         compose.onNodeWithText("iBeseech").assertExists()
         tap("discovery-open-settings")
         compose.onNodeWithTag("discovery-settings").assertExists()
@@ -632,6 +659,10 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Riley, 31").assertExists()
         assertEquals(2, discoveryCapabilityReads.get())
         assertEquals(2, discoveryFeedReads.get())
+        compose.onNodeWithText("Next profile").performScrollTo().performClick()
+        compose.onNodeWithText("Avery, 32").assertExists()
+        compose.onNodeWithContentDescription("Photo and identity verified").assertExists()
+        compose.onNodeWithText("Photo Verified").assertDoesNotExist()
         tap("member-tab-Profile")
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
