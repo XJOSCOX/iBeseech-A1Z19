@@ -465,9 +465,19 @@ export class StaffGateway {
         action: 'onboarding.state',
         input: {},
       });
-      return onboarding.ok
-        ? { ...navigation, areas: [...navigation.areas, 'onboarding'] }
-        : navigation;
+      const discovery = await this.databaseCommand('discovery', {
+        session,
+        action: 'discovery.state',
+        input: {},
+      });
+      return {
+        ...navigation,
+        areas: [
+          ...navigation.areas,
+          ...(onboarding.ok ? ['onboarding'] : []),
+          ...(discovery.ok ? ['discovery'] : []),
+        ],
+      };
     }
     if (operation === 'capacity.view' || operation === 'capacity.save')
       return this.databaseCommand('capacity', {
@@ -502,6 +512,12 @@ export class StaffGateway {
     }
     if (operation.startsWith('onboarding.'))
       return this.databaseCommand('onboarding', {
+        session,
+        action: operation,
+        input,
+      });
+    if (operation.startsWith('discovery.'))
+      return this.databaseCommand('discovery', {
         session,
         action: operation,
         input,

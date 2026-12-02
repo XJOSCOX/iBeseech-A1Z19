@@ -20,7 +20,7 @@ const docker = (args, options = {}) =>
   }).trim();
 
 test(
-  'P7-T002 disposable PostgreSQL upgrade and role isolation',
+  'P7 disposable PostgreSQL upgrade and role isolation',
   { timeout: 180_000 },
   async () => {
     assert.ok(names.includes(proposed));
@@ -290,6 +290,40 @@ test(
             'p7_discovery_fixture',
             'SET ROLE ibeseech_migrator;\n' + migration(queryMigration),
           );
+          const managementMigration = '20261201001500_discovery_management';
+          if (names.includes(managementMigration)) {
+            psql(
+              'p7_discovery_fixture',
+              'SET ROLE ibeseech_migrator;\n' + migration(managementMigration),
+            );
+            assert.equal(
+              psql(
+                'p7_discovery_fixture',
+                `SET ROLE ibeseech_migrator;
+              SELECT cardinality(ibeseech.discovery_policy_errors(ibeseech.discovery_policy(1)));`,
+              ),
+              '0',
+            );
+            assert.equal(
+              psql(
+                'p7_discovery_fixture',
+                `SET ROLE ibeseech_migrator;
+              SELECT ibeseech.discovery_policy_errors(jsonb_set(ibeseech.discovery_policy(1),
+                '{ranking,weights,distance}','90'::jsonb)) @> ARRAY['ranking'];`,
+              ),
+              't',
+            );
+            assert.equal(
+              psql(
+                'p7_discovery_fixture',
+                `SET ROLE ibeseech_staff_runtime;
+              SELECT has_table_privilege(current_user,'ibeseech.discovery_policy_versions','SELECT')
+                OR has_function_privilege(current_user,
+                  'ibeseech.staff_discovery_configuration_api(text,text,text,jsonb)','EXECUTE');`,
+              ),
+              'f',
+            );
+          }
           assert.equal(
             psql(
               'p7_discovery_fixture',

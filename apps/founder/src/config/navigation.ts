@@ -58,6 +58,14 @@ export const navigation = [
     group: 'Governance',
   },
   {
+    slug: 'discovery',
+    label: 'Discovery Management',
+    description:
+      'Manage discovery ranking, profile presentation and search policy.',
+    icon: SlidersHorizontal,
+    group: 'Governance',
+  },
+  {
     slug: 'configuration',
     label: 'Registration settings',
     description:

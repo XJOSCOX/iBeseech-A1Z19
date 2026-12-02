@@ -16,6 +16,7 @@ import { PackageAdministration } from '@/features/admin/packages';
 import { AuditAdministration } from '@/features/admin/audit';
 import { MemberAdministration } from '@/features/admin/members';
 import { OnboardingAdministration } from '@/features/admin/onboarding';
+import { DiscoveryAdministration } from '@/features/admin/discovery';
 import { RegistrationAdministration } from '@/features/admin/registration';
 import { SystemStatus } from '@/features/overview/overview';
 import { systemStatusData } from '@/features/overview/overview-data';
@@ -84,6 +85,8 @@ export default async function SectionPage({ params }: SectionProps) {
           <OnboardingAdministration
             supportsMfaRenewal={staff.supportsMfaRenewal ?? false}
           />
+        ) : section === 'discovery' ? (
+          <DiscoveryAdministration />
         ) : section === 'configuration' ? (
           <RegistrationAdministration
             title={destination.label}

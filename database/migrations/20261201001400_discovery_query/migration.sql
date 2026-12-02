@@ -307,6 +307,17 @@ BEGIN
           WHERE l.profile_id=item.profile_id AND l.expires_at>statement_timestamp()) END,
       'distanceWithinMiles',band,
       'lookingFor',item.answers->>'relationshipIntentions',
+      'commonGround',jsonb_strip_nulls(jsonb_build_object(
+        'interests',CASE WHEN item.shown @> ARRAY['interests']
+          AND viewer_shown @> ARRAY['interests']
+          AND EXISTS (SELECT FROM jsonb_array_elements(policy->'highlights') h
+            WHERE h->>'templateId'='sharedInterests')
+          THEN to_jsonb(ARRAY(SELECT unnest(ibeseech.discovery_csv(viewer_answers->>'interests'))
+            INTERSECT SELECT unnest(ibeseech.discovery_csv(item.answers->>'interests')))) END,
+        'intentions',CASE WHEN EXISTS (SELECT FROM jsonb_array_elements(policy->'highlights') h
+            WHERE h->>'templateId'='sharedIntentions')
+          THEN to_jsonb(ARRAY(SELECT unnest(ibeseech.discovery_csv(viewer_answers->>'relationshipIntentions'))
+            INTERSECT SELECT unnest(ibeseech.discovery_csv(item.answers->>'relationshipIntentions')))) END)),
       'aboutMe',CASE WHEN item.shown @> ARRAY['biography'] THEN item.answers->>'biography' END,
       'interests',CASE WHEN item.shown @> ARRAY['interests'] THEN item.answers->>'interests' END,
       'lifestyle',ibeseech.profile_visible_fields(item.answers,item.shown) -
