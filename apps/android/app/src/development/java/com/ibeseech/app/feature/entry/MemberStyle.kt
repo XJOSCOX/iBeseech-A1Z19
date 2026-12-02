@@ -44,11 +44,10 @@ internal object DiscoveryStyle {
     val photoViewerWidthFraction = 0.92f
     val photoViewerHeightFraction = 0.84f
     val photoViewerDimAmount = 0.85f
-    val photoDotSize = 5.dp
-    val activePhotoDotWidth = 14.dp
-    val photoDotGap = 5.dp
     val portraitSwipeThreshold = 44.dp
     val portraitSwipeLimit = 96.dp
+    val portraitReactionIconSize = 96.dp
+    val portraitReactionFeedbackMillis = 320L
     val badgeVerticalInset = 3.dp
     val verificationBadgeSize = 24.dp
     val verificationLabelIconSize = 18.dp
@@ -57,15 +56,10 @@ internal object DiscoveryStyle {
     val profileDetailIconSize = 20.dp
     val portraitInk = Color(0xFF1D1320)
     val onPortrait = Color(0xFFFFFAFC)
-    val inactivePhotoDot = onPortrait.copy(alpha = 0.52f)
     val portraitControl = portraitInk.copy(alpha = 0.82f)
-    val notLikeIconColor = Color(0xFFD6C3F2)
-    val superLikeIconColor = Color(0xFFFFD77B)
-    val likeIconColor = Color(0xFFFF91B9)
-    val portraitActionIconSize = 38.dp
-    val portraitActionPress = tween<Float>(durationMillis = 70)
-    val portraitActionRelease = tween<Float>(durationMillis = 140)
-    const val PORTRAIT_ACTION_PRESSED_SCALE = 0.94f
+    val notLikeReactionColor = Color(0xFFD6C3F2)
+    val superLikeReactionColor = Color(0xFFFFD77B)
+    val likeReactionColor = Color(0xFFFF91B9)
     val portraitScrim = listOf(Color.Transparent, portraitInk.copy(alpha = 0.37f), portraitInk)
 
     fun profilePanelColor(

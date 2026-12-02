@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -37,7 +38,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.FileProvider
@@ -633,13 +633,10 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
         compose.onNodeWithText("Sam, 29").assertExists()
-        for (label in listOf("Not like", "Super Like", "Like")) {
-            val action = compose.onNodeWithContentDescription(label)
-            action.performScrollTo().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Coming soon"))
-            action.performTouchInput { click(center) }
-            compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
-            compose.onNodeWithText("Sam, 29").assertExists()
-        }
+        val portrait = compose.onNodeWithTag("discovery-portrait")
+        val reactionLabels = listOf("Not like", "Like", "Super Like")
+        for (label in reactionLabels) compose.onNodeWithContentDescription(label).assertDoesNotExist()
+        assertEquals(reactionLabels, portrait.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label })
         assertEquals(1, discoveryFeedReads.get())
         compose.onNodeWithText("Photo unverified").assertExists()
         compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
@@ -666,22 +663,18 @@ class EntryAuthUiTest {
         assertEquals(0, discoveryVideoRequests.get())
         compose.onNodeWithText("Profile video").performScrollTo().performClick()
         compose.waitUntil(10_000) { discoveryVideoRequests.get() == 1 }
-        val gallery = compose.onNodeWithTag("discovery-photo-gallery")
-        gallery.performScrollTo()
-        compose.waitUntil(10_000) { portraitPhotoReads.get() == 2 }
-        compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
-        gallery.performTouchInput { swipeLeft() }
-        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
-        gallery.performTouchInput { click(center) }
+        val coverPhoto = compose.onNodeWithTag("discovery-portrait-photo")
+        coverPhoto.performScrollTo().performTouchInput { click(center) }
         compose.onNodeWithTag("discovery-photo-viewer").assertExists()
         compose.onNodeWithText("Back").assertDoesNotExist()
-        compose.onNodeWithTag("discovery-expanded-photo").assertExists()
+        compose.onAllNodesWithTag("discovery-expanded-photo")[0].assertExists()
         val photoViewer = compose.onNodeWithTag("discovery-photo-viewer")
-        photoViewer.performTouchInput { swipeRight() }
         photoViewer.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 1 of 2"))
-        compose.onNodeWithTag("discovery-expanded-photo").performTouchInput { click(center) }
+        photoViewer.performTouchInput { swipeLeft() }
+        photoViewer.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Item 2 of 2"))
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("discovery-expanded-photo").fetchSemanticsNodes().size == 2 }
+        photoViewer.performTouchInput { click(center) }
         compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
         val checksBeforeBackground = restoreCalls.get()
         pauseForegroundCheck.set(true)
@@ -694,21 +687,39 @@ class EntryAuthUiTest {
             allowForegroundCheck.countDown()
         }
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
-        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
+        coverPhoto.assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
         assertEquals(1, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
         assertEquals(2, portraitPhotoReads.get())
         tap("member-tab-Events")
         tap("member-tab-Discover")
-        compose.onNodeWithContentDescription("Item 2 of 2").assertExists()
-        assertEquals(2, compose.onAllNodesWithTag("discovery-portrait-photo").fetchSemanticsNodes().size)
+        coverPhoto.assertExists()
         assertEquals(1, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
-        gallery.performTouchInput { swipeRight() }
-        compose.onNodeWithContentDescription("Item 1 of 2").assertExists()
         assertEquals(2, portraitPhotoReads.get())
-        compose.onNodeWithText("Next profile").performScrollTo().performClick()
+
+        fun dragPortrait(
+            label: String,
+            xFraction: Float,
+            yFraction: Float,
+        ) {
+            portrait.performScrollTo().performTouchInput {
+                down(center)
+                moveTo(center + Offset(width * xFraction, height * yFraction))
+            }
+            compose.onNodeWithContentDescription(label).assertExists()
+            compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
+            portrait.performTouchInput { up() }
+        }
+        portrait.performScrollTo().performTouchInput {
+            down(center)
+            moveTo(center - Offset(width * 0.05f, 0f))
+            up()
+        }
+        compose.onNodeWithText("Sam, 29").assertExists()
+        dragPortrait("Not like", -0.35f, 0f)
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Riley, 31").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Riley, 31").assertExists()
         compose.onNodeWithText("Essentials").assertDoesNotExist()
         compose.onNodeWithText("Lifestyle").assertDoesNotExist()
@@ -752,10 +763,15 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Riley, 31").assertExists()
         assertEquals(2, discoveryCapabilityReads.get())
         assertEquals(2, discoveryFeedReads.get())
-        compose.onNodeWithText("Next profile").performScrollTo().performClick()
+        dragPortrait("Like", 0.35f, 0f)
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Avery, 32").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Avery, 32").assertExists()
         compose.onNodeWithContentDescription("Photo and identity verified").assertExists()
         compose.onNodeWithText("Photo Verified").assertDoesNotExist()
+        dragPortrait("Super Like", 0f, 0.35f)
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("Avery, 32").fetchSemanticsNodes().isNotEmpty() && discoveryFeedReads.get() == 2
+        }
         tap("member-tab-Profile")
         compose.onNodeWithText("Edit profile").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }

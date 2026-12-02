@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,10 +37,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -51,9 +51,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +62,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 internal data class DiscoveryPhotoState(
@@ -136,50 +136,78 @@ internal fun DiscoveryPortrait(
     sessionId: String,
     selectedSlot: Int?,
     portraitPhotos: DiscoveryPortraitPhotos,
-    modifier: Modifier = Modifier,
+    reactionsEnabled: Boolean,
+    onReaction: () -> Unit,
 ) {
     val photos = person.media.filter { it.kind == "photo" }
-    var enlargedPhoto by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf<Int?>(null) }
-    Surface(
-        modifier.fillMaxWidth().testTag("discovery-portrait"),
-        shape = DesignTokens.shapes.large,
-        color = DiscoveryStyle.portraitInk,
-        contentColor = DiscoveryStyle.onPortrait,
-    ) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
-            Box(Modifier.fillMaxWidth().height(height)) {
-                if (photos.size > 1) {
-                    key(person.id, sessionId, selectedSlot, photos) {
-                        val pager = rememberPagerState { photos.size }
-                        HorizontalPager(
-                            state = pager,
-                            modifier = Modifier.fillMaxSize().testTag("discovery-photo-gallery"),
-                            // Preload neighboring photos while the current member's gallery is open.
-                            beyondViewportPageCount = 1,
-                            key = { index -> photos[index].id },
-                        ) { index ->
-                            DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos[index], selectedSlot, portraitPhotos) {
-                                enlargedPhoto = index
-                            }
-                        }
-                        DiscoveryPhotoDots(
-                            index = pager.currentPage,
-                            count = photos.size,
-                            modifier = Modifier.align(Alignment.TopCenter).padding(DesignTokens.compact),
-                        )
-                    }
-                } else {
-                    DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos) {
-                        enlargedPhoto = 0
+    var photoOpen by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf(false) }
+    var preview by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
+    var committed by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
+    var offset by remember(person.id) { mutableStateOf(Offset.Zero) }
+    val advance by rememberUpdatedState(onReaction)
+    val enabled = reactionsEnabled && committed == null && !photoOpen
+    LaunchedEffect(person.id, committed) {
+        if (committed != null) {
+            delay(DiscoveryStyle.portraitReactionFeedbackMillis)
+            committed = null
+            advance()
+        }
+    }
+    val actions =
+        if (enabled) {
+            DiscoveryReaction.entries.map { reaction ->
+                CustomAccessibilityAction(stringResource(reaction.label)) {
+                    if (committed != null) {
+                        false
+                    } else {
+                        committed = reaction
+                        true
                     }
                 }
-                DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
+            }
+        } else {
+            emptyList()
+        }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .testTag("discovery-portrait")
+            .semantics { customActions = actions }
+            .discoveryReactionGestures(
+                person.id,
+                enabled,
+                onDrag = { reaction, position ->
+                    preview = reaction
+                    offset = position
+                },
+                onRelease = { committed = it },
+            ),
+    ) {
+        Surface(
+            Modifier.fillMaxWidth().graphicsLayer {
+                translationX = offset.x
+                translationY = offset.y
+            },
+            shape = DesignTokens.shapes.large,
+            color = DiscoveryStyle.portraitInk,
+            contentColor = DiscoveryStyle.onPortrait,
+        ) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
+                Box(Modifier.fillMaxWidth().height(height)) {
+                    DiscoveryPortraitPhoto(sessions, sessionId, person.id, photos.firstOrNull(), selectedSlot, portraitPhotos) {
+                        if (committed == null) photoOpen = true
+                    }
+                    DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
+                    (preview ?: committed)?.let { reaction ->
+                        DiscoveryReactionFeedback(reaction, Modifier.align(Alignment.Center))
+                    }
+                }
             }
         }
     }
-    enlargedPhoto?.let { index ->
-        DiscoveryPhotoViewer(photos, index, sessions, sessionId, person.id, selectedSlot, portraitPhotos) { enlargedPhoto = null }
+    if (photoOpen) {
+        DiscoveryPhotoViewer(photos, 0, sessions, sessionId, person.id, selectedSlot, portraitPhotos) { photoOpen = false }
     }
 }
 
@@ -206,6 +234,7 @@ internal fun DiscoveryPhotoViewer(
         val position = stringResource(R.string.profile_media_slide_position, pager.currentPage + 1, photos.size)
         HorizontalPager(
             state = pager,
+            beyondViewportPageCount = 1,
             modifier =
                 Modifier
                     .widthIn(max = DesignTokens.readableWidth)
@@ -291,34 +320,26 @@ private fun DiscoveryPortraitPhoto(
 }
 
 @Composable
-private fun DiscoveryPhotoDots(
-    index: Int,
-    count: Int,
-    modifier: Modifier = Modifier,
+private fun DiscoveryReactionFeedback(
+    reaction: DiscoveryReaction,
+    modifier: Modifier,
 ) {
-    val position = stringResource(R.string.profile_media_slide_position, index + 1, count)
-    Surface(
-        modifier.clearAndSetSemantics { contentDescription = position },
-        shape = CircleShape,
-        color = DiscoveryStyle.portraitControl,
-    ) {
-        Row(
-            Modifier.padding(horizontal = DesignTokens.compact, vertical = DiscoveryStyle.photoDotGap),
-            horizontalArrangement = Arrangement.spacedBy(DiscoveryStyle.photoDotGap),
-        ) {
-            repeat(count) { dot ->
-                val active = index == dot
-                Box(
-                    Modifier
-                        .size(
-                            width = if (active) DiscoveryStyle.activePhotoDotWidth else DiscoveryStyle.photoDotSize,
-                            height = DiscoveryStyle.photoDotSize,
-                        ).clip(CircleShape)
-                        .background(if (active) DiscoveryStyle.onPortrait else DiscoveryStyle.inactivePhotoDot),
-                )
-            }
+    val (icon, tint) =
+        when (reaction) {
+            DiscoveryReaction.NotLike -> R.drawable.discovery_action_not_like to DiscoveryStyle.notLikeReactionColor
+            DiscoveryReaction.Like -> R.drawable.discovery_reaction_check to DiscoveryStyle.likeReactionColor
+            DiscoveryReaction.SuperLike -> R.drawable.discovery_action_super_like to DiscoveryStyle.superLikeReactionColor
         }
-    }
+    Icon(
+        painterResource(icon),
+        contentDescription = stringResource(reaction.label),
+        modifier =
+            modifier
+                .background(DiscoveryStyle.portraitControl, CircleShape)
+                .padding(DesignTokens.gap)
+                .size(DiscoveryStyle.portraitReactionIconSize),
+        tint = tint,
+    )
 }
 
 @Composable
@@ -370,65 +391,6 @@ private fun DiscoveryPortraitSummary(
             style = MaterialTheme.typography.headlineLarge,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-        )
-        key(person.id) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DesignTokens.gap, Alignment.CenterHorizontally),
-            ) {
-                DiscoveryPortraitAction(
-                    R.drawable.discovery_action_not_like,
-                    R.string.discovery_action_not_like,
-                    DiscoveryStyle.notLikeIconColor,
-                )
-                DiscoveryPortraitAction(
-                    R.drawable.discovery_action_super_like,
-                    R.string.discovery_action_super_like,
-                    DiscoveryStyle.superLikeIconColor,
-                )
-                DiscoveryPortraitAction(
-                    R.drawable.member_nav_likes_active,
-                    R.string.discovery_action_like,
-                    DiscoveryStyle.likeIconColor,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DiscoveryPortraitAction(
-    icon: Int,
-    label: Int,
-    tint: Color,
-) {
-    val scale = remember { Animatable(1f) }
-    var taps by remember { mutableIntStateOf(0) }
-    val placeholder = stringResource(R.string.nav_coming_soon)
-    LaunchedEffect(taps) {
-        if (taps != 0) {
-            scale.animateTo(DiscoveryStyle.PORTRAIT_ACTION_PRESSED_SCALE, DiscoveryStyle.portraitActionPress)
-            scale.animateTo(1f, DiscoveryStyle.portraitActionRelease)
-        }
-    }
-    Box(
-        Modifier
-            .size(DesignTokens.touchTarget)
-            .clickable(interactionSource = null, indication = null, role = Role.Button) { taps++ }
-            .semantics { stateDescription = placeholder },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(icon),
-            contentDescription = stringResource(label),
-            modifier =
-                Modifier
-                    .size(DiscoveryStyle.portraitActionIconSize)
-                    .graphicsLayer {
-                        scaleX = scale.value
-                        scaleY = scale.value
-                    },
-            tint = tint,
         )
     }
 }

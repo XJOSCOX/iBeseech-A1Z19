@@ -7,7 +7,6 @@ import android.widget.VideoView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,8 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -271,7 +268,6 @@ internal fun DiscoveryScreen(
     var selectedSlot by feed::selectedSlot
     var cardIndex by feed::cardIndex
     var detail by remember { mutableStateOf<DiscoveryProfile?>(null) }
-    var drag by remember { mutableStateOf(0f) }
     val filters = feed.filters
     val filterDraft = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
     val feedScroll = rememberScrollState()
@@ -567,32 +563,14 @@ internal fun DiscoveryScreen(
                     kilometres,
                 )
             } else {
-                val count = page?.items?.size ?: 0
-                val canAdvance = cardIndex + 1 < count || page?.nextCursor != null
-                val hasPhotoGallery = shown.media.count { it.kind == "photo" } > 1
                 DiscoveryPortrait(
                     shown,
                     sessions,
                     sessionId,
                     selectedSlot,
                     feed.portraitPhotos,
-                    Modifier
-                        .pointerInput(shown.id, canAdvance, busy, hasPhotoGallery) {
-                            if (!canAdvance || busy || hasPhotoGallery) return@pointerInput
-                            val threshold = DiscoveryStyle.portraitSwipeThreshold.toPx()
-                            val limit = DiscoveryStyle.portraitSwipeLimit.toPx()
-                            detectHorizontalDragGestures(
-                                onDragEnd = {
-                                    if (drag < -threshold) advance()
-                                    drag = 0f
-                                },
-                                onDragCancel = { drag = 0f },
-                                onHorizontalDrag = { change, amount ->
-                                    change.consume()
-                                    drag = (drag + amount).coerceIn(-limit, 0f)
-                                },
-                            )
-                        }.graphicsLayer { translationX = drag },
+                    reactionsEnabled = !busy,
+                    onReaction = ::advance,
                 )
                 val profileFields =
                     capabilities
@@ -602,12 +580,6 @@ internal fun DiscoveryScreen(
                         .orEmpty()
                 DiscoveryInlineProfile(shown, profileFields, kilometres)
                 DiscoveryProfileVideo(shown, sessions, sessionId, selectedSlot)
-                if (canAdvance) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        val action = if (cardIndex + 1 < count) R.string.discovery_next else R.string.discovery_more
-                        PrimaryButton(stringResource(action), ::advance, enabled = !busy)
-                    }
-                }
             }
         } else if (searchMode && detail == null) {
             page?.items?.forEach { person ->
