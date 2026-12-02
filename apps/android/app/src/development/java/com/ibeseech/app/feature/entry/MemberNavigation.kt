@@ -112,7 +112,7 @@ internal fun MemberNavigationLayout(
                     Modifier
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                        .padding(horizontal = DesignTokens.compact, vertical = MemberNavigationStyle.barVerticalInset)
+                        .padding(MemberNavigationStyle.barInset)
                         .selectableGroup()
                         .testTag("member-navigation"),
                 ) {

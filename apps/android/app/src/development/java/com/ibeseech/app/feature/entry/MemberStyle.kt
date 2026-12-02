@@ -4,7 +4,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal object MemberNavigationStyle {
-    val barVerticalInset = 2.dp
+    val barInset = 2.dp
     val itemInset = 4.dp
     val labelGap = 2.dp
     val iconSize = 28.dp
