@@ -253,14 +253,22 @@ internal fun DiscoveryProfilePanel(
 }
 
 @Composable
-private fun DiscoveryProfileChips(values: List<String>) {
-    DiscoveryChipGrid(discoveryChoices(values).map { DiscoveryChip(onboardingChoiceLabel(it)) })
+private fun DiscoveryProfileChips(
+    values: List<String>,
+    highlighted: Boolean = false,
+) {
+    DiscoveryChipGrid(discoveryChoices(values).map { DiscoveryChip(onboardingChoiceLabel(it)) }, highlighted)
 }
 
 @Composable
-private fun DiscoveryChipGrid(chips: List<DiscoveryChip>) {
+private fun DiscoveryChipGrid(
+    chips: List<DiscoveryChip>,
+    highlighted: Boolean = false,
+) {
     if (chips.isEmpty()) return
     val colors = MaterialTheme.colorScheme
+    val panelFill = DiscoveryStyle.profilePanelColor(colors, highlighted)
+    val chipFill = DiscoveryStyle.profilePanelBorderColor(panelFill, colors.outlineVariant)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
         verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
@@ -268,8 +276,8 @@ private fun DiscoveryChipGrid(chips: List<DiscoveryChip>) {
         chips.forEach { chip ->
             Surface(
                 shape = DesignTokens.shapes.medium,
-                color = colors.secondaryContainer,
-                contentColor = colors.onSecondaryContainer,
+                color = chipFill,
+                contentColor = colors.onSurface,
             ) {
                 Row(
                     Modifier.padding(horizontal = DesignTokens.compact, vertical = DiscoveryStyle.profileChipVerticalInset),
@@ -295,6 +303,8 @@ internal fun DiscoveryCommonGround(person: DiscoveryProfile) {
                 runCatching { value.jsonArray.map { it.jsonPrimitive.content } }.getOrDefault(emptyList())
             }.distinct()
     if (shared.isNotEmpty()) {
-        DiscoveryProfilePanel(R.string.discovery_common_ground, highlighted = true) { DiscoveryProfileChips(shared) }
+        DiscoveryProfilePanel(R.string.discovery_common_ground, highlighted = true) {
+            DiscoveryProfileChips(shared, highlighted = true)
+        }
     }
 }
