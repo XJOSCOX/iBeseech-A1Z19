@@ -148,6 +148,11 @@ test(
         ),
         '1',
       );
+    assert.equal(
+      psql('p7_discovery_fixture', `SET ROLE ibeseech_migrator;
+        SELECT settings #>> '{ranking,weights,distance}' FROM ibeseech.discovery_policy_versions WHERE revision=1;`),
+      '40',
+    );
       assert.equal(
         psql(
           'p7_discovery_fixture',
