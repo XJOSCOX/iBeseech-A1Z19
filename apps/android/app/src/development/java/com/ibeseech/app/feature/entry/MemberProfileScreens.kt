@@ -75,7 +75,7 @@ internal data class ProfileReview(
     override fun toString() = "ProfileReview(redacted)"
 }
 
-internal enum class MemberPage { Dashboard, Details, Field, ReviewField, Photos, Preferences, Location, Privacy, Account }
+internal enum class MemberPage { Dashboard, Discover, Search, Details, Field, ReviewField, Photos, Preferences, Location, Privacy, Account }
 
 @Composable
 internal fun ProfileReviewScreen(
@@ -302,6 +302,8 @@ internal fun MemberDashboard(onOpen: (MemberPage) -> Unit) {
         Text(stringResource(R.string.member_dashboard_ready))
         val actions =
             listOf(
+                MemberPage.Discover to R.string.discovery_discover,
+                MemberPage.Search to R.string.discovery_search,
                 MemberPage.Details to R.string.member_profile_edit,
                 MemberPage.Photos to R.string.onboarding_photos_section,
                 MemberPage.Preferences to R.string.onboarding_preferences_section,

@@ -1,0 +1,14 @@
+<resources>
+    <string name="discovery_discover">Discover</string>
+    <string name="discovery_search">Search</string>
+    <string name="discovery_filters">Filters</string>
+    <string name="discovery_apply">Show profiles</string>
+    <string name="discovery_next">Next profile</string>
+    <string name="discovery_more">More profiles</string>
+    <string name="discovery_empty">No profiles match right now.</string>
+    <string name="discovery_refresh">Refresh</string>
+    <string name="discovery_location_needed">Refresh your device location to discover members.</string>
+    <string name="discovery_about">About me</string>
+    <string name="discovery_looking">Looking for</string>
+    <string name="discovery_within">Within %1$d miles</string>
+</resources>

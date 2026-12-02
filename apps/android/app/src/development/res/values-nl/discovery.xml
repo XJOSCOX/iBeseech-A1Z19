@@ -1,0 +1,14 @@
+<resources>
+    <string name="discovery_discover">Ontdekken</string>
+    <string name="discovery_search">Zoeken</string>
+    <string name="discovery_filters">Filters</string>
+    <string name="discovery_apply">Profielen tonen</string>
+    <string name="discovery_next">Volgend profiel</string>
+    <string name="discovery_more">Meer profielen</string>
+    <string name="discovery_empty">Er zijn nu geen passende profielen.</string>
+    <string name="discovery_refresh">Vernieuwen</string>
+    <string name="discovery_location_needed">Vernieuw je apparaatlocatie om leden te ontdekken.</string>
+    <string name="discovery_about">Over mij</string>
+    <string name="discovery_looking">Ik zoek</string>
+    <string name="discovery_within">Binnen %1$d mijl</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="discovery_discover">Dekouvri</string>
+    <string name="discovery_search">Chèche</string>
+    <string name="discovery_filters">Filtè</string>
+    <string name="discovery_apply">Montre pwofil yo</string>
+    <string name="discovery_next">Pwochen pwofil</string>
+    <string name="discovery_more">Plis pwofil</string>
+    <string name="discovery_empty">Pa gen pwofil ki koresponn kounye a.</string>
+    <string name="discovery_refresh">Rafrechi</string>
+    <string name="discovery_location_needed">Mete lokalizasyon aparèy ou ajou pou dekouvri manm yo.</string>
+    <string name="discovery_about">Konsènan mwen</string>
+    <string name="discovery_looking">M ap chèche</string>
+    <string name="discovery_within">Nan yon distans %1$d mil</string>
+</resources>

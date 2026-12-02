@@ -1,0 +1,14 @@
+<resources>
+    <string name="discovery_discover">Scopri</string>
+    <string name="discovery_search">Cerca</string>
+    <string name="discovery_filters">Filtri</string>
+    <string name="discovery_apply">Mostra profili</string>
+    <string name="discovery_next">Profilo successivo</string>
+    <string name="discovery_more">Altri profili</string>
+    <string name="discovery_empty">Nessun profilo corrispondente al momento.</string>
+    <string name="discovery_refresh">Aggiorna</string>
+    <string name="discovery_location_needed">Aggiorna la posizione del dispositivo per scoprire persone.</string>
+    <string name="discovery_about">Su di me</string>
+    <string name="discovery_looking">Cerco</string>
+    <string name="discovery_within">Entro %1$d miglia</string>
+</resources>

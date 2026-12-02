@@ -17,6 +17,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.time.Instant
@@ -190,6 +191,19 @@ internal interface EntryAuthApi {
         change: PrivacyChange?,
     ): ProfilePrivacy = throw AuthException(AuthFailure.Unavailable)
 
+    fun discoveryCapabilities(access: String): DiscoveryCapabilities = throw AuthException(AuthFailure.Unavailable)
+
+    fun discoveryQuery(
+        access: String,
+        query: DiscoveryQuery,
+    ): DiscoveryPage = throw AuthException(AuthFailure.Unavailable)
+
+    fun discoveryPhoto(
+        access: String,
+        memberId: String,
+        mediaId: String,
+    ): ByteArray? = throw AuthException(AuthFailure.Unavailable)
+
     fun saveOnboarding(
         access: String,
         mutation: OnboardingMutation,
@@ -296,6 +310,53 @@ internal class HttpEntryAuthApi(
         access: String,
         change: PrivacyChange?,
     ): ProfilePrivacy = decode(request("onboarding/privacy", body = change?.let { json.encodeToString(it) }, access = access))
+
+    override fun discoveryCapabilities(access: String): DiscoveryCapabilities = decode(request("discovery/capabilities", access = access))
+
+    override fun discoveryQuery(
+        access: String,
+        query: DiscoveryQuery,
+    ): DiscoveryPage = decode(request("discovery/query", body = json.encodeToString(query), access = access))
+
+    override fun discoveryPhoto(
+        access: String,
+        memberId: String,
+        mediaId: String,
+    ): ByteArray? {
+        val grant =
+            decode<DiscoveryPhotoGrant>(
+                request("discovery/media", json.encodeToString(DiscoveryPhotoRequest(memberId, mediaId)), access),
+            )
+        val url = runCatching { grant.url.toHttpUrl() }.getOrNull() ?: throw AuthException(AuthFailure.Invalid)
+        if (url.scheme != "https" || grant.expiresInSeconds !in 1..120) throw AuthException(AuthFailure.Invalid)
+        return try {
+            client
+                .newCall(
+                    Request
+                        .Builder()
+                        .url(url)
+                        .header("Cache-Control", "no-store")
+                        .build(),
+                ).execute()
+                .use { response ->
+                    if (!response.isSuccessful) return@use null
+                    val payload = response.body ?: return@use null
+                    if (payload.contentLength() > 8_388_608) return@use null
+                    payload.byteStream().use { input ->
+                        val output = ByteArrayOutputStream()
+                        val buffer = ByteArray(8_192)
+                        while (output.size() <= 8_388_608) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            output.write(buffer, 0, count)
+                        }
+                        output.toByteArray().takeIf { it.size <= 8_388_608 }
+                    }
+                }
+        } catch (_: IOException) {
+            null
+        }
+    }
 
     override fun saveOnboarding(
         access: String,

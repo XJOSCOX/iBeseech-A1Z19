@@ -206,6 +206,20 @@ internal class EntrySessions(
             }
         }
 
+    suspend fun discoveryCapabilities(expectedSessionId: String): DiscoveryCapabilities =
+        onboardingAccess(expectedSessionId) { access -> api.discoveryCapabilities(access) }
+
+    suspend fun discoveryQuery(
+        expectedSessionId: String,
+        query: DiscoveryQuery,
+    ): DiscoveryPage = onboardingAccess(expectedSessionId) { access -> api.discoveryQuery(access, query) }
+
+    suspend fun discoveryPhoto(
+        expectedSessionId: String,
+        memberId: String,
+        mediaId: String,
+    ): ByteArray? = onboardingAccess(expectedSessionId) { access -> api.discoveryPhoto(access, memberId, mediaId) }
+
     private suspend fun <T> onboardingAccess(
         expectedSessionId: String,
         action: (String) -> T,

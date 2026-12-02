@@ -437,6 +437,17 @@ internal fun LoginPreview(
                 MemberDashboard { memberPage = it }
             }
 
+            MemberPage.Discover, MemberPage.Search -> {
+                if (sessions != null && expectedSessionId != null) {
+                    DiscoveryScreen(
+                        sessions = sessions,
+                        sessionId = expectedSessionId,
+                        searchMode = memberPage == MemberPage.Search,
+                        onBack = home,
+                    )
+                }
+            }
+
             MemberPage.Details -> {
                 MemberProfileDetails(onboarding, home, { memberPage = MemberPage.Field }, recheck)
             }
