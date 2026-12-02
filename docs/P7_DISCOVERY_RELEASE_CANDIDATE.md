@@ -10,10 +10,12 @@ The candidate commit is the P7-T007 implementation commit recorded in Git histor
 | --- | --- |
 | `20261201001200_discovery_foundation` | `45B59B6788254A5EBBB3F53C1A6F31999467B3CC48485BCBAB554DAEC60DB5F0` |
 | `20261201001300_discovery_geography` | `6AB18171B35F453AC22D113E58C1A7BE7AB26427F17670607BC8BF1C9933F3EC` |
-| `20261201001400_discovery_query` | `9BFAB493563B681DC835CD2B0303CC2CF8E59AC6A3AFAEC4E2A199D764864AB7` |
-| `20261201001500_discovery_management` | `D03CF5C2662A268158B2422A398390F4A71A6E42401B05998BCACE9693208EA3` |
+| `20261201001400_discovery_query` | `1EFBC21DCA90B619AB01022E51F81E3A7E229FFFB26E5B0F2F5076727AF0CF70` |
+| `20261201001500_discovery_management` | `D3D30DD0DE821A9D21D15F384893904E94F29CA5451F0096C2897BF12FC84A8A` |
 
 Development APK: `apps/android/app/build/outputs/apk/development/debug/app-development-debug.apk`; SHA-256 `BD8B6FBB99123AC7FFADCF06629EBF2D45834ECF108E2CA9B5F1403288A68061`. The APK is a local build artifact and is not tracked by Git.
+
+Migration hashes above are of the committed Git SQL bytes. The four P7 migration paths are pinned to LF in `.gitattributes` so a Windows checkout presents the same migration bytes to Prisma. A local worktree with older CRLF files must be normalized or freshly checked out before computing or applying migration checksums.
 
 ## Validation and remaining gates
 
