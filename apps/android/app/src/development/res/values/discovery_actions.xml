@@ -10,4 +10,7 @@
     <string name="discovery_section_essentials">Essentials</string>
     <string name="discovery_section_lifestyle">Lifestyle</string>
     <string name="discovery_section_basics">Personal details</string>
+    <string name="discovery_action_not_like">Not like</string>
+    <string name="discovery_action_super_like">Super Like</string>
+    <string name="discovery_action_like">Like</string>
 </resources>

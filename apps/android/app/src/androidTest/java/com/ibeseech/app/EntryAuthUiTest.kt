@@ -633,6 +633,14 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
         compose.onNodeWithText("Sam, 29").assertExists()
+        for (label in listOf("Not like", "Super Like", "Like")) {
+            val action = compose.onNodeWithContentDescription(label)
+            action.performScrollTo().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Coming soon"))
+            action.performTouchInput { click(center) }
+            compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
+            compose.onNodeWithText("Sam, 29").assertExists()
+        }
+        assertEquals(1, discoveryFeedReads.get())
         compose.onNodeWithText("Photo unverified").assertExists()
         compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
         compose.onNodeWithContentDescription("Dating location").assertExists()

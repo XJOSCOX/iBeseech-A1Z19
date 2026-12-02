@@ -9,4 +9,7 @@
     <string name="discovery_section_essentials">Informações essenciais</string>
     <string name="discovery_section_lifestyle">Estilo de vida</string>
     <string name="discovery_section_basics">Detalhes pessoais</string>
+    <string name="discovery_action_not_like">Não curtir</string>
+    <string name="discovery_action_super_like">Super Like</string>
+    <string name="discovery_action_like">Curtir</string>
 </resources>

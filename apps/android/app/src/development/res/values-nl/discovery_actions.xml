@@ -9,4 +9,7 @@
     <string name="discovery_section_essentials">Basisgegevens</string>
     <string name="discovery_section_lifestyle">Leefstijl</string>
     <string name="discovery_section_basics">Persoonlijke gegevens</string>
+    <string name="discovery_action_not_like">Overslaan</string>
+    <string name="discovery_action_super_like">Super Like</string>
+    <string name="discovery_action_like">Vind ik leuk</string>
 </resources>
