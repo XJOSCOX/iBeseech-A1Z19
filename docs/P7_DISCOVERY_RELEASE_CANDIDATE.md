@@ -1,6 +1,6 @@
 # P7 discovery Development candidate
 
-**Status:** Targeted source acceptance recorded under D092. D265 authorizes Development preflight. The verified hosted baseline is Backend Version 1, Build 9 with 36 applied migrations. The proposed runtime is Backend Version 1, Build 10.
+**Status:** Development database migrations 37–41 applied and verified under D266. Hosted Render serves Backend Version 1, Build 9 during the transition. Backend Version 1, Build 10 is ready for the owner's manual Render deployment.
 
 ## Candidate artifacts
 
@@ -53,7 +53,23 @@ On 2026-12-02 the owner accepted the P7 filter catalog corrections at `3b9f6688b
 
 Hosted migration execution, Render deployment and physical Android acceptance remain separate. P7 tasks remain In Progress.
 
-## Controlled rollout after separate authorization
+## D266 hosted Development database execution
+
+The owner authorized database execution for exact Build 10 runtime `3b9f6688bed0885e10cf2f276028a9cb6fadd174` and D265 preflight record `70f4fdfab43e651d2ca956c714bab8a8a6bba931`. Before writes, both API origins reported Build 9 at `f84cd1a93e7373d9d1fddb90e341b1d3ef325b84`. The read-only hosted migration ledger matched all 36 exact Git checksums and Prisma status listed only the five approved migrations as pending.
+
+- **Fresh recovery point.** At 01:08:59 CST on 2026-12-02, refreshed all 21 protected fingerprints and exported a consistent application-schema backup. Encrypted archive `.tmp/p7/ibeseech-development-build10-preflight-20261202T070859327Z.dump.dpapi` contains 12,889,174 bytes with ciphertext SHA-256 `5348ebb174b3cca76d941419f617a2e3828d2f2e002c40094c66522459f3d948`. Verified the decryption round trip, transactional restore and five-migration rehearsal in isolated PostgreSQL. The backup excludes provider schemas, storage binaries and transient unlogged location records.
+- **Execution.** Prisma `migrate deploy` ran through the TLS-verified dedicated migration role from 01:10:52 to 01:10:58 CST. Prisma reported success and all five reviewed migrations applied in order. The migration directory was staged from the exact candidate Git artifacts and its checksums were verified before execution.
+- **Postflight.** All 41 ledger checksums matched exact Git artifacts and every row was finished with one applied step. No rows were failed or rolled back. Prisma status exited successfully with zero pending migrations. All 21 protected fingerprints matched the refreshed snapshot, comparing the existing configuration history separately from the added revision. Both member accounts, profiles, saved answers, media, sessions, staff accounts and credential custody were preserved. Onboarding revision 4 retained one completed profile and one incomplete assignment. Discovery revision 1 validated with 27 approved and effective filters. Staff and member runtime isolation passed. A read-only postflight initially referenced the wrong staff function signature. Correcting the query resolved it without rerunning the migrations.
+- **Build 9 transition.** The canonical and Render origins still reported the exact Build 9 SHA. Version, readiness and member authentication availability returned HTTP 200. Protected onboarding and media routes returned HTTP 401 without a session. A signed Founder registration-mode request returned `invite_only`. An unsigned identity request returned HTTP 404, and a signed request with an invalid session returned a generic denial without identity fields. Live authenticated member testing remains a physical acceptance step.
+- **Private deployment profile.** Updated only `APPROVED_DEPLOY_SHA` to `3b9f6688bed0885e10cf2f276028a9cb6fadd174`. Verified every other setting remained byte-identical, including `LIMIT_USER=2`.
+
+## Manual Render deployment
+
+1. In **ibeseech-api-dev → Environment**, edit the existing `APPROVED_DEPLOY_SHA` entry to `3b9f6688bed0885e10cf2f276028a9cb6fadd174` and choose **Save only**. Keep the other environment entries and existing TLS secret file in place.
+2. In **Manual Deploy → Deploy a specific commit**, select `3b9f6688bed0885e10cf2f276028a9cb6fadd174`. Use the runtime candidate above rather than the documentation commit.
+3. After deployment, verify the live version, readiness, member and signed staff routes. Complete the Founder Center and two-account physical Android acceptance checks. P7 remains In Progress.
+
+### Preflight and execution sequence
 
 1. Reconfirm the exact live Build 9 revision and all 36 hosted migration checksums. Capture protected member, staff, media and onboarding configuration counts and fingerprints.
 2. Produce a fresh encrypted hosted database backup and verify isolated restoration. Rehearse the exact five migration artifacts on that restored copy with the dedicated migrator. Verify Build 9 and the existing Android APK against the migrated schema.
