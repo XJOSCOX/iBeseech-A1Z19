@@ -93,6 +93,78 @@
 .admin-directory .admin-search-only {
   grid-template-columns: minmax(0, 22rem) auto;
 }
+.member-filters {
+  margin-block: var(--space-3);
+}
+.member-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.member-search {
+  flex: 1 1 8.5rem;
+  min-width: 0;
+  max-width: 28rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+.member-toolbar .member-filter-toggle {
+  padding-inline: var(--space-2);
+  color: var(--accent-text);
+  font-size: 0.875rem;
+}
+.member-filter-selection {
+  color: var(--accent-text);
+  background: var(--raised);
+  border-radius: var(--radius-small);
+  padding: 0.125rem 0.35rem;
+  font-size: 0.75rem;
+}
+.member-filter-toggle[aria-expanded='true'] .member-filter-chevron {
+  transform: rotate(180deg);
+}
+.member-filter-control {
+  position: relative;
+}
+.member-filter-panel:not([hidden]) {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  display: grid;
+  width: 13.5rem;
+  max-width: calc(100vw - 4rem);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.member-filter-panel p {
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.member-filter-panel button {
+  display: flex;
+  width: 100%;
+  min-height: 2.45rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-small);
+  text-align: start;
+  font-size: 0.875rem;
+}
+.member-filter-panel button:hover,
+.member-filter-panel button[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--raised);
+}
 .admin-package-actions {
   align-items: center;
   margin-block: 0;
@@ -1276,13 +1348,18 @@ thead {
 }
 
 .overview-capacity h2,
-.overview-subheading {
+.system-readiness h2 {
   font-size: 1.2rem;
   font-weight: 680;
 }
 
-.overview-subheading {
-  margin-block-end: var(--space-3);
+.system-readiness .overview-statistics {
+  margin-block-end: 0;
+}
+
+.system-readiness .overview-statistic {
+  background: var(--raised);
+  box-shadow: none;
 }
 
 .overview-capacity meter {

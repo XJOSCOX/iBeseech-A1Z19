@@ -248,7 +248,52 @@ export async function verifyMemberScreens(page, origin) {
   await page.getByRole('columnheader', { name: 'Eligible' }).waitFor();
   const viewport = page.viewportSize();
   assert.ok(viewport);
+  const filterButton = page.getByRole('button', { name: /^Filters/ });
+  const statuses = page.getByRole('group', { name: 'Account status' });
+  const table = page.getByRole('table');
+  assert.equal(await filterButton.getAttribute('aria-expanded'), 'false');
+  assert.equal(await statuses.count(), 0);
+  const before = await table.boundingBox();
+  await filterButton.click();
+  const dropdown = await statuses.boundingBox();
+  assert.ok(dropdown && dropdown.width <= 220);
+  assert.equal((await table.boundingBox())?.y, before?.y);
+  await page.keyboard.press('Escape');
+  assert.equal(await statuses.count(), 0);
   await page.setViewportSize({ width: 320, height: 780 });
+  const member = page.getByRole('button', { name: /^View member / }).first();
+  const accountId = await member.innerText();
+  await page.getByLabel('Account ID', { exact: true }).fill(accountId);
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'View member ' + accountId, exact: true })
+    .waitFor();
+  await filterButton.click();
+  assert.ok(
+    await page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth <=
+        globalThis.window.innerWidth,
+    ),
+  );
+  await statuses.getByRole('button', { name: 'Active', exact: true }).click();
+  await page.getByRole('button', { name: /^Filters.*Active/ }).waitFor();
+  assert.equal(await filterButton.getAttribute('aria-expanded'), 'false');
+  assert.equal(
+    await page.getByLabel('Account ID', { exact: true }).inputValue(),
+    accountId,
+  );
+  await filterButton.click();
+  await statuses
+    .getByRole('button', { name: 'Active', exact: true, pressed: true })
+    .waitFor();
+  await page.getByRole('heading', { name: 'Member directory' }).click();
+  assert.equal(await statuses.count(), 0);
+  await filterButton.click();
+  await statuses
+    .getByRole('button', { name: 'All statuses', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Filters', exact: true }).waitFor();
   await page
     .getByRole('button', { name: /^View member / })
     .first()

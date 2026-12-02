@@ -195,11 +195,16 @@ export function SystemStatus({ statistics }: { statistics: SystemStatusData }) {
     },
   ];
   return (
-    <section aria-labelledby="backend-readiness">
-      <h2 id="backend-readiness" className="overview-subheading">
-        Backend readiness
-      </h2>
-      <Statistics label="System checks" metrics={metrics} />
+    <section
+      className="card system-readiness"
+      aria-labelledby="backend-readiness"
+    >
+      <header className="panel-heading">
+        <h2 id="backend-readiness">Backend readiness</h2>
+      </header>
+      <div className="panel-content">
+        <Statistics label="System checks" metrics={metrics} />
+      </div>
     </section>
   );
 }

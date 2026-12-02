@@ -100,9 +100,13 @@ export async function verifyFounderShell(
         name: 'Administration Center navigation',
       });
       await nav.getByRole('link', { name: 'System status' }).click();
-      await page.getByRole('heading', { name: 'Backend readiness' }).waitFor();
-      await page.getByText('Local fixture', { exact: true }).waitFor();
-      await main.getByText('Verified', { exact: true }).waitFor();
+      const readiness = main.getByRole('region', { name: 'Backend readiness' });
+      await readiness
+        .getByRole('heading', { name: 'Backend readiness' })
+        .waitFor();
+      assert.match(await readiness.getAttribute('class'), /\bcard\b/);
+      await readiness.getByText('Local fixture', { exact: true }).waitFor();
+      await readiness.getByText('Verified', { exact: true }).waitFor();
       assert.equal(
         await main.getByRole('navigation', { name: 'Breadcrumb' }).count(),
         0,

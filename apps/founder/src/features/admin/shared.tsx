@@ -204,6 +204,7 @@ export function ListView({
   empty,
   heading,
   action,
+  filters,
 }: {
   result: StaffResponse | undefined;
   label: string;
@@ -213,6 +214,7 @@ export function ListView({
   empty: string;
   heading?: string;
   action?: ReactNode;
+  filters?: ReactNode;
 }) {
   const rows = items(result?.rows);
   return (
@@ -228,13 +230,15 @@ export function ListView({
         ) : (
           <h2 className="admin-card-title">{heading}</h2>
         ))}
-      <Filters
-        label={label}
-        statuses={statuses}
-        onSearch={state.search}
-        query={state.query}
-        status={state.status}
-      />
+      {filters ?? (
+        <Filters
+          label={label}
+          statuses={statuses}
+          onSearch={state.search}
+          query={state.query}
+          status={state.status}
+        />
+      )}
       <Status result={result}>
         <Table
           data={rows.slice(0, pageSize)}
