@@ -1,6 +1,6 @@
 # P7 discovery Development candidate
 
-**Status:** Development database migrations 37–41 applied and verified under D266. Hosted Render serves Backend Version 1, Build 9 during the transition. Backend Version 1, Build 10 is ready for the owner's manual Render deployment.
+**Status:** Backend Version 1, Build 10 is live in hosted Development after the owner's manual Render deployment. Deployment and all 41 migrations are verified. P7 remains In Progress pending the owner's Founder session and physical Android acceptance.
 
 ## Candidate artifacts
 
@@ -63,7 +63,19 @@ The owner authorized database execution for exact Build 10 runtime `3b9f6688bed0
 - **Build 9 transition.** The canonical and Render origins still reported the exact Build 9 SHA. Version, readiness and member authentication availability returned HTTP 200. Protected onboarding and media routes returned HTTP 401 without a session. A signed Founder registration-mode request returned `invite_only`. An unsigned identity request returned HTTP 404, and a signed request with an invalid session returned a generic denial without identity fields. Live authenticated member testing remains a physical acceptance step.
 - **Private deployment profile.** Updated only `APPROVED_DEPLOY_SHA` to `3b9f6688bed0885e10cf2f276028a9cb6fadd174`. Verified every other setting remained byte-identical, including `LIMIT_USER=2`.
 
-## Manual Render deployment
+## Hosted Build 10 deployment verification
+
+The owner manually deployed Build 10 on 2026-12-02. At 01:22 CST, both the canonical and Render API origins reported Version 1, Build 10 at `3b9f6688bed0885e10cf2f276028a9cb6fadd174`. Both returned HTTP 200 for `/health/ready` and `/auth/availability`. Protected onboarding, media and Discovery capabilities returned HTTP 401 without a member session.
+
+- All 41 hosted migration checksums matched the exact runtime Git artifacts. Every migration was finished in one step. Prisma status exited successfully with zero pending migrations and the ledger showed zero failed or rolled-back rows. All 21 protected fingerprints matched the D266 snapshot, allowing only the expected new onboarding version in the version history. Both admitted member accounts, their answers and media, and existing staff and credential records were preserved.
+- The database reported onboarding revision 4 with one completed and one incomplete account. Discovery revision 1 validated with 27 approved and effective filters, one version and no saved draft. Staff and member runtime isolation passed. The deployed Discovery staff handler, signed dispatcher, member capabilities function and eligibility predicate matched the reviewed SQL bodies.
+- A signed staff registration-mode request succeeded and returned `invite_only`. An unsigned Discovery Management request returned HTTP 404. A signed Discovery Management request with an invalid session returned a generic denial without configuration data. After the owner signed in locally, the Founder Overview showed the hosted backend ready, onboarding revision 4, and capacity of 2 used out of 2. The local service checkout was at `b3c2d1ae3dadbc81f651f9a9abe4276dd75993bb`, which predates Discovery Management, so the Discovery route returned 404 in that checkout. The isolated authenticated Founder browser suite passed all 38 tests, including the Discovery Management page. Update the local Founder checkout before the live signed-in Discovery check. The owner stopped the local Founder service during verification.
+- Both admitted accounts are active and eligible targets for the Founder-only Development photo evidence workflow. The workflow requires recent MFA, and the hosted check found zero active photo attestations and zero discovery-ready accounts. There is one incomplete profile. The physical test can exercise discovery after both profiles satisfy completion, fresh device location, mutual preferences, privacy and Development evidence.
+- The private deployment profile still has `LIMIT_USER=2` and the approved runtime SHA. The Development APK on disk matches SHA-256 `C5DD3629C91C0C47CB6FB063487A4089DA0D4F9E41728FCB1460589FC4E72EFA`.
+
+[Physical Android acceptance checklist](P7_PHYSICAL_ANDROID_ACCEPTANCE.md)
+
+## Manual Render deployment record
 
 1. In **ibeseech-api-dev → Environment**, edit the existing `APPROVED_DEPLOY_SHA` entry to `3b9f6688bed0885e10cf2f276028a9cb6fadd174` and choose **Save only**. Keep the other environment entries and existing TLS secret file in place.
 2. In **Manual Deploy → Deploy a specific commit**, select `3b9f6688bed0885e10cf2f276028a9cb6fadd174`. Use the runtime candidate above rather than the documentation commit.

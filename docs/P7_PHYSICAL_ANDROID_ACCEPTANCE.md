@@ -1,0 +1,20 @@
+# P7 physical Android acceptance
+
+**Runtime:** iBeseech Backend Version 1, Build 10 at `3b9f6688bed0885e10cf2f276028a9cb6fadd174`. Use the Development APK at `apps/android/app/build/outputs/apk/development/debug/app-development-debug.apk` with SHA-256 `C5DD3629C91C0C47CB6FB063487A4089DA0D4F9E41728FCB1460589FC4E72EFA`. Start with Discovery revision 1 and onboarding revision 4. [Rollout record](P7_DISCOVERY_RELEASE_CANDIDATE.md)
+
+## Set up the two admitted accounts
+
+- [ ] Install the APK on the test devices and sign in with the two existing authorized Development accounts. Verify the completed member opens the dashboard and that saved answers and media are still present.
+- [ ] Finish onboarding on the other account. Use foreground device location on both devices and confirm reciprocal dating preferences and overlapping radii. Use standard profile visibility for the positive case.
+- [ ] Sign into the local Founder Center and open **Discovery**. Verify **Published revision 1**, the filter catalog and **Development evidence**. Renew MFA if prompted. Use time-bound photo test evidence for the two existing accounts where required for the test. Keep any approved tier test evidence scoped to these accounts. Development evidence should enable eligibility without showing a public verification badge.
+
+## Discover, Search and privacy
+
+- [ ] Verify each eligible member appears to the other in Discover and Search. Verify navigation, detail and authorized media load. The test pool only contains the two admitted accounts.
+- [ ] Apply a visible profile filter and confirm the expected result. Change the partner's visibility for that answer, refresh, and verify the answer disappears from the profile and can no longer produce a filter match or common-ground highlight. Restore the original visibility after the test.
+- [ ] Verify Free retains its approved filters. If testing Gold or Platinum with Development evidence, verify its extra filters and saved-filter limits. Test selected cities only where the market is authorized and check that selected places do not replace physical location or disclose remote distance.
+- [ ] Opt into **Recently active** on one test account. With the other account entitled to the filter, verify the indicator and filter behavior after a sign-in or meaningful app activity. Turn the visibility setting off, refresh, and confirm the indicator and match disappear. Verify no exact activity timestamp appears.
+- [ ] Verify approximate distance uses a supported band and the selected display units. Exercise location permission denial or stale location and confirm Discovery stops when evidence is unusable while the completed member can still open the private dashboard. Restore permission and refresh to recover.
+- [ ] Pause or restrict one test profile through its supported privacy control, then refresh Discover and Search. Verify the profile is excluded and restore the original setting.
+
+Record the device and app version, approximate test time, pass or fail for each item, and redacted observations. Keep account identifiers, credentials, photos and exact locations out of shared evidence. P7 remains open until the owner confirms acceptance.
