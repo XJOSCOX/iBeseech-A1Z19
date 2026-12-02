@@ -81,11 +81,11 @@ assigned work. The application member identity record currently stores the
 provider issuer and subject. An email display requires a separately scoped
 provider contact lookup or an approved application contact projection.
 
-The owner decision is whether to permit those three fields in an individual
-member record for a recently authenticated Founder, with an audited read and
-the existing conflict checks. Broader list or delegated staff disclosure
-requires an explicit scope decision. This clarification does not affect the
-verified Build 8 release. [P5 member scope](Tasks/Completed/P5-T004.md) ·
+The owner approved those three fields under D258 in an individual member
+record for a recently authenticated Founder, with an audited read and the
+existing conflict checks. Broader list or delegated staff disclosure remains
+outside the approved scope. This clarification does not affect the verified
+Build 8 release or the remaining OD-043 decisions. [P5 member scope](Tasks/Completed/P5-T004.md) ·
 [Permission catalog](PERMISSION_CATALOG.md) · [Privacy architecture](PRIVACY_ARCHITECTURE.md)
 
 ## Category and phase rollup

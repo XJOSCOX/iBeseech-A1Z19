@@ -31,6 +31,7 @@ import {
 
 import { authConfiguration } from './auth/auth-policy.js';
 import { createRuntimeAuthentication } from './auth/runtime-authentication.js';
+import { HttpSupabaseTransport } from './auth/http-supabase-transport.js';
 import { PROFILE_MEDIA, ProfileMedia } from './media/profile-media.js';
 import { S3MediaStorage } from './media/s3-media-storage.js';
 import { StaffGateway } from '@ibeseech/database/staff';
@@ -74,12 +75,41 @@ export class AppModule {
     let hostedStaff: HostedStaffApi | undefined;
     if (staff?.signingKeys && staff.origin && parsed.status === 'ready') {
       try {
+        const provider = parsed.readSupabasePublishable();
+        const server = parsed.readSupabaseServer();
+        const memberOrigin =
+          provider.status === 'configured'
+            ? new URL(provider.value.url).origin
+            : undefined;
+        const memberEmail =
+          provider.status === 'configured' &&
+          server.status === 'configured' &&
+          memberOrigin &&
+          /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(memberOrigin)
+            ? new HttpSupabaseTransport({
+                origin: memberOrigin,
+                publishableKey: provider.value.publishableKey,
+                secretKey: server.value.secretKey,
+                allowLoopback: false,
+              })
+            : undefined;
         hostedStaff = new HostedStaffApi(
           new StaffGateway({
             ...staff,
             environment: 'development',
             staffRegistration: readStaffRegistration(runtimeInput),
             staffCapacity: readStaffCapacity(runtimeInput),
+            memberEmail:
+              memberEmail && memberOrigin
+                ? {
+                    issuer: memberOrigin + '/auth/v1',
+                    lookup: (subject) =>
+                      memberEmail.readVerifiedEmail(
+                        subject,
+                        AbortSignal.timeout(2000),
+                      ),
+                  }
+                : undefined,
             registration: {
               maximum: parsed.registration.environmentMaximum,
               available: parsed.registration.publicRegistrationAvailable,

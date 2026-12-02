@@ -240,7 +240,7 @@ test(
       SET ROLE ibeseech_migrator;
     `;
       await t.test('clean apply and upgrade preserve P4 and T001 scope', () => {
-        assert.equal(migrations.length, 35);
+        assert.equal(migrations.length, 36);
         psql('staff_clean', provision + migrations.join('\n'));
         psql(database, provision + migrations.slice(0, 3).join('\n'));
         psql(database, 'INSERT INTO ibeseech.accounts DEFAULT VALUES;');
@@ -2751,6 +2751,13 @@ test(
         ...config,
         databaseUrl: databaseUrl.href,
         registration: { maximum: 4, available: true },
+        memberEmail: {
+          issuer: 'https://fixture.supabase.co/auth/v1',
+          lookup: async (subject) =>
+            subject === '4d5e5fa1-4524-4f7f-8207-52bdc52992c6'
+              ? 'member@example.invalid'
+              : null,
+        },
       });
       const founderEmail = 'founder@fixture.invalid';
       const memberEmail = 'staff@fixture.invalid';
@@ -3731,6 +3738,17 @@ test(
                       .count(),
                     0,
                   );
+                }
+                if (path === '/members') {
+                  await page
+                    .getByRole('button', { name: /^View member / })
+                    .first()
+                    .click();
+                  await page
+                    .getByText('Renew MFA to view member identity.', {
+                      exact: true,
+                    })
+                    .waitFor();
                 }
               }
               await page.clock.install();

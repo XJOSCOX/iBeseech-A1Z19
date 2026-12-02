@@ -43,6 +43,12 @@ interface StaffOptions {
   readonly lifetimeSeconds: number;
   readonly staffRegistration?: StaffRegistrationPolicy;
   readonly staffCapacity?: ReturnType<typeof readStaffCapacity>;
+  readonly memberEmail?:
+    | {
+        readonly issuer: string;
+        readonly lookup: (subject: string) => Promise<string | null>;
+      }
+    | undefined;
   readonly registration?: {
     readonly maximum?: number | undefined;
     readonly available: boolean;
@@ -500,6 +506,8 @@ export class StaffGateway {
         action: operation,
         input,
       });
+    if (operation === 'member.identity')
+      return this.memberIdentity(token, session, input.id);
     if (
       operation.startsWith('member.') ||
       operation.startsWith('registration.')
@@ -546,6 +554,47 @@ export class StaffGateway {
         return denied;
       throw error;
     }
+  }
+
+  private async memberIdentity(
+    token: string,
+    session: string,
+    id: unknown,
+  ): Promise<{ ok: boolean } & Record<string, unknown>> {
+    if (typeof id !== 'string' || !uuid.test(id)) return denied;
+    const startedAt = Date.now();
+    const provider = this.options.memberEmail;
+    const result = await this.databaseCommand<{
+      ok: boolean;
+      name: string | null;
+      lastSignInAt: string | null;
+      providerSubject: string | null;
+      remainingMs: number;
+    }>('member.identity', { session, id, issuer: provider?.issuer });
+    if (!result.ok) return result;
+    if (!('remainingMs' in result) || typeof result.remainingMs !== 'number')
+      return denied;
+    const { name, lastSignInAt, providerSubject, remainingMs } = result;
+    let email: string | null = null;
+    let validFor = remainingMs;
+    if (provider && providerSubject && uuid.test(providerSubject)) {
+      email = await provider.lookup(providerSubject).catch(() => null);
+      const active = await this.session(token);
+      if (!active.ok)
+        return active.locked ? { ok: false, locked: true } : denied;
+      if (active.role !== 'founder') return denied;
+      if (!active.recent) return { ok: false, error: 'recent_mfa_required' };
+      validFor = Math.min(
+        validFor - (Date.now() - startedAt),
+        active.mfaRemainingMs ?? 0,
+        active.lockRemainingMs ?? 0,
+      );
+    } else {
+      validFor -= Date.now() - startedAt;
+    }
+    return validFor > 0
+      ? { ok: true, name, email, lastSignInAt, remainingMs: validFor }
+      : { ok: false, error: 'recent_mfa_required' };
   }
 
   private async account(

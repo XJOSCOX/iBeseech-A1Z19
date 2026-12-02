@@ -208,6 +208,11 @@ export async function POST(request: NextRequest) {
         args as Record<string, unknown>,
       );
       if (!result.ok) {
+        if (
+          field('operation') === 'member.identity' &&
+          result.error === 'recent_mfa_required'
+        )
+          return reply({ ok: false, error: 'recent_mfa_required' }, 403);
         if (field('operation').startsWith('onboarding.')) {
           if (result.error === 'recent_mfa_required')
             return reply({ ok: false, error: result.error }, 403);

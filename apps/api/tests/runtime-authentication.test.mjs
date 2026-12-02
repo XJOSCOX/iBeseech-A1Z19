@@ -66,6 +66,42 @@ const adapterSettings = {
   allowLoopback: false,
 };
 
+test('staff member contact transport reads only the bound, confirmed provider email', async () => {
+  const subject = randomUUID();
+  const user = {
+    id: subject,
+    is_anonymous: false,
+    email: 'member@example.invalid',
+    email_confirmed_at: '2025-01-02T03:04:05.000Z',
+    user_metadata: { private: 'must not escape' },
+  };
+  let userResponse = user;
+  let calls = 0;
+  const transport = new HttpSupabaseTransport(
+    adapterSettings,
+    async (url, init) => {
+      calls++;
+      assert.equal(url.href, origin + '/auth/v1/admin/users/' + subject);
+      assert.equal(init.method, 'GET');
+      assert.equal(init.redirect, 'error');
+      assert.equal(init.cache, 'no-store');
+      assert.equal(init.headers.get('apikey'), secret);
+      assert.equal(init.headers.get('authorization'), null);
+      return response(userResponse);
+    },
+  );
+  assert.equal(
+    await transport.readVerifiedEmail('invalid-subject', signal),
+    null,
+  );
+  assert.equal(calls, 0);
+  assert.equal(await transport.readVerifiedEmail(subject, signal), user.email);
+  userResponse = { ...user, id: randomUUID() };
+  assert.equal(await transport.readVerifiedEmail(subject, signal), null);
+  userResponse = { ...user, email_confirmed_at: null };
+  assert.equal(await transport.readVerifiedEmail(subject, signal), null);
+});
+
 test(
   'registration emits only safe failure stages without changing the neutral HTTP receipt',
   { timeout: 10_000 },

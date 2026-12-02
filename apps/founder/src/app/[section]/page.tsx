@@ -77,7 +77,7 @@ export default async function SectionPage({ params }: SectionProps) {
         ) : section === 'audit-logs' ? (
           <AuditAdministration />
         ) : section === 'members' ? (
-          <MemberAdministration />
+          <MemberAdministration founder={staff.role === 'founder'} />
         ) : section === 'onboarding' ? (
           <OnboardingAdministration
             supportsMfaRenewal={staff.supportsMfaRenewal ?? false}

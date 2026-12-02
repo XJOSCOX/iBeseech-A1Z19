@@ -84,6 +84,10 @@ export async function verifyMemberAdministration(
         'status',
       ]);
       assert.equal(detail.member.onboardingStatus, 'complete');
+      assert.equal(
+        (await reviewer('member.identity', { id: account })).ok,
+        false,
+      );
       const audit = await pool.query(
         "SELECT outcome,before_state,after_state FROM ibeseech.authorization_audit WHERE object_id=$1 AND operation='member.onboarding.status'",
         [account],
@@ -108,6 +112,92 @@ export async function verifyMemberAdministration(
         (await reviewer('member.detail', { id: account })).ok,
         false,
       );
+    },
+  );
+
+  await t.test(
+    'only a recent Founder can open and audit individual member identity',
+    async () => {
+      const identity = (
+        await pool.query(
+          `INSERT INTO ibeseech.provider_identities(account_id,issuer,subject,verified_method)
+         VALUES($1,'https://fixture.supabase.co/auth/v1','4d5e5fa1-4524-4f7f-8207-52bdc52992c6','PASSWORD') RETURNING id`,
+          [another],
+        )
+      ).rows[0].id;
+      const signIn = new Date('2025-01-02T03:04:05.000Z');
+      await pool.query(
+        `INSERT INTO ibeseech.account_sessions(account_id,identity_id,provider_session_id,original_method,environment,state,created_at,revoked_at)
+       VALUES($1,$2,'fixture-member-identity','PASSWORD','local','REVOKED',$3,now())`,
+        [another, identity, signIn],
+      );
+      await pool.query(
+        `WITH profile AS (
+         INSERT INTO ibeseech.member_profiles(account_id) VALUES($1) RETURNING id
+       ) INSERT INTO ibeseech.onboarding_drafts(profile_id,revision,requirements_version,answers)
+       SELECT id,1,1,'{"firstName":"Fixture Member","biography":"Private fixture answer"}' FROM profile`,
+        [another],
+      );
+      assert.equal(
+        (await reviewer('member.identity', { id: another })).ok,
+        false,
+      );
+      const result = await founder('member.identity', {
+        id: another,
+        subject: 'ignored',
+      });
+      assert.equal(result.ok, true);
+      assert.equal(result.name, 'Fixture Member');
+      assert.equal(result.email, 'member@example.invalid');
+      assert.equal(
+        new Date(result.lastSignInAt).toISOString(),
+        signIn.toISOString(),
+      );
+      assert.ok(result.remainingMs > 0 && result.remainingMs <= 300_000);
+      assert.deepEqual(Object.keys(result).sort(), [
+        'email',
+        'lastSignInAt',
+        'name',
+        'ok',
+        'remainingMs',
+      ]);
+      const standard = await founder('member.detail', { id: another });
+      assert.equal(Object.hasOwn(standard.member, 'email'), false);
+      assert.equal(Object.hasOwn(standard.member, 'name'), false);
+      const { rows: audit } = await pool.query(
+        `SELECT outcome,before_state,after_state FROM ibeseech.authorization_audit
+       WHERE operation='member.identity.view' AND object_id=$1`,
+        [another],
+      );
+      assert.deepEqual(audit, [
+        { outcome: 'allowed', before_state: null, after_state: null },
+      ]);
+      const founderId = (await gateway.session(founderSession)).staff;
+      const conflicting = randomUUID();
+      await pool.query(
+        `INSERT INTO ibeseech.authorization_resources(id,environment,scope_kind,scope_id,owner_account_id)
+         VALUES($1,'local','resource',$1,$2)`,
+        [conflicting, another],
+      );
+      await pool.query(
+        "INSERT INTO ibeseech.authorization_conflicts VALUES('local',$1,$2)",
+        [conflicting, founderId],
+      );
+      try {
+        assert.equal(
+          (await founder('member.identity', { id: another })).ok,
+          false,
+        );
+      } finally {
+        await pool.query(
+          'DELETE FROM ibeseech.authorization_conflicts WHERE resource_id=$1',
+          [conflicting],
+        );
+        await pool.query(
+          'DELETE FROM ibeseech.authorization_resources WHERE id=$1',
+          [conflicting],
+        );
+      }
     },
   );
 
@@ -299,6 +389,12 @@ export async function verifyMemberScreens(page, origin) {
     .first()
     .click();
   await page.getByRole('heading', { name: 'Member details' }).waitFor();
+  const identity = page.getByRole('region', {
+    name: 'Member identity',
+    exact: true,
+  });
+  await identity.getByText('Profile name', { exact: true }).waitFor();
+  await identity.getByText('Last sign-in', { exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Account record' }).waitFor();
   await page.getByText('Onboarding completed', { exact: true }).waitFor();
   await page.getByRole('heading', { name: 'Administrative history' }).waitFor();

@@ -40,3 +40,4 @@ apps/android/gradlew text eol=lf
 /database/migrations/20261201000600_onboarding_relationship_intentions_multiselect/migration.sql text eol=lf
 /database/migrations/20261201000690_staff_database_boundary/migration.sql text eol=lf
 /database/migrations/20261201001000_staff_directory_identity/migration.sql text eol=lf
+/database/migrations/20261201001100_founder_member_identity/migration.sql text eol=lf

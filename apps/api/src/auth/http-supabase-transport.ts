@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { authEmail } from './auth-policy.js';
 import { isRecord, ProviderFailure, uuidPattern } from './provider-contract.js';
 import type {
   SupabaseGrant,
@@ -16,7 +17,7 @@ const deniedGrantCodes = new Set([
 ]);
 const duplicateCodes = new Set(['email_exists', 'user_already_exists']);
 
-type Operation = 'grant' | 'keys' | 'provision' | 'revoke';
+type Operation = 'grant' | 'keys' | 'provision' | 'revoke' | 'member-email';
 
 interface Settings {
   readonly origin: string;
@@ -116,6 +117,25 @@ export class HttpSupabaseTransport implements SupabaseTransport {
     await this.request(url, 'revoke', signal, undefined, accessToken);
   }
 
+  async readVerifiedEmail(
+    subject: string,
+    signal: AbortSignal,
+  ): Promise<string | null> {
+    if (!uuidPattern.test(subject)) return null;
+    const user = await this.request(
+      new URL('/auth/v1/admin/users/' + subject, this.origin),
+      'member-email',
+      signal,
+    );
+    return isRecord(user) &&
+      user.id === subject &&
+      user.is_anonymous === false &&
+      typeof user.email_confirmed_at === 'string' &&
+      Number.isFinite(Date.parse(user.email_confirmed_at))
+      ? (authEmail(user.email) ?? null)
+      : null;
+  }
+
   private async request(
     url: URL,
     operation: Operation,
@@ -124,17 +144,18 @@ export class HttpSupabaseTransport implements SupabaseTransport {
     userToken?: string,
   ): Promise<unknown> {
     const apikey =
-      operation === 'provision'
+      operation === 'provision' || operation === 'member-email'
         ? this.settings.secretKey
         : this.settings.publishableKey;
     if (!apikey) throw new ProviderFailure('unavailable');
+    const readOnly = operation === 'keys' || operation === 'member-email';
     const headers = new Headers({ apikey, accept: 'application/json' });
     if (body) headers.set('content-type', 'application/json');
     if (userToken) headers.set('authorization', 'Bearer ' + userToken);
     let reply: Response | undefined;
     try {
       reply = await this.fetcher(url, {
-        method: operation === 'keys' ? 'GET' : 'POST',
+        method: readOnly ? 'GET' : 'POST',
         headers,
         body: body ? JSON.stringify(body) : undefined,
         signal,
@@ -157,16 +178,12 @@ export class HttpSupabaseTransport implements SupabaseTransport {
         if (operation === 'provision' && duplicateCodes.has(code))
           return { outcome: 'duplicate' };
       }
-      throw new ProviderFailure(
-        'unavailable',
-        operation !== 'keys',
-        'provider-http',
-      );
+      throw new ProviderFailure('unavailable', !readOnly, 'provider-http');
     } catch (error) {
       if (error instanceof ProviderFailure) throw error;
       throw new ProviderFailure(
         signal.aborted ? 'timeout' : 'unavailable',
-        operation !== 'keys',
+        !readOnly,
         signal.aborted
           ? undefined
           : !reply

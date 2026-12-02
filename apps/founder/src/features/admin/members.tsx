@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/controls';
+import { staffMfaRenewed, type StaffResponse } from '@/features/access/client';
 import { DirectoryFilters } from './directory-filters';
 import {
   ListView,
+  command,
   RecordStatus,
   Status,
   Table,
@@ -25,7 +27,77 @@ const memberStatuses: Record<string, string> = {
   PENDING_DELETION: 'Pending deletion',
 };
 
-export function MemberAdministration() {
+function MemberIdentity({ accountId }: { accountId: string }) {
+  const [result, setResult] = useState<StaffResponse>();
+  useEffect(() => {
+    let sequence = 0;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    function load() {
+      const request = ++sequence;
+      const started = Date.now();
+      clearTimeout(timeout);
+      setResult(undefined);
+      void command('member.identity', { id: accountId }).then((response) => {
+        if (request !== sequence) return;
+        if (!response.ok) {
+          setResult(response);
+          return;
+        }
+        const remaining =
+          typeof response.remainingMs === 'number'
+            ? response.remainingMs - (Date.now() - started)
+            : 0;
+        const renew = () =>
+          setResult({ ok: false, error: 'recent_mfa_required' });
+        if (remaining <= 0) {
+          renew();
+          return;
+        }
+        setResult(response);
+        timeout = setTimeout(renew, remaining);
+      });
+    }
+    load();
+    window.addEventListener(staffMfaRenewed, load);
+    return () => {
+      sequence++;
+      clearTimeout(timeout);
+      window.removeEventListener(staffMfaRenewed, load);
+    };
+  }, [accountId]);
+
+  return (
+    <section aria-labelledby="member-identity-heading">
+      <h3 id="member-identity-heading">Member identity</h3>
+      {result?.ok ? (
+        <dl className="admin-metrics admin-record-details">
+          <div>
+            <dt>Profile name</dt>
+            <dd>{str(result.name) || 'Unavailable'}</dd>
+          </div>
+          <div>
+            <dt>Verified email</dt>
+            <dd>{str(result.email) || 'Unavailable'}</dd>
+          </div>
+          <div>
+            <dt>Last sign-in</dt>
+            <dd>{when(result.lastSignInAt)}</dd>
+          </div>
+        </dl>
+      ) : (
+        <p className="admin-state" role="status">
+          {!result
+            ? 'Loading member identity…'
+            : result.error === 'recent_mfa_required'
+              ? 'Renew MFA to view member identity.'
+              : 'Member identity is unavailable.'}
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function MemberAdministration({ founder }: { founder: boolean }) {
   const state = useList();
   const [selected, setSelected] = useState('');
   const [offset, setOffset] = useState(0);
@@ -79,6 +151,7 @@ export function MemberAdministration() {
               </dd>
             </div>
           </dl>
+          {founder && <MemberIdentity key={selected} accountId={selected} />}
           <h3>Account record</h3>
           <dl className="admin-metrics admin-record-details">
             <div>

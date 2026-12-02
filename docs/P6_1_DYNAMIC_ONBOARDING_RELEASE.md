@@ -361,3 +361,36 @@ the migration. Published onboarding revision 1 remained current.
 
 P6.1 remains open pending the owner's signed-in Founder Center and physical
 Android validation. P7 has not started.
+
+## D258 Founder member identity
+
+The owner approved profile name, verified email and the latest recorded
+member sign-in inside individual records for a recently authenticated Founder.
+The signed database dispatcher checks the live workspace, Founder role,
+existing member conflict scope, and recent MFA before returning any data.
+An authorized view writes a `member.identity.view` audit event in the same
+transaction without including identity field values.
+
+Profile name comes from the saved onboarding first name. Last sign-in is the
+latest creation time among existing member sessions in the same environment.
+For email, the backend uses the linked provider subject and the configured
+Supabase Auth issuer. It reads the verified address from the existing
+server-side provider integration. Provider subjects, keys and full provider
+responses stay off the browser. An account without a verified address or an
+available provider lookup still shows other available fields. This adds no
+provider database grants, email backfill, new credential or environment
+variable. The list and delegated member projection remain under P5 scope.
+
+Backend Version 1, Build 9 introduces migration
+`20261201001100_founder_member_identity` (36). The migration leaves existing
+data and callable runtime grants intact. Its SHA-256 is
+`12c90c1b8da1ada9b4105e5282a6a8148eea0c7d341cfb3231f0376b36044692`.
+Build 8 remains hosted. Build 9 and migration 36 require independent review
+and separate rollout approval.
+
+The API and Founder production builds passed. The 18 targeted API tests and
+all 38 local PostgreSQL and Chromium tests passed. Coverage included verified
+provider subject binding, delegated and conflicted staff denial, the exact
+identity response and value-free audit event, the standard member projection,
+and the expired-MFA prompt in the authenticated browser. Focused ESLint,
+Prettier and Git whitespace checks passed.
