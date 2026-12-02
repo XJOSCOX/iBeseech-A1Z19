@@ -6,4 +6,7 @@
     <string name="discovery_photo_verified">Foto geverifieerd</string>
     <string name="discovery_photo_and_identity_verified">Foto en identiteit geverifieerd</string>
     <string name="discovery_open_photo">Foto openen</string>
+    <string name="discovery_section_essentials">Basisgegevens</string>
+    <string name="discovery_section_lifestyle">Leefstijl</string>
+    <string name="discovery_section_basics">Persoonlijke gegevens</string>
 </resources>

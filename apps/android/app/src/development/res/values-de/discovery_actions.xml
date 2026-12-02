@@ -6,4 +6,7 @@
     <string name="discovery_photo_verified">Foto verifiziert</string>
     <string name="discovery_photo_and_identity_verified">Foto und Identität verifiziert</string>
     <string name="discovery_open_photo">Foto öffnen</string>
+    <string name="discovery_section_essentials">Auf einen Blick</string>
+    <string name="discovery_section_lifestyle">Lebensstil</string>
+    <string name="discovery_section_basics">Persönliche Angaben</string>
 </resources>

@@ -6,4 +6,7 @@
     <string name="discovery_photo_verified">Foto verifye</string>
     <string name="discovery_photo_and_identity_verified">Foto ak idantite verifye</string>
     <string name="discovery_open_photo">Louvri foto a</string>
+    <string name="discovery_section_essentials">Enfòmasyon debaz</string>
+    <string name="discovery_section_lifestyle">Fason li viv</string>
+    <string name="discovery_section_basics">Detay pèsonèl</string>
 </resources>

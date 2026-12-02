@@ -1,0 +1,295 @@
+package com.ibeseech.app.feature.entry
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
+
+@Composable
+internal fun DiscoveryInlineProfile(
+    person: DiscoveryProfile,
+    order: List<String>,
+    kilometres: Boolean,
+) {
+    val fields = order.ifEmpty { listOf("aboutMe", "lookingFor", "location", "lifestyle", "interests") }.distinct()
+    if ("aboutMe" in fields) DiscoveryProfileSection(person, "aboutMe")
+    val location = "location" in fields
+    val height = "lifestyle" in fields
+    fields.forEach { field ->
+        when (field) {
+            "location" -> {
+                DiscoveryEssentials(person, kilometres, showLocation = true, showHeight = height)
+            }
+
+            "lifestyle" -> {
+                if (!location) DiscoveryEssentials(person, kilometres, showLocation = false, showHeight = true)
+                DiscoveryAttributes(person, showHeight = false)
+            }
+
+            "lookingFor", "interests" -> {
+                DiscoveryProfileSection(person, field)
+            }
+        }
+    }
+    DiscoveryCommonGround(person)
+}
+
+@Composable
+internal fun DiscoveryProfileSection(
+    person: DiscoveryProfile,
+    field: String,
+) {
+    when (field) {
+        "lookingFor" -> {
+            person.lookingFor?.takeIf(String::isNotBlank)?.let {
+                DiscoveryProfilePanel(R.string.discovery_looking) { DiscoveryProfileChips(it.split(',')) }
+            }
+        }
+
+        "aboutMe" -> {
+            person.aboutMe?.takeIf(String::isNotBlank)?.let {
+                DiscoveryProfilePanel(R.string.discovery_about) {
+                    Text(it, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+
+        "interests" -> {
+            person.interests?.takeIf(String::isNotBlank)?.let {
+                DiscoveryProfilePanel(R.string.onboarding_interests) { DiscoveryProfileChips(it.split(',')) }
+            }
+        }
+
+        "lifestyle" -> {
+            DiscoveryAttributes(person, showHeight = true)
+        }
+    }
+}
+
+private val lifestyleFields = listOf("smoking", "drinking", "cannabis", "fitness", "diet", "pets")
+
+private data class DiscoveryChip(
+    val value: String,
+    val icon: Int? = null,
+    val label: String? = null,
+)
+
+private fun DiscoveryProfile.visibleAttribute(key: String): String? =
+    (lifestyle[key] as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
+
+@Composable
+private fun DiscoveryAttributes(
+    person: DiscoveryProfile,
+    showHeight: Boolean,
+) {
+    val lifestyle = lifestyleFields.mapNotNull { field -> person.visibleAttribute(field)?.let { discoveryAttributeChip(field, it) } }
+    if (lifestyle.isNotEmpty()) {
+        DiscoveryProfilePanel(R.string.discovery_section_lifestyle) { DiscoveryChipGrid(lifestyle) }
+    }
+    val basics =
+        person.lifestyle.keys
+            .filter { it !in lifestyleFields && it != "languages" && (showHeight || it != "height") }
+            .mapNotNull { field -> person.visibleAttribute(field)?.let { discoveryAttributeChip(field, it) } }
+    if (basics.isNotEmpty() || person.recentlyActive) {
+        DiscoveryProfilePanel(R.string.discovery_section_basics) {
+            if (person.recentlyActive) {
+                Text(
+                    stringResource(R.string.discovery_profile_recently_active),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            DiscoveryChipGrid(basics)
+        }
+    }
+    person.visibleAttribute("languages")?.let { languages ->
+        val label = stringResource(R.string.onboarding_languages)
+        DiscoveryProfilePanel(R.string.onboarding_languages) {
+            DiscoveryChipGrid(
+                discoveryChoices(languages.split(',')).map {
+                    DiscoveryChip(onboardingChoiceLabel(it), R.drawable.discovery_attribute_language, label)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryEssentials(
+    person: DiscoveryProfile,
+    kilometres: Boolean,
+    showLocation: Boolean,
+    showHeight: Boolean,
+) {
+    val location = if (showLocation) discoveryLocationChips(person, kilometres) else emptyList()
+    val height = if (showHeight) person.visibleAttribute("height")?.let { discoveryAttributeChip("height", it) } else null
+    val essentials = listOfNotNull(height) + location
+    if (essentials.isNotEmpty()) {
+        DiscoveryProfilePanel(R.string.discovery_section_essentials) { DiscoveryChipGrid(essentials) }
+    }
+}
+
+@Composable
+private fun discoveryAttributeChip(
+    key: String,
+    raw: String,
+): DiscoveryChip {
+    val label = onboardingFieldLabels[key]?.let { stringResource(it) } ?: key
+    val text =
+        if (key in onboardingChoiceFieldKeys) {
+            discoveryChoices(raw.split(',')).map { onboardingChoiceLabel(it) }.joinToString(", ")
+        } else {
+            raw
+        }
+    return DiscoveryChip(text, discoveryProfileIcon(key), label)
+}
+
+private fun discoveryProfileIcon(field: String): Int? =
+    when (field) {
+        "height" -> R.drawable.discovery_attribute_height
+        "smoking" -> R.drawable.discovery_attribute_smoking
+        "drinking" -> R.drawable.discovery_attribute_drink
+        "cannabis" -> R.drawable.discovery_attribute_cannabis
+        "educationLevel", "school" -> R.drawable.discovery_attribute_education
+        "occupation", "occupationCategory" -> R.drawable.discovery_attribute_work
+        "languages" -> R.drawable.discovery_attribute_language
+        "fitness" -> R.drawable.discovery_attribute_fitness
+        "pets" -> R.drawable.discovery_attribute_pets
+        "diet" -> R.drawable.discovery_attribute_diet
+        "zodiac" -> R.drawable.discovery_attribute_zodiac
+        "religion" -> R.drawable.discovery_attribute_faith
+        "children", "familyPlans" -> R.drawable.discovery_attribute_family
+        "relationshipStructure", "loveLanguage" -> R.drawable.member_nav_likes_inactive
+        "communicationStyle" -> R.drawable.member_nav_chats_inactive
+        "personalityType" -> R.drawable.member_nav_profile_inactive
+        else -> null
+    }
+
+@Composable
+internal fun DiscoveryLocationValues(
+    person: DiscoveryProfile,
+    kilometres: Boolean,
+) {
+    val location = discoveryLocationChips(person, kilometres)
+    if (location.isNotEmpty()) DiscoveryChipGrid(location)
+}
+
+@Composable
+private fun discoveryLocationChips(
+    person: DiscoveryProfile,
+    kilometres: Boolean,
+): List<DiscoveryChip> =
+    buildList {
+        person.location?.takeIf(String::isNotBlank)?.let { city ->
+            add(DiscoveryChip(city, R.drawable.discovery_attribute_location, stringResource(R.string.dating_location_title)))
+        }
+        person.distanceWithinMiles?.let { distance ->
+            add(
+                DiscoveryChip(
+                    discoveryDistanceLabel(distance, kilometres),
+                    R.drawable.discovery_attribute_distance,
+                    stringResource(R.string.profile_privacy_approximate_distance),
+                ),
+            )
+        }
+    }
+
+private fun discoveryChoices(values: List<String>): List<String> = values.map(String::trim).filter(String::isNotEmpty).distinct()
+
+@Composable
+internal fun DiscoveryProfilePanel(
+    title: Int? = null,
+    highlighted: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = DesignTokens.shapes.large,
+        color = if (highlighted) colors.tertiaryContainer else colors.surfaceContainerLow,
+        border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
+    ) {
+        Column(
+            Modifier.padding(DesignTokens.gap),
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        ) {
+            if (title != null) {
+                Text(
+                    stringResource(title),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryProfileChips(values: List<String>) {
+    DiscoveryChipGrid(discoveryChoices(values).map { DiscoveryChip(onboardingChoiceLabel(it)) })
+}
+
+@Composable
+private fun DiscoveryChipGrid(chips: List<DiscoveryChip>) {
+    if (chips.isEmpty()) return
+    val colors = MaterialTheme.colorScheme
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
+        chips.forEach { chip ->
+            Surface(
+                shape = DesignTokens.shapes.medium,
+                color = colors.secondaryContainer,
+                contentColor = colors.onSecondaryContainer,
+            ) {
+                Row(
+                    Modifier.padding(horizontal = DesignTokens.compact, vertical = DiscoveryStyle.profileChipVerticalInset),
+                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    chip.icon?.let { icon ->
+                        Icon(painterResource(icon), chip.label, Modifier.size(DiscoveryStyle.profileDetailIconSize))
+                    }
+                    val text = if (chip.icon == null && chip.label != null) "${chip.label}: ${chip.value}" else chip.value
+                    Text(text, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun DiscoveryCommonGround(person: DiscoveryProfile) {
+    val shared =
+        person.commonGround.values
+            .flatMap { value ->
+                runCatching { value.jsonArray.map { it.jsonPrimitive.content } }.getOrDefault(emptyList())
+            }.distinct()
+    if (shared.isNotEmpty()) {
+        DiscoveryProfilePanel(R.string.discovery_common_ground, highlighted = true) { DiscoveryProfileChips(shared) }
+    }
+}

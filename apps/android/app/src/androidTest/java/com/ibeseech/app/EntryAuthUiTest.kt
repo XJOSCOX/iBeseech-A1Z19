@@ -92,6 +92,7 @@ import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import com.ibeseech.app.feature.entry.profileMediaCache
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -206,7 +207,16 @@ class EntryAuthUiTest {
                             aboutMe = "Synthetic profile details",
                             lookingFor = "long_term",
                             interests = "music",
-                            lifestyle = JsonObject(mapOf("height" to JsonPrimitive("178 cm"), "smoking" to JsonPrimitive("never_smoke"))),
+                            lifestyle =
+                                JsonObject(
+                                    mapOf(
+                                        "height" to JsonPrimitive("178 cm"),
+                                        "smoking" to JsonPrimitive("never_smoke"),
+                                        "languages" to JsonPrimitive("lang_en,lang_es"),
+                                        "educationLevel" to JsonPrimitive("bachelor"),
+                                    ),
+                                ),
+                            commonGround = JsonObject(mapOf("interests" to JsonArray(listOf(JsonPrimitive("music"))))),
                         ),
                         DiscoveryProfile(
                             id = "synthetic-discover-riley",
@@ -234,7 +244,9 @@ class EntryAuthUiTest {
                                 "enabled",
                                 emptyList(),
                                 DiscoveryPaging(10, 20),
-                                DiscoveryProfileOrder(listOf("nameAge", "media", "lookingFor", "aboutMe", "interests", "lifestyle")),
+                                DiscoveryProfileOrder(
+                                    listOf("nameAge", "media", "lookingFor", "aboutMe", "location", "interests", "lifestyle"),
+                                ),
                                 DiscoveryLocationLimits(emptyMap()),
                                 emptyMap(),
                                 DiscoveryDistance(listOf(5, 10, 25)),
@@ -607,11 +619,18 @@ class EntryAuthUiTest {
         compose.onNodeWithContentDescription("Approximate distance").assertExists()
         compose.onNodeWithText("Synthetic profile details").performScrollTo().assertExists()
         compose.onNodeWithText("Looking for").performScrollTo().assertExists()
+        compose.onNodeWithText("Essentials").performScrollTo().assertExists()
         compose.onNodeWithText("Interests and hobbies").performScrollTo().assertExists()
         compose.onNodeWithText("178 cm").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Height").assertExists()
         compose.onNodeWithContentDescription("Smoking habits").assertExists()
         compose.onNodeWithText("Height").assertDoesNotExist()
+        compose.onNodeWithText("Lifestyle").performScrollTo().assertExists()
+        compose.onNodeWithText("Personal details").performScrollTo().assertExists()
+        compose.onNodeWithText("Languages spoken").performScrollTo().assertExists()
+        compose.onNodeWithText("English").assertExists()
+        compose.onNodeWithText("Spanish").assertExists()
+        compose.onNodeWithText("In common").performScrollTo().assertExists()
         compose.onNodeWithText("View profile").assertDoesNotExist()
         assertEquals(0, discoveryVideoRequests.get())
         compose.onNodeWithText("Profile video").performScrollTo().performClick()
@@ -659,6 +678,10 @@ class EntryAuthUiTest {
         assertEquals(2, portraitPhotoReads.get())
         compose.onNodeWithText("Next profile").performScrollTo().performClick()
         compose.onNodeWithText("Riley, 31").assertExists()
+        compose.onNodeWithText("Essentials").assertDoesNotExist()
+        compose.onNodeWithText("Lifestyle").assertDoesNotExist()
+        compose.onNodeWithText("Languages spoken").assertDoesNotExist()
+        compose.onNodeWithText("In common").assertDoesNotExist()
         compose.onNodeWithText("Photo Verified").assertExists()
         compose.onNodeWithTag("discovery-photo-verified-icon").assertExists()
         compose.onNodeWithContentDescription("Photo and identity verified").assertDoesNotExist()

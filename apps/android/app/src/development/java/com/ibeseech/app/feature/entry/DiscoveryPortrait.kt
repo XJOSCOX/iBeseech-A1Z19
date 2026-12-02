@@ -123,7 +123,6 @@ internal fun DiscoveryPortrait(
     sessions: EntrySessions,
     sessionId: String,
     selectedSlot: Int?,
-    kilometres: Boolean,
     portraitPhotos: DiscoveryPortraitPhotos,
     modifier: Modifier = Modifier,
 ) {
@@ -163,7 +162,7 @@ internal fun DiscoveryPortrait(
                         enlargedPhoto = 0
                     }
                 }
-                DiscoveryPortraitSummary(person, kilometres, Modifier.align(Alignment.BottomStart))
+                DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
             }
         }
     }
@@ -312,7 +311,6 @@ private fun DiscoveryPhotoDots(
 @Composable
 private fun DiscoveryPortraitSummary(
     person: DiscoveryProfile,
-    kilometres: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -360,6 +358,5 @@ private fun DiscoveryPortraitSummary(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        DiscoveryLocationValues(person, kilometres)
     }
 }
