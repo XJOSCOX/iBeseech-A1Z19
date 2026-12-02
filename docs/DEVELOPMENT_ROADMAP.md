@@ -34,7 +34,7 @@ D221 prioritizes functional local development and defers production performance,
 
 ### Stage C — Core dating experience
 
-- P7: Location-based discovery, browsing, swiping and search.
+- P7: Location-based discovery, browsing, swiping and search. D260 authorizes planning only. [Proposed implementation plan](P7_DISCOVERY_IMPLEMENTATION_PLAN.md)
 - P8: Likes, passes, Super Likes, first impressions, rewinds and boosts.
 - P9: Mutual matching and connections.
 - P10: Private text messaging.

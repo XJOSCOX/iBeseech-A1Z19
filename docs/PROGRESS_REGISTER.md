@@ -346,3 +346,10 @@ improvements are Completed. Build 9, all 36 applied migrations, onboarding
 revision 3 and the loopback Administration Center remain the accepted
 baseline. The owner verified rollback in a separate test environment.
 [Final P6.1 acceptance](P6_1_DYNAMIC_ONBOARDING_RELEASE.md#final-development-acceptance-under-d259)
+
+
+After the P6.1 closure push at `c9fbe06803a145d75866214ab3cb8efe2e63bad9`,
+D260 authorizes P7 planning only. The proposed sequence describes the
+eligibility and location contract, PostgreSQL, member API, Android, scoped
+Founder controls and integrated acceptance. Implementation task registration,
+hosting and activation remain unapproved. [P7 plan](P7_DISCOVERY_IMPLEMENTATION_PLAN.md)
