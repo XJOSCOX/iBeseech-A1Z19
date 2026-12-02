@@ -1,14 +1,30 @@
 package com.ibeseech.app.feature.entry
 
+import android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -19,21 +35,27 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
@@ -46,6 +68,70 @@ import kotlin.math.roundToInt
 
 private val quickFilterIds = listOf("datingCategory", "age", "distance", "interests", "identityVerified", "languages")
 private val discoveryAgeRange = 18f..120f
+
+@Composable
+internal fun DiscoverySettingsDrawer(
+    open: Boolean,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val transition = remember { MutableTransitionState(false) }
+    transition.targetState = open
+    if (!transition.currentState && !transition.targetState) return
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+                dismissOnClickOutside = false,
+            ),
+    ) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.clearFlags(FLAG_DIM_BEHIND) }
+        val scrimAlpha by animateFloatAsState(
+            targetValue = if (open) DiscoveryStyle.SETTINGS_SCRIM_ALPHA else 0f,
+            animationSpec = tween(DiscoveryStyle.SETTINGS_DRAWER_MILLIS),
+            label = "Discover settings scrim",
+        )
+        Box(Modifier.fillMaxSize().testTag("discovery-settings-drawer")) {
+            Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha)))
+            Box(
+                Modifier
+                    .align(AbsoluteAlignment.CenterLeft)
+                    .fillMaxWidth(1f - DiscoveryStyle.SETTINGS_DRAWER_WIDTH_FRACTION)
+                    .fillMaxHeight()
+                    .testTag("discovery-settings-dismiss")
+                    .clickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClickLabel = stringResource(R.string.discovery_cancel),
+                        onClick = onDismiss,
+                    ),
+            )
+            AnimatedVisibility(
+                visibleState = transition,
+                modifier =
+                    Modifier
+                        .align(AbsoluteAlignment.CenterRight)
+                        .fillMaxWidth(DiscoveryStyle.SETTINGS_DRAWER_WIDTH_FRACTION)
+                        .fillMaxHeight(),
+                enter = slideInHorizontally(tween(DiscoveryStyle.SETTINGS_DRAWER_MILLIS)) { it },
+                exit = slideOutHorizontally(tween(DiscoveryStyle.SETTINGS_DRAWER_MILLIS)) { it },
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surface)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+                ) {
+                    content()
+                }
+            }
+        }
+    }
+}
 
 @Composable
 internal fun DiscoverySettings(

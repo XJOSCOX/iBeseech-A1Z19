@@ -429,27 +429,6 @@ internal fun DiscoveryScreen(
             }
         }
     }
-    if (settingsOpen) {
-        DiscoverySettings(
-            filters = availableFilters,
-            draft = filterDraft,
-            distanceBands =
-                capabilities
-                    ?.policy
-                    ?.distance
-                    ?.bandsMiles
-                    .orEmpty(),
-            kilometres = capabilities?.distanceUnit == "km",
-            onBack = { filterOpen = false },
-            onSearch = {
-                filterOpen = false
-                onSearch()
-            },
-            onApply = { applyFilters() },
-            onClear = { applyFilters(clear = true) },
-        )
-        return
-    }
     EntryPanel(
         modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards"),
         header = {
@@ -590,7 +569,7 @@ internal fun DiscoveryScreen(
                     feed.portraitPhotos,
                     next = page?.items?.getOrNull(cardIndex + 1),
                     canAdvance = page?.let { cardIndex + 1 < it.items.size || it.nextCursor != null } == true,
-                    reactionsEnabled = !busy,
+                    reactionsEnabled = !busy && !settingsOpen,
                     onReaction = ::advance,
                     onLike = { if (!filterOpen) likeBurst = Any() },
                     sectionSpacing = if (compact) DiscoveryStyle.contentGap else DesignTokens.gap,
@@ -624,7 +603,30 @@ internal fun DiscoveryScreen(
         }
         if (page?.items?.isEmpty() == true && !busy) Text(stringResource(R.string.discovery_empty))
     }
-    if (filterOpen) {
+    if (!searchMode) {
+        val closeSettings = { filterOpen = false }
+        DiscoverySettingsDrawer(open = settingsOpen, onDismiss = closeSettings) {
+            DiscoverySettings(
+                filters = availableFilters,
+                draft = filterDraft,
+                distanceBands =
+                    capabilities
+                        ?.policy
+                        ?.distance
+                        ?.bandsMiles
+                        .orEmpty(),
+                kilometres = capabilities?.distanceUnit == "km",
+                onBack = closeSettings,
+                onSearch = {
+                    closeSettings()
+                    onSearch()
+                },
+                onApply = { applyFilters() },
+                onClear = { applyFilters(clear = true) },
+            )
+        }
+    }
+    if (filterOpen && searchMode) {
         AlertDialog(
             onDismissRequest = { filterOpen = false },
             title = { Text(stringResource(R.string.discovery_filters)) },

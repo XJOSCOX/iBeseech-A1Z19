@@ -791,10 +791,21 @@ class EntryAuthUiTest {
                     compose.mainClock.advanceTimeBy(500L)
                     hearts.assertDoesNotExist()
                     tap("discovery-open-settings")
-                    compose.mainClock.advanceTimeByFrame()
-                    compose.onNodeWithTag("discovery-settings").assertExists()
+                    compose.mainClock.advanceTimeBy(96L)
+                    val settings = compose.onNodeWithTag("discovery-settings")
+                    val entering = settings.fetchSemanticsNode().boundsInRoot
+                    compose.mainClock.advanceTimeBy(272L)
+                    val opened = settings.fetchSemanticsNode().boundsInRoot
+                    assertTrue(entering.left > opened.left)
+                    val drawer = compose.onNodeWithTag("discovery-settings-drawer").fetchSemanticsNode().boundsInRoot
+                    assertEquals(drawer.width * 0.9f, opened.width, 2f)
+                    assertEquals(drawer.right, opened.right, 1f)
                     tap("discovery-settings-back")
                     compose.mainClock.advanceTimeBy(96L)
+                    val exiting = settings.fetchSemanticsNode().boundsInRoot
+                    assertTrue(exiting.left > opened.left)
+                    compose.mainClock.advanceTimeBy(272L)
+                    settings.assertDoesNotExist()
                     compose.onNodeWithText("Avery, 32").assertExists()
                     hearts.assertDoesNotExist()
                 } finally {
@@ -860,8 +871,9 @@ class EntryAuthUiTest {
         compose.onNodeWithText("iBeseech").assertExists()
         tap("discovery-open-settings")
         compose.onNodeWithTag("discovery-settings").assertExists()
-        compose.onNode(isDialog()).assertDoesNotExist()
-        tap("discovery-settings-back")
+        compose.onNode(isDialog()).assertExists()
+        tap("discovery-settings-dismiss")
+        compose.onNodeWithTag("discovery-settings").assertDoesNotExist()
         compose.onNodeWithText("Riley, 31").assertExists()
         tap("discovery-open-settings")
         tap("discovery-open-search")
@@ -919,10 +931,12 @@ class EntryAuthUiTest {
             compose.mainClock.advanceTimeBy(320L)
             compose.onNodeWithTag("discovery-like-burst").assertExists()
             tap("discovery-open-settings")
-            compose.mainClock.advanceTimeByFrame()
+            compose.mainClock.advanceTimeBy(272L)
             compose.onNodeWithTag("discovery-settings").assertExists()
+            compose.onNodeWithTag("discovery-like-burst").assertDoesNotExist()
+            compose.mainClock.autoAdvance = true
             pressBack()
-            compose.mainClock.advanceTimeBy(96L)
+            compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-settings") }
             compose.onNodeWithText("Jordan, 30").assertExists()
             compose.onNodeWithTag("discovery-like-burst").assertDoesNotExist()
         } finally {

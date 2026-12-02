@@ -40,6 +40,9 @@ internal object DiscoveryStyle {
 
     val contentGap = 12.dp
     val settingsIconSize = 30.dp
+    const val SETTINGS_DRAWER_WIDTH_FRACTION = 0.9f
+    const val SETTINGS_DRAWER_MILLIS = 220
+    const val SETTINGS_SCRIM_ALPHA = 0.25f
     val cardElevation = 2.dp
     val filterSheetMaxHeight = 520.dp
     val savedFiltersSheetMaxHeight = 480.dp
