@@ -45,6 +45,7 @@ export default async function SectionPage({ params }: SectionProps) {
       name={founderConfig.application}
       areas={staff.areas}
       role={staff.role}
+      staffName={staff.name}
       lockRemainingMs={staff.lockRemainingMs}
     >
       <section aria-labelledby="section-title">

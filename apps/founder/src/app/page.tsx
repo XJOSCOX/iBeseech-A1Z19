@@ -1,10 +1,7 @@
 import { Overview } from '@/features/overview/overview';
 import { FounderShell } from '@/components/layout/founder-shell';
 import { founderConfig } from '@/config/founder';
-import {
-  StaffAccessRequired,
-  StaffSessionControls,
-} from '@/features/access/session-controls';
+import { StaffAccessRequired } from '@/features/access/session-controls';
 import { protectedStaff } from '@/features/access/server';
 
 export const dynamic = 'force-dynamic';
@@ -18,10 +15,10 @@ export default async function Home() {
       name={founderConfig.application}
       areas={staff.areas}
       role={staff.role}
+      staffName={staff.name}
       lockRemainingMs={staff.lockRemainingMs}
     >
-      <Overview areas={staff.areas} role={staff.role} recent={staff.recent} />
-      <StaffSessionControls canInvite={false} />
+      <Overview areas={staff.areas} recent={staff.recent} />
     </FounderShell>
   );
 }

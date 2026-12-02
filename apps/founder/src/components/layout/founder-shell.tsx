@@ -4,21 +4,23 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   ChevronRight,
-  LayoutGrid,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { founderConfig } from '@/config/founder';
 import { visibleNavigation } from '@/config/navigation';
 import { sidebarStorageKey } from '@/config/appearance';
 import { text } from '@/config/copy';
 import { staffRequest } from '@/features/access/client';
-import { StaffAccessRequired } from '@/features/access/session-controls';
+import {
+  StaffAccessRequired,
+  StaffSignOut,
+} from '@/features/access/session-controls';
 import { IconButton } from '../ui/controls';
 import { Modal } from '../ui/overlays';
-import { AppearanceControl } from './appearance-control';
+import { ThemeSwitch } from './appearance-control';
+import { FounderBrand } from './founder-brand';
 
 function Navigation({
   path,
@@ -68,12 +70,14 @@ export function FounderShell({
   children,
   areas,
   role,
+  staffName,
   lockRemainingMs,
 }: {
   name: string;
   children: ReactNode;
   areas: readonly string[];
   role?: string | undefined;
+  staffName?: string | undefined;
   lockRemainingMs?: number | undefined;
 }) {
   const path = usePathname();
@@ -83,6 +87,15 @@ export function FounderShell({
   const [collapsed, setCollapsed] = useState(false);
   const [locked, setLocked] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
+  const roleLabel = role
+    ? role.charAt(0).toUpperCase() + role.slice(1)
+    : 'Staff';
+  const displayName = staffName || roleLabel;
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0]?.toLocaleUpperCase())
+    .join('');
 
   useEffect(() => {
     try {
@@ -192,24 +205,32 @@ export function FounderShell({
           >
             <Menu aria-hidden="true" />
           </IconButton>
-          <Link href="/" prefetch={false} className="brand">
-            <span className="brand-mark">
-              <LayoutGrid aria-hidden="true" />
-            </span>
-            <span className="brand-copy">
-              <strong>{founderConfig.product}</strong>
-              <span>{name}</span>
-            </span>
+          <Link
+            href="/"
+            prefetch={false}
+            className="header-brand"
+            aria-label="iBeseech Administration Center"
+          >
+            <FounderBrand />
           </Link>
         </div>
         <div className="header-actions">
-          <span className="local">
-            <span aria-hidden="true" />
-            {role
-              ? role.charAt(0).toUpperCase() + role.slice(1)
-              : text.common.local}
-          </span>
-          <AppearanceControl id="header-appearance" />
+          <ThemeSwitch />
+          <Link
+            href="/account"
+            prefetch={false}
+            className="header-identity"
+            aria-label={`Account and security for ${displayName}`}
+          >
+            <span className="header-avatar" aria-hidden="true">
+              {initials}
+            </span>
+            <span className="header-identity-copy">
+              <strong>{displayName}</strong>
+              {staffName && <small>{roleLabel}</small>}
+            </span>
+          </Link>
+          <StaffSignOut />
         </div>
       </header>
       <aside className="shell-sidebar" id="founder-sidebar">

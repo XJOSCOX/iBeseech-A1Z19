@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { staffRequest } from './client';
+import { StaffSignOut } from './session-controls';
 
 interface Contact {
   name: string;
@@ -20,6 +22,7 @@ function account(operation: string, input: Record<string, unknown> = {}) {
 }
 
 export function StaffAccountPanel() {
+  const router = useRouter();
   const [contact, setContact] = useState<Contact>();
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [recent, setRecent] = useState(false);
@@ -75,6 +78,7 @@ export function StaffAccountPanel() {
             ? 'Profile saved.'
             : 'The change was not saved. Verify your details and sign in again if needed.',
         );
+      if (result.ok && operation === 'profile.save') router.refresh();
     } finally {
       setBusy(false);
     }
@@ -180,6 +184,7 @@ export function StaffAccountPanel() {
           </form>
           <section aria-label="Active sessions">
             <h2>Active sessions</h2>
+            <StaffSignOut all />
             <ul>
               {sessions.map((session) => (
                 <li key={session.id}>

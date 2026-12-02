@@ -85,14 +85,25 @@ export async function protectedStaff() {
     const result = await local.service.session(token, !prefetch);
     if (!result.ok)
       return result.locked ? { locked: true as const } : undefined;
-    const navigation = await local.service.admin(token, 'navigation');
+    const [navigation, profile] = await Promise.all([
+      local.service.admin(token, 'navigation'),
+      local.service.admin(token, 'account.profile').catch(() => undefined),
+    ]);
+    const contact = profile?.ok ? profile.contact : undefined;
+    const name =
+      contact &&
+      typeof contact === 'object' &&
+      'name' in contact &&
+      typeof contact.name === 'string'
+        ? contact.name.trim()
+        : undefined;
     const areas =
       navigation.ok && Array.isArray(navigation.areas)
         ? navigation.areas.filter(
             (area): area is string => typeof area === 'string',
           )
         : ['', 'account', 'system-status', 'settings'];
-    return { ...result, areas, locked: false as const };
+    return { ...result, areas, name, locked: false as const };
   } catch {
     return undefined;
   }

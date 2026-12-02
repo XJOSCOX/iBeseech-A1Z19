@@ -5,11 +5,9 @@ import { visibleNavigation } from '@/config/navigation';
 
 export function Overview({
   areas,
-  role,
   recent,
 }: {
   areas: readonly string[];
-  role?: string | undefined;
   recent?: boolean | undefined;
 }) {
   const workspaces = visibleNavigation(areas).filter(({ slug }) => slug !== '');
@@ -20,9 +18,6 @@ export function Overview({
           <h1 id="overview-title">Overview</h1>
           <p>Access the staff tools available to your account.</p>
         </div>
-        {role && (
-          <Status>{role.charAt(0).toUpperCase() + role.slice(1)}</Status>
-        )}
       </header>
       {recent === false && (
         <p className="admin-auth-note">

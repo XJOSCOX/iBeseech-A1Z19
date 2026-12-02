@@ -3302,6 +3302,49 @@ test(
           );
           assert.equal(unauthenticated.status(), 403);
           await page.goto(origin + privateEntry);
+          await page.setViewportSize({ width: 320, height: 700 });
+          await page
+            .getByRole('heading', { name: 'Sign in', exact: true })
+            .waitFor();
+          const formPanel = page.getByRole('region', { name: 'Sign in' });
+          assert.equal(
+            await formPanel.evaluate(
+              (panel) => globalThis.getComputedStyle(panel).borderTopWidth,
+            ),
+            '1px',
+          );
+          await page.getByRole('switch', { name: 'Dark theme' }).waitFor();
+          for (const name of ['Email', 'Password']) {
+            const field = page.getByLabel(name, { exact: true });
+            assert.ok(
+              await field.evaluate((input) => {
+                const inputBox = input.getBoundingClientRect();
+                const labelBox = input.labels?.[0]?.getBoundingClientRect();
+                return (
+                  labelBox &&
+                  labelBox.top >= inputBox.top &&
+                  labelBox.bottom <= inputBox.bottom
+                );
+              }),
+            );
+          }
+          const password = page.getByLabel('Password', { exact: true });
+          await page.getByRole('button', { name: 'Show password' }).click();
+          assert.equal(await password.getAttribute('type'), 'text');
+          await page.getByRole('button', { name: 'Hide password' }).click();
+          assert.equal(await password.getAttribute('type'), 'password');
+          assert.ok(
+            await page.evaluate(
+              () =>
+                globalThis.document.documentElement.scrollWidth <=
+                globalThis.window.innerWidth,
+            ),
+          );
+          await page.setViewportSize({ width: 1280, height: 800 });
+          const entryTheme = page.getByRole('switch', { name: 'Dark theme' });
+          if ((await entryTheme.getAttribute('aria-checked')) !== 'true') {
+            await entryTheme.click();
+          }
           await page.getByLabel('Email').fill(memberEmail);
           await page
             .getByLabel('Password', { exact: true })
@@ -3343,6 +3386,12 @@ test(
           );
           await verifyFounderShell(browserTest, browser, origin, shellCookies);
           await page.goto(origin);
+          await page
+            .getByRole('banner')
+            .getByRole('link', {
+              name: 'Account and security for Fixture staff',
+            })
+            .click();
           await page
             .getByRole('button', { name: 'Sign out on all devices' })
             .click();

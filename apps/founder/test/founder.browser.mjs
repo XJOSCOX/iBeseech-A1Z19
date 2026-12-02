@@ -32,15 +32,46 @@ export async function verifyFounderShell(
   await parent.test(
     'desktop navigation displays only working sections without external services',
     async (t) => {
-      const { page, external, errors } = await open(t);
+      const { page, external, errors } = await open(t, {
+        viewport: { width: 1920, height: 1080 },
+      });
       await page
         .getByRole('heading', { name: 'Overview', exact: true })
         .waitFor();
+      const header = page.getByRole('banner');
+      await header
+        .getByRole('link', { name: 'Account and security for Fixture staff' })
+        .waitFor();
+      await header
+        .getByRole('button', { name: 'Sign out', exact: true })
+        .waitFor();
+      assert.equal(await header.locator('.header-avatar').innerText(), 'FS');
+      const logo = header.locator('img');
+      await logo.waitFor();
       assert.ok(
+        await logo.evaluate(
+          (image) => image.complete && image.naturalWidth > 0,
+        ),
+      );
+      const main = page.getByRole('main');
+      const side = await page.locator('#founder-sidebar').boundingBox();
+      const content = await main.boundingBox();
+      assert.ok(
+        side && content && Math.round(side.width + content.width) === 1920,
+      );
+      assert.match(
         await page
+          .locator('body')
+          .evaluate(
+            (body) => globalThis.getComputedStyle(body).backgroundImage,
+          ),
+        /radial-gradient/,
+      );
+      assert.ok(
+        (await page
           .getByRole('navigation', { name: 'Administration Center navigation' })
           .getByRole('link')
-          .count() >= 4,
+          .count()) >= 4,
       );
       assert.equal(
         await page
@@ -92,14 +123,20 @@ export async function verifyFounderShell(
         ),
         0,
       );
-      const appearance = page.getByLabel('Appearance');
-      assert.equal(await appearance.inputValue(), 'system');
-      await appearance.selectOption('light');
+      const theme = page.getByRole('switch', { name: 'Dark theme' });
+      await theme.click();
       assert.equal(await mode(), 'light');
       await page.reload();
       assert.equal(await mode(), 'light');
-      await appearance.selectOption('dark');
+      await theme.click();
       assert.equal(await mode(), 'dark');
+      await page
+        .getByRole('navigation', { name: 'Administration Center navigation' })
+        .getByRole('link', { name: 'Appearance' })
+        .click();
+      const appearance = page
+        .getByRole('main')
+        .getByRole('combobox', { name: 'Appearance' });
       await appearance.selectOption('system');
       await page.emulateMedia({ colorScheme: 'light' });
       assert.equal(await mode(), 'light');
@@ -113,12 +150,20 @@ export async function verifyFounderShell(
     'mobile navigation opens with the keyboard, closes on Escape, and has no horizontal overflow',
     async (t) => {
       const { page } = await open(t, {
-        viewport: { width: 375, height: 800 },
+        viewport: { width: 320, height: 800 },
         isMobile: true,
       });
       const openNavigation = page.getByRole('button', {
         name: 'Open navigation',
       });
+      await page
+        .getByRole('banner')
+        .getByRole('button', { name: 'Sign out', exact: true })
+        .waitFor();
+      await page
+        .getByRole('banner')
+        .getByRole('switch', { name: 'Dark theme' })
+        .waitFor();
       await openNavigation.focus();
       await page.keyboard.press('Enter');
       const drawer = page.getByRole('dialog');
@@ -133,7 +178,9 @@ export async function verifyFounderShell(
       );
       await openNavigation.click();
       await drawer.getByRole('link', { name: 'Account and security' }).click();
-      await page.getByRole('heading', { name: 'Account and security' }).waitFor();
+      await page
+        .getByRole('heading', { name: 'Account and security' })
+        .waitFor();
       await drawer.waitFor({ state: 'hidden' });
       assert.equal(
         await page.evaluate(
@@ -158,7 +205,10 @@ export async function verifyFounderShell(
       await main
         .getByRole('heading', { name: 'Appearance', exact: true })
         .waitFor();
-      const appearance = main.getByRole('combobox', { name: 'Appearance', exact: true });
+      const appearance = main.getByRole('combobox', {
+        name: 'Appearance',
+        exact: true,
+      });
       await appearance.selectOption('dark');
       assert.equal(await appearance.inputValue(), 'dark');
       assert.equal(await main.getByText('Component preview').count(), 0);

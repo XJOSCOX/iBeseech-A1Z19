@@ -1,10 +1,43 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { StaffEntryLayout } from '@/components/layout/staff-entry-layout';
 import { staffRequest } from './client';
 
 type Stage =
   'password' | 'enroll' | 'apply' | 'verify' | 'recover' | 'redeem' | 'profile';
+
+const stageHeadings: Record<Stage, { title: string; detail: string }> = {
+  password: {
+    title: 'Sign in',
+    detail: 'Have your authenticator ready for the next step.',
+  },
+  enroll: {
+    title: 'Create your staff account',
+    detail: 'Enter the code issued to you to set up access.',
+  },
+  apply: {
+    title: 'Apply for staff access',
+    detail: 'Share your name and email for staff review.',
+  },
+  verify: {
+    title: 'Verify your identity',
+    detail: 'Enter the six-digit code from your authenticator.',
+  },
+  recover: {
+    title: 'Recover access',
+    detail: 'Use one of your saved recovery codes.',
+  },
+  redeem: {
+    title: 'Finish setup',
+    detail: 'Complete this step to enter the Administration Center.',
+  },
+  profile: {
+    title: 'Complete your staff profile',
+    detail: 'Enter the name you use in the Administration Center.',
+  },
+};
 
 export function StaffSignIn({ entry }: { entry: string }) {
   const [stage, setStage] = useState<Stage>('password');
@@ -13,6 +46,7 @@ export function StaffSignIn({ entry }: { entry: string }) {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<'closed' | 'invite_only' | 'open'>('closed');
   const [applied, setApplied] = useState(false);
   const passwordStage = stage === 'password' || stage === 'enroll';
@@ -55,6 +89,7 @@ export function StaffSignIn({ entry }: { entry: string }) {
         setFailed(true);
         return;
       }
+      setShowPassword(false);
       form.reset();
       if (stage === 'apply') {
         setApplied(true);
@@ -82,9 +117,10 @@ export function StaffSignIn({ entry }: { entry: string }) {
   }
 
   return (
-    <main className="staff-access">
+    <StaffEntryLayout>
       <section className="staff-access-panel" aria-labelledby="staff-title">
-        <h1 id="staff-title">iBeseech Administration Center</h1>
+        <h1 id="staff-title">{stageHeadings[stage].title}</h1>
+        <p className="staff-entry-detail">{stageHeadings[stage].detail}</p>
         {applied && (
           <p role="status">
             Application received. An authorized staff member can review it and
@@ -100,37 +136,51 @@ export function StaffSignIn({ entry }: { entry: string }) {
           )}
           {stage === 'profile' && (
             <>
-              <p>
-                Complete your staff profile to open the Administration Center.
-              </p>
               <input type="hidden" name="email" value={email} />
             </>
           )}
           {(passwordStage || stage === 'apply') && (
             <>
-              <label>
-                Email
+              <div className="staff-entry-field">
                 <input
+                  id="staff-entry-email"
                   name="email"
                   type="email"
                   required
                   autoComplete="username"
+                  placeholder=" "
                 />
-              </label>
+                <label htmlFor="staff-entry-email">Email</label>
+              </div>
               {passwordStage && (
-                <label>
-                  Password
+                <div className="staff-entry-field staff-entry-password">
                   <input
+                    id="staff-entry-password"
                     name="password"
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     minLength={stage === 'enroll' ? 15 : undefined}
                     maxLength={128}
                     required
+                    placeholder=" "
                     autoComplete={
                       stage === 'enroll' ? 'new-password' : 'current-password'
                     }
                   />
-                </label>
+                  <label htmlFor="staff-entry-password">Password</label>
+                  <button
+                    type="button"
+                    aria-label={
+                      showPassword ? 'Hide password' : 'Show password'
+                    }
+                    onClick={() => setShowPassword((shown) => !shown)}
+                  >
+                    {showPassword ? (
+                      <EyeOff aria-hidden="true" />
+                    ) : (
+                      <Eye aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               )}
               {stage === 'enroll' && (
                 <label>
@@ -206,7 +256,10 @@ export function StaffSignIn({ entry }: { entry: string }) {
           <button
             type="button"
             disabled={busy}
-            onClick={() => setStage('enroll')}
+            onClick={() => {
+              setShowPassword(false);
+              setStage('enroll');
+            }}
           >
             I have an invitation
           </button>
@@ -238,6 +291,7 @@ export function StaffSignIn({ entry }: { entry: string }) {
             disabled={busy}
             onClick={() => {
               setStage('password');
+              setShowPassword(false);
               setSetupKey(undefined);
               setCodes([]);
               setFailed(false);
@@ -247,6 +301,6 @@ export function StaffSignIn({ entry }: { entry: string }) {
           </button>
         )}
       </section>
-    </main>
+    </StaffEntryLayout>
   );
 }
