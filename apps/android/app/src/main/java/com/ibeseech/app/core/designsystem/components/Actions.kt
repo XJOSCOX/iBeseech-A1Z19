@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.theme.LocalFeedbackColors
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -85,12 +86,13 @@ internal fun FoundationIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    iconSize: Dp = DesignTokens.iconSize,
 ) {
     IconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.sizeIn(minWidth = DesignTokens.touchTarget, minHeight = DesignTokens.touchTarget),
     ) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(DesignTokens.iconSize))
+        Icon(icon, contentDescription = description, modifier = Modifier.size(iconSize))
     }
 }

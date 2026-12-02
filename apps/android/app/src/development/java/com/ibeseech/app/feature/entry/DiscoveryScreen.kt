@@ -239,6 +239,7 @@ internal fun DiscoveryScreen(
     var detail by remember { mutableStateOf<DiscoveryProfile?>(null) }
     var drag by remember { mutableStateOf(0f) }
     val filters = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
+    val filterDraft = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
     val feedScroll = rememberScrollState()
     val detailScroll = rememberScrollState()
     val shown = detail ?: if (searchMode) null else page?.items?.getOrNull(cardIndex)
@@ -323,6 +324,19 @@ internal fun DiscoveryScreen(
         }
     }
 
+    fun openFilters() {
+        filterDraft.clear()
+        filterDraft.putAll(filters)
+        filterOpen = true
+    }
+
+    fun applyFilters(clear: Boolean = false) {
+        filters.clear()
+        if (!clear) filters.putAll(filterDraft)
+        filterOpen = false
+        scope.launch { load() }
+    }
+
     LaunchedEffect(sessionId, searchMode) { load() }
     LaunchedEffect(shown?.id, detail != null) {
         if (detail != null) {
@@ -331,7 +345,55 @@ internal fun DiscoveryScreen(
             feedScroll.scrollTo(0)
         }
     }
-    BackHandler(enabled = detail != null || searchMode) { if (detail != null) detail = null else onBack() }
+    val settingsOpen = filterOpen && !searchMode
+    BackHandler(enabled = settingsOpen || detail != null || searchMode) {
+        when {
+            settingsOpen -> filterOpen = false
+            detail != null -> detail = null
+            else -> onBack()
+        }
+    }
+    val availableFilters =
+        capabilities
+            ?.policy
+            ?.filters
+            .orEmpty()
+            .filter { it.enabled && capabilities?.tier in it.allowedTiers }
+    val filterFields: @Composable () -> Unit = {
+        availableFilters.forEach { spec ->
+            DiscoveryFilterEditor(
+                spec,
+                filterDraft[spec.filterId],
+                capabilities
+                    ?.policy
+                    ?.distance
+                    ?.bandsMiles
+                    .orEmpty(),
+                capabilities?.distanceUnit == "km",
+            ) { value ->
+                if (value == null) filterDraft.remove(spec.filterId) else filterDraft[spec.filterId] = value
+            }
+        }
+    }
+    if (settingsOpen) {
+        EntryPanel(
+            modifier = Modifier.testTag("discovery-settings"),
+            header = { EntryBackToolbar({ filterOpen = false }, "discovery-settings-back") },
+            showBackdrop = false,
+        ) {
+            Text(stringResource(R.string.discovery_filters), style = MaterialTheme.typography.headlineMedium)
+            FoundationTextButton(stringResource(R.string.discovery_search), {
+                filterOpen = false
+                onSearch()
+            }, Modifier.testTag("discovery-open-search"))
+            filterFields()
+            if (availableFilters.isNotEmpty()) {
+                PrimaryButton(stringResource(R.string.discovery_apply), { applyFilters() }, Modifier.fillMaxWidth())
+                FoundationTextButton(stringResource(R.string.discovery_clear_filters), { applyFilters(clear = true) })
+            }
+        }
+        return
+    }
     EntryPanel(
         modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards"),
         header = {
@@ -354,13 +416,14 @@ internal fun DiscoveryScreen(
                 )
                 if (detail == null) {
                     if (searchMode && capabilities != null) {
-                        FoundationTextButton(stringResource(R.string.discovery_filters), { filterOpen = true })
+                        FoundationTextButton(stringResource(R.string.discovery_filters), ::openFilters)
                     } else if (!searchMode) {
                         FoundationIconButton(
-                            painterResource(if (filterOpen) R.drawable.discovery_sliders_active else R.drawable.discovery_sliders_inactive),
+                            painterResource(R.drawable.discovery_sliders_inactive),
                             stringResource(R.string.discovery_filters),
-                            { filterOpen = true },
+                            ::openFilters,
                             Modifier.testTag("discovery-open-settings"),
+                            iconSize = DiscoveryStyle.settingsIconSize,
                         )
                     }
                 }
@@ -518,12 +581,6 @@ internal fun DiscoveryScreen(
         if (page?.items?.isEmpty() == true && !busy) Text(stringResource(R.string.discovery_empty))
     }
     if (filterOpen) {
-        val available =
-            capabilities
-                ?.policy
-                ?.filters
-                .orEmpty()
-                .filter { it.enabled && capabilities?.tier in it.allowedTiers }
         AlertDialog(
             onDismissRequest = { filterOpen = false },
             title = { Text(stringResource(R.string.discovery_filters)) },
@@ -532,45 +589,19 @@ internal fun DiscoveryScreen(
                     Modifier.heightIn(max = DiscoveryStyle.filterSheetMaxHeight).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
-                    if (!searchMode) {
-                        FoundationTextButton(stringResource(R.string.discovery_search), {
-                            filterOpen = false
-                            onSearch()
-                        }, Modifier.testTag("discovery-open-search"))
-                    }
-                    available.forEach { spec ->
-                        DiscoveryFilterEditor(
-                            spec,
-                            filters[spec.filterId],
-                            capabilities
-                                ?.policy
-                                ?.distance
-                                ?.bandsMiles
-                                .orEmpty(),
-                            capabilities?.distanceUnit == "km",
-                        ) { value ->
-                            if (value == null) filters.remove(spec.filterId) else filters[spec.filterId] = value
-                        }
-                    }
+                    filterFields()
                 }
             },
             confirmButton = {
-                if (available.isEmpty()) {
+                if (availableFilters.isEmpty()) {
                     TextButton(onClick = { filterOpen = false }) { Text(stringResource(R.string.discovery_done)) }
                 } else {
-                    TextButton(onClick = {
-                        filterOpen = false
-                        scope.launch { load() }
-                    }) { Text(stringResource(R.string.discovery_apply)) }
+                    TextButton(onClick = { applyFilters() }) { Text(stringResource(R.string.discovery_apply)) }
                 }
             },
             dismissButton = {
-                if (available.isNotEmpty()) {
-                    TextButton(onClick = {
-                        filters.clear()
-                        filterOpen = false
-                        scope.launch { load() }
-                    }) { Text("Clear") }
+                if (availableFilters.isNotEmpty()) {
+                    TextButton(onClick = { applyFilters(clear = true) }) { Text(stringResource(R.string.discovery_clear_filters)) }
                 }
             },
         )

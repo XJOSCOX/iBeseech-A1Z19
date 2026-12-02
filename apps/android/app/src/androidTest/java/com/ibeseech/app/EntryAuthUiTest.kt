@@ -573,6 +573,11 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Riley, 31").assertExists()
         compose.onNodeWithText("iBeseech").assertExists()
         tap("discovery-open-settings")
+        compose.onNodeWithTag("discovery-settings").assertExists()
+        compose.onNode(isDialog()).assertDoesNotExist()
+        tap("discovery-settings-back")
+        compose.onNodeWithText("Riley, 31").assertExists()
+        tap("discovery-open-settings")
         tap("discovery-open-search")
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-search") }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()

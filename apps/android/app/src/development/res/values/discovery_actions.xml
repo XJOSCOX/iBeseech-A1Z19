@@ -2,4 +2,5 @@
     <string name="discovery_brand_name" translatable="false">iBeseech</string>
     <string name="discovery_view_profile">View profile</string>
     <string name="discovery_photo_unavailable">Photo unavailable</string>
+    <string name="discovery_clear_filters">Clear filters</string>
 </resources>

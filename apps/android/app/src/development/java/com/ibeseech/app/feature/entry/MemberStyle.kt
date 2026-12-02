@@ -25,6 +25,7 @@ internal object MemberNavigationStyle {
 
 internal object DiscoveryStyle {
     val contentGap = 12.dp
+    val settingsIconSize = 30.dp
     val cardElevation = 2.dp
     val filterSheetMaxHeight = 520.dp
     val savedFiltersSheetMaxHeight = 480.dp

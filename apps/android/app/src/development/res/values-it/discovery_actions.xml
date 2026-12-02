@@ -1,4 +1,5 @@
 <resources>
     <string name="discovery_view_profile">Vedi profilo</string>
     <string name="discovery_photo_unavailable">Foto non disponibile</string>
+    <string name="discovery_clear_filters">Azzera filtri</string>
 </resources>
