@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Checkbox, Select, TextInput } from '@/components/ui/controls';
 import {
@@ -157,7 +158,7 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
             </p>
             <p>
               {saved
-                ? `Saved draft Â· generation ${saved.generation}`
+                ? `Saved draft (generation ${saved.generation})`
                 : 'No saved draft'}
             </p>
           </div>
@@ -475,7 +476,7 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                       })
                     }
                   >
-                    â†‘
+                    <ArrowUp size={16} aria-hidden="true" />
                   </Button>
                   <Button
                     variant="secondary"
@@ -495,7 +496,7 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
                       })
                     }
                   >
-                    â†“
+                    <ArrowDown size={16} aria-hidden="true" />
                   </Button>
                 </div>
               </li>

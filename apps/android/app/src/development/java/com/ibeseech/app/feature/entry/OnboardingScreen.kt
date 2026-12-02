@@ -584,7 +584,7 @@ internal fun OnboardingChoiceChip(
             ),
         leadingIcon = {
             Box(Modifier.size(DesignTokens.iconSize), contentAlignment = Alignment.Center) {
-                if (selected) Text("âœ“", Modifier.clearAndSetSemantics {})
+                if (selected) Text("\u2713", Modifier.clearAndSetSemantics {})
             }
         },
         label = { Text(label) },

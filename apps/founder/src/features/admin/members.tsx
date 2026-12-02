@@ -178,7 +178,7 @@ export function MemberAdministration({ founder }: { founder: boolean }) {
             empty="No authorized history available."
             columns={[
               { label: 'Action', cell: (row) => str(row.action) },
-              { label: 'Actor', cell: (row) => str(row.actor) || 'â€”' },
+              { label: 'Actor', cell: (row) => str(row.actor) || '\u2014' },
               { label: 'Outcome', cell: (row) => str(row.outcome) },
               { label: 'Date', cell: (row) => when(row.at) },
             ]}
