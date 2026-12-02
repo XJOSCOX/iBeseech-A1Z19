@@ -549,8 +549,15 @@ function Workspace({
 
   return (
     <div className="onboarding-admin">
-      <section className="admin-surface">
-        <h2>Published revision {state.revision}</h2>
+      <section className="admin-surface admin-directory">
+        <div className="admin-card-heading">
+          <h2 className="admin-card-title">
+            Published revision {state.revision}
+          </h2>
+          <Button variant="secondary" disabled={busy} onClick={reload}>
+            Reload
+          </Button>
+        </div>
         <p>
           {draft
             ? `Draft ${draft.generation} is based on revision ${draft.base_revision}.`
@@ -562,14 +569,27 @@ function Workspace({
             before publishing.
           </p>
         )}
-        <Button variant="secondary" disabled={busy} onClick={reload}>
-          Reload
-        </Button>
       </section>
+      <nav
+        className="onboarding-section-links"
+        aria-label="Onboarding sections"
+      >
+        <a href="#onboarding-questions">Questions</a>
+        <a href="#onboarding-media">Photos and video</a>
+        <a href="#onboarding-radius">Dating radius</a>
+        <a href="#onboarding-publish">Preview and publish</a>
+        <a href="#onboarding-history">Publication history</a>
+      </nav>
       <fieldset className="onboarding-editor" disabled={busy || !state.canEdit}>
         <legend className="sr-only">Onboarding configuration draft</legend>
-        <section className="admin-surface">
-          <h2>Questions and prompts</h2>
+        <section className="admin-surface admin-directory">
+          <h2
+            id="onboarding-questions"
+            className="admin-card-title"
+            tabIndex={-1}
+          >
+            Questions and prompts
+          </h2>
           {settings.fields.map((field, index) => {
             if (preferenceFields.has(field.key)) return null;
             const original = state.supported.fields.find(
@@ -605,8 +625,10 @@ function Workspace({
             );
           })}
         </section>
-        <section className="admin-surface">
-          <h2>Photos and video</h2>
+        <section className="admin-surface admin-directory">
+          <h2 id="onboarding-media" className="admin-card-title" tabIndex={-1}>
+            Photos and video
+          </h2>
           <div className="onboarding-settings-grid">
             <PolicyNumbers
               labels={mediaControls}
@@ -639,8 +661,10 @@ function Workspace({
             </label>
           </div>
         </section>
-        <section className="admin-surface">
-          <h2>Dating radius</h2>
+        <section className="admin-surface admin-directory">
+          <h2 id="onboarding-radius" className="admin-card-title" tabIndex={-1}>
+            Dating radius
+          </h2>
           <div className="onboarding-settings-grid">
             <PolicyNumbers
               labels={radiusControls}
@@ -655,8 +679,10 @@ function Workspace({
           </div>
         </section>
       </fieldset>
-      <section className="admin-surface">
-        <h2>Preview and publish</h2>
+      <section className="admin-surface admin-directory">
+        <h2 id="onboarding-publish" className="admin-card-title" tabIndex={-1}>
+          Preview and publish
+        </h2>
         <div className="admin-actions">
           <Button
             variant="secondary"
@@ -770,8 +796,10 @@ function Workspace({
           </>
         )}
       </section>
-      <section className="admin-surface">
-        <h2>Publication history</h2>
+      <section className="admin-surface admin-directory">
+        <h2 id="onboarding-history" className="admin-card-title" tabIndex={-1}>
+          Publication history
+        </h2>
         <Status result={history}>
           <ol className="onboarding-history">
             {versions.map((version) => (

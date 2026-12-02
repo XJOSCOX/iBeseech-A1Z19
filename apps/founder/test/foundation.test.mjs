@@ -21,6 +21,7 @@ test('navigation exposes only permitted implemented destinations', () => {
     visibleNavigation([
       'members',
       'account',
+      'settings',
       'verification',
       'events',
       'moderation',

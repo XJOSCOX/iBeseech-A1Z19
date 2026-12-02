@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { Button, TextInput } from '@/components/ui/controls';
 import { staffMfaRenewed, staffRequest } from './client';
 import { StaffSignOut } from './session-controls';
 
@@ -111,8 +112,7 @@ export function StaffAccountPanel({
   }
 
   return (
-    <section className="staff-controls">
-      <h1>Account and security</h1>
+    <>
       {available === undefined && (
         <p role="status">Loading account settings.</p>
       )}
@@ -131,98 +131,121 @@ export function StaffAccountPanel({
                 : 'Sign in with your authenticator again before changing your profile, password, or sessions.'}
             </p>
           )}
-          <form
-            key={contact?.name ?? 'profile'}
-            onSubmit={(event) => void post(event, 'profile.save')}
+          <div className="staff-account-forms">
+            <form
+              className="admin-surface admin-directory staff-account-form"
+              key={contact?.name ?? 'profile'}
+              onSubmit={(event) => void post(event, 'profile.save')}
+            >
+              <h2 className="admin-card-title">Staff profile</h2>
+              <label>
+                Full name
+                <TextInput
+                  name="name"
+                  defaultValue={contact?.name}
+                  autoComplete="name"
+                  maxLength={100}
+                  required
+                />
+              </label>
+              <label>
+                Staff email
+                <TextInput
+                  name="email"
+                  type="email"
+                  defaultValue={contact?.email}
+                  readOnly={Boolean(contact?.email)}
+                  autoComplete="username"
+                  required
+                />
+              </label>
+              <Button type="submit" disabled={busy || !recent}>
+                Save profile
+              </Button>
+            </form>
+            <form
+              className="admin-surface admin-directory staff-account-form"
+              onSubmit={(event) => void post(event, 'password.change')}
+            >
+              <h2 className="admin-card-title">Change password</h2>
+              <p>Changing your password signs you out on every device.</p>
+              <label>
+                Current password
+                <TextInput
+                  name="current"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+              <label>
+                New password
+                <TextInput
+                  name="next"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={15}
+                  required
+                />
+              </label>
+              <label>
+                Confirm new password
+                <TextInput
+                  name="confirmation"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={15}
+                  required
+                />
+              </label>
+              <Button type="submit" disabled={busy || !recent}>
+                Change password
+              </Button>
+            </form>
+          </div>
+          <section
+            className="admin-surface admin-directory"
+            aria-labelledby="active-sessions"
           >
-            <h2>Staff profile</h2>
-            <label>
-              Full name
-              <input
-                name="name"
-                defaultValue={contact?.name}
-                autoComplete="name"
-                maxLength={100}
-                required
-              />
-            </label>
-            <label>
-              Staff email
-              <input
-                name="email"
-                type="email"
-                defaultValue={contact?.email}
-                readOnly={Boolean(contact?.email)}
-                autoComplete="username"
-                required
-              />
-            </label>
-            <button disabled={busy || !recent}>Save profile</button>
-          </form>
-          <form onSubmit={(event) => void post(event, 'password.change')}>
-            <h2>Change password</h2>
-            <p>Changing your password signs you out on every device.</p>
-            <label>
-              Current password
-              <input
-                name="current"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
-            </label>
-            <label>
-              New password
-              <input
-                name="next"
-                type="password"
-                autoComplete="new-password"
-                minLength={15}
-                required
-              />
-            </label>
-            <label>
-              Confirm new password
-              <input
-                name="confirmation"
-                type="password"
-                autoComplete="new-password"
-                minLength={15}
-                required
-              />
-            </label>
-            <button disabled={busy || !recent}>Change password</button>
-          </form>
-          <section aria-label="Active sessions">
-            <h2>Active sessions</h2>
-            <StaffSignOut all />
-            <ul>
+            <div className="admin-card-heading">
+              <h2 id="active-sessions" className="admin-card-title">
+                Active sessions
+              </h2>
+              <StaffSignOut all />
+            </div>
+            <ul className="staff-account-sessions">
               {sessions.map((session) => (
-                <li key={session.id}>
-                  <p>
-                    {session.current ? 'This session' : 'Staff session'} ·
-                    Signed in {new Date(session.createdAt).toLocaleString()}
-                  </p>
-                  <p>
-                    Last active{' '}
-                    {new Date(session.lastActivity).toLocaleString()} · Expires{' '}
-                    {new Date(session.expiresAt).toLocaleString()}
-                  </p>
-                  <button
-                    type="button"
+                <li className="admin-record-details" key={session.id}>
+                  <h3>{session.current ? 'This session' : 'Staff session'}</h3>
+                  <dl className="admin-metrics">
+                    <div>
+                      <dt>Signed in</dt>
+                      <dd>{new Date(session.createdAt).toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>Last active</dt>
+                      <dd>{new Date(session.lastActivity).toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>Expires</dt>
+                      <dd>{new Date(session.expiresAt).toLocaleString()}</dd>
+                    </div>
+                  </dl>
+                  <Button
+                    variant="secondary"
                     disabled={busy || !recent}
                     onClick={() => void revoke(session)}
                   >
                     {session.current
                       ? 'Sign out of this session'
                       : 'Revoke session'}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
           </section>
         </>
       )}
-    </section>
+    </>
   );
 }

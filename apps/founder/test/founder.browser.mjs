@@ -160,10 +160,14 @@ export async function verifyFounderShell(
       assert.equal(await mode(), 'light');
       await theme.click();
       assert.equal(await mode(), 'dark');
-      await page
-        .getByRole('navigation', { name: 'Administration Center navigation' })
-        .getByRole('link', { name: 'Appearance' })
-        .click();
+      assert.equal(
+        await page
+          .getByRole('navigation', { name: 'Administration Center navigation' })
+          .getByRole('link', { name: 'Appearance' })
+          .count(),
+        0,
+      );
+      await page.goto(origin + '/settings');
       const appearance = page
         .getByRole('main')
         .getByRole('combobox', { name: 'Appearance' });
@@ -227,10 +231,7 @@ export async function verifyFounderShell(
     'appearance settings contain a working theme control without sample controls',
     async (t) => {
       const { page, errors } = await open(t);
-      const nav = page.getByRole('navigation', {
-        name: 'Administration Center navigation',
-      });
-      await nav.getByRole('link', { name: 'Appearance' }).click();
+      await page.goto(origin + '/settings');
       const main = page.getByRole('main');
       await main
         .getByRole('heading', { name: 'Appearance', exact: true })

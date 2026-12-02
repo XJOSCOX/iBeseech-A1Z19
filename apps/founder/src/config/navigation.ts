@@ -44,7 +44,8 @@ export const navigation = [
   {
     slug: 'packages',
     label: 'Roles and permissions',
-    description: 'Access packages, versions, and approvals.',
+    description:
+      'Review access packages, the permissions they contain, and the staff assignments they govern.',
     icon: Layers,
     group: 'Governance',
   },
@@ -94,16 +95,7 @@ export const navigation = [
 ] as const;
 
 export function visibleNavigation(areas: readonly string[]) {
-  return navigation.filter(({ slug }) => areas.includes(slug));
-}
-
-const sectionIntros = new Set([
-  'members',
-  'staff',
-  'invitations',
-  'system-status',
-]);
-
-export function hasSectionIntro(section: string) {
-  return sectionIntros.has(section);
+  return navigation.filter(
+    ({ slug }) => slug !== 'settings' && areas.includes(slug),
+  );
 }

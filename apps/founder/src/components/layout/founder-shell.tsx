@@ -2,14 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  ChevronRight,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from 'lucide-react';
+import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { hasSectionIntro, visibleNavigation } from '@/config/navigation';
+import { visibleNavigation } from '@/config/navigation';
 import { sidebarStorageKey } from '@/config/appearance';
 import { text } from '@/config/copy';
 import { staffRequest } from '@/features/access/client';
@@ -84,9 +79,6 @@ export function FounderShell({
   mfaRemainingMs?: number | undefined;
 }) {
   const path = usePathname();
-  const current = visibleNavigation(areas).find(
-    ({ slug }) => '/' + slug === path,
-  );
   const [collapsed, setCollapsed] = useState(false);
   const [locked, setLocked] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
@@ -268,15 +260,6 @@ export function FounderShell({
       <main id="main-content" tabIndex={-1} className="shell-main">
         {mfaRemainingMs !== undefined && (
           <MfaRenewal remainingMs={mfaRemainingMs} />
-        )}
-        {current?.slug && !hasSectionIntro(current.slug) && (
-          <nav aria-label={text.shell.breadcrumb} className="breadcrumb">
-            <Link href="/" prefetch={false}>
-              {text.overview.title}
-            </Link>
-            <ChevronRight aria-hidden="true" />
-            <span aria-current="page">{current.label}</span>
-          </nav>
         )}
         {children}
       </main>

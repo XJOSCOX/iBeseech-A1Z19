@@ -11,7 +11,6 @@ export const text = {
     open: 'Open navigation',
     collapse: 'Collapse sidebar',
     expand: 'Expand sidebar',
-    breadcrumb: 'Breadcrumb',
     appearance: 'Appearance',
   },
   theme: { light: 'Light', dark: 'Dark', system: 'System' },

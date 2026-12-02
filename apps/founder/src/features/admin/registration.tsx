@@ -8,6 +8,7 @@ import {
   items,
   obj,
   pageSize,
+  RecordStatus,
   Status,
   str,
   Table,
@@ -167,9 +168,14 @@ export function RegistrationAdministration() {
   const rows = items(records?.rows);
   const reload = () => setRevision((current) => current + 1);
   return (
-    <div className="admin-surface">
-      <h2>Registration policy</h2>
-      <Status result={status}>
+    <Status result={status}>
+      <section
+        className="admin-surface admin-directory"
+        aria-labelledby="registration-policy"
+      >
+        <h2 id="registration-policy" className="admin-card-title">
+          Registration policy
+        </h2>
         <dl className="admin-metrics">
           <div>
             <dt>Environment ceiling</dt>
@@ -208,16 +214,40 @@ export function RegistrationAdministration() {
             </div>
           )}
         </dl>
+      </section>
+      <section
+        className="admin-surface admin-directory"
+        aria-labelledby="registration-capacity"
+      >
+        <h2 id="registration-capacity" className="admin-card-title">
+          Member capacity
+        </h2>
         <Capacity data={status ?? {}} />
-        {status?.canManage === true &&
-          typeof status.environmentMaximum === 'number' && (
+      </section>
+      {status?.canManage === true &&
+        typeof status.environmentMaximum === 'number' && (
+          <section
+            className="admin-surface admin-directory"
+            aria-labelledby="registration-proposal"
+          >
+            <h2 id="registration-proposal" className="admin-card-title">
+              Propose a change
+            </h2>
             <ProposedChange
               key={str(policy.revision)}
               maximum={status.environmentMaximum}
               revision={str(policy.revision)}
               onSaved={reload}
             />
-          )}
+          </section>
+        )}
+      <section
+        className="admin-surface admin-directory"
+        aria-labelledby="registration-history"
+      >
+        <h2 id="registration-history" className="admin-card-title">
+          Policy changes
+        </h2>
         <div className="admin-actions">
           <Button
             variant="secondary"
@@ -243,6 +273,7 @@ export function RegistrationAdministration() {
         <Status result={records}>
           {tab === 'proposals' ? (
             <Table
+              responsive
               data={rows.slice(0, pageSize)}
               empty="No policy proposals."
               columns={[
@@ -256,7 +287,10 @@ export function RegistrationAdministration() {
                   cell: (row) => (row.enabled ? 'Enabled' : 'Disabled'),
                 },
                 { label: 'Projected slots', cell: (row) => number(row.slots) },
-                { label: 'Status', cell: (row) => str(row.status) },
+                {
+                  label: 'Status',
+                  cell: (row) => <RecordStatus value={row.status} />,
+                },
                 {
                   label: 'Action',
                   cell: (row) =>
@@ -294,6 +328,7 @@ export function RegistrationAdministration() {
             />
           ) : (
             <Table
+              responsive
               data={rows.slice(0, pageSize)}
               empty="No published policy changes."
               columns={[
@@ -337,7 +372,7 @@ export function RegistrationAdministration() {
             </div>
           )}
         </Status>
-      </Status>
-    </div>
+      </section>
+    </Status>
   );
 }

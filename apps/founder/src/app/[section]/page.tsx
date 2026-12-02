@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { hasSectionIntro, navigation } from '@/config/navigation';
+import { navigation } from '@/config/navigation';
 import { Preferences } from '@/features/settings/preferences';
 import { FounderShell } from '@/components/layout/founder-shell';
 import { founderConfig } from '@/config/founder';
@@ -52,11 +52,7 @@ export default async function SectionPage({ params }: SectionProps) {
       }
     >
       <section aria-labelledby="section-title">
-        <header
-          className={
-            hasSectionIntro(section) ? 'overview-intro' : 'page-heading'
-          }
-        >
+        <header className="overview-intro">
           <h1 id="section-title">{destination.label}</h1>
           <p>{destination.description}</p>
         </header>

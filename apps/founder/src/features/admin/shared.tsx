@@ -111,7 +111,12 @@ export function Filters({
     onSearch(str(data.get('query')), str(data.get('status')));
   }
   return (
-    <form className="admin-tools" onSubmit={submit}>
+    <form
+      className={
+        statuses.length ? 'admin-tools' : 'admin-tools admin-search-only'
+      }
+      onSubmit={submit}
+    >
       <label>
         {label}
         <TextInput name="query" maxLength={120} defaultValue={query} />
@@ -198,6 +203,7 @@ export function ListView({
   columns,
   empty,
   heading,
+  action,
 }: {
   result: StaffResponse | undefined;
   label: string;
@@ -206,13 +212,22 @@ export function ListView({
   columns: { label: string; cell: (row: Row) => ReactNode }[];
   empty: string;
   heading?: string;
+  action?: ReactNode;
 }) {
   const rows = items(result?.rows);
   return (
     <div
       className={heading ? 'admin-surface admin-directory' : 'admin-surface'}
     >
-      {heading && <h2 className="admin-card-title">{heading}</h2>}
+      {heading &&
+        (action ? (
+          <div className="admin-card-heading">
+            <h2 className="admin-card-title">{heading}</h2>
+            {action}
+          </div>
+        ) : (
+          <h2 className="admin-card-title">{heading}</h2>
+        ))}
       <Filters
         label={label}
         statuses={statuses}
@@ -256,11 +271,13 @@ export function RecordStatus({ value }: { value: unknown }) {
   const label = status.replaceAll('_', ' ');
   const tone =
     status === 'active' ||
+    status === 'published' ||
     status === 'accepted' ||
     status === 'eligible' ||
     status === 'complete'
       ? 'success'
       : status === 'pending' ||
+          status === 'approved_draft' ||
           status === 'pending_deletion' ||
           status === 'expired' ||
           status === 'in_progress'

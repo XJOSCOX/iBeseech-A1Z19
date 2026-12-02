@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { URL } from 'node:url';
 
 export async function verifyStaffAdministration(
   t,
@@ -297,13 +298,65 @@ export async function verifyAdminScreens(page, origin) {
   );
   await page.setViewportSize(viewport);
   await page.goto(origin + '/packages');
-  await page.getByRole('button', { name: 'Auditor', exact: true }).click();
+  await page.getByRole('heading', { name: 'Access packages' }).waitFor();
+  await page.setViewportSize({ width: 320, height: 780 });
+  const packageSearch = page.getByLabel('Search packages', { exact: true });
+  await packageSearch.fill('auditor');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const auditor = page.getByRole('button', { name: 'Auditor', exact: true });
+  await auditor.click();
   await page
     .getByRole('heading', { name: 'Version history', exact: true })
     .waitFor();
+  await page.getByRole('heading', { name: 'Assignment history' }).waitFor();
+  assert.equal(await page.locator(':focus').textContent(), 'Auditor');
+  assert.ok(
+    await page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth <=
+        globalThis.window.innerWidth,
+    ),
+  );
+  await page.getByRole('button', { name: 'Back to access packages' }).click();
+  assert.equal(await packageSearch.inputValue(), 'auditor');
+  assert.equal(await page.locator(':focus').textContent(), 'Auditor');
+  await page.setViewportSize(viewport);
   await page.goto(origin + '/audit-logs');
+  await page.getByRole('heading', { name: 'Audit events' }).waitFor();
   await page
     .getByRole('button', { name: 'Verify audit integrity', exact: true })
     .click();
   await page.getByText('Audit chain verified.', { exact: true }).waitFor();
+
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const [path, title, panel] of [
+    ['/audit-logs', 'Audit history', 'Audit events'],
+    ['/configuration', 'Registration settings', 'Member capacity'],
+    ['/onboarding', 'Onboarding', 'Questions and prompts'],
+    ['/account', 'Account and security', 'Active sessions'],
+    ['/settings', 'Appearance', 'Display preferences'],
+  ]) {
+    await page.goto(origin + path);
+    await page
+      .locator('.overview-intro')
+      .getByRole('heading', { name: title })
+      .waitFor();
+    await page.getByRole('heading', { name: panel, exact: true }).waitFor();
+    if (path === '/onboarding') {
+      await page
+        .getByRole('navigation', { name: 'Onboarding sections' })
+        .getByRole('link', { name: 'Dating radius' })
+        .click();
+      assert.equal(new URL(page.url()).hash, '#onboarding-radius');
+    }
+    assert.ok(
+      await page.evaluate(
+        () =>
+          globalThis.document.documentElement.scrollWidth <=
+          globalThis.window.innerWidth,
+      ),
+      path + ' fits a 320 px viewport',
+    );
+  }
+  await page.setViewportSize(viewport);
 }
