@@ -195,6 +195,7 @@ internal fun DiscoveryPortrait(
     ) {
         val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
         val halfWidth = maxWidth / 2
+        val halfHeight = height / 2
         Surface(
             Modifier
                 .fillMaxWidth()
@@ -204,6 +205,11 @@ internal fun DiscoveryPortrait(
                     translationY = offset.y
                     val tiltFraction = (offset.x / halfWidth.toPx().coerceAtLeast(1f)).coerceIn(-1f, 1f)
                     rotationZ = tiltFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
+                    if (preview == DiscoveryReaction.SuperLike) {
+                        val pitchFraction = (offset.y / halfHeight.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f)
+                        cameraDistance = size.height * 2f
+                        rotationX = -pitchFraction * DiscoveryStyle.PORTRAIT_MAX_TILT_DEGREES
+                    }
                 },
             shape = DesignTokens.shapes.large,
             color = DiscoveryStyle.portraitInk,
@@ -218,7 +224,7 @@ internal fun DiscoveryPortrait(
         }
         val shownProgress = if (committed != null) settledProgress else progress
         (committed ?: preview)?.let { reaction ->
-            if (shownProgress > 0f && (reaction != DiscoveryReaction.SuperLike || shownProgress == 1f)) {
+            if (shownProgress > 0f) {
                 Box(Modifier.matchParentSize().clipToBounds(), contentAlignment = Alignment.Center) {
                     DiscoveryReactionFeedback(
                         reaction,
@@ -230,7 +236,9 @@ internal fun DiscoveryPortrait(
                                     DiscoveryReaction.NotLike -> remaining
                                     DiscoveryReaction.SuperLike -> 0f
                                 }
-                            if (reaction == DiscoveryReaction.SuperLike) translationY = offset.y
+                            if (reaction == DiscoveryReaction.SuperLike) {
+                                translationY = -halfHeight.toPx() * (1f - shownProgress)
+                            }
                             alpha = shownProgress
                         },
                     )

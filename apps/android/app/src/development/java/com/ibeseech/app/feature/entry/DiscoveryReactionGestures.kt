@@ -26,7 +26,6 @@ internal fun Modifier.discoveryReactionGestures(
     pointerInput(memberId, enabled) {
         if (!enabled) return@pointerInput
         val threshold = DiscoveryStyle.portraitSwipeThreshold.toPx()
-        val horizontalTravel = size.width / 2f
         val touchSlop = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
@@ -58,7 +57,7 @@ internal fun Modifier.discoveryReactionGestures(
                             DiscoveryReaction.Like -> delta.x
                             DiscoveryReaction.SuperLike -> delta.y
                         }
-                    val iconTravel = if (reaction == DiscoveryReaction.SuperLike) threshold else horizontalTravel
+                    val iconTravel = if (reaction == DiscoveryReaction.SuperLike) size.height / 2f else size.width / 2f
                     val progress = ((distance - touchSlop) / (iconTravel - touchSlop).coerceAtLeast(1f)).coerceIn(0f, 1f)
                     onDrag(reaction, delta, progress)
                 }

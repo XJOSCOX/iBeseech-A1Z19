@@ -702,40 +702,45 @@ class EntryAuthUiTest {
 
         fun dragPortrait(
             label: String,
-            direction: Float,
+            direction: Offset,
         ) {
             val feedback = compose.onNodeWithContentDescription(label)
             val cover = compose.onNodeWithTag("discovery-portrait-photo")
+            val vertical = direction.y != 0f
             compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
             portrait.performScrollTo().performTouchInput {
-                val start = center - Offset(width * direction * 0.32f, 0f)
+                val axis = Offset(width * direction.x, height * direction.y)
+                val start = center - axis * 0.32f
                 down(start)
-                if (direction != 0f) {
-                    moveTo(start + Offset(width * direction * 0.25f, 0f))
-                } else {
-                    moveTo(start + Offset(0f, height * 0.35f))
-                }
+                moveTo(start + axis * 0.25f)
             }
             feedback.assertExists()
-            if (direction != 0f) {
-                val initialBounds = feedback.fetchSemanticsNode().boundsInRoot
-                portrait.performTouchInput {
-                    moveTo(center + Offset(width * direction * 0.23f, 0f))
-                }
-                val finalBounds = feedback.fetchSemanticsNode().boundsInRoot
-                val portraitBounds = portrait.fetchSemanticsNode().boundsInRoot
-                assertTrue((finalBounds.center.x - initialBounds.center.x) * direction > 0f)
-                assertEquals(portraitBounds.center.x, finalBounds.center.x, 1f)
-                val middleCover = cover.fetchSemanticsNode().boundsInRoot
-                portrait.performTouchInput {
-                    moveTo(center + Offset(width * direction * 0.38f, 0f))
-                }
-                val farCover = cover.fetchSemanticsNode().boundsInRoot
-                val stoppedIcon = feedback.fetchSemanticsNode().boundsInRoot
-                val coverTravel = if (direction > 0f) farCover.left - middleCover.left else middleCover.right - farCover.right
-                assertTrue(coverTravel > portraitBounds.width * 0.1f)
-                assertEquals(portraitBounds.center.x, stoppedIcon.center.x, 1f)
+            val initialBounds = feedback.fetchSemanticsNode().boundsInRoot
+            portrait.performTouchInput {
+                moveTo(center + Offset(width * direction.x, height * direction.y) * 0.23f)
             }
+            val centeredIcon = feedback.fetchSemanticsNode().boundsInRoot
+            val portraitBounds = portrait.fetchSemanticsNode().boundsInRoot
+            val iconTravel = centeredIcon.center - initialBounds.center
+            assertTrue(if (vertical) iconTravel.y > 0f else iconTravel.x * direction.x > 0f)
+            assertEquals(portraitBounds.center.x, centeredIcon.center.x, 1f)
+            assertEquals(portraitBounds.center.y, centeredIcon.center.y, 1f)
+            val middleCover = cover.fetchSemanticsNode().boundsInRoot
+            portrait.performTouchInput {
+                moveTo(center + Offset(width * direction.x, height * direction.y) * 0.38f)
+            }
+            val farCover = cover.fetchSemanticsNode().boundsInRoot
+            val stoppedIcon = feedback.fetchSemanticsNode().boundsInRoot
+            val coverTravel =
+                when {
+                    vertical -> farCover.top - middleCover.top
+                    direction.x > 0f -> farCover.left - middleCover.left
+                    else -> middleCover.right - farCover.right
+                }
+            val extent = if (vertical) portraitBounds.height else portraitBounds.width
+            assertTrue(coverTravel > extent * 0.1f)
+            assertEquals(portraitBounds.center.x, stoppedIcon.center.x, 1f)
+            assertEquals(portraitBounds.center.y, stoppedIcon.center.y, 1f)
             compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
             portrait.performTouchInput { up() }
         }
@@ -745,7 +750,7 @@ class EntryAuthUiTest {
             up()
         }
         compose.onNodeWithText("Sam, 29").assertExists()
-        dragPortrait("Not like", -1f)
+        dragPortrait("Not like", Offset(-1f, 0f))
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Riley, 31").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Riley, 31").assertExists()
         compose.onNodeWithText("Essentials").assertDoesNotExist()
@@ -790,12 +795,12 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Riley, 31").assertExists()
         assertEquals(2, discoveryCapabilityReads.get())
         assertEquals(2, discoveryFeedReads.get())
-        dragPortrait("Like", 1f)
+        dragPortrait("Like", Offset(1f, 0f))
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Avery, 32").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Avery, 32").assertExists()
         compose.onNodeWithContentDescription("Photo and identity verified").assertExists()
         compose.onNodeWithText("Photo Verified").assertDoesNotExist()
-        dragPortrait("Super Like", 0f)
+        dragPortrait("Super Like", Offset(0f, 1f))
         compose.waitUntil(10_000) {
             compose.onAllNodesWithText("Avery, 32").fetchSemanticsNodes().isNotEmpty() && discoveryFeedReads.get() == 2
         }
