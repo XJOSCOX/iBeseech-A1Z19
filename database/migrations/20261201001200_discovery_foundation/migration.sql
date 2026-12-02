@@ -1,0 +1,165 @@
+BEGIN;
+
+DO $owner$
+BEGIN
+  IF current_user <> 'ibeseech_migrator' OR EXISTS (
+    SELECT FROM pg_roles WHERE rolname=current_user AND (rolsuper OR rolbypassrls)
+  ) THEN RAISE EXCEPTION 'Discovery foundation requires the dedicated migrator' USING ERRCODE='42501'; END IF;
+END
+$owner$;
+
+CREATE TABLE ibeseech.discovery_policy_versions (
+  revision integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+  settings jsonb NOT NULL CHECK (jsonb_typeof(settings)='object'),
+  previous_revision integer REFERENCES ibeseech.discovery_policy_versions(revision),
+  restored_from integer REFERENCES ibeseech.discovery_policy_versions(revision),
+  published_by uuid REFERENCES ibeseech.authorization_staff(id),
+  reason text NOT NULL CHECK (char_length(reason) BETWEEN 1 AND 200),
+  published_at timestamptz NOT NULL DEFAULT statement_timestamp()
+);
+CREATE TABLE ibeseech.discovery_policy_head (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  revision integer NOT NULL REFERENCES ibeseech.discovery_policy_versions(revision)
+);
+CREATE TABLE ibeseech.discovery_policy_draft (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+  generation integer NOT NULL CHECK (generation>0),
+  base_revision integer NOT NULL REFERENCES ibeseech.discovery_policy_versions(revision),
+  settings jsonb NOT NULL CHECK (jsonb_typeof(settings)='object'),
+  changed_by uuid NOT NULL REFERENCES ibeseech.authorization_staff(id)
+);
+
+-- A durable evidence interface. Development attestations are scoped to their
+-- environment and cannot satisfy Production verification or create a public badge.
+CREATE TABLE ibeseech.discovery_verification_evidence (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  account_id uuid NOT NULL REFERENCES ibeseech.accounts(id) ON DELETE RESTRICT,
+  environment text NOT NULL CHECK (environment IN ('local','development','staging','production')),
+  level text NOT NULL CHECK (level IN ('photo','identity')),
+  issuer text NOT NULL CHECK (issuer IN ('development_attestation','p12')),
+  issued_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  expires_at timestamptz NOT NULL CHECK (isfinite(expires_at)),
+  revoked_at timestamptz,
+  CHECK (expires_at>issued_at AND (revoked_at IS NULL OR revoked_at>=issued_at)),
+  CHECK (issuer<>'development_attestation' OR environment IN ('local','development'))
+);
+CREATE INDEX discovery_verification_active_idx ON ibeseech.discovery_verification_evidence
+  (account_id,environment,level,expires_at) WHERE revoked_at IS NULL;
+
+CREATE TABLE ibeseech.discovery_entitlement_evidence (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  account_id uuid NOT NULL REFERENCES ibeseech.accounts(id) ON DELETE RESTRICT,
+  environment text NOT NULL CHECK (environment IN ('local','development','staging','production')),
+  tier text NOT NULL CHECK (tier IN ('free','gold','platinum')),
+  issuer text NOT NULL CHECK (issuer IN ('development_attestation','subscription')),
+  issued_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  expires_at timestamptz NOT NULL CHECK (isfinite(expires_at)),
+  revoked_at timestamptz,
+  CHECK (expires_at>issued_at AND (revoked_at IS NULL OR revoked_at>=issued_at)),
+  CHECK (issuer<>'development_attestation' OR environment IN ('local','development'))
+);
+CREATE INDEX discovery_entitlement_active_idx ON ibeseech.discovery_entitlement_evidence
+  (account_id,environment,expires_at) WHERE revoked_at IS NULL;
+
+CREATE TABLE ibeseech.discovery_exposure (
+  viewer_id uuid NOT NULL REFERENCES ibeseech.accounts(id) ON DELETE RESTRICT,
+  subject_id uuid NOT NULL REFERENCES ibeseech.accounts(id) ON DELETE RESTRICT,
+  shown_at timestamptz NOT NULL DEFAULT statement_timestamp(),
+  PRIMARY KEY (viewer_id,subject_id),
+  CHECK (viewer_id<>subject_id)
+);
+CREATE INDEX discovery_exposure_subject_time_idx ON ibeseech.discovery_exposure(subject_id,shown_at);
+
+DO $access$
+DECLARE relation text;
+BEGIN
+  FOREACH relation IN ARRAY ARRAY['discovery_policy_versions','discovery_policy_head',
+    'discovery_policy_draft','discovery_verification_evidence',
+    'discovery_entitlement_evidence','discovery_exposure'] LOOP
+    EXECUTE format('ALTER TABLE ibeseech.%I ENABLE ROW LEVEL SECURITY',relation);
+    EXECUTE format('ALTER TABLE ibeseech.%I FORCE ROW LEVEL SECURITY',relation);
+    EXECUTE format('REVOKE ALL ON ibeseech.%I FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime',relation);
+    EXECUTE format('CREATE POLICY discovery_owner ON ibeseech.%I TO ibeseech_migrator USING (true) WITH CHECK (true)',relation);
+  END LOOP;
+END
+$access$;
+
+WITH baseline AS (
+  INSERT INTO ibeseech.discovery_policy_versions(settings,reason) VALUES (
+    '{"algorithmVersion":1,"ranking":{"distance":40,"intentions":25,"interests":20,"lifestyle":10,"fairExposure":5},"distanceBandsMiles":[5,10,25,50,100,200],"filters":{"free":["age","distance","datingCategory","relationshipIntentions","relationshipStructure","children","religion","languages","identityVerified","smoking","drinking","cannabis","hasBiography","minimumPhotos"],"gold":["height","education","occupation","fitness","pets","diet","zodiac","loveLanguage","communicationStyle","interests","personalityType","recentlyActive"],"platinum":[]},"savedFilters":{"free":0,"gold":3,"platinum":10},"highlights":["sharedInterests","sharedIntentions"],"profileOrder":["nameAge","media","verification","location","lookingFor","aboutMe","interests","lifestyle"],"paging":{"default":10,"maximum":20},"fairExposure":{"windowHours":24,"perCandidateCap":5},"disclosureEpochHours":24}'::jsonb,
+    'Accepted P7-T001 baseline'
+  ) RETURNING revision
+)
+INSERT INTO ibeseech.discovery_policy_head(revision) SELECT revision FROM baseline;
+
+CREATE FUNCTION ibeseech.discovery_policy_current() RETURNS integer
+LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT revision FROM ibeseech.discovery_policy_head WHERE singleton
+$$;
+CREATE FUNCTION ibeseech.discovery_policy(revision_number integer) RETURNS jsonb
+LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT settings FROM ibeseech.discovery_policy_versions WHERE revision=revision_number
+$$;
+CREATE FUNCTION ibeseech.discovery_verified(member_id uuid, env text, required_level text)
+RETURNS boolean LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT EXISTS (SELECT FROM ibeseech.discovery_verification_evidence e
+    WHERE e.account_id=member_id AND e.environment=env AND e.level=required_level
+      AND e.issued_at<=statement_timestamp() AND e.expires_at>statement_timestamp()
+      AND e.revoked_at IS NULL AND
+      (e.issuer='p12' OR (e.issuer='development_attestation' AND env IN ('local','development'))))
+$$;
+CREATE FUNCTION ibeseech.discovery_tier(member_id uuid, env text)
+RETURNS text LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT coalesce((SELECT e.tier FROM ibeseech.discovery_entitlement_evidence e
+    WHERE e.account_id=member_id AND e.environment=env
+      AND e.issued_at<=statement_timestamp() AND e.expires_at>statement_timestamp()
+      AND e.revoked_at IS NULL AND
+      (e.issuer='subscription' OR (e.issuer='development_attestation' AND env IN ('local','development')))
+    ORDER BY e.issued_at DESC,e.id DESC LIMIT 1),'free')
+$$;
+
+CREATE FUNCTION ibeseech.discovery_adult(birth_text text)
+RETURNS boolean LANGUAGE plpgsql STABLE SET search_path=pg_catalog,pg_temp AS $$
+DECLARE birthday date;
+BEGIN
+  IF birth_text IS NULL OR birth_text !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN RETURN false; END IF;
+  birthday := birth_text::date;
+  RETURN birthday <= ((statement_timestamp() AT TIME ZONE 'UTC')::date - interval '18 years')::date;
+EXCEPTION WHEN invalid_datetime_format OR datetime_field_overflow THEN RETURN false;
+END
+$$;
+
+-- This internal predicate never returns private facts to a runtime role.
+CREATE FUNCTION ibeseech.discovery_member_eligible(member_id uuid, env text)
+RETURNS boolean LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT coalesce(EXISTS (
+    SELECT FROM ibeseech.accounts a
+    JOIN ibeseech.member_profiles p ON p.account_id=a.id
+    JOIN ibeseech.onboarding_drafts d ON d.profile_id=p.id
+    JOIN ibeseech.device_dating_location l ON l.profile_id=p.id
+    JOIN ibeseech.location_catalog c ON c.version=l.version AND c.active
+    WHERE a.id=member_id AND a.lifecycle='ACTIVE'
+      AND a.onboarding_completed_at IS NOT NULL
+      AND a.onboarding_completed_at<=statement_timestamp()
+      AND l.expires_at>statement_timestamp()
+      AND ibeseech.discovery_adult(d.answers->>'birthDate')
+      AND ibeseech.discovery_verified(a.id,env,'photo')
+      AND EXISTS (SELECT FROM ibeseech.provider_identities i
+        CROSS JOIN LATERAL ibeseech.password_account_routing(env,i.issuer,i.subject) r
+        WHERE i.account_id=a.id AND r.account_id=a.id
+          AND r.routing IN ('dashboard_ready','member_eligible'))
+      AND (SELECT count(*) FROM ibeseech.profile_media m
+        WHERE m.profile_id=p.id AND m.kind='photo' AND m.state='review')>=2
+      AND NOT EXISTS (SELECT FROM ibeseech.member_profile_privacy v
+        WHERE v.profile_id=p.id AND (v.paused OR v.mode<>'standard'))
+  ),false)
+$$;
+
+REVOKE ALL ON FUNCTION ibeseech.discovery_policy_current(),
+  ibeseech.discovery_policy(integer),ibeseech.discovery_verified(uuid,text,text),
+  ibeseech.discovery_tier(uuid,text),ibeseech.discovery_adult(text),
+  ibeseech.discovery_member_eligible(uuid,text)
+  FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime;
+COMMIT;
