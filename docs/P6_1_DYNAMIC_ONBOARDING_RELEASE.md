@@ -342,8 +342,8 @@ retained its onboarding entry point and could not invoke the staff dispatcher.
 
 The live staff API accepted the configured signed Founder request and
 rejected an unsigned request. A synthetic invalid session returned the
-generic denial for session status, MFA renewal, member-independent staff
-directory listing, and staff detail. Hosted Development already contained
+generic denial for session status, MFA renewal, and staff directory list and
+detail. Hosted Development already contained
 a successful renewal timestamp and a verified MFA-renewal audit event.
 Codex observed those records without using any real staff credentials or
 sessions. The five-minute idle lock, in-place renewal and authenticator

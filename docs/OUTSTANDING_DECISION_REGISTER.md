@@ -71,6 +71,23 @@ Blocking flags in **I / T / A** mean implementation of the affected scope, appli
 | OD-057 | Authentication / High | **Registration capacity defaults and count policy**. Confirm remaining maximum and configuration bounds, operational-limit bootstrap, outward errors and provider reconciliation under the D163 count and deletion principles. | [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md). D098 | P4/P5. OD-008, OD-013, OD-042, OD-048 | Explicit owner confirmation of counting/default semantics and tested atomic admission/reconciliation before dependent enablement | Y / C / Y | Open. D163 approves zero pause, conservative counting until verified permanent deletion, provider-only exclusion, fail-closed limits and a synthetic 10,000 proposed ceiling. D167 approves an initial operational limit of 10,000 under a separately authorized bootstrap. D171 makes two the initial configurable Development ceiling and removes fixed slots. Maximum supported value, bootstrap procedure, outward errors and reconciliation remain open. |
 | OD-058 | Configuration / Medium | **Registration capacity advisory notifications**. Review thresholds 75%, 90%, 95%, 100%, recipients, channels and rearm/deduplication policy. | [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md). D098 | P5/P11. OD-048, OD-051, OD-057 | Owner-approved thresholds and safe threshold-crossing evidence | C / C / C | Open. Advisory defaults pending. Applies only to the alert functionality. |
 
+## OD-043 clarification for the Members page
+
+On 2026-12-01 the owner requested member name, email and last sign-in in the
+Founder Center. The approved P5 member projection contains account ID, status,
+registration date, eligibility, onboarding state and authorized administrative
+history. The current `member.view` capability covers minimum details for
+assigned work. The application member identity record currently stores the
+provider issuer and subject. An email display requires a separately scoped
+provider contact lookup or an approved application contact projection.
+
+The owner decision is whether to permit those three fields in an individual
+member record for a recently authenticated Founder, with an audited read and
+the existing conflict checks. Broader list or delegated staff disclosure
+requires an explicit scope decision. This clarification does not affect the
+verified Build 8 release. [P5 member scope](Tasks/Completed/P5-T004.md) ·
+[Permission catalog](PERMISSION_CATALOG.md) · [Privacy architecture](PRIVACY_ARCHITECTURE.md)
+
 ## Category and phase rollup
 
 | Category | Open | Responsible phases | Entries |
