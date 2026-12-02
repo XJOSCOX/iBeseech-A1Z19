@@ -952,14 +952,14 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Non-binary").assertIsNotEnabled()
         compose.onNodeWithText("Women").performClick()
         tap("discovery-filter-done")
-        tap("discovery-settings-filter-age", scroll = true)
-        compose.onNodeWithText("18–120").assertExists()
-        tap("discovery-filter-done")
-        tap("discovery-settings-filter-distance", scroll = true)
-        compose.onNodeWithTag("discovery-distance-slider").performSemanticsAction(SemanticsActions.SetProgress) { increment ->
-            assertTrue(increment(1f))
-        }
-        tap("discovery-filter-done")
+        compose.onNodeWithText("18–120").performScrollTo().assertExists()
+        compose
+            .onNodeWithTag("discovery-distance-slider")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.SetProgress) { increment ->
+                assertTrue(increment(1f))
+            }
+        compose.onNodeWithTag("discovery-filter-sheet").assertDoesNotExist()
         tap("discovery-settings-filter-identityVerified", scroll = true)
         compose.onNodeWithTag("discovery-settings-filter-identityVerified").assertIsOn()
         tap("discovery-settings-filter-languages", scroll = true)

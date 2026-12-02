@@ -210,18 +210,37 @@ internal fun DiscoverySettings(
         sectionFilters.forEach { spec ->
             val id = spec.filterId
             val current = draft[id]
-            val selectedSummary = discoveryFilterSummary(id, current, kilometres)
             val rowTag = "discovery-settings-filter-$id"
-            val interaction =
-                if (id == "identityVerified") {
-                    Modifier
-                } else {
-                    Modifier
-                        .testTag(rowTag)
-                        .semantics { stateDescription = selectedSummary }
-                        .clickable(role = Role.Button) { editing = id }
-                }
             Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                if (id == "age" || id == "distance") {
+                    val update: (JsonElement?) -> Unit = { value ->
+                        if (value == null) draft.remove(id) else draft[id] = value
+                    }
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag(rowTag)
+                            .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
+                    ) {
+                        Text(discoveryFilterLabel(id), style = MaterialTheme.typography.titleSmall)
+                        if (id == "age") {
+                            DiscoveryAgeRange(current, update)
+                        } else {
+                            DiscoveryDistanceRange(current, distanceBands, kilometres, update)
+                        }
+                    }
+                    return@Surface
+                }
+                val selectedSummary = discoveryFilterSummary(id, current)
+                val interaction =
+                    if (id == "identityVerified") {
+                        Modifier
+                    } else {
+                        Modifier
+                            .testTag(rowTag)
+                            .semantics { stateDescription = selectedSummary }
+                            .clickable(role = Role.Button) { editing = id }
+                    }
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -267,7 +286,7 @@ internal fun DiscoverySettings(
             }
         }
     }
-    filters.firstOrNull { it.filterId == editing }?.let { spec ->
+    filters.firstOrNull { it.filterId == editing && editing != "age" && editing != "distance" }?.let { spec ->
         DiscoveryFilterSheet(discoveryFilterLabel(spec.filterId), onDismiss = { editing = null }) {
             val id = spec.filterId
             val current = draft[id]
@@ -276,8 +295,6 @@ internal fun DiscoverySettings(
             }
             when (id) {
                 "datingCategory" -> DiscoveryCategoryFilter(spec, current, update)
-                "age" -> DiscoveryAgeRange(current, update)
-                "distance" -> DiscoveryDistanceRange(current, distanceBands, kilometres, update)
                 else -> DiscoveryFilterEditor(spec, current, distanceBands, kilometres, showLabel = false, onChange = update)
             }
         }
@@ -351,13 +368,11 @@ internal fun discoveryFilterLabel(id: String): String {
 private fun discoveryFilterSummary(
     id: String,
     value: JsonElement?,
-    kilometres: Boolean,
 ): String =
     when {
         id == "datingCategory" -> discoveryCategoryLabel((value as? JsonPrimitive)?.content)
         id == "identityVerified" && value != null -> stringResource(R.string.discovery_filter_identity_verified_only)
-        id == "distance" && value is JsonPrimitive -> value.intOrNull?.let { discoveryDistanceLabel(it, kilometres) }.orEmpty()
-        (id == "age" || id == "height") && value is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.content }.joinToString("–")
+        id == "height" && value is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.content }.joinToString("–")
         value is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.content }.map { onboardingChoiceLabel(it) }.joinToString()
         value == JsonPrimitive(true) -> stringResource(R.string.discovery_filter_on)
         value is JsonPrimitive -> onboardingChoiceLabel(value.content)
@@ -435,7 +450,7 @@ private fun DiscoveryAgeRange(
             )
         },
     )
-    FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) }, enabled = current != null)
+    if (current != null) FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -487,5 +502,5 @@ private fun DiscoveryDistanceRange(
             label = { Text(discoveryDistanceLabel(miles, kilometres)) },
         )
     }
-    FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) }, enabled = current != null)
+    if (current != null) FoundationTextButton(stringResource(R.string.discovery_filter_any), { onChange(null) })
 }
