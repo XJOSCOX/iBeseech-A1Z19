@@ -80,3 +80,7 @@ D291 records final owner acceptance of Build 12 on both physical Android devices
 ### D294 Development registration capacity
 
 The owner applied `LIMIT_USER=20` using the existing Build 12 artifact. Both API origins, all 47 migration checksums, two existing members, and 18 available slots were verified. Natural registration and Discovery acceptance remains a separate device step. [P8.2 hosted evidence](Tasks/In%20Progress/P8.2-T001.md#d294-hosted-activation-verification)
+
+### D296 Discovery default preferences
+
+Reviewed migration 48 was applied under the dedicated migration role after the encrypted backup restored successfully. All 48 checksums matched. Both origins still serve exact Build 12 with capacity 20. The existing APK passed the targeted onboarding persistence check. [Execution and acceptance evidence](Tasks/In%20Progress/P8.2-T001.md#d296-onboarding-persistence-and-hosted-migration-48)
