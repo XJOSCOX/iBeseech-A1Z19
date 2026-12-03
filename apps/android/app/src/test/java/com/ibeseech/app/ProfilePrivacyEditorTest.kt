@@ -52,6 +52,36 @@ class ProfilePrivacyEditorTest {
         }
 
     @Test
+    fun aFreshEditorReadsTheServerChoiceAndCanClearItWithoutChangingIncomingPrivacy() =
+        runBlocking {
+            var server = defaults.copy(verifiedOnly = true, resultsIdentityOnly = false)
+
+            fun device() =
+                ProfilePrivacyEditor { change ->
+                    if (change != null) {
+                        assertEquals(server.revision, change.revision)
+                        assertEquals(true, change.verifiedOnly)
+                        server =
+                            server.copy(
+                                revision = server.revision + 1,
+                                resultsIdentityOnly = change.resultsIdentityOnly ?: server.resultsIdentityOnly,
+                            )
+                    }
+                    server
+                }
+
+            assertTrue(device().setResultsIdentityOnly(true))
+            val restarted = device()
+            restarted.reconcile()
+            assertEquals(true, restarted.snapshot?.resultsIdentityOnly)
+            val otherDevice = device()
+            assertTrue(otherDevice.setResultsIdentityOnly(false))
+            restarted.reconcile()
+            assertEquals(false, restarted.snapshot?.resultsIdentityOnly)
+            assertEquals(true, restarted.snapshot?.verifiedOnly)
+        }
+
+    @Test
     fun locationWirePayloadContainsOnlyQuantizedCellsAndChallenge() {
         val payload = checkNotNull(datingLocationCell(-0.001, 0.023, 1234L, "fixture"))
         assertEquals(setOf("latitudeCell", "longitudeCell", "capturedAtMs", "challenge"), payload.keys)

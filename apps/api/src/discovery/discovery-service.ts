@@ -276,7 +276,11 @@ export class DiscoveryService {
       throw new ApplicationError('AUTHENTICATION_REQUIRED');
     const response = { ...row.result };
     delete response.outcome;
-    return response;
+    return {
+      ...response,
+      discoveryPreferencesWritable:
+        typeof response.resultsIdentityOnly === 'boolean',
+    };
   }
 
   async setLocations(

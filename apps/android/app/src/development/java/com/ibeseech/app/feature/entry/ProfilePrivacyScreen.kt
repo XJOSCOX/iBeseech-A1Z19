@@ -85,6 +85,7 @@ internal data class ProfilePrivacy(
     val optionalFields: List<String>,
     val preview: Map<String, String?>,
     val publicationAvailable: Boolean,
+    val resultsIdentityOnly: Boolean? = null,
 ) {
     fun valid() =
         version == 1 && revision >= 0 && mode in privacyModeLabels &&
@@ -104,6 +105,7 @@ internal data class PrivacyChange(
     val verifiedOnly: Boolean,
     val paused: Boolean,
     val shown: Set<String>,
+    val resultsIdentityOnly: Boolean? = null,
 ) {
     override fun toString() = "PrivacyChange(redacted)"
 }
@@ -141,6 +143,15 @@ internal class ProfilePrivacyEditor(
         } finally {
             busy = false
         }
+    }
+
+    suspend fun setResultsIdentityOnly(checked: Boolean): Boolean {
+        reconcile()
+        val previous = snapshot?.resultsIdentityOnly ?: return false
+        if (failure != null) return false
+        if (previous == checked) return true
+        change { it.copy(resultsIdentityOnly = checked) }
+        return failure == null && snapshot?.resultsIdentityOnly == checked
     }
 
     suspend fun change(update: (PrivacyChange) -> PrivacyChange) {

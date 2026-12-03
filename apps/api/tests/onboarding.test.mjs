@@ -6,6 +6,7 @@ import { readApiConfiguration } from '../dist/config/api-configuration.js';
 import {
   ageOn,
   draftView,
+  OnboardingDrafts,
   parseDatingPreferenceMutation,
   parseDraftMutation,
 } from '../dist/auth/onboarding-drafts.js';
@@ -25,6 +26,65 @@ const edit = (field, value, extra = {}) => ({
   field,
   value,
   ...extra,
+});
+
+test('profile privacy keeps legacy writes compatible and forwards only explicit outbound changes', async () => {
+  const owner = {
+    accountId: randomUUID(),
+    id: randomUUID(),
+    accessDigest: 'fixture',
+    environment: 'local',
+  };
+  const existing = {
+    version: 1,
+    revision: 4,
+    operationId: randomUUID(),
+    mode: 'standard',
+    verifiedOnly: true,
+    paused: false,
+    shown: [],
+  };
+  const received = [];
+  let outcome = 'ok';
+  const service = new OnboardingDrafts(() => ({
+    async $queryRaw(_parts, ...args) {
+      received.push(JSON.parse(args[5]));
+      return [
+        {
+          result: {
+            outcome,
+            resultsIdentityOnly: true,
+            verifiedOnly: true,
+            revision: 5,
+          },
+        },
+      ];
+    },
+  }));
+  assert.equal(
+    (await service.privacy(owner, existing, true, true)).resultsIdentityOnly,
+    true,
+  );
+  assert.deepEqual(received[0], existing);
+  await service.privacy(
+    owner,
+    { ...existing, resultsIdentityOnly: false },
+    true,
+    true,
+  );
+  assert.equal(received[1].resultsIdentityOnly, false);
+  outcome = 'verification_required';
+  await assert.rejects(
+    service.privacy(
+      owner,
+      { ...existing, resultsIdentityOnly: true },
+      true,
+      true,
+    ),
+    {
+      code: 'FORBIDDEN_OPERATION',
+    },
+  );
 });
 
 test('age uses server UTC dates, rejects impossible dates and handles leap-day birthdays', () => {

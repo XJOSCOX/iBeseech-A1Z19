@@ -174,7 +174,9 @@ export class OnboardingDrafts {
   ) {
     if (
       change !== undefined &&
-      (!isRecord(change) || Object.keys(change).length !== 7)
+      (!isRecord(change) ||
+        Object.keys(change).length !==
+          (Object.hasOwn(change, 'resultsIdentityOnly') ? 8 : 7))
     )
       invalid();
     const payload = change === undefined ? null : JSON.stringify(change);
@@ -195,6 +197,8 @@ export class OnboardingDrafts {
       ) END AS result
     `;
     const { outcome, ...snapshot } = row?.result ?? {};
+    if (outcome === 'verification_required')
+      throw new ApplicationError('FORBIDDEN_OPERATION');
     if (outcome !== 'ok') onboardingError(outcome);
     return snapshot;
   }

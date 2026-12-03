@@ -153,6 +153,8 @@ class EntryAuthUiTest {
         val discoveryCapabilityReads = AtomicInteger()
         val discoveryFeedReads = AtomicInteger()
         val discoveryFilters = AtomicReference<Map<String, JsonElement>>(emptyMap())
+        val durablePreference = !dark
+        val savedIdentityOnly = AtomicBoolean(false)
         val discoveryTier = AtomicReference("free")
         val candidateActivity = AtomicReference("online")
         val presenceStarts = AtomicInteger()
@@ -327,6 +329,9 @@ class EntryAuthUiTest {
                         tier = discoveryTier.get(),
                         selectedLocations = emptyList(),
                         locationReady = true,
+                        verificationLevel = if (durablePreference) 1 else null,
+                        resultsIdentityOnly = if (durablePreference) savedIdentityOnly.get() else null,
+                        discoveryPreferencesWritable = durablePreference,
                     )
                 }
 
@@ -335,7 +340,14 @@ class EntryAuthUiTest {
                     query: DiscoveryQuery,
                 ): DiscoveryPage {
                     if (query.detailId == null) {
-                        discoveryFilters.set(query.filters)
+                        val serverFilters =
+                            if (durablePreference && savedIdentityOnly.get()) {
+                                check("identityVerified" !in query.filters)
+                                query.filters + ("identityVerified" to JsonPrimitive(true))
+                            } else {
+                                query.filters
+                            }
+                        discoveryFilters.set(serverFilters)
                         discoveryFeedReads.incrementAndGet()
                     }
                     val visibleCandidates =
@@ -531,7 +543,9 @@ class EntryAuthUiTest {
                     change: PrivacyChange?,
                 ): ProfilePrivacy {
                     if (change != null) {
+                        assertEquals(privacyRevision, change.revision)
                         sharedPrivacyFields = change.shown
+                        change.resultsIdentityOnly?.let(savedIdentityOnly::set)
                         privacyRevision++
                     }
                     return ProfilePrivacy(
@@ -544,6 +558,7 @@ class EntryAuthUiTest {
                         listOf("relationshipIntentions", "online", "recentlyActive"),
                         draftAnswers.filterKeys { it in sharedPrivacyFields },
                         false,
+                        resultsIdentityOnly = if (durablePreference) savedIdentityOnly.get() else null,
                     )
                 }
 
@@ -809,13 +824,13 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") && presenceStarts.get() > startsBeforeBackground }
         coverPhoto.assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
-        assertEquals(1, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(1, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
         assertEquals(3, portraitPhotoReads.get())
         tap("member-tab-Events")
         tap("member-tab-Discover")
         coverPhoto.assertExists()
-        assertEquals(1, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(1, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
         assertEquals(3, portraitPhotoReads.get())
 
@@ -1000,7 +1015,7 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         tap("member-tab-Discover")
         compose.onNodeWithText("Riley, 31").assertExists()
-        assertEquals(2, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(2, discoveryCapabilityReads.get())
         assertEquals(2, discoveryFeedReads.get())
         dragPortrait("Like", Offset(1f, 0f), complete = false)
         compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-next-preview") }
@@ -1167,6 +1182,10 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         compose.onNodeWithTag("entry-continue-onboarding").assertDoesNotExist()
         tap("discovery-open-settings")
+        if (durablePreference) {
+            compose.onNodeWithTag("discovery-settings-filter-identityVerified").performScrollTo().assertIsOn()
+            assertTrue(savedIdentityOnly.get())
+        }
         tap("discovery-settings-deeper")
         compose.onNodeWithTag("discovery-settings-upgrade-height").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-upgrade-recentlyActive").assertDoesNotExist()

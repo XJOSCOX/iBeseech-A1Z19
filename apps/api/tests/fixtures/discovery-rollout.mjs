@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { resolve } from 'node:path';
 import process from 'node:process';
@@ -25,6 +26,8 @@ const token = 'a'.repeat(80);
 const storageUrl = 'https://fixture.storage.supabase.co/synthetic.jpg';
 const contentPath = '/auth/discovery/content/' + leaseId;
 let authorizations = 0;
+let storedOutgoing = false;
+let privacyRevision = 0;
 
 async function exerciseRuntime(directory, build) {
   const [
@@ -33,6 +36,7 @@ async function exerciseRuntime(directory, build) {
     { FoundationAdapter },
     { HttpErrorFilter },
     { ProfileMedia },
+    { OnboardingDrafts },
     { versionPayload },
   ] = await Promise.all(
     [
@@ -41,6 +45,7 @@ async function exerciseRuntime(directory, build) {
       'common/errors/foundation-adapter.js',
       'common/errors/http-error-handler.js',
       'media/profile-media.js',
+      'auth/onboarding-drafts.js',
       'version.js',
     ].map((path) => import(new URL(path, directory).href)),
   );
@@ -102,6 +107,26 @@ async function exerciseRuntime(directory, build) {
       },
     },
   );
+  const onboarding = new OnboardingDrafts(() => ({
+    async $queryRaw(strings, ...args) {
+      assert.match(strings.join(' '), /profile_privacy_presence/);
+      const mutation = args[5] === null ? null : JSON.parse(args[5]);
+      if (mutation) {
+        assert.equal(mutation.revision, privacyRevision);
+        storedOutgoing = mutation.resultsIdentityOnly ?? storedOutgoing;
+        privacyRevision++;
+      }
+      return [
+        {
+          result: {
+            outcome: 'ok',
+            revision: privacyRevision,
+            resultsIdentityOnly: storedOutgoing,
+          },
+        },
+      ];
+    },
+  }));
   const module = await Test.createTestingModule({
     controllers: [AuthController],
     providers: [
@@ -110,6 +135,7 @@ async function exerciseRuntime(directory, build) {
         useValue: {
           policy: authConfiguration(fixtureConfig),
           profileMedia: media,
+          onboarding,
           sessions: {
             async onboardingOwner(access) {
               assert.equal(access, token);
@@ -128,6 +154,33 @@ async function exerciseRuntime(directory, build) {
     await app.init();
     const http = app.getHttpAdapter().getInstance();
     const headers = { authorization: 'Bearer ' + token };
+    const privacy = await http.inject({
+      url: '/auth/onboarding/privacy',
+      headers,
+    });
+    assert.equal(privacy.statusCode, 200);
+    assert.equal(privacy.json().resultsIdentityOnly, storedOutgoing);
+    const mutation = {
+      version: 1,
+      revision: privacy.json().revision,
+      operationId: randomUUID(),
+      mode: 'standard',
+      verifiedOnly: false,
+      paused: false,
+      shown: [],
+      ...(build === 12 ? { resultsIdentityOnly: true } : {}),
+    };
+    const saved = await http.inject({
+      method: 'POST',
+      url: '/auth/onboarding/privacy',
+      headers,
+      payload: mutation,
+    });
+    assert.equal(saved.statusCode, 200);
+    assert.equal(
+      saved.json().resultsIdentityOnly,
+      build === 12 || privacy.json().resultsIdentityOnly,
+    );
     const grant = await http.inject({
       method: 'POST',
       url: '/auth/discovery/media',
@@ -160,6 +213,8 @@ await exerciseRuntime(legacy, 11);
 await exerciseRuntime(candidate, 12);
 await exerciseRuntime(legacy, 11);
 assert.equal(authorizations, 4);
+assert.equal(privacyRevision, 3);
+assert.equal(storedOutgoing, true);
 process.stdout.write(
-  'Build 11 → Build 12 → Build 11 HTTP media contract rehearsal passed.\n',
+  'Build 11 → Build 12 → Build 11 HTTP media and privacy contract rehearsal passed.\n',
 );

@@ -175,6 +175,7 @@ internal fun DiscoverySettings(
     onApply: () -> Unit,
     onClear: () -> Unit,
     verification: GenuineVerification? = null,
+    verificationEditable: Boolean = true,
 ) {
     var deeper by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -327,9 +328,10 @@ internal fun DiscoverySettings(
                                 )
                             }
                             if (id == "identityVerified") {
+                                val checked = current == JsonPrimitive(true)
                                 Switch(
-                                    checked = current == JsonPrimitive(true),
-                                    enabled = !saving && verification.canEditIdentityOnly(current == JsonPrimitive(true)),
+                                    checked = checked,
+                                    enabled = !saving && verificationEditable && verification.canEditIdentityOnly(checked),
                                     onCheckedChange = { checked ->
                                         if (checked) draft[id] = JsonPrimitive(true) else draft.remove(id)
                                     },

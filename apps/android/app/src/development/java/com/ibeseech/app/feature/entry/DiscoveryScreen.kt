@@ -169,6 +169,8 @@ internal data class DiscoveryCapabilities(
     val locationReady: Boolean,
     val distanceUnit: String = "mi",
     val verificationLevel: Int? = null,
+    val resultsIdentityOnly: Boolean? = null,
+    val discoveryPreferencesWritable: Boolean = false,
 ) {
     val genuineVerification: GenuineVerification?
         get() = GenuineVerification.fromApi(verificationLevel)
@@ -271,13 +273,19 @@ internal fun DiscoveryScreen(
     onboarding: OnboardingEditor,
     datingPreferences: DatingPreferenceEditor,
     onPreferencesSaved: () -> Unit,
-    identityOnly: Boolean,
-    onIdentityOnlyChanged: (Boolean) -> Unit,
+    privacyEditor: ProfilePrivacyEditor?,
+    onVerificationSaved: () -> Unit,
+    legacyIdentityFilter: Boolean,
+    onLegacyIdentityFilterChanged: (Boolean) -> Unit,
     onSearch: () -> Unit,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var capabilities by feed::capabilities
+    val filters = feed.filters
+    val storedIdentityOnly = capabilities?.resultsIdentityOnly
+    val identityOnly = storedIdentityOnly ?: legacyIdentityFilter
+    val verificationEditable = storedIdentityOnly == null || capabilities?.discoveryPreferencesWritable == true
 
     fun verificationFilter(): Map<String, JsonElement> {
         val config = capabilities ?: return emptyMap()
@@ -285,7 +293,9 @@ internal fun DiscoveryScreen(
             config.policy.filters.any {
                 it.filterId == IDENTITY_VERIFICATION_FILTER && it.enabled && config.tier in it.allowedTiers
             }
-        return if (identityOnly && supported) mapOf(IDENTITY_VERIFICATION_FILTER to JsonPrimitive(true)) else emptyMap()
+        val legacy = config.resultsIdentityOnly == null && legacyIdentityFilter
+        val preset = filters[IDENTITY_VERIFICATION_FILTER] == JsonPrimitive(true)
+        return if (supported && (legacy || preset)) mapOf(IDENTITY_VERIFICATION_FILTER to JsonPrimitive(true)) else emptyMap()
     }
 
     var page by feed::page
@@ -306,7 +316,7 @@ internal fun DiscoveryScreen(
     var selectedSlot by feed::selectedSlot
     var cardIndex by feed::cardIndex
     var detail by remember { mutableStateOf<DiscoveryProfile?>(null) }
-    val filters = feed.filters
+    var originalIdentityOnly by remember(sessionId) { mutableStateOf(false) }
     val filterDraft = remember(sessionId) { mutableStateMapOf<String, JsonElement>() }
     val profilePreferences = remember(onboarding, datingPreferences) { DiscoveryPreferenceDraft(onboarding, datingPreferences) }
     var savingPreferences by remember { mutableStateOf(false) }
@@ -477,6 +487,8 @@ internal fun DiscoveryScreen(
         likeBurst = null
         filterDraft.clear()
         filterDraft.putAll(filters)
+        filterDraft.remove(IDENTITY_VERIFICATION_FILTER)
+        originalIdentityOnly = identityOnly
         if (identityOnly) filterDraft[IDENTITY_VERIFICATION_FILTER] = JsonPrimitive(true)
         if (!searchMode) {
             discoveryProfilePreferenceIds.forEach(filterDraft::remove)
@@ -487,22 +499,45 @@ internal fun DiscoveryScreen(
         filterOpen = true
     }
 
+    suspend fun saveIdentityOnly(checked: Boolean): Boolean {
+        if (capabilities?.resultsIdentityOnly == null) {
+            onLegacyIdentityFilterChanged(checked)
+            return true
+        }
+        if (capabilities?.discoveryPreferencesWritable != true || privacyEditor?.setResultsIdentityOnly(checked) != true) {
+            return false
+        }
+        onVerificationSaved()
+        return true
+    }
+
     fun applyFilters(clear: Boolean = false) {
         if (busy || savingPreferences) return
-        savingPreferences = !searchMode && !clear && profilePreferences.modified
+        val saveProfile = !searchMode && !clear && profilePreferences.modified
+        val nextIdentityOnly = !clear && filterDraft[IDENTITY_VERIFICATION_FILTER] == JsonPrimitive(true)
+        val changeIdentity = verificationEditable && if (clear) identityOnly else nextIdentityOnly != originalIdentityOnly
+        savingPreferences = saveProfile || changeIdentity
         preferenceSaveFailed = false
         feedScope.launch {
             try {
-                if (savingPreferences && !profilePreferences.save()) {
+                if (saveProfile && !profilePreferences.save()) {
                     preferenceSaveFailed = true
                     return@launch
                 }
                 if (profilePreferences.takeCommittedChanges()) onPreferencesSaved()
+                if (changeIdentity && !saveIdentityOnly(nextIdentityOnly)) {
+                    preferenceSaveFailed = true
+                    return@launch
+                }
+                val presetIdentity = filters[IDENTITY_VERIFICATION_FILTER]
                 filters.clear()
-                if (!clear) filters.putAll(filterDraft)
-                val nextIdentityOnly = filters.remove(IDENTITY_VERIFICATION_FILTER) == JsonPrimitive(true)
+                if (!clear) {
+                    filters.putAll(filterDraft)
+                    filters.remove(IDENTITY_VERIFICATION_FILTER)
+                    if (!changeIdentity && presetIdentity != null) filters[IDENTITY_VERIFICATION_FILTER] = presetIdentity
+                }
                 filterOpen = false
-                if (nextIdentityOnly == identityOnly) load() else onIdentityOnlyChanged(nextIdentityOnly)
+                if (!changeIdentity || storedIdentityOnly != null) load(refreshPolicy = changeIdentity)
             } finally {
                 savingPreferences = false
             }
@@ -518,7 +553,7 @@ internal fun DiscoveryScreen(
         }
     }
 
-    LaunchedEffect(feed, identityOnly) {
+    LaunchedEffect(feed, legacyIdentityFilter) {
         if (page == null && failure == null) feedScope.launch { load() }
     }
     LaunchedEffect(shown?.id, detail != null) {
@@ -529,18 +564,43 @@ internal fun DiscoveryScreen(
             feedScroll.scrollTo(0)
         }
     }
+
+    suspend fun refreshVerification() {
+        val lastRead = feed.verificationReadAt ?: return
+        if (capabilities?.verificationLevel == null || busy || savingPreferences ||
+            SystemClock.elapsedRealtime() - lastRead < maxActivityAge
+        ) {
+            return
+        }
+        feed.verificationReadAt = SystemClock.elapsedRealtime()
+        try {
+            val previous = capabilities?.resultsIdentityOnly
+            val previousLevel = capabilities?.verificationLevel
+            val refreshed = withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }
+            capabilities = refreshed
+            feed.verificationReadAt = SystemClock.elapsedRealtime()
+            if (previous != refreshed.resultsIdentityOnly || previousLevel != refreshed.verificationLevel) {
+                detail = null
+                load()
+            }
+        } catch (_: AuthException) {
+            // Discovery delivery continues to enforce the saved privacy setting on the server.
+        }
+    }
+
     val settingsOpen = filterOpen && !searchMode
-    LaunchedEffect(filterOpen) {
-        if (!filterOpen) return@LaunchedEffect
-        val lastRead = feed.verificationReadAt
-        if (capabilities?.verificationLevel != null && lastRead != null && SystemClock.elapsedRealtime() - lastRead >= maxActivityAge) {
-            try {
-                capabilities = withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }
-                feed.verificationReadAt = SystemClock.elapsedRealtime()
-            } catch (_: AuthException) {
-                // Retain the current policy when the status refresh cannot reach the server.
+    LaunchedEffect(lifecycle, sessionId, storedIdentityOnly != null) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            refreshVerification()
+            while (isActive && capabilities?.resultsIdentityOnly != null) {
+                delay(maxActivityAge)
+                refreshVerification()
             }
         }
+    }
+    LaunchedEffect(filterOpen) {
+        if (!filterOpen) return@LaunchedEffect
+        refreshVerification()
         if (settingsOpen) profilePreferences.load()
     }
     BackHandler(enabled = settingsOpen || detail != null || searchMode) {
@@ -556,7 +616,14 @@ internal fun DiscoveryScreen(
             ?.filters
             .orEmpty()
             .filter { it.enabled }
-    val availableFilters = enabledFilters.filter { capabilities?.tier in it.allowedTiers }
+    val tierFilters = enabledFilters.filter { capabilities?.tier in it.allowedTiers }
+    val availableFilters =
+        if (storedIdentityOnly != null && tierFilters.none { it.filterId == IDENTITY_VERIFICATION_FILTER }) {
+            // Clearing a saved account restriction remains available if the optional Search filter is unpublished.
+            tierFilters + DiscoveryFilter(IDENTITY_VERIFICATION_FILTER, true, emptyList(), "selection", emptyList(), 1)
+        } else {
+            tierFilters
+        }
     val filterFields: @Composable () -> Unit = {
         availableFilters.forEach { spec ->
             DiscoveryFilterEditor(
@@ -569,6 +636,7 @@ internal fun DiscoveryScreen(
                     .orEmpty(),
                 capabilities?.distanceUnit == "km",
                 verification = capabilities?.genuineVerification,
+                verificationEditable = verificationEditable,
             ) { value ->
                 if (value == null) filterDraft.remove(spec.filterId) else filterDraft[spec.filterId] = value
             }
@@ -755,9 +823,18 @@ internal fun DiscoveryScreen(
         }
         if (page?.items?.isEmpty() == true && !busy) {
             Text(stringResource(R.string.discovery_empty))
-            if (identityOnly && capabilities?.genuineVerification == GenuineVerification.Unverified) {
+            if (identityOnly && verificationEditable && capabilities?.genuineVerification == GenuineVerification.Unverified) {
                 Text(stringResource(R.string.verification_clear_results))
-                FoundationTextButton(stringResource(R.string.verification_clear_filter), { onIdentityOnlyChanged(false) })
+                FoundationTextButton(stringResource(R.string.verification_clear_filter), {
+                    feedScope.launch {
+                        if (saveIdentityOnly(false)) {
+                            filters.remove(IDENTITY_VERIFICATION_FILTER)
+                            load(refreshPolicy = true)
+                        } else {
+                            failure = privacyEditor?.failure ?: AuthFailure.Unavailable
+                        }
+                    }
+                }, enabled = privacyEditor?.busy != true)
             }
         }
     }
@@ -776,6 +853,7 @@ internal fun DiscoveryScreen(
                 kilometres = capabilities?.distanceUnit == "km",
                 profilePreferences = profilePreferences,
                 verification = capabilities?.genuineVerification,
+                verificationEditable = verificationEditable,
                 saving = savingPreferences,
                 saveFailed = preferenceSaveFailed,
                 onRetry = { scope.launch { profilePreferences.load() } },
@@ -795,6 +873,7 @@ internal fun DiscoveryScreen(
                     verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
                     capabilities?.genuineVerification?.let { DiscoveryVerificationStatus(it) }
+                    if (preferenceSaveFailed) Text(stringResource(R.string.auth_unavailable), color = MaterialTheme.colorScheme.error)
                     filterFields()
                 }
             },
@@ -802,7 +881,10 @@ internal fun DiscoveryScreen(
                 if (availableFilters.isEmpty()) {
                     TextButton(onClick = { filterOpen = false }) { Text(stringResource(R.string.discovery_done)) }
                 } else {
-                    TextButton(onClick = { applyFilters() }) { Text(stringResource(R.string.discovery_apply)) }
+                    TextButton(
+                        enabled = !savingPreferences,
+                        onClick = { applyFilters() },
+                    ) { Text(stringResource(R.string.discovery_apply)) }
                 }
             },
             dismissButton = {
@@ -858,13 +940,8 @@ internal fun DiscoveryScreen(
                             TextButton(enabled = saved.active, onClick = {
                                 filters.clear()
                                 filters.putAll(saved.filters)
-                                val nextIdentityOnly = filters.remove(IDENTITY_VERIFICATION_FILTER) == JsonPrimitive(true)
                                 savedOpen = false
-                                if (nextIdentityOnly == identityOnly) {
-                                    feedScope.launch { load() }
-                                } else {
-                                    onIdentityOnlyChanged(nextIdentityOnly)
-                                }
+                                feedScope.launch { load() }
                             }) { Text(saved.label) }
                             TextButton(onClick = {
                                 scope.launch {
@@ -995,6 +1072,7 @@ internal fun DiscoveryFilterEditor(
     kilometres: Boolean,
     showLabel: Boolean = true,
     verification: GenuineVerification? = null,
+    verificationEditable: Boolean = true,
     onChange: (JsonElement?) -> Unit,
 ) {
     if (showLabel) Text(discoveryFilterLabel(spec.filterId), style = MaterialTheme.typography.titleSmall)
@@ -1072,7 +1150,7 @@ internal fun DiscoveryFilterEditor(
         val checked = current == JsonPrimitive(true)
         FilterChip(
             checked,
-            enabled = verification.canEditIdentityOnly(checked),
+            enabled = verificationEditable && verification.canEditIdentityOnly(checked),
             onClick = { onChange(if (checked) null else JsonPrimitive(true)) },
             label = { Text(stringResource(R.string.discovery_filter_identity_verified_only)) },
         )

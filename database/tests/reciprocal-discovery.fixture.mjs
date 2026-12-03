@@ -382,4 +382,189 @@ export function verifyReciprocalDiscovery({ psql, names, migration }) {
     ),
     '3',
   );
+
+  const preferenceMigration =
+    '20261202000600_discovery_verification_preferences';
+  assert.equal(names.indexOf(preferenceMigration), 46);
+  const fingerprint47 = (database) =>
+    owner(
+      `SELECT md5(coalesce(string_agg(row_data::text,',' ORDER BY row_data::text),''))
+      FROM (SELECT to_jsonb(p)-'results_identity_only' AS row_data FROM ibeseech.member_profile_privacy p) saved;
+      SELECT md5(coalesce(string_agg(f::text,',' ORDER BY f::text),'')) FROM ibeseech.discovery_saved_filters f;`,
+      database,
+    );
+  for (const database of [clean, upgraded]) {
+    const protectedBefore = fingerprint47(database);
+    owner(migration(preferenceMigration), database);
+    assert.equal(fingerprint47(database), protectedBefore);
+    assert.equal(
+      owner(
+        `SELECT relrowsecurity, relforcerowsecurity FROM pg_class
+      WHERE oid='ibeseech.member_profile_privacy'::regclass;`,
+        database,
+      ),
+      't|t',
+    );
+    for (const role of ['ibeseech_runtime', 'ibeseech_staff_runtime']) {
+      assert.throws(
+        () =>
+          psql(
+            database,
+            `SET ROLE ${role}; SELECT results_identity_only FROM ibeseech.member_profile_privacy;`,
+          ),
+        /permission denied/,
+      );
+    }
+  }
+  const privacy = (actor, change, routine = 'profile_privacy_presence') =>
+    JSON.parse(
+      member(`SELECT ibeseech.${routine}(${args(actor)},
+      ${change ? "'" + JSON.stringify(change) + "'::jsonb" : 'NULL'});`),
+    );
+  const update = (snapshot, changes) => ({
+    version: snapshot.version,
+    revision: snapshot.revision,
+    operationId: randomUUID(),
+    mode: snapshot.mode,
+    verifiedOnly: snapshot.verifiedOnly,
+    paused: snapshot.paused,
+    shown: snapshot.shown,
+    ...changes,
+  });
+  const ordinaryState = privacy(tester);
+  assert.equal(ordinaryState.resultsIdentityOnly, false);
+  assert.equal(
+    privacy(tester, update(ordinaryState, { resultsIdentityOnly: true }))
+      .outcome,
+    'verification_required',
+  );
+  for (const routine of [
+    'profile_privacy_presence',
+    'profile_privacy_full',
+    'profile_privacy_command',
+  ]) {
+    const before = privacy(tester, undefined, routine);
+    assert.equal(
+      privacy(tester, update(before, { verifiedOnly: true }), routine).outcome,
+      'verification_required',
+    );
+  }
+  assert.equal(privacy(tester).revision, ordinaryState.revision);
+  assert.equal(query(tester, { detail: partner }).items.length, 1);
+
+  const verified = viewers[1];
+  const levelOne = candidates[1];
+  const levelTwo = candidates[2];
+  const otherDevice = {
+    ...verified,
+    session: randomUUID(),
+    digest: `v1.${'e'.repeat(64)}`,
+  };
+  owner(`INSERT INTO ibeseech.account_sessions(id,account_id,identity_id,provider_session_id,original_method,
+    environment,state,created_at,last_seen_at,expires_at,access_digest,refresh_digest,sealed_provider,
+    provider_expires_at,absolute_deadline,idle_deadline)
+    SELECT '${otherDevice.session}',account_id,identity_id,'${otherDevice.session}',original_method,
+      environment,state,created_at,last_seen_at,expires_at,'${otherDevice.digest}','v1.'||repeat('f',64),sealed_provider,
+      provider_expires_at,absolute_deadline,idle_deadline
+    FROM ibeseech.account_sessions WHERE id='${verified.session}';`);
+  const local = privacy(verified);
+  const remote = privacy(otherDevice);
+  assert.deepEqual(remote, local);
+  const initialTraversal = query(verified, { size: 1 });
+  assert.ok(initialTraversal.snapshotId && initialTraversal.nextKey);
+  const levelOneLease = issue(verified, levelOne);
+  assert.equal(redeem(verified, levelOneLease).outcome, 'ok');
+
+  const activate = update(local, {
+    resultsIdentityOnly: true,
+    verifiedOnly: true,
+  });
+  const changed = privacy(verified, activate);
+  assert.equal(changed.outcome, 'ok');
+  assert.equal(changed.resultsIdentityOnly, true);
+  assert.equal(changed.verifiedOnly, true);
+  assert.equal(
+    privacy(otherDevice, update(remote, { verifiedOnly: true })).outcome,
+    'conflict',
+  );
+  assert.deepEqual(privacy(otherDevice), changed);
+  assert.equal(
+    JSON.parse(
+      member(`SELECT ibeseech.discovery_capabilities(${args(otherDevice)});`),
+    ).resultsIdentityOnly,
+    true,
+  );
+  assert.equal(
+    query(verified, {
+      size: 1,
+      snapshot: initialTraversal.snapshotId,
+      key: initialTraversal.nextKey,
+    }).outcome,
+    'conflict',
+  );
+  assert.deepEqual(
+    query(otherDevice).items.map(({ id }) => id),
+    [levelTwo.id],
+  );
+  assert.equal(query(verified, { detail: levelOne }).items.length, 0);
+  assert.equal(query(levelOne, { detail: verified }).items.length, 0);
+  assert.equal(query(levelTwo, { detail: verified }).items.length, 1);
+  assert.equal(issue(verified, levelOne).outcome, 'denied');
+  assert.equal(redeem(verified, levelOneLease).outcome, 'denied');
+  assert.equal(legacyAuthorize(verified, levelOne).outcome, 'denied');
+  const levelTwoLease = issue(verified, levelTwo);
+  assert.equal(redeem(verified, levelTwoLease).outcome, 'ok');
+
+  const legacyOwner = privacy(
+    otherDevice,
+    undefined,
+    'profile_privacy_command',
+  );
+  const legacySave = privacy(
+    otherDevice,
+    update(legacyOwner, {}),
+    'profile_privacy_command',
+  );
+  assert.equal(legacySave.outcome, 'ok');
+  assert.equal(privacy(verified).resultsIdentityOnly, true);
+
+  owner(`UPDATE ibeseech.discovery_verification_evidence SET expires_at=clock_timestamp()
+    WHERE id='${verified.photoProof}';`);
+  const downgraded = privacy(otherDevice);
+  assert.equal(downgraded.verifiedOnly, true);
+  assert.equal(downgraded.resultsIdentityOnly, true);
+  assert.deepEqual(query(verified).items, []);
+  assert.equal(redeem(verified, levelTwoLease).outcome, 'denied');
+  const clearedOutgoing = privacy(
+    otherDevice,
+    update(downgraded, { resultsIdentityOnly: false }),
+  );
+  assert.equal(clearedOutgoing.outcome, 'ok');
+  assert.equal(privacy(verified).verifiedOnly, true);
+  assert.equal(privacy(verified).resultsIdentityOnly, false);
+  const clearedIncoming = privacy(
+    verified,
+    update(clearedOutgoing, { verifiedOnly: false }),
+  );
+  assert.equal(clearedIncoming.outcome, 'ok');
+  assert.equal(privacy(otherDevice).verifiedOnly, false);
+  assert.equal(
+    privacy(verified, update(clearedIncoming, { resultsIdentityOnly: true }))
+      .outcome,
+    'verification_required',
+  );
+  assert.equal(
+    JSON.parse(
+      member(`SELECT ibeseech.discovery_capabilities(${args(otherDevice)});`),
+    ).resultsIdentityOnly,
+    false,
+  );
+
+  const identity = privacy(levelTwo);
+  const identityChanged = privacy(
+    levelTwo,
+    update(identity, { verifiedOnly: true, resultsIdentityOnly: true }),
+  );
+  assert.equal(identityChanged.outcome, 'ok');
+  assert.equal(identityChanged.resultsIdentityOnly, true);
 }

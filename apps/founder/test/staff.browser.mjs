@@ -2185,10 +2185,22 @@ test(
               ).outcome,
               'invalid',
             );
+            const guardedVerification = migrations.length >= 47;
+            if (guardedVerification) {
+              assert.equal(
+                (await privacy(owner, privacyChange)).outcome,
+                'verification_required',
+              );
+              assert.equal(
+                (await privacy(owner)).revision,
+                initialPrivacy.revision,
+              );
+              privacyChange.verifiedOnly = false;
+            }
             const savedPrivacy = await privacy(owner, privacyChange);
             assert.equal(savedPrivacy.revision, initialPrivacy.revision + 1);
             assert.equal(savedPrivacy.paused, true);
-            assert.equal(savedPrivacy.verifiedOnly, true);
+            assert.equal(savedPrivacy.verifiedOnly, !guardedVerification);
             assert.deepEqual(await privacy(owner, privacyChange), savedPrivacy);
             assert.equal(
               (await privacy(owner, { ...privacyChange, paused: false }))

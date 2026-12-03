@@ -135,7 +135,7 @@ internal fun LoginPreview(
     // A foreground session check temporarily removes the member UI.
     val discoverFeed = remember(sessions, expectedSessionId, accountId, retainMemberNavigation) { DiscoveryFeedState() }
     val searchFeed = remember(discoverFeed) { DiscoveryFeedState() }
-    var identityOnly by rememberSaveable(accountId, expectedSessionId) { mutableStateOf(false) }
+    var legacyIdentityFilter by remember(accountId, expectedSessionId) { mutableStateOf(false) }
     val discoveryScope = key(discoverFeed) { rememberCoroutineScope() }
     val memberScreenState = key(discoverFeed) { rememberSaveableStateHolder() }
     val onboarding =
@@ -494,9 +494,14 @@ internal fun LoginPreview(
                                             onboarding = onboarding,
                                             datingPreferences = datingPreferences,
                                             onPreferencesSaved = { searchFeed.expireTraversal(force = true) },
-                                            identityOnly = identityOnly,
-                                            onIdentityOnlyChanged = { checked ->
-                                                identityOnly = checked
+                                            privacyEditor = privacyEditor,
+                                            onVerificationSaved = {
+                                                val otherFeed = if (search) discoverFeed else searchFeed
+                                                otherFeed.expireTraversal(force = true)
+                                            },
+                                            legacyIdentityFilter = legacyIdentityFilter,
+                                            onLegacyIdentityFilterChanged = { checked ->
+                                                legacyIdentityFilter = checked
                                                 discoverFeed.expireTraversal(force = true)
                                                 searchFeed.expireTraversal(force = true)
                                             },
