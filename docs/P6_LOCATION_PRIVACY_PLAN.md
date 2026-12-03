@@ -51,3 +51,7 @@ The current T003 baseline at `9f1cf04b6307dec0f43f24ecef22c7bdbbe9b003` provides
 Real acquisition remains gated on licensed and reviewed reference data, local tests, independent review and the consolidated post-Group-C rollout. [Deployment proposal](P6_DEVELOPMENT_DEPLOYMENT_PROPOSAL.md) · [Outstanding decisions](OUTSTANDING_DECISION_REGISTER.md)
 
 D226 requires the [worldwide catalog](../database/reference-data/p6-world/README.md) for device resolution and manual city lookup. Its geographic labels are independent of market status. Preserve coarse acquisition, full-cell containment, freshness, cooldowns, unlogged current device data and durable member-selected manual city.
+
+## P8.2 extension under D297
+
+The D243 requirements for foreground device evidence, approximate permission, private coordinates and secure completion remain in force. D297 plans replacing the single-location step and the issuance-based cooldowns with a shared location setup and acquisition coordinator. Confirmed Home, foreground Current and Dating origins are separate account concepts. Valid saved device evidence can still satisfy onboarding, and Home may be deferred while traveling. Only explicit confirmation establishes Home. [P8.2 Location Management plan](P8_2_LOCATION_MANAGEMENT_PLAN.md).

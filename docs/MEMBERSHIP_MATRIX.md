@@ -1,6 +1,6 @@
 # Membership Matrix
 
-Android onboarding, passwordless authentication and verification preserve tier entitlements and prices. Manual location fallback is available for usable ordinary dating location without granting premium travel controls. No additional paid registration or verification features. [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
+Android onboarding, passwordless authentication and verification preserve tier entitlements and prices. Under D297 all tiers may use confirmed device-derived Home and Current in Discovery and manage travel preferences. D243 device integrity applies to both and arbitrary remote locations remain a premium benefit. [Onboarding Specification](ONBOARDING_SPECIFICATION.md) · [P8.2 Location Management plan](P8_2_LOCATION_MANAGEMENT_PLAN.md).
 
 Verification, targeted screening and essential safety are free with no membership priority. D275 permits eligible Level 0 pairs in Discovery. The applicable verification requirements for other dating capabilities and paid subscriptions retain their approved scope. Level 2 Identity Verified is optional by default. Free controls include filtering or limiting communication to Identity Verified members. No price or tier allocation changes. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
 
@@ -26,7 +26,7 @@ Status: P0.3 owner-approved product allocations, 2026-11-29. Operational and imp
 | Priority likes | No | No | Yes |
 | Swipe and browse discovery; photo and prompt likes; local discovery; compatibility matching | Yes | Yes | Yes |
 | Worldwide discovery and change discovery location | No | Yes | Yes |
-| Multiple discovery locations | No | No | Yes |
+| Arbitrary remote location slots | 0 | 1 | Up to 10 |
 | Advanced compatibility insights | No | No | Yes |
 | Profile photos | 9 | 9 | 9 |
 | Profile prompts | 5 | 5 | 5 |

@@ -87,3 +87,7 @@ OD-017 retains the existing Man/Woman dating categories, preferences and filters
 ## Applicability after P7 under D275
 
 The text above records the accepted Build 11 behavior and test evidence contract. D275 replaces the universal photo prerequisite for Discovery in the planned P8.1 release with reciprocal Level 0 and Level 1/2 cohorts. The approved P7 privacy, geography, ranking, filter entitlements, presence and controlled test-evidence protections carry forward. The 44-migration Build 11 runtime still follows its accepted P7 behavior until a separately authorized rollout. See the [P8.1 plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md).
+
+## P8.2 location extension under D297
+
+D297 extends ordinary location modes to confirmed Home and Current for all tiers while preserving reciprocal verification, market, radius, privacy and delivery checks. Arbitrary remote locations remain Free 0, Gold 1 and Platinum up to 10. D297 also requires one protected resolver for Discover, Search, pagination, profile details and media. Home-based dating does not convey physical proximity. Existing ranking, query and anti-triangulation protections apply. [P8.2 Location Management plan](P8_2_LOCATION_MANAGEMENT_PLAN.md).
