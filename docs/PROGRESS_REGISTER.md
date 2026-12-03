@@ -398,6 +398,8 @@ D275 amends the roadmap to P8.1 verification architecture and reciprocal Discove
 
 Local planning validation passed for 25 documentation paths, 47 changed links and anchors, all nine reciprocal pair outcomes, the P8 dependency chain, deferred decision IDs, unchanged P18.1 launch dependencies and zero active tasks. No application tests ran for the documentation-only changes.
 
-D276 approves the exact P8.1 plan, resolves OD-059–062 and registers P8.1-T001 as the sole design task. The contract is Awaiting Review after documentation validation. T002 remains unregistered. Hosted Build 11, the 44-migration baseline and `LIMIT_USER=2` remain unchanged. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md) · [P8.1-T001](Tasks/In%20Progress/P8.1-T001.md)
+D276 approves the exact P8.1 plan, resolves OD-059–062 and registers P8.1-T001 as the sole design task. The contract is Awaiting Review after documentation validation. T002 remains unregistered. Hosted Build 11, the 44-migration baseline and `LIMIT_USER=2` remain unchanged. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md) · [P8.1-T001](Tasks/Completed/P8.1-T001.md)
 
 Local design validation passed for 23 documentation paths, 76 changed links and anchors, all nine reciprocal eligibility outcomes and four UTC calendar/expiry examples. The task register and phase matrix confirm the sole design task and unchanged dependencies. Git whitespace validation passed. No application, migration or hosted tests ran in this documentation-only task.
+
+D277 closes P8.1-T001 after the owner confirmed the targeted D092 review of the actual contract at `85f52986509fd80ed5bc4c59a8847b9757b30469`. No blocking design defect was found. Automated documentation checks were not independently rerun. Zero active tasks remain at the D106 transition boundary. [Accepted task](Tasks/Completed/P8.1-T001.md)

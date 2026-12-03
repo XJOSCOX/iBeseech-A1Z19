@@ -1,6 +1,6 @@
 # P8.1-T001 Verification, Privacy and Evidence Contract
 
-This contract records D275 and D276 for independent review. It governs the planned P8.1 behavior. The accepted Development release remains Build 11 with 44 migrations and `LIMIT_USER=2`. P8.1-T001 delivers design only. [Approved plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md) · [Task record](Tasks/In%20Progress/P8.1-T001.md)
+This contract records D275 and D276 for independent review. It governs the planned P8.1 behavior. The accepted Development release remains Build 11 with 44 migrations and `LIMIT_USER=2`. P8.1-T001 delivers design only. [Approved plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md) · [Task record](Tasks/Completed/P8.1-T001.md)
 
 ## Assurance and reciprocal eligibility
 

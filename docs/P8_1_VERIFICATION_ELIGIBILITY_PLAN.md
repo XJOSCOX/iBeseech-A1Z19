@@ -1,6 +1,6 @@
 # P8.1 Verification architecture and Discovery eligibility
 
-The owner approved this plan at `d7cf6556427162471944ad49867d1ca4e8206779` under D276. P7 is Completed for Development under D274. Only [P8.1-T001](Tasks/In%20Progress/P8.1-T001.md) is registered. The design is Awaiting Review. T002–T006 remain proposed and unregistered. The current hosted release is Backend Version 1, Build 11 with 44 applied migrations and `LIMIT_USER=2`. D276 authorizes contract design only. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md) defines the lifecycle, privacy, evidence and downstream interaction behavior for later review and authorization. [P7 closure](P7_DISCOVERY_RELEASE_CANDIDATE.md#d274-final-review-and-development-acceptance) · [Task workflow](Tasks/TASK_WORKFLOW.md#risk-based-grouping)
+The owner approved this plan at `d7cf6556427162471944ad49867d1ca4e8206779` under D276. P7 is Completed for Development under D274. [P8.1-T001](Tasks/Completed/P8.1-T001.md) is Completed under D277. Later tasks retain their separate authorization gates. The current hosted release is Backend Version 1, Build 11 with 44 applied migrations and `LIMIT_USER=2`. D276 authorizes contract design only. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md) defines the lifecycle, privacy, evidence and downstream interaction behavior for later review and authorization. [P7 closure](P7_DISCOVERY_RELEASE_CANDIDATE.md#d274-final-review-and-development-acceptance) · [Task workflow](Tasks/TASK_WORKFLOW.md#risk-based-grouping)
 
 ## Approved behavior
 
