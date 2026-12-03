@@ -465,3 +465,5 @@ P8.2-T004 implements shared Android Location Management across onboarding, Revie
 The P8.2-T004 targeted D092 follow-up corrects challenge timing, bounded acquisition recovery and permission cancellation through HTTP proof submission. Local Android, API and disposable database regressions passed and the Development APK was rebuilt. T004 remains Awaiting Review. [Corrective evidence](Tasks/Completed/P8.2-T004.md#d092-targeted-source-review-corrections).
 
 D301 records independent corrective acceptance and closes P8.2-T004. T001 remains active for combined T006 acceptance. No other implementation task remains active at the D106 boundary. [Completed T004](Tasks/Completed/P8.2-T004.md).
+
+P8.2-T005 completes local Founder Location Management and the Build 13 release rehearsal. The signed browser, Android, API, exact migration and application rollback checks passed. T005 is Awaiting Review at source `1f74e0a5a2750ef2197381900e56279b290cafba`. T001 remains In Progress for combined T006 acceptance. No hosted action occurred. [Candidate and validation evidence](Tasks/In%20Progress/P8.2-T005.md).
