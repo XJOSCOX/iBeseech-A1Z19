@@ -10,7 +10,7 @@ D026 approves reusable product requirements. P2 owns implementation design and v
 
 Document a reusable architecture supporting program-specific:
 
-- Scheduling and regions.
+- Scheduled and continuous availability, with program-specific regions.
 - Eligibility.
 - Membership access.
 - Participant limits.
@@ -38,6 +38,8 @@ Founder controls program activation subject to approved release gates.
 Future programs remain disabled until independently approved, implemented, tested and cleared for activation.
 
 ## Scheduling, state and policy boundaries
+
+D273 requires P17 to support two availability modes through the shared engine. Scheduled programs such as Hot Match use approved session windows and stable session identity. Continuous programs such as Beyond Borders accept voluntary participation 24/7 in approved active markets without a recurring session window. Both modes use the shared participation, consent, safety, audit, authorization and recovery contracts. P18.1 planning defines Beyond Borders membership benefits and participation rules.
 
 Keep program lifecycle, regional activation, session display status, operational health, participant state and pending Match selections distinct. See the [Events section](EVENTS_SECTION_SPECIFICATION.md) and [Hot Match specification](HOT_MATCH_SPECIFICATION.md) for the approved states and defaults.
 

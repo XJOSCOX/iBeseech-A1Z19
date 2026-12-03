@@ -26,6 +26,7 @@ Android-first launch scope:
 - Mutual matching.
 - Private messaging.
 - Hot Match.
+- P18.1 Beyond Borders, available continuously through Events alongside Hot Match under D273.
 - Free, Gold and Platinum memberships.
 - Privacy controls.
 - Safety controls.
@@ -48,10 +49,18 @@ Exclude from initial Android launch:
 - Virtual currency.
 - Disappearing messages.
 - Individually purchased benefits.
-- Six future dating programs.
+- Previously deferred [dating program concepts](FUTURE_DATING_PROGRAMS.md) and their proposed rules.
 
 Excluded features require separate approval before future implementation or activation.
 
 Advertisements remain permanently prohibited.
 
 Android launch must not depend on completion of iOS or member web dating.
+
+## Dating program launch acceptance
+
+- Open Hot Match and Beyond Borders from the Android Events tab.
+- Verify that eligible members can access Beyond Borders 24 hours a day, seven days a week in approved markets. Test across calendar and time-zone boundaries and confirm no scheduled-session window controls access.
+- Verify voluntary participation, applicable privacy, safety and market restrictions, and the membership benefits and participation rules approved during P18.1 planning.
+- Demonstrate that both modes use the P17 Dating Program Engine and that scheduled Hot Match behavior passes regression testing.
+- Include P18.1 in P20 Android integration and P28 launch readiness evidence. Production and market activation retain their separate approvals.

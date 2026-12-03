@@ -1,6 +1,6 @@
 # Events Section Specification
 
-Android Events contains Hot Match, upcoming sessions, reservations, waiting lobby, introductions, temporary conversations, history and future programs after approval. Preserve separate promotional and operational notices and the approved reminder selectors. [Navigation](APPLICATION_NAVIGATION.md) · [Notification Specification](NOTIFICATION_SPECIFICATION.md).
+Android Events contains Hot Match, Beyond Borders under D273, upcoming scheduled sessions, reservations, waiting lobby, introductions, temporary conversations, history and future programs after approval. Preserve separate promotional and operational notices and the approved reminder selectors. [Navigation](APPLICATION_NAVIGATION.md) · [Notification Specification](NOTIFICATION_SPECIFICATION.md).
 
 Localize event discovery, announcements, reminders and reporting. Market readiness approval and approved regional event activation are both required for participation. Growth planning does not authorize real-user campaigns or participation. [Market Activation Specification](MARKET_ACTIVATION_SPECIFICATION.md).
 

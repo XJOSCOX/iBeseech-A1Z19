@@ -8,7 +8,7 @@ The owner approved P0.4.9 as a record of future concepts. Each future program re
 
 ## P0.4.9 — Future dating programs
 
-Hot Match remains the only dating program authorized for launch.
+D273 adds Beyond Borders alongside Hot Match for the initial Android launch. The Love Without Borders entry below preserves the earlier concept. P18.1 planning determines which, if any, of its proposed membership and participation rules apply to Beyond Borders.
 
 Document the following future program concepts.
 
@@ -77,4 +77,4 @@ Requires additional international fraud prevention, privacy and jurisdiction-spe
 
 Hot Match → Shared Passions → Speed Connect → Perfect Match → Blind Chemistry → Love Without Borders → Double Date.
 
-The ordering is advisory. Each future program needs its own scope and release approval.
+This historical ordering is advisory and does not govern P18.1. Each future program needs its own scope and release approval.

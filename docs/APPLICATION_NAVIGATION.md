@@ -31,6 +31,7 @@ Likes includes:
 Events includes:
 
 - Hot Match.
+- Beyond Borders, a continuous launch program under D273.
 - Upcoming sessions.
 - Reservations.
 - Waiting lobby.

@@ -28,7 +28,7 @@ D218, D235 and D243 require device-only foreground dating location, support prec
 | RUL-006 | Require adult eligibility, mandatory photo verification, eligible profile, regional eligibility and good account standing before event participation. Enforce immediate blocking and safety protections. | D022, D026 |
 | RUL-007 | No fabricated participants or matches, manual individual pairing, individual priority, forced consent, blocking overrides or administrative dating advantages. | D025, D026 |
 | RUL-008 | Protect precise location, private decisions, private conversations and evidence. Apply visibility and mandatory preferences. Suppress aggregate statistics when privacy requires it. | D021–D022, D025–D026 |
-| RUL-009 | Hot Match is the only launch dating program. Future programs stay disabled until independently approved, implemented, tested and cleared. | D023, D026 |
+| RUL-009 | Hot Match and Beyond Borders are required for the initial Android launch. Dating programs remain subject to separate approval, implementation, testing and activation requirements. | D023, D026, D273 |
 | RUL-010 | Enforce single active event participation, no same-session reentry after success and no introduction or successful-match allowance consumption. | D026 |
 | RUL-011 | Protect authorization and audit integrity. Event configuration cannot override protected commitments. | D025–D026 |
 

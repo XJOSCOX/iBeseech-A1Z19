@@ -56,8 +56,9 @@ Earlier dating functionality must use synthetic data and authorized test account
 ### Stage E — Advanced dating and subscriptions
 
 - P16: Compatibility and recommendation engine.
-- P17: Reusable Dating Program Engine.
+- P17: Reusable Dating Program Engine for scheduled and continuous programs.
 - P18: Hot Match.
+- P18.1: Beyond Borders. Required for the initial Android launch under D273. Voluntary international dating is available 24/7 through Events alongside Hot Match, using P17. Membership benefits and participation rules are decided during P18.1 planning.
 - P19: Membership subscriptions and payments.
 
 Introduce server-side membership entitlement architecture during foundation development.
