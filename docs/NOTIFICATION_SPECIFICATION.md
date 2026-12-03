@@ -40,3 +40,5 @@ Separate promotional consent from essential account communications.
 Minimize sensitive dating information in lock-screen notifications.
 
 Preserve all previously approved event reminder and notification policies.
+
+D276 requires advance renewal notice support through the future notification architecture. Resolve reminders from the current assurance decision and expiry, deduplicate by decision and notice window, and cancel stale notices after renewal, revocation or supersession. Keep external previews private and expiry enforcement independent of delivery. Exact lead times and channels require their normal approval. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md)

@@ -68,3 +68,7 @@ Prohibit self-assignment, unauthorized role elevation and granting authority bey
 Revocations take effect immediately.
 
 Preserve complete assignment and revocation history.
+
+## D276 verification decisions and temporary fraud restrictions
+
+Founder, authorized Administrators and appropriately delegated verification reviewers may exercise verification decision authority within their assigned scope. Preserve recent staff authentication, case scope, conflict checks and independent review. Revoke or reinstate assurance through an auditable decision, separate from a safety or fraud restriction. A fraud-related Discovery hold requires existing restriction authority, policy bounds and the applicable review. D276 grants no general enforcement authority to verification reviewers. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md)

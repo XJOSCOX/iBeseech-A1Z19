@@ -64,3 +64,5 @@ Android launch must not depend on completion of iOS or member web dating.
 - Verify voluntary participation, applicable privacy, safety and market restrictions, and the membership benefits and participation rules approved during P18.1 planning.
 - Demonstrate that both modes use the P17 Dating Program Engine and that scheduled Hot Match behavior passes regression testing.
 - Include P18.1 in P20 Android integration and P28 launch readiness evidence. Production and market activation retain their separate approvals.
+
+D276 launch acceptance includes genuine badge provenance, Level 1/Level 2 expiry and renewal rules, scoped revocation, free independent Level 2 preferences and protected relationship continuity. P12 owns actual proof processing. The P8.1 contract does not activate a provider or market. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md)

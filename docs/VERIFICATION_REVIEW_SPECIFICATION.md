@@ -126,3 +126,7 @@ Disagreement requires escalation to another eligible independent reviewer.
 Permanent-ban appeals require independent review and an authorized final resolution that does not permit the original decision-maker to act as the sole appeal adjudicator.
 
 Exact escalation and final authorization workflows remain pending detailed specification.
+
+## D276 assurance lifecycle and evidence contract
+
+Use the [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md) for the authoritative P8.1 design. Level 1 defaults to 12 months and Level 2 to 24 months or earlier trusted identity document expiration. Level 2 always requires active Level 1 for the same member. Support controlled configurable validity periods, forward-looking renewal notices, immediate authorized revocation, audited reinstatement and independent fraud or safety restrictions. Prefer Veriff for future P12 evaluation behind the provider-independent interface. Public badges require genuine validated evidence and Discovery has no access to biometric materials or identity documents. Scope and independent review govern strong decisions. Actual proof processing remains in P12.

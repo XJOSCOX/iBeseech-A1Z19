@@ -282,3 +282,5 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [Authentication owner decision brief](P4_AUTH_OWNER_DECISIONS.md)
 
 - [P8.1 Verification architecture and Discovery eligibility plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md). Owner-approved roadmap under D275, with proposed and unregistered tasks.
+
+- [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md) records D276 design and lifecycle requirements. [P8.1-T001](Tasks/In%20Progress/P8.1-T001.md) is Awaiting Review.
