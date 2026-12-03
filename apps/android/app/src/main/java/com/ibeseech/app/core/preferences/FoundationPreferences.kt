@@ -25,15 +25,26 @@ internal data class DisplayPreferences(
     val language: AppLanguage,
 )
 
+internal enum class HeightDisplayUnit { FeetAndInches, Centimetres }
+
 internal class FoundationPreferences(
     private val store: DataStore<Preferences>,
 ) {
     constructor(context: Context) : this(context.applicationContext.foundationDataStore)
 
-    val display =
+    private val storedPreferences =
         store.data
             .catch { failure -> if (failure is IOException) emit(emptyPreferences()) else throw failure }
-            .map { DisplayPreferences(AppearanceMode.fromPreference(it[APPEARANCE]), AppLanguage.fromPreference(it[LANGUAGE])) }
+
+    val display =
+        storedPreferences.map {
+            DisplayPreferences(
+                AppearanceMode.fromPreference(it[APPEARANCE]),
+                AppLanguage.fromPreference(it[LANGUAGE]),
+            )
+        }
+
+    val heightUnit = storedPreferences.map { stored -> HeightDisplayUnit.entries.firstOrNull { it.name == stored[HEIGHT_UNIT] } }
 
     suspend fun setAppearance(mode: AppearanceMode) {
         store.edit { it[APPEARANCE] = mode.preferenceValue }
@@ -43,9 +54,14 @@ internal class FoundationPreferences(
         store.edit { it[LANGUAGE] = language.preferenceValue }
     }
 
+    suspend fun setHeightUnit(unit: HeightDisplayUnit) {
+        store.edit { it[HEIGHT_UNIT] = unit.name }
+    }
+
     private companion object {
         val LANGUAGE = stringPreferencesKey("language")
         val APPEARANCE = stringPreferencesKey("appearance")
+        val HEIGHT_UNIT = stringPreferencesKey("height_unit")
     }
 }
 

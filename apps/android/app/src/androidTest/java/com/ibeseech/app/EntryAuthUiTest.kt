@@ -55,6 +55,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.core.preferences.FoundationPreferences
+import com.ibeseech.app.core.preferences.HeightDisplayUnit
 import com.ibeseech.app.feature.entry.AccountRouting
 import com.ibeseech.app.feature.entry.ActiveSession
 import com.ibeseech.app.feature.entry.AuthException
@@ -99,6 +101,7 @@ import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import com.ibeseech.app.feature.entry.profileMediaCache
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -135,6 +138,7 @@ class EntryAuthUiTest {
         val discoveryCapabilityReads = AtomicInteger()
         val discoveryFeedReads = AtomicInteger()
         val discoveryFilters = AtomicReference<Map<String, JsonElement>>(emptyMap())
+        val discoveryTier = AtomicReference("free")
         val discoveryVideoRequests = AtomicInteger()
         val pauseForegroundCheck = AtomicBoolean(false)
         val allowForegroundCheck = CountDownLatch(1)
@@ -212,7 +216,7 @@ class EntryAuthUiTest {
                                     DiscoveryMedia("photo-b", "photo"),
                                     DiscoveryMedia("video-a", "video"),
                                 ),
-                            location = "Austin, Texas",
+                            location = "Pflugerville (US-TX)",
                             distanceWithinMiles = 5,
                             aboutMe = "Synthetic profile details",
                             lookingFor = "long_term,short_term",
@@ -220,13 +224,14 @@ class EntryAuthUiTest {
                             lifestyle =
                                 JsonObject(
                                     mapOf(
-                                        "height" to JsonPrimitive("178 cm"),
+                                        "height" to JsonPrimitive("175 cm"),
                                         "smoking" to JsonPrimitive("never_smoke"),
                                         "languages" to JsonPrimitive("lang_en,lang_es"),
                                         "educationLevel" to JsonPrimitive("bachelor"),
                                     ),
                                 ),
                             commonGround = JsonObject(mapOf("interests" to JsonArray(listOf(JsonPrimitive("music"))))),
+                            recentlyActive = true,
                         ),
                         DiscoveryProfile(
                             id = "synthetic-discover-riley",
@@ -270,19 +275,29 @@ class EntryAuthUiTest {
                                     DiscoveryFilter("relationshipIntentions", true, allTiers, "selection", listOf("long_term"), 10),
                                     DiscoveryFilter("religion", true, allTiers, "selection", listOf("christian"), 1),
                                     DiscoveryFilter("minimumPhotos", true, allTiers, "range", emptyList(), 1),
+                                    DiscoveryFilter("hasBiography", true, allTiers, "selection", emptyList(), 1),
                                     DiscoveryFilter("height", true, paidTiers, "range", emptyList(), 1),
                                     DiscoveryFilter("education", true, paidTiers, "selection", listOf("bachelor"), 1),
                                     DiscoveryFilter("interests", true, paidTiers, "selection", listOf("music"), 20),
                                 ),
                                 DiscoveryPaging(10, 20),
                                 DiscoveryProfileOrder(
-                                    listOf("nameAge", "media", "lookingFor", "aboutMe", "location", "interests", "lifestyle"),
+                                    listOf(
+                                        "nameAge",
+                                        "media",
+                                        "verification",
+                                        "location",
+                                        "lookingFor",
+                                        "aboutMe",
+                                        "interests",
+                                        "lifestyle",
+                                    ),
                                 ),
                                 DiscoveryLocationLimits(emptyMap()),
                                 emptyMap(),
                                 DiscoveryDistance(listOf(5, 10, 25)),
                             ),
-                        tier = "free",
+                        tier = discoveryTier.get(),
                         selectedLocations = emptyList(),
                         locationReady = true,
                     )
@@ -665,6 +680,7 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Edit profile").assertDoesNotExist()
         tap("member-review-field-height", scroll = true)
         compose.onNodeWithText("Height").assertExists()
+        compose.onNodeWithText("Feet and inches").performScrollTo().performClick()
         tap("onboarding-back")
         tap("member-review-field-relationshipIntentions", scroll = true)
         compose.onNodeWithText("Select all that apply").assertExists()
@@ -690,8 +706,9 @@ class EntryAuthUiTest {
         assertEquals(1, discoveryFeedReads.get())
         compose.onNodeWithText("Photo unverified").assertExists()
         compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
+        compose.onNode(hasText("Recently active") and hasAnyAncestor(hasTestTag("discovery-portrait"))).assertExists()
         compose.onNodeWithContentDescription("Dating location").assertExists()
-        compose.onNodeWithText("Austin, Texas").assertExists()
+        compose.onNodeWithText("Pflugerville, TX").assertExists()
         compose.onNodeWithContentDescription("Approximate distance").assertExists()
         compose.onNodeWithText("Synthetic profile details").performScrollTo().assertExists()
         compose.onNodeWithText("Looking for").performScrollTo().assertExists()
@@ -699,7 +716,11 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Short-term relationship").assertExists()
         compose.onNodeWithText("Essentials").performScrollTo().assertExists()
         compose.onNodeWithText("Interests and hobbies").performScrollTo().assertExists()
-        compose.onNodeWithText("178 cm").performScrollTo().assertExists()
+        compose.onNodeWithText("5'9\"").performScrollTo().assertExists()
+        val displayPreferences = FoundationPreferences(context)
+        runBlocking { displayPreferences.setHeightUnit(HeightDisplayUnit.Centimetres) }
+        compose.onNodeWithText("175 cm").performScrollTo().assertExists()
+        runBlocking { displayPreferences.setHeightUnit(HeightDisplayUnit.FeetAndInches) }
         compose.onNodeWithContentDescription("Height").assertExists()
         compose.onNodeWithContentDescription("Smoking habits").assertExists()
         compose.onNodeWithText("Height").assertDoesNotExist()
@@ -709,6 +730,14 @@ class EntryAuthUiTest {
         compose.onNodeWithText("English").assertExists()
         compose.onNodeWithText("Spanish").assertExists()
         compose.onNodeWithText("In common").performScrollTo().assertExists()
+        val orderedHeadings =
+            listOf("About me", "Essentials", "Looking for", "In common", "Interests and hobbies", "Lifestyle", "Personal details")
+                .map { label ->
+                    val heading = compose.onNodeWithText(label).fetchSemanticsNode()
+                    val coordinates = heading.layoutInfo.coordinates
+                    coordinates.localToRoot(Offset.Zero).y
+                }
+        assertTrue(orderedHeadings.zipWithNext().all { (before, after) -> before < after })
         compose.onNodeWithText("View profile").assertDoesNotExist()
         assertEquals(0, discoveryVideoRequests.get())
         compose.onNodeWithText("Profile video").performScrollTo().performClick()
@@ -882,6 +911,7 @@ class EntryAuthUiTest {
         }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Riley, 31").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Riley, 31").assertExists()
+        compose.onNodeWithText("Recently active").assertDoesNotExist()
         compose.onNodeWithText("Essentials").assertDoesNotExist()
         compose.onNodeWithText("Lifestyle").assertDoesNotExist()
         compose.onNodeWithText("Languages spoken").assertDoesNotExist()
@@ -1005,9 +1035,12 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-settings-deeper").assertIsSelected()
         compose.onNodeWithTag("discovery-settings-filter-age").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-filter-minimumPhotos").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-hasBiography").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-filter-height").assertDoesNotExist()
         compose.onNodeWithText("Height").assertExists()
+        compose.onNodeWithText("Available with Gold / Platinum").assertExists()
         compose.onNodeWithText("Weight").assertExists()
+        compose.onNodeWithText("Unavailable").assertExists()
         compose.onNodeWithTag("discovery-settings-filter-education").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-filter-religion").assertExists()
         compose.onNodeWithTag("discovery-settings-filter-relationshipIntentions").assertExists()
@@ -1055,6 +1088,7 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         compose.onNodeWithText("Account settings").performScrollTo().performClick()
         compose.onNodeWithText("Sign out").performScrollTo().performClick()
+        discoveryTier.set("gold")
         tap("entry-login-email")
         compose.onNode(hasSetTextAction() and hasText("Email address")).performTextReplacement("fixture@example.test")
         tap("entry-login-next")
@@ -1064,6 +1098,10 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         compose.onNodeWithTag("entry-continue-onboarding").assertDoesNotExist()
+        tap("discovery-open-settings")
+        tap("discovery-settings-deeper")
+        tap("discovery-settings-filter-height", scroll = true)
+        compose.onNodeWithTag("discovery-filter-sheet").assertExists()
     }
 
     @Test

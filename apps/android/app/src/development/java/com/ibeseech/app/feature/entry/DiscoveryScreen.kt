@@ -50,6 +50,7 @@ import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import com.ibeseech.app.core.preferences.HeightDisplayUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -317,7 +318,7 @@ internal fun DiscoveryScreen(
                 return
             }
             val activeFilters = filters.toMutableMap()
-            if (!searchMode) activeFilters.remove("minimumPhotos")
+            if (!searchMode) discoveryFeedExcludedFilterIds.forEach(activeFilters::remove)
             val canFilterAge = current.policy.filters.any { it.filterId == "age" && it.enabled && current.tier in it.allowedTiers }
             if (activeFilters["age"] == null && canFilterAge) {
                 profilePreferences.savedAgeFilter()?.let { activeFilters["age"] = it }
@@ -391,7 +392,7 @@ internal fun DiscoveryScreen(
         filterDraft.putAll(filters)
         if (!searchMode) {
             discoveryProfilePreferenceIds.forEach(filterDraft::remove)
-            filterDraft.remove("minimumPhotos")
+            discoveryFeedExcludedFilterIds.forEach(filterDraft::remove)
             profilePreferences.reset()
             preferenceSaveFailed = false
         }
@@ -450,12 +451,13 @@ internal fun DiscoveryScreen(
             else -> onBack()
         }
     }
-    val availableFilters =
+    val enabledFilters =
         capabilities
             ?.policy
             ?.filters
             .orEmpty()
-            .filter { it.enabled && capabilities?.tier in it.allowedTiers }
+            .filter { it.enabled }
+    val availableFilters = enabledFilters.filter { capabilities?.tier in it.allowedTiers }
     val filterFields: @Composable () -> Unit = {
         availableFilters.forEach { spec ->
             DiscoveryFilterEditor(
@@ -590,6 +592,7 @@ internal fun DiscoveryScreen(
         }
         if (shown != null) {
             val kilometres = capabilities?.distanceUnit == "km"
+            val imperialHeight = preferredHeightDisplayUnit()?.let { it == HeightDisplayUnit.FeetAndInches } ?: !kilometres
             if (detail != null) {
                 DiscoveryProfileCard(
                     shown,
@@ -602,6 +605,7 @@ internal fun DiscoveryScreen(
                     sessionId,
                     selectedSlot,
                     kilometres,
+                    imperialHeight,
                 )
             } else {
                 val profileFields =
@@ -623,7 +627,7 @@ internal fun DiscoveryScreen(
                     onLike = { if (!filterOpen) likeBurst = Any() },
                     sectionSpacing = if (compact) DiscoveryStyle.contentGap else DesignTokens.gap,
                 ) {
-                    DiscoveryInlineProfile(shown, profileFields, kilometres)
+                    DiscoveryInlineProfile(shown, profileFields, kilometres, imperialHeight)
                     DiscoveryProfileVideo(shown, sessions, sessionId, selectedSlot)
                 }
             }
@@ -635,7 +639,7 @@ internal fun DiscoveryScreen(
                 ) {
                     Column(Modifier.padding(DesignTokens.gap)) {
                         Text("${person.firstName}, ${person.age}", style = MaterialTheme.typography.titleLarge)
-                        person.location?.let { Text(it) }
+                        person.location?.let { Text(discoveryCityLabel(it)) }
                         person.distanceWithinMiles?.let { Text(discoveryDistanceLabel(it, capabilities?.distanceUnit == "km")) }
                     }
                 }
@@ -656,6 +660,7 @@ internal fun DiscoveryScreen(
         DiscoverySettingsDrawer(open = settingsOpen, onDismiss = ::closeSettings) {
             DiscoverySettings(
                 filters = availableFilters,
+                heightFilterTiers = enabledFilters.firstOrNull { it.filterId == "height" }?.allowedTiers.orEmpty(),
                 draft = filterDraft,
                 distanceBands =
                     capabilities
@@ -991,6 +996,7 @@ private fun DiscoveryProfileCard(
     sessionId: String,
     selectedSlot: Int?,
     kilometres: Boolean,
+    imperialHeight: Boolean,
 ) {
     Surface(Modifier.fillMaxWidth(), tonalElevation = DiscoveryStyle.cardElevation) {
         Column(Modifier.padding(DesignTokens.gap), verticalArrangement = Arrangement.spacedBy(DiscoveryStyle.contentGap)) {
@@ -1010,7 +1016,19 @@ private fun DiscoveryProfileCard(
             fields.distinct().forEach { field ->
                 when (field) {
                     "nameAge" -> {
-                        Text("${person.firstName}, ${person.age}", style = MaterialTheme.typography.headlineMedium)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                        ) {
+                            Text(
+                                "${person.firstName}, ${person.age}",
+                                Modifier.align(Alignment.CenterVertically),
+                                style = MaterialTheme.typography.headlineMedium,
+                            )
+                            if (person.recentlyActive) {
+                                DiscoveryRecentlyActive(onPortrait = false, modifier = Modifier.align(Alignment.CenterVertically))
+                            }
+                        }
                     }
 
                     "media" -> {
@@ -1026,7 +1044,7 @@ private fun DiscoveryProfileCard(
                     }
 
                     else -> {
-                        DiscoveryProfileSection(person, field)
+                        DiscoveryProfileSection(person, field, imperialHeight)
                     }
                 }
             }

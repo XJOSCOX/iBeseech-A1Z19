@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.theme.LocalFeedbackColors
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -34,34 +36,38 @@ internal fun DiscoveryInlineProfile(
     person: DiscoveryProfile,
     order: List<String>,
     kilometres: Boolean,
+    imperialHeight: Boolean,
 ) {
-    val fields = order.ifEmpty { listOf("aboutMe", "lookingFor", "location", "lifestyle", "interests") }.distinct()
-    if ("aboutMe" in fields) DiscoveryProfileSection(person, "aboutMe")
+    val fields = order.ifEmpty { listOf("location", "lookingFor", "aboutMe", "interests", "lifestyle") }.distinct()
     val location = "location" in fields
     val height = "lifestyle" in fields
+    val highlightsAfter = if ("lookingFor" in fields) "lookingFor" else "location".takeIf { location }
+    if ("aboutMe" in fields) DiscoveryProfileSection(person, "aboutMe")
+    if (!location && height) DiscoveryEssentials(person, kilometres, imperialHeight, showLocation = false, showHeight = true)
+    if (highlightsAfter == null) DiscoveryCommonGround(person)
     fields.forEach { field ->
         when (field) {
             "location" -> {
-                DiscoveryEssentials(person, kilometres, showLocation = true, showHeight = height)
+                DiscoveryEssentials(person, kilometres, imperialHeight, showLocation = true, showHeight = height)
             }
 
             "lifestyle" -> {
-                if (!location) DiscoveryEssentials(person, kilometres, showLocation = false, showHeight = true)
-                DiscoveryAttributes(person, showHeight = false)
+                DiscoveryAttributes(person, showHeight = false, imperialHeight = imperialHeight)
             }
 
             "lookingFor", "interests" -> {
                 DiscoveryProfileSection(person, field)
             }
         }
+        if (field == highlightsAfter) DiscoveryCommonGround(person)
     }
-    DiscoveryCommonGround(person)
 }
 
 @Composable
 internal fun DiscoveryProfileSection(
     person: DiscoveryProfile,
     field: String,
+    imperialHeight: Boolean = false,
 ) {
     when (field) {
         "lookingFor" -> {
@@ -85,7 +91,7 @@ internal fun DiscoveryProfileSection(
         }
 
         "lifestyle" -> {
-            DiscoveryAttributes(person, showHeight = true)
+            DiscoveryAttributes(person, showHeight = true, imperialHeight = imperialHeight)
         }
     }
 }
@@ -105,6 +111,7 @@ private fun DiscoveryProfile.visibleAttribute(key: String): String? =
 private fun DiscoveryAttributes(
     person: DiscoveryProfile,
     showHeight: Boolean,
+    imperialHeight: Boolean,
 ) {
     val lifestyle = lifestyleFields.mapNotNull { field -> person.visibleAttribute(field)?.let { discoveryAttributeChip(field, it) } }
     if (lifestyle.isNotEmpty()) {
@@ -113,16 +120,9 @@ private fun DiscoveryAttributes(
     val basics =
         person.lifestyle.keys
             .filter { it !in lifestyleFields && it != "languages" && (showHeight || it != "height") }
-            .mapNotNull { field -> person.visibleAttribute(field)?.let { discoveryAttributeChip(field, it) } }
-    if (basics.isNotEmpty() || person.recentlyActive) {
+            .mapNotNull { field -> person.visibleAttribute(field)?.let { discoveryAttributeChip(field, it, imperialHeight) } }
+    if (basics.isNotEmpty()) {
         DiscoveryProfilePanel(R.string.discovery_section_basics) {
-            if (person.recentlyActive) {
-                Text(
-                    stringResource(R.string.discovery_profile_recently_active),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
             DiscoveryChipGrid(basics)
         }
     }
@@ -142,11 +142,12 @@ private fun DiscoveryAttributes(
 private fun DiscoveryEssentials(
     person: DiscoveryProfile,
     kilometres: Boolean,
+    imperialHeight: Boolean,
     showLocation: Boolean,
     showHeight: Boolean,
 ) {
     val location = if (showLocation) discoveryLocationChips(person, kilometres) else emptyList()
-    val height = if (showHeight) person.visibleAttribute("height")?.let { discoveryAttributeChip("height", it) } else null
+    val height = if (showHeight) person.visibleAttribute("height")?.let { discoveryAttributeChip("height", it, imperialHeight) } else null
     val essentials = listOfNotNull(height) + location
     if (essentials.isNotEmpty()) {
         DiscoveryProfilePanel(R.string.discovery_section_essentials) { DiscoveryChipGrid(essentials) }
@@ -157,15 +158,49 @@ private fun DiscoveryEssentials(
 private fun discoveryAttributeChip(
     key: String,
     raw: String,
+    imperialHeight: Boolean = false,
 ): DiscoveryChip {
     val label = onboardingFieldLabels[key]?.let { stringResource(it) } ?: key
     val text =
-        if (key in onboardingChoiceFieldKeys) {
-            discoveryChoices(raw.split(',')).map { onboardingChoiceLabel(it) }.joinToString(", ")
-        } else {
-            raw
+        when {
+            key == "height" && imperialHeight -> discoveryImperialHeight(raw)
+            key in onboardingChoiceFieldKeys -> discoveryChoices(raw.split(',')).map { onboardingChoiceLabel(it) }.joinToString(", ")
+            else -> raw
         }
     return DiscoveryChip(text, discoveryProfileIcon(key), label)
+}
+
+internal fun discoveryImperialHeight(value: String): String {
+    val centimetres = heightCentimeters(value) ?: return value
+    val (feet, inches) = heightInFeetAndInches(centimetres)
+    return "$feet'$inches\""
+}
+
+private val usCityAndState = Regex("(.+) \\(US-([A-Z]{2})\\)")
+
+internal fun discoveryCityLabel(value: String): String {
+    val cityAndState = usCityAndState.matchEntire(value) ?: return value
+    val (city, state) = cityAndState.destructured
+    return "$city, $state"
+}
+
+@Composable
+internal fun DiscoveryRecentlyActive(
+    onPortrait: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = if (onPortrait) DiscoveryStyle.portraitControl else MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = if (onPortrait) DiscoveryStyle.activeOnPortrait else LocalFeedbackColors.current.success,
+    ) {
+        Text(
+            stringResource(R.string.discovery_profile_recently_active),
+            Modifier.padding(horizontal = DesignTokens.compact, vertical = DiscoveryStyle.badgeVerticalInset),
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
 }
 
 private fun discoveryProfileIcon(field: String): Int? =
@@ -205,7 +240,13 @@ private fun discoveryLocationChips(
 ): List<DiscoveryChip> =
     buildList {
         person.location?.takeIf(String::isNotBlank)?.let { city ->
-            add(DiscoveryChip(city, R.drawable.discovery_attribute_location, stringResource(R.string.dating_location_title)))
+            add(
+                DiscoveryChip(
+                    discoveryCityLabel(city),
+                    R.drawable.discovery_attribute_location,
+                    stringResource(R.string.dating_location_title),
+                ),
+            )
         }
         person.distanceWithinMiles?.let { distance ->
             add(

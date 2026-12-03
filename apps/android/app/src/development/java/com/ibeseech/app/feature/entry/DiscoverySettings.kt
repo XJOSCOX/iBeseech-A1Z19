@@ -86,6 +86,7 @@ import kotlin.math.roundToInt
 
 private val quickFilterIds = listOf("datingCategory", "age", "distance", "interests", "identityVerified", "languages")
 private val featuredDeeperFilterIds = listOf("height", "weight")
+internal val discoveryFeedExcludedFilterIds = setOf("minimumPhotos", "hasBiography")
 private val discoveryAgeRange = 18f..120f
 
 @Composable
@@ -160,6 +161,7 @@ internal fun DiscoverySettingsDrawer(
 @Composable
 internal fun DiscoverySettings(
     filters: List<DiscoveryFilter>,
+    heightFilterTiers: List<String>,
     draft: MutableMap<String, JsonElement>,
     distanceBands: List<Int>,
     kilometres: Boolean,
@@ -179,7 +181,7 @@ internal fun DiscoverySettings(
         if (deeper) {
             val additionalIds =
                 filters.map { it.filterId }.filterNot {
-                    it in quickFilterIds || it in featuredDeeperFilterIds || it == "minimumPhotos"
+                    it in quickFilterIds || it in featuredDeeperFilterIds || it in discoveryFeedExcludedFilterIds
                 }
             featuredDeeperFilterIds + additionalIds
         } else {
@@ -228,7 +230,14 @@ internal fun DiscoverySettings(
         }
         sectionIds.forEach { id ->
             if (id !in discoveryProfilePreferenceIds && id !in filtersById) {
-                DiscoveryUnavailableFilter(discoveryFilterLabel(id))
+                val requiredTiers = if (id == "height") heightFilterTiers.mapNotNull(::discoveryPaidTierName) else emptyList()
+                val status =
+                    if (requiredTiers.isEmpty()) {
+                        stringResource(R.string.discovery_filter_unavailable)
+                    } else {
+                        stringResource(R.string.discovery_filter_available_with_tiers, requiredTiers.joinToString(" / "))
+                    }
+                DiscoveryUnavailableFilter(discoveryFilterLabel(id), status)
                 return@forEach
             }
             val current = if (id in discoveryProfilePreferenceIds) profilePreferences.value(id) else draft[id]
@@ -330,16 +339,26 @@ internal fun DiscoverySettings(
 }
 
 @Composable
-private fun DiscoveryUnavailableFilter(label: String) {
+private fun DiscoveryUnavailableFilter(
+    label: String,
+    status: String = stringResource(R.string.discovery_filter_unavailable),
+) {
     Column(Modifier.fillMaxWidth().padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact)) {
         Text(label, style = MaterialTheme.typography.titleSmall)
         Text(
-            stringResource(R.string.discovery_filter_unavailable),
+            status,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
+
+private fun discoveryPaidTierName(tier: String): String? =
+    when (tier) {
+        "gold" -> "Gold"
+        "platinum" -> "Platinum"
+        else -> null
+    }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

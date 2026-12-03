@@ -9,17 +9,25 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextField
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
+import com.ibeseech.app.core.preferences.FoundationPreferences
+import com.ibeseech.app.core.preferences.HeightDisplayUnit
+import kotlinx.coroutines.launch
+import java.io.IOException
 import kotlin.math.roundToInt
 
 private const val CENTIMETERS_PER_INCH = 2.54
@@ -48,6 +56,14 @@ internal fun heightInFeetAndInches(centimeters: Int): Pair<Int, Int> {
 }
 
 @Composable
+internal fun preferredHeightDisplayUnit(): HeightDisplayUnit? {
+    val context = LocalContext.current
+    val preferences = remember(context) { FoundationPreferences(context) }
+    val unit by preferences.heightUnit.collectAsStateWithLifecycle(initialValue = null)
+    return unit
+}
+
+@Composable
 internal fun OnboardingHeightAnswer(
     text: String,
     enabled: Boolean,
@@ -58,12 +74,25 @@ internal fun OnboardingHeightAnswer(
     val centimeters = heightCentimeters(text)
     val imperialValue = centimeters?.let(::heightInFeetAndInches)
     val useImperialByDefault = LocalConfiguration.current.locales[0].country == "US"
-    var imperial by rememberSaveable { mutableStateOf(useImperialByDefault) }
+    val savedUnit = preferredHeightDisplayUnit()
+    var selectedImperial by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val imperial = selectedImperial ?: (savedUnit?.let { it == HeightDisplayUnit.FeetAndInches } ?: useImperialByDefault)
+    val context = LocalContext.current
+    val preferences = remember(context) { FoundationPreferences(context) }
+    val scope = rememberCoroutineScope()
     var feet by rememberSaveable { mutableStateOf(imperialValue?.first?.toString().orEmpty()) }
     var inches by rememberSaveable { mutableStateOf(imperialValue?.second?.toString().orEmpty()) }
     var metric by rememberSaveable { mutableStateOf(centimeters?.toString().orEmpty()) }
 
     fun changeUnit(useImperial: Boolean) {
+        selectedImperial = useImperial
+        scope.launch {
+            try {
+                preferences.setHeightUnit(if (useImperial) HeightDisplayUnit.FeetAndInches else HeightDisplayUnit.Centimetres)
+            } catch (_: IOException) {
+                // Keep using the selected unit while editing this answer.
+            }
+        }
         if (useImperial == imperial) return
         if (centimeters != null) {
             feet = checkNotNull(imperialValue).first.toString()
@@ -73,7 +102,6 @@ internal fun OnboardingHeightAnswer(
             val converted = if (useImperial) imperialHeight(feet, inches) else metric.toIntOrNull()?.takeIf { it in 1..999 }
             onEdit(converted?.let { "$it cm" }.orEmpty())
         }
-        imperial = useImperial
     }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {

@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ibeseech.app.core.designsystem.tokens.DarkFeedback
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 
 internal object MemberNavigationStyle {
@@ -73,6 +74,7 @@ internal object DiscoveryStyle {
     val profileDetailIconSize = 20.dp
     val portraitInk = Color(0xFF1D1320)
     val onPortrait = Color(0xFFFFFAFC)
+    val activeOnPortrait = DarkFeedback.success
     val portraitControl = portraitInk.copy(alpha = 0.82f)
     val notLikeReactionColor = Color(0xFFD6C3F2)
     val superLikeReactionColor = Color(0xFFFFD77B)

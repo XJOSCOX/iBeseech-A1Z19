@@ -12,4 +12,5 @@
     <string name="discovery_filter_ethnicity">Ethnische Zugehörigkeit</string>
     <string name="discovery_filter_unavailable">Nicht verfügbar</string>
     <string name="discovery_filter_weight">Gewicht</string>
+    <string name="discovery_filter_available_with_tiers">Verfügbar mit %1$s</string>
 </resources>

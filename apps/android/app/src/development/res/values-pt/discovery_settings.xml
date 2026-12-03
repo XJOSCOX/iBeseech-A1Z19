@@ -12,4 +12,5 @@
     <string name="discovery_filter_ethnicity">Origem étnica</string>
     <string name="discovery_filter_unavailable">Indisponível</string>
     <string name="discovery_filter_weight">Peso</string>
+    <string name="discovery_filter_available_with_tiers">Disponível com %1$s</string>
 </resources>

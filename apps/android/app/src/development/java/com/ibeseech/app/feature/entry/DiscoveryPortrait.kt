@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -573,11 +574,20 @@ private fun DiscoveryPortraitSummary(
                 Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
             }
         }
-        Text(
-            "${person.firstName}, ${person.age}",
-            style = MaterialTheme.typography.headlineLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        ) {
+            Text(
+                "${person.firstName}, ${person.age}",
+                modifier = Modifier.align(Alignment.CenterVertically),
+                style = MaterialTheme.typography.headlineLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (person.recentlyActive) {
+                DiscoveryRecentlyActive(onPortrait = true, modifier = Modifier.align(Alignment.CenterVertically))
+            }
+        }
     }
 }
