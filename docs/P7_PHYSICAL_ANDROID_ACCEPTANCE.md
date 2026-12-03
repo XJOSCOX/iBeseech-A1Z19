@@ -45,4 +45,10 @@ Use the exact APK identified above with the two admitted Development accounts. D
 - [ ] Check Recently active on an eligible profile and the two independent, explained privacy switches. Confirm Search, profile details and the tap-to-open photo viewer behave as expected.
 - [ ] Confirm Recently active appears with the Upgrade placeholder on Free, and is selectable only with eligible Gold or Platinum access when authorized tier evidence is available. Restore any profile privacy settings changed during the check.
 
-Record the APK checksum, the tested surfaces and the owner outcome. Formal P7 closure remains gated on independent review and explicit final acceptance.
+Record the APK checksum, the tested surfaces and the owner outcome. See below for the recorded review and explicit final acceptance.
+
+## D274 final candidate acceptance
+
+On 2026-12-02 the owner explicitly accepted the exact APK and Android source named above. The D272 report confirms all nine original P7 physical checks and all eight Build 11 presence checks. Those checks cover the two admitted accounts, profile and media preservation, Discover and Search, authorized profiles and media, preferences and filter entitlements, privacy and common ground, distance and location recovery, and excluded profiles. The presence acceptance covers Online and Recently active, foreground lifecycle, independent sharing controls, the premium filter and Founder timing configuration, publication and rollback.
+
+The final device checklist above documents the surfaces covered by the candidate acceptance. The owner supplied an overall outcome for the exact candidate. Per-device measurements, item-by-item timestamps and fresh execution logs were not supplied. [D274 review and artifacts](P7_DISCOVERY_RELEASE_CANDIDATE.md#d274-final-review-and-development-acceptance)

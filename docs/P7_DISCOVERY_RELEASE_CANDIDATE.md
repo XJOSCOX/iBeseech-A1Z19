@@ -20,7 +20,7 @@ Migration hashes above are of the committed Git SQL bytes. The five P7 migration
 
 ## Validation and remaining gates
 
-The disposable PostgreSQL fixture passed with all 41 migrations, every approved filter, the inherited paging and location regressions, and old and new member contracts. The API suite passed 75 tests with one existing conditional skip. All 38 Founder browser tests passed. Android unit tests, ktlint, lint and APK assembly passed. [Detailed command evidence](Tasks/In%20Progress/P7-T007.md).
+The disposable PostgreSQL fixture passed with all 41 migrations, every approved filter, the inherited paging and location regressions, and old and new member contracts. The API suite passed 75 tests with one existing conditional skip. All 38 Founder browser tests passed. Android unit tests, ktlint, lint and APK assembly passed. [Detailed command evidence](Tasks/Completed/P7-T007.md).
 
 ### Contract comparison
 
@@ -213,4 +213,21 @@ Compared the committed Android changes and uncommitted Android files across the 
 
 ### Review and acceptance
 
-Review the exact Android source commit here against the approved P7 UI and D269 presence contract. Check the published entitlement handling and the independent privacy controls as part of the Android-only source review. Install the pinned APK on the two admitted Development devices for the [final APK visual and interaction check](P7_PHYSICAL_ANDROID_ACCEPTANCE.md#final-candidate-visual-and-interaction-check). Prior owner acceptance under D272 remains on record. Independent review and owner sign-off for this exact artifact remain pending. P7 stays In Progress and P8 remains unstarted.
+Review the exact Android source commit here against the approved P7 UI and D269 presence contract. Check the published entitlement handling and the independent privacy controls as part of the Android-only source review. Install the pinned APK on the two admitted Development devices for the [final APK visual and interaction check](P7_PHYSICAL_ANDROID_ACCEPTANCE.md#final-candidate-visual-and-interaction-check). Prior owner acceptance under D272 remains on record. Final independent review and owner sign-off for the exact artifact are recorded in D274 below.
+
+## D274 final review and Development acceptance
+
+On 2026-12-02 the owner explicitly accepted P7-T002 through P7-T007 for the restricted Development scope and confirmed the following exact artifacts.
+
+| Artifact | Owner-accepted value |
+| --- | --- |
+| Backend Version 1, Build 11 | `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c` |
+| Android source | `e8e4d3ddd150e85d4975fb1d68c399b489300e9c` |
+| Development APK SHA-256 | `0004e5b4bb6aad1a74577de2246bfc5dbda829c6a55b01fb45166240883de4f8` |
+| Release evidence | `9146dd774f63e96e5414ae952163f36eca97c3a2` |
+
+The owner supplied a targeted D092 independent Android source review of the exact final Android commit. The reviewer identified no blocking defect in the inspected commit. The reviewer did not independently rerun tests or recompute checksums and did not comprehensively inspect every preceding Android UI commit. Earlier backend and database reviews retain their own scopes, including the [targeted Build 10 review](#d092-targeted-review-and-development-preflight) and [Build 11 review and rehearsal](#d270-build-11-independent-review-and-development-preflight). The closure check independently matched the local APK checksum to the recorded value as a repository validation step.
+
+The [owner's physical acceptance record](P7_PHYSICAL_ANDROID_ACCEPTANCE.md#d274-final-candidate-acceptance) preserves the original nine P7 and eight Build 11 confirmations, Founder timing publication and rollback, and explicit acceptance of the final artifact. The Android evidence includes 111 JVM tests, 17 emulator tests, Kotlin lint, Android lint and APK assembly. The hosted Development baseline remains Build 11, 44 applied migrations, onboarding revision 4, Discovery revision 1 and `LIMIT_USER=2`. The local-only Administration Center remains the staff surface.
+
+P7 is Completed for Development. Production legal, market, verification, safety, privacy, audit, scale and activation requirements remain open under the [release gates](RELEASE_GATE_SPECIFICATION.md). This closure neither changes hosted settings nor grants Production activation.
