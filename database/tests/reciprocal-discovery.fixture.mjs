@@ -567,4 +567,106 @@ export function verifyReciprocalDiscovery({ psql, names, migration }) {
   );
   assert.equal(identityChanged.outcome, 'ok');
   assert.equal(identityChanged.resultsIdentityOnly, true);
+
+  const defaultMigration = '20261202000700_default_discovery_preferences';
+  assert.equal(names.indexOf(defaultMigration), 47);
+  const profile = (actor) =>
+    `(SELECT id FROM ibeseech.member_profiles WHERE account_id='${actor.id}')`;
+  owner(
+    `DELETE FROM ibeseech.dating_preferences WHERE profile_id=${profile(tester)};`,
+  );
+  assert.deepEqual(query(tester).items, []);
+  assert.deepEqual(query(partner, { detail: tester }).items, []);
+  assert.equal(issue(partner, tester).outcome, 'denied');
+  for (const database of [clean, upgraded]) {
+    const protectedBefore = fingerprint(database);
+    owner(migration(defaultMigration), database);
+    assert.equal(fingerprint(database), protectedBefore);
+    for (const role of ['ibeseech_runtime', 'ibeseech_staff_runtime']) {
+      assert.throws(
+        () =>
+          psql(
+            database,
+            `SET ROLE ${role}; SELECT ibeseech.discovery_radius_miles(gen_random_uuid());`,
+          ),
+        /permission denied/,
+      );
+    }
+  }
+
+  for (const [viewer, subject] of [
+    [tester, partner],
+    [partner, tester],
+  ]) {
+    const list = query(viewer);
+    assert.ok(list.items.some(({ id }) => id === subject.id));
+    const [detail] = query(viewer, { detail: subject }).items;
+    assert.equal(detail.id, subject.id);
+    assert.equal(detail.photoVerified, false);
+    assert.equal(detail.identityVerified, false);
+    assert.equal(legacyAuthorize(viewer, subject).outcome, 'ok');
+    const lease = issue(viewer, subject);
+    assert.equal(lease.outcome, 'ok');
+    assert.equal(redeem(viewer, lease).outcome, 'ok');
+  }
+  assert.equal(
+    owner(`SELECT ibeseech.discovery_radius_miles(${profile(tester)}) =
+      (ibeseech.onboarding_configuration(ibeseech.onboarding_configuration_effective('${tester.id}'))
+        #>> '{dating,defaultMiles}')::integer;`),
+    't',
+  );
+  assert.equal(
+    owner(`SELECT answers->>'radius' FROM ibeseech.dating_preferences
+      WHERE profile_id=${profile(partner)};`),
+    '50',
+  );
+  assert.equal(
+    owner(
+      `SELECT count(*) FROM ibeseech.dating_preferences WHERE profile_id=${profile(tester)};`,
+    ),
+    '0',
+  );
+
+  owner(`DELETE FROM ibeseech.dating_preferences WHERE profile_id=${profile(partner)};
+    UPDATE ibeseech.discovery_verification_evidence SET expires_at=clock_timestamp()
+      WHERE id='${levelOne.photoProof}';`);
+  const noPreferenceTraversal = query(tester, { size: 1 });
+  assert.ok(noPreferenceTraversal.snapshotId && noPreferenceTraversal.nextKey);
+  assert.equal(
+    query(tester, {
+      size: 1,
+      snapshot: noPreferenceTraversal.snapshotId,
+      key: noPreferenceTraversal.nextKey,
+    }).items.length,
+    1,
+  );
+  assert.equal(query(partner, { detail: tester }).items[0].id, tester.id);
+
+  // A saved narrower radius still applies to both directions and changes the cursor scope.
+  owner(`UPDATE ibeseech.device_dating_location
+    SET precise_point=extensions.st_setsrid(extensions.st_makepoint(-97.57,30.27),4326)::extensions.geography
+    WHERE profile_id=${profile(partner)};`);
+  assert.equal(query(tester, { detail: partner }).items[0].id, partner.id);
+  const leaseBeforePreference = issue(tester, partner);
+  assert.equal(leaseBeforePreference.outcome, 'ok');
+  const policyVersion = owner(`SELECT
+    ibeseech.onboarding_configuration(ibeseech.onboarding_configuration_effective('${tester.id}')) #>> '{dating,version}';`);
+  const saveRadius = JSON.parse(
+    member(`SELECT ibeseech.dating_preferences_with_location(${args(tester)},
+      ${policyVersion},gen_random_uuid(),0,'radius','5'::jsonb,'fixture1');`),
+  );
+  assert.equal(saveRadius.outcome, 'ok');
+  assert.equal(saveRadius.revision, 1);
+  assert.equal(saveRadius.preferences.radius, 5);
+  assert.deepEqual(query(tester, { detail: partner }).items, []);
+  assert.deepEqual(query(partner, { detail: tester }).items, []);
+  assert.equal(redeem(tester, leaseBeforePreference).outcome, 'denied');
+  assert.equal(
+    query(tester, {
+      size: 1,
+      snapshot: noPreferenceTraversal.snapshotId,
+      key: noPreferenceTraversal.nextKey,
+    }).outcome,
+    'conflict',
+  );
 }
