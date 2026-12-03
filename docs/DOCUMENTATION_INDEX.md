@@ -281,6 +281,6 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [Authentication enforcement and verification matrix](P4_AUTH_ENFORCEMENT_MATRIX.md)
 - [Authentication owner decision brief](P4_AUTH_OWNER_DECISIONS.md)
 
-- [P8.1 Verification architecture and Discovery eligibility plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md). Owner-approved roadmap under D275, with proposed and unregistered tasks.
+- [P8.1 Verification architecture and Discovery eligibility plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md). Owner-approved roadmap under D275. D284 sequences the [real-member transition workflow](DEVELOPMENT_WORKFLOW.md#p84-real-member-transition-and-development-cleanup) after P8.3 acceptance and before P9.
 
 - [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md) records D276 design and lifecycle requirements. [P8.1-T001](Tasks/Completed/P8.1-T001.md) is Completed under D277.
