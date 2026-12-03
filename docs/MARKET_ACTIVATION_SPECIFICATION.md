@@ -67,3 +67,7 @@ Detailed measurable readiness criteria remain pending. All twelve target markets
 ## Approval boundary
 
 Record market readiness and its evidence in the [Market Compliance Register](MARKET_COMPLIANCE_REGISTER.md) and the [growth readiness gates](GROWTH_STRATEGY.md). A configuration change alone cannot authorize activation. Use the D025 five-role architecture for staff access. The Founder Center manages authorized settings through scoped granular permissions and functional packages. Exact publication and approval rights, boundary precedence and enforcement remain open. [Administration Specification](ADMINISTRATION_SPECIFICATION.md).
+
+## D307 country dating-market authorization
+
+The P8.2 Founder workspace publishes country and territory authorization from the active location catalog into the existing environment-bound Discovery registry. The signed Founder publication uses recent MFA, approval and rationale with revision-conflict protection and audit. A country deactivation changes operational eligibility for every effective Dating origin without altering members' saved data. Broader readiness, non-Discovery features and Production activation remain separately gated. See [P8.2-T007](Tasks/In%20Progress/P8.2-T007.md).

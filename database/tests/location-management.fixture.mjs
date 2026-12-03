@@ -63,6 +63,42 @@ export async function verifyLocationManagement({
   }
   assert.equal(originalEvidence(upgraded), evidenceBefore);
   assert.equal(fingerprint(upgraded), before);
+  const marketMigration = '20261203000100_market_management';
+  assert.equal(names.indexOf(marketMigration), 49);
+  for (const db of [clean, upgraded]) {
+    const registry = () =>
+      owner(
+        'SELECT * FROM ibeseech.discovery_active_markets ORDER BY environment,country_code;',
+        db,
+      );
+    const originalRegistry = registry();
+    owner(migration(marketMigration), db);
+    assert.equal(registry(), originalRegistry);
+    assert.equal(
+      owner(
+        `
+      SELECT count(*) FROM pg_class
+      WHERE oid IN ('ibeseech.market_drafts'::regclass,'ibeseech.market_publications'::regclass)
+        AND relrowsecurity AND relforcerowsecurity;`,
+        db,
+      ),
+      '2',
+    );
+    for (const role of ['ibeseech_runtime', 'ibeseech_staff_runtime']) {
+      assert.equal(
+        owner(
+          `
+        SELECT has_table_privilege('${role}','ibeseech.discovery_active_markets','INSERT'),
+          has_table_privilege('${role}','ibeseech.market_drafts','SELECT'),
+          has_function_privilege('${role}','ibeseech.staff_market_configuration(text,text,text,jsonb)','EXECUTE');`,
+          db,
+        ),
+        'f|f|f',
+      );
+    }
+  }
+  assert.equal(fingerprint(upgraded), before);
+  assert.equal(originalEvidence(upgraded), evidenceBefore);
   owner(
     "INSERT INTO ibeseech.discovery_active_markets(environment,country_code) VALUES('local','US') ON CONFLICT DO NOTHING;",
   );

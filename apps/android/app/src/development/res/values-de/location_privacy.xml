@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="location_permission_disclosure">iBeseech sendet den Gerätestandort an seine Server, solange die App geöffnet ist. So findet die App passende Profile in Entdecken, lässt dich deinen Wohnort bestätigen und erkennt Reisen. Der ungefähre Standort reicht aus. Der genaue Standort kann Ergebnisse in der Nähe verbessern und helfen, Reisen von Standortunsicherheiten zu unterscheiden. Andere Mitglieder erhalten deinen genauen Standort nicht.</string>
+</resources>

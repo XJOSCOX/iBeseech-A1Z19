@@ -3898,7 +3898,8 @@ test(
                 INSERT INTO ibeseech.location_catalog(version,city_sha256,boundary_sha256,boundary_source,active)
                   VALUES('policy-fixture',repeat('a',64),repeat('b',64),'synthetic policy fixture',true);
                 INSERT INTO ibeseech.location_market_reference(version,market_code,boundary)
-                  VALUES ('policy-fixture','US-POLICY',extensions.st_multi(extensions.st_makeenvelope(-99,29,-95,34,4326)));
+                  VALUES ('policy-fixture','US-POLICY',extensions.st_multi(extensions.st_makeenvelope(-99,29,-95,34,4326))),
+                    ('policy-fixture','CA',extensions.st_multi(extensions.st_makeenvelope(-124,49,-112,55,4326)));
                 INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,label,center)
                   VALUES ('policy-fixture',1,'US-POLICY','Synthetic One',extensions.st_geogfromtext('POINT(-97 30)')),
                     ('policy-fixture',2,'US-POLICY','Synthetic Two',extensions.st_geogfromtext('POINT(-97 33)'));
@@ -4083,6 +4084,208 @@ test(
               assert.deepEqual(
                 audit.rows.map(({ operation }) => operation),
                 ['location.publish', 'location.rollback'],
+              );
+              const marketPolicy = (operation, args = {}) =>
+                locationPolicy('market.' + operation, args);
+              const initialMarketResponse = await marketPolicy('state');
+              assert.equal(initialMarketResponse.status, 200);
+              const initialMarket = initialMarketResponse.body;
+              const marketArgs = {
+                catalog: initialMarket.catalog,
+                baseRevision: initialMarket.revision,
+              };
+              const unrelatedMarket = await marketPolicy('save', {
+                ...marketArgs,
+                active: ['ZZ'],
+              });
+              assert.equal(unrelatedMarket.status, 422);
+              const approval = {
+                approval: 'Synthetic owner decision',
+                reason: 'Exercise local market publication',
+              };
+              await page
+                .getByRole('link', { name: 'Market Management' })
+                .click();
+              await page.waitForURL(origin + '/markets');
+              await page
+                .getByText('United States (US)', { exact: true })
+                .waitFor();
+              await page
+                .getByRole('textbox', {
+                  name: 'Search countries and territories',
+                })
+                .fill('United States');
+              await page
+                .getByRole('button', { name: 'Select all shown' })
+                .click();
+              await page
+                .getByRole('button', { name: 'Clear selection' })
+                .click();
+              await page
+                .getByRole('checkbox', { name: 'Select United States' })
+                .check();
+              await page
+                .getByRole('button', { name: 'Activate selected', exact: true })
+                .click();
+              await page
+                .getByRole('button', { name: 'Preview changes' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Publication preview' })
+                .waitFor();
+              await page.getByRole('button', { name: 'Save draft' }).click();
+              await page
+                .getByRole('button', { name: 'Preview changes' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Publication preview' })
+                .waitFor();
+              const draft = (await marketPolicy('state')).body.draft;
+              assert.deepEqual(draft.active, ['US']);
+              const staleMarket = await marketPolicy('publish', {
+                ...marketArgs,
+                ...approval,
+              });
+              assert.equal(staleMarket.status, 409);
+              await page
+                .getByRole('textbox', { name: 'Owner approval reference' })
+                .fill(approval.approval);
+              await page
+                .getByRole('textbox', { name: 'Reason' })
+                .fill(approval.reason);
+              await page
+                .getByRole('button', { name: 'Publish market changes' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'local · revision 1' })
+                .waitFor();
+              assert.deepEqual((await marketPolicy('state')).body.countries, [
+                {
+                  code: 'CA',
+                  active: false,
+                  supported: true,
+                  homeMembersFloor: null,
+                },
+                {
+                  code: 'US',
+                  active: true,
+                  supported: true,
+                  homeMembersFloor: null,
+                },
+              ]);
+              assert.equal(
+                (
+                  await pool.query(
+                    "SELECT ibeseech.discovery_market_active('local','US-TX') AS active",
+                  )
+                ).rows[0].active,
+                true,
+              );
+              assert.equal(
+                (
+                  await pool.query(
+                    "SELECT ibeseech.discovery_market_active('production','US-TX') AS active",
+                  )
+                ).rows[0].active,
+                false,
+              );
+              await page
+                .getByRole('button', { name: 'Show publication history' })
+                .click();
+              await page
+                .getByRole('button', { name: 'Preview rollback to revision 0' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Rollback preview' })
+                .waitFor();
+              await page
+                .getByRole('textbox', { name: 'Owner approval reference' })
+                .fill(approval.approval);
+              await page
+                .getByRole('textbox', { name: 'Reason' })
+                .fill('Restore local market baseline');
+              await page
+                .getByRole('button', { name: 'Publish rollback' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'local · revision 2' })
+                .waitFor();
+              const marketAudit = await pool.query(`
+                SELECT operation FROM ibeseech.authorization_audit
+                WHERE environment='local' AND operation IN ('market.publish','market.rollback')
+                ORDER BY id;`);
+              assert.deepEqual(
+                marketAudit.rows.map(({ operation }) => operation),
+                ['market.publish', 'market.rollback'],
+              );
+              const marketIsolation = await marketPolicy('state', {
+                environment: 'production',
+              });
+              assert.equal(marketIsolation.body.environment, 'local');
+              const raceArgs = {
+                ...marketArgs,
+                baseRevision: 2,
+                active: ['US', 'CA'],
+              };
+              const race = await Promise.all([
+                marketPolicy('save', raceArgs),
+                marketPolicy('save', raceArgs),
+              ]);
+              assert.deepEqual(
+                race.map(({ status }) => status).sort(),
+                [200, 409],
+              );
+              const savedMarket = (await marketPolicy('state')).body.draft;
+              assert.equal(
+                await pool
+                  .query(
+                    "SELECT count(*)::integer AS count FROM ibeseech.discovery_active_markets WHERE environment='local'",
+                  )
+                  .then((result) => result.rows[0].count),
+                0,
+              );
+              const scope =
+                "FROM ibeseech.authorization_contexts c JOIN ibeseech.authorization_staff s ON c.staff_id=s.id WHERE s.environment='local' AND s.primary_role='founder' AND c.revoked_at IS NULL";
+              const authTimes = (
+                await pool.query(
+                  'SELECT c.id,c.authenticated_at::text AS authenticated_at,c.expires_at::text AS expires_at ' +
+                    scope,
+                )
+              ).rows;
+              try {
+                for (const context of authTimes) {
+                  await pool.query(
+                    "UPDATE ibeseech.authorization_contexts SET authenticated_at=clock_timestamp()-interval '6 minutes',expires_at=clock_timestamp()+interval '7 hours' WHERE id=$1",
+                    [context.id],
+                  );
+                }
+                const staleMfa = await marketPolicy('publish', {
+                  ...raceArgs,
+                  token: savedMarket.token,
+                  ...approval,
+                });
+                assert.equal(staleMfa.status, 403);
+                assert.equal(staleMfa.body.error, 'recent_mfa_required');
+              } finally {
+                for (const context of authTimes) {
+                  await pool.query(
+                    'UPDATE ibeseech.authorization_contexts SET authenticated_at=$2,expires_at=$3 WHERE id=$1',
+                    [context.id, context.authenticated_at, context.expires_at],
+                  );
+                }
+              }
+              const bulk = await marketPolicy('publish', {
+                ...raceArgs,
+                token: savedMarket.token,
+                ...approval,
+              });
+              assert.equal(bulk.status, 200);
+              const activated = await pool.query(
+                "SELECT country_code FROM ibeseech.discovery_active_markets WHERE environment='local' ORDER BY country_code",
+              );
+              assert.deepEqual(
+                activated.rows.map((row) => row.country_code),
+                ['CA', 'US'],
               );
             },
           );

@@ -25,3 +25,5 @@ Apply `20261130000700_enforce_onboarding_mutations` immediately after the draft 
 `20261130001000_restricted_dating_location` adds the pinned PostGIS reference catalog and separate manual and device state. PostGIS remains a prerequisite. Use `pg_dump --no-unlogged-table-data` for application backups so device state and one-use challenges are not restored. Keep reference data and manual selections in approved durable backups. The migration seeds no catalog and activates no market.
 
 `20261130001100_profile_privacy` adds forced-RLS member privacy settings, the owner preview, internal publication predicates and minimum audited local Founder Center onboarding status. No new staff grant, hosted access, real verification or discovery activation is included.
+
+Migration 50 adds signed country Market Management draft and publication history to the existing Discovery market registry. It preserves every environment's active set at installation and grants neither runtime direct access. Existing market authorization remains effective before the first publication. The candidate requires separate hosted execution authorization.

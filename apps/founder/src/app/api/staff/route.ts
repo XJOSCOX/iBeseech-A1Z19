@@ -214,7 +214,7 @@ export async function POST(request: NextRequest) {
         )
           return reply({ ok: false, error: 'recent_mfa_required' }, 403);
         if (
-          ['onboarding.', 'location.'].some((prefix) =>
+          ['onboarding.', 'location.', 'market.'].some((prefix) =>
             field('operation').startsWith(prefix),
           )
         ) {

@@ -8,6 +8,8 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.compose.ui.unit.IntRect
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import okhttp3.Call
@@ -182,10 +184,13 @@ internal suspend fun prepareProfileMedia(
     uri: Uri,
     video: Boolean,
     policy: ProfileMediaPolicy,
-): PreparedMedia =
-    withContext(Dispatchers.IO) {
-        val file = File.createTempFile("upload-", if (video) ".video" else ".jpg", profileMediaCache(context))
-        try {
+): PreparedMedia {
+    var prepared: File? = null
+    try {
+        return withContext(Dispatchers.IO) {
+            if (uri.scheme != "content") throw AuthException(AuthFailure.Invalid)
+            val file = File.createTempFile("upload-", if (video) ".video" else ".jpg", profileMediaCache(context))
+            prepared = file
             if (video) {
                 val mime =
                     context.contentResolver.getType(uri)?.takeIf { it in policy.videoTypes } ?: throw AuthException(AuthFailure.Invalid)
@@ -232,13 +237,14 @@ internal suspend fun prepareProfileMedia(
                 }
                 PreparedMedia(file, "photo", "image/jpeg")
             }
-        } catch (error: Exception) {
-            file.delete()
-            throw error
         }
+    } catch (error: Exception) {
+        prepared?.delete()
+        throw error
     }
+}
 
-private fun copyAtMost(
+private suspend fun copyAtMost(
     input: java.io.InputStream,
     output: java.io.OutputStream,
     maximum: Int,
@@ -246,6 +252,7 @@ private fun copyAtMost(
     val buffer = ByteArray(64 * 1024)
     var total = 0
     while (true) {
+        currentCoroutineContext().ensureActive()
         val count = input.read(buffer)
         if (count == -1) break
         total += count

@@ -11,3 +11,7 @@ Apply D092 on every future individually authorized implementation task. Record s
 - Perform independent review of the implementation commit and document findings, unresolved blockers and the owner’s acceptance. Keep an active, blocked, under-review or awaiting-acceptance task active in the workflow. Do not start another task while one occupies that slot.
 
 Record implementation/test outcome, independent reviewer and explicit owner acceptance before moving a task to Completed. Follow the [task template](Tasks/TASK_TEMPLATE.md), [task workflow](Tasks/TASK_WORKFLOW.md) and [technical acceptance](TECHNICAL_ACCEPTANCE_SPECIFICATION.md).
+
+## Android permission and sensitive data changes
+
+For any dependency, SDK, target SDK, variant or feature affecting Android permissions or sensitive data, inspect the resolved graph and merged manifest, verify the smallest grant and its use on-device and across the network, and check permission denial, revocation and data deletion where applicable. Run the Gradle permission verifier for enabled variants. Update both the [permission inventory](ANDROID_PERMISSION_INVENTORY.md) and the [Google Play compliance register](GOOGLE_PLAY_COMPLIANCE_REGISTER.md) before acceptance.

@@ -95,3 +95,7 @@ Before launch, prove adult and account eligibility, reciprocal Discovery cohorts
 D276 adds verification lifecycle and continuity evidence to the D275 launch checks. Demonstrate effective revocation, expiry boundaries, protected configuration, truthful badges and approved handling of existing connections before applicable Production activation. P12 provider evaluation, security and privacy review, legal clearance and rollout approval remain separate. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md)
 
 D284 adds the restricted P8.4 member-data transition after P8.3 and before P9. Production operating standards apply to the restricted hosted real-member environment from that point. Public Production readiness, market activation, provider processing and all outstanding launch requirements retain their separate gates. [P8.4 workflow](DEVELOPMENT_WORKFLOW.md#p84-real-member-transition-and-development-cleanup)
+
+## D308 Android distribution
+
+Review the exact signed Android artifact and resolved SDK graph before production distribution. Require the merged permission check, artifact permission comparison, independent P25 security review, owner-reviewed privacy and Data Safety declarations, account deletion evidence, child safety and minor restriction evidence, and current policy review against the exact target SDK. Record evidence and remaining gates in the [Google Play compliance register](GOOGLE_PLAY_COMPLIANCE_REGISTER.md).

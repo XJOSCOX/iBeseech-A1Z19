@@ -288,3 +288,8 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [P8.2 Location Management plan](P8_2_LOCATION_MANAGEMENT_PLAN.md) records D297, unified onboarding, the source investigation and the T002–T006 planned sequence.
 
 - [P8.2-T002 Location Management contract](P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md) defines the D297–D298 behavior and acceptance evidence.
+
+## Android distribution compliance
+
+- [Android permission inventory](ANDROID_PERMISSION_INVENTORY.md)
+- [Google Play compliance register](GOOGLE_PLAY_COMPLIANCE_REGISTER.md)

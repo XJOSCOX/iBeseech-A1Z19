@@ -1,12 +1,15 @@
 package com.ibeseech.app
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toPixelMap
@@ -58,6 +61,29 @@ import java.io.File
 class ProfileMediaUiTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun systemPickerContractsStayScopedWithAndWithoutPlatformSupport() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val single =
+            ActivityResultContracts.PickVisualMedia().createIntent(
+                context,
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
+            )
+        val multiple =
+            ActivityResultContracts.PickMultipleVisualMedia(3).createIntent(
+                context,
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo),
+            )
+        if (ActivityResultContracts.PickVisualMedia.isPhotoPickerAvailable(context)) {
+            assertTrue(single.action.orEmpty().endsWith(".PICK_IMAGES"))
+            assertTrue(multiple.action.orEmpty().endsWith(".PICK_IMAGES"))
+        } else {
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT, single.action)
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT, multiple.action)
+            assertEquals("video/*", single.type)
+        }
+    }
 
     @Test
     fun backgroundStopsStatusChecksAndReturningReconcilesAnExistingUpload() {
@@ -241,6 +267,7 @@ class ProfileMediaUiTest {
                     input: I,
                     options: ActivityOptionsCompat?,
                 ) {
+                    assertTrue(contract is ActivityResultContracts.PickVisualMedia)
                     pickerRequest = requestCode
                 }
             }

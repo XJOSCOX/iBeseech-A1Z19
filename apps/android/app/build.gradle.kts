@@ -1,5 +1,7 @@
+import com.android.build.api.artifact.SingleArtifact
 import java.nio.ByteBuffer
 import java.security.MessageDigest
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     alias(libs.plugins.android.application)
@@ -50,6 +52,17 @@ android {
 }
 
 androidComponents {
+    onVariants { variant ->
+        val title = variant.name.replaceFirstChar(Char::uppercaseChar)
+        val permissions =
+            tasks.register<VerifyAndroidPermissions>("verify" + title + "Permissions") {
+                manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+                receiverPermission.set(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })
+            }
+        tasks.matching { it.name in setOf("check", "assemble$title", "bundle$title") }.configureEach {
+            dependsOn(permissions)
+        }
+    }
     onVariants(selector().withFlavor("environment" to "development")) { variant ->
         val policyDirectory = layout.projectDirectory.dir("../../../docs/legal")
         val policies =
@@ -162,5 +175,50 @@ abstract class GenerateDevelopmentPolicies : DefaultTask() {
                 listOf(id, "en", version, status, hash, title).joinToString("\t")
             }
         assets.resolve("index.tsv").writeText(manifest.joinToString("\n", postfix = "\n"))
+    }
+}
+
+abstract class VerifyAndroidPermissions : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val manifest: RegularFileProperty
+
+    @get:Input
+    abstract val receiverPermission: Property<String>
+
+    @TaskAction
+    fun verify() {
+        val android = "http://schemas.android.com/apk/res/android"
+        val document =
+            DocumentBuilderFactory
+                .newInstance()
+                .apply { isNamespaceAware = true }
+                .newDocumentBuilder()
+                .parse(manifest.get().asFile)
+        val nodes = document.documentElement.childNodes
+        val tags = (0 until nodes.length).mapNotNull { nodes.item(it) as? org.w3c.dom.Element }
+        val actual =
+            tags
+                .filter { it.tagName == "uses-permission" || it.tagName.startsWith("uses-permission-sdk-") }
+                .map { it.getAttributeNS(android, "name") }
+                .toSet()
+        val approved =
+            setOf(
+                "android.permission.INTERNET",
+                "android.permission.ACCESS_NETWORK_STATE",
+                "android.permission.ACCESS_COARSE_LOCATION",
+                "android.permission.ACCESS_FINE_LOCATION",
+                receiverPermission.get(),
+            )
+        check(actual == approved) {
+            "Permission inventory changed. Review docs/ANDROID_PERMISSION_INVENTORY.md. Merged permissions: $actual"
+        }
+        val definition =
+            tags.singleOrNull {
+                it.tagName == "permission" && it.getAttributeNS(android, "name") == receiverPermission.get()
+            }
+        check(definition?.getAttributeNS(android, "protectionLevel") == "signature") {
+            "The app-private dynamic receiver permission must remain signature protected."
+        }
     }
 }

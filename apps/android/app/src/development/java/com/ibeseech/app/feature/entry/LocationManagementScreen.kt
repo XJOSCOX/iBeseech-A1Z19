@@ -141,7 +141,7 @@ internal fun LocationManagementScreen(
             val enabled = !coordinator.busy && coordinator.retrySeconds == null
             if (currentPermission == LocationPermission.None && permissionActions != null) {
                 if (permissionActions.settingsRequired) {
-                    Text(stringResource(R.string.onboarding_device_location_permission))
+                    Text(stringResource(R.string.location_permission_disclosure))
                     FoundationTextButton(
                         stringResource(R.string.dating_location_open_settings),
                         permissionActions.openSettings,

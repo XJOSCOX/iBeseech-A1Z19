@@ -63,3 +63,7 @@ Destructive production migrations require separate authorization.
 | Handoff | Outstanding decisions, blockers and authorized next phase |
 
 A phase is accepted when its authorized criteria, applicable tests, reviews and documentation are complete and acceptance is recorded. Stop at the phase boundary. Track readiness and activation separately. [Workflow](DEVELOPMENT_WORKFLOW.md) · [Release gates](RELEASE_GATE_SPECIFICATION.md).
+
+## Android Production acceptance under D308
+
+P28 requires signed artifact permission evidence and current Google Play approval and declaration evidence covering Data Safety, privacy and consent, account deletion, SDKs, child safety and minor access. P25 verifies the implemented data boundary. See the [Google Play compliance register](GOOGLE_PLAY_COMPLIANCE_REGISTER.md).

@@ -216,7 +216,7 @@ internal fun ProfileMediaScreen(
         }
     }
 
-    val photos = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { it?.let { prepare(it, false) } }
+    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { prepare(it, false) } }
     val slots = ((snapshot?.availableSlots ?: 0) - drafts.size).coerceAtLeast(0)
     val videoSlots = ((snapshot?.availableVideoSlots ?: 0) - drafts.count { it.media.kind == "video" }).coerceAtLeast(0)
     val photoCount =
@@ -261,7 +261,7 @@ internal fun ProfileMediaScreen(
     val single = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { acceptSelection(listOf(it)) } }
     val batchContract = remember(slots) { ActivityResultContracts.PickMultipleVisualMedia(slots.coerceAtLeast(2)) }
     val batch = rememberLauncherForActivityResult(batchContract, acceptSelection)
-    val videos = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { it?.let { prepare(it, true) } }
+    val videos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { prepare(it, true) } }
     val openGallery = {
         replacement = null
         resumed = null
@@ -424,7 +424,13 @@ internal fun ProfileMediaScreen(
                                         selectedPhoto = null
                                         replacement = asset
                                         resumed = null
-                                        if (video) videos.launch("video/*") else photos.launch("image/*")
+                                        if (video) {
+                                            videos.launch(
+                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
+                                            )
+                                        } else {
+                                            photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                        }
                                     }, enabled = enabled)
                                 }
                                 if (photoIndex > 0) {
@@ -468,7 +474,13 @@ internal fun ProfileMediaScreen(
                                         selectedPhoto = null
                                         replacement = null
                                         resumed = asset
-                                        if (video) videos.launch("video/*") else photos.launch("image/*")
+                                        if (video) {
+                                            videos.launch(
+                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
+                                            )
+                                        } else {
+                                            photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                        }
                                     }, enabled = enabled)
                                 }
                             }
@@ -557,7 +569,13 @@ internal fun ProfileMediaScreen(
             PhotoSheetAction(stringResource(R.string.profile_media_replace), {
                 selectedDraft = null
                 replacingDraft = draft.id
-                if (video) videos.launch("video/*") else photos.launch("image/*")
+                if (video) {
+                    videos.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
+                    )
+                } else {
+                    photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
             }, enabled = enabled)
             HorizontalDivider()
             PhotoSheetAction(stringResource(R.string.profile_media_remove), {

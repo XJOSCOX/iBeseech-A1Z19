@@ -4,6 +4,9 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.feature.entry.AccountRouting
@@ -74,6 +77,7 @@ class LocationPermissionNativeTest {
                 LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = api, sessions = sessions)
             }
         }
+        acceptDisclosure()
         tapNative("permission_deny_button", "Don’t allow", "Don't allow")
         compose.waitUntil(5_000) {
             findNative("permission_deny_button", "Don’t allow", "Don't allow") == null
@@ -117,12 +121,18 @@ class LocationPermissionNativeTest {
                 LocationManagementScreen(coordinator, editor, onBack = {}, onNext = {}, onRecheck = {}, permissionActions = permissions)
             }
         }
-        tapNative("permission_location_accuracy_radio_coarse", "Approximate")
+        acceptDisclosure()
         tapNative("permission_allow_one_time_button", "Only this time")
         compose.waitUntil(5_000) { submitted.isNotEmpty() }
         assertTrue(hasDatingLocationPermission(context))
         assertFalse(hasPreciseDatingLocationPermission(context))
         assertTrue("latitudeCell" in submitted.first().value)
+    }
+
+    private fun acceptDisclosure() {
+        compose.onNodeWithText(context.getString(R.string.location_permission_disclosure)).assertExists()
+        assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
+        compose.onNodeWithTag("location-disclosure-continue").performClick()
     }
 
     private fun tapNative(

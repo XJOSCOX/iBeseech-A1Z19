@@ -18,6 +18,7 @@ import { MemberAdministration } from '@/features/admin/members';
 import { OnboardingAdministration } from '@/features/admin/onboarding';
 import { DiscoveryAdministration } from '@/features/admin/discovery';
 import { LocationAdministration } from '@/features/admin/location';
+import { MarketAdministration } from '@/features/admin/markets';
 import { RegistrationAdministration } from '@/features/admin/registration';
 import { SystemStatus } from '@/features/overview/overview';
 import { systemStatusData } from '@/features/overview/overview-data';
@@ -95,6 +96,8 @@ export default async function SectionPage({ params }: SectionProps) {
           <LocationAdministration
             auditAvailable={staff.areas.includes('audit-logs')}
           />
+        ) : section === 'markets' ? (
+          <MarketAdministration />
         ) : section === 'configuration' ? (
           <RegistrationAdministration
             title={destination.label}

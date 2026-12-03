@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="location_permission_disclosure">iBeseech invia la posizione del dispositivo ai propri server mentre l’app è aperta. La usa per trovare profili idonei in Scopri, permetterti di confermare casa e rilevare i viaggi. La posizione approssimativa funziona. La posizione precisa può migliorare i risultati nelle vicinanze e distinguere i viaggi dall’incertezza della posizione. Gli altri membri non ricevono la tua posizione esatta.</string>
+</resources>

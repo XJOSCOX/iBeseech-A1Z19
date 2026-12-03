@@ -1,5 +1,6 @@
 import {
   Activity,
+  Globe,
   KeyRound,
   Layers,
   LayoutDashboard,
@@ -72,6 +73,14 @@ export const navigation = [
     description:
       'Manage foreground refresh, travel detection and the default Dating location.',
     icon: MapPin,
+    group: 'Governance',
+  },
+  {
+    slug: 'markets',
+    label: 'Market Management',
+    description:
+      'Review and publish authorized dating markets for this environment.',
+    icon: Globe,
     group: 'Governance',
   },
   {

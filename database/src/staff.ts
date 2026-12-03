@@ -460,7 +460,7 @@ export class StaffGateway {
         areas?: string[];
       }>('navigation', { session, ...registration });
       if (!navigation.ok || !navigation.areas) return navigation;
-      const [onboarding, discovery, location] = await Promise.all([
+      const [onboarding, discovery, location, markets] = await Promise.all([
         this.databaseCommand('onboarding', {
           session,
           action: 'onboarding.state',
@@ -476,6 +476,11 @@ export class StaffGateway {
           action: 'location.state',
           input: {},
         }),
+        this.databaseCommand('discovery', {
+          session,
+          action: 'market.access',
+          input: {},
+        }),
       ]);
       return {
         ...navigation,
@@ -484,6 +489,7 @@ export class StaffGateway {
           ...(onboarding.ok ? ['onboarding'] : []),
           ...(discovery.ok ? ['discovery'] : []),
           ...(location.ok ? ['location'] : []),
+          ...(markets.ok ? ['markets'] : []),
         ],
       };
     }
@@ -524,7 +530,11 @@ export class StaffGateway {
         action: operation,
         input,
       });
-    if (operation.startsWith('discovery.') || operation.startsWith('location.'))
+    if (
+      operation.startsWith('discovery.') ||
+      operation.startsWith('location.') ||
+      operation.startsWith('market.')
+    )
       return this.databaseCommand('discovery', {
         session,
         action: operation,

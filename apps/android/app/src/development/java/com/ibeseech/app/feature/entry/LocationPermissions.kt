@@ -17,7 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
@@ -69,7 +71,7 @@ internal fun rememberLocationPermissionActions(
         mutableStateOf(LocationPermissionHistory.entries.firstOrNull { it.name == saved } ?: LocationPermissionHistory.NeverRequested)
     }
     var requesting by remember { mutableStateOf(false) }
-    var rationaleFor by remember(coordinator) { mutableStateOf<Boolean?>(null) }
+    var disclosureForPrecise by remember(coordinator) { mutableStateOf<Boolean?>(null) }
 
     fun record(value: LocationPermissionHistory) {
         history = value
@@ -93,11 +95,17 @@ internal fun rememberLocationPermissionActions(
             coordinator?.recheckPermission()
         }
 
-    fun launch() {
+    fun launch(precise: Boolean) {
         if (coordinator == null || activity == null || requesting || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         requesting = true
         if (!hasDatingLocationPermission(context)) record(LocationPermissionHistory.Requested)
-        launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        launcher.launch(
+            if (precise) {
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            } else {
+                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+            },
+        )
     }
 
     LaunchedEffect(coordinator, requestOnEntry, lifecycle) {
@@ -105,7 +113,10 @@ internal fun rememberLocationPermissionActions(
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val granted = hasDatingLocationPermission(context)
                 if (granted && history != LocationPermissionHistory.Granted) record(LocationPermissionHistory.Granted)
-                if (requestOnEntry && automaticallyRequestLocationPermission(history, granted, rationale())) launch()
+                if (requestOnEntry && automaticallyRequestLocationPermission(history, granted, rationale())) {
+                    record(LocationPermissionHistory.Requested)
+                    disclosureForPrecise = false
+                }
             }
         }
     }
@@ -116,30 +127,32 @@ internal fun rememberLocationPermissionActions(
     }
     val unavailable = coordinator?.permission == LocationPermission.None
     val action = locationPermissionAction(history, rationale(), unavailable && hasDatingLocationPermission(context))
-    if (rationaleFor != null && coordinator != null) {
+    val preciseRequest = disclosureForPrecise
+    if (preciseRequest != null && coordinator != null) {
         AlertDialog(
-            onDismissRequest = { rationaleFor = null },
+            onDismissRequest = { disclosureForPrecise = null },
             title = { Text(stringResource(R.string.location_current)) },
-            text = { Text(stringResource(R.string.location_permission_help)) },
+            text = { Text(stringResource(R.string.location_permission_disclosure)) },
             confirmButton = {
-                TextButton(onClick = {
-                    rationaleFor = null
-                    launch()
+                TextButton(modifier = Modifier.testTag("location-disclosure-continue"), onClick = {
+                    disclosureForPrecise = null
+                    launch(preciseRequest)
                 }) { Text(stringResource(R.string.dating_location_device)) }
             },
             dismissButton = {
-                TextButton(onClick = { rationaleFor = null }) { Text(stringResource(android.R.string.cancel)) }
+                TextButton(onClick = {
+                    disclosureForPrecise = null
+                }) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }
     return LocationPermissionActions(
         request = { precise ->
             if (precise) {
-                if (rationale(true)) rationaleFor = true else launch()
+                disclosureForPrecise = true
             } else {
                 when (action) {
-                    LocationPermissionAction.Request -> launch()
-                    LocationPermissionAction.Explain -> rationaleFor = false
+                    LocationPermissionAction.Request, LocationPermissionAction.Explain -> disclosureForPrecise = false
                     LocationPermissionAction.Settings -> settings()
                 }
             }
