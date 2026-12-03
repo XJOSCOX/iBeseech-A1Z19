@@ -411,3 +411,5 @@ The D092 follow-up at `c2c5648169db15bd9cc3f2d6e1b71ac5b798d67d` required author
 D279 closes P8.1-T002 after targeted corrective D092 review and explicit owner acceptance at `416e03bb7e371a22c92ca3ebbca0cbada6ba14b9`. The closure boundary has zero active tasks. [Accepted task](Tasks/Completed/P8.1-T002.md#d279-acceptance)
 
 D280 implements P8.1-T003 after the D106 zero-active boundary. T003 is Awaiting Review with exact-baseline clean and upgrade evidence and local API and Android validation. The future hosted media rollout requires the updated Android transport. Build 11 and the existing Development cap remain in place. T004 is unregistered. [T003 implementation and validation](Tasks/In%20Progress/P8.1-T003.md)
+
+The T003 D092 follow-up covers isolated, expiring Founder-authorized test pairing, private session-bound media and the coordinated Android/API cutover and rollback. T003 remains Awaiting Review. [Review corrections](Tasks/In%20Progress/P8.1-T003.md#d092-targeted-review-follow-up)

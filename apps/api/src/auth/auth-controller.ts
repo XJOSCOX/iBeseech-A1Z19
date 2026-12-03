@@ -209,7 +209,8 @@ export class AuthController {
     work: (enabled: boolean) => T | Promise<T>,
     allowsBody = false,
   ): Promise<T> {
-    reply.header('cache-control', 'no-store');
+    if (!reply.hasHeader('cache-control'))
+      reply.header('cache-control', 'no-store');
     if (request.url.includes('?'))
       throw new ApplicationError('INVALID_REQUEST');
     if (
@@ -601,18 +602,31 @@ export class AuthController {
     @Req() request: FastifyRequest,
     @Res() reply: FastifyReply,
   ) {
+    reply.header('cache-control', 'private, no-store');
     const interrupted = new AbortController();
-    reply.raw.once('close', () => interrupted.abort());
+    const signal = AbortSignal.any([request.signal, interrupted.signal]);
+    const cancel = () => interrupted.abort();
+    reply.raw.once('close', cancel);
+    reply.raw.once('finish', () => reply.raw.off('close', cancel));
     const body = await this.execute('discovery', request, reply, async () => {
       const owner = await this.sessions().onboardingOwner(bearer(request));
+      if (headerFieldCount(request, 'range') > 1)
+        throw new ApplicationError('INVALID_REQUEST');
       if (!this.options.profileMedia)
         throw new ApplicationError('RESOURCE_NOT_FOUND');
       return this.options.profileMedia.discoveryDownload(
         owner,
         leaseId,
         request.headers.range,
-        interrupted.signal,
+        signal,
       );
+    });
+    if (signal.aborted) {
+      body.stream.destroy();
+      return reply;
+    }
+    signal.addEventListener('abort', () => body.stream.destroy(), {
+      once: true,
     });
     if (body.contentRange)
       reply.code(206).header('content-range', body.contentRange);

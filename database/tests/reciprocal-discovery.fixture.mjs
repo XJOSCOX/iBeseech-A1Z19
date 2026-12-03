@@ -131,9 +131,6 @@ export function verifyReciprocalDiscovery({ psql, names, migration }) {
       )
       .join('\n')}
   `);
-  const { id: unverifiedId } = candidates[0];
-  owner(`INSERT INTO ibeseech.discovery_verification_evidence(account_id,environment,level,issuer,expires_at)
-    VALUES ('${unverifiedId}','local','photo','development_attestation',now()+interval '1 day');`);
   const prove = (account, level) =>
     JSON.parse(
       owner(`SELECT ibeseech.verification_record_approval('local','${account.id}',
@@ -275,4 +272,103 @@ export function verifyReciprocalDiscovery({ psql, names, migration }) {
     VALUES('${candidates[1].id}','${viewers[2].id}');`);
   assert.equal(redeem(viewers[2], blockedLease).outcome, 'denied');
   assert.equal(query(viewers[2], { detail: candidates[1] }).items.length, 0);
+  assert.equal(
+    redeem({ ...viewers[2], session: randomUUID() }, blockedLease).outcome,
+    'denied',
+  );
+  const tester = viewers[0];
+  const partner = candidates.find(
+    ({ level, id }) => level === 0 && id !== pending.id,
+  );
+  const sessionDigest = 'c'.repeat(64);
+  owner(`INSERT INTO ibeseech.staff_credentials(staff_id,environment,email_key,password_hash,totp_sealed,enrolled_at)
+      VALUES ('${staff}','local',repeat('e',64),repeat('x',90),repeat('x',70),now());
+    WITH context AS (
+      INSERT INTO ibeseech.authorization_contexts(environment,staff_id,authority_version,authenticated_at,expires_at)
+        VALUES ('local','${staff}',0,now(),now()+interval '1 hour') RETURNING id
+    ) INSERT INTO ibeseech.staff_sessions(context_id,digest,environment,staff_id,last_activity,idle_seconds)
+      SELECT id,'${sessionDigest}','local','${staff}',now(),900 FROM context;`);
+  const staffCommand = (operation, input, digest = sessionDigest) =>
+    JSON.parse(
+      owner(`SELECT ibeseech.staff_discovery_configuration_api(
+      'local','${digest}','${operation}','${JSON.stringify(input)}'::jsonb);`),
+    );
+  const attestation = (actor) => ({
+    accountId: actor.id,
+    level: 'photo',
+    expiresAt: new Date(Date.now() + 86400000).toISOString(),
+  });
+  assert.equal(
+    staffCommand('discovery.attest', attestation(tester), 'd'.repeat(64)).ok,
+    false,
+  );
+  assert.equal(query(tester, { detail: partner }).items.length, 1);
+  assert.equal(staffCommand('discovery.attest', attestation(tester)).ok, true);
+  assert.equal(query(tester, { detail: partner }).items.length, 0);
+  assert.equal(query(partner, { detail: tester }).items.length, 0);
+  assert.equal(staffCommand('discovery.attest', attestation(partner)).ok, true);
+  assert.equal(query(tester).items.length, 1);
+  for (const [viewer, subject] of [
+    [tester, partner],
+    [partner, tester],
+  ]) {
+    const [item] = query(viewer, { detail: subject }).items;
+    assert.equal(item.id, subject.id);
+    assert.equal(item.photoVerified, false);
+    assert.equal(item.identityVerified, false);
+    assert.deepEqual(
+      query(viewer, { filters: { identityVerified: true } }).items,
+      [],
+    );
+    assert.deepEqual(query(viewer, { detail: candidates[2] }).items, []);
+    assert.equal(
+      JSON.parse(
+        member(`SELECT ibeseech.discovery_capabilities(${args(viewer)});`),
+      ).verificationLevel,
+      0,
+    );
+    assert.equal(
+      owner(
+        `SELECT ibeseech.verification_development_evidence('development','${viewer.id}');`,
+      ),
+      'f',
+    );
+  }
+  const testLease = issue(tester, partner);
+  assert.equal(testLease.outcome, 'ok');
+  assert.equal(redeem(tester, testLease).outcome, 'ok');
+  assert.equal(
+    redeem({ ...tester, session: randomUUID() }, testLease).outcome,
+    'denied',
+  );
+  owner(`UPDATE ibeseech.discovery_media_leases SET expires_at=clock_timestamp() - interval '1 second'
+    WHERE id='${testLease.leaseId}';`);
+  assert.equal(redeem(tester, testLease).outcome, 'denied');
+  setVisibility(partner, true);
+  assert.equal(query(tester, { detail: partner }).items.length, 0);
+  assert.equal(issue(tester, partner).outcome, 'denied');
+  setVisibility(partner, false);
+  const revokeLease = issue(tester, partner);
+  const rows = staffCommand('discovery.evidence', {}).rows;
+  const evidenceId = (actor) =>
+    rows.find(({ accountId }) => accountId === actor.id).id;
+  assert.equal(
+    staffCommand('discovery.revokeEvidence', {
+      kind: 'photo',
+      evidenceId: evidenceId(partner),
+    }).ok,
+    true,
+  );
+  assert.equal(redeem(tester, revokeLease).outcome, 'denied');
+  assert.equal(query(tester, { detail: partner }).items.length, 0);
+  owner(`UPDATE ibeseech.discovery_verification_evidence
+    SET issued_at=clock_timestamp()-interval '1 day', expires_at=clock_timestamp()-interval '1 hour'
+    WHERE id='${evidenceId(tester)}';`);
+  assert.equal(query(tester, { detail: partner }).items.length, 1);
+  assert.equal(
+    owner(
+      `SELECT count(*) FROM ibeseech.authorization_audit WHERE operation IN ('discovery.attest','discovery.revokeEvidence');`,
+    ),
+    '3',
+  );
 }

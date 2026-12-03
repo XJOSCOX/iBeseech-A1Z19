@@ -216,6 +216,7 @@ export class ProfileMedia {
       typeof asset.memberStorage !== 'boolean'
     )
       throw new ApplicationError('RESOURCE_NOT_FOUND');
+    signal.throwIfAborted();
     const body = await this.storage.readDerivative(
       mediaPath(
         asset.accountId,

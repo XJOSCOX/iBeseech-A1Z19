@@ -74,6 +74,7 @@ DECLARE
   last_key bigint;
   viewer_state jsonb;
   viewer_level integer;
+  viewer_test_assurance boolean;
 BEGIN
   IF request_environment IS NULL OR request_environment NOT IN ('local','development') OR filters IS NULL
     OR charge_query IS NULL OR (NOT charge_query AND detail_id IS NULL)
@@ -100,6 +101,10 @@ BEGIN
     THEN RETURN '{"outcome":"unavailable"}'; END IF;
   viewer_level:=ibeseech.verification_genuine_level(request_environment,viewer_id,statement_timestamp());
   IF viewer_level IS NULL THEN RETURN '{"outcome":"unavailable"}'; END IF;
+  -- A current staff attestation opts an otherwise Level 0 member into isolated
+  -- verified-cohort testing. Genuine assurance and badge projection stay independent.
+  viewer_test_assurance:=viewer_level=0
+    AND ibeseech.verification_development_evidence(request_environment,viewer_id);
   tier := ibeseech.discovery_tier(viewer_id,request_environment);
   IF NOT ibeseech.discovery_filters_valid(filters,tier,policy)
     OR page_size>(policy #>> '{paging,maxSize}')::integer
@@ -152,7 +157,7 @@ BEGIN
       LEFT JOIN ibeseech.member_profile_privacy v ON v.profile_id=p.id
       WHERE p.id=viewer_profile;
     query_scope := jsonb_build_array(request_environment,policy_revision,
-      ibeseech.onboarding_configuration_current(),tier,origin,filters,page_size,viewer_state,viewer_level);
+      ibeseech.onboarding_configuration_current(),tier,origin,filters,page_size,viewer_state,viewer_level,viewer_test_assurance);
     DELETE FROM ibeseech.discovery_page_snapshots WHERE expires_at<=statement_timestamp();
     IF traversal IS NULL THEN
       traversal := gen_random_uuid();
@@ -186,6 +191,8 @@ BEGIN
       JOIN ibeseech.dating_preferences pref ON pref.profile_id=p.id
       JOIN ibeseech.dating_preferences viewer_pref ON viewer_pref.profile_id=viewer_profile
       CROSS JOIN LATERAL (SELECT ibeseech.verification_genuine_level(request_environment,a.id,statement_timestamp()) AS level) assurance
+      CROSS JOIN LATERAL (SELECT assurance.level=0
+        AND ibeseech.verification_development_evidence(request_environment,a.id) AS active) test_assurance
       CROSS JOIN LATERAL ibeseech.discovery_proximity(viewer_profile,p.id,request_environment,selected_slot) geo
       CROSS JOIN LATERAL ibeseech.member_presence_state(a.id,request_environment,
         (policy #>> '{presence,onlineTimeoutSeconds}')::integer,
@@ -193,7 +200,11 @@ BEGIN
       WHERE a.id<>viewer_id AND (detail_id IS NULL OR a.id=detail_id)
         AND ibeseech.discovery_member_eligible(a.id,request_environment)
         AND coalesce(v.mode,'standard')='standard' AND NOT coalesce(v.paused,false)
-        AND ibeseech.discovery_verification_pair(viewer_level,assurance.level,coalesce(v.verified_only,false))
+        AND viewer_test_assurance=test_assurance.active
+        AND ibeseech.discovery_verification_pair(
+          CASE WHEN viewer_test_assurance THEN 1 ELSE viewer_level END,
+          CASE WHEN test_assurance.active THEN 1 ELSE assurance.level END,
+          coalesce(v.verified_only,false))
         AND NOT EXISTS (SELECT FROM ibeseech.discovery_blocks b
           WHERE (b.blocker_id=viewer_id AND b.blocked_id=a.id)
              OR (b.blocker_id=a.id AND b.blocked_id=viewer_id))

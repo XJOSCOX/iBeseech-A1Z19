@@ -1,6 +1,11 @@
+import 'reflect-metadata';
+import { Test } from '@nestjs/testing';
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { request } from 'node:http';
+import { PassThrough, Readable } from 'node:stream';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,6 +15,16 @@ import {
   parseMediaCommand,
   ProfileMedia,
 } from '../dist/media/profile-media.js';
+
+import {
+  AUTHENTICATION,
+  AuthController,
+} from '../dist/auth/auth-controller.js';
+import { authConfiguration } from '../dist/auth/auth-policy.js';
+import { ApplicationError } from '../dist/common/errors/application-error.js';
+import { FoundationAdapter } from '../dist/common/errors/foundation-adapter.js';
+import { HttpErrorFilter } from '../dist/common/errors/http-error-handler.js';
+import { fixtureConfig } from './fixtures/password-fixture.mjs';
 
 const policy = {
   photoTargetMax: 500_000,
@@ -212,6 +227,138 @@ test('Discovery media returns a local path and only streams a reauthorized deriv
       signal,
     ],
   ]);
+});
+
+test('Discovery content is private and terminates a disconnected download', async (t) => {
+  const lease = '10c8ce7a-6631-4c05-a454-ec591e20c621';
+  const subject = '0ecbd114-a9e8-453e-a23b-f70f4c208b94';
+  const asset = {
+    outcome: 'ok',
+    accountId: subject,
+    id: 'efecfa22-a8c0-4f12-a73c-ef5216faae99',
+    kind: 'video',
+    attemptId: '998b0cd4-4a77-43af-8884-21a7a780f68e',
+    memberStorage: true,
+  };
+  const viewer = {
+    accountId: '352be9a4-6f3f-4f28-afaf-57370cbec693',
+    id: '4cd3d658-b5ef-4ccf-9ed9-570ad6887a59',
+    accessDigest: 'session fixture',
+    environment: 'development',
+  };
+  const token = 'a'.repeat(80);
+  const otherToken = 'b'.repeat(80);
+  const activeSession = { authorization: 'Bearer ' + token };
+  const path = '/auth/discovery/content/' + lease;
+  const streamed = new PassThrough();
+  const reads = [];
+  let expired = false;
+  let slow = false;
+  let abortSignal;
+  const service = new ProfileMedia(
+    () => ({
+      async $queryRaw(parts, account, session, digest, env, leaseId) {
+        assert.match(parts[0], /discovery_media_redeem/);
+        assert.deepEqual(
+          [account, digest, env, leaseId],
+          [viewer.accountId, viewer.accessDigest, viewer.environment, lease],
+        );
+        return [
+          {
+            result:
+              session === viewer.id && !expired ? asset : { outcome: 'denied' },
+          },
+        ];
+      },
+    }),
+    {
+      async readDerivative(_path, range, signal) {
+        reads.push(range);
+        if (slow) {
+          abortSignal = signal;
+          streamed.write('start');
+          return { stream: streamed };
+        }
+        return range
+          ? {
+              stream: Readable.from(['1234']),
+              bytes: 4,
+              contentRange: 'bytes 2-5/8',
+            }
+          : { stream: Readable.from(['ab1234cd']), bytes: 8 };
+      },
+    },
+  );
+  t.after(() => service.onApplicationShutdown());
+  const module = await Test.createTestingModule({
+    controllers: [AuthController],
+    providers: [
+      {
+        provide: AUTHENTICATION,
+        useValue: {
+          policy: authConfiguration(fixtureConfig),
+          profileMedia: service,
+          sessions: {
+            async onboardingOwner(access) {
+              if (access === token) return viewer;
+              if (access === otherToken) return { ...viewer, id: lease };
+              throw new ApplicationError('AUTHENTICATION_REQUIRED');
+            },
+          },
+        },
+      },
+    ],
+  }).compile();
+  const app = module.createNestApplication(new FoundationAdapter(), {
+    logger: false,
+  });
+  app.useGlobalFilters(new HttpErrorFilter());
+  await app.init();
+  t.after(() => app.close());
+  const http = app.getHttpAdapter().getInstance();
+
+  const get = async (headers, status) => {
+    const result = await http.inject({ url: path, headers });
+    assert.equal(result.statusCode, status);
+    assert.equal(result.headers['cache-control'], 'private, no-store');
+    assert.equal(result.headers.location, undefined);
+    return result;
+  };
+  await get({}, 401);
+  await get({ authorization: 'Bearer ' + otherToken }, 404);
+  await get({ ...activeSession, range: 'bytes=0-1,3-4' }, 400);
+  assert.deepEqual(reads, []);
+  const whole = await get(activeSession, 200);
+  assert.equal(whole.headers['accept-ranges'], 'bytes');
+  assert.equal(whole.body, 'ab1234cd');
+  const partial = await get({ ...activeSession, range: 'bytes=2-5' }, 206);
+  assert.equal(partial.headers['content-range'], 'bytes 2-5/8');
+  assert.equal(partial.headers['content-length'], '4');
+  assert.equal(partial.body, '1234');
+  expired = true;
+  await get(activeSession, 404);
+  assert.deepEqual(reads, [undefined, 'bytes=2-5']);
+
+  expired = false;
+  slow = true;
+  await app.listen(0, '127.0.0.1');
+  const closed = once(streamed, 'close', {
+    signal: globalThis.AbortSignal.timeout(5_000),
+  });
+  const pending = request({
+    hostname: '127.0.0.1',
+    port: http.server.address().port,
+    path,
+    headers: activeSession,
+  });
+  t.after(() => pending.destroy());
+  pending.on('response', (reply) =>
+    reply.once('data', () => pending.destroy()),
+  );
+  pending.end();
+  await closed;
+  assert.ok(abortSignal.aborted);
+  assert.ok(streamed.destroyed);
 });
 
 test(
