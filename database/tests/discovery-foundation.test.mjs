@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { URL } from 'node:url';
+import { verifyAssuranceFoundation } from './verification-assurance.fixture.mjs';
 
 const directory = new URL('../migrations/', import.meta.url);
 const names = readdirSync(directory)
@@ -22,7 +23,7 @@ const docker = (args, options = {}) =>
 test(
   'P7 disposable PostgreSQL upgrade and role isolation',
   { timeout: 180_000 },
-  async () => {
+  async (context) => {
     assert.ok(names.includes(proposed));
     const password = randomBytes(24).toString('hex');
     const container = docker(
@@ -1267,6 +1268,10 @@ ${sql}`,
           );
         }
       }
+      await context.test(
+        'P8.1 assurance clean install, upgrade and protected decisions',
+        () => verifyAssuranceFoundation({ container, psql, names, migration }),
+      );
     } finally {
       docker(['rm', '-f', container]);
     }
