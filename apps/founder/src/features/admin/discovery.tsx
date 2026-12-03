@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Checkbox, Select, TextInput } from '@/components/ui/controls';
@@ -854,12 +855,23 @@ function DevelopmentEvidence({
   );
 }
 
-export function DiscoveryAdministration() {
+export function DiscoveryAdministration({
+  locationAvailable,
+}: {
+  locationAvailable: boolean;
+}) {
   const [generation, setGeneration] = useState(0);
   const result = useAdmin('discovery.state', {}, generation);
   const state = result as unknown as State | undefined;
   return (
     <Status result={result}>
+      {locationAvailable && state?.published && (
+        <p>
+          Discovery manages search, radius and selected-location limits. Use{' '}
+          <Link href="/location">Location Management</Link> for device refresh,
+          travel and Dating mode.
+        </p>
+      )}
       {state?.published && (
         <Workspace
           key={generation}

@@ -17,6 +17,7 @@ import { AuditAdministration } from '@/features/admin/audit';
 import { MemberAdministration } from '@/features/admin/members';
 import { OnboardingAdministration } from '@/features/admin/onboarding';
 import { DiscoveryAdministration } from '@/features/admin/discovery';
+import { LocationAdministration } from '@/features/admin/location';
 import { RegistrationAdministration } from '@/features/admin/registration';
 import { SystemStatus } from '@/features/overview/overview';
 import { systemStatusData } from '@/features/overview/overview-data';
@@ -84,9 +85,16 @@ export default async function SectionPage({ params }: SectionProps) {
         ) : section === 'onboarding' ? (
           <OnboardingAdministration
             supportsMfaRenewal={staff.supportsMfaRenewal ?? false}
+            locationAvailable={staff.areas.includes('location')}
           />
         ) : section === 'discovery' ? (
-          <DiscoveryAdministration />
+          <DiscoveryAdministration
+            locationAvailable={staff.areas.includes('location')}
+          />
+        ) : section === 'location' ? (
+          <LocationAdministration
+            auditAvailable={staff.areas.includes('audit-logs')}
+          />
         ) : section === 'configuration' ? (
           <RegistrationAdministration
             title={destination.label}

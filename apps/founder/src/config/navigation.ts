@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   ListChecks,
   MailPlus,
+  MapPin,
   ScrollText,
   Settings,
   SlidersHorizontal,
@@ -63,6 +64,14 @@ export const navigation = [
     description:
       'Manage discovery ranking, profile presentation and search policy.',
     icon: SlidersHorizontal,
+    group: 'Governance',
+  },
+  {
+    slug: 'location',
+    label: 'Location Management',
+    description:
+      'Manage foreground refresh, travel detection and the default Dating location.',
+    icon: MapPin,
     group: 'Governance',
   },
   {

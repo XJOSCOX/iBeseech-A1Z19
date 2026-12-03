@@ -187,6 +187,36 @@ class LocationCoordinatorTest {
         }
 
     @Test
+    fun slowWeakGpsLeavesTimeForPostChallengeApproximateProof() =
+        runBlocking {
+            var elapsed = 100L
+            var fixes = 0
+            val device = Device().apply { allowed = LocationPermission.Precise }
+            device.fix = {
+                elapsed += if (fixes++ == 0) 6_000 else 1_000
+                DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 800f, elapsed))
+            }
+            val commands = mutableListOf<LocationCommand>()
+            val coordinator =
+                LocationCoordinator(device, { command ->
+                    if (command != null) commands.add(command)
+                    if (command?.action == "challenge") {
+                        assertEquals(6_100L, elapsed)
+                        elapsed += 350
+                    }
+                    LocationResult("ok", fresh, challenge = proof)
+                }, clock = { elapsed }, now = { now }, retryWait = { 0 })
+            val active = launch { coordinator.runForeground() }
+            waitFor { commands.any { it.action == "submit" } && !coordinator.busy }
+            assertEquals(listOf("challenge", "submit"), commands.map { it.action })
+            assertEquals(JsonPrimitive("approximate"), commands.first().value["precision"])
+            assertEquals(JsonPrimitive(0), commands.last().value["fixAgeMs"])
+            assertTrue("latitudeCell" in commands.last().value)
+            assertEquals(7_450L, elapsed)
+            active.cancelAndJoin()
+        }
+
+    @Test
     fun weakReceptionSelectsApproximateChallengeAndRejectsPreChallengeFix() =
         runBlocking {
             var elapsed = 100L

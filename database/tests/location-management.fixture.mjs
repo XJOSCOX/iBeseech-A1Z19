@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import process from 'node:process';
 
 const migrationName = '20261202000800_protected_location_management';
 
@@ -571,6 +572,25 @@ export async function verifyLocationManagement({
   owner(
     "INSERT INTO ibeseech.discovery_active_markets(environment,country_code) VALUES('local','CA');",
   );
+  if (process.env.P82_BUILD12_FIXTURE_DIST) {
+    const { verifyLocationRollout } =
+      await import('../../apps/api/tests/fixtures/location-rollout.mjs');
+    await verifyLocationRollout({
+      legacyDirectory: process.env.P82_BUILD12_FIXTURE_DIST,
+      sql: member,
+      owner: {
+        accountId: partner.id,
+        id: partner.session,
+        accessDigest: partner.digest,
+        environment: 'local',
+      },
+      location: 'fixture1',
+      effectiveOrigin: () => call(partner, 'state').location.dating,
+    });
+    process.stdout.write(
+      'Exact Build 12 → Build 13 → Build 12 → Build 13 HTTP and migrated database rehearsal passed.\n',
+    );
+  }
   const lease = issue(tester, partner);
   assert.equal(lease.outcome, 'ok');
   owner(`UPDATE ibeseech.device_dating_location SET expires_at=statement_timestamp()-interval '1 second',

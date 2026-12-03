@@ -3954,24 +3954,135 @@ test(
                 reason: 'Synthetic stale draft',
               });
               assert.equal(stale.status, 409);
-              const published = await locationPolicy('location.publish', {
-                baseRevision: 1,
-                draftVersion: 1,
-                reason: 'Synthetic location settings',
-              });
-              assert.equal(published.body.revision, 2);
-              const restored = await locationPolicy('location.rollback', {
-                baseRevision: 2,
-                restore: 1,
-                reason: 'Restore location defaults',
-              });
-              assert.equal(restored.body.revision, 3);
+              await page
+                .getByRole('link', { name: 'Location Management' })
+                .first()
+                .click();
+              await page
+                .getByRole('heading', { name: 'Published revision 1' })
+                .waitFor();
+              await page
+                .getByText('Background and closed-app tracking are off.')
+                .waitFor();
+              await page
+                .getByRole('tab', { name: 'Draft and preview' })
+                .click();
+              assert.equal(
+                await page
+                  .getByLabel('Foreground refresh interval (minutes)')
+                  .inputValue(),
+                '20',
+              );
+              await page
+                .getByLabel('Significant travel threshold (miles)')
+                .fill('99999');
+              await page
+                .getByRole('button', { name: 'Validate and preview' })
+                .click();
+              await page.getByText(/Policy validation failed/).waitFor();
+              await page
+                .getByLabel('Significant travel threshold (miles)')
+                .fill('60');
+              await page
+                .getByLabel('Acquire location at cold launch')
+                .uncheck();
+              await page
+                .getByLabel('Detect significant travel automatically')
+                .uncheck();
+              await page
+                .getByLabel('Retry recoverable acquisition failures')
+                .uncheck();
+              await page.getByLabel('Default Dating mode').selectOption('home');
+              await page
+                .getByRole('button', { name: 'Validate and preview' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Synthetic scenarios' })
+                .waitFor();
+              await page
+                .getByText(
+                  'Automatic trip prompts and inferred Dating origin changes are suspended.',
+                )
+                .waitFor();
+              assert.equal(
+                await page.getByText('Synthetic One', { exact: true }).count(),
+                0,
+              );
+              await page
+                .getByRole('button', { name: 'Save location draft' })
+                .click();
+              await page.getByText('Location draft saved.').waitFor();
+              await page
+                .getByRole('tab', { name: 'Draft and preview' })
+                .click();
+              await page
+                .getByLabel('Publication reason')
+                .fill('Synthetic location settings');
+              await page
+                .getByRole('button', { name: 'Publish location draft' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Published revision 2' })
+                .waitFor();
+              const updated = await locationPolicy('location.state');
+              assert.equal(updated.body.settings.foregroundMinutes, 20);
+              assert.equal(updated.body.settings.travelMiles, 60);
+              assert.equal(updated.body.settings.defaultMode, 'home');
+              assert.equal(updated.body.settings.coldLaunch, false);
+              assert.equal(updated.body.settings.travelDetection, false);
+              assert.equal(updated.body.settings.recoverableRetry, false);
+              await page
+                .getByRole('link', { name: 'Onboarding', exact: true })
+                .click();
+              await page
+                .getByText(
+                  'The published default for members without a saved Dating mode is',
+                  { exact: false },
+                )
+                .waitFor();
+              await page
+                .getByText('Use Home location', { exact: true })
+                .waitFor();
+              await page
+                .getByRole('link', { name: 'Location Management' })
+                .first()
+                .click();
+              await page.waitForURL(origin + '/location');
+              await page
+                .getByRole('heading', { name: 'Published revision 2' })
+                .waitFor();
+              await page.getByRole('tab', { name: 'History' }).click();
+              await page
+                .getByRole('button', { name: 'Preview rollback to revision 1' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Restore revision 1' })
+                .waitFor();
+              await page
+                .getByLabel('Rollback reason')
+                .fill('Restore location defaults');
+              await page
+                .getByRole('button', { name: 'Restore location policy' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Published revision 3' })
+                .waitFor();
               const current = await locationPolicy('location.state');
               assert.deepEqual(current.body.settings, initial.body.settings);
               const history = await locationPolicy('location.history');
               assert.deepEqual(
                 history.body.versions.map(({ action }) => action),
                 ['rollback', 'publish', 'initial'],
+              );
+              const audit = await pool.query(`
+                SELECT operation FROM ibeseech.authorization_audit
+                WHERE environment='local' AND outcome='allowed'
+                  AND operation IN ('location.publish','location.rollback')
+                ORDER BY operation;
+              `);
+              assert.deepEqual(
+                audit.rows.map(({ operation }) => operation),
+                ['location.publish', 'location.rollback'],
               );
             },
           );

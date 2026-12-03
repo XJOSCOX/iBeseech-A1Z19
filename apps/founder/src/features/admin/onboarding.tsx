@@ -1,5 +1,7 @@
 'use client';
 
+import { OnboardingLocationDefault } from './location';
+
 import { ChevronDown, Search } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Status as Badge } from '@/components/ui/surfaces';
@@ -1040,8 +1042,10 @@ function Workspace({
 
 export function OnboardingAdministration({
   supportsMfaRenewal,
+  locationAvailable,
 }: {
   supportsMfaRenewal: boolean;
+  locationAvailable: boolean;
 }) {
   const [generation, setGeneration] = useState(0);
   const [view, setView] = useState<OnboardingView>('About');
@@ -1049,6 +1053,7 @@ export function OnboardingAdministration({
   const state = result as unknown as State | undefined;
   return (
     <Status result={result}>
+      {locationAvailable && state?.published && <OnboardingLocationDefault />}
       {state?.published && (
         <Workspace
           key={generation}
