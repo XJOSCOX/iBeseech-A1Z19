@@ -35,4 +35,8 @@
     <string name="profile_media_selection_limit">Choose up to %1$d more. This includes at most one video.</string>
     <string name="profile_media_photo_minimum">Add at least %1$d photos to continue.</string>
     <string name="profile_media_video_required">Add a profile video to continue.</string>
+    <string name="profile_media_source_title">Add media</string>
+    <string name="profile_media_source_picker">Choose photos or videos</string>
+    <string name="profile_media_source_files">Browse files</string>
+    <string name="profile_media_source_camera">Take a photo</string>
 </resources>

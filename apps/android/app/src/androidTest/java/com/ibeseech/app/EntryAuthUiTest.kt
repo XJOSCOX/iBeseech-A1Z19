@@ -67,7 +67,10 @@ import com.ibeseech.app.feature.entry.ActiveSession
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.Availability
+import com.ibeseech.app.feature.entry.CurrentLocation
 import com.ibeseech.app.feature.entry.DatingCity
+import com.ibeseech.app.feature.entry.DatingLocation
+import com.ibeseech.app.feature.entry.DatingMode
 import com.ibeseech.app.feature.entry.DatingPreferenceEditor
 import com.ibeseech.app.feature.entry.DatingPreferenceMutation
 import com.ibeseech.app.feature.entry.DatingPreferencePolicy
@@ -89,6 +92,14 @@ import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
 import com.ibeseech.app.feature.entry.LegalRequirement
 import com.ibeseech.app.feature.entry.LegalRequirements
+import com.ibeseech.app.feature.entry.LocationCommand
+import com.ibeseech.app.feature.entry.LocationKind
+import com.ibeseech.app.feature.entry.LocationPolicy
+import com.ibeseech.app.feature.entry.LocationQuality
+import com.ibeseech.app.feature.entry.LocationRadius
+import com.ibeseech.app.feature.entry.LocationResult
+import com.ibeseech.app.feature.entry.LocationRevisions
+import com.ibeseech.app.feature.entry.LocationSnapshot
 import com.ibeseech.app.feature.entry.LoginPreview
 import com.ibeseech.app.feature.entry.MediaMutation
 import com.ibeseech.app.feature.entry.OnboardingDraft
@@ -494,6 +505,22 @@ class EntryAuthUiTest {
                     )
                 }
 
+                override suspend fun location(
+                    access: String,
+                    command: LocationCommand?,
+                ) = LocationResult(
+                    "ok",
+                    LocationSnapshot(
+                        LocationPolicy(15, false, true, true),
+                        CurrentLocation(LocationQuality.Saved, city.label, 1, expires, "approximate"),
+                        homeDeferred = true,
+                        dating = DatingLocation(DatingMode.Ask, LocationKind.Current, city.label),
+                        radius = LocationRadius(25, "mi", preferencesPolicy),
+                        remoteSlots = 0,
+                        revisions = LocationRevisions(1, 0, 0),
+                    ),
+                )
+
                 override fun profileMedia(
                     access: String,
                     mutation: MediaMutation?,
@@ -603,7 +630,7 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("onboarding-skip").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("onboarding-continue-location") }
         compose.onNodeWithText("Your profile details are complete").assertExists()
-        compose.onNodeWithText("Next, add photos to your profile.").assertExists()
+        compose.onNodeWithText("Ready to share your location and add profile photos?").assertExists()
         compose.onNodeWithText("Let others see how beautiful you are.").assertDoesNotExist()
         compose.onNodeWithText("Profile privacy").performScrollTo().performClick()
         compose.onNodeWithText("Profile preview").performScrollTo().performClick()
@@ -611,6 +638,8 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Done").performClick()
         compose.onNodeWithText("Your profile details are complete").assertExists()
         compose.onNodeWithTag("onboarding-continue-location").performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("dating-preferences-next") }
+        compose.onNodeWithTag("dating-preferences-next").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
         compose.onNodeWithText("Dating location").assertDoesNotExist()
         compose.onNodeWithText("Progress", substring = true).assertDoesNotExist()
@@ -635,7 +664,7 @@ class EntryAuthUiTest {
             val picked = FileProvider.getUriForFile(context, context.packageName + ".profile-media", image)
             val pickedSecond = FileProvider.getUriForFile(context, context.packageName + ".profile-media", secondImage)
             compose.onNodeWithText("Select").performScrollTo().performClick()
-            compose.onNodeWithText("Choose photos").assertDoesNotExist()
+            compose.onNodeWithText("Choose photos or videos").performClick()
             try {
                 compose.runOnIdle {
                     lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
@@ -675,6 +704,7 @@ class EntryAuthUiTest {
             compose.onNodeWithContentDescription("Profile photo").performScrollTo().performClick()
             compose.onNodeWithText("Remove").performClick()
             compose.onNodeWithText("Select").performScrollTo().performClick()
+            compose.onNodeWithText("Choose photos or videos").performClick()
             compose.runOnIdle { picker.dispatchResult(checkNotNull(pickerRequest), listOf<Uri>(picked, pickedSecond)) }
             compose.waitUntil(10_000) {
                 compose
@@ -710,6 +740,7 @@ class EntryAuthUiTest {
 
         photosReady.set(true)
         tap("onboarding-continue-location")
+        tap("dating-preferences-next")
         tap("profile-media-review", scroll = true)
         compose.waitUntil(10_000) { sections.read(ownerId) == OnboardingSection.Review }
         compose.runOnIdle { launchNumber.intValue++ }
@@ -717,9 +748,9 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("member-fix-dating-location") }
         compose.onNodeWithTag("member-complete-profile").assertDoesNotExist()
         tap("member-fix-dating-location", scroll = true)
-        compose.onNodeWithText("Current location: Pflugerville").assertExists()
+        compose.onNodeWithTag("location-current-state").assertExists()
         reviewedLocationReady.set(true)
-        tap("onboarding-next")
+        tap("dating-preferences-next")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-complete-profile") }
         compose.onNodeWithText("Pflugerville").assertExists()
         tap("member-review-photos", scroll = true)

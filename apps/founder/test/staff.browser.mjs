@@ -3904,30 +3904,29 @@ test(
                   VALUES ('policy-fixture',1,'US-POLICY','Synthetic One',extensions.st_geogfromtext('POINT(-97 30)')),
                     ('policy-fixture',2,'US-POLICY','Synthetic Two',extensions.st_geogfromtext('POINT(-97 33)'));
               `);
+              const signedStaffRequest = (payload) =>
+                page.evaluate(async (command) => {
+                  const prepare = await globalThis.fetch('/api/staff', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'prepare' }),
+                  });
+                  const { csrf } = await prepare.json();
+                  const response = await globalThis.fetch('/api/staff', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'X-Staff-CSRF': csrf,
+                    },
+                    body: JSON.stringify(command),
+                  });
+                  return {
+                    status: response.status,
+                    body: await response.json(),
+                  };
+                }, payload);
               const locationPolicy = (operation, args = {}) =>
-                page.evaluate(
-                  async (command) => {
-                    const prepare = await globalThis.fetch('/api/staff', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ action: 'prepare' }),
-                    });
-                    const { csrf } = await prepare.json();
-                    const response = await globalThis.fetch('/api/staff', {
-                      method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                        'X-Staff-CSRF': csrf,
-                      },
-                      body: JSON.stringify(command),
-                    });
-                    return {
-                      status: response.status,
-                      body: await response.json(),
-                    };
-                  },
-                  { action: 'admin', operation, input: args },
-                );
+                signedStaffRequest({ action: 'admin', operation, input: args });
               const initial = await locationPolicy('location.state');
               assert.equal(initial.status, 200);
               assert.equal(initial.body.revision, 1);
@@ -4090,6 +4089,31 @@ test(
               const initialMarketResponse = await marketPolicy('state');
               assert.equal(initialMarketResponse.status, 200);
               const initialMarket = initialMarketResponse.body;
+              const memberTables = [
+                'accounts',
+                'account_sessions',
+                'member_profiles',
+                'profile_media',
+                'dating_preferences',
+                'member_profile_privacy',
+                'member_location_state',
+                'device_dating_location',
+                'discovery_verification_evidence',
+              ];
+              const snapshot = async () =>
+                Promise.all(
+                  memberTables.map(
+                    async (table) =>
+                      (
+                        await pool.query(
+                          "SELECT count(*) AS count,md5(coalesce(string_agg(x::text,',' ORDER BY x::text),'')) AS digest FROM ibeseech." +
+                            table +
+                            ' x',
+                        )
+                      ).rows[0],
+                  ),
+                );
+              const beforeMarkets = await snapshot();
               const marketArgs = {
                 catalog: initialMarket.catalog,
                 baseRevision: initialMarket.revision,
@@ -4099,14 +4123,25 @@ test(
                 active: ['ZZ'],
               });
               assert.equal(unrelatedMarket.status, 422);
-              const approval = {
-                approval: 'Synthetic owner decision',
+              const justification = {
                 reason: 'Exercise local market publication',
               };
               await page
                 .getByRole('link', { name: 'Market Management' })
                 .click();
               await page.waitForURL(origin + '/markets');
+              await page
+                .getByRole('columnheader', {
+                  name: 'Active members with confirmed Home',
+                })
+                .waitFor();
+              await page
+                .getByText(/Members without a confirmed Home are excluded/)
+                .waitFor();
+              await page
+                .getByText('Suppressed (fewer than 5)')
+                .first()
+                .waitFor();
               await page
                 .getByText('United States (US)', { exact: true })
                 .waitFor();
@@ -4142,17 +4177,51 @@ test(
                 .waitFor();
               const draft = (await marketPolicy('state')).body.draft;
               assert.deepEqual(draft.active, ['US']);
+              const missingReason = await marketPolicy('publish', {
+                ...marketArgs,
+                token: draft.token,
+                reason: '   ',
+              });
+              assert.equal(missingReason.status, 403);
+              const invite = await signedStaffRequest({
+                action: 'invite',
+                email: 'country-reviewer@fixture.invalid',
+                role: 'reviewer',
+              });
+              assert.equal(invite.status, 200);
+              const reviewer = await openStaff(
+                'country-reviewer@fixture.invalid',
+                invite.body.invitation,
+                staffToken(),
+              );
+              assert.equal((await gateway.session(reviewer.token)).ok, true);
+              for (const operation of [
+                'market.state',
+                'market.save',
+                'market.publish',
+                'market.rollback',
+              ]) {
+                assert.equal(
+                  (
+                    await gateway.admin(reviewer.token, operation, {
+                      ...marketArgs,
+                      token: draft.token,
+                      restore: 0,
+                      active: ['US'],
+                      ...justification,
+                    })
+                  ).ok,
+                  false,
+                );
+              }
               const staleMarket = await marketPolicy('publish', {
                 ...marketArgs,
-                ...approval,
+                ...justification,
               });
               assert.equal(staleMarket.status, 409);
               await page
-                .getByRole('textbox', { name: 'Owner approval reference' })
-                .fill(approval.approval);
-              await page
                 .getByRole('textbox', { name: 'Reason' })
-                .fill(approval.reason);
+                .fill(justification.reason);
               await page
                 .getByRole('button', { name: 'Publish market changes' })
                 .click();
@@ -4199,9 +4268,6 @@ test(
                 .getByRole('heading', { name: 'Rollback preview' })
                 .waitFor();
               await page
-                .getByRole('textbox', { name: 'Owner approval reference' })
-                .fill(approval.approval);
-              await page
                 .getByRole('textbox', { name: 'Reason' })
                 .fill('Restore local market baseline');
               await page
@@ -4211,12 +4277,22 @@ test(
                 .getByRole('heading', { name: 'local · revision 2' })
                 .waitFor();
               const marketAudit = await pool.query(`
-                SELECT operation FROM ibeseech.authorization_audit
+                SELECT operation,after_state FROM ibeseech.authorization_audit
                 WHERE environment='local' AND operation IN ('market.publish','market.rollback')
                 ORDER BY id;`);
               assert.deepEqual(
                 marketAudit.rows.map(({ operation }) => operation),
                 ['market.publish', 'market.rollback'],
+              );
+              assert.deepEqual(
+                marketAudit.rows.map(({ after_state }) => after_state.reason),
+                [justification.reason, 'Restore local market baseline'],
+              );
+              assert.ok(
+                marketAudit.rows.every(
+                  ({ after_state }) =>
+                    !Object.hasOwn(after_state, 'ownerApproval'),
+                ),
               );
               const marketIsolation = await marketPolicy('state', {
                 environment: 'production',
@@ -4262,7 +4338,7 @@ test(
                 const staleMfa = await marketPolicy('publish', {
                   ...raceArgs,
                   token: savedMarket.token,
-                  ...approval,
+                  ...justification,
                 });
                 assert.equal(staleMfa.status, 403);
                 assert.equal(staleMfa.body.error, 'recent_mfa_required');
@@ -4277,7 +4353,7 @@ test(
               const bulk = await marketPolicy('publish', {
                 ...raceArgs,
                 token: savedMarket.token,
-                ...approval,
+                ...justification,
               });
               assert.equal(bulk.status, 200);
               const activated = await pool.query(
@@ -4287,6 +4363,24 @@ test(
                 activated.rows.map((row) => row.country_code),
                 ['CA', 'US'],
               );
+              const deactivate = {
+                ...marketArgs,
+                baseRevision: 3,
+                active: ['CA'],
+              };
+              const deactivationDraft = await marketPolicy('save', deactivate);
+              assert.equal(deactivationDraft.status, 200);
+              const deactivated = await marketPolicy('publish', {
+                ...deactivate,
+                token: deactivationDraft.body.token,
+                reason: 'Deactivate fixture US market',
+              });
+              assert.equal(deactivated.status, 200);
+              const eligibility = await pool.query(
+                "SELECT ibeseech.discovery_market_active('local','US-TX') AS us, ibeseech.discovery_market_active('local','CA') AS ca",
+              );
+              assert.deepEqual(eligibility.rows[0], { us: false, ca: true });
+              assert.deepEqual(await snapshot(), beforeMarkets);
             },
           );
           await screens.test(

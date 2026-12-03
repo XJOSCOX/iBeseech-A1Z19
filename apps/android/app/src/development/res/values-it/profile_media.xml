@@ -35,4 +35,8 @@
     <string name="profile_media_selection_limit">Scegli fino a %1$d altri file. Puoi includere al massimo un video.</string>
     <string name="profile_media_photo_minimum">Aggiungi almeno %1$d foto per continuare.</string>
     <string name="profile_media_video_required">Aggiungi un video del profilo per continuare.</string>
+    <string name="profile_media_source_title">Aggiungi contenuti multimediali</string>
+    <string name="profile_media_source_picker">Scegli foto o video</string>
+    <string name="profile_media_source_files">Sfoglia i file</string>
+    <string name="profile_media_source_camera">Scatta una foto</string>
 </resources>

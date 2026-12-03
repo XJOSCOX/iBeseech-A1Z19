@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.net.Uri
+import android.provider.MediaStore
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -45,13 +48,19 @@ import com.ibeseech.app.core.localization.FoundationLocale
 import com.ibeseech.app.feature.entry.MediaUpload
 import com.ibeseech.app.feature.entry.PreparedMedia
 import com.ibeseech.app.feature.entry.ProfileAsset
+import com.ibeseech.app.feature.entry.ProfileCameraCapture
 import com.ibeseech.app.feature.entry.ProfileMediaEditor
+import com.ibeseech.app.feature.entry.ProfileMediaKind
 import com.ibeseech.app.feature.entry.ProfileMediaPolicy
 import com.ibeseech.app.feature.entry.ProfileMediaScreen
 import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
 import com.ibeseech.app.feature.entry.ProfilePhotoCrop
+import com.ibeseech.app.feature.entry.TakeScopedProfilePhoto
+import com.ibeseech.app.feature.entry.prepareProfileMedia
 import com.ibeseech.app.feature.entry.profileMediaCache
+import com.ibeseech.app.feature.entry.systemProfileCameraAvailable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -84,6 +93,130 @@ class ProfileMediaUiTest {
             assertEquals("video/*", single.type)
         }
     }
+
+    @Test
+    fun documentAndCameraIntentsRequestOnlySelectedMedia() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val documents =
+            ActivityResultContracts.OpenMultipleDocuments().createIntent(
+                context,
+                ProfileMediaKind.PhotoOrVideo.documents(),
+            )
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT, documents.action)
+        assertTrue(documents.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false))
+        assertTrue(checkNotNull(documents.getStringArrayExtra(Intent.EXTRA_MIME_TYPES)).contentEquals(arrayOf("image/*", "video/*")))
+
+        val capture = ProfileCameraCapture.create(context)
+        try {
+            val intent = TakeScopedProfilePhoto().createIntent(context, capture.uri)
+            val readWrite = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, intent.action)
+            assertEquals(1, intent.clipData?.itemCount)
+            assertEquals(capture.uri, intent.clipData?.getItemAt(0)?.uri)
+            assertEquals(readWrite, intent.flags and readWrite)
+            assertEquals(0, intent.flags and (Intent.FLAG_GRANT_PREFIX_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION))
+        } finally {
+            capture.revoke(context)
+            capture.file.delete()
+        }
+    }
+
+    @Test
+    fun cameraCancellationCleansOutputAndCapturedPhotoEntersDraft() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val cache = profileMediaCache(context)
+        val originalFiles = cache.list().orEmpty().toSet()
+        var cameraRequest: Pair<Int, Uri>? = null
+        val results =
+            object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(
+                    requestCode: Int,
+                    contract: ActivityResultContract<I, O>,
+                    input: I,
+                    options: ActivityOptionsCompat?,
+                ) {
+                    assertTrue(contract is TakeScopedProfilePhoto)
+                    cameraRequest = requestCode to (input as Uri)
+                }
+            }
+        val owner =
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry = results
+            }
+        val editor = ProfileMediaEditor(api = { ProfileMediaSnapshot(emptyList(), policy, 10, false, false) })
+        compose.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides owner) {
+                FoundationLocale(AppLanguage.ENGLISH) {
+                    IbeseechTheme(dark = true) { ProfileMediaScreen(editor, onBack = {}, onRecheck = {}) }
+                }
+            }
+        }
+        compose.waitUntil(10_000) { editor.snapshot != null }
+
+        fun openSources() = compose.onNodeWithText("Select").performScrollTo().performClick()
+        openSources()
+        val camera = compose.onNodeWithText("Take a photo")
+        if (!systemProfileCameraAvailable(context)) {
+            camera.assertDoesNotExist()
+            return
+        }
+        camera.performClick()
+        compose.runOnIdle {
+            assertTrue(cache.list().orEmpty().any { it.startsWith("camera-") && it !in originalFiles })
+            results.dispatchResult(checkNotNull(cameraRequest).first, false)
+        }
+        compose.runOnIdle { assertEquals(originalFiles, cache.list().orEmpty().toSet()) }
+
+        openSources()
+        camera.performClick()
+        compose.runOnIdle {
+            val (requestCode, uri) = checkNotNull(cameraRequest)
+            val bitmap = Bitmap.createBitmap(120, 150, Bitmap.Config.ARGB_8888)
+            try {
+                checkNotNull(context.contentResolver.openOutputStream(uri)).use {
+                    assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it))
+                }
+            } finally {
+                bitmap.recycle()
+            }
+            results.dispatchResult(requestCode, true)
+        }
+        compose.waitUntil(10_000) {
+            val files = cache.list().orEmpty().filterNot { it in originalFiles }
+            files.any { it.startsWith("upload-") } && files.none { it.startsWith("camera-") }
+        }
+        compose.onNodeWithContentDescription("Profile photo").assertExists()
+    }
+
+    @Test
+    fun selectedMediaFailureClearsTemporaryCopiesAndRetainsNoUriPermission() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val cache = profileMediaCache(context)
+            val picked = File.createTempFile("selected-malformed-", ".jpg", cache)
+            try {
+                picked.writeText("invalid image fixture")
+                val source = FileProvider.getUriForFile(context, context.packageName + ".profile-media", picked)
+                val before = cache.list().orEmpty().toSet()
+                val grants =
+                    context.contentResolver.persistedUriPermissions
+                        .map { it.uri }
+                        .toSet()
+                assertTrue(runCatching { prepareProfileMedia(context, Uri.fromFile(picked), false, policy) }.isFailure)
+                assertEquals(before, cache.list().orEmpty().toSet())
+                context.contentResolver.openInputStream(source)?.use { assertTrue(it.read() >= 0) } ?: error("Missing fixture")
+                assertTrue(runCatching { prepareProfileMedia(context, source, false, policy) }.isFailure)
+                assertEquals(before, cache.list().orEmpty().toSet())
+                assertEquals(
+                    grants,
+                    context.contentResolver.persistedUriPermissions
+                        .map { it.uri }
+                        .toSet(),
+                )
+            } finally {
+                picked.delete()
+            }
+        }
 
     @Test
     fun backgroundStopsStatusChecksAndReturningReconcilesAnExistingUpload() {
@@ -267,7 +400,8 @@ class ProfileMediaUiTest {
                     input: I,
                     options: ActivityOptionsCompat?,
                 ) {
-                    assertTrue(contract is ActivityResultContracts.PickVisualMedia)
+                    assertTrue(contract is ActivityResultContracts.OpenDocument)
+                    assertTrue((input as Array<*>).contentEquals(arrayOf("image/*")))
                     pickerRequest = requestCode
                 }
             }
@@ -326,6 +460,7 @@ class ProfileMediaUiTest {
             compose.waitUntil(10_000) { editor.snapshot != null }
             compose.onNodeWithText("Primary photo").performScrollTo().performClick()
             compose.onNodeWithText("Replace").performClick()
+            compose.onNodeWithText("Browse files").performClick()
             compose.runOnIdle { picker.dispatchResult(checkNotNull(pickerRequest), uri) }
             val crop = compose.onNodeWithText("Crop photo")
             compose.waitUntil(10_000) { crop.isDisplayed() }

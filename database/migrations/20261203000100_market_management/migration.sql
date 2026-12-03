@@ -56,7 +56,6 @@ DECLARE
   restore_revision integer;
   can_edit boolean;
   can_publish boolean;
-  approval text;
   reason text;
   token uuid;
   changes jsonb;
@@ -99,7 +98,7 @@ BEGIN
       FROM ibeseech.member_location_state s
       JOIN ibeseech.member_profiles p ON p.id=s.profile_id
       JOIN ibeseech.accounts a ON a.id=p.account_id
-      WHERE s.home_market IS NOT NULL AND a.lifecycle='ACTIVE'
+      WHERE s.home_market IS NOT NULL AND s.home_confirmed_at IS NOT NULL AND a.lifecycle='ACTIVE'
         AND ibeseech.verification_account_in_environment(env,a.id)
       GROUP BY 1
     ), countries AS (
@@ -171,10 +170,8 @@ BEGIN
   IF NOT can_publish THEN RETURN denied; END IF;
   IF NOT coalesce(ibeseech.authorization_recent(env,active_session.context_id),false)
     THEN RETURN '{"ok":false,"error":"recent_mfa_required"}'; END IF;
-  approval:=btrim(input->>'approval');
   reason:=btrim(input->>'reason');
-  IF approval IS NULL OR char_length(approval) NOT BETWEEN 1 AND 200 OR approval ~ '[[:cntrl:]]'
-    OR reason IS NULL OR char_length(reason) NOT BETWEEN 1 AND 200 OR reason ~ '[[:cntrl:]]'
+  IF reason IS NULL OR char_length(reason) NOT BETWEEN 1 AND 200 OR reason ~ '[[:cntrl:]]'
     THEN RETURN denied; END IF;
   INSERT INTO ibeseech.market_publications(environment,revision,active_countries,action)
     VALUES(env,0,active,'baseline') ON CONFLICT DO NOTHING;
@@ -187,7 +184,7 @@ BEGIN
   PERFORM ibeseech.authorization_append_audit(env,actor.id,gen_random_uuid(),active_session.context_id,
     operation,'allowed',jsonb_build_object('revision',published_revision,'activeCountries',active),
     jsonb_build_object('revision',published_revision+1,'activeCountries',proposed,'restoredFrom',restore_revision,
-      'reason',reason,'ownerApproval',approval));
+      'reason',reason));
   RETURN jsonb_build_object('ok',true,'revision',published_revision+1);
 EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range THEN
   RETURN denied;

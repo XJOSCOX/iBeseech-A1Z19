@@ -35,4 +35,8 @@
     <string name="profile_media_selection_limit">Kies maximaal %1$d extra bestanden. Je kunt maximaal één video toevoegen.</string>
     <string name="profile_media_photo_minimum">Voeg minimaal %1$d foto’s toe om door te gaan.</string>
     <string name="profile_media_video_required">Voeg een profielvideo toe om verder te gaan.</string>
+    <string name="profile_media_source_title">Media toevoegen</string>
+    <string name="profile_media_source_picker">Foto’s of video’s kiezen</string>
+    <string name="profile_media_source_files">Bestanden zoeken</string>
+    <string name="profile_media_source_camera">Een foto maken</string>
 </resources>

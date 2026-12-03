@@ -126,7 +126,11 @@ internal fun ProfileMediaScreen(
     var staged by remember { mutableStateOf<Pair<PreparedMedia, ProfileAsset?>?>(null) }
     var reconnectCheck by remember(editor) { mutableStateOf(0) }
     var cropRequest by remember(editor) { mutableStateOf<PhotoCropRequest?>(null) }
-    val enabled = !editor.busy && !preparing && !editor.hasRetry && staged == null && cropRequest == null
+    var sourceMenu by remember(editor) { mutableStateOf<ProfileMediaSelection?>(null) }
+    var pendingSource by remember(editor) { mutableStateOf<ProfileMediaSelection?>(null) }
+    var cameraCapture by remember(editor) { mutableStateOf<ProfileCameraCapture?>(null) }
+    val cameraAvailable = remember(context) { systemProfileCameraAvailable(context) }
+    val enabled = pendingSource == null && !editor.busy && !preparing && !editor.hasRetry && staged == null && cropRequest == null
 
     LaunchedEffect(editor) {
         withContext(Dispatchers.IO) {
@@ -150,6 +154,10 @@ internal fun ProfileMediaScreen(
         onDispose {
             staged?.first?.file?.delete()
             drafts.forEach { it.media.file.delete() }
+            cameraCapture?.let {
+                it.revoke(context)
+                it.file.delete()
+            }
             editor.discardRetry()
         }
     }
@@ -180,8 +188,13 @@ internal fun ProfileMediaScreen(
     fun prepare(
         uri: Uri,
         video: Boolean,
+        capture: File? = null,
     ) {
-        val policy = editor.snapshot?.policy ?: return
+        val policy = editor.snapshot?.policy
+        if (policy == null) {
+            capture?.delete()
+            return
+        }
         val replace = replacement
         val resume = resumed
         val draftId = replacingDraft
@@ -189,7 +202,7 @@ internal fun ProfileMediaScreen(
         resumed = null
         replacingDraft = null
         preparing = true
-        scope.launch {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             selectionError = false
             try {
                 val media = prepareProfileMedia(context, uri, video, policy)
@@ -211,12 +224,12 @@ internal fun ProfileMediaScreen(
             } catch (_: Exception) {
                 selectionError = true
             } finally {
+                capture?.delete()
                 preparing = false
             }
         }
     }
 
-    val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { prepare(it, false) } }
     val slots = ((snapshot?.availableSlots ?: 0) - drafts.size).coerceAtLeast(0)
     val videoSlots = ((snapshot?.availableVideoSlots ?: 0) - drafts.count { it.media.kind == "video" }).coerceAtLeast(0)
     val photoCount =
@@ -227,55 +240,164 @@ internal fun ProfileMediaScreen(
             drafts.count { it.media.kind == "video" }
     val videoNeeded = ((snapshot?.policy?.minVideos ?: 0) - reservedVideos).coerceAtLeast(0)
     val photoSlots = ((snapshot?.policy?.maxPhotos ?: 0) - photoCount).coerceAtLeast(0)
-    val acceptSelection: (List<Uri>) -> Unit = { uris ->
+
+    fun acceptSelection(
+        uris: List<Uri>,
+        capture: File? = null,
+    ) {
         val current = editor.snapshot
-        if (current != null && uris.isNotEmpty()) {
-            val selected = uris.distinct().map { uri -> uri to (context.contentResolver.getType(uri)?.startsWith("video/") == true) }
-            val selectedVideos = selected.count { it.second }
-            val selectedPhotos = selected.size - selectedVideos
-            selectionLimit =
-                selectedVideos > videoSlots || selectedPhotos > photoSlots ||
-                selectedPhotos + maxOf(selectedVideos, videoNeeded) > slots
-            if (!selectionLimit) {
-                minimumNotice = true
-                preparing = true
-                scope.launch {
+        if (current == null || uris.isEmpty()) {
+            capture?.delete()
+            return
+        }
+        val distinct = uris.distinct()
+        if (distinct.any { it.scheme != "content" }) {
+            capture?.delete()
+            selectionError = true
+            return
+        }
+        val selected =
+            try {
+                distinct.map { uri -> uri to (capture == null && context.contentResolver.getType(uri)?.startsWith("video/") == true) }
+            } catch (_: RuntimeException) {
+                capture?.delete()
+                selectionError = true
+                return
+            }
+        val selectedVideos = selected.count { it.second }
+        val selectedPhotos = selected.size - selectedVideos
+        selectionLimit =
+            selectedVideos > videoSlots || selectedPhotos > photoSlots ||
+            selectedPhotos + maxOf(selectedVideos, videoNeeded) > slots
+        if (selectionLimit) {
+            capture?.delete()
+            return
+        }
+        minimumNotice = true
+        preparing = true
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                for ((uri, video) in selected) {
                     try {
-                        for ((uri, video) in selected) {
-                            try {
-                                val media = prepareProfileMedia(context, uri, video, current.policy)
-                                drafts = drafts + ProfileMediaDraft(UUID.randomUUID().toString(), media)
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (_: Exception) {
-                                selectionError = true
-                            }
-                        }
-                    } finally {
-                        preparing = false
+                        val media = prepareProfileMedia(context, uri, video, current.policy)
+                        drafts = drafts + ProfileMediaDraft(UUID.randomUUID().toString(), media)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        selectionError = true
                     }
                 }
+            } finally {
+                capture?.delete()
+                preparing = false
             }
         }
     }
-    val single = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { acceptSelection(listOf(it)) } }
+
+    fun receive(
+        uris: List<Uri>,
+        capture: File? = null,
+    ) {
+        val source = pendingSource
+        pendingSource = null
+        if (source == null || uris.isEmpty()) {
+            capture?.delete()
+        } else if (source.adding) {
+            acceptSelection(uris, capture)
+        } else {
+            prepare(uris.first(), source.kind == ProfileMediaKind.Video, capture)
+        }
+    }
+
+    val single = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { receive(listOfNotNull(it)) }
     val batchContract = remember(slots) { ActivityResultContracts.PickMultipleVisualMedia(slots.coerceAtLeast(2)) }
-    val batch = rememberLauncherForActivityResult(batchContract, acceptSelection)
-    val videos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { prepare(it, true) } }
+    val batch = rememberLauncherForActivityResult(batchContract) { receive(it) }
+    val oneDocument = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { receive(listOfNotNull(it)) }
+    val documents = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { receive(it) }
+    val camera =
+        rememberLauncherForActivityResult(TakeScopedProfilePhoto()) { taken ->
+            val capture = cameraCapture
+            cameraCapture = null
+            capture?.revoke(context)
+            if (taken && capture != null) {
+                receive(listOf(capture.uri), capture.file)
+            } else {
+                receive(emptyList(), capture?.file)
+            }
+        }
+
+    fun launchSource(
+        source: ProfileMediaSelection,
+        launch: () -> Unit,
+    ) {
+        sourceMenu = null
+        pendingSource = source
+        try {
+            launch()
+        } catch (cancelled: CancellationException) {
+            pendingSource = null
+            throw cancelled
+        } catch (_: Exception) {
+            pendingSource = null
+            selectionError = true
+        } finally {
+            if (pendingSource == null) {
+                cameraCapture?.let {
+                    it.revoke(context)
+                    it.file.delete()
+                }
+                cameraCapture = null
+            }
+        }
+    }
+
+    fun chooseOne(video: Boolean) {
+        selectionError = false
+        sourceMenu = ProfileMediaSelection(if (video) ProfileMediaKind.Video else ProfileMediaKind.Photo, adding = false)
+    }
+
     val openGallery = {
         replacement = null
         resumed = null
         replacingDraft = null
         selectionLimit = false
         selectionError = false
-        val mediaType =
+        val kind =
             when {
-                photoSlots == 0 || slots <= videoNeeded -> ActivityResultContracts.PickVisualMedia.VideoOnly
-                videoSlots > 0 -> ActivityResultContracts.PickVisualMedia.ImageAndVideo
-                else -> ActivityResultContracts.PickVisualMedia.ImageOnly
+                photoSlots == 0 || slots <= videoNeeded -> ProfileMediaKind.Video
+                videoSlots > 0 -> ProfileMediaKind.PhotoOrVideo
+                else -> ProfileMediaKind.Photo
             }
-        val request = PickVisualMediaRequest(mediaType)
-        if (slots == 1) single.launch(request) else batch.launch(request)
+        sourceMenu = ProfileMediaSelection(kind, adding = true, multiple = slots > 1)
+    }
+
+    sourceMenu?.let { source ->
+        ProfileMediaActions(
+            title = stringResource(R.string.profile_media_source_title),
+            onDismiss = { sourceMenu = null },
+        ) {
+            PhotoSheetAction(stringResource(R.string.profile_media_source_picker), {
+                launchSource(source) {
+                    val request = PickVisualMediaRequest(source.kind.pickerType)
+                    if (source.multiple) batch.launch(request) else single.launch(request)
+                }
+            }, enabled = enabled)
+            PhotoSheetAction(stringResource(R.string.profile_media_source_files), {
+                launchSource(source) {
+                    val types = source.kind.documents()
+                    if (source.multiple) documents.launch(types) else oneDocument.launch(types)
+                }
+            }, enabled = enabled)
+            if (cameraAvailable && source.kind != ProfileMediaKind.Video) {
+                PhotoSheetAction(stringResource(R.string.profile_media_source_camera), {
+                    launchSource(source) {
+                        val capture = ProfileCameraCapture.create(context)
+                        cameraCapture = capture
+                        camera.launch(capture.uri)
+                    }
+                }, enabled = enabled)
+            }
+        }
     }
 
     val leavePhotos = { if (!preparing && !editor.busy) onBack() }
@@ -424,13 +546,7 @@ internal fun ProfileMediaScreen(
                                         selectedPhoto = null
                                         replacement = asset
                                         resumed = null
-                                        if (video) {
-                                            videos.launch(
-                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
-                                            )
-                                        } else {
-                                            photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                        }
+                                        chooseOne(video)
                                     }, enabled = enabled)
                                 }
                                 if (photoIndex > 0) {
@@ -474,13 +590,7 @@ internal fun ProfileMediaScreen(
                                         selectedPhoto = null
                                         replacement = null
                                         resumed = asset
-                                        if (video) {
-                                            videos.launch(
-                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
-                                            )
-                                        } else {
-                                            photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                        }
+                                        chooseOne(video)
                                     }, enabled = enabled)
                                 }
                             }
@@ -569,13 +679,7 @@ internal fun ProfileMediaScreen(
             PhotoSheetAction(stringResource(R.string.profile_media_replace), {
                 selectedDraft = null
                 replacingDraft = draft.id
-                if (video) {
-                    videos.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
-                    )
-                } else {
-                    photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }
+                chooseOne(video)
             }, enabled = enabled)
             HorizontalDivider()
             PhotoSheetAction(stringResource(R.string.profile_media_remove), {

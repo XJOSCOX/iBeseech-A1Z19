@@ -15,8 +15,9 @@ import {
 
 const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 const countryName = (code: string) => regions.of(code) ?? code;
+const countLabel = 'Active members with confirmed Home';
 const count = (value: unknown) =>
-  typeof value === 'number' ? `At least ${value}` : 'Below reporting threshold';
+  typeof value === 'number' ? `At least ${value}` : 'Suppressed (fewer than 5)';
 
 export function MarketAdministration() {
   const [generation, reload] = useState(0);
@@ -58,7 +59,6 @@ function MarketWorkspace({
     restore?: number;
   }>();
   const [reason, setReason] = useState('');
-  const [approval, setApproval] = useState('');
   const [saved, setSaved] = useState(
     draft.token != null && draft.stale !== true,
   );
@@ -146,8 +146,11 @@ function MarketWorkspace({
           {str(state.environment)} · revision {String(state.revision)}
         </h2>
         <p>
-          Member counts are grouped by confirmed Home country and rounded down
-          to a multiple of five. Counts below five are withheld.
+          These counts cover active members with a confirmed Home country in
+          this environment. Members without a confirmed Home are excluded from
+          all country counts. Registration totals are reported separately.
+          Counts below five, including zero, are suppressed. Other counts are
+          rounded down to the nearest multiple of five.
         </p>
         {draft.stale === true && (
           <p role="status">
@@ -205,7 +208,7 @@ function MarketWorkspace({
                 <th scope="col">Country or territory</th>
                 <th scope="col">Published</th>
                 <th scope="col">Draft</th>
-                <th scope="col">Confirmed Home</th>
+                <th scope="col">{countLabel}</th>
               </tr>
             </thead>
             <tbody>
@@ -340,22 +343,12 @@ function MarketWorkspace({
               <li key={str(row.code)}>
                 {countryName(str(row.code))} ·{' '}
                 {row.willActivate === true ? 'Activate' : 'Deactivate'} ·{' '}
-                {count(row.homeMembersFloor)}
+                {countLabel}: {count(row.homeMembersFloor)}
               </li>
             ))}
           </ul>
           {canPublish && (preview.operation === 'rollback' || saved) && (
             <>
-              <p>
-                <label>
-                  Owner approval reference{' '}
-                  <TextInput
-                    value={approval}
-                    maxLength={200}
-                    onChange={(event) => setApproval(event.target.value)}
-                  />
-                </label>
-              </p>
               <p>
                 <label>
                   Reason{' '}
@@ -367,9 +360,9 @@ function MarketWorkspace({
                 </label>
               </p>
               <Button
-                disabled={busy || !approval.trim() || !reason.trim()}
+                disabled={busy || !reason.trim()}
                 onClick={() => {
-                  const evidence = { approval, reason };
+                  const evidence = { reason };
                   void run(
                     preview.operation,
                     preview.operation === 'rollback'
