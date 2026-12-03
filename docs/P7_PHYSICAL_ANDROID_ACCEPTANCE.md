@@ -1,6 +1,6 @@
 # P7 physical Android acceptance
 
-**Runtime:** iBeseech Backend Version 1, Build 11 at `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c`. Use the Development APK at `.tmp/p7-build11-artifacts/app-development-debug.apk` with SHA-256 `8077fbcc9a81f245abd7fbfcad3a448495c2112f7b10df68d7aa2e694779eadb`. Start with Discovery revision 1 and onboarding revision 4. [Hosted verification](P7_DISCOVERY_RELEASE_CANDIDATE.md#hosted-build-11-deployment-verification)
+**Runtime:** iBeseech Backend Version 1, Build 11 at `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c`. Use the final Development APK at `.tmp/p7-final-android/app-development-debug.apk`, from Android source `e8e4d3ddd150e85d4975fb1d68c399b489300e9c`, with SHA-256 `0004e5b4bb6aad1a74577de2246bfc5dbda829c6a55b01fb45166240883de4f8`. Start with Discovery revision 1 and onboarding revision 4. [Final P7 Android release candidate](P7_DISCOVERY_RELEASE_CANDIDATE.md#final-p7-android-release-candidate)
 
 ## D272 owner physical acceptance
 
@@ -36,3 +36,13 @@ A read-only check at 8:37 p.m. CST on December 2 verified that hosted Developmen
 - [ ] Pause or restrict one test profile through its supported privacy control, then refresh Discover and Search. Verify the profile is excluded and restore the original setting.
 
 Record the device and app version, approximate test time, pass or fail for each item, and redacted observations. Keep account identifiers, credentials, photos and exact locations out of shared evidence. See D272 above for the recorded owner outcome and remaining formal closure work.
+
+## Final candidate visual and interaction check
+
+Use the exact APK identified above with the two admitted Development accounts. D272 already records the underlying physical P7 and presence acceptance.
+
+- [ ] In light and dark themes, confirm Discover opens by default, the dotted backdrop and faint portrait border read clearly, the green Online dot and label sit above the name, and the intended profile sections remain legible while scrolling. Check the navigation layout and that leaving Discover and returning retains the card.
+- [ ] Check Recently active on an eligible profile and the two independent, explained privacy switches. Confirm Search, profile details and the tap-to-open photo viewer behave as expected.
+- [ ] Confirm Recently active appears with the Upgrade placeholder on Free, and is selectable only with eligible Gold or Platinum access when authorized tier evidence is available. Restore any profile privacy settings changed during the check.
+
+Record the APK checksum, the tested surfaces and the owner outcome. Formal P7 closure remains gated on independent review and explicit final acceptance.

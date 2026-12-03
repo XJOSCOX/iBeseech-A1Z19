@@ -186,3 +186,31 @@ The owner reported all nine original P7 physical checks and all eight Build 11 p
 The Android UI changes on main through `5fa558fd6b65eead38d1b129f130384f2988f4cd` place Online above the name, add independent activity privacy switches and explanations, refine the Discover backdrop and photo border, and expose the premium Recently active row in Deeper preferences. Existing local evidence includes build, lint, unit and emulator checks across those commits. For formal closure, record the source SHA and APK checksum for the final Android UI build and confirm on-device appearance and interaction together. Check the Discover background, photo border, green Online dot and placement, the two privacy switches and descriptions, and Recently active filter visibility and behavior for Free and authorized premium access. Earlier checks can count when the owner identifies the matching final build and covered surfaces.
 
 The primary checkout contains an unstaged Android authentication delay expressed as a Kotlin duration with the same 2,000 ms value, an untracked local Founder test helper and an untracked brand kit. The separate detached worktree also contains local Android, Founder, API and database work plus scratch files. Both worktrees were preserved. Review and validate any intended additions before including them in the final P7 source and APK. P7 remains In Progress and P8 remains unstarted.
+
+## Final P7 Android release candidate
+
+Prepared on 2026-12-02 for D092 independent review and final owner acceptance. This is an Android-only candidate for the existing hosted Development Backend Version 1, Build 11 at `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c`. The backend, Founder Center and migration sources match the hosted Build 11 candidate. No backend deployment, database migration or environment change is required. The verified 44-migration ledger and the 60/120/1,800 second timing defaults remain the applicable baseline. [Hosted verification](#hosted-build-11-deployment-verification) · [D272 acceptance](#d272-owner-acceptance-and-final-android-ui-validation)
+
+| Artifact | Verified value |
+| --- | --- |
+| Android source commit | `e8e4d3ddd150e85d4975fb1d68c399b489300e9c` |
+| Variant and app ID | `developmentDebug`, `com.ibeseech.app.dev`, version name/code 1 |
+| APK location in the primary checkout | `.tmp/p7-final-android/app-development-debug.apk` |
+| APK SHA-256 | `0004e5b4bb6aad1a74577de2246bfc5dbda829c6a55b01fb45166240883de4f8` |
+
+The archived APK matches the APK installed for the final synthetic emulator tests byte for byte. Android SDK `apksigner verify --verbose --print-certs` verified the candidate signature and the signing certificate matches the previously verified Build 11 Development APK. The archive sits outside Git. Its checksum and source SHA also accompany the APK as local text files.
+
+### Checkout review
+
+Compared the committed Android changes and uncommitted Android files across the primary checkout and the older detached worktree. The owner-approved Discover cards, section layout, navigation, settings drawer, presence indicators, separate privacy switches and tier-aware Recently active filter are incorporated through main, including `fcb414f`, `389d8f7`, `c7cf20b`, `2f72c3f` and `5fa558f`. The detached versions of the overlapping code predate presence, the approved photo and activity styling, and the updated privacy and premium-filter contracts. The detached `nav_search.xml` is the previously removed tab asset. The primary checkout's duration-typed sign-in retry was included with the existing two-second behavior. The detached worktree, primary untracked Founder helper and brand assets were preserved.
+
+### Local validation
+
+- `gradlew.bat --offline ktlintCheck :app:testDevelopmentDebugUnitTest --rerun :app:lintDevelopmentDebug :app:assembleDevelopmentDebug :app:assembleDevelopmentDebugAndroidTest` passed. The fresh JVM run passed 111 tests with zero failures or skips. Android lint reported zero errors and 57 warnings. The first Kotlin lint run flagged formatting in the added fixture assertion path. After simplification the full command passed.
+- `adb -s emulator-5580 shell am instrument -w -r -e class <P7 test selectors> com.ibeseech.app.dev.test/com.ibeseech.app.SyntheticAuthRunner` passed all 17 selected tests on an isolated Pixel 10 Pro emulator. The selected tests include the two full Discover/Search/profile paths and the focused Recently active filter scenario in `EntryAuthUiTest`, plus `NavigationStateTest`, `ProfilePrivacyUiTest`, `ProfileMediaUiTest` and `DatingPreferencesUiTest`.
+- The full fixture ran in light and dark. It covered the Discover card layout and section order, media swipe and viewer, tab and scroll retention, Search and detail, Online above the Discover name, Recently active above the detail name, independent toggles, and foreground stop and resume. It checked that a Gold query submits the activity filter. The focused test checked the Free upgrade placeholder and Gold and Platinum filter selection.
+- `gradlew.bat --offline :app:assembleDevelopmentDebug` passed after the Android commit. The archived APK hash was recomputed and matched the already-tested APK.
+
+### Review and acceptance
+
+Review the exact Android source commit here against the approved P7 UI and D269 presence contract. Check the published entitlement handling and the independent privacy controls as part of the Android-only source review. Install the pinned APK on the two admitted Development devices for the [final APK visual and interaction check](P7_PHYSICAL_ANDROID_ACCEPTANCE.md#final-candidate-visual-and-interaction-check). Prior owner acceptance under D272 remains on record. Independent review and owner sign-off for this exact artifact remain pending. P7 stays In Progress and P8 remains unstarted.
