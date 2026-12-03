@@ -29,6 +29,38 @@ test('connection initializer rejects a mismatch or failed driver without exposin
   }
 });
 
+test('a longer Development pool deadline is set and verified for each connection', async () => {
+  const deadlines = {
+    ...runtimeDeadlines,
+    statementMs: 4000,
+    clientQueryMs: 4750,
+  };
+  const options = poolOptions(
+    new URL('postgresql://127.0.0.1:5432/postgres'),
+    deadlines,
+  );
+  assert.equal(options.query_timeout, 4750);
+  const calls = [];
+  await options.onConnect({
+    async query(sql, values) {
+      calls.push({ sql, values });
+      return {
+        rows: [
+          { name: 'statement_timeout', setting: '4000', unit: 'ms' },
+          { name: 'lock_timeout', setting: '250', unit: 'ms' },
+          {
+            name: 'idle_in_transaction_session_timeout',
+            setting: '2000',
+            unit: 'ms',
+          },
+        ],
+      };
+    },
+  });
+  assert.deepEqual(calls[0].values, ['4000', '250', '2000']);
+  assert.match(calls[1].sql, /pg_settings/);
+});
+
 test('classifies database-side resource failures without reading exception text', () => {
   for (const [code, category] of [
     ['57014', 'timeout'],
@@ -182,5 +214,28 @@ test(
     const result =
       await client.$queryRaw`SELECT 1 AS value, current_setting('statement_timeout') AS budget`;
     assert.deepEqual(result, [{ value: 1, budget: '750ms' }]);
+  },
+);
+
+test(
+  'real PostgreSQL permits bounded Development statements beyond the default',
+  fixture,
+  async (t) => {
+    const pool = new pg.Pool(
+      poolOptions(fixtureUrl(), {
+        ...runtimeDeadlines,
+        statementMs: 4000,
+        clientQueryMs: 4750,
+      }),
+    );
+    t.after(() => pool.end());
+    const result =
+      await pool.query(`SELECT current_setting('statement_timeout') AS statement,
+    current_setting('lock_timeout') AS lock,
+    current_setting('idle_in_transaction_session_timeout') AS idle
+    FROM pg_catalog.pg_sleep(0.85)`);
+    assert.deepEqual(result.rows, [
+      { statement: '4s', lock: '250ms', idle: '2s' },
+    ]);
   },
 );

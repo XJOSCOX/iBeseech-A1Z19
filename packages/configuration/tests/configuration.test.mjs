@@ -775,3 +775,42 @@ test('profile media configuration denies cross-environment and cross-project sto
     undefined,
   );
 });
+
+test('Development may increase the statement deadline without weakening other database limits', () => {
+  const base = { APP_NAME: 'iBeseech', APP_ENV: 'development', PORT: '3000' };
+  const variable = 'DEVELOPMENT_DATABASE_STATEMENT_TIMEOUT_MS';
+  const result = parseServerConfiguration({ ...base, [variable]: '4000' });
+  assert.equal(result.status, 'ready');
+  assert.deepEqual(result.databaseRuntimeDeadlines, {
+    statementMs: 4000,
+    lockMs: 250,
+    idleTransactionMs: 2000,
+    clientQueryMs: 4750,
+  });
+  for (const value of ['0', '749', '5001', '4e3']) {
+    assert.equal(
+      parseServerConfiguration({ ...base, [variable]: value }).status,
+      'invalid',
+    );
+  }
+  const shortHandler = parseServerConfiguration({
+    ...base,
+    [variable]: '4000',
+    HTTP_RECEIPT_TIMEOUT_MS: '3000',
+    HTTP_HANDLER_TIMEOUT_MS: '4500',
+  });
+  assert.equal(shortHandler.status, 'invalid');
+  const local = parseServerConfiguration({
+    ...base,
+    APP_ENV: 'local',
+    [variable]: '4000',
+  });
+  assert.equal(local.status, 'invalid');
+  assert.ok(
+    local.issues.some(
+      (issue) => issue.variable === variable && issue.code === 'protected',
+    ),
+  );
+  const fallback = parseServerConfiguration({ ...base, [variable]: '' });
+  assert.equal(fallback.databaseRuntimeDeadlines.statementMs, 750);
+});

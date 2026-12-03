@@ -4,7 +4,7 @@ import { PrismaClient } from '../generated/client/client.js';
 import {
   applicationSchema,
   assertHostedRole,
-  databaseUrl,
+  configuredDatabase,
   poolOptions,
   usesTransactionPooler,
 } from './configuration.js';
@@ -18,7 +18,7 @@ export async function openDatabaseClient(
   input: EnvironmentInput,
   createClient = (adapter: PrismaPg) => new PrismaClient({ adapter }),
 ): Promise<DatabaseConnection> {
-  const url = databaseUrl(input, 'runtime');
+  const { url, deadlines } = configuredDatabase(input, 'runtime');
   if (usesTransactionPooler(url)) {
     throw new Error(
       'The Prisma runtime requires a session or direct endpoint.',
@@ -27,7 +27,9 @@ export async function openDatabaseClient(
   if (input.APP_ENV !== 'local') {
     assertHostedRole(url, 'runtime');
   }
-  const adapter = new PrismaPg(poolOptions(url), { schema: applicationSchema });
+  const adapter = new PrismaPg(poolOptions(url, deadlines), {
+    schema: applicationSchema,
+  });
   let client: PrismaClient | undefined;
   try {
     client = createClient(adapter);

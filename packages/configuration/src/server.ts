@@ -33,7 +33,16 @@ export {
   type RuntimeTokenPolicy,
   type RuntimeSessionKeyring,
 } from './auth-runtime.js';
-import { type DatabaseRole, readDatabase } from './database.js';
+import {
+  type DatabaseRole,
+  readDatabase,
+  readDatabaseRuntimeDeadlines,
+} from './database.js';
+export {
+  databaseRuntimeDefaults,
+  developmentDatabaseStatementTimeoutVariable,
+  type DatabaseRuntimeDeadlines,
+} from './database.js';
 import { readAvailability } from './feature-flags.js';
 import { readHttpResources } from './http-resources.js';
 import { readIngressDiagnostics } from './ingress-diagnostics.js';
@@ -78,6 +87,11 @@ export function parseServerConfiguration(
   const httpResources = readHttpResources(reader);
   const environment = application.environment;
   const database = readDatabase(reader, environment, requirements.database);
+  const databaseRuntimeDeadlines = readDatabaseRuntimeDeadlines(
+    reader,
+    environment,
+    httpResources.HTTP_HANDLER_TIMEOUT_MS,
+  );
   const supabase = readSupabase(reader, environment, requirements.supabase);
   const availability = readAvailability(reader, environment);
   const authentication = readAuthentication(
@@ -119,6 +133,7 @@ export function parseServerConfiguration(
     status: 'ready' as const,
     application,
     httpResources,
+    databaseRuntimeDeadlines,
     authentication,
     authDeadlines,
     registration,

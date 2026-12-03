@@ -1,16 +1,16 @@
 import type { ClientBase } from 'pg';
+import {
+  databaseRuntimeDefaults,
+  type DatabaseRuntimeDeadlines,
+} from '@ibeseech/configuration/server';
 
-export const runtimeDeadlines = Object.freeze({
-  statementMs: 750,
-  lockMs: 250,
-  idleTransactionMs: 2_000,
-  clientQueryMs: 1_500,
-});
+export const runtimeDeadlines = databaseRuntimeDefaults;
 
 export async function enforceRuntimeDeadlines(
   client: ClientBase,
+  deadlines: DatabaseRuntimeDeadlines = runtimeDeadlines,
 ): Promise<void> {
-  const { statementMs, lockMs, idleTransactionMs } = runtimeDeadlines;
+  const { statementMs, lockMs, idleTransactionMs } = deadlines;
   try {
     // These settings live on a physical runtime session. The session/direct
     // endpoint and pg Pool onConnect wait for verification before checkout.

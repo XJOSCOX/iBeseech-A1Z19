@@ -2,6 +2,7 @@ import { URL } from 'node:url';
 import {
   parseServerConfiguration,
   type EnvironmentInput,
+  type DatabaseRuntimeDeadlines,
 } from '@ibeseech/configuration/server';
 import type { PoolConfig } from 'pg';
 import {
@@ -30,6 +31,13 @@ export function databaseUrl(
   input: EnvironmentInput,
   purpose: DatabasePurpose,
 ): URL {
+  return configuredDatabase(input, purpose).url;
+}
+
+export function configuredDatabase(
+  input: EnvironmentInput,
+  purpose: DatabasePurpose,
+) {
   const configuration = parseServerConfiguration(input, { database: purpose });
   if (configuration.status !== 'ready') {
     throw new Error('Database configuration is invalid.');
@@ -38,14 +46,20 @@ export function databaseUrl(
   if (database.status !== 'configured') {
     throw new Error('Database configuration is unavailable.');
   }
-  return new URL(database.value.url);
+  return {
+    url: new URL(database.value.url),
+    deadlines: configuration.databaseRuntimeDeadlines,
+  };
 }
 
 export function usesTransactionPooler(url: URL): boolean {
   return url.hostname.endsWith('.pooler.supabase.com') && url.port === '6543';
 }
 
-export function poolOptions(url: URL): PoolConfig {
+export function poolOptions(
+  url: URL,
+  deadlines: DatabaseRuntimeDeadlines = runtimeDeadlines,
+): PoolConfig {
   const connection = new URL(url);
   const sslMode = connection.searchParams.get('sslmode');
   for (const name of connection.searchParams.keys()) {
@@ -61,7 +75,7 @@ export function poolOptions(url: URL): PoolConfig {
     max: 2,
     connectionTimeoutMillis: 5_000,
     idleTimeoutMillis: 10_000,
-    query_timeout: runtimeDeadlines.clientQueryMs,
-    onConnect: enforceRuntimeDeadlines,
+    query_timeout: deadlines.clientQueryMs,
+    onConnect: (client) => enforceRuntimeDeadlines(client, deadlines),
   };
 }

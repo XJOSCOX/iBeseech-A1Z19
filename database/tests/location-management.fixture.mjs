@@ -643,6 +643,9 @@ export async function verifyLocationManagement({
 
   const coarseMigration = '20261203000200_approximate_foreground_location';
   assert.equal(names.indexOf(coarseMigration), 50);
+  const geographyIndexMigration =
+    '20261203000300_location_market_geography_index';
+  assert.equal(names.indexOf(geographyIndexMigration), 51);
   const savedChoices = () =>
     owner('SELECT * FROM ibeseech.member_location_state ORDER BY profile_id;');
   const savedChoicesBefore = savedChoices();
@@ -654,6 +657,19 @@ export async function verifyLocationManagement({
   const priorCurrentBefore = priorCurrent();
   for (const db of [clean, upgraded]) {
     owner(migration(coarseMigration), db);
+    const beforeIndex = fingerprint(db);
+    owner(migration(geographyIndexMigration), db);
+    assert.equal(fingerprint(db), beforeIndex);
+    assert.equal(
+      owner(
+        `SELECT i.indisvalid AND i.indisready AND am.amname='gist'
+        FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+        JOIN pg_am am ON am.oid=c.relam
+        WHERE c.oid='ibeseech.location_market_boundary_geography_gist'::regclass;`,
+        db,
+      ),
+      't',
+    );
     assert.equal(
       owner(
         'SELECT count(*) FROM ibeseech.device_dating_location WHERE precise_point IS NOT NULL;',
