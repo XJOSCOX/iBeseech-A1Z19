@@ -466,4 +466,6 @@ The P8.2-T004 targeted D092 follow-up corrects challenge timing, bounded acquisi
 
 D301 records independent corrective acceptance and closes P8.2-T004. T001 remains active for combined T006 acceptance. No other implementation task remains active at the D106 boundary. [Completed T004](Tasks/Completed/P8.2-T004.md).
 
-P8.2-T005 completes local Founder Location Management and the Build 13 release rehearsal. The signed browser, Android, API, exact migration and application rollback checks passed. T005 is Awaiting Review at source `1f74e0a5a2750ef2197381900e56279b290cafba`. T001 remains In Progress for combined T006 acceptance. No hosted action occurred. [Candidate and validation evidence](Tasks/In%20Progress/P8.2-T005.md).
+P8.2-T005 completes local Founder Location Management and the Build 13 release rehearsal. The signed browser, Android, API, exact migration and application rollback checks passed. T005 is Awaiting Review at source `1f74e0a5a2750ef2197381900e56279b290cafba`. T001 remains In Progress for combined T006 acceptance. No hosted action occurred. [Candidate and validation evidence](Tasks/Completed/P8.2-T005.md).
+
+D302 records independent acceptance and closes P8.2-T005. T001 remains In Progress for combined T006 acceptance. No other implementation task remains active at the D106 boundary. [Completed T005](Tasks/Completed/P8.2-T005.md).
