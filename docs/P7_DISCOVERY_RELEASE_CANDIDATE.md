@@ -89,3 +89,33 @@ The owner manually deployed Build 10 on 2026-12-02. At 01:22 CST, both the canon
 4. Stage only the reviewed Build 10 runtime SHA in the private Render profile. The owner separately deploys Render. Verify live revision, readiness, member and signed staff paths, then test the local Founder Discovery workspace and physical Android discovery with the two authorized Development members.
 
 No P8 durable interactions, P12 verification implementation, or Production activation is included.
+
+## Build 11 presence candidate under D269
+
+- Proposed backend release: Version 1, Build 11.
+- Exact runtime SHA: `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c`. The APK was built from the tracked Android and legal assets exported from this source tree, separate from uncommitted local edits.
+- Development APK: `.tmp/p7-build11-artifacts/app-development-debug.apk`. SHA-256 `8077fbcc9a81f245abd7fbfcad3a448495c2112f7b10df68d7aa2e694779eadb`.
+- The local artifact directory contains `migration-checksums.sha256` for all 44 migration artifacts, computed from exact Git bytes at the runtime candidate. Migrations beyond the last verified 41-entry hosted ledger are listed below. Hosted state has not been queried or changed for this candidate.
+
+| Sequence | Migration | SHA-256 |
+| --- | --- | --- |
+| 42 | `20261202000100_discovery_public_photo_verification` | `c2bbe3ddea5a714fa57bebd349d0817eebfa5bf659e0e103a7aa666f0216a5b5` |
+| 43 | `20261202000200_new_profile_sharing_defaults` | `7099320f69452623794785a86614d43e6a3e56a80c877689f8c5b9c08f855acd` |
+| 44 | `20261202000300_member_presence` | `cea8a7ca505e441c8f812799738ff912c43756767c26db1eac78cd957b4fb46f` |
+
+### Local validation
+
+- `node --test database/tests/discovery-foundation.test.mjs` passed end to end against disposable PostgreSQL. It verified the migration sequence, dedicated role and runtime isolation, unauthorized heartbeat denial, exact timeout boundaries, foreground and offline projection, two authenticated sessions, opt-in privacy and Gold filtering, and legacy privacy reading and saving. An existing privacy snapshot matched across the additive migrations before exercise of the new controls.
+- `npm test --workspace @ibeseech/api` passed with 75 passing and one opt-in password fixture skipped. API and database typechecks passed.
+- Founder production build passed. `node --test apps/founder/test/staff.browser.mjs` passed all 39 checks. The first run passed the presence-specific scenario but changed the shared fixture revision before another check expected revision 1. Running the presence scenario after the existing baseline checks resolved the test-order dependency. Chromium verified rejecting incompatible timeouts, saving, publishing and restoring a prior revision.
+- `gradlew.bat ktlintCheck :app:lintDevelopmentDebug :app:assembleDevelopmentDebug :app:testDevelopmentDebugUnitTest :app:assembleDevelopmentDebugAndroidTest --offline` passed. The emulator scenario verified foreground/stop/resume, the Online badge, separate privacy switches, and the existing Discover flow. The exact-source export separately rebuilt the APK and passed 111 JVM tests.
+
+### Authorized rollout procedure
+
+1. Obtain independent D092 review for the exact runtime SHA and migration artifacts. Reconfirm the live Build 10 SHA, both API origins, the exact migration ledger, the two-member admission setting, and protected data fingerprints.
+2. Create a fresh encrypted backup and verify isolated restoration. Rehearse pending migrations with the dedicated migration role, verify all 44 candidate checksums, and check Build 10 and the prior Android privacy contract against the migrated schema. Preserve both accounts, protected records, media, credentials, and onboarding and discovery configuration history.
+3. After separate owner authorization, apply only the verified pending migrations, in order. Verify zero pending or failed entries, protected data and runtime isolation before changing the private deployment approval SHA. The owner retains manual Render deployment. No new environment variable is required.
+4. Verify Build 11 readiness and signed staff connectivity after deployment. Exercise both independent opt-ins, the two default expiry windows, foreground stop and resume, sign-out, a two-device session, the Gold/Platinum filter, and publishing and restoring timing values. Use the candidate APK and both authorized Development accounts. Do not activate new markets, subscriptions, verification, or P8.
+5. For application rollback, use the existing reviewed manual deployment process and rehearse Build 10 with the additive schema before rollout. Restore policy values through Discovery Management history. Any database restore requires separate authorization and recovery planning.
+
+The candidate is pending independent review, hosted preflight, rollout authorization and physical acceptance. P7 remains In Progress.
