@@ -839,6 +839,8 @@ export async function verifyLocationManagement({
       WHERE profile_id=${profile(tester)};
     DELETE FROM ibeseech.location_request_budget;`);
 
+  const legacyReceipt = call(tester, 'state').location.lastSuccessfulAt;
+  assert.ok(legacyReceipt);
   const failedOp = randomUUID();
   const failed = challengeObservation(tester, failedOp, 'automatic');
   assert.equal(failed.outcome, 'ok');
@@ -847,7 +849,7 @@ export async function verifyLocationManagement({
       .outcome,
     'challenge_expired',
   );
-  assert.equal(call(tester, 'state').location.lastSuccessfulAt, null);
+  assert.equal(call(tester, 'state').location.lastSuccessfulAt, legacyReceipt);
 
   // Two authenticated devices can hold proofs at the same base revision. Only
   // one succeeds under the shared Free allowance.
@@ -876,6 +878,21 @@ export async function verifyLocationManagement({
   );
   assert.equal(acceptedRefresh.outcome, 'ok');
   assert.equal(acceptedRefresh.location.observation.precision, 'precise');
+  assert.ok(
+    Date.parse(acceptedRefresh.location.lastSuccessfulAt) >
+      Date.parse(acceptedRefresh.location.observation.recentUntil) -
+        30 * 60 * 1000,
+  );
+  assert.equal(
+    owner(`SELECT fix.precise FROM ibeseech.location_effective_observation(
+      ${profile(tester)},statement_timestamp()+interval '61 minutes') fix;`),
+    't',
+  );
+  assert.equal(
+    owner(`SELECT ibeseech.location_evidence_view(${profile(tester)},'fixture1','local',
+      statement_timestamp()+interval '61 minutes')->>'state';`),
+    'saved',
+  );
   assert.equal(acceptedRefresh.location.current.precision, 'approximate');
   assert.equal(acceptedRefresh.location.observation.accuracyMetres, 160);
   assert.equal(acceptedRefresh.location.observation.belongsToSession, true);
@@ -924,6 +941,10 @@ export async function verifyLocationManagement({
     'challenge_expired',
   );
 
+  assert.equal(
+    challengeObservation(tester, randomUUID(), 'manual').outcome,
+    'refresh_limited',
+  );
   // Missing or expired evidence recovers even with a previously used allowance.
   owner(`UPDATE ibeseech.device_dating_location SET expires_at=now()-interval '1 second'
     WHERE profile_id=${profile(tester)};`);
@@ -1005,6 +1026,32 @@ export async function verifyLocationManagement({
     submitObservation(partner, paidOp, paid.challenge, precise).outcome,
     'ok',
   );
+  const retainedPrecision = () =>
+    owner(`SELECT precise_point IS NOT NULL
+    FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)};`);
+  assert.equal(retainedPrecision(), 't');
+  assert.equal(
+    owner(`BEGIN;
+      UPDATE ibeseech.account_sessions SET state='REVOKED',revoked_at=statement_timestamp(),
+        sealed_provider=NULL WHERE id='${partner.session}';
+      SELECT fix.precise FROM ibeseech.location_effective_observation(
+        ${profile(partner)},statement_timestamp()) fix;
+      DO $$ BEGIN PERFORM ibeseech.cleanup_device_dating_location(); END $$;
+      SELECT precise_point IS NULL AND approximate_cell_point IS NOT NULL
+        FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)};
+      ROLLBACK;`),
+    'f\nt',
+  );
+  assert.equal(
+    owner(`BEGIN;
+      UPDATE ibeseech.device_dating_location SET expires_at=statement_timestamp()-interval '1 minute',
+        observed_at=statement_timestamp()-interval '1 day' WHERE profile_id=${profile(partner)};
+      SELECT precise FROM ibeseech.location_effective_observation(${profile(partner)},statement_timestamp());
+      DO $$ BEGIN PERFORM ibeseech.cleanup_device_dating_location(); END $$;
+      SELECT NOT EXISTS(SELECT 1 FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)});
+      ROLLBACK;`),
+    'f\nt',
+  );
   const legacyOp = randomUUID();
   const old = makeChallenge(partner, legacyOp);
   assert.equal(old.outcome, 'ok');
@@ -1016,6 +1063,11 @@ export async function verifyLocationManagement({
   );
   assert.equal(legacyResult.outcome, 'ok');
   assert.equal(legacyResult.location.current.precision, 'approximate');
+  assert.equal(
+    legacyResult.location.lastSuccessfulAt,
+    owner(`SELECT to_jsonb(accepted_at)#>>'{}'
+    FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)};`),
+  );
 
   fixtureOrigin(tester, 'current');
   fixtureOrigin(partner, 'current');

@@ -164,17 +164,22 @@ internal fun LocationManagementScreen(
                     )
                 }
             }
-            val observedAt = coordinator.observedAt
-            val ageMinutes = coordinator.observationAgeMinutes
-            if (observedAt != null && ageMinutes != null) {
+            coordinator.lastSuccessfulAt?.let { updatedAt ->
                 val timestamp =
-                    remember(locale, observedAt) {
+                    remember(locale, updatedAt) {
                         DateTimeFormatter
                             .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
                             .withLocale(locale)
                             .withZone(ZoneId.systemDefault())
-                            .format(observedAt)
+                            .format(updatedAt)
                     }
+                Text(
+                    text = stringResource(R.string.location_last_updated, timestamp),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("location-last-updated"),
+                )
+            }
+            coordinator.observationAgeMinutes?.takeIf { coordinator.usable }?.let { ageMinutes ->
                 val relativeAge =
                     remember(locale, ageMinutes) {
                         RelativeDateTimeFormatter
@@ -182,9 +187,9 @@ internal fun LocationManagementScreen(
                             .format(-ageMinutes.toDouble(), RelativeDateTimeFormatter.RelativeDateTimeUnit.MINUTE)
                     }
                 Text(
-                    text = stringResource(R.string.location_last_updated, timestamp, relativeAge),
+                    text = stringResource(R.string.location_observed_age, relativeAge),
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.testTag("location-last-updated"),
+                    modifier = Modifier.testTag("location-observation-age"),
                 )
             }
             val currentPermission = coordinator.permission

@@ -9,7 +9,7 @@
     <string name="location_mode_home">Wohngegend beibehalten</string>
     <string name="location_current_area">Aktuelle Gegend: %1$s</string>
     <string name="location_saved_area">Zuletzt gespeicherte Gegend: %1$s</string>
-    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_origin_area">%1$s</string>
     <string name="location_no_dating_origin">Dating-Standort nicht verfügbar</string>
     <string name="location_home_deferred">Wohngegend später bestätigen</string>
     <string name="location_home_unset">Wohngegend nicht bestätigt</string>
@@ -38,5 +38,6 @@
     <string name="location_trip_help">Wähle, wo du während dieser Reise Menschen entdecken möchtest.</string>
     <string name="location_ordinary">Meine Dating-Einstellung verwenden</string>
     <string name="location_status_approximate">Ungefährer Standort</string>
-    <string name="location_last_updated">Zuletzt aktualisiert %1$s · %2$s</string>
+    <string name="location_last_updated">Zuletzt aktualisiert %1$s</string>
+    <string name="location_observed_age">Beobachtet %1$s</string>
 </resources>

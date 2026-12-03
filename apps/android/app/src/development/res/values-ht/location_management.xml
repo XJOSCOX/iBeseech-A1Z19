@@ -9,7 +9,7 @@
     <string name="location_mode_home">Kenbe zòn kote mwen rete</string>
     <string name="location_current_area">Zòn aktyèl: %1$s</string>
     <string name="location_saved_area">Dènye zòn ki anrejistre: %1$s</string>
-    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_origin_area">%1$s</string>
     <string name="location_no_dating_origin">Kote pou fè rankont pa disponib</string>
     <string name="location_home_deferred">Ou chwazi konfime zòn ou pita</string>
     <string name="location_home_unset">Zòn kote ou rete poko konfime</string>
@@ -38,5 +38,6 @@
     <string name="location_trip_help">Chwazi ki kote pou dekouvri moun pandan vwayaj sa a.</string>
     <string name="location_ordinary">Sèvi ak preferans rankont mwen</string>
     <string name="location_status_approximate">Kote apwoksimatif</string>
-    <string name="location_last_updated">Dènye mizajou %1$s · %2$s</string>
+    <string name="location_last_updated">Dènye mizajou %1$s</string>
+    <string name="location_observed_age">Kote a te detekte %1$s</string>
 </resources>

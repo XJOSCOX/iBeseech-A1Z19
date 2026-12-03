@@ -3963,7 +3963,7 @@ test(
               const initial = await locationPolicy('location.state');
               assert.equal(initial.status, 200);
               assert.equal(initial.body.revision, 1);
-              assert.equal(initial.body.settings.foregroundMinutes, 15);
+              assert.equal(initial.body.settings.recentEvidenceMinutes, 30);
               assert.equal(initial.body.settings.acquisitionSeconds, 30);
               assert.deepEqual(initial.body.settings.membershipRefresh.free, {
                 automatic: true,
@@ -3983,7 +3983,7 @@ test(
               );
               const settings = {
                 ...initial.body.settings,
-                foregroundMinutes: 20,
+                recentEvidenceMinutes: 40,
               };
               const unsafe = await locationPolicy('location.preview', {
                 settings: { ...settings, backgroundTracking: true },
@@ -4019,9 +4019,9 @@ test(
                 .click();
               assert.equal(
                 await page
-                  .getByLabel('Evidence freshness interval (minutes)')
+                  .getByLabel('Recent evidence window (minutes)')
                   .inputValue(),
-                '20',
+                '40',
               );
               await page
                 .getByLabel('Significant travel threshold (miles)')
@@ -4083,7 +4083,7 @@ test(
                 .getByRole('heading', { name: 'Published revision 2' })
                 .waitFor();
               const updated = await locationPolicy('location.state');
-              assert.equal(updated.body.settings.foregroundMinutes, 20);
+              assert.equal(updated.body.settings.recentEvidenceMinutes, 40);
               assert.equal(updated.body.settings.travelMiles, 60);
               assert.equal(updated.body.settings.defaultMode, 'home');
               assert.equal(

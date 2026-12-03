@@ -34,7 +34,7 @@ type Policy = {
   acquisitionSeconds: number;
   recoveryRetries: number;
   membershipRefresh: Record<Tier, RefreshRule>;
-  foregroundMinutes: number;
+  recentEvidenceMinutes: number;
   travelMiles: number;
   coldLaunch: boolean;
   travelDetection: boolean;
@@ -91,7 +91,7 @@ function readRefreshRule(value: unknown): RefreshRule | undefined {
 function readPolicy(value: unknown): Policy | undefined {
   const row = obj(value);
   if (
-    typeof row.foregroundMinutes !== 'number' ||
+    typeof row.recentEvidenceMinutes !== 'number' ||
     typeof row.travelMiles !== 'number' ||
     !mode(row.defaultMode) ||
     row.backgroundTracking !== false ||
@@ -116,7 +116,7 @@ function readPolicy(value: unknown): Policy | undefined {
     acquisitionSeconds: row.acquisitionSeconds,
     recoveryRetries: row.recoveryRetries,
     membershipRefresh: { free, gold, platinum },
-    foregroundMinutes: row.foregroundMinutes,
+    recentEvidenceMinutes: row.recentEvidenceMinutes,
     travelMiles: row.travelMiles,
     defaultMode: row.defaultMode,
     backgroundTracking: false,
@@ -152,8 +152,8 @@ function PolicySummary({ policy }: { policy: Policy }) {
   return (
     <dl className="onboarding-settings-grid">
       <div>
-        <dt>Evidence freshness interval</dt>
-        <dd>{policy.foregroundMinutes} minutes</dd>
+        <dt>Recent evidence window</dt>
+        <dd>{policy.recentEvidenceMinutes} minutes</dd>
       </div>
       <div>
         <dt>Significant travel threshold</dt>
@@ -224,8 +224,8 @@ function SyntheticPreview({ policy }: { policy: Policy }) {
           setting and remains subject to eligibility.
         </li>
         <li>
-          A compatible observation becomes Last saved location at{' '}
-          {policy.foregroundMinutes * 2} minutes.
+          Current location becomes Last saved location after{' '}
+          {policy.recentEvidenceMinutes} minutes.
         </li>
         {policy.travelDetection ? (
           <>
@@ -324,7 +324,9 @@ function LocationWorkspace({
   const [view, setView] = useState<View>('Current policy');
   const original = state.draft?.settings ?? state.settings;
   const [settings, setSettings] = useState(original);
-  const [minutes, setMinutes] = useState(String(original.foregroundMinutes));
+  const [minutes, setMinutes] = useState(
+    String(original.recentEvidenceMinutes),
+  );
   const [miles, setMiles] = useState(String(original.travelMiles));
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -342,9 +344,9 @@ function LocationWorkspace({
   const versions = items(history?.versions) as unknown as Version[];
   const oldest = versions.at(-1)?.revision;
   const numbersValid =
-    /^\d{1,2}$/.test(minutes) &&
-    +minutes >= 5 &&
-    +minutes <= 60 &&
+    /^\d{1,3}$/.test(minutes) &&
+    +minutes >= 10 &&
+    +minutes <= 120 &&
     /^\d{1,5}$/.test(miles) &&
     +miles >= 10 &&
     Number.isInteger(settings.acquisitionSeconds) &&
@@ -361,7 +363,7 @@ function LocationWorkspace({
     });
   const proposal = {
     ...settings,
-    foregroundMinutes: +minutes,
+    recentEvidenceMinutes: +minutes,
     travelMiles: +miles,
   };
   const changed =
@@ -476,8 +478,10 @@ function LocationWorkspace({
           <ul>
             <li>Background and closed-app tracking are off.</li>
             <li>
-              Freshness requires usable evidence younger than twice the evidence
-              freshness interval. Coarse evidence expires within 24 hours.
+              The recent evidence window governs Home confirmation and recent
+              distance disclosure. Evidence can remain usable for up to 24
+              hours. Fine evidence also requires the originating session and
+              permission.
             </li>
             <li>
               The server owns the 90-second proof window, scoped precision
@@ -520,11 +524,11 @@ function LocationWorkspace({
           >
             <legend>Editable policy</legend>
             <label>
-              Evidence freshness interval (minutes)
+              Recent evidence window (minutes)
               <TextInput
                 type="number"
-                min={5}
-                max={60}
+                min={10}
+                max={120}
                 step={1}
                 value={minutes}
                 onChange={(event) => {

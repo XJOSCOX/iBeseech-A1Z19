@@ -9,7 +9,7 @@
     <string name="location_mode_home">Keep my home area</string>
     <string name="location_current_area">Current area: %1$s</string>
     <string name="location_saved_area">Last saved area: %1$s</string>
-    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_origin_area">%1$s</string>
     <string name="location_no_dating_origin">Dating location unavailable</string>
     <string name="location_home_deferred">Home area deferred</string>
     <string name="location_home_unset">Home area not confirmed</string>
@@ -38,5 +38,6 @@
     <string name="location_trip_help">Choose where to discover people during this trip.</string>
     <string name="location_ordinary">Use my dating preference</string>
     <string name="location_status_approximate">Approximate location</string>
-    <string name="location_last_updated">Last updated %1$s · %2$s</string>
+    <string name="location_last_updated">Last updated %1$s</string>
+    <string name="location_observed_age">Observed %1$s</string>
 </resources>

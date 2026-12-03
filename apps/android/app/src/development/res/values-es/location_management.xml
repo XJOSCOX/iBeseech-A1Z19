@@ -9,7 +9,7 @@
     <string name="location_mode_home">Mantener mi zona de residencia</string>
     <string name="location_current_area">Zona actual: %1$s</string>
     <string name="location_saved_area">Última zona guardada: %1$s</string>
-    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_origin_area">%1$s</string>
     <string name="location_no_dating_origin">Ubicación para conocer gente no disponible</string>
     <string name="location_home_deferred">Confirmación de residencia aplazada</string>
     <string name="location_home_unset">Zona de residencia sin confirmar</string>
@@ -38,5 +38,6 @@
     <string name="location_trip_help">Elige dónde conocer gente durante este viaje.</string>
     <string name="location_ordinary">Usar mi preferencia de ubicación</string>
     <string name="location_status_approximate">Ubicación aproximada</string>
-    <string name="location_last_updated">Última actualización %1$s · %2$s</string>
+    <string name="location_last_updated">Última actualización %1$s</string>
+    <string name="location_observed_age">Observada %1$s</string>
 </resources>

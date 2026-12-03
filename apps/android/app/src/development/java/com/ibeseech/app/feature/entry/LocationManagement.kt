@@ -78,6 +78,7 @@ internal data class CurrentLocation(
     val accuracyMetres: Long? = null,
     val belongsToSession: Boolean = false,
     val precisionExpiresAt: String? = null,
+    val recentUntil: String? = null,
 ) {
     override fun toString() = "CurrentLocation(redacted)"
 }
@@ -242,6 +243,7 @@ private enum class LocationRefreshIntent(
 private sealed interface LocationWork {
     data class Refresh(
         val intent: LocationRefreshIntent,
+        val permissionOnly: Boolean = false,
     ) : LocationWork
 
     data class Server(
@@ -264,7 +266,7 @@ internal class LocationCoordinator(
         private set
     var retrySeconds by mutableStateOf<Long?>(null)
         private set
-    var observedAt by mutableStateOf<Instant?>(null)
+    var lastSuccessfulAt by mutableStateOf<Instant?>(null)
         private set
     var observationAgeMinutes by mutableStateOf<Long?>(null)
         private set
@@ -290,7 +292,7 @@ internal class LocationCoordinator(
     private var manualRefreshPending = false
     private var acceptedFix: ForegroundFix? = null
     private var readAt = 0L
-    private var ageAtRead: Long? = null
+    private var recentValidity: Long? = null
     private var fineValidity = Long.MAX_VALUE
     private var coarseCurrent: CurrentLocation? = null
     private var validity = 0L
@@ -397,7 +399,12 @@ internal class LocationCoordinator(
                 coldPending = false
                 manualRefreshPending = false
                 if ((locallyGranted && intent != null) || permissionClearPending || precisionDowngradePending) {
-                    events.trySend(LocationWork.Refresh(intent ?: LocationRefreshIntent.Manual))
+                    events.trySend(
+                        LocationWork.Refresh(
+                            intent ?: LocationRefreshIntent.Manual,
+                            permissionOnly = intent == null || resumedWithNewGrant,
+                        ),
+                    )
                 }
 
                 fun permissionChanged() {
@@ -405,7 +412,7 @@ internal class LocationCoordinator(
                     checkPermission()
                     if (before != permission) {
                         acquisition?.cancel()
-                        events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual))
+                        events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual, permissionOnly = true))
                     }
                 }
                 launch { device.permissionChanges().collect { permissionChanged() } }
@@ -422,13 +429,13 @@ internal class LocationCoordinator(
                     try {
                         when (action) {
                             is LocationWork.Refresh -> {
-                                val job = launch(start = CoroutineStart.LAZY) { refreshFromDevice(action.intent) }
+                                val job = launch(start = CoroutineStart.LAZY) { refreshFromDevice(action.intent, action.permissionOnly) }
                                 acquisition = job
                                 job.start()
                                 job.join()
                                 acquisition = null
                                 if ((permissionClearPending || precisionDowngradePending) && job.isCancelled) {
-                                    events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual))
+                                    events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual, permissionOnly = true))
                                 }
                             }
 
@@ -469,15 +476,17 @@ internal class LocationCoordinator(
             snapshot = state.copy(current = coarse, observation = null)
         }
         val value = snapshot?.current
-        observationAgeMinutes = ageAtRead?.let { (it + elapsed / 1_000) / 60 }
+        observationAgeMinutes = value?.ageSeconds?.let { (it + elapsed / 1_000) / 60 }
+        val isRecent =
+            recentValidity?.let { elapsed < it }
+                ?: (
+                    (value?.ageSeconds ?: Long.MAX_VALUE / 1_000) * 1_000 + elapsed <
+                        (state?.policy?.foregroundMinutes ?: 15) * 120_000L
+                )
         quality =
             when {
                 !compatible(value) || elapsed >= validity -> LocationQuality.Unavailable
-
-                value?.state == LocationQuality.Fresh &&
-                    (value.ageSeconds ?: Long.MAX_VALUE / 1_000) * 1_000 + elapsed <
-                    (snapshot?.policy?.foregroundMinutes ?: 15) * 120_000L -> LocationQuality.Fresh
-
+                value?.state == LocationQuality.Fresh && isRecent -> LocationQuality.Fresh
                 else -> LocationQuality.Saved
             }
         nextManualRefresh =
@@ -494,7 +503,10 @@ internal class LocationCoordinator(
         value != null && value.state != LocationQuality.Unavailable && permission != LocationPermission.None &&
             (value.precision != "precise" || permission == LocationPermission.Precise || !value.belongsToSession)
 
-    private suspend fun refreshFromDevice(intent: LocationRefreshIntent) {
+    private suspend fun refreshFromDevice(
+        intent: LocationRefreshIntent,
+        permissionOnly: Boolean,
+    ) {
         checkPermission()
         val repairingPermission = permissionClearPending || precisionDowngradePending
         if (permissionClearPending) {
@@ -516,7 +528,10 @@ internal class LocationCoordinator(
             issue = LocationIssue.Permission
             return
         }
-        if (repairingPermission && usable) return
+        if ((repairingPermission || permissionOnly) && usable) {
+            if (issue == LocationIssue.Permission) issue = null
+            return
+        }
         if (clock() < blockedUntil) return
         if (intent == LocationRefreshIntent.Manual && usable && !refreshAllowed()) return
         issue = null
@@ -681,17 +696,8 @@ internal class LocationCoordinator(
                 val serverTime = response.serverTime
                 coarseCurrent = state.current
                 fineValidity = durationAtRead(value.current.precisionExpiresAt, serverTime) ?: Long.MAX_VALUE
-                val succeededAt = value.lastSuccessfulAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
-                observedAt = succeededAt ?: value.current.ageSeconds?.let { age -> serverTime?.minusSeconds(age) }
-                ageAtRead =
-                    if (serverTime != null && succeededAt != null) {
-                        java.time.Duration
-                            .between(succeededAt, serverTime)
-                            .seconds
-                            .coerceAtLeast(0)
-                    } else {
-                        value.current.ageSeconds
-                    }
+                recentValidity = durationAtRead(value.current.recentUntil, serverTime)
+                lastSuccessfulAt = value.lastSuccessfulAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
                 manualBlockedUntil = readAt + (value.refresh?.manual?.retryAfterSeconds ?: 0)
                     .coerceIn(0, 86_400) * 1_000
                 validity = durationAtRead(value.current.expiresAt, serverTime) ?: 0

@@ -9,7 +9,7 @@
   <string name="location_permission_show_details">Meer informatie</string>
   <string name="location_permission_hide_details">Details verbergen</string>
   <string name="location_permission_disclosure_precision">iBeseech stuurt je apparaatlocatie naar zijn servers terwijl de app open is om profielen te vinden in Ontdek, je thuislocatie te laten bevestigen en reizen te herkennen. Een locatie bij benadering is voldoende. Je kunt Nauwkeurig kiezen voor betere resultaten in de buurt. Andere leden ontvangen je exacte locatie niet.</string>
-  <string name="location_permission_precision_details">Nauwkeurige toegang kan de geschatte omgeving en afstand in Ontdek verbeteren. iBeseech vermindert de nauwkeurigheid vóór opslag en bewaart de recente nauwkeurige gegevens kort. Je kunt de toegang aanpassen in de Android-instellingen.</string>
+  <string name="location_permission_precision_details">Nauwkeurige toegang kan de geschatte omgeving en afstand in Ontdek verbeteren. iBeseech vermindert de nauwkeurigheid vóór verzending. De nauwkeurigere locatie kan tot 24 uur worden gebruikt zolang je sessie en toestemming geldig zijn. Je kunt de toegang aanpassen in de Android-instellingen.</string>
   <string name="location_permission_use_precise">Nauwkeurige locatie gebruiken</string>
   <string name="location_status_precise">Nauwkeurige locatie</string>
   <string name="location_status_accuracy">Geschatte nauwkeurigheid ±%1$s m</string>

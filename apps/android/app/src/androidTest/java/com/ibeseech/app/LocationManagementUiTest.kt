@@ -58,6 +58,7 @@ class LocationManagementUiTest {
             radius = LocationRadius(25, "mi", radius),
             remoteSlots = 0,
             revisions = LocationRevisions(2, 3, 4),
+            lastSuccessfulAt = instant.minusSeconds(10).toString(),
         )
     private val device =
         object : ForegroundLocationDevice {
@@ -148,6 +149,7 @@ class LocationManagementUiTest {
         compose.onNodeWithTag("location-current-state").assertExists()
         compose.onNodeWithText("Approximate location").assertExists()
         compose.onNodeWithTag("location-last-updated").assertExists()
+        compose.onNodeWithTag("location-observation-age").assertExists()
         compose.onNodeWithTag("location-defer-home").performScrollTo().performClick()
         compose.waitUntil(5_000) { location.snapshot?.homeDeferred == true && !location.busy }
         compose.onNodeWithTag("dating-preferences-next").performClick()

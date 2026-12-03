@@ -9,7 +9,7 @@
     <string name="location_mode_home">Behoud mijn woongebied</string>
     <string name="location_current_area">Huidig gebied: %1$s</string>
     <string name="location_saved_area">Laatst opgeslagen gebied: %1$s</string>
-    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_origin_area">%1$s</string>
     <string name="location_no_dating_origin">Locatie voor ontmoetingen niet beschikbaar</string>
     <string name="location_home_deferred">Woongebied later bevestigen</string>
     <string name="location_home_unset">Woongebied niet bevestigd</string>
@@ -38,5 +38,6 @@
     <string name="location_trip_help">Kies waar je tijdens deze reis mensen wilt ontdekken.</string>
     <string name="location_ordinary">Gebruik mijn ontmoetingsvoorkeur</string>
     <string name="location_status_approximate">Locatie bij benadering</string>
-    <string name="location_last_updated">Laatst bijgewerkt %1$s · %2$s</string>
+    <string name="location_last_updated">Laatst bijgewerkt %1$s</string>
+    <string name="location_observed_age">Waargenomen %1$s</string>
 </resources>

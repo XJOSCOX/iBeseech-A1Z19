@@ -141,7 +141,7 @@ class LocationCoordinatorTest {
         }
 
     @Test
-    fun independentDevicesAcquireAfterNativeGrantAndSettingsResumeWithoutCooldown() =
+    fun permissionGrantWithUsableEvidenceKeepsManualRefreshSeparateAcrossDevices() =
         runBlocking {
             val phone = Device().apply { allowed = LocationPermission.None }
             val tablet = Device().apply { allowed = LocationPermission.Approximate }
@@ -163,20 +163,48 @@ class LocationCoordinatorTest {
 
             phone.allowed = LocationPermission.Approximate
             phoneCoordinator.recheckPermission()
-            waitFor { requests.count { it?.action == "submitObservation" } == 1 && !phoneCoordinator.busy }
+            waitFor { phoneCoordinator.usable && !phoneCoordinator.busy }
+            assertFalse(requests.any { it?.action == "submitObservation" })
 
             phoneCoordinator.refresh()
-            waitFor { requests.count { it?.action == "submitObservation" } == 2 && !phoneCoordinator.busy }
+            waitFor { requests.count { it?.action == "submitObservation" } == 1 && !phoneCoordinator.busy }
 
             phoneActive.cancelAndJoin()
             phoneActive = launch { phoneCoordinator.runForeground() }
             phoneCoordinator.refresh()
-            waitFor { requests.count { it?.action == "submitObservation" } == 3 && !phoneCoordinator.busy }
+            waitFor { requests.count { it?.action == "submitObservation" } == 2 && !phoneCoordinator.busy }
             assertTrue("latitudeCell" in requests.last()!!.value)
             assertEquals(LocationPermission.Approximate, tabletCoordinator.permission)
             assertTrue(tabletCoordinator.usable)
             phoneActive.cancelAndJoin()
             tabletActive.cancelAndJoin()
+        }
+
+    @Test
+    fun upgradingApproximatePermissionPreservesEvidenceUntilAnExplicitRefresh() =
+        runBlocking {
+            val device = Device()
+            val initial = fresh.copy(policy = fresh.policy.copy(coldLaunch = false))
+            val requests = mutableListOf<LocationCommand?>()
+            val coordinator =
+                LocationCoordinator(device, { command ->
+                    requests.add(command)
+                    modern("ok", initial, challenge = proof)
+                }, clock = { 1_000L }, now = { now }, retryWait = { 0 })
+            val active = launch { coordinator.runForeground() }
+            waitFor { coordinator.usable && !coordinator.busy }
+            device.allowed = LocationPermission.Precise
+            device.fix = { start ->
+                DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 70f, start, LocationPermission.Precise))
+            }
+            coordinator.recheckPermission()
+            waitFor { coordinator.permission == LocationPermission.Precise && !coordinator.busy }
+            assertEquals(listOf(null), requests)
+            assertEquals("approximate", coordinator.snapshot?.current?.precision)
+            coordinator.refresh()
+            waitFor { requests.any { it?.action == "submitObservation" } && !coordinator.busy }
+            assertTrue("latitudeE5" in requests.last()!!.value)
+            active.cancelAndJoin()
         }
 
     @Test
@@ -506,7 +534,17 @@ class LocationCoordinatorTest {
     fun savedEvidenceSurvivesAFailedRefreshAndNeverStaysCurrentPastFreshness() =
         runBlocking {
             var elapsed = 2_000L
-            val prior = fresh.copy(current = fresh.current.copy(ageSeconds = 1_799, expiresAt = now.plusSeconds(10).toString()))
+            val receipt = now.minusSeconds(2)
+            val prior =
+                fresh.copy(
+                    current =
+                        fresh.current.copy(
+                            ageSeconds = 1_799,
+                            expiresAt = now.plusSeconds(10).toString(),
+                            recentUntil = now.plusSeconds(1).toString(),
+                        ),
+                    lastSuccessfulAt = receipt.toString(),
+                )
             val device = Device()
             val coordinator =
                 LocationCoordinator(device, {
@@ -516,9 +554,13 @@ class LocationCoordinatorTest {
             waitFor { coordinator.issue == LocationIssue.Network && !coordinator.busy }
             assertTrue(coordinator.usable)
             assertEquals(LocationQuality.Fresh, coordinator.quality)
+            assertEquals(receipt, coordinator.lastSuccessfulAt)
+            assertEquals(29L, coordinator.observationAgeMinutes)
             elapsed += 1_100
             waitFor { coordinator.quality == LocationQuality.Saved }
             assertTrue(coordinator.usable)
+            assertEquals(30L, coordinator.observationAgeMinutes)
+            assertEquals(receipt, coordinator.lastSuccessfulAt)
             elapsed += 10_000
             waitFor { coordinator.quality == LocationQuality.Unavailable }
             assertFalse(coordinator.usable)

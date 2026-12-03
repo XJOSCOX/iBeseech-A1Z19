@@ -12,7 +12,13 @@ $owner$;
 
 ALTER TABLE ibeseech.member_location_state
   ADD COLUMN last_automatic_refresh_at timestamptz,
-  ADD COLUMN last_manual_refresh_at timestamptz;
+  ADD COLUMN last_manual_refresh_at timestamptz,
+  ADD COLUMN legacy_accepted_at timestamptz;
+
+-- Older rows without a server receipt can supply observation age only.
+INSERT INTO ibeseech.member_location_state AS state(profile_id,legacy_accepted_at)
+SELECT profile_id,accepted_at FROM ibeseech.device_dating_location WHERE accepted_at IS NOT NULL
+ON CONFLICT(profile_id) DO UPDATE SET legacy_accepted_at=excluded.legacy_accepted_at;
 
 ALTER TABLE ibeseech.location_challenges
   ADD COLUMN refresh_intent text CHECK (refresh_intent IN ('automatic','manual')),
@@ -20,13 +26,9 @@ ALTER TABLE ibeseech.location_challenges
 
 ALTER TABLE ibeseech.device_dating_location
   DROP CONSTRAINT device_dating_location_coarse_only,
-  ADD COLUMN precise_until timestamptz,
   ADD CONSTRAINT device_dating_location_scoped_precision CHECK (
-    (precise_point IS NULL AND precise_until IS NULL)
-    OR (precise_point IS NOT NULL AND precise_until IS NOT NULL AND evidence_session IS NOT NULL
-      AND approximate_cell_point IS NOT NULL AND accepted_at IS NOT NULL AND observed_at IS NOT NULL
-      AND coalesce(proof_version=2,false) AND precise_until<=expires_at
-      AND precise_until<=observed_at+interval '30 minutes')
+    precise_point IS NULL OR (evidence_session IS NOT NULL AND approximate_cell_point IS NOT NULL
+      AND accepted_at IS NOT NULL AND coalesce(proof_version=2,false))
   );
 
 -- Normalize historical policy revisions on read. A historical rollback preserves
@@ -35,13 +37,14 @@ CREATE FUNCTION ibeseech.location_policy_refresh_defaults(cfg jsonb) RETURNS jso
 LANGUAGE sql IMMUTABLE SET search_path=pg_catalog,pg_temp AS $$
   SELECT jsonb_build_object(
     'acquisitionSeconds',30,'recoveryRetries',2,
+    'recentEvidenceMinutes',2*coalesce((cfg->>'foregroundMinutes')::integer,15),
     'membershipRefresh',(
       SELECT jsonb_object_agg(tier,jsonb_build_object(
         'automatic',coalesce(cfg->'coldLaunch','true'::jsonb),'manual',true,
         'unlimited',tier<>'free','shared',tier='free',
         'automaticMinutes',60,'manualMinutes',60))
       FROM unnest(ARRAY['free','gold','platinum']) AS t(tier)
-    )) || cfg
+    )) || (cfg-'foregroundMinutes')
 $$;
 
 CREATE FUNCTION ibeseech.location_refresh_gate(
@@ -50,8 +53,7 @@ CREATE FUNCTION ibeseech.location_refresh_gate(
   WITH inputs AS (
     SELECT cfg.settings #> ARRAY['membershipRefresh',coalesce(ibeseech.discovery_tier(p.account_id,env),'free')] AS rule,
       s.last_automatic_refresh_at AS automatic_at, s.last_manual_refresh_at AS manual_at,
-      NOT EXISTS (SELECT 1 FROM ibeseech.device_dating_location l
-        WHERE l.profile_id=profile AND l.version=catalog AND l.expires_at>at_time) AS recovery
+      ibeseech.location_evidence_view(profile,catalog,env,at_time)->>'state'='unavailable' AS recovery
     FROM ibeseech.member_profiles p CROSS JOIN ibeseech.location_policy(env) cfg
     LEFT JOIN ibeseech.member_location_state s ON s.profile_id=p.id
     WHERE p.id=profile
@@ -74,14 +76,23 @@ $$;
 
 -- Fine input is reduced in the request to a 0.001-degree grid before storage.
 -- A permanent coarser representative supports expiry and permission changes.
-CREATE FUNCTION ibeseech.location_precise_active(
-  until_at timestamptz, evidence_session uuid, at_time timestamptz
-) RETURNS boolean LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
-  SELECT coalesce(until_at>at_time AND EXISTS(
-    SELECT 1 FROM ibeseech.account_sessions s
-    WHERE s.id=evidence_session AND s.state='ACTIVE'
-      AND least(s.idle_deadline,s.absolute_deadline)>at_time
-      AND (s.refresh_until IS NULL OR s.refresh_until>at_time)),false)
+CREATE FUNCTION ibeseech.location_precision_deadline(
+  evidence_expires_at timestamptz, evidence_session uuid, at_time timestamptz
+) RETURNS timestamptz LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT deadline.value
+  FROM ibeseech.account_sessions s
+  CROSS JOIN LATERAL (SELECT least(evidence_expires_at,s.idle_deadline,s.absolute_deadline) AS value) deadline
+  WHERE s.id=evidence_session AND s.state='ACTIVE' AND s.revoked_at IS NULL AND deadline.value>at_time
+$$;
+
+-- The existing recency policy limits GPS-derived confirmation and public
+-- distance claims. It does not control usable evidence or refresh schedules.
+CREATE FUNCTION ibeseech.location_is_recent(
+  proof_version smallint, observed_at timestamptz, expires_at timestamptz,
+  minutes integer, at_time timestamptz
+) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT coalesce(proof_version IN (1,2) AND observed_at<=at_time AND
+    least(expires_at,observed_at+make_interval(mins=>minutes))>at_time,false)
 $$;
 
 CREATE OR REPLACE FUNCTION ibeseech.location_policy_default() RETURNS jsonb
@@ -132,8 +143,6 @@ DECLARE
   distance_metres double precision;
   uncertainty double precision;
   open_next boolean;
-  trip_changed boolean:=false;
-  same_area boolean;
 BEGIN
   SELECT * INTO prior FROM ibeseech.device_dating_location l WHERE l.profile_id=profile;
   IF prior.observed_at IS NOT NULL AND prior.observed_at>=capture_time THEN RETURN 'conflict'; END IF;
@@ -188,53 +197,41 @@ BEGIN
   IF evidence_version=2 AND state.home_point IS NOT NULL AND state.home_version=catalog
     AND (cfg.settings->>'travelDetection')::boolean
     AND (cfg.travel_resumed_at IS NULL OR capture_time>=cfg.travel_resumed_at)
-    AND ibeseech.location_is_fresh(evidence_version,capture_time,capture_time+interval '24 hours',
-      (cfg.settings->>'foregroundMinutes')::integer,at_time) THEN
+    AND ibeseech.location_is_recent(evidence_version,capture_time,capture_time+interval '24 hours',
+      (cfg.settings->>'recentEvidenceMinutes')::integer,at_time) THEN
     distance_metres:=extensions.st_distance(state.home_point,point);
     uncertainty:=state.home_uncertainty_metres+greatest(accuracy_metres,accuracy_floor);
     open_next:=ibeseech.location_trip_transition(state.trip_open,
       greatest(0,distance_metres-uncertainty),distance_metres+uncertainty,(cfg.settings->>'travelMiles')::integer);
-    trip_changed:=open_next IS DISTINCT FROM state.trip_open
-      OR (open_next AND state.trip_detection_epoch IS DISTINCT FROM cfg.travel_epoch);
-    IF trip_changed THEN
+    IF open_next IS DISTINCT FROM state.trip_open
+      OR (open_next AND state.trip_detection_epoch IS DISTINCT FROM cfg.travel_epoch) THEN
       UPDATE ibeseech.member_location_state s SET trip_open=open_next,
         trip_detection_epoch=CASE WHEN open_next THEN cfg.travel_epoch END,
         trip_choice=CASE WHEN open_next AND state.trip_open THEN state.trip_choice END,
         trip_revision=s.trip_revision+1 WHERE s.profile_id=profile;
     END IF;
   ELSIF evidence_version=2 AND state.trip_open AND state.home_version IS DISTINCT FROM catalog THEN
-    trip_changed:=true;
     UPDATE ibeseech.member_location_state s SET trip_open=false,trip_choice=NULL,trip_detection_epoch=NULL,
       trip_revision=s.trip_revision+1 WHERE s.profile_id=profile;
   END IF;
 
-  same_area:=prior.version=catalog AND prior.city_id IS NOT DISTINCT FROM selected_city
-    AND prior.region_code IS NOT DISTINCT FROM (CASE WHEN selected_city IS NULL THEN market END)
-    AND prior.proof_version=evidence_version AND prior.accuracy_metres=greatest(accuracy_metres,accuracy_floor)
-    AND extensions.st_dwithin(coalesce(prior.approximate_cell_point,prior.coarse_point,(
-      SELECT c.center FROM ibeseech.location_city_reference c WHERE (c.version,c.geoname_id)=(prior.version,prior.city_id))),
-      point,3200);
-  IF protocol<>3 AND prior.precise_point IS NULL AND same_area AND prior.observed_at>at_time-make_interval(mins=>(cfg.settings->>'foregroundMinutes')::integer)
-    AND NOT trip_changed
-  THEN RETURN 'ok'; END IF;
-
   INSERT INTO ibeseech.device_dating_location AS location(
     profile_id,version,city_id,region_code,observed_at,expires_at,precise_point,coarse_point,
-    evidence_session,accepted_at,proof_version,accuracy_metres,approximate_cell_point,precise_until
+    evidence_session,accepted_at,proof_version,accuracy_metres,approximate_cell_point
   ) VALUES (
     profile,catalog,selected_city,CASE WHEN selected_city IS NULL THEN market END,
     capture_time,capture_time+interval '24 hours',
     fine_cell,
     CASE WHEN selected_city IS NULL AND NOT fine_allowed THEN coarse_cell END,
     evidence_session,at_time,evidence_version,greatest(accuracy_metres,accuracy_floor),
-    coarse_cell, CASE WHEN fine_allowed THEN capture_time+interval '30 minutes' END
+    coarse_cell
   )
   ON CONFLICT (profile_id) DO UPDATE SET version=excluded.version,city_id=excluded.city_id,
     region_code=excluded.region_code,observed_at=excluded.observed_at,expires_at=excluded.expires_at,
     precise_point=excluded.precise_point,coarse_point=excluded.coarse_point,
     evidence_session=excluded.evidence_session,accepted_at=excluded.accepted_at,
     proof_version=excluded.proof_version,accuracy_metres=excluded.accuracy_metres,
-    approximate_cell_point=excluded.approximate_cell_point,precise_until=excluded.precise_until;
+    approximate_cell_point=excluded.approximate_cell_point;
   UPDATE ibeseech.member_location_state s SET current_revision=s.current_revision+1 WHERE s.profile_id=profile;
   RETURN 'ok';
 END
@@ -263,7 +260,7 @@ BEGIN
   SELECT * INTO state FROM ibeseech.member_location_state s WHERE s.profile_id=profile;
   IF action IN ('clear','downgrade') THEN
     IF action='downgrade' THEN
-      UPDATE ibeseech.device_dating_location l SET precise_point=NULL,precise_until=NULL,
+      UPDATE ibeseech.device_dating_location l SET precise_point=NULL,
         accuracy_metres=greatest(l.accuracy_metres,3200),city_id=NULL,
         region_code=coalesce(l.region_code,(SELECT r.market_code FROM ibeseech.location_city_reference r
           WHERE (r.version,r.geoname_id)=(l.version,l.city_id))),
@@ -397,6 +394,35 @@ BEGIN
 END
 $$;
 
+CREATE OR REPLACE FUNCTION ibeseech.location_snapshot(profile uuid, catalog text, env text, base jsonb)
+RETURNS jsonb LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+  SELECT jsonb_build_object(
+    'policy',cfg.settings || jsonb_build_object('revision',cfg.revision,
+      'foregroundMinutes',(cfg.settings->>'recentEvidenceMinutes')::integer/2),
+    'current',ibeseech.location_evidence_view(profile,catalog,env,statement_timestamp())-'code'-'observedAt',
+    'home',CASE WHEN s.home_point IS NOT NULL THEN jsonb_build_object(
+      'area',coalesce(city.label,s.home_market),'regionCode',s.home_market,'confirmedAt',s.home_confirmed_at) END,
+    'homeDeferred',coalesce(s.home_deferred,false),
+    'dating',jsonb_build_object('mode',coalesce(s.dating_mode,cfg.settings->>'defaultMode'),
+      'explicitMode',s.dating_mode IS NOT NULL,'kind',o.kind,'area',o.label,'regionCode',o.market,
+      'reason',o.reason,'savedRemoteSlot',s.remote_slot),
+    'trip',CASE WHEN s.trip_open AND s.trip_detection_epoch=cfg.travel_epoch AND
+      (cfg.settings->>'travelDetection')::boolean AND o.fresh THEN jsonb_build_object(
+        'choice',s.trip_choice,'actions',jsonb_build_array('current','home','relocate')) END,
+    'radius',jsonb_build_object('miles',ibeseech.discovery_radius_miles(profile),
+      'explicit',coalesce((SELECT dp.answers ? 'radius' FROM ibeseech.dating_preferences dp WHERE dp.profile_id=profile),false),
+      'unit',coalesce(base->'preferences'->>'unit','mi'),'policy',base->'policy','revision',base->'revision'),
+    'remoteSlots',coalesce((SELECT (ibeseech.discovery_effective_policy(ibeseech.discovery_policy_current())
+      #>> ARRAY['location','maxSelected',ibeseech.discovery_tier(p.account_id,env)])::integer
+      FROM ibeseech.member_profiles p WHERE p.id=profile),0),
+    'revisions',jsonb_build_object('current',coalesce(s.current_revision,0),
+      'choice',coalesce(s.choice_revision,0),'trip',coalesce(s.trip_revision,0)))
+  FROM ibeseech.location_policy(env) cfg
+  LEFT JOIN ibeseech.member_location_state s ON s.profile_id=profile
+  LEFT JOIN ibeseech.location_city_reference city ON (city.version,city.geoname_id)=(s.home_version,s.home_city_id)
+  LEFT JOIN LATERAL ibeseech.location_origin(profile,env,NULL) o ON true
+$$;
+
 CREATE OR REPLACE FUNCTION ibeseech.member_location_command(
   owner_id uuid, session_id uuid, verified_digest text, env text, expected_catalog text, op uuid, action text, payload jsonb
 ) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
@@ -440,20 +466,25 @@ BEGIN
   snapshot:=ibeseech.location_snapshot(profile,catalog,env,base);
   observation:=snapshot->'current';
   legacy_current:=CASE WHEN observation->>'precision'='precise' THEN
-    observation || jsonb_build_object('precision','approximate','accuracyMetres',3200,
-      'label',observation->>'regionCode') ELSE observation END;
+    CASE WHEN EXISTS(SELECT 1 FROM ibeseech.device_dating_location l WHERE l.profile_id=profile
+      AND observation->>'regionCode'=ibeseech.location_coarse_market(l.version,l.approximate_cell_point,3200))
+      THEN observation || jsonb_build_object('precision','approximate','accuracyMetres',3200,
+        'label',observation->>'regionCode')
+      ELSE '{"state":"unavailable"}'::jsonb END
+    ELSE observation END;
   IF action IN ('challenge','submit') AND result->>'outcome' IN ('refresh_limited','refresh_disabled') THEN
     result:=result||'{"outcome":"rate_limited"}'::jsonb;
   END IF;
   RETURN result || jsonb_build_object('location',snapshot
-    || jsonb_build_object('lastSuccessfulAt',(SELECT greatest(s.last_automatic_refresh_at,s.last_manual_refresh_at)
+    || jsonb_build_object('lastSuccessfulAt',(SELECT greatest(s.last_automatic_refresh_at,s.last_manual_refresh_at,s.legacy_accepted_at)
       FROM ibeseech.member_location_state s WHERE s.profile_id=profile),
       'refresh',jsonb_build_object(
       'automatic',ibeseech.location_refresh_gate(profile,env,catalog,'automatic',clock_timestamp()),
       'manual',ibeseech.location_refresh_gate(profile,env,catalog,'manual',clock_timestamp())))
     || jsonb_build_object('current',legacy_current,'observation',observation
       || coalesce((SELECT jsonb_build_object('belongsToSession',coalesce(l.evidence_session=session_id,false),
-          'precisionExpiresAt',CASE WHEN observation->>'precision'='precise' THEN l.precise_until END)
+          'precisionExpiresAt',CASE WHEN observation->>'precision'='precise' THEN
+            ibeseech.location_precision_deadline(l.expires_at,l.evidence_session,statement_timestamp()) END)
         FROM ibeseech.device_dating_location l WHERE l.profile_id=profile),'{}'::jsonb)));
 END
 $$;
@@ -531,13 +562,14 @@ LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
   SELECT coalesce(CASE WHEN q.active THEN l.precise_point END,l.approximate_cell_point,l.coarse_point,c.center),
     CASE WHEN q.active THEN l.accuracy_metres ELSE greatest(l.accuracy_metres,3200) END,
     coalesce(c.market_code,l.region_code),
-    CASE WHEN l.precise_until IS NOT NULL AND NOT q.active THEN coalesce(c.market_code,l.region_code)
+    CASE WHEN l.precise_point IS NOT NULL AND NOT q.active THEN coalesce(c.market_code,l.region_code)
       ELSE coalesce(c.label,l.region_code) END,
-    CASE WHEN l.precise_until IS NULL OR q.active THEN l.city_id END,
+    CASE WHEN l.precise_point IS NULL OR q.active THEN l.city_id END,
     q.active
   FROM ibeseech.device_dating_location l
   LEFT JOIN ibeseech.location_city_reference c ON (c.version,c.geoname_id)=(l.version,l.city_id)
-  CROSS JOIN LATERAL (SELECT ibeseech.location_precise_active(l.precise_until,l.evidence_session,at_time) AS active) q
+  CROSS JOIN LATERAL (SELECT l.precise_point IS NOT NULL AND
+    ibeseech.location_precision_deadline(l.expires_at,l.evidence_session,at_time) IS NOT NULL AS active) q
   WHERE l.profile_id=profile
 $$;
 
@@ -551,8 +583,8 @@ LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
     SELECT l.version,fix.city_id,fix.accuracy AS accuracy_metres,fix.market AS device_market,
       fix.label AS device_label,fix.precise AS is_precise,fix.point AS device_point,
       coalesce(l.approximate_cell_point,l.coarse_point) AS device_cell,
-      ibeseech.location_is_fresh(l.proof_version,l.observed_at,l.expires_at,
-        (cfg.settings->>'foregroundMinutes')::integer,statement_timestamp()) AS fresh,
+      ibeseech.location_is_recent(l.proof_version,l.observed_at,l.expires_at,
+        (cfg.settings->>'recentEvidenceMinutes')::integer,statement_timestamp()) AS fresh,
       state.home_point,state.home_version,state.home_market,state.home_city_id,
       coalesce(home_city.label,state.home_market) AS home_label,
       paid.point AS paid_point,paid.label AS paid_label,paid.market AS paid_market,
@@ -603,12 +635,14 @@ CREATE OR REPLACE FUNCTION ibeseech.location_evidence_view(profile uuid, catalog
 RETURNS jsonb LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
   SELECT coalesce((
     SELECT jsonb_build_object(
-      'state',CASE WHEN ibeseech.location_is_fresh(l.proof_version,l.observed_at,l.expires_at,
-        (p.settings->>'foregroundMinutes')::integer,at_time) THEN 'fresh' ELSE 'saved' END,
+      'state',CASE WHEN ibeseech.location_is_recent(l.proof_version,l.observed_at,l.expires_at,
+        (p.settings->>'recentEvidenceMinutes')::integer,at_time) THEN 'fresh' ELSE 'saved' END,
       'code',coalesce(fix.city_id::text,'region:'||fix.market),'label',fix.label,
       'regionCode',fix.market,'source','foreground',
       'ageSeconds',greatest(0,floor(extract(epoch FROM at_time-l.observed_at))),
       'observedAt',l.observed_at,'expiresAt',l.expires_at,
+      'recentUntil',CASE WHEN l.proof_version IN (1,2) THEN least(l.expires_at,
+        l.observed_at+make_interval(mins=>(p.settings->>'recentEvidenceMinutes')::integer)) END,
       'precision',CASE WHEN fix.precise THEN 'precise' ELSE 'approximate' END,
       'accuracyMetres',ceil(fix.accuracy))
     FROM ibeseech.device_dating_location l
@@ -657,8 +691,8 @@ BEGIN
     SELECT * INTO cfg FROM ibeseech.location_policy(env);
     SELECT * INTO observation FROM ibeseech.device_dating_location l WHERE l.profile_id=profile AND l.version=catalog;
     IF observation.proof_version IS DISTINCT FROM 2 OR observation.evidence_session IS DISTINCT FROM session
-      OR NOT ibeseech.location_is_fresh(observation.proof_version,observation.observed_at,observation.expires_at,
-      (cfg.settings->>'foregroundMinutes')::integer,statement_timestamp()) THEN RETURN '{"outcome":"unavailable"}'; END IF;
+      OR NOT ibeseech.location_is_recent(observation.proof_version,observation.observed_at,observation.expires_at,
+      (cfg.settings->>'recentEvidenceMinutes')::integer,statement_timestamp()) THEN RETURN '{"outcome":"unavailable"}'; END IF;
     SELECT * INTO effective FROM ibeseech.location_effective_observation(profile,statement_timestamp());
     market:=effective.market;
     point:=effective.point::extensions.geometry;
@@ -670,7 +704,7 @@ BEGIN
     home_anchor:=extensions.st_setsrid(extensions.st_makepoint(
       (floor(extensions.st_x(point)/0.02)+0.5)*0.02,
       (floor(extensions.st_y(point)/0.02)+0.5)*0.02),4326)::extensions.geography;
-    UPDATE ibeseech.member_location_state s SET home_version=observation.version,home_city_id=CASE WHEN observation.precise_until IS NULL THEN effective.city_id END,
+    UPDATE ibeseech.member_location_state s SET home_version=observation.version,home_city_id=CASE WHEN observation.precise_point IS NULL THEN effective.city_id END,
       home_market=market,home_point=home_anchor,home_uncertainty_metres=greatest(3200,observation.accuracy_metres),
       home_confirmed_at=statement_timestamp(),home_evidence_revision=state.current_revision,home_deferred=false,
       choice_revision=s.choice_revision+1,trip_open=false,trip_choice=NULL,trip_detection_epoch=NULL,
@@ -730,13 +764,13 @@ $$;
 CREATE OR REPLACE FUNCTION ibeseech.cleanup_device_dating_location() RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
-  UPDATE ibeseech.device_dating_location l SET precise_point=NULL,precise_until=NULL,
+  UPDATE ibeseech.device_dating_location l SET precise_point=NULL,
     accuracy_metres=greatest(l.accuracy_metres,3200),city_id=NULL,
     region_code=coalesce(l.region_code,(SELECT r.market_code FROM ibeseech.location_city_reference r
       WHERE (r.version,r.geoname_id)=(l.version,l.city_id))),coarse_point=l.approximate_cell_point
   WHERE l.profile_id IN (SELECT e.profile_id FROM ibeseech.device_dating_location e
-    WHERE e.precise_until IS NOT NULL
-      AND NOT ibeseech.location_precise_active(e.precise_until,e.evidence_session,statement_timestamp())
+    WHERE e.precise_point IS NOT NULL
+      AND ibeseech.location_precision_deadline(e.expires_at,e.evidence_session,statement_timestamp()) IS NULL
     LIMIT 100 FOR UPDATE SKIP LOCKED);
   DELETE FROM ibeseech.device_dating_location WHERE profile_id IN (
     SELECT profile_id FROM ibeseech.device_dating_location WHERE expires_at<=statement_timestamp()
@@ -772,19 +806,19 @@ BEGIN
     jsonb_typeof(cfg->'recoveryRetries') IS DISTINCT FROM 'number' OR
     coalesce(cfg->>'recoveryRetries','') !~ '^[0-2]$' OR
     jsonb_typeof(cfg->'membershipRefresh') IS DISTINCT FROM 'object' OR
-    NOT (cfg ?& ARRAY['foregroundMinutes','travelMiles','coldLaunch','travelDetection',
+    NOT (cfg ?& ARRAY['recentEvidenceMinutes','travelMiles','coldLaunch','travelDetection',
       'recoverableRetry','defaultMode','backgroundTracking']) OR
     cfg->'backgroundTracking' IS DISTINCT FROM 'false'::jsonb OR
     jsonb_typeof(cfg->'coldLaunch') IS DISTINCT FROM 'boolean' OR
     jsonb_typeof(cfg->'travelDetection') IS DISTINCT FROM 'boolean' OR
     jsonb_typeof(cfg->'recoverableRetry') IS DISTINCT FROM 'boolean' OR
     coalesce(cfg->>'defaultMode','') NOT IN ('ask','current','home') OR
-    jsonb_typeof(cfg->'foregroundMinutes') IS DISTINCT FROM 'number' OR
+    jsonb_typeof(cfg->'recentEvidenceMinutes') IS DISTINCT FROM 'number' OR
     jsonb_typeof(cfg->'travelMiles') IS DISTINCT FROM 'number' OR
-    coalesce(cfg->>'foregroundMinutes','') !~ '^[0-9]{1,2}$' OR
+    coalesce(cfg->>'recentEvidenceMinutes','') !~ '^[0-9]{1,3}$' OR
     coalesce(cfg->>'travelMiles','') !~ '^[0-9]{1,5}$'
     THEN RETURN false; END IF;
-  IF (cfg->>'foregroundMinutes')::integer NOT BETWEEN 5 AND 60
+  IF (cfg->>'recentEvidenceMinutes')::integer NOT BETWEEN 10 AND 120
     OR (cfg->>'travelMiles')::integer<10 THEN RETURN false; END IF;
   IF (SELECT count(*) FROM jsonb_object_keys(cfg->'membershipRefresh'))<>3 THEN RETURN false; END IF;
   FOREACH tier IN ARRAY ARRAY['free','gold','platinum'] LOOP
@@ -903,7 +937,8 @@ $$;
 
 REVOKE ALL ON FUNCTION ibeseech.location_policy_refresh_defaults(jsonb),
   ibeseech.location_refresh_gate(uuid,text,text,text,timestamptz),
-  ibeseech.location_precise_active(timestamptz,uuid,timestamptz),
+  ibeseech.location_precision_deadline(timestamptz,uuid,timestamptz),
+  ibeseech.location_is_recent(smallint,timestamptz,timestamptz,integer,timestamptz),
   ibeseech.location_effective_observation(uuid,timestamptz)
   FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime;
 
