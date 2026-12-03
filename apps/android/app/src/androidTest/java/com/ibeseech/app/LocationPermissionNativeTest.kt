@@ -1,0 +1,160 @@
+package com.ibeseech.app
+
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
+import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
+import com.ibeseech.app.feature.entry.AccountRouting
+import com.ibeseech.app.feature.entry.ActiveSession
+import com.ibeseech.app.feature.entry.DatingPreferenceEditor
+import com.ibeseech.app.feature.entry.DatingPreferencePolicy
+import com.ibeseech.app.feature.entry.DatingPreferences
+import com.ibeseech.app.feature.entry.DeviceObservation
+import com.ibeseech.app.feature.entry.EntryAuthApi
+import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.ForegroundFix
+import com.ibeseech.app.feature.entry.ForegroundLocationDevice
+import com.ibeseech.app.feature.entry.LocationCommand
+import com.ibeseech.app.feature.entry.LocationCoordinator
+import com.ibeseech.app.feature.entry.LocationManagementScreen
+import com.ibeseech.app.feature.entry.LocationPermission
+import com.ibeseech.app.feature.entry.LocationResult
+import com.ibeseech.app.feature.entry.LoginPreview
+import com.ibeseech.app.feature.entry.SessionCredentials
+import com.ibeseech.app.feature.entry.SessionStorage
+import com.ibeseech.app.feature.entry.hasDatingLocationPermission
+import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
+import com.ibeseech.app.feature.entry.rememberLocationPermissionActions
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.serialization.json.JsonObject
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.time.Instant
+import java.util.UUID
+import java.util.concurrent.ConcurrentLinkedQueue
+
+class LocationPermissionNativeTest {
+    @get:Rule
+    val compose = createComposeRule()
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+
+    @Test
+    fun restoredMemberOnACleanInstallRequestsNativePermissionOnce() {
+        assertFalse(hasDatingLocationPermission(context))
+        val expires = Instant.now().plusSeconds(1_200).toString()
+        val credentials = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expires, expires)
+        val member = UUID.randomUUID().toString()
+        val storage =
+            object : SessionStorage {
+                override fun read() = credentials
+
+                override fun replace(credentials: SessionCredentials) = Unit
+
+                override fun clear() = Unit
+            }
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override fun restore(access: String) =
+                    ActiveSession("active", member, credentials.sessionId, expires, AccountRouting.Dashboard)
+
+                override suspend fun location(
+                    access: String,
+                    command: LocationCommand?,
+                ) = LocationResult("ok")
+            }
+        val sessions = EntrySessions(api, storage)
+        compose.setContent {
+            IbeseechTheme {
+                LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = api, sessions = sessions)
+            }
+        }
+        tapNative("permission_deny_button", "Don’t allow", "Don't allow")
+        compose.waitUntil(5_000) {
+            findNative("permission_deny_button", "Don’t allow", "Don't allow") == null
+        }
+        compose.waitForIdle()
+        assertFalse(hasDatingLocationPermission(context))
+        assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
+    }
+
+    @Test
+    fun onboardingLocationAcquiresAfterNativeApproximateOneTimeGrant() {
+        assertFalse(hasDatingLocationPermission(context))
+        val submitted = ConcurrentLinkedQueue<LocationCommand>()
+        val device =
+            object : ForegroundLocationDevice {
+                override fun permission() =
+                    when {
+                        hasPreciseDatingLocationPermission(context) -> LocationPermission.Precise
+                        hasDatingLocationPermission(context) -> LocationPermission.Approximate
+                        else -> LocationPermission.None
+                    }
+
+                override suspend fun acquire(startedAt: Long) = DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 70f, startedAt))
+
+                override fun movement() = emptyFlow<ForegroundFix>()
+            }
+        val coordinator =
+            LocationCoordinator(device, { command ->
+                if (command?.action == "submit") submitted.add(command)
+                LocationResult("ok", challenge = "synthetic-challenge")
+            }, clock = { 100L })
+        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
+        val editor =
+            DatingPreferenceEditor {
+                DatingPreferences(0, policy, emptyMap(), JsonObject(emptyMap()), false, null, false, false)
+            }
+        compose.setContent {
+            IbeseechTheme {
+                val permissions = rememberLocationPermissionActions(coordinator, requestOnEntry = true)
+                LaunchedEffect(coordinator) { coordinator.runForeground() }
+                LocationManagementScreen(coordinator, editor, onBack = {}, onNext = {}, onRecheck = {}, permissionActions = permissions)
+            }
+        }
+        tapNative("permission_location_accuracy_radio_coarse", "Approximate")
+        tapNative("permission_allow_one_time_button", "Only this time")
+        compose.waitUntil(5_000) { submitted.isNotEmpty() }
+        assertTrue(hasDatingLocationPermission(context))
+        assertFalse(hasPreciseDatingLocationPermission(context))
+        assertTrue("latitudeCell" in submitted.first().value)
+    }
+
+    private fun tapNative(
+        id: String,
+        vararg labels: String,
+    ) {
+        val end = SystemClock.elapsedRealtime() + 8_000
+        while (SystemClock.elapsedRealtime() < end) {
+            val node = findNative(id, *labels)
+            if (node != null && click(node)) return
+            Thread.sleep(100)
+        }
+        assertNotNull("Expected native Android permission control $id", findNative(id, *labels))
+        error("Could not click native Android permission control $id")
+    }
+
+    private fun click(node: AccessibilityNodeInfo): Boolean =
+        generateSequence(node) { it.parent }.take(4).any { it.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
+
+    private fun findNative(
+        id: String,
+        vararg labels: String,
+    ): AccessibilityNodeInfo? {
+        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
+        val nodes = ArrayDeque<AccessibilityNodeInfo>()
+        nodes.add(root)
+        while (nodes.isNotEmpty()) {
+            val node = nodes.removeFirst()
+            val native = node.packageName?.endsWith(".permissioncontroller") == true
+            if (native && (node.viewIdResourceName?.endsWith("/$id") == true || labels.any { it == node.text?.toString() })) return node
+            repeat(node.childCount) { index -> node.getChild(index)?.let(nodes::addLast) }
+        }
+        return null
+    }
+}

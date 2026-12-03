@@ -212,6 +212,11 @@ internal fun LoginPreview(
             isOnboardingBiographyField(onboarding.field?.key) -> OnboardingSection.Biography
             else -> OnboardingSection.About
         }
+    val locationPermissions =
+        rememberLocationPermissionActions(
+            location.takeIf { step == LoginStep.Verified && (dashboardReady || routing == AccountRouting.Onboarding) },
+            requestOnEntry = dashboardReady || activeSection == OnboardingSection.Location,
+        )
     LaunchedEffect(onboardingSections, accountId, activeSection, dashboardReady) {
         val owner = accountId ?: return@LaunchedEffect
         if (dashboardReady) {
@@ -573,6 +578,7 @@ internal fun LoginPreview(
                         onNext = home.takeUnless { dashboardReady },
                         onRemotePlaces = { remoteSettingsOpen = true }.takeIf { dashboardReady },
                         onRecheck = recheck,
+                        permissionActions = locationPermissions,
                     )
                 }
             }
@@ -620,6 +626,7 @@ internal fun LoginPreview(
                     showProfileMedia = profileMedia != null
                 },
                 onRecheck = recheck,
+                permissionActions = locationPermissions,
             )
         } else if ((showDatingPreferences || nextPreferences) && datingPreferences != null) {
             DatingPreferencesScreen(

@@ -123,6 +123,45 @@ class LocationCoordinatorTest {
         }
 
     @Test
+    fun independentDevicesAcquireAfterNativeGrantAndSettingsResumeWithoutCooldown() =
+        runBlocking {
+            val phone = Device().apply { allowed = LocationPermission.None }
+            val tablet = Device().apply { allowed = LocationPermission.Approximate }
+            val requests = mutableListOf<LocationCommand?>()
+            val policy = fresh.copy(policy = fresh.policy.copy(coldLaunch = false))
+            val phoneCoordinator =
+                LocationCoordinator(phone, { command ->
+                    requests.add(command)
+                    LocationResult("ok", policy, challenge = proof)
+                }, clock = { 100L }, now = { now }, retryWait = { 0 })
+            val tabletCoordinator =
+                LocationCoordinator(tablet, { LocationResult("ok", policy, challenge = proof) }, clock = { 100L }, now = { now })
+            var phoneActive = launch { phoneCoordinator.runForeground() }
+            val tabletActive = launch { tabletCoordinator.runForeground() }
+            waitFor { phoneCoordinator.snapshot != null && tabletCoordinator.snapshot != null && !phoneCoordinator.busy }
+            assertFalse(phoneCoordinator.usable)
+            assertTrue(tabletCoordinator.usable)
+            assertFalse(requests.any { it?.action == "challenge" })
+
+            phone.allowed = LocationPermission.Approximate
+            phoneCoordinator.recheckPermission()
+            waitFor { requests.count { it?.action == "submit" } == 1 && !phoneCoordinator.busy }
+
+            phoneCoordinator.refresh()
+            waitFor { requests.count { it?.action == "submit" } == 2 && !phoneCoordinator.busy }
+
+            phoneActive.cancelAndJoin()
+            phone.allowed = LocationPermission.Precise
+            phoneActive = launch { phoneCoordinator.runForeground() }
+            waitFor { requests.count { it?.action == "submit" } == 3 && !phoneCoordinator.busy }
+            assertTrue("latitudeE5" in requests.last()!!.value)
+            assertEquals(LocationPermission.Approximate, tabletCoordinator.permission)
+            assertTrue(tabletCoordinator.usable)
+            phoneActive.cancelAndJoin()
+            tabletActive.cancelAndJoin()
+        }
+
+    @Test
     fun failedColdLaunchSpendsNoChallengeAndRecoversOnOneEarlyFollowUp() =
         runBlocking {
             var elapsed = 100L

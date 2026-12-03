@@ -1,12 +1,8 @@
 package com.ibeseech.app.feature.entry
 
-import android.Manifest
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -86,6 +82,7 @@ internal fun LocationManagementScreen(
     onNext: (() -> Unit)? = null,
     onRemotePlaces: (() -> Unit)? = null,
     onRecheck: () -> Unit,
+    permissionActions: LocationPermissionActions? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -100,7 +97,6 @@ internal fun LocationManagementScreen(
     val changeReady = snapshot != null && !coordinator.busy
     val radius = preferences.snapshot
     val canContinue = coordinator.usable && !coordinator.busy && !preferences.busy && preferences.failure == null
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { coordinator.refresh() }
 
     LaunchedEffect(coordinator, preferences) {
         if (coordinator.snapshot == null) coordinator.sync()
@@ -143,26 +139,33 @@ internal fun LocationManagementScreen(
             )
             val currentPermission = coordinator.permission
             val enabled = !coordinator.busy && coordinator.retrySeconds == null
-            if (currentPermission == LocationPermission.None) {
-                FoundationTextButton(stringResource(R.string.dating_location_device), {
-                    permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                }, Modifier.testTag("location-allow"), enabled = enabled)
-                FoundationTextButton(stringResource(R.string.dating_location_open_settings), {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+            if (currentPermission == LocationPermission.None && permissionActions != null) {
+                if (permissionActions.settingsRequired) {
+                    Text(stringResource(R.string.onboarding_device_location_permission))
+                    FoundationTextButton(
+                        stringResource(R.string.dating_location_open_settings),
+                        permissionActions.openSettings,
+                        Modifier.testTag("location-open-settings"),
                     )
-                })
-            } else {
+                } else {
+                    FoundationTextButton(
+                        stringResource(R.string.dating_location_device),
+                        { permissionActions.request(false) },
+                        Modifier.testTag("location-allow"),
+                    )
+                }
+            } else if (currentPermission != LocationPermission.None) {
                 FoundationTextButton(
                     stringResource(R.string.dating_location_refresh),
                     coordinator::refresh,
                     Modifier.testTag("location-refresh"),
                     enabled = enabled,
                 )
-                if (currentPermission == LocationPermission.Approximate) {
+                if (currentPermission == LocationPermission.Approximate && permissionActions != null) {
                     FoundationTextButton(stringResource(R.string.dating_location_precise_action), {
-                        permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    }, enabled = enabled)
+                        permissionActions.request(true)
+                    })
+                    FoundationTextButton(stringResource(R.string.dating_location_open_settings), permissionActions.openSettings)
                 }
             }
             coordinator.issue?.let { issue ->

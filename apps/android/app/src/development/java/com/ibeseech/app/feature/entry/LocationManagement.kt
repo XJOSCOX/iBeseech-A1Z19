@@ -221,6 +221,8 @@ internal class LocationCoordinator(
     private var movement: Job? = null
     private var receiver: Channel<LocationCommand?>? = null
     private var coldPending = true
+    private var permissionChecked = false
+    private val permissionRechecks = Channel<Unit>(Channel.CONFLATED)
     private var manualRefreshPending = false
     private var acceptedFix: ForegroundFix? = null
     private var readAt = 0L
@@ -251,6 +253,10 @@ internal class LocationCoordinator(
         if (busy) return
         val events = receiver
         if (events == null) manualRefreshPending = true else events.trySend(null)
+    }
+
+    fun recheckPermission() {
+        permissionRechecks.trySend(Unit)
     }
 
     fun sync() {
@@ -295,8 +301,11 @@ internal class LocationCoordinator(
             val events = Channel<LocationCommand?>(1)
             receiver = events
             try {
+                val priorPermission = permission.takeIf { permissionChecked }
                 checkPermission()
+                permissionChecked = true
                 request(null)
+                checkPermission()
                 val current = snapshot?.current
                 if (current?.state != LocationQuality.Unavailable && !compatible(current) && current?.precision != null) {
                     permissionClearPending = true
@@ -314,7 +323,8 @@ internal class LocationCoordinator(
                 } else if (shouldRefresh()) {
                     events.trySend(null)
                 }
-                if (permissionClearPending || manualRefreshPending) events.trySend(null)
+                val resumedWithPermissionChange = priorPermission != null && priorPermission != permission
+                if (resumedWithPermissionChange || permissionClearPending || manualRefreshPending) events.trySend(null)
                 manualRefreshPending = false
                 val scope = this
 
@@ -329,6 +339,7 @@ internal class LocationCoordinator(
                 }
                 watchMovement(scope, events)
                 launch { device.permissionChanges().collect { permissionChanged() } }
+                launch { for (signal in permissionRechecks) permissionChanged() }
                 launch {
                     while (true) {
                         delay(1_000)
