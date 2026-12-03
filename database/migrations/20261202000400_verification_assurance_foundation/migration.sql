@@ -39,6 +39,15 @@ CREATE TABLE ibeseech.verification_trusted_issuers (
   active boolean NOT NULL DEFAULT true,
   UNIQUE (environment,id,level)
 );
+-- Specialize an existing authorization case rather than accepting a caller-supplied level.
+CREATE TABLE ibeseech.verification_cases (
+  environment text NOT NULL,
+  resource_id uuid NOT NULL,
+  level text NOT NULL CHECK (level IN ('photo','identity')),
+  requires_independent_review boolean NOT NULL,
+  PRIMARY KEY (environment,resource_id),
+  FOREIGN KEY (environment,resource_id) REFERENCES ibeseech.authorization_resources(environment,id)
+);
 CREATE TABLE ibeseech.verification_decision_requests (
   environment text NOT NULL CHECK (environment IN ('local','development','staging','production')),
   request_id uuid NOT NULL,
@@ -51,7 +60,7 @@ DO $access$
 DECLARE relation text;
 BEGIN
   FOREACH relation IN ARRAY ARRAY['verification_validity_options','verification_policy_versions',
-    'verification_trusted_issuers','verification_decision_requests'] LOOP
+    'verification_trusted_issuers','verification_cases','verification_decision_requests'] LOOP
     EXECUTE format('ALTER TABLE ibeseech.%I ENABLE ROW LEVEL SECURITY',relation);
     EXECUTE format('ALTER TABLE ibeseech.%I FORCE ROW LEVEL SECURITY',relation);
     EXECUTE format('REVOKE ALL ON ibeseech.%I FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime',relation);
@@ -78,7 +87,10 @@ ALTER TABLE ibeseech.discovery_verification_evidence
   ADD COLUMN reinstated_at timestamptz,
   ADD COLUMN invalidated_at timestamptz,
   ADD COLUMN decision_version integer,
-  ADD COLUMN revoked_by uuid REFERENCES ibeseech.authorization_staff(id),
+  ADD COLUMN revoked_by uuid,
+  ADD COLUMN revocation_requires_independent_review boolean,
+  ADD CONSTRAINT verification_revoker_fk FOREIGN KEY (environment,revoked_by)
+    REFERENCES ibeseech.authorization_staff(environment,id),
   ADD CONSTRAINT verification_issuer_kind CHECK (issuer IN ('development_attestation','p12','validated_assurance')),
   ADD CONSTRAINT verification_trusted_issuer_fk FOREIGN KEY (environment,trusted_issuer_id,level)
     REFERENCES ibeseech.verification_trusted_issuers(environment,id,level),
@@ -94,9 +106,10 @@ ALTER TABLE ibeseech.discovery_verification_evidence
       AND (superseded_at IS NULL OR (isfinite(superseded_at) AND superseded_at>=issued_at))
       AND (reinstated_at IS NULL OR (isfinite(reinstated_at) AND revoked_at IS NOT NULL AND reinstated_at>=revoked_at))
       AND (invalidated_at IS NULL OR (isfinite(invalidated_at) AND revoked_at IS NOT NULL AND revoked_at=invalidated_at AND reinstated_at IS NULL))
-      AND (revoked_by IS NULL)=(revoked_at IS NULL))
+      AND (revoked_by IS NULL)=(revoked_at IS NULL)
+      AND (revocation_requires_independent_review IS NULL)=(revoked_at IS NULL))
     OR (issuer<>'validated_assurance' AND num_nonnulls(trusted_issuer_id,receipt_digest,verified_at,document_expires_at,
-      source_expires_at,policy_revision,predecessor_id,superseded_at,reinstated_at,invalidated_at,decision_version,revoked_by)=0)
+      source_expires_at,policy_revision,predecessor_id,superseded_at,reinstated_at,invalidated_at,decision_version,revoked_by,revocation_requires_independent_review)=0)
   );
 
 CREATE UNIQUE INDEX verification_current_proof_idx
@@ -162,6 +175,22 @@ RETURNS jsonb LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
   FROM ibeseech.verification_decision_requests r WHERE r.environment=env AND r.request_id=request
 $$;
 
+-- The admission policy binds the database. Admission operations bind each account
+-- to its completed registration attempt. Only the retired Local-only admission
+-- command could create an admission operation without a registration attempt.
+CREATE FUNCTION ibeseech.verification_account_in_environment(env text, member_id uuid)
+RETURNS boolean LANGUAGE sql STABLE STRICT SET search_path=pg_catalog,pg_temp AS $$
+  SELECT EXISTS (
+    SELECT FROM ibeseech.accounts a
+    JOIN ibeseech.admission_policy p ON p.id AND p.environment=env
+    JOIN ibeseech.admission_operations o ON o.account_id=a.id
+    LEFT JOIN ibeseech.registration_attempts r ON r.id=o.id
+    WHERE a.id=member_id
+      AND ((r.id IS NOT NULL AND r.environment=env AND r.state='complete' AND o.provisioning=r.id)
+        OR (r.id IS NULL AND env='local'))
+  )
+$$;
+
 -- Receipts reach this owner-only boundary only after trusted provider validation in P12.
 CREATE FUNCTION ibeseech.verification_record_approval(
   env text, member_id uuid, issuer_id uuid, proof_level text, proof_digest bytea,
@@ -191,6 +220,7 @@ BEGIN
   PERFORM ibeseech.authorization_lock(env);
   IF NOT EXISTS (SELECT FROM ibeseech.verification_trusted_issuers i
       WHERE i.environment=env AND i.id=issuer_id AND i.level=proof_level AND i.active)
+    OR NOT ibeseech.verification_account_in_environment(env,member_id)
     OR NOT EXISTS (SELECT FROM ibeseech.accounts a WHERE a.id=member_id AND a.lifecycle='ACTIVE')
   THEN RETURN '{"outcome":"denied"}'; END IF;
 
@@ -244,8 +274,10 @@ DECLARE
 BEGIN
   live:=ibeseech.staff_live_session(env,session_digest);
   actor:=ibeseech.authorization_actor(env,live.context_id);
-  SELECT * INTO case_row FROM ibeseech.authorization_resources
-    WHERE id=case_id AND environment=env AND scope_kind='case' AND owner_account_id IS NOT NULL;
+  SELECT r.* INTO case_row FROM ibeseech.authorization_resources r
+    JOIN ibeseech.verification_cases c ON c.environment=r.environment AND c.resource_id=r.id
+    WHERE r.id=case_id AND r.environment=env AND r.scope_kind='case' AND r.scope_id=r.id
+      AND r.owner_account_id IS NOT NULL;
   IF actor.id IS NULL OR case_row.id IS NULL OR actor.id=case_row.owner_account_id
     OR actor.primary_role NOT IN ('founder','administrator','reviewer')
     OR NOT coalesce(ibeseech.authorization_recent(env,live.context_id),false)
@@ -270,6 +302,8 @@ DECLARE
   actor uuid;
   reviewer uuid;
   case_row ibeseech.authorization_resources;
+  case_scope ibeseech.verification_cases;
+  needs_independent_review boolean;
   proof ibeseech.discovery_verification_evidence;
   effect_at timestamptz;
   request_hash bytea;
@@ -281,17 +315,29 @@ BEGIN
          OR (action='reinstate' AND reason='review_decision'),false)
   THEN RETURN '{"outcome":"invalid"}'; END IF;
   PERFORM ibeseech.authorization_lock(env);
+  SELECT * INTO case_scope FROM ibeseech.verification_cases
+    WHERE resource_id=case_id AND environment=env FOR SHARE;
+  SELECT * INTO case_row FROM ibeseech.authorization_resources
+    WHERE id=case_id AND environment=env FOR SHARE;
   actor:=ibeseech.verification_staff_authority(env,session_digest,case_id,'verification.assurance.'||action,false);
-  IF actor IS NULL THEN RETURN '{"outcome":"denied"}'; END IF;
-  SELECT * INTO case_row FROM ibeseech.authorization_resources WHERE id=case_id AND environment=env;
-  IF case_row.independent_reviewer_id IS NOT NULL THEN
-    reviewer:=ibeseech.verification_staff_authority(env,reviewer_digest,case_id,'verification.assurance.approve',true);
-    IF reviewer IS NULL OR reviewer=actor THEN RETURN '{"outcome":"denied"}'; END IF;
-  END IF;
+  IF actor IS NULL OR NOT coalesce(ibeseech.verification_account_in_environment(env,case_row.owner_account_id),false)
+  THEN RETURN '{"outcome":"denied"}'; END IF;
+
   SELECT * INTO proof FROM ibeseech.discovery_verification_evidence
     WHERE id=evidence_id AND account_id=case_row.owner_account_id AND environment=env
-      AND issuer='validated_assurance' FOR UPDATE;
+      AND level=case_scope.level AND issuer='validated_assurance' FOR UPDATE;
   IF proof.id IS NULL THEN RETURN '{"outcome":"denied"}'; END IF;
+
+  -- A missing assignment cannot downgrade an independent case. Keep the original
+  -- revocation requirement even if reinstatement is routed through another case.
+  needs_independent_review:=case_scope.requires_independent_review OR case_row.independent_reviewer_id IS NOT NULL
+    OR (action='reinstate' AND (coalesce(proof.revocation_requires_independent_review,false)
+      OR actor IS NOT DISTINCT FROM proof.revoked_by));
+  IF needs_independent_review THEN
+    reviewer:=ibeseech.verification_staff_authority(env,reviewer_digest,case_id,'verification.assurance.approve',true);
+    IF reviewer IS NULL OR reviewer=actor OR (action='reinstate' AND reviewer=proof.revoked_by)
+    THEN RETURN '{"outcome":"denied"}'; END IF;
+  END IF;
 
   request_hash:=sha256(convert_to(jsonb_build_array(action,actor,reviewer,case_id,evidence_id,expected_version,reason)::text,'UTF8'));
   result:=ibeseech.verification_replay(env,request,request_hash);
@@ -301,7 +347,6 @@ BEGIN
     OR proof.invalidated_at IS NOT NULL OR proof.expires_at<=effect_at
     OR (action='revoke' AND proof.revoked_at IS NOT NULL AND proof.reinstated_at IS NULL)
     OR (action='reinstate' AND (proof.revoked_at IS NULL OR proof.reinstated_at IS NOT NULL
-      OR (reviewer IS NOT NULL AND reviewer=proof.revoked_by)
       OR NOT EXISTS (SELECT FROM ibeseech.verification_trusted_issuers i
         WHERE i.environment=env AND i.id=proof.trusted_issuer_id AND i.active)))
   THEN RETURN '{"outcome":"conflict"}'; END IF;
@@ -309,7 +354,8 @@ BEGIN
   IF action='revoke' THEN
     UPDATE ibeseech.discovery_verification_evidence SET revoked_at=effect_at,reinstated_at=NULL,
       invalidated_at=CASE WHEN reason='invalid_evidence' THEN effect_at END,
-      revoked_by=actor,decision_version=expected_version+1 WHERE id=evidence_id;
+      revoked_by=actor,revocation_requires_independent_review=needs_independent_review,
+      decision_version=expected_version+1 WHERE id=evidence_id;
   ELSE
     UPDATE ibeseech.discovery_verification_evidence SET reinstated_at=effect_at,
       decision_version=expected_version+1 WHERE id=evidence_id;

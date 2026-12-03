@@ -44,6 +44,9 @@ export async function verifyAssuranceFoundation({
     'accounts',
     'provider_identities',
     'account_sessions',
+    'admission_policy',
+    'admission_operations',
+    'registration_attempts',
     'member_profiles',
     'onboarding_drafts',
     'profile_media',
@@ -90,10 +93,10 @@ export async function verifyAssuranceFoundation({
       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname='ibeseech' AND (c.relname='discovery_verification_evidence'
         OR c.relname IN ('verification_validity_options','verification_policy_versions',
-          'verification_trusted_issuers','verification_decision_requests'));`,
+          'verification_trusted_issuers','verification_cases','verification_decision_requests'));`,
         database,
       ),
-      '5|5',
+      '6|6',
     );
     for (const role of ['ibeseech_runtime', 'ibeseech_staff_runtime']) {
       assert.equal(
@@ -109,6 +112,7 @@ export async function verifyAssuranceFoundation({
         'discovery_verification_evidence',
         'verification_policy_versions',
         'verification_trusted_issuers',
+        'verification_cases',
         'verification_decision_requests',
         'verification_validity_options',
       ]) {
@@ -137,7 +141,26 @@ export async function verifyAssuranceFoundation({
   const photoIssuer = randomUUID();
   const idIssuer = randomUUID();
   const foreignIssuer = randomUUID();
-  owner(`INSERT INTO ibeseech.accounts(id) VALUES ('${member}'),('${other}');
+  const foreignMember = randomUUID();
+  const pendingMember = randomUUID();
+  const bareMember = randomUUID();
+  const legacyMember = randomUUID();
+  owner(`INSERT INTO ibeseech.accounts(id) VALUES
+      ('${member}'),('${other}'),('${foreignMember}'),('${pendingMember}'),('${bareMember}'),('${legacyMember}');
+    WITH attempts AS (
+      SELECT gen_random_uuid() AS id, * FROM (VALUES
+        ('${member}'::uuid,'local','complete'), ('${other}','local','complete'),
+        ('${foreignMember}','development','complete'), ('${pendingMember}','local','pending')
+      ) fixture(account_id,environment,state)
+    ), recorded AS (
+      INSERT INTO ibeseech.registration_attempts(id,binding,environment,state,reserved_until,finished_at)
+      SELECT id,'v1.'||repeat('a',64),environment,state,now()+interval '1 hour',
+        CASE WHEN state='complete' THEN now() END FROM attempts
+    )
+    INSERT INTO ibeseech.admission_operations(id,account_id,provisioning)
+      SELECT id,account_id,id FROM attempts;
+    INSERT INTO ibeseech.admission_operations(id,account_id,provisioning) VALUES
+      (gen_random_uuid(),'${legacyMember}',gen_random_uuid());
     INSERT INTO ibeseech.verification_trusted_issuers(id,environment,level) VALUES
       ('${photoIssuer}','local','photo'), ('${idIssuer}','local','identity'), ('${foreignIssuer}','development','photo');
     INSERT INTO ibeseech.discovery_verification_evidence(account_id,environment,level,issuer,expires_at)
@@ -178,6 +201,26 @@ export async function verifyAssuranceFoundation({
   const decide = (options) => JSON.parse(owner(call(options)));
   assert.equal(decide({ issuer: foreignIssuer }).outcome, 'denied');
   assert.equal(decide({ env: 'production' }).outcome, 'denied');
+  // The issuer matches the requested environment in each of these denials.
+  assert.equal(
+    decide({ env: 'development', issuer: foreignIssuer }).outcome,
+    'denied',
+  );
+  assert.equal(decide({ account: foreignMember }).outcome, 'denied');
+  assert.equal(decide({ account: pendingMember }).outcome, 'denied');
+  assert.equal(decide({ account: bareMember }).outcome, 'denied');
+  const withDevelopmentPolicy = (options) =>
+    JSON.parse(
+      owner(`BEGIN; UPDATE ibeseech.admission_policy SET environment='development';
+      ${call({ ...options, env: 'development', issuer: foreignIssuer })} ROLLBACK;`),
+    );
+  assert.equal(withDevelopmentPolicy({ account: member }).outcome, 'denied');
+  assert.equal(
+    withDevelopmentPolicy({ account: legacyMember }).outcome,
+    'denied',
+  );
+  assert.equal(withDevelopmentPolicy({ account: foreignMember }).outcome, 'ok');
+  assert.equal(decide({ account: legacyMember, digest: 'f' }).outcome, 'ok');
   assert.equal(decide({ issuer: idIssuer }).outcome, 'denied');
   assert.equal(
     decide({ level: 'identity', issuer: idIssuer }).outcome,
@@ -252,7 +295,10 @@ export async function verifyAssuranceFoundation({
   const nobody = randomUUID();
   const memberCase = randomUUID();
   const otherCase = randomUUID();
-  const scope = randomUUID();
+  const identityCase = randomUUID();
+  const ordinaryPhotoCase = randomUUID();
+  const genericCase = randomUUID();
+  const aliasedCase = randomUUID();
   const sessions = ['1', '2', '3'].map((digit) => digit.repeat(64));
   owner(`SET ibeseech.staff_policy='{"mode":"closed","limits":{"total":3,"founder":1,"administrator":1,"moderator":0,"reviewer":1}}';
     INSERT INTO ibeseech.authorization_staff(id,environment,primary_role,active) VALUES
@@ -268,11 +314,21 @@ export async function verifyAssuranceFoundation({
       SELECT id,CASE staff_id WHEN '${founder}' THEN '${sessions[0]}' WHEN '${reviewer}' THEN '${sessions[1]}'
         ELSE '${sessions[2]}' END,'local',staff_id,now(),900 FROM contexts;
     INSERT INTO ibeseech.authorization_resources(id,environment,scope_kind,scope_id,owner_account_id)
-      VALUES ('${memberCase}','local','case','${scope}','${member}'),
-        ('${otherCase}','local','case',gen_random_uuid(),'${other}');
+      VALUES ('${memberCase}','local','case','${memberCase}','${member}'),
+        ('${otherCase}','local','case','${otherCase}','${other}'),
+        ('${identityCase}','local','case','${identityCase}','${member}'),
+        ('${ordinaryPhotoCase}','local','case','${ordinaryPhotoCase}','${member}'),
+        ('${genericCase}','local','case','${genericCase}','${member}'),
+        ('${aliasedCase}','local','case','${memberCase}','${member}');
+    INSERT INTO ibeseech.verification_cases(environment,resource_id,level,requires_independent_review)
+      VALUES ('local','${memberCase}','photo',true), ('local','${otherCase}','photo',false),
+        ('local','${identityCase}','identity',false), ('local','${ordinaryPhotoCase}','photo',false),
+        ('local','${aliasedCase}','photo',false);
     INSERT INTO ibeseech.authorization_grants(environment,staff_id,capability_id,scope_kind,scope_id,granted_by)
-      VALUES ('local','${reviewer}','verification.assurance.reinstate','case','${scope}','${founder}'),
-        ('local','${reviewer}','verification.assurance.approve','case','${scope}','${founder}');`);
+      VALUES ('local','${reviewer}','verification.assurance.reinstate','case','${memberCase}','${founder}'),
+        ('local','${reviewer}','verification.assurance.approve','case','${memberCase}','${founder}'),
+        ('local','${reviewer}','verification.assurance.reinstate','case','${ordinaryPhotoCase}','${founder}'),
+        ('local','${reviewer}','verification.assurance.reinstate','case','${identityCase}','${founder}');`);
   assert.equal(
     owner(`SELECT (ibeseech.staff_live_session('local','${sessions[0]}')).staff_id,
     (ibeseech.staff_live_session('local','${sessions[1]}')).staff_id;`),
@@ -299,6 +355,20 @@ export async function verifyAssuranceFoundation({
     `UPDATE ibeseech.authorization_contexts SET authenticated_at=now() WHERE staff_id='${founder}';`,
   );
   assert.equal(change({ caseId: otherCase }).outcome, 'denied');
+  assert.equal(change({ caseId: identityCase }).outcome, 'denied');
+  assert.equal(
+    change({ id: identity.id, reviewer: sessions[1] }).outcome,
+    'denied',
+  );
+  assert.equal(change({ caseId: genericCase }).outcome, 'denied');
+  assert.equal(change({ caseId: aliasedCase }).outcome, 'denied');
+  owner(
+    `UPDATE ibeseech.authorization_resources SET assigned_staff_id='${reviewer}' WHERE id='${memberCase}';`,
+  );
+  assert.equal(change({ reviewer: sessions[1] }).outcome, 'denied');
+  owner(
+    `UPDATE ibeseech.authorization_resources SET assigned_staff_id=NULL WHERE id='${memberCase}';`,
+  );
   owner(
     `INSERT INTO ibeseech.authorization_conflicts VALUES ('local','${memberCase}','${founder}');`,
   );
@@ -359,7 +429,50 @@ export async function verifyAssuranceFoundation({
     version: 2,
   };
   assert.equal(change({ ...restore, session: sessions[2] }).outcome, 'denied');
-  assert.equal(change({ ...restore, session: sessions[1] }).outcome, 'ok');
+  assert.equal(change(restore).outcome, 'denied');
+  assert.equal(change({ ...restore, session: sessions[1] }).outcome, 'denied');
+  assert.equal(
+    change({ ...restore, caseId: ordinaryPhotoCase }).outcome,
+    'denied',
+  );
+  assert.equal(
+    change({ ...restore, caseId: ordinaryPhotoCase, session: sessions[1] })
+      .outcome,
+    'denied',
+  );
+  owner(
+    `UPDATE ibeseech.authorization_resources SET independent_reviewer_id='${founder}' WHERE id='${memberCase}';`,
+  );
+  assert.equal(
+    change({ ...restore, session: sessions[1], reviewer: sessions[0] }).outcome,
+    'denied',
+  );
+  owner(
+    `UPDATE ibeseech.authorization_resources SET independent_reviewer_id='${reviewer}' WHERE id='${memberCase}';`,
+  );
+  assert.equal(
+    change({ ...restore, session: sessions[1], reviewer: sessions[1] }).outcome,
+    'denied',
+  );
+  owner(
+    `INSERT INTO ibeseech.authorization_conflicts VALUES ('local','${otherCase}','${reviewer}');`,
+  );
+  // A conflict on the affected subject also applies when recorded on another case.
+  owner(
+    `UPDATE ibeseech.authorization_resources SET owner_account_id='${member}' WHERE id='${otherCase}';`,
+  );
+  assert.equal(change({ ...restore, reviewer: sessions[1] }).outcome, 'denied');
+  owner(
+    `DELETE FROM ibeseech.authorization_conflicts WHERE resource_id='${otherCase}';`,
+  );
+  assert.equal(
+    owner(
+      `SELECT count(*) FROM ibeseech.authorization_audit WHERE operation='verification.reinstate';`,
+    ),
+    '0',
+  );
+  assert.equal(assurance().level, 0);
+  assert.equal(change({ ...restore, reviewer: sessions[1] }).outcome, 'ok');
   assert.equal(assurance().level, 2);
 
   const renewalOptions = {
@@ -386,7 +499,8 @@ export async function verifyAssuranceFoundation({
     identity.id,
   );
   assert.equal(
-    change({ id: renewed.id, reason: 'invalid_evidence' }).outcome,
+    change({ caseId: identityCase, id: renewed.id, reason: 'invalid_evidence' })
+      .outcome,
     'ok',
   );
   assert.deepEqual(assurance(), {
@@ -395,7 +509,12 @@ export async function verifyAssuranceFoundation({
     identityVerified: false,
   });
   assert.equal(
-    change({ ...restore, id: renewed.id, session: sessions[1] }).outcome,
+    change({
+      ...restore,
+      caseId: identityCase,
+      id: renewed.id,
+      session: sessions[1],
+    }).outcome,
     'conflict',
   );
 
