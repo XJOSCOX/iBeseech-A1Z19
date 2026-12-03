@@ -84,3 +84,7 @@ Only in an authorized change window, use the service's Environment page and choo
 The profile was checked locally using documented dotenv syntax and the centralized configuration parser with simulated Render-supplied inputs. The check did not open a Render dashboard or upload configuration. [T007 validation](Tasks/Completed/P4-T007.md#dedicated-render-environment)
 
 The new diagnostic profile fields stay disabled or blank by default. Transfer the dedicated operator key only for an approved diagnostic window and remove it from Render afterward. Both ingress values stay blank until the live matrix passes. [Operational diagnostic configuration](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md#diagnostic-contract)
+
+## D293 Development capacity activation
+
+D293 authorizes twenty total members through `LIMIT_USER=20` on the existing Build 12 artifact. The private Render profile is synchronized. The owner applies the single variable through the service Environment page using **Save and deploy** to reuse the existing build. Keep Auto-Deploy off and the approval SHA fixed. The Founder view reads the effective maximum from the hosted API. Revision 0 and operational maximum 10,000 require no update. [Exact steps and post-activation checks](Tasks/In%20Progress/P8.2-T001.md#d293-approved-registration-and-capacity-activation)
