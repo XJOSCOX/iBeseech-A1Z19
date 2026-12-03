@@ -706,7 +706,7 @@ internal fun DiscoveryScreen(
         DiscoverySettingsDrawer(open = settingsOpen, onDismiss = ::closeSettings) {
             DiscoverySettings(
                 filters = availableFilters,
-                heightFilterTiers = enabledFilters.firstOrNull { it.filterId == "height" }?.allowedTiers.orEmpty(),
+                enabledFilters = enabledFilters,
                 draft = filterDraft,
                 distanceBands =
                     capabilities

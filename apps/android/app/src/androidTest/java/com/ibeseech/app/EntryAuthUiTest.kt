@@ -10,6 +10,8 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,6 +28,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -39,6 +42,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -64,6 +68,7 @@ import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.Availability
 import com.ibeseech.app.feature.entry.DatingCity
+import com.ibeseech.app.feature.entry.DatingPreferenceEditor
 import com.ibeseech.app.feature.entry.DatingPreferenceMutation
 import com.ibeseech.app.feature.entry.DatingPreferencePolicy
 import com.ibeseech.app.feature.entry.DatingPreferences
@@ -75,9 +80,11 @@ import com.ibeseech.app.feature.entry.DiscoveryMedia
 import com.ibeseech.app.feature.entry.DiscoveryPage
 import com.ibeseech.app.feature.entry.DiscoveryPaging
 import com.ibeseech.app.feature.entry.DiscoveryPolicy
+import com.ibeseech.app.feature.entry.DiscoveryPreferenceDraft
 import com.ibeseech.app.feature.entry.DiscoveryProfile
 import com.ibeseech.app.feature.entry.DiscoveryProfileOrder
 import com.ibeseech.app.feature.entry.DiscoveryQuery
+import com.ibeseech.app.feature.entry.DiscoverySettings
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
 import com.ibeseech.app.feature.entry.LegalRequirement
@@ -85,6 +92,7 @@ import com.ibeseech.app.feature.entry.LegalRequirements
 import com.ibeseech.app.feature.entry.LoginPreview
 import com.ibeseech.app.feature.entry.MediaMutation
 import com.ibeseech.app.feature.entry.OnboardingDraft
+import com.ibeseech.app.feature.entry.OnboardingEditor
 import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
@@ -289,6 +297,7 @@ class EntryAuthUiTest {
                                     DiscoveryFilter("minimumPhotos", true, allTiers, "range", emptyList(), 1),
                                     DiscoveryFilter("hasBiography", true, allTiers, "selection", emptyList(), 1),
                                     DiscoveryFilter("height", true, paidTiers, "range", emptyList(), 1),
+                                    DiscoveryFilter("recentlyActive", true, paidTiers, "selection", emptyList(), 1),
                                     DiscoveryFilter("education", true, paidTiers, "selection", listOf("bachelor"), 1),
                                     DiscoveryFilter("interests", true, paidTiers, "selection", listOf("music"), 20),
                                 ),
@@ -1063,8 +1072,10 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-settings-filter-hasBiography").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-filter-height").assertDoesNotExist()
         compose.onNodeWithText("Height").assertExists()
-        compose.onNodeWithText("Available with Gold / Platinum").assertExists()
-        tap("discovery-settings-upgrade", scroll = true)
+        compose.onNodeWithTag("discovery-settings-upgrade-height").assertExists()
+        compose.onNodeWithText("Recently active").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("discovery-settings-filter-recentlyActive").assertDoesNotExist()
+        tap("discovery-settings-upgrade-recentlyActive", scroll = true)
         compose.onNodeWithText("Coming soon").assertExists()
         compose.onNodeWithText("Close").performClick()
         compose.onNodeWithText("Coming soon").assertDoesNotExist()
@@ -1074,7 +1085,10 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-settings-filter-education").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-filter-religion").assertExists()
         compose.onNodeWithTag("discovery-settings-filter-relationshipIntentions").assertExists()
-        tap("discovery-settings-filter-children", scroll = true)
+        compose
+            .onNode(hasScrollAction() and hasAnyAncestor(hasTestTag("discovery-settings")))
+            .performScrollToNode(hasTestTag("discovery-settings-filter-children"))
+        tap("discovery-settings-filter-children")
         compose.onNodeWithText("I have children").performScrollTo().performClick()
         tap("discovery-filter-done")
         tap("discovery-settings-apply")
@@ -1139,9 +1153,66 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("entry-continue-onboarding").assertDoesNotExist()
         tap("discovery-open-settings")
         tap("discovery-settings-deeper")
-        compose.onNodeWithTag("discovery-settings-upgrade").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-upgrade-height").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-upgrade-recentlyActive").assertDoesNotExist()
         tap("discovery-settings-filter-height", scroll = true)
         compose.onNodeWithTag("discovery-filter-sheet").assertExists()
+        tap("discovery-filter-done")
+        tap("discovery-settings-filter-recentlyActive", scroll = true)
+        compose.onNodeWithText("Yes").performScrollTo().performClick()
+        tap("discovery-filter-done")
+        tap("discovery-settings-apply")
+        compose.waitUntil(10_000) { discoveryFilters.get()["recentlyActive"] == JsonPrimitive(true) }
+    }
+
+    @Test
+    fun recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess() {
+        val paid = listOf("gold", "platinum")
+        val filters =
+            listOf(
+                DiscoveryFilter("height", true, paid, "range", emptyList(), 1),
+                DiscoveryFilter("recentlyActive", true, paid, "selection", emptyList(), 1),
+                DiscoveryFilter("children", true, listOf("free", "gold", "platinum"), "selection", listOf("have_children"), 1),
+            )
+        val tier = mutableStateOf("free")
+        val draft = mutableStateMapOf<String, JsonElement>()
+        val preferences =
+            DiscoveryPreferenceDraft(
+                OnboardingEditor { error("Unexpected load") },
+                DatingPreferenceEditor { error("Unexpected load") },
+            )
+        compose.setContent {
+            IbeseechTheme {
+                DiscoverySettings(
+                    filters = filters.filter { tier.value in it.allowedTiers },
+                    enabledFilters = filters,
+                    draft = draft,
+                    distanceBands = emptyList(),
+                    kilometres = false,
+                    profilePreferences = preferences,
+                    saving = false,
+                    saveFailed = false,
+                    onRetry = {},
+                    onBack = {},
+                    onApply = {},
+                    onClear = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("discovery-settings-deeper").performClick()
+        compose.onNodeWithTag("discovery-settings-filter-recentlyActive").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-upgrade-recentlyActive").performScrollTo().performClick()
+        compose.onNodeWithText("Coming soon").assertExists()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithTag("discovery-settings-filter-children").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle {
+            assertTrue(draft.isEmpty())
+            tier.value = "gold"
+        }
+        compose.onNodeWithTag("discovery-settings-upgrade-recentlyActive").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-recentlyActive").performScrollTo().performClick()
+        compose.onNodeWithText("Yes").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(JsonPrimitive(true), draft["recentlyActive"]) }
     }
 
     @Test

@@ -87,7 +87,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlin.math.roundToInt
 
 private val quickFilterIds = listOf("datingCategory", "age", "distance", "interests", "identityVerified", "languages")
-private val featuredDeeperFilterIds = listOf("height", "weight")
+private val featuredDeeperFilterIds = listOf("height", "weight", "recentlyActive")
 internal val discoveryFeedExcludedFilterIds = setOf("minimumPhotos", "hasBiography")
 private val discoveryAgeRange = 18f..120f
 
@@ -163,7 +163,7 @@ internal fun DiscoverySettingsDrawer(
 @Composable
 internal fun DiscoverySettings(
     filters: List<DiscoveryFilter>,
-    heightFilterTiers: List<String>,
+    enabledFilters: List<DiscoveryFilter>,
     draft: MutableMap<String, JsonElement>,
     distanceBands: List<Int>,
     kilometres: Boolean,
@@ -179,13 +179,14 @@ internal fun DiscoverySettings(
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     val scroll = key(deeper) { rememberScrollState() }
     val filtersById = filters.associateBy { it.filterId }
+    val enabledFiltersById = enabledFilters.associateBy { it.filterId }
     val sectionIds =
         if (deeper) {
             val additionalIds =
                 filters.map { it.filterId }.filterNot {
                     it in quickFilterIds || it in featuredDeeperFilterIds || it in discoveryFeedExcludedFilterIds
                 }
-            featuredDeeperFilterIds + additionalIds
+            featuredDeeperFilterIds.filter { it != "recentlyActive" || it in enabledFiltersById } + additionalIds
         } else {
             quickFilterIds.filter { it in discoveryProfilePreferenceIds || it in filtersById }
         }
@@ -230,97 +231,110 @@ internal fun DiscoverySettings(
             Text(stringResource(R.string.auth_unavailable), color = MaterialTheme.colorScheme.error)
             if (!saveFailed) FoundationTextButton(stringResource(R.string.auth_retry), onRetry, enabled = !profilePreferences.busy)
         }
-        sectionIds.forEach { id ->
-            if (id !in discoveryProfilePreferenceIds && id !in filtersById) {
-                val requiredTiers = if (id == "height") heightFilterTiers.mapNotNull(::discoveryPaidTierName) else emptyList()
-                val status =
-                    if (requiredTiers.isEmpty()) {
-                        stringResource(R.string.discovery_filter_unavailable)
-                    } else {
-                        stringResource(R.string.discovery_filter_available_with_tiers, requiredTiers.joinToString(" / "))
-                    }
-                DiscoveryUnavailableFilter(discoveryFilterLabel(id), status, showUpgrade = requiredTiers.isNotEmpty())
-                return@forEach
-            }
-            val current = if (id in discoveryProfilePreferenceIds) profilePreferences.value(id) else draft[id]
-            val rowTag = "discovery-settings-filter-$id"
-            Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                if (id == "age" || id == "distance") {
-                    val update: (JsonElement?) -> Unit = { value ->
-                        profilePreferences.edit(id, value)
-                    }
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .testTag(rowTag)
-                            .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
-                    ) {
-                        val policy = profilePreferences.policy
-                        if (policy == null) {
-                            Text(discoveryFilterLabel(id), style = MaterialTheme.typography.titleSmall)
-                        } else if (id == "age") {
-                            DiscoveryAgeRange(current, profilePreferences.canClearAge, !saving, update)
+        for (id in sectionIds) {
+            key(id) {
+                if (id !in discoveryProfilePreferenceIds && id !in filtersById) {
+                    val requiredTiers = enabledFiltersById[id]?.allowedTiers.orEmpty().mapNotNull(::discoveryPaidTierName)
+                    val status =
+                        if (requiredTiers.isEmpty()) {
+                            stringResource(R.string.discovery_filter_unavailable)
                         } else {
-                            val radii = (policy.minMiles..policy.maxMiles step policy.stepMiles).toList()
-                            DiscoveryDistanceRange(current, radii, profilePreferences.kilometres, !saving, update)
+                            stringResource(R.string.discovery_filter_available_with_tiers, requiredTiers.joinToString(" / "))
                         }
-                    }
-                    return@Surface
-                }
-                val selectedSummary = discoveryFilterSummary(id, current)
-                val interaction =
-                    if (id == "identityVerified") {
-                        Modifier
-                    } else {
-                        Modifier
-                            .testTag(rowTag)
-                            .semantics { stateDescription = selectedSummary }
-                            .clickable(
-                                enabled = !saving && (id != "datingCategory" || profilePreferences.categories.isNotEmpty()),
-                                role = Role.Button,
-                            ) { editing = id }
-                    }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .then(interaction)
-                        .heightIn(min = DesignTokens.touchTarget)
-                        .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
-                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (id == "identityVerified") {
-                        Icon(
-                            painterResource(R.drawable.discovery_verification_scalloped),
-                            contentDescription = null,
-                            modifier = Modifier.size(DiscoveryStyle.verificationBadgeSize).testTag("discovery-settings-verification-icon"),
-                            tint = LocalFeedbackColors.current.info,
-                        )
-                    }
-                    val label = discoveryFilterLabel(id)
-                    Column(Modifier.weight(1f)) {
-                        Text(label, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            selectedSummary,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (id == "identityVerified") {
-                        Switch(
-                            checked = current == JsonPrimitive(true),
-                            enabled = !saving,
-                            onCheckedChange = { checked ->
-                                if (checked) draft[id] = JsonPrimitive(true) else draft.remove(id)
-                            },
-                            modifier = Modifier.testTag(rowTag).semantics { contentDescription = label },
-                        )
-                    } else {
-                        Icon(
-                            painterResource(R.drawable.entry_chevron_end),
-                            null,
-                            Modifier.size(DesignTokens.iconSize),
-                        )
+                    DiscoveryUnavailableFilter(
+                        discoveryFilterLabel(id),
+                        status,
+                        upgradeTag = "discovery-settings-upgrade-$id".takeIf { requiredTiers.isNotEmpty() },
+                    )
+                } else {
+                    val current = if (id in discoveryProfilePreferenceIds) profilePreferences.value(id) else draft[id]
+                    val rowTag = "discovery-settings-filter-$id"
+                    Surface(
+                        Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        if (id == "age" || id == "distance") {
+                            val update: (JsonElement?) -> Unit = { value ->
+                                profilePreferences.edit(id, value)
+                            }
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .testTag(rowTag)
+                                    .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
+                            ) {
+                                val policy = profilePreferences.policy
+                                if (policy == null) {
+                                    Text(discoveryFilterLabel(id), style = MaterialTheme.typography.titleSmall)
+                                } else if (id == "age") {
+                                    DiscoveryAgeRange(current, profilePreferences.canClearAge, !saving, update)
+                                } else {
+                                    val radii = (policy.minMiles..policy.maxMiles step policy.stepMiles).toList()
+                                    DiscoveryDistanceRange(current, radii, profilePreferences.kilometres, !saving, update)
+                                }
+                            }
+                            return@Surface
+                        }
+                        val selectedSummary = discoveryFilterSummary(id, current)
+                        val interaction =
+                            if (id == "identityVerified") {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .testTag(rowTag)
+                                    .semantics { stateDescription = selectedSummary }
+                                    .clickable(
+                                        enabled = !saving && (id != "datingCategory" || profilePreferences.categories.isNotEmpty()),
+                                        role = Role.Button,
+                                    ) { editing = id }
+                            }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .then(interaction)
+                                .heightIn(min = DesignTokens.touchTarget)
+                                .padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact),
+                            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (id == "identityVerified") {
+                                Icon(
+                                    painterResource(R.drawable.discovery_verification_scalloped),
+                                    contentDescription = null,
+                                    modifier =
+                                        Modifier
+                                            .size(DiscoveryStyle.verificationBadgeSize)
+                                            .testTag("discovery-settings-verification-icon"),
+                                    tint = LocalFeedbackColors.current.info,
+                                )
+                            }
+                            val label = discoveryFilterLabel(id)
+                            Column(Modifier.weight(1f)) {
+                                Text(label, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    selectedSummary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (id == "identityVerified") {
+                                Switch(
+                                    checked = current == JsonPrimitive(true),
+                                    enabled = !saving,
+                                    onCheckedChange = { checked ->
+                                        if (checked) draft[id] = JsonPrimitive(true) else draft.remove(id)
+                                    },
+                                    modifier = Modifier.testTag(rowTag).semantics { contentDescription = label },
+                                )
+                            } else {
+                                Icon(
+                                    painterResource(R.drawable.entry_chevron_end),
+                                    null,
+                                    Modifier.size(DesignTokens.iconSize),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -352,7 +366,7 @@ internal fun DiscoverySettings(
 private fun DiscoveryUnavailableFilter(
     label: String,
     status: String = stringResource(R.string.discovery_filter_unavailable),
-    showUpgrade: Boolean = false,
+    upgradeTag: String? = null,
 ) {
     var upgradeOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact)) {
@@ -364,16 +378,16 @@ private fun DiscoveryUnavailableFilter(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (showUpgrade) {
+            if (upgradeTag != null) {
                 FoundationTextButton(
                     stringResource(R.string.discovery_filter_upgrade),
                     onClick = { upgradeOpen = true },
-                    modifier = Modifier.align(Alignment.CenterVertically).testTag("discovery-settings-upgrade"),
+                    modifier = Modifier.align(Alignment.CenterVertically).testTag(upgradeTag),
                 )
             }
         }
     }
-    if (showUpgrade && upgradeOpen) {
+    if (upgradeTag != null && upgradeOpen) {
         FoundationDialog(
             title = stringResource(R.string.discovery_filter_upgrade),
             detail = stringResource(R.string.nav_coming_soon),
