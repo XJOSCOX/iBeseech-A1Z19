@@ -22,6 +22,15 @@ export interface MediaStorage {
     seconds: number,
   ): Promise<SignedUpload>;
   readGrant(path: string, mime: string, seconds: number): Promise<string>;
+  readDerivative(
+    path: string,
+    range: string | undefined,
+    signal: AbortSignal,
+  ): Promise<{
+    stream: Readable;
+    bytes?: number;
+    contentRange?: string;
+  } | null>;
   fetchOriginal(
     path: string,
     bytes: number,
@@ -107,6 +116,32 @@ export class S3MediaStorage implements MediaStorage {
       }),
       { expiresIn: seconds },
     );
+  }
+
+  async readDerivative(
+    path: string,
+    range: string | undefined,
+    signal: AbortSignal,
+  ) {
+    try {
+      const result = await this.s3.send(
+        new GetObjectCommand({ Bucket: this.bucket, Key: path, Range: range }),
+        { abortSignal: signal },
+      );
+      if (!result.Body) return null;
+      return {
+        stream: result.Body as Readable,
+        bytes: result.ContentLength,
+        contentRange: result.ContentRange,
+      };
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        ['NotFound', 'NoSuchKey', 'InvalidRange'].includes(error.name)
+      )
+        return null;
+      throw error;
+    }
   }
 
   async fetchOriginal(path: string, bytes: number, signal: AbortSignal) {

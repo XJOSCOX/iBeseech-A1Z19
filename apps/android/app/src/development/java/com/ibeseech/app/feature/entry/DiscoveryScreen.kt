@@ -222,7 +222,14 @@ internal data class DiscoveryPhotoRequest(
 internal data class DiscoveryPhotoGrant(
     val url: String,
     val expiresInSeconds: Int,
+    @Transient val downloadAuthorization: DiscoveryDownloadAuthorization? = null,
 )
+
+internal class DiscoveryDownloadAuthorization(
+    private val access: String,
+) {
+    fun headers() = mapOf("Authorization" to "Bearer $access")
+}
 
 internal class DiscoveryFeedState {
     var capabilities by mutableStateOf<DiscoveryCapabilities?>(null)
@@ -298,6 +305,7 @@ internal fun DiscoveryScreen(
         val fresh = observedAt != null && SystemClock.elapsedRealtime() - observedAt < maxActivityAge
         mutableStateOf(selectedProfile?.activityStatus.takeIf { fresh })
     }
+    var currentProjection by remember(selectedProfile) { mutableStateOf(selectedProfile) }
     LaunchedEffect(lifecycle, sessions, sessionId, selectedProfile, selectedSlot) {
         if (selectedId == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -315,9 +323,20 @@ internal fun DiscoveryScreen(
                                     DiscoveryQuery(emptyMap(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
                                 )
                             }
-                        currentActivity = response.items.singleOrNull()?.activityStatus
-                    } catch (_: AuthException) {
-                        // The profile may still be visible while activity is unknown.
+                        val refreshed = response.items.singleOrNull()?.takeIf { it.id == selectedId }
+                        currentProjection = refreshed
+                        currentActivity = refreshed?.activityStatus
+                    } catch (failure: AuthException) {
+                        if (failure.reason in setOf(AuthFailure.Denied, AuthFailure.SessionEnded, AuthFailure.Conflict)) {
+                            currentProjection = null
+                        }
+                    }
+                    if (currentProjection == null) {
+                        feed.portraitPhotos.clear()
+                        page = page?.let { it.copy(items = it.items.filterNot { profile -> profile.id == selectedId }) }
+                        cardIndex = cardIndex.coerceAtMost((page?.items?.lastIndex ?: 0).coerceAtLeast(0))
+                        if (detail?.id == selectedId) detail = null
+                        return@repeatOnLifecycle
                     }
                     delay(maxActivityAge)
                 }
@@ -326,7 +345,7 @@ internal fun DiscoveryScreen(
             }
         }
     }
-    val shown = selectedProfile?.copy(activityStatus = currentActivity)
+    val shown = currentProjection?.copy(activityStatus = currentActivity)
 
     suspend fun refreshSaved() {
         try {
@@ -1181,7 +1200,7 @@ private fun DiscoveryProfileVideo(
             VideoView(context).apply {
                 setMediaController(MediaController(context))
                 setOnPreparedListener { start() }
-                setVideoURI(Uri.parse(authorized.url))
+                setVideoURI(Uri.parse(authorized.url), authorized.downloadAuthorization?.headers().orEmpty())
             }
         },
         modifier = Modifier.fillMaxWidth().heightIn(min = DiscoveryStyle.videoMinHeight, max = DiscoveryStyle.videoMaxHeight),

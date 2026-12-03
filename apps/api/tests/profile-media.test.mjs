@@ -125,6 +125,95 @@ test('private upload and preview keys use the authenticated member and preserve 
   ]);
 });
 
+test('Discovery media returns a local path and only streams a reauthorized derivative', async (t) => {
+  const viewer = {
+    accountId: '352be9a4-6f3f-4f28-afaf-57370cbec693',
+    id: '4cd3d658-b5ef-4ccf-9ed9-570ad6887a59',
+    accessDigest: 'fixture',
+    environment: 'development',
+  };
+  const subject = '0ecbd114-a9e8-453e-a23b-f70f4c208b94';
+  const id = 'efecfa22-a8c0-4f12-a73c-ef5216faae99';
+  const attemptId = '998b0cd4-4a77-43af-8884-21a7a780f68e';
+  const lease = '10c8ce7a-6631-4c05-a454-ec591e20c621';
+  const signal = new globalThis.AbortController().signal;
+  const reads = [];
+  const body = { stream: {}, contentRange: 'bytes 0-15/32' };
+  let authorized = true;
+  const service = new ProfileMedia(
+    () => ({
+      async $queryRaw(parts, ...args) {
+        assert.deepEqual(args.slice(0, 4), Object.values(viewer));
+        if (parts[0].includes('discovery_media_issue')) {
+          assert.deepEqual(args.slice(4), [subject, id, null]);
+          return [
+            {
+              result: {
+                outcome: 'ok',
+                id,
+                leaseId: lease,
+                expiresInSeconds: 60,
+              },
+            },
+          ];
+        }
+        assert.match(parts[0], /discovery_media_redeem/);
+        assert.equal(args[4], lease);
+        return [
+          {
+            result: authorized
+              ? {
+                  outcome: 'ok',
+                  id,
+                  accountId: subject,
+                  attemptId,
+                  kind: 'video',
+                  memberStorage: true,
+                }
+              : { outcome: 'missing' },
+          },
+        ];
+      },
+    }),
+    {
+      async readDerivative(...args) {
+        reads.push(args);
+        return body;
+      },
+    },
+  );
+  t.after(() => service.onApplicationShutdown());
+  assert.deepEqual(await service.discoveryRead(viewer, subject, id, null), {
+    id,
+    url: '/auth/discovery/content/' + lease,
+    expiresInSeconds: 60,
+  });
+  await assert.rejects(
+    service.discoveryDownload(viewer, lease, 'bytes=0-1,4-8', signal),
+    {
+      code: 'INVALID_REQUEST',
+    },
+  );
+  assert.deepEqual(
+    await service.discoveryDownload(viewer, lease, 'bytes=0-15', signal),
+    { ...body, mime: 'video/mp4' },
+  );
+  authorized = false;
+  await assert.rejects(
+    service.discoveryDownload(viewer, lease, undefined, signal),
+    {
+      code: 'RESOURCE_NOT_FOUND',
+    },
+  );
+  assert.deepEqual(reads, [
+    [
+      'users/' + subject + '/videos/review/' + attemptId + '.mp4',
+      'bytes=0-15',
+      signal,
+    ],
+  ]);
+});
+
 test(
   'media processing checks actual content, preserves photo shape and removes metadata from resized video',
   { timeout: 60_000 },

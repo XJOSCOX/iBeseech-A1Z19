@@ -157,6 +157,46 @@ export class ProfileMedia {
         result: {
           outcome: string;
           id?: string;
+          leaseId?: string;
+          expiresInSeconds?: number;
+        };
+      }[]
+    >`
+      SELECT ibeseech.discovery_media_issue(${owner.accountId}::uuid,${owner.id}::uuid,
+        ${owner.accessDigest}::text,${owner.environment}::text,${memberId}::uuid,
+        ${mediaId}::uuid,${selectedSlot}::integer) AS result`;
+    const grant = row?.result;
+    if (
+      grant?.outcome !== 'ok' ||
+      !grant.id ||
+      !grant.leaseId ||
+      !grant.expiresInSeconds
+    )
+      throw new ApplicationError('RESOURCE_NOT_FOUND');
+    return {
+      id: grant.id,
+      url: `/auth/discovery/content/${grant.leaseId}`,
+      expiresInSeconds: grant.expiresInSeconds,
+    };
+  }
+
+  async discoveryDownload(
+    owner: Owner,
+    leaseId: string,
+    range: string | undefined,
+    signal: AbortSignal,
+  ) {
+    if (!isId(leaseId)) throw new ApplicationError('RESOURCE_NOT_FOUND');
+    if (
+      range !== undefined &&
+      !/^bytes=(?:[0-9]{1,12}-[0-9]{0,12}|-[0-9]{1,12})$/.test(range)
+    )
+      throw new ApplicationError('INVALID_REQUEST');
+    const [row] = await this.database().$queryRaw<
+      {
+        result: {
+          outcome: string;
+          id?: string;
           accountId?: string;
           kind?: MediaKind;
           attemptId?: string;
@@ -164,9 +204,8 @@ export class ProfileMedia {
         };
       }[]
     >`
-      SELECT ibeseech.discovery_media_authorize(${owner.accountId}::uuid,${owner.id}::uuid,
-        ${owner.accessDigest}::text,${owner.environment}::text,${memberId}::uuid,
-        ${mediaId}::uuid,${selectedSlot}::integer) AS result`;
+      SELECT ibeseech.discovery_media_redeem(${owner.accountId}::uuid,${owner.id}::uuid,
+        ${owner.accessDigest}::text,${owner.environment}::text,${leaseId}::uuid) AS result`;
     const asset = row?.result;
     if (
       asset?.outcome !== 'ok' ||
@@ -177,16 +216,17 @@ export class ProfileMedia {
       typeof asset.memberStorage !== 'boolean'
     )
       throw new ApplicationError('RESOURCE_NOT_FOUND');
-    const url = await this.storage.readGrant(
+    const body = await this.storage.readDerivative(
       mediaPath(
         asset.accountId,
         { id: asset.id, kind: asset.kind, member_storage: asset.memberStorage },
         asset.attemptId,
       ),
-      derivativeMime(asset.kind),
-      60,
+      range,
+      signal,
     );
-    return { id: asset.id, url, expiresInSeconds: 60 };
+    if (!body) throw new ApplicationError('RESOURCE_NOT_FOUND');
+    return { ...body, mime: derivativeMime(asset.kind) };
   }
 
   private async command(

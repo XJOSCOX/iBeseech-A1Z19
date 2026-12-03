@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   Inject,
+  Param,
   Post,
   Req,
   Res,
@@ -592,6 +593,34 @@ export class AuthController {
       },
       true,
     );
+  }
+
+  @Get('discovery/content/:leaseId')
+  async discoveryContent(
+    @Param('leaseId') leaseId: string,
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+  ) {
+    const interrupted = new AbortController();
+    reply.raw.once('close', () => interrupted.abort());
+    const body = await this.execute('discovery', request, reply, async () => {
+      const owner = await this.sessions().onboardingOwner(bearer(request));
+      if (!this.options.profileMedia)
+        throw new ApplicationError('RESOURCE_NOT_FOUND');
+      return this.options.profileMedia.discoveryDownload(
+        owner,
+        leaseId,
+        request.headers.range,
+        interrupted.signal,
+      );
+    });
+    if (body.contentRange)
+      reply.code(206).header('content-range', body.contentRange);
+    if (body.bytes !== undefined) reply.header('content-length', body.bytes);
+    return reply
+      .type(body.mime)
+      .header('accept-ranges', 'bytes')
+      .send(body.stream);
   }
 
   @Get('onboarding')

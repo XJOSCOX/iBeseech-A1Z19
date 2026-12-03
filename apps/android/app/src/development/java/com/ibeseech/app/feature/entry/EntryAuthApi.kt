@@ -380,7 +380,7 @@ internal class HttpEntryAuthApi(
         selectedSlot: Int?,
     ): ByteArray? {
         val grant = discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
-        val url = trustedStorageUrl(grant.url)
+        val url = discoveryDownloadUrl(grant.url)
         return try {
             storageClient
                 .newCall(
@@ -388,7 +388,9 @@ internal class HttpEntryAuthApi(
                         .Builder()
                         .url(url)
                         .header("Cache-Control", "no-store")
-                        .build(),
+                        .apply {
+                            grant.downloadAuthorization?.headers()?.forEach { (key, value) -> header(key, value) }
+                        }.build(),
                 ).execute()
                 .use { response ->
                     if (!response.isSuccessful) return@use null
@@ -413,10 +415,22 @@ internal class HttpEntryAuthApi(
             decode<DiscoveryPhotoGrant>(
                 request("discovery/media", json.encodeToString(DiscoveryPhotoRequest(memberId, mediaId, selectedSlot)), access),
             )
-        trustedStorageUrl(grant.url)
+        val downloadUrl = discoveryDownloadUrl(grant.url)
         if (grant.expiresInSeconds !in 1..120) throw AuthException(AuthFailure.Invalid)
-        return grant
+        return if (isDiscoveryContent(downloadUrl)) {
+            grant.copy(url = downloadUrl.toString(), downloadAuthorization = DiscoveryDownloadAuthorization(access))
+        } else {
+            grant
+        }
     }
+
+    private fun isDiscoveryContent(url: HttpUrl): Boolean =
+        url.scheme == origin.scheme && url.host == origin.host && url.port == origin.port &&
+            url.username.isEmpty() && url.password.isEmpty() && url.query == null && url.fragment == null &&
+            url.pathSegments.size == 4 && url.pathSegments.take(3) == listOf("auth", "discovery", "content")
+
+    private fun discoveryDownloadUrl(raw: String): HttpUrl =
+        origin.resolve(raw)?.takeIf { isDiscoveryContent(it) } ?: trustedStorageUrl(raw)
 
     override fun saveOnboarding(
         access: String,

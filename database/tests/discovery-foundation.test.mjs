@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { URL } from 'node:url';
+import { verifyReciprocalDiscovery } from './reciprocal-discovery.fixture.mjs';
 import { verifyAssuranceFoundation } from './verification-assurance.fixture.mjs';
 
 const directory = new URL('../migrations/', import.meta.url);
@@ -22,7 +23,7 @@ const docker = (args, options = {}) =>
 
 test(
   'P7 disposable PostgreSQL upgrade and role isolation',
-  { timeout: 180_000 },
+  { timeout: 300_000 },
   async (context) => {
     assert.ok(names.includes(proposed));
     const password = randomBytes(24).toString('hex');
@@ -1271,6 +1272,10 @@ ${sql}`,
       await context.test(
         'P8.1 assurance clean install, upgrade and protected decisions',
         () => verifyAssuranceFoundation({ container, psql, names, migration }),
+      );
+      await context.test(
+        'P8.1 reciprocal Discovery and private media leases',
+        () => verifyReciprocalDiscovery({ psql, names, migration }),
       );
     } finally {
       docker(['rm', '-f', container]);
