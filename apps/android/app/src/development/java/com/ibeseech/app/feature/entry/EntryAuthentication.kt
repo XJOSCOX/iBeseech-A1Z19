@@ -132,12 +132,7 @@ internal fun LoginPreview(
                 MemberPage.Dashboard, MemberPage.Discover, MemberPage.Search, MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> true
                 else -> false
             }
-    // A foreground session check temporarily removes the member UI.
-    val discoverFeed = remember(sessions, expectedSessionId, accountId, retainMemberNavigation) { DiscoveryFeedState() }
-    val searchFeed = remember(discoverFeed) { DiscoveryFeedState() }
     var legacyIdentityFilter by remember(accountId, expectedSessionId) { mutableStateOf(false) }
-    val discoveryScope = key(discoverFeed) { rememberCoroutineScope() }
-    val memberScreenState = key(discoverFeed) { rememberSaveableStateHolder() }
     val onboarding =
         remember(sessions, expectedSessionId) {
             if (sessions != null && expectedSessionId != null) {
@@ -160,24 +155,27 @@ internal fun LoginPreview(
     var preferencesVisited by remember(onboarding) { mutableStateOf(false) }
     val locationContext = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(
-        datingPreferences,
-        lifecycle,
-        step,
-        routing,
-        showDatingPreferences,
-        datingPreferences?.snapshot?.realLocation,
-    ) {
-        if (datingPreferences == null || step != LoginStep.Verified ||
-            (routing != AccountRouting.Onboarding && !dashboardReady)
-        ) {
-            return@LaunchedEffect
+    val location =
+        remember(sessions, expectedSessionId, accountId) {
+            if (sessions != null && expectedSessionId != null && accountId != null) {
+                LocationCoordinator(AndroidForegroundLocation(locationContext), transport = { command ->
+                    sessions.location(expectedSessionId, command)
+                })
+            } else {
+                null
+            }
         }
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            datingPreferences.resume()
-            datingPreferences.refreshDevice(locationContext, explicit = false)
+    LaunchedEffect(location, lifecycle, step, routing) {
+        if (location != null && step == LoginStep.Verified && (routing == AccountRouting.Onboarding || dashboardReady)) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { location.runForeground() }
         }
     }
+    val discoverFeed = remember(sessions, expectedSessionId, accountId, location?.discoveryOriginKey) { DiscoveryFeedState() }
+    val searchFeed = remember(discoverFeed) { DiscoveryFeedState() }
+    val discoveryScope = key(discoverFeed) { rememberCoroutineScope() }
+    val memberScreenState = key(expectedSessionId, accountId) { rememberSaveableStateHolder() }
+    var remoteSettingsOpen by remember(location) { mutableStateOf(false) }
+    var locationReturn by remember(location) { mutableStateOf(MemberPage.Dashboard) }
     val privacyEditor =
         remember(sessions, expectedSessionId) {
             if (sessions != null && expectedSessionId != null) {
@@ -278,10 +276,8 @@ internal fun LoginPreview(
             restoreFailure = null
             if (session != null) {
                 if (session.sessionId == expectedSessionId && session.accountId == accountId && retainMemberNavigation) {
-                    val location = datingPreferences?.snapshot
-                    val locationNeedsCheck = location?.realLocation == true && !location.hasUsableDeviceLocation(locationContext)
-                    discoverFeed.expireTraversal(force = locationNeedsCheck && discoverFeed.capabilities?.locationReady == true)
-                    searchFeed.expireTraversal(force = locationNeedsCheck && searchFeed.capabilities?.locationReady == true)
+                    discoverFeed.expireTraversal()
+                    searchFeed.expireTraversal()
                 }
                 verified(session)
             } else if (step == LoginStep.Verified) {
@@ -402,6 +398,7 @@ internal fun LoginPreview(
 
     fun signOut(all: Boolean) {
         submit {
+            location?.stop()
             val confirmed = sessions?.signOut(all) == true
             sessionId = null
             accountId = null
@@ -457,6 +454,10 @@ internal fun LoginPreview(
         )
     ) {
         val home = { memberPage = MemberPage.Dashboard }
+        if (dashboardReady && location != null && memberPage != MemberPage.Location) LocationTripPrompt(location)
+        if (remoteSettingsOpen && location != null && sessions != null && expectedSessionId != null) {
+            LocationRemoteDialog(sessions, expectedSessionId, location, { remoteSettingsOpen = false })
+        }
         val details = { memberPage = MemberPage.Details }
         when (memberPage) {
             MemberPage.Dashboard, MemberPage.Discover, MemberPage.Search, MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> {
@@ -507,6 +508,11 @@ internal fun LoginPreview(
                                             },
                                             onSearch = { selectPage(MemberPage.Search) },
                                             onBack = discover,
+                                            location = location,
+                                            onLocation = {
+                                                locationReturn = memberPage
+                                                memberPage = MemberPage.Location
+                                            },
                                         )
                                     }
                                 }
@@ -548,19 +554,25 @@ internal fun LoginPreview(
             }
 
             MemberPage.Account -> {
-                MemberAccountSettings(home, ::signOut, busy, error)
+                MemberAccountSettings(home, ::signOut, busy, error, onLocation = {
+                    locationReturn = MemberPage.Account
+                    memberPage = MemberPage.Location
+                })
             }
 
-            MemberPage.Preferences, MemberPage.Location -> {
-                if (datingPreferences != null) {
-                    DatingPreferencesScreen(
+            MemberPage.Preferences -> {
+                if (datingPreferences != null) DatingPreferencesScreen(datingPreferences, onboardingScope, home, recheck, onNext = home)
+            }
+
+            MemberPage.Location -> {
+                if (location != null && datingPreferences != null) {
+                    LocationManagementScreen(
+                        location,
                         datingPreferences,
-                        onboardingScope,
-                        home,
-                        recheck,
-                        onNext = home,
-                        locationOnly = memberPage == MemberPage.Location,
-                        continueWhenLocated = !dashboardReady && memberPage == MemberPage.Location,
+                        onBack = { if (dashboardReady) memberPage = locationReturn else home() },
+                        onNext = home.takeUnless { dashboardReady },
+                        onRemotePlaces = { remoteSettingsOpen = true }.takeIf { dashboardReady },
+                        onRecheck = recheck,
                     )
                 }
             }
@@ -577,6 +589,7 @@ internal fun LoginPreview(
                     if (onboarding.field?.key == field) memberPage = MemberPage.ReviewField
                 },
                 onLocation = { memberPage = MemberPage.Location },
+                location = location,
                 onCompleted = {
                     showProfileReview = false
                     showProfileMedia = false
@@ -597,18 +610,16 @@ internal fun LoginPreview(
                 onRecheck = recheck,
                 onReview = { showProfileReview = true },
             )
-        } else if (showDatingLocation && datingPreferences != null) {
-            DatingPreferencesScreen(
+        } else if (showDatingLocation && datingPreferences != null && location != null) {
+            LocationManagementScreen(
+                location,
                 datingPreferences,
-                onboardingScope,
                 onBack = { showDatingLocation = false },
-                onRecheck = recheck,
                 onNext = {
                     showDatingLocation = false
                     showProfileMedia = profileMedia != null
                 },
-                locationOnly = true,
-                continueWhenLocated = true,
+                onRecheck = recheck,
             )
         } else if ((showDatingPreferences || nextPreferences) && datingPreferences != null) {
             DatingPreferencesScreen(
@@ -629,7 +640,6 @@ internal fun LoginPreview(
                 progress = onboarding.draft?.progress,
             )
         } else {
-            val locationAlreadySet = datingPreferences?.snapshot?.hasUsableDeviceLocation(locationContext) == true
             OnboardingScreen(
                 onboarding,
                 onExit = { openOnboarding = false },
@@ -638,15 +648,7 @@ internal fun LoginPreview(
                 onPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
                 onPrivacy = { showPrivacy = true }.takeIf { privacyEditor != null },
                 onBackToPreferences = { showDatingPreferences = true }.takeIf { datingPreferences != null },
-                onLocation =
-                    {
-                        if (datingPreferences?.snapshot?.hasUsableDeviceLocation(locationContext) == true && profileMedia != null) {
-                            showProfileMedia = true
-                        } else {
-                            showDatingLocation = true
-                        }
-                    }.takeIf { datingPreferences != null },
-                locationAlreadySet = locationAlreadySet,
+                onLocation = { showDatingLocation = true }.takeIf { location != null },
             )
         }
         return

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_manage">Location management</string>
+    <string name="location_current">Current location</string>
+    <string name="location_home">Home area</string>
+    <string name="location_dating">Dating location</string>
+    <string name="location_mode_ask">Ask me when I travel</string>
+    <string name="location_mode_current">Follow my current location</string>
+    <string name="location_mode_home">Keep my home area</string>
+    <string name="location_current_area">Current area: %1$s</string>
+    <string name="location_saved_area">Last saved area: %1$s</string>
+    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_no_dating_origin">Dating location unavailable</string>
+    <string name="location_home_deferred">Home area deferred</string>
+    <string name="location_home_unset">Home area not confirmed</string>
+    <string name="location_home_question">Is this where you usually live, or are you traveling?</string>
+    <string name="location_confirm_home">Confirm home area</string>
+    <string name="location_defer_home">I am traveling · Decide later</string>
+    <string name="location_relocate">Confirm a permanent move</string>
+    <string name="location_clear_home">Clear home area</string>
+    <string name="location_home_fallback">Home is unavailable. Using your device area when eligible.</string>
+    <string name="location_trip_choice">For this trip: %1$s</string>
+    <string name="location_radius_failure">Your distance change could not be saved.</string>
+    <string name="location_permission_help">Allow location while using the app to refresh your device area.</string>
+    <string name="location_services_help">Turn on location services, then refresh.</string>
+    <string name="location_open_services">Open location settings</string>
+    <string name="location_fix_help">Your device could not get a new fix. Try refreshing where the signal is stronger.</string>
+    <string name="location_network_help">Check your connection and refresh again.</string>
+    <string name="location_challenge_help">The secure location request expired. Try refreshing again.</string>
+    <string name="location_rate_wait">Too many location requests. Try again in %1$d s.</string>
+    <string name="location_changed_help">Your location settings changed. Review the latest values and try again.</string>
+    <string name="location_unavailable_help">Location could not be updated. Check your settings or try again.</string>
+    <string name="location_trip_current">Discover near my current area</string>
+    <string name="location_trip_home">Keep discovering near home</string>
+    <string name="location_clear_question">Remove your saved home area?</string>
+    <string name="location_confirm_question">Set %1$s as the area where you normally live?</string>
+    <string name="location_trip_prompt">Are you traveling?</string>
+    <string name="location_trip_help">Choose where to discover people during this trip.</string>
+    <string name="location_ordinary">Use my dating preference</string>
+</resources>

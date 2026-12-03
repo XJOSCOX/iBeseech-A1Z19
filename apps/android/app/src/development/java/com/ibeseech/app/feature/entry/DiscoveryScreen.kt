@@ -242,7 +242,6 @@ internal class DiscoveryFeedState {
     var page by mutableStateOf<DiscoveryPage?>(null)
     var failure by mutableStateOf<AuthFailure?>(null)
     var loading by mutableStateOf(false)
-    var selectedSlot by mutableStateOf<Int?>(null)
     var cardIndex by mutableIntStateOf(0)
     val filters = mutableStateMapOf<String, JsonElement>()
     val portraitPhotos = DiscoveryPortraitPhotos()
@@ -279,6 +278,8 @@ internal fun DiscoveryScreen(
     onLegacyIdentityFilterChanged: (Boolean) -> Unit,
     onSearch: () -> Unit,
     onBack: () -> Unit,
+    location: LocationCoordinator? = null,
+    onLocation: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     var capabilities by feed::capabilities
@@ -309,11 +310,7 @@ internal fun DiscoveryScreen(
     var savedList by remember { mutableStateOf<List<DiscoverySavedFilter>>(emptyList()) }
     var savedError by remember { mutableStateOf(false) }
     var locationOpen by remember { mutableStateOf(false) }
-    var cityQuery by remember { mutableStateOf("") }
-    var cityResults by remember { mutableStateOf<List<DiscoveryCity>>(emptyList()) }
-    var selectedCities by remember { mutableStateOf<List<Int>>(emptyList()) }
-    var locationError by remember { mutableStateOf(false) }
-    var selectedSlot by feed::selectedSlot
+    val selectedSlot: Int? = null
     var cardIndex by feed::cardIndex
     var detail by remember { mutableStateOf<DiscoveryProfile?>(null) }
     var originalIdentityOnly by remember(sessionId) { mutableStateOf(false) }
@@ -697,7 +694,16 @@ internal fun DiscoveryScreen(
     ) { compact ->
         capabilities?.let { config ->
             if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
-            if (!config.locationReady) Text(stringResource(R.string.discovery_location_needed))
+            if (!config.locationReady) {
+                Text(stringResource(R.string.discovery_location_needed))
+                onLocation?.let { FoundationTextButton(stringResource(R.string.location_manage), it) }
+            } else if (detail == null) {
+                location?.snapshot?.let { snapshot ->
+                    if (snapshot.dating.kind != null) {
+                        Text(DatingOriginLabel(snapshot, location.quality), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
             if (detail == null) {
                 val canSave = searchMode && (config.policy.savedFilters[config.tier] ?: 0) > 0
                 if (canSave || config.tier != "free") {
@@ -713,40 +719,9 @@ internal fun DiscoveryScreen(
                         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                             if (config.tier != "free") {
                                 FoundationTextButton(stringResource(R.string.discovery_places), {
-                                    selectedCities = config.selectedLocations.map { it.cityId }
-                                    cityResults = emptyList()
-                                    cityQuery = ""
-                                    locationError = false
                                     locationOpen = true
                                 })
                             }
-                        }
-                    }
-                }
-                if (config.tier != "free" && config.selectedLocations.isNotEmpty()) {
-                    Row(
-                        Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                    ) {
-                        FilterChip(
-                            selectedSlot == null,
-                            enabled = !busy,
-                            onClick = {
-                                selectedSlot = null
-                                feedScope.launch { load() }
-                            },
-                            label = { Text(stringResource(R.string.discovery_nearby)) },
-                        )
-                        config.selectedLocations.forEach { selected ->
-                            FilterChip(
-                                selectedSlot == selected.slot,
-                                enabled = !busy,
-                                onClick = {
-                                    selectedSlot = selected.slot
-                                    feedScope.launch { load() }
-                                },
-                                label = { Text(selected.label) },
-                            )
                         }
                     }
                 }
@@ -970,84 +945,10 @@ internal fun DiscoveryScreen(
             },
         )
     }
-    if (locationOpen) {
-        val limit =
-            capabilities
-                ?.policy
-                ?.location
-                ?.maxSelected
-                ?.get(capabilities?.tier) ?: 0
-        AlertDialog(
-            onDismissRequest = { locationOpen = false },
-            title = { Text(stringResource(R.string.discovery_places)) },
-            text = {
-                Column(
-                    Modifier.heightIn(max = DiscoveryStyle.placesSheetMaxHeight).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                ) {
-                    Text(stringResource(R.string.discovery_places_help))
-                    OutlinedTextField(
-                        cityQuery,
-                        { cityQuery = it },
-                        label = { Text(stringResource(R.string.discovery_city_search)) },
-                    )
-                    TextButton(enabled = cityQuery.trim().length >= 2, onClick = {
-                        scope.launch {
-                            locationError = false
-                            try {
-                                cityResults =
-                                    withContext(Dispatchers.IO) {
-                                        sessions.discoveryCities(sessionId, cityQuery.trim()).cities
-                                    }
-                            } catch (_: AuthException) {
-                                locationError = true
-                            }
-                        }
-                    }) { Text(stringResource(R.string.discovery_city_search)) }
-                    if (locationError) {
-                        Text(
-                            stringResource(R.string.discovery_city_error),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                    cityResults.forEach { city ->
-                        FilterChip(selectedCities.contains(city.cityId), onClick = {
-                            selectedCities =
-                                if (selectedCities.contains(city.cityId)) {
-                                    selectedCities - city.cityId
-                                } else if (selectedCities.size < limit) {
-                                    selectedCities + city.cityId
-                                } else {
-                                    selectedCities
-                                }
-                        }, label = { Text(city.label) })
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        try {
-                            capabilities =
-                                withContext(Dispatchers.IO) {
-                                    sessions.discoveryLocations(
-                                        sessionId,
-                                        DiscoveryLocationChange(UUID.randomUUID().toString(), selectedCities),
-                                    )
-                                }
-                            selectedSlot = null
-                            locationOpen = false
-                            load()
-                        } catch (_: AuthException) {
-                            locationError = true
-                        }
-                    }
-                }) { Text(stringResource(R.string.discovery_apply)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { locationOpen = false }) { Text(stringResource(R.string.discovery_cancel)) }
-            },
-        )
+    if (locationOpen && location != null) {
+        LocationRemoteDialog(sessions, sessionId, location, { locationOpen = false }, onSaved = { updated ->
+            capabilities = updated
+        })
     }
 }
 

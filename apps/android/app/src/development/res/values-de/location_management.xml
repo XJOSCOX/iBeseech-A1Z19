@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_manage">Standortverwaltung</string>
+    <string name="location_current">Aktueller Standort</string>
+    <string name="location_home">Wohngegend</string>
+    <string name="location_dating">Dating-Standort</string>
+    <string name="location_mode_ask">Auf Reisen nachfragen</string>
+    <string name="location_mode_current">Aktuellen Standort nutzen</string>
+    <string name="location_mode_home">Wohngegend beibehalten</string>
+    <string name="location_current_area">Aktuelle Gegend: %1$s</string>
+    <string name="location_saved_area">Zuletzt gespeicherte Gegend: %1$s</string>
+    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_no_dating_origin">Dating-Standort nicht verfügbar</string>
+    <string name="location_home_deferred">Wohngegend später bestätigen</string>
+    <string name="location_home_unset">Wohngegend nicht bestätigt</string>
+    <string name="location_home_question">Wohnst du normalerweise hier oder bist du auf Reisen?</string>
+    <string name="location_confirm_home">Wohngegend bestätigen</string>
+    <string name="location_defer_home">Ich bin auf Reisen · Später entscheiden</string>
+    <string name="location_relocate">Dauerhaften Umzug bestätigen</string>
+    <string name="location_clear_home">Wohngegend entfernen</string>
+    <string name="location_home_fallback">Wohngegend nicht verfügbar. Wenn möglich wird der Gerätestandort verwendet.</string>
+    <string name="location_trip_choice">Für diese Reise: %1$s</string>
+    <string name="location_radius_failure">Deine Entfernungseinstellung konnte nicht gespeichert werden.</string>
+    <string name="location_permission_help">Erlaube den Standortzugriff während der App-Nutzung, um deine Gegend zu aktualisieren.</string>
+    <string name="location_services_help">Aktiviere die Standortdienste und aktualisiere erneut.</string>
+    <string name="location_open_services">Standorteinstellungen öffnen</string>
+    <string name="location_fix_help">Dein Gerät konnte keine neue Position ermitteln. Aktualisiere bei stärkerem Signal.</string>
+    <string name="location_network_help">Prüfe deine Verbindung und aktualisiere erneut.</string>
+    <string name="location_challenge_help">Die sichere Standortanfrage ist abgelaufen. Aktualisiere erneut.</string>
+    <string name="location_rate_wait">Zu viele Standortanfragen. Versuche es in %1$d s erneut.</string>
+    <string name="location_changed_help">Deine Standorteinstellungen wurden geändert. Prüfe die aktuellen Werte und versuche es erneut.</string>
+    <string name="location_unavailable_help">Der Standort konnte nicht aktualisiert werden. Prüfe die Einstellungen oder versuche es erneut.</string>
+    <string name="location_trip_current">In meiner aktuellen Gegend entdecken</string>
+    <string name="location_trip_home">Weiter in meiner Wohngegend entdecken</string>
+    <string name="location_clear_question">Deine gespeicherte Wohngegend entfernen?</string>
+    <string name="location_confirm_question">%1$s als deine gewöhnliche Wohngegend festlegen?</string>
+    <string name="location_trip_prompt">Bist du auf Reisen?</string>
+    <string name="location_trip_help">Wähle, wo du während dieser Reise Menschen entdecken möchtest.</string>
+    <string name="location_ordinary">Meine Dating-Einstellung verwenden</string>
+</resources>

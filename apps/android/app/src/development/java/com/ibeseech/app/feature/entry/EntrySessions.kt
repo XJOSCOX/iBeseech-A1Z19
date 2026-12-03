@@ -252,25 +252,32 @@ internal class EntrySessions(
             api.discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
         }
 
+    suspend fun location(
+        expectedSessionId: String,
+        command: LocationCommand?,
+    ): LocationResult {
+        val access = serialized { onboardingCredentials(expectedSessionId).accessToken }
+        return api.location(access, command)
+    }
+
     private suspend fun <T> onboardingAccess(
         expectedSessionId: String,
         action: (String) -> T,
-    ): T =
-        serialized {
-            val stored = storage.read()
-            if (stored == null || stored.sessionId != expectedSessionId) throw AuthException(AuthFailure.SessionEnded)
-            val credentials =
-                try {
-                    current(stored)
-                } catch (failure: AuthException) {
-                    if (failure.reason == AuthFailure.Denied) {
-                        storage.clear()
-                        throw AuthException(AuthFailure.SessionEnded)
-                    }
-                    throw failure
-                }
-            action(credentials.accessToken)
+    ): T = serialized { action(onboardingCredentials(expectedSessionId).accessToken) }
+
+    private fun onboardingCredentials(expectedSessionId: String): SessionCredentials {
+        val stored = storage.read()
+        if (stored == null || stored.sessionId != expectedSessionId) throw AuthException(AuthFailure.SessionEnded)
+        return try {
+            current(stored)
+        } catch (failure: AuthException) {
+            if (failure.reason == AuthFailure.Denied) {
+                storage.clear()
+                throw AuthException(AuthFailure.SessionEnded)
+            }
+            throw failure
         }
+    }
 
     private fun current(credentials: SessionCredentials): SessionCredentials {
         val now = Instant.now()

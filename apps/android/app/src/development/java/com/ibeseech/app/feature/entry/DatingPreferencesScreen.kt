@@ -70,13 +70,9 @@ internal fun DatingPreferencesScreen(
     onRecheck: () -> Unit,
     onNext: (() -> Unit)? = null,
     progress: OnboardingProgress? = null,
-    locationOnly: Boolean = false,
-    continueWhenLocated: Boolean = false,
 ) {
     val snapshot = editor.snapshot
     val error = editor.failure
-    val context = LocalContext.current
-    val readyToContinue = snapshot?.hasUsableDeviceLocation(context) == true
     var distanceStep by rememberSaveable(editor) { mutableStateOf(false) }
     val canClearAge =
         snapshot != null && snapshot.preferences["ageRange"] is JsonArray &&
@@ -88,14 +84,11 @@ internal fun DatingPreferencesScreen(
         header = {
             EntryBackToolbar(back, "dating-preferences-back")
             if (progress != null) {
-                val section = if (locationOnly) R.string.dating_location_title else R.string.onboarding_preferences_section
-                OnboardingProgressBar(progress, section)
+                OnboardingProgressBar(progress, R.string.onboarding_preferences_section)
             }
         },
         footer =
-            if (locationOnly && readyToContinue && onNext != null) {
-                { OnboardingNext(editor.canEdit && !editor.locating && error == null, onNext) }
-            } else if (!locationOnly && !distanceStep && canClearAge) {
+            if (!distanceStep && canClearAge) {
                 {
                     FoundationTextButton(
                         stringResource(R.string.onboarding_skip),
@@ -109,7 +102,7 @@ internal fun DatingPreferencesScreen(
             },
         contentAlignment = Alignment.CenterVertically,
         showBackdrop = false,
-        showLoading = (snapshot == null && editor.busy) || (locationOnly && editor.locating),
+        showLoading = snapshot == null && editor.busy,
     ) { compact ->
         if (error != null) {
             val message =
@@ -133,159 +126,30 @@ internal fun DatingPreferencesScreen(
         }
         if (snapshot != null) {
             val update: (String, JsonElement) -> Unit = { field, value -> scope.launch { editor.update(field, value) } }
-            if (locationOnly) {
-                DatingLocationFields(snapshot, editor, compact, onNext.takeIf { continueWhenLocated })
-            } else {
-                val title = if (distanceStep) R.string.onboarding_distance else R.string.onboarding_age_range
-                Text(
-                    stringResource(title),
-                    Modifier.fillMaxWidth().semantics { heading() },
-                    textAlign = TextAlign.Center,
-                    style = loginHeadingStyle(compact),
-                )
-                Column(
-                    Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (distanceStep) {
-                        DatingRadiusFields(snapshot, editor.canEdit, update)
-                    } else {
-                        DatingAgeFields(snapshot, editor.canEdit, update)
-                    }
-                }
-                if (!distanceStep) {
-                    OnboardingNext(editor.canEdit && error == null, { distanceStep = true })
-                } else if (onNext != null) {
-                    OnboardingNext(editor.canEdit && error == null, onNext)
+            val title = if (distanceStep) R.string.onboarding_distance else R.string.onboarding_age_range
+            Text(
+                stringResource(title),
+                Modifier.fillMaxWidth().semantics { heading() },
+                textAlign = TextAlign.Center,
+                style = loginHeadingStyle(compact),
+            )
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (distanceStep) {
+                    DatingRadiusFields(snapshot, editor.canEdit, update)
+                } else {
+                    DatingAgeFields(snapshot, editor.canEdit, update)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun DatingLocationFields(
-    snapshot: DatingPreferences,
-    editor: DatingPreferenceEditor,
-    compact: Boolean,
-    onConfirmed: (() -> Unit)?,
-) {
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    Text(
-        stringResource(R.string.dating_location_title),
-        Modifier.fillMaxWidth().semantics { heading() },
-        textAlign = TextAlign.Center,
-        style = loginHeadingStyle(compact),
-    )
-    if (!snapshot.realLocation) {
-        Text(stringResource(R.string.dating_location_pending))
-        FoundationTextButton(
-            stringResource(R.string.auth_retry),
-            { scope.launch { editor.retry() } },
-            enabled = editor.canEdit,
-        )
-        return
-    }
-    Text(
-        stringResource(R.string.onboarding_device_location_intro),
-        Modifier.fillMaxWidth(),
-        textAlign = TextAlign.Center,
-    )
-    var authorized by remember { mutableStateOf(hasDatingLocationPermission(context)) }
-    var acquiring by remember { mutableStateOf(false) }
-    var refreshResult by remember { mutableStateOf<DeviceLocationRefresh?>(null) }
-    var acquisition by remember { mutableStateOf<Job?>(null) }
-    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { acquisition?.cancel() }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        authorized = hasDatingLocationPermission(context)
-        if (authorized && refreshResult == DeviceLocationRefresh.PermissionDenied) refreshResult = null
-    }
-    val location = snapshot.deviceCity.takeIf { authorized && snapshot.hasUsableDeviceLocation(context) }
-    if (location != null) {
-        Text(
-            stringResource(R.string.dating_location_selected, deviceLocationLabel(location.label, location.regionCode)),
-            Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-        )
-        DatingRadiusDiagram(snapshot)
-    }
-    val acquire = {
-        acquisition =
-            scope.launch {
-                acquiring = true
-                refreshResult = null
-                try {
-                    val result = editor.refreshDevice(context, explicit = true)
-                    refreshResult = result
-                    if ((result == DeviceLocationRefresh.Updated || result == DeviceLocationRefresh.Cooldown) &&
-                        editor.snapshot?.hasUsableDeviceLocation(context) == true
-                    ) {
-                        onConfirmed?.invoke()
-                    }
-                } finally {
-                    acquiring = false
-                }
-            }
-        Unit
-    }
-    val permission =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            authorized = hasDatingLocationPermission(context)
-            if (authorized) acquire() else refreshResult = DeviceLocationRefresh.PermissionDenied
-        }
-    val askForLocation = {
-        refreshResult = null
-        permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-    }
-    val useDeviceLocation = { if (hasDatingLocationPermission(context)) acquire() else askForLocation() }
-    val enabled = editor.canEdit && !acquiring && !editor.locating
-    val deviceAction = stringResource(if (location == null) R.string.dating_location_device else R.string.dating_location_refresh)
-    if (location == null) {
-        PrimaryButton(deviceAction, useDeviceLocation, Modifier.fillMaxWidth(), enabled = enabled)
-    } else {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            SecondaryButton(deviceAction, useDeviceLocation, enabled = enabled)
-        }
-    }
-    if (!authorized) {
-        FoundationTextButton(
-            stringResource(R.string.dating_location_open_settings),
-            {
-                val uri = Uri.fromParts("package", context.packageName, null)
-                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri))
-            },
-            Modifier.fillMaxWidth().testTag("dating-location-permission-settings"),
-            enabled = enabled,
-        )
-    } else if (snapshot.preciseLocation && !hasPreciseDatingLocationPermission(context)) {
-        FoundationTextButton(stringResource(R.string.dating_location_precise_action), askForLocation, enabled = enabled)
-    }
-    val refreshMessage =
-        when (refreshResult) {
-            DeviceLocationRefresh.Cooldown -> {
-                if (location == null) R.string.onboarding_device_location_wait else R.string.onboarding_device_location_saved
-            }
-
-            DeviceLocationRefresh.PermissionDenied -> {
-                R.string.onboarding_device_location_permission
-            }
-
-            DeviceLocationRefresh.NoFix -> {
-                R.string.onboarding_device_location_unavailable
-            }
-
-            else -> {
-                null
+            if (!distanceStep) {
+                OnboardingNext(editor.canEdit && error == null, { distanceStep = true })
+            } else if (onNext != null) {
+                OnboardingNext(editor.canEdit && error == null, onNext)
             }
         }
-    if (refreshMessage != null && editor.failure == null) {
-        Text(
-            stringResource(refreshMessage),
-            Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-            textAlign = TextAlign.Center,
-        )
     }
 }
 
@@ -300,32 +164,8 @@ internal fun deviceLocationLabel(
 }
 
 @Composable
-private fun DatingRadiusDiagram(snapshot: DatingPreferences) {
-    val policy = snapshot.policy
-    val kilometers = snapshot.unit == "km"
-    val distance = if (kilometers) (snapshot.miles * policy.kilometresPerMile).roundToInt() else snapshot.miles
-    val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-    ) {
-        Text(stringResource(R.string.dating_radius_title), style = MaterialTheme.typography.titleMedium)
-        Canvas(Modifier.size(104.dp)) {
-            val outer = size.minDimension / 2 - 2.dp.toPx()
-            val radius = (outer * snapshot.miles / policy.maxMiles).coerceAtLeast(6.dp.toPx()).coerceAtMost(outer)
-            drawCircle(colors.outlineVariant, outer, style = Stroke(1.dp.toPx()))
-            drawCircle(colors.primary.copy(alpha = 0.12f), radius)
-            drawCircle(colors.primary, radius, style = Stroke(1.dp.toPx()))
-            drawCircle(colors.primary, 3.dp.toPx())
-        }
-        Text(stringResource(if (kilometers) R.string.dating_radius_km else R.string.dating_radius_mi, distance))
-    }
-}
-
-@Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun DatingRadiusFields(
+internal fun DatingRadiusFields(
     snapshot: DatingPreferences,
     enabled: Boolean,
     update: (String, JsonElement) -> Unit,

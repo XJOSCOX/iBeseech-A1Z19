@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_manage">Gestion des lieux</string>
+    <string name="location_current">Position actuelle</string>
+    <string name="location_home">Zone de résidence</string>
+    <string name="location_dating">Lieu de rencontre</string>
+    <string name="location_mode_ask">Me demander en voyage</string>
+    <string name="location_mode_current">Suivre ma position actuelle</string>
+    <string name="location_mode_home">Garder ma zone de résidence</string>
+    <string name="location_current_area">Zone actuelle : %1$s</string>
+    <string name="location_saved_area">Dernière zone enregistrée : %1$s</string>
+    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_no_dating_origin">Lieu de rencontre indisponible</string>
+    <string name="location_home_deferred">Confirmation de la résidence reportée</string>
+    <string name="location_home_unset">Zone de résidence non confirmée</string>
+    <string name="location_home_question">Habitez-vous habituellement ici ou êtes-vous en voyage ?</string>
+    <string name="location_confirm_home">Confirmer ma zone de résidence</string>
+    <string name="location_defer_home">Je suis en voyage · Décider plus tard</string>
+    <string name="location_relocate">Confirmer un déménagement</string>
+    <string name="location_clear_home">Effacer ma zone de résidence</string>
+    <string name="location_home_fallback">La résidence est indisponible. La zone de votre appareil est utilisée si possible.</string>
+    <string name="location_trip_choice">Pour ce voyage : %1$s</string>
+    <string name="location_radius_failure">La modification de distance n’a pas pu être enregistrée.</string>
+    <string name="location_permission_help">Autorisez la localisation pendant l’utilisation pour actualiser votre zone.</string>
+    <string name="location_services_help">Activez les services de localisation, puis actualisez.</string>
+    <string name="location_open_services">Ouvrir les réglages de localisation</string>
+    <string name="location_fix_help">Votre appareil n’a pas obtenu de nouvelle position. Réessayez avec un meilleur signal.</string>
+    <string name="location_network_help">Vérifiez votre connexion, puis actualisez.</string>
+    <string name="location_challenge_help">La demande sécurisée de localisation a expiré. Actualisez de nouveau.</string>
+    <string name="location_rate_wait">Trop de demandes de localisation. Réessayez dans %1$d s.</string>
+    <string name="location_changed_help">Vos réglages ont changé. Vérifiez les valeurs actuelles et réessayez.</string>
+    <string name="location_unavailable_help">La localisation n’a pas pu être actualisée. Vérifiez les réglages ou réessayez.</string>
+    <string name="location_trip_current">Découvrir près de ma position actuelle</string>
+    <string name="location_trip_home">Continuer près de chez moi</string>
+    <string name="location_clear_question">Effacer votre zone de résidence enregistrée ?</string>
+    <string name="location_confirm_question">Définir %1$s comme votre zone de résidence habituelle ?</string>
+    <string name="location_trip_prompt">Êtes-vous en voyage ?</string>
+    <string name="location_trip_help">Choisissez où rencontrer des personnes pendant ce voyage.</string>
+    <string name="location_ordinary">Utiliser ma préférence de rencontre</string>
+</resources>

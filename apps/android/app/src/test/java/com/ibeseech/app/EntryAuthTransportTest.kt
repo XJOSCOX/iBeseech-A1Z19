@@ -3,6 +3,12 @@ package com.ibeseech.app
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.HttpEntryAuthApi
+import com.ibeseech.app.feature.entry.LocationCommand
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -142,6 +148,64 @@ class EntryAuthTransportTest {
         api.signOut("synthetic-access", true)
         assertEquals(listOf("/auth/session/sign-out", "/auth/session/sign-out-all"), calls)
     }
+
+    @Test
+    fun memberLocationUsesTheProtectedRouteAndKeepsProtocolOutcomes() =
+        runBlocking {
+            val api =
+                transport("""{"outcome":"rate_limited","retryAfterSeconds":20}""") {
+                    assertEquals("/auth/member/location", it.url.encodedPath)
+                    assertEquals("POST", it.method)
+                    assertEquals("Bearer synthetic-access", it.header("Authorization"))
+                    assertEquals("2", it.header("X-iBeseech-Location-Management"))
+                    val body = Buffer()
+                    requireNotNull(it.body).writeTo(body)
+                    assertEquals(
+                        """{"action":"challenge","operationId":"fixture-op","value":{"precision":"approximate","renew":false}}""",
+                        body.readUtf8(),
+                    )
+                }
+            val reply =
+                api.location(
+                    "synthetic-access",
+                    LocationCommand(
+                        "challenge",
+                        "fixture-op",
+                        buildJsonObject {
+                            put("precision", "approximate")
+                            put("renew", false)
+                        },
+                    ),
+                )
+            assertEquals("rate_limited", reply.outcome)
+            assertEquals(20L, reply.retryAfterSeconds)
+        }
+
+    @Test
+    fun interruptingLocationTransportCancelsItsHttpCall() =
+        runBlocking {
+            MockWebServer().use { server ->
+                server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+                server.start()
+                val observed = kotlinx.coroutines.CompletableDeferred<okhttp3.Call>()
+                val client =
+                    OkHttpClient
+                        .Builder()
+                        .addInterceptor { chain ->
+                            observed.complete(chain.call())
+                            chain.proceed(chain.request())
+                        }.build()
+                val api = HttpEntryAuthApi(server.url("/"), client)
+                val pending = launch { api.location("synthetic-access", null) }
+                val request =
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        server.takeRequest(5, java.util.concurrent.TimeUnit.SECONDS)
+                    }
+                assertEquals("/auth/member/location", request?.path)
+                pending.cancelAndJoin()
+                assertTrue(kotlinx.coroutines.withTimeout(5_000) { observed.await() }.isCanceled())
+            }
+        }
 
     private fun transport(
         payload: String,

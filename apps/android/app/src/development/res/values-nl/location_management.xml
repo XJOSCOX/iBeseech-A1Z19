@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_manage">Locatiebeheer</string>
+    <string name="location_current">Huidige locatie</string>
+    <string name="location_home">Woongebied</string>
+    <string name="location_dating">Locatie voor ontmoetingen</string>
+    <string name="location_mode_ask">Vraag het me op reis</string>
+    <string name="location_mode_current">Volg mijn huidige locatie</string>
+    <string name="location_mode_home">Behoud mijn woongebied</string>
+    <string name="location_current_area">Huidig gebied: %1$s</string>
+    <string name="location_saved_area">Laatst opgeslagen gebied: %1$s</string>
+    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_no_dating_origin">Locatie voor ontmoetingen niet beschikbaar</string>
+    <string name="location_home_deferred">Woongebied later bevestigen</string>
+    <string name="location_home_unset">Woongebied niet bevestigd</string>
+    <string name="location_home_question">Woon je hier meestal of ben je op reis?</string>
+    <string name="location_confirm_home">Bevestig woongebied</string>
+    <string name="location_defer_home">Ik ben op reis · Later beslissen</string>
+    <string name="location_relocate">Bevestig een permanente verhuizing</string>
+    <string name="location_clear_home">Verwijder woongebied</string>
+    <string name="location_home_fallback">Woongebied niet beschikbaar. Waar mogelijk gebruiken we de apparaatlocatie.</string>
+    <string name="location_trip_choice">Voor deze reis: %1$s</string>
+    <string name="location_radius_failure">Je afstandswijziging kon niet worden opgeslagen.</string>
+    <string name="location_permission_help">Sta locatie toe tijdens gebruik om je gebied te vernieuwen.</string>
+    <string name="location_services_help">Schakel locatieservices in en vernieuw daarna.</string>
+    <string name="location_open_services">Open locatie-instellingen</string>
+    <string name="location_fix_help">Je apparaat vond geen nieuwe locatie. Vernieuw bij een sterker signaal.</string>
+    <string name="location_network_help">Controleer je verbinding en vernieuw opnieuw.</string>
+    <string name="location_challenge_help">Het beveiligde locatieverzoek is verlopen. Vernieuw opnieuw.</string>
+    <string name="location_rate_wait">Te veel locatieverzoeken. Probeer opnieuw over %1$d s.</string>
+    <string name="location_changed_help">Je instellingen zijn gewijzigd. Controleer de nieuwe waarden en probeer opnieuw.</string>
+    <string name="location_unavailable_help">De locatie kon niet worden bijgewerkt. Controleer je instellingen of probeer opnieuw.</string>
+    <string name="location_trip_current">Ontdek bij mijn huidige locatie</string>
+    <string name="location_trip_home">Blijf ontdekken bij mijn woongebied</string>
+    <string name="location_clear_question">Je opgeslagen woongebied verwijderen?</string>
+    <string name="location_confirm_question">%1$s instellen als het gebied waar je meestal woont?</string>
+    <string name="location_trip_prompt">Ben je op reis?</string>
+    <string name="location_trip_help">Kies waar je tijdens deze reis mensen wilt ontdekken.</string>
+    <string name="location_ordinary">Gebruik mijn ontmoetingsvoorkeur</string>
+</resources>

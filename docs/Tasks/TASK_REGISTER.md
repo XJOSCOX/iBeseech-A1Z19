@@ -6,16 +6,16 @@ D078 establishes this register. P3 was authorized under D099 and is Completed un
 
 | Metric | Actual count |
 |---|---:|
-| Planned tasks | 3 |
+| Planned tasks | 2 |
 | Approved tasks | 0 |
-| Active tasks | 1 |
+| Active tasks | 2 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 77 |
 
-Overall task completion is **77 of 81 registered tasks**. D274 closes P7-T002–T007 for Development. D277 closes P8.1-T001. D279 closes P8.1-T002. D281 closes P8.1-T003. The D106 closure had zero active tasks. D286 closes T004 and T005. The D106 closure had zero active tasks. D287 registers T006 for preflight. D288 records Android-first acceptance and authorizes execution of migrations 45–47. D289 verifies the Build 12 cutover. D291 closes T006 and P8.1. Zero active tasks were verified at that closure boundary. D292 registered P8.2-T001 for preparation and D293 authorized normal capped Development registration. D298 retains T001 In Progress while the Location Management sequence proceeds under separate authorizations. D299 closes T002. T001 remains In Progress for integrated hosted acceptance. Earlier completed phases retain their accepted status. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
+Overall task completion is **77 of 81 registered tasks**. D274 closes P7-T002–T007 for Development. D277 closes P8.1-T001. D279 closes P8.1-T002. D281 closes P8.1-T003. The D106 closure had zero active tasks. D286 closes T004 and T005. The D106 closure had zero active tasks. D287 registers T006 for preflight. D288 records Android-first acceptance and authorizes execution of migrations 45–47. D289 verifies the Build 12 cutover. D291 closes T006 and P8.1. Zero active tasks were verified at that closure boundary. D292 registered P8.2-T001 for preparation and D293 authorized normal capped Development registration. D298 retains T001 In Progress while the Location Management sequence proceeds under separate authorizations. D299 closes T002. D300 closes T003 and T004 is Awaiting Review. T001 remains In Progress for integrated hosted acceptance. Earlier completed phases retain their accepted status. Active totals include all statuses located in In Progress. The blocked and waiting counts are subsets of active.
 
 ## Task rows
 
@@ -37,7 +37,7 @@ Overall task completion is **77 of 81 registered tasks**. D274 closes P7-T002–
 | P8.2 | Development enrollment | P8.2-T001 | Expanded Development registration and capacity activation | 1 | D291 closure and verified zero active tasks | In Progress | [Task](In%20Progress/P8.2-T001.md) | D292–D296, 2026-12-03 | Migration 48 hosted and verified | Exact 48-checksum ledger, approved APK onboarding test, existing access and both default Discovery directions | Targeted D092 migration 48 accepted under D296 | Pending physical acceptance alongside T006 | — | D298 retains In Progress status. Final acceptance requires the T006 reliability evidence. |
 | P8.2 | Location contract | P8.2-T002 | Permanent location architecture, onboarding and privacy contract | 2 | D298 independent plan review | Completed | [Task](Completed/P8.2-T002.md) | D298, 2026-12-03 | 16d25a5a427561d96a08fec212ae7ada44ff92f9 | Local documentation checks passed | Accepted under D092 and D299 | Explicit, D299 | 2026-12-03 | None for T002. |
 | P8.2 | Backend and Discovery | P8.2-T003 | Protected location management and Discovery integration | 3 | D299 closure and authorization | Completed | [Task](Completed/P8.2-T003.md) | D299, 2026-12-03 | 7fcb3b8bfeca474196371b7922b9440fa9d90d22 | Local database, API and Founder corrective regressions passed | D092 and D300 | Explicit, D300 | 2026-12-03 | Hosted validation in T006. |
-| P8.2 | Android | P8.2-T004 | Unified location onboarding and settings, reliability and travel | 4 | T003 accepted | Planned | [Plan](../P8_2_LOCATION_MANAGEMENT_PLAN.md#task-sequence-and-acceptance-evidence) | Planning only, D297 | — | Pending | Pending | Pending | — | Separate task authorization required. |
+| P8.2 | Android | P8.2-T004 | Unified location onboarding and settings, reliability and travel | 4 | D300 T003 acceptance | Awaiting Review | [Task](In%20Progress/P8.2-T004.md) | D300, 2026-12-03 | Android changeset with this record | 120 JVM, 14 emulator, 9 API and 3 PostgreSQL tests passed. Lint and APK builds passed. | Pending | Pending | — | Independent Android source review before T005. |
 | P8.2 | Founder and integrated validation | P8.2-T005 | Founder Location Management and integrated validation | 5 | T004 prerequisite checks passed | Planned | [Plan](../P8_2_LOCATION_MANAGEMENT_PLAN.md#task-sequence-and-acceptance-evidence) | Planning only, D297 | — | Pending | Pending | Pending | — | Separate task authorization required. |
 | P8.2 | Hosted rollout | P8.2-T006 | Coordinated rollout and member acceptance | 6 | T005 candidate independently reviewed and separately authorized | Planned | [Plan](../P8_2_LOCATION_MANAGEMENT_PLAN.md#task-sequence-and-acceptance-evidence) | Planning only, D297 | — | Pending | Pending | Pending | — | Separate task authorization required. |
 | P3 | Application Foundation / toolchain readiness | P3-T001 | Local Development Toolchain Validation | 1 | Accepted P2, D097–D098 and existing local tooling | Completed | [Task](Completed/P3-T001.md) | D099/D100, 2026-11-29 | [Inspection a92fffa](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/a92fffa649289f865de695d9a1a6deebc350e610) · [Verification f91e735](https://github.com/XJOSCOX/iBeseech-A1Z19/commit/f91e7354c1dbe052f9d8a6b4e02b1e178b925f93) | Inspection and documentation validation accepted. Runtime proof deferred. | ChatGPT repository-level review accepted both commits | Explicit, D102 | 2026-11-29 | None for closure. Later build, device and provider evidence remains required. |

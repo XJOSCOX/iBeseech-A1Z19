@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_manage">Jere kote yo</string>
+    <string name="location_current">Kote ou ye kounye a</string>
+    <string name="location_home">Zòn kote ou rete</string>
+    <string name="location_dating">Kote pou fè rankont</string>
+    <string name="location_mode_ask">Mande m lè m ap vwayaje</string>
+    <string name="location_mode_current">Swiv kote mwen ye kounye a</string>
+    <string name="location_mode_home">Kenbe zòn kote mwen rete</string>
+    <string name="location_current_area">Zòn aktyèl: %1$s</string>
+    <string name="location_saved_area">Dènye zòn ki anrejistre: %1$s</string>
+    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_no_dating_origin">Kote pou fè rankont pa disponib</string>
+    <string name="location_home_deferred">Ou chwazi konfime zòn ou pita</string>
+    <string name="location_home_unset">Zòn kote ou rete poko konfime</string>
+    <string name="location_home_question">Èske se la ou abite nòmalman, oswa ou an vwayaj?</string>
+    <string name="location_confirm_home">Konfime zòn kote mwen rete</string>
+    <string name="location_defer_home">Mwen an vwayaj · Deside pita</string>
+    <string name="location_relocate">Konfime yon demenajman pèmanan</string>
+    <string name="location_clear_home">Efase zòn kote mwen rete</string>
+    <string name="location_home_fallback">Zòn lakay ou pa disponib. N ap itilize zòn aparèy ou si sa posib.</string>
+    <string name="location_trip_choice">Pou vwayaj sa a: %1$s</string>
+    <string name="location_radius_failure">Chanjman distans ou a pa t ka anrejistre.</string>
+    <string name="location_permission_help">Pèmèt aksè ak kote ou ye pandan w ap itilize aplikasyon an pou rafrechi zòn ou.</string>
+    <string name="location_services_help">Aktive sèvis lokalizasyon yo, apre sa rafrechi.</string>
+    <string name="location_open_services">Louvri paramèt kote yo</string>
+    <string name="location_fix_help">Aparèy ou pa jwenn yon nouvo pozisyon. Eseye kote siyal la pi fò.</string>
+    <string name="location_network_help">Tcheke koneksyon ou epi rafrechi ankò.</string>
+    <string name="location_challenge_help">Demann kote ki sekirize a ekspire. Eseye rafrechi ankò.</string>
+    <string name="location_rate_wait">Twòp demann kote. Eseye ankò nan %1$d s.</string>
+    <string name="location_changed_help">Paramèt kote ou chanje. Tcheke dènye valè yo epi eseye ankò.</string>
+    <string name="location_unavailable_help">Kote ou pa t ka mete ajou. Tcheke paramèt ou oswa eseye ankò.</string>
+    <string name="location_trip_current">Dekouvri moun toupre kote mwen ye kounye a</string>
+    <string name="location_trip_home">Kontinye dekouvri moun toupre lakay mwen</string>
+    <string name="location_clear_question">Efase zòn lakay ou ki anrejistre a?</string>
+    <string name="location_confirm_question">Mete %1$s kòm zòn kote ou abite nòmalman?</string>
+    <string name="location_trip_prompt">Èske ou an vwayaj?</string>
+    <string name="location_trip_help">Chwazi ki kote pou dekouvri moun pandan vwayaj sa a.</string>
+    <string name="location_ordinary">Sèvi ak preferans rankont mwen</string>
+</resources>

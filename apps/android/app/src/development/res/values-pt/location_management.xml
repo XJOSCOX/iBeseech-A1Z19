@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_manage">Gerenciar locais</string>
+    <string name="location_current">Localização atual</string>
+    <string name="location_home">Região onde mora</string>
+    <string name="location_dating">Local para conhecer pessoas</string>
+    <string name="location_mode_ask">Perguntar quando eu viajar</string>
+    <string name="location_mode_current">Usar minha localização atual</string>
+    <string name="location_mode_home">Manter a região onde moro</string>
+    <string name="location_current_area">Região atual: %1$s</string>
+    <string name="location_saved_area">Última região salva: %1$s</string>
+    <string name="location_origin_area">%1$s · %2$s</string>
+    <string name="location_no_dating_origin">Local para conhecer pessoas indisponível</string>
+    <string name="location_home_deferred">Confirmação da residência adiada</string>
+    <string name="location_home_unset">Região onde mora não confirmada</string>
+    <string name="location_home_question">Você costuma morar aqui ou está viajando?</string>
+    <string name="location_confirm_home">Confirmar região onde moro</string>
+    <string name="location_defer_home">Estou viajando · Decidir depois</string>
+    <string name="location_relocate">Confirmar mudança definitiva</string>
+    <string name="location_clear_home">Remover região onde moro</string>
+    <string name="location_home_fallback">Residência indisponível. Usamos a região do dispositivo quando possível.</string>
+    <string name="location_trip_choice">Nesta viagem: %1$s</string>
+    <string name="location_radius_failure">Não foi possível salvar a alteração de distância.</string>
+    <string name="location_permission_help">Permita a localização durante o uso do app para atualizar sua região.</string>
+    <string name="location_services_help">Ative os serviços de localização e atualize.</string>
+    <string name="location_open_services">Abrir configurações de localização</string>
+    <string name="location_fix_help">O dispositivo não obteve uma nova posição. Tente atualizar onde o sinal for mais forte.</string>
+    <string name="location_network_help">Verifique sua conexão e atualize novamente.</string>
+    <string name="location_challenge_help">A solicitação segura de localização expirou. Atualize novamente.</string>
+    <string name="location_rate_wait">Muitas solicitações de localização. Tente novamente em %1$d s.</string>
+    <string name="location_changed_help">As configurações mudaram. Confira os valores atuais e tente novamente.</string>
+    <string name="location_unavailable_help">Não foi possível atualizar a localização. Confira as configurações ou tente novamente.</string>
+    <string name="location_trip_current">Descobrir perto da minha região atual</string>
+    <string name="location_trip_home">Continuar descobrindo perto de casa</string>
+    <string name="location_clear_question">Remover a região onde você mora que está salva?</string>
+    <string name="location_confirm_question">Definir %1$s como a região onde você costuma morar?</string>
+    <string name="location_trip_prompt">Você está viajando?</string>
+    <string name="location_trip_help">Escolha onde conhecer pessoas durante esta viagem.</string>
+    <string name="location_ordinary">Usar minha preferência de localização</string>
+</resources>

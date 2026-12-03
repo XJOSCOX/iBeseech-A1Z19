@@ -61,6 +61,7 @@ internal data class ProfileReview(
     val reviewToken: String,
     val videoCount: Int = 0,
     val minVideos: Int = 0,
+    val locationManagement: LocationSnapshot? = null,
 ) {
     fun valid(): Boolean =
         draft.valid() && minPhotos in 1..10 && photoCount in 0..10 && minVideos in 0..1 && videoCount in 0..1 &&
@@ -100,6 +101,7 @@ internal fun ProfileReviewScreen(
     onLocation: () -> Unit,
     onCompleted: () -> Unit,
     onRecheck: () -> Unit,
+    location: LocationCoordinator? = null,
 ) {
     val scope = rememberCoroutineScope()
     var review by remember { mutableStateOf<ProfileReview?>(null) }
@@ -127,7 +129,13 @@ internal fun ProfileReviewScreen(
         }
     }
 
-    LaunchedEffect(Unit) { load(null) }
+    LaunchedEffect(location?.snapshot?.revisions?.choice, location?.snapshot?.revisions?.trip, location?.quality) {
+        if (!busy ||
+            review == null
+        ) {
+            load(null)
+        }
+    }
     val leave = { if (!busy) onBack() }
     BackHandler(onBack = leave)
     EntryPanel(
@@ -136,7 +144,7 @@ internal fun ProfileReviewScreen(
         showBackdrop = false,
         showLoading = busy,
         footer =
-            if (review?.ready == true && failure == null) {
+            if (review?.ready == true && failure == null && (location?.usable != false)) {
                 {
                     PrimaryButton(
                         stringResource(R.string.member_profile_complete),
@@ -202,7 +210,9 @@ internal fun ProfileReviewScreen(
                 FoundationDivider()
                 ProfileReviewRow(
                     stringResource(R.string.dating_location_title),
-                    if (city != null) {
+                    if (snapshot.locationManagement != null) {
+                        LocationCurrentLabel(snapshot.locationManagement, location?.quality ?: snapshot.locationManagement.current.state)
+                    } else if (city != null) {
                         deviceLocationLabel(city, snapshot.datingRegionCode)
                     } else {
                         stringResource(R.string.member_profile_missing_location)
@@ -212,6 +222,36 @@ internal fun ProfileReviewScreen(
                     enabled = !busy,
                     needsAttention = city == null,
                 )
+                snapshot.locationManagement?.let { summary ->
+                    FoundationDivider()
+                    ProfileReviewRow(
+                        stringResource(R.string.location_home),
+                        summary.home?.area
+                            ?: stringResource(if (summary.homeDeferred) R.string.location_home_deferred else R.string.location_home_unset),
+                        onLocation,
+                        enabled = !busy,
+                    )
+                    FoundationDivider()
+                    ProfileReviewRow(
+                        stringResource(R.string.location_dating),
+                        DatingOriginLabel(
+                            summary,
+                            location?.quality ?: summary.current.state,
+                        ),
+                        onLocation,
+                        enabled = !busy,
+                    )
+                    FoundationDivider()
+                    ProfileReviewRow(
+                        stringResource(summary.dating.mode.label()),
+                        stringResource(
+                            if (summary.radius.unit == "km") R.string.dating_radius_km else R.string.dating_radius_mi,
+                            summary.radius.displayDistance(),
+                        ),
+                        onLocation,
+                        enabled = !busy,
+                    )
+                }
             }
 
             val biography = fields.filter { isOnboardingBiographyField(it.key) && it.key !in snapshot.missingRequired }
@@ -377,6 +417,7 @@ internal fun MemberAccountSettings(
     onSignOut: (Boolean) -> Unit,
     busy: Boolean,
     error: Int?,
+    onLocation: (() -> Unit)? = null,
 ) {
     var confirmAll by remember { mutableStateOf(false) }
     BackHandler { if (!busy) onBack() }
@@ -388,6 +429,7 @@ internal fun MemberAccountSettings(
         MemberHeading(R.string.member_account_settings, compact)
         EntryToolbar()
         FoundationDivider()
+        onLocation?.let { FoundationTextButton(stringResource(R.string.location_manage), it, enabled = !busy) }
         FoundationTextButton(stringResource(R.string.auth_sign_out), { onSignOut(false) }, enabled = !busy)
         FoundationTextButton(stringResource(R.string.auth_sign_out_all), { confirmAll = true }, enabled = !busy)
         if (error != null) Text(stringResource(error), color = MaterialTheme.colorScheme.error)

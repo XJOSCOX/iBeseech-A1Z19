@@ -3,6 +3,7 @@ package com.ibeseech.app.feature.entry
 import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.network.client.HealthHttpClient
 import com.ibeseech.app.core.network.client.UnexpectedPayload
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -10,6 +11,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.EventListener
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -17,10 +19,13 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.time.Instant
 import java.util.UUID
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 @Serializable
 internal data class Availability(
@@ -175,6 +180,11 @@ internal interface EntryAuthApi {
         reviewToken: String?,
     ): ProfileReview = throw AuthException(AuthFailure.Unavailable)
 
+    suspend fun location(
+        access: String,
+        command: LocationCommand?,
+    ): LocationResult = throw AuthException(AuthFailure.Unavailable)
+
     fun datingPreferences(
         access: String,
         mutation: DatingPreferenceMutation?,
@@ -323,6 +333,56 @@ internal class HttpEntryAuthApi(
                 access = access,
             ),
         )
+
+    override suspend fun location(
+        access: String,
+        command: LocationCommand?,
+    ): LocationResult =
+        suspendCancellableCoroutine { continuation ->
+            val path = "member/location"
+            val progress = RequestProgress()
+            val request = authRequest(path, command?.let { json.encodeToString(it) }, access, null, false, true, progress)
+            val call = client.newCall(request)
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(
+                object : Callback {
+                    override fun onFailure(
+                        call: Call,
+                        e: IOException,
+                    ) {
+                        if (continuation.isActive) continuation.resumeWithException(transportFailure(e, progress))
+                    }
+
+                    override fun onResponse(
+                        call: Call,
+                        response: Response,
+                    ) {
+                        response.use {
+                            if (continuation.isActive) {
+                                try {
+                                    val body = decode<LocationResult>(readResponse(path, response, 200))
+                                    val serverTime =
+                                        response.header("Date")?.let { date ->
+                                            runCatching {
+                                                java.time.ZonedDateTime
+                                                    .parse(
+                                                        date,
+                                                        java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME,
+                                                    ).toInstant()
+                                            }.getOrNull()
+                                        }
+                                    continuation.resume(body.copy(serverTime = serverTime))
+                                } catch (error: IOException) {
+                                    continuation.resumeWithException(
+                                        if (error is AuthException) error else transportFailure(error, progress),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+            )
+        }
 
     override fun datingPreferences(
         access: String,
@@ -480,50 +540,75 @@ internal class HttpEntryAuthApi(
         emptyPost: Boolean = false,
         authRoute: Boolean = true,
     ): String {
+        val progress = RequestProgress()
+        val request = authRequest(path, body, access, language, emptyPost, authRoute, progress)
+        try {
+            return client.newCall(request).execute().use { response -> readResponse(path, response, expectedStatus) }
+        } catch (failure: AuthException) {
+            throw failure
+        } catch (_: UnexpectedPayload) {
+            throw AuthException(AuthFailure.Invalid)
+        } catch (failure: IOException) {
+            throw transportFailure(failure, progress)
+        }
+    }
+
+    private fun authRequest(
+        path: String,
+        body: String?,
+        access: String?,
+        language: String?,
+        emptyPost: Boolean,
+        authRoute: Boolean,
+        progress: RequestProgress,
+    ): Request {
         val target =
             origin
                 .newBuilder()
                 .apply { if (authRoute) addPathSegment("auth") }
                 .addPathSegments(path)
                 .build()
-        val progress = RequestProgress()
-        val request =
-            Request
-                .Builder()
-                .url(target)
-                .tag(RequestProgress::class.java, progress)
-                .header("Accept", "application/json")
-                .header("X-iBeseech-Profile-Catalog", "2")
-                .header("X-iBeseech-Activity-Privacy", "1")
-                .header("Cache-Control", "no-store")
-                .apply {
-                    if (access != null) header("Authorization", "Bearer $access")
-                    if (language != null) header("Accept-Language", language)
-                    if (body != null) post(body.toRequestBody("application/json".toMediaType()))
-                    if (emptyPost) post(byteArrayOf().toRequestBody())
-                }.build()
-        try {
-            return client.newCall(request).execute().use { response ->
-                if (response.code != expectedStatus) {
-                    val error = response.body?.takeIf { it.contentType()?.subtype == "json" }?.string()
-                    throw classifyResponse(path, response.code, error, response.header("Retry-After"))
-                }
-                if (expectedStatus == 204) return@use ""
-                val payload = response.body ?: throw AuthException(AuthFailure.Invalid)
-                val type = payload.contentType()
-                if (type?.type != "application" || type.subtype != "json") throw AuthException(AuthFailure.Invalid)
-                payload.string()
-            }
-        } catch (failure: AuthException) {
-            throw failure
-        } catch (_: UnexpectedPayload) {
-            throw AuthException(AuthFailure.Invalid)
-        } catch (_: InterruptedIOException) {
-            throw AuthException(AuthFailure.Timeout, safeToRetryRefresh = !progress.sending)
-        } catch (_: IOException) {
-            throw AuthException(AuthFailure.Network, safeToRetryRefresh = !progress.sending)
-        }
+        return Request
+            .Builder()
+            .url(target)
+            .tag(RequestProgress::class.java, progress)
+            .header("Accept", "application/json")
+            .header("X-iBeseech-Profile-Catalog", "2")
+            .header("X-iBeseech-Activity-Privacy", "1")
+            .header("X-iBeseech-Location-Management", "2")
+            .header("Cache-Control", "no-store")
+            .apply {
+                if (access != null) header("Authorization", "Bearer $access")
+                if (language != null) header("Accept-Language", language)
+                if (body != null) post(body.toRequestBody("application/json".toMediaType()))
+                if (emptyPost) post(byteArrayOf().toRequestBody())
+            }.build()
     }
+
+    private fun readResponse(
+        path: String,
+        response: Response,
+        expectedStatus: Int,
+    ): String {
+        if (response.code != expectedStatus) {
+            val error = response.body?.takeIf { it.contentType()?.subtype == "json" }?.string()
+            throw classifyResponse(path, response.code, error, response.header("Retry-After"))
+        }
+        if (expectedStatus == 204) return ""
+        val payload = response.body ?: throw AuthException(AuthFailure.Invalid)
+        val type = payload.contentType()
+        if (type?.type != "application" || type.subtype != "json") throw AuthException(AuthFailure.Invalid)
+        return payload.string()
+    }
+
+    private fun transportFailure(
+        error: IOException,
+        progress: RequestProgress,
+    ): AuthException =
+        AuthException(
+            if (error is InterruptedIOException) AuthFailure.Timeout else AuthFailure.Network,
+            safeToRetryRefresh = !progress.sending,
+        )
 
     private fun classifyResponse(
         path: String,
