@@ -1683,6 +1683,21 @@ test(
               'invalid',
             );
             assert.equal((await location('unit', 'mi', 7)).revision, 8);
+            await client.query('RESET ROLE');
+            const managedLocation = Boolean(
+              (
+                await client.query(
+                  "SELECT to_regclass('ibeseech.location_challenges') AS relation",
+                )
+              ).rows[0].relation,
+            );
+            const resetProofFixture = () =>
+              client.query(
+                managedLocation
+                  ? 'DELETE FROM ibeseech.location_challenges; DELETE FROM ibeseech.location_request_budget'
+                  : 'DELETE FROM ibeseech.device_location_challenge',
+              );
+            await client.query('SET ROLE ibeseech_runtime');
             const request = await location('deviceChallenge', 'automatic', 8);
             assert.ok(request.challenge);
             const fix = {
@@ -1701,12 +1716,15 @@ test(
             );
             assert.equal(
               (await location('deviceFix', fix, 8)).outcome,
-              'invalid',
+              managedLocation ? 'conflict' : 'invalid',
             );
-            assert.equal(
-              (await location('deviceChallenge', 'explicit', 8)).challenge,
-              null,
+            const subsequentChallenge = await location(
+              'deviceChallenge',
+              'explicit',
+              8,
             );
+            if (managedLocation) assert.ok(subsequentChallenge.challenge);
+            else assert.equal(subsequentChallenge.challenge, null);
             assert.equal(
               (await location('citySearch', 'Fixture West', 8)).outcome,
               'invalid',
@@ -1739,9 +1757,7 @@ test(
               [100, 90],
               [101, 90],
             ]) {
-              await client.query(
-                'DELETE FROM ibeseech.device_location_challenge',
-              );
+              await resetProofFixture();
               await client.query('SET ROLE ibeseech_runtime');
               const ruralChallenge = await location(
                 'deviceChallenge',
@@ -1769,9 +1785,7 @@ test(
             await client.query(`INSERT INTO ibeseech.location_market_reference VALUES (
               'fixture-v1','CA-FIXTURE',extensions.st_multi(extensions.st_makeenvelope(2,-2,4,2,4326))
             )`);
-            await client.query(
-              'DELETE FROM ibeseech.device_location_challenge',
-            );
+            await resetProofFixture();
             await client.query('SET ROLE ibeseech_runtime');
             const borderChallenge = await location(
               'deviceChallenge',
@@ -1788,7 +1802,23 @@ test(
               },
               8,
             );
-            assert.equal(ambiguous.usableDatingLocation, false);
+            if (managedLocation) {
+              assert.equal(ambiguous.outcome, 'invalid');
+              assert.equal(
+                (
+                  await call(
+                    one,
+                    null,
+                    null,
+                    null,
+                    null,
+                    one.account_id,
+                    'development',
+                  )
+                ).usableDatingLocation,
+                true,
+              );
+            } else assert.equal(ambiguous.usableDatingLocation, false);
             await client.query('RESET ROLE');
             const dump = docker(
               'pg_dump',
@@ -1894,9 +1924,7 @@ test(
                 'UPDATE ibeseech.admission_policy SET environment=$1',
                 [environment],
               );
-              await client.query(
-                'DELETE FROM ibeseech.device_location_challenge',
-              );
+              await resetProofFixture();
               await client.query('SET ROLE ibeseech_runtime');
               const nonce = await worldLocation(
                 'deviceChallenge',
@@ -1916,22 +1944,29 @@ test(
                 10,
                 environment,
               );
-              if (geoname !== 'coastal')
-                assert.equal(result.deviceCity?.code, geoname);
-              assert.equal(
-                result.location?.source,
-                geoname ? 'foreground' : undefined,
-              );
-              assert.equal(result.usableDatingLocation, Boolean(geoname));
-              assert.equal(result.discoveryEligible, false);
-              assert.equal(result.syntheticLocation, false);
+              if (managedLocation && !geoname) {
+                assert.equal(result.outcome, 'invalid');
+                assert.equal(
+                  (await worldLocation(null, null, null, environment))
+                    .usableDatingLocation,
+                  true,
+                );
+              } else {
+                if (geoname !== 'coastal')
+                  assert.equal(result.deviceCity?.code, geoname);
+                assert.equal(
+                  result.location?.source,
+                  geoname ? 'foreground' : undefined,
+                );
+                assert.equal(result.usableDatingLocation, Boolean(geoname));
+                assert.equal(result.discoveryEligible, false);
+                assert.equal(result.syntheticLocation, false);
+              }
               await client.query('RESET ROLE');
             }
             await client.query('BEGIN');
             try {
-              await client.query(
-                'DELETE FROM ibeseech.device_location_challenge',
-              );
+              await resetProofFixture();
               await client.query('SET LOCAL ROLE ibeseech_runtime');
               const preciseChallenge = await worldLocation(
                 'deviceChallenge',
@@ -1974,7 +2009,7 @@ test(
               );
               assert.equal(
                 (await worldLocation('deviceFix', preciseFix, 10)).outcome,
-                'invalid',
+                managedLocation ? 'conflict' : 'invalid',
               );
               await assert.rejects(
                 async () => {
@@ -2035,9 +2070,7 @@ test(
               await worldLocation('radius', 25, 12);
               await client.query('RESET ROLE');
               assert.equal(await radiusContains(), true);
-              await client.query(
-                'DELETE FROM ibeseech.device_location_challenge',
-              );
+              await resetProofFixture();
               await client.query('SET LOCAL ROLE ibeseech_runtime');
               const coarse = await worldLocation(
                 'deviceChallenge',
@@ -3847,6 +3880,99 @@ test(
               assert.equal(await heartbeat.inputValue(), '60');
               assert.equal(await timeout.inputValue(), '120');
               assert.equal(await recent.inputValue(), '1800');
+            },
+          );
+          await screens.test(
+            'signed Location Management previews, publishes and rolls back safely',
+            async () => {
+              const available = (
+                await pool.query(
+                  "SELECT to_regclass('ibeseech.location_policy_versions') AS relation",
+                )
+              ).rows[0].relation;
+              if (!available) return;
+              // This isolated staff fixture normally contains only nearby
+              // places. Give policy validation a supported wider footprint.
+              await pool.query(`
+                UPDATE ibeseech.location_catalog SET active=false WHERE active;
+                INSERT INTO ibeseech.location_catalog(version,city_sha256,boundary_sha256,boundary_source,active)
+                  VALUES('policy-fixture',repeat('a',64),repeat('b',64),'synthetic policy fixture',true);
+                INSERT INTO ibeseech.location_market_reference(version,market_code,boundary)
+                  VALUES ('policy-fixture','US-POLICY',extensions.st_multi(extensions.st_makeenvelope(-99,29,-95,34,4326)));
+                INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,label,center)
+                  VALUES ('policy-fixture',1,'US-POLICY','Synthetic One',extensions.st_geogfromtext('POINT(-97 30)')),
+                    ('policy-fixture',2,'US-POLICY','Synthetic Two',extensions.st_geogfromtext('POINT(-97 33)'));
+              `);
+              const locationPolicy = (operation, args = {}) =>
+                page.evaluate(
+                  async (command) => {
+                    const prepare = await globalThis.fetch('/api/staff', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ action: 'prepare' }),
+                    });
+                    const { csrf } = await prepare.json();
+                    const response = await globalThis.fetch('/api/staff', {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'X-Staff-CSRF': csrf,
+                      },
+                      body: JSON.stringify(command),
+                    });
+                    return {
+                      status: response.status,
+                      body: await response.json(),
+                    };
+                  },
+                  { action: 'admin', operation, input: args },
+                );
+              const initial = await locationPolicy('location.state');
+              assert.equal(initial.status, 200);
+              assert.equal(initial.body.revision, 1);
+              assert.equal(initial.body.settings.foregroundMinutes, 15);
+              const settings = {
+                ...initial.body.settings,
+                foregroundMinutes: 20,
+              };
+              const unsafe = await locationPolicy('location.preview', {
+                settings: { ...settings, backgroundTracking: true },
+              });
+              assert.equal(unsafe.body.valid, false);
+              const preview = await locationPolicy('location.preview', {
+                settings,
+              });
+              assert.equal(preview.body.valid, true);
+              const saved = await locationPolicy('location.save', {
+                settings,
+                baseRevision: 1,
+              });
+              assert.equal(saved.body.draftVersion, 1);
+              const stale = await locationPolicy('location.publish', {
+                baseRevision: 1,
+                draftVersion: 0,
+                reason: 'Synthetic stale draft',
+              });
+              assert.equal(stale.status, 409);
+              const published = await locationPolicy('location.publish', {
+                baseRevision: 1,
+                draftVersion: 1,
+                reason: 'Synthetic location settings',
+              });
+              assert.equal(published.body.revision, 2);
+              const restored = await locationPolicy('location.rollback', {
+                baseRevision: 2,
+                restore: 1,
+                reason: 'Restore location defaults',
+              });
+              assert.equal(restored.body.revision, 3);
+              const current = await locationPolicy('location.state');
+              assert.deepEqual(current.body.settings, initial.body.settings);
+              const history = await locationPolicy('location.history');
+              assert.deepEqual(
+                history.body.versions.map(({ action }) => action),
+                ['rollback', 'publish', 'initial'],
+              );
             },
           );
           await screens.test(

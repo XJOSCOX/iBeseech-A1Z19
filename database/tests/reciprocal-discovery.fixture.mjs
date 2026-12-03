@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { verifyLocationManagement } from './location-management.fixture.mjs';
 
 const migrationName = '20261202000500_reciprocal_discovery';
 
-export function verifyReciprocalDiscovery({ psql, names, migration }) {
+export async function verifyReciprocalDiscovery({
+  psql,
+  names,
+  migration,
+  container,
+}) {
   const clean = 'p8_assurance_clean';
   const upgraded = 'p7_discovery_fixture';
   assert.equal(names.indexOf(migrationName), 45);
@@ -669,4 +675,31 @@ export function verifyReciprocalDiscovery({ psql, names, migration }) {
     }).outcome,
     'conflict',
   );
+  await verifyLocationManagement({
+    names,
+    migration,
+    container,
+    owner,
+    member,
+    args,
+    query,
+    issue,
+    redeem,
+    tester,
+    partner,
+    profile,
+    clean,
+    upgraded,
+    fingerprint: (db) =>
+      owner(
+        tables
+          .filter((table) => table !== 'device_dating_location')
+          .map(
+            (table) =>
+              `SELECT count(*),md5(coalesce(string_agg(t::text,',' ORDER BY t::text),'')) FROM ibeseech.${table} t;`,
+          )
+          .join('\n'),
+        db,
+      ),
+  });
 }

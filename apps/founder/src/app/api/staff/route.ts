@@ -213,7 +213,11 @@ export async function POST(request: NextRequest) {
           result.error === 'recent_mfa_required'
         )
           return reply({ ok: false, error: 'recent_mfa_required' }, 403);
-        if (field('operation').startsWith('onboarding.')) {
+        if (
+          ['onboarding.', 'location.'].some((prefix) =>
+            field('operation').startsWith(prefix),
+          )
+        ) {
           if (result.error === 'recent_mfa_required')
             return reply({ ok: false, error: result.error }, 403);
           if (result.error === 'conflict')

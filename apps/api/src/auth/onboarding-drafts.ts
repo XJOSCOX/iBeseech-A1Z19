@@ -1,10 +1,29 @@
 import type { DatabaseConnection } from '@ibeseech/database';
+import type { LocationCommand } from './location-command.js';
 import { ApplicationError } from '../common/errors/application-error.js';
 import { isRecord, uuidPattern } from './provider-contract.js';
 
 const requirementsVersion = 1;
 const unsupportedJsonbText = (value: string) =>
   value.includes('\0') || /[\uD800-\uDFFF]/u.test(value);
+const savedDeviceLabels = {
+  en: 'Refresh to update',
+  de: 'Zum Aktualisieren neu laden',
+  es: 'Actualiza la ubicación',
+  fr: 'Actualisez la position',
+  ht: 'Rafrechi kote a',
+  it: 'Aggiorna la posizione',
+  nl: 'Vernieuw de locatie',
+  pt: 'Atualize a localização',
+};
+
+function savedDeviceLabel(language?: string): string {
+  const primary = language?.split(/[-,;]/, 1)[0]?.toLowerCase();
+  return primary && Object.hasOwn(savedDeviceLabels, primary)
+    ? savedDeviceLabels[primary as keyof typeof savedDeviceLabels]
+    : savedDeviceLabels.en;
+}
+
 interface FieldDefinition {
   key: string;
   max: number;
@@ -203,9 +222,30 @@ export class OnboardingDrafts {
     return snapshot;
   }
 
+  async location(owner: Owner, command: LocationCommand) {
+    const [row] = await this.client().$queryRaw<
+      { result: Record<string, unknown> }[]
+    >`
+      SELECT ibeseech.member_location_command(
+        ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,
+        ${this.locationCatalog ?? null}::text,${command.operationId}::uuid,${command.action}::text,${command.payload}::jsonb
+      ) AS result
+    `;
+    const result = row?.result;
+    if (
+      !result ||
+      result.outcome === 'denied' ||
+      result.outcome === 'age_required'
+    ) {
+      onboardingError(result?.outcome);
+    }
+    return result;
+  }
+
   async datingPreferences(
     owner: Owner,
     mutation?: ReturnType<typeof parseDatingPreferenceMutation>,
+    language?: string,
   ) {
     const [row] = await this.client().$queryRaw<
       { result: Record<string, unknown> }[]
@@ -218,10 +258,26 @@ export class OnboardingDrafts {
     `;
     const { outcome, ...snapshot } = row?.result ?? {};
     if (outcome !== 'ok') onboardingError(outcome);
+    if (
+      isRecord(snapshot.deviceCity) &&
+      snapshot.deviceCity.code === 'saved-device'
+    ) {
+      const deviceCity = {
+        ...snapshot.deviceCity,
+        label: savedDeviceLabel(language),
+      };
+      return { ...snapshot, location: deviceCity, deviceCity };
+    }
     return snapshot;
   }
 
-  async completion(owner: Owner, reviewedToken?: string, extended = false) {
+  async completion(
+    owner: Owner,
+    reviewedToken?: string,
+    extended = false,
+    locationManagement = false,
+    language?: string,
+  ) {
     const [row] = await this.client().$queryRaw<
       {
         result:
@@ -237,11 +293,13 @@ export class OnboardingDrafts {
               videoCount: number;
               minVideos: number;
               datingCity: string | null;
+              datingCityNeedsRefresh?: boolean;
               datingRegionCode: string | null;
               locationReady: boolean;
               ready: boolean;
               completed: boolean;
               reviewToken: string;
+              locationManagement?: Record<string, unknown>;
             }
           | { outcome: 'denied' | 'conflict' | 'invalid' };
       }[]
@@ -266,12 +324,17 @@ export class OnboardingDrafts {
       minPhotos: result.minPhotos,
       videoCount: result.videoCount,
       minVideos: result.minVideos,
-      datingCity: result.datingCity,
+      datingCity: result.datingCityNeedsRefresh
+        ? savedDeviceLabel(language)
+        : result.datingCity,
       datingRegionCode: result.datingRegionCode,
       locationReady: result.locationReady,
       ready: result.ready,
       completed: result.completed,
       reviewToken: result.reviewToken,
+      ...(locationManagement
+        ? { locationManagement: result.locationManagement }
+        : {}),
     };
   }
 

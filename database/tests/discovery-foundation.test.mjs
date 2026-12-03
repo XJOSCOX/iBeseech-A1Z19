@@ -1274,8 +1274,8 @@ ${sql}`,
         () => verifyAssuranceFoundation({ container, psql, names, migration }),
       );
       await context.test(
-        'P8.1 reciprocal Discovery and private media leases',
-        () => verifyReciprocalDiscovery({ psql, names, migration }),
+        'P8 reciprocal Discovery, private media and protected Location Management',
+        () => verifyReciprocalDiscovery({ psql, names, migration, container }),
       );
     } finally {
       docker(['rm', '-f', container]);

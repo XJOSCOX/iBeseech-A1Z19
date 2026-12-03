@@ -1,0 +1,441 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+
+const migrationName = '20261202000800_protected_location_management';
+
+export async function verifyLocationManagement({
+  names,
+  migration,
+  container,
+  owner,
+  member,
+  args,
+  query,
+  issue,
+  redeem,
+  tester,
+  partner,
+  profile,
+  clean,
+  upgraded,
+  fingerprint,
+}) {
+  assert.equal(names.indexOf(migrationName), 48);
+  const before = fingerprint(upgraded);
+  const originalEvidence = (db) =>
+    owner(
+      `
+    SELECT profile_id,version,city_id,observed_at,expires_at,region_code,precise_point,coarse_point
+    FROM ibeseech.device_dating_location ORDER BY profile_id;`,
+      db,
+    );
+  const evidenceBefore = originalEvidence(upgraded);
+  for (const db of [clean, upgraded]) {
+    owner(migration(migrationName), db);
+    assert.equal(
+      owner('SELECT count(*) FROM ibeseech.member_location_state;', db),
+      '0',
+    );
+    assert.equal(
+      owner(
+        `SELECT count(*) FROM pg_class WHERE oid IN
+      ('ibeseech.member_location_state'::regclass,'ibeseech.location_challenges'::regclass,
+      'ibeseech.location_request_budget'::regclass,'ibeseech.location_choice_operations'::regclass,
+      'ibeseech.location_policy_versions'::regclass,'ibeseech.location_policy_drafts'::regclass)
+      AND relrowsecurity AND relforcerowsecurity;`,
+        db,
+      ),
+      '6',
+    );
+    for (const role of ['ibeseech_runtime', 'ibeseech_staff_runtime']) {
+      assert.equal(
+        owner(
+          `SELECT has_table_privilege('${role}','ibeseech.member_location_state','SELECT'),
+        has_function_privilege('${role}','ibeseech.location_origin(uuid,text,integer)','EXECUTE'),
+        has_function_privilege('${role}','ibeseech.purge_member_location(uuid)','EXECUTE');`,
+          db,
+        ),
+        'f|f|f',
+      );
+    }
+  }
+  assert.equal(originalEvidence(upgraded), evidenceBefore);
+  assert.equal(fingerprint(upgraded), before);
+  const command = (actor, action, payload = {}, op = randomUUID()) =>
+    `SELECT ibeseech.member_location_command(${args(actor)},'fixture1','${op}','${action}','${JSON.stringify(payload)}');`;
+  const call = (...input) => JSON.parse(member(command(...input)));
+  const makeChallenge = (actor, op, renew = false, precision = 'precise') =>
+    call(actor, 'challenge', { precision, renew }, op);
+  const makeProof = (
+    challenge,
+    coords = { latitudeE5: 3027000, longitudeE5: -9774000 },
+  ) => ({
+    challenge,
+    fixAgeMs: 0,
+    accuracyMetres: 50,
+    ...coords,
+  });
+  assert.equal(call(tester, 'state').location.current.state, 'saved');
+  assert.equal(call(tester, 'state').location.home, null);
+  assert.equal(
+    call({ ...tester, digest: partner.digest }, 'state').outcome,
+    'denied',
+  );
+  assert.equal(
+    owner(`SELECT ibeseech.location_is_fresh(2::smallint,'2026-01-01 00:00 UTC','2026-01-02 00:00 UTC',15,'2026-01-01 00:29:59.999 UTC'),
+    ibeseech.location_is_fresh(2::smallint,'2026-01-01 00:00 UTC','2026-01-02 00:00 UTC',15,'2026-01-01 00:30 UTC'),
+    ibeseech.location_is_fresh(2::smallint,'2026-01-01 00:00 UTC','2026-01-02 00:00 UTC',15,'2026-01-02 00:00 UTC'),
+    ibeseech.location_is_fresh(1::smallint,'2026-01-01 00:00 UTC','2026-01-02 00:00 UTC',15,'2026-01-01 00:00 UTC');`),
+    't|f|f|t',
+  );
+  assert.equal(
+    owner(`SELECT ibeseech.location_trip_transition(false,50*1609.344,52*1609.344,50),
+    ibeseech.location_trip_transition(false,49*1609.344,52*1609.344,50),
+    ibeseech.location_trip_transition(true,38*1609.344,40*1609.344,50),
+    ibeseech.location_trip_transition(true,39*1609.344,41*1609.344,50);`),
+    't|f|f|t',
+  );
+
+  const operation = randomUUID();
+  const first = makeChallenge(tester, operation);
+  assert.equal(first.outcome, 'ok');
+  assert.equal(makeChallenge(tester, operation).challenge, first.challenge);
+  assert.equal(
+    call(partner, 'submit', makeProof(first.challenge), operation).outcome,
+    'challenge_expired',
+  );
+  const firstProof = makeProof(first.challenge);
+  const accepted = call(tester, 'submit', firstProof, operation);
+  assert.equal(accepted.outcome, 'ok');
+  assert.equal(accepted.location.current.state, 'fresh');
+  const replay = call(tester, 'submit', firstProof, operation);
+  assert.equal(replay.replayed, true);
+  assert.deepEqual(replay.location.revisions, accepted.location.revisions);
+  assert.equal(
+    call(tester, 'submit', { ...firstProof, longitudeE5: -9775000 }, operation)
+      .outcome,
+    'conflict',
+  );
+
+  const legacy = (actor, field, payload) =>
+    JSON.parse(
+      member(
+        `SELECT ibeseech.dating_preferences_with_location(${args(actor)},1,'${randomUUID()}',0,
+      '${field}','${JSON.stringify(payload)}','fixture1');`,
+      ),
+    );
+  const legacyChallenge = legacy(partner, 'deviceChallenge', 'explicit');
+  assert.ok(legacyChallenge.challenge);
+  const legacyRefreshed = legacy(partner, 'deviceFix', {
+    challenge: legacyChallenge.challenge,
+    capturedAtMs: Date.now(),
+    latitudeE5: 3027000,
+    longitudeE5: -9774000,
+  });
+  assert.equal(legacyRefreshed.deviceCity.code, '1');
+  assert.ok(legacy(partner, 'deviceChallenge', 'automatic').challenge);
+
+  const initial = accepted.location.revisions;
+  const deferred = call(tester, 'deferHome', {
+    choiceRevision: initial.choice,
+  });
+  assert.equal(deferred.location.homeDeferred, true);
+  const confirmed = call(tester, 'confirmHome', {
+    choiceRevision: deferred.location.revisions.choice,
+    currentRevision: initial.current,
+    tripRevision: initial.trip,
+  });
+  assert.equal(confirmed.outcome, 'ok');
+  assert.equal(confirmed.location.home.area, 'Fixture One');
+  assert.equal(confirmed.location.homeDeferred, false);
+  assert.equal(JSON.stringify(confirmed).includes('-97.74'), false);
+
+  const secondSession = {
+    ...tester,
+    session: randomUUID(),
+    digest: `v1.${'b'.repeat(64)}`,
+  };
+  owner(`INSERT INTO ibeseech.account_sessions(id,account_id,identity_id,provider_session_id,original_method,
+    environment,state,created_at,last_seen_at,expires_at,access_digest,refresh_digest,sealed_provider,provider_expires_at,absolute_deadline,idle_deadline)
+    SELECT '${secondSession.session}',account_id,identity_id,'location-second','PASSWORD',environment,state,created_at,last_seen_at,
+      expires_at,'${secondSession.digest}',refresh_digest,sealed_provider,provider_expires_at,absolute_deadline,idle_deadline
+    FROM ibeseech.account_sessions WHERE id='${tester.session}';`);
+  assert.deepEqual(
+    call(secondSession, 'state').location.home,
+    confirmed.location.home,
+  );
+  assert.equal(
+    call(secondSession, 'clear', { reason: 'permission' }).location.current
+      .state,
+    'fresh',
+  );
+
+  const staleId = randomUUID();
+  const stale = makeChallenge(secondSession, staleId);
+  assert.equal(stale.outcome, 'ok');
+  const travelOp = randomUUID();
+  const travel = makeChallenge(tester, travelOp);
+  assert.equal(travel.outcome, 'ok');
+  owner(`UPDATE ibeseech.location_market_reference SET boundary=extensions.st_multi(
+    extensions.st_geomfromtext('POLYGON((-99 29,-96 29,-96 32,-99 32,-99 29))',4326))
+    WHERE version='fixture1';
+    INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,label,center)
+      VALUES ('fixture1',2,'US-TX','Fixture Two',extensions.st_setsrid(extensions.st_makepoint(-97.74,31.55),4326)::extensions.geography);`);
+  const travelled = call(
+    tester,
+    'submit',
+    makeProof(travel.challenge, { latitudeE5: 3150000, longitudeE5: -9774000 }),
+    travelOp,
+  );
+  assert.equal(travelled.outcome, 'ok');
+  assert.ok(travelled.location.trip);
+  assert.equal(travelled.location.dating.kind, 'home');
+  assert.equal(
+    call(secondSession, 'submit', makeProof(stale.challenge), staleId).outcome,
+    'conflict',
+  );
+  const travelChoice = {
+    choiceRevision: travelled.location.revisions.choice,
+    tripRevision: travelled.location.revisions.trip,
+    currentRevision: travelled.location.revisions.current,
+    mode: 'current',
+  };
+  assert.equal(call(secondSession, 'chooseTrip', travelChoice).outcome, 'ok');
+  assert.equal(call(tester, 'state').location.dating.kind, 'current');
+
+  // Contend for the same account lock on two connections. Only the first
+  // distinct mutation using that choice revision may be accepted.
+  function concurrent(sql) {
+    return new Promise((resolve, reject) => {
+      const child = execFile(
+        'docker',
+        [
+          'exec',
+          '-i',
+          container,
+          'psql',
+          '-XqAt',
+          '-U',
+          'postgres',
+          '-d',
+          clean,
+          '-v',
+          'ON_ERROR_STOP=1',
+        ],
+        (error, stdout) => {
+          if (error) reject(error);
+          else resolve(JSON.parse(stdout.trim()));
+        },
+      );
+      child.stdin.end('SET ROLE ibeseech_runtime;\n' + sql);
+    });
+  }
+  const beforeRace = call(tester, 'state').location.revisions;
+  const pair = await Promise.all([
+    concurrent(
+      command(tester, 'setMode', {
+        choiceRevision: beforeRace.choice,
+        mode: 'home',
+      }),
+    ),
+    concurrent(
+      command(secondSession, 'setMode', {
+        choiceRevision: beforeRace.choice,
+        mode: 'current',
+      }),
+    ),
+  ]);
+  assert.deepEqual(pair.map((result) => result.outcome).sort(), [
+    'conflict',
+    'ok',
+  ]);
+
+  const returnOp = randomUUID();
+  const returnProof = makeChallenge(tester, returnOp);
+  assert.equal(returnProof.outcome, 'ok');
+  const returned = call(
+    tester,
+    'submit',
+    makeProof(returnProof.challenge),
+    returnOp,
+  );
+  assert.equal(returned.outcome, 'ok');
+  assert.equal(returned.location.trip, null);
+  assert.deepEqual(returned.location.home, confirmed.location.home);
+
+  owner(
+    `DELETE FROM ibeseech.location_request_budget WHERE profile_id=${profile(tester)};`,
+  );
+  const relocationOp = randomUUID();
+  const relocationChallenge = makeChallenge(tester, relocationOp);
+  const relocationFix = call(
+    tester,
+    'submit',
+    makeProof(relocationChallenge.challenge, {
+      latitudeE5: 3155000,
+      longitudeE5: -9774000,
+    }),
+    relocationOp,
+  );
+  const revisions = relocationFix.location.revisions;
+  const relocation = call(tester, 'relocateHome', {
+    choiceRevision: revisions.choice,
+    currentRevision: revisions.current,
+    tripRevision: revisions.trip,
+  });
+  assert.equal(relocation.location.home.area, 'Fixture Two');
+  assert.equal(relocation.location.trip, null);
+  assert.equal(
+    owner(`SELECT count(*) FROM ibeseech.authorization_audit
+    WHERE operation IN ('location.confirmHome','location.relocateHome')
+      AND object_id=${profile(tester)} AND outcome='allowed';`),
+    '2',
+  );
+  assert.equal(
+    owner("SELECT ibeseech.authorization_verify_audit('local');"),
+    't',
+  );
+
+  const expiredOp = randomUUID();
+  const hanging = makeChallenge(secondSession, expiredOp);
+  assert.equal(hanging.outcome, 'ok');
+  owner(`UPDATE ibeseech.location_challenges SET issued_at=statement_timestamp()-interval '91 seconds'
+    WHERE operation_id='${expiredOp}';`);
+  const renewed = makeChallenge(secondSession, expiredOp, true);
+  assert.equal(renewed.outcome, 'ok');
+  assert.notEqual(renewed.challenge, hanging.challenge);
+  owner(`UPDATE ibeseech.location_challenges SET issued_at=statement_timestamp()-interval '91 seconds'
+    WHERE operation_id='${expiredOp}';`);
+  assert.equal(
+    makeChallenge(secondSession, expiredOp, true).outcome,
+    'challenge_expired',
+  );
+
+  owner(
+    `DELETE FROM ibeseech.location_request_budget WHERE profile_id=${profile(tester)};`,
+  );
+  for (let n = 0; n < 4; n++)
+    assert.equal(makeChallenge(tester, randomUUID()).outcome, 'ok');
+  const limited = makeChallenge(tester, randomUUID());
+  assert.equal(limited.outcome, 'rate_limited');
+  assert.ok(limited.retryAfterSeconds > 0 && limited.retryAfterSeconds <= 60);
+  assert.equal(makeChallenge(secondSession, randomUUID()).outcome, 'ok');
+  owner(`INSERT INTO ibeseech.location_request_budget(profile_id,session_id,kind,charged_at)
+    SELECT ${profile(tester)},gen_random_uuid(),'issue',now() FROM generate_series(1,7);`);
+  assert.equal(
+    makeChallenge(secondSession, randomUUID()).outcome,
+    'rate_limited',
+  );
+
+  owner(`
+    DELETE FROM ibeseech.dating_preferences WHERE profile_id IN (${profile(tester)},${profile(partner)});
+    DELETE FROM ibeseech.discovery_query_budget WHERE account_id IN ('${tester.id}','${partner.id}');
+    UPDATE ibeseech.device_dating_location SET city_id=1,region_code=NULL,
+      precise_point=(SELECT center FROM ibeseech.location_city_reference WHERE version='fixture1' AND geoname_id=1),
+      proof_version=2,accuracy_metres=100,observed_at=statement_timestamp(),expires_at=statement_timestamp()+interval '24 hours'
+      WHERE profile_id IN (${profile(tester)},${profile(partner)});
+    INSERT INTO ibeseech.discovery_active_markets(environment,country_code) VALUES('local','US') ON CONFLICT DO NOTHING;
+    INSERT INTO ibeseech.discovery_entitlement_evidence(account_id,environment,tier,issuer,expires_at)
+      VALUES('${tester.id}','local','gold','development_attestation',now()+interval '1 day'),
+        ('${partner.id}','local','platinum','development_attestation',now()+interval '1 day');
+    INSERT INTO ibeseech.discovery_selected_locations(profile_id,slot,version,city_id)
+      VALUES(${profile(tester)},1,'fixture1',1),(${profile(partner)},1,'fixture1',1);
+    INSERT INTO ibeseech.member_location_state(profile_id,home_version,home_city_id,home_market,home_point,
+      home_uncertainty_metres,home_confirmed_at,home_evidence_revision)
+      SELECT l.profile_id,'fixture1',1,'US-TX',l.precise_point,3200,now(),0 FROM ibeseech.device_dating_location l
+      WHERE l.profile_id IN (${profile(tester)},${profile(partner)})
+      ON CONFLICT (profile_id) DO UPDATE SET home_version='fixture1',home_city_id=1,home_market='US-TX',
+        home_point=excluded.home_point,home_uncertainty_metres=3200,trip_open=false,trip_choice=NULL;
+  `);
+  const fixtureOrigin = (actor, kind) =>
+    owner(`
+    UPDATE ibeseech.member_location_state SET dating_mode='${kind === 'home' ? 'home' : 'current'}',
+      remote_slot=${kind === 'remote' ? '1' : 'NULL'},remote_version=${kind === 'remote' ? "'fixture1'" : 'NULL'},
+      remote_city_id=${kind === 'remote' ? '1' : 'NULL'} WHERE profile_id=${profile(actor)};`);
+  const state = call(tester, 'state').location;
+  const activated = call(tester, 'setRemoteSlot', {
+    slot: 1,
+    currentRevision: state.revisions.current,
+    choiceRevision: state.revisions.choice,
+  });
+  assert.equal(activated.outcome, 'ok');
+  assert.equal(activated.location.dating.kind, 'remote');
+  assert.equal(call(tester, 'state').location.remoteSlots, 1);
+  assert.equal(call(partner, 'state').location.remoteSlots, 10);
+  const invalidPolicy = owner(`SELECT
+    ibeseech.location_policy_valid(ibeseech.location_policy_default()),
+    ibeseech.location_policy_valid(ibeseech.location_policy_default() || '{"backgroundTracking":true}'),
+    ibeseech.location_policy_valid(ibeseech.location_policy_default() || '{"foregroundMinutes":4}'),
+    ibeseech.location_policy_valid(ibeseech.location_policy_default() || '{"travelMiles":1000}');`);
+  assert.equal(invalidPolicy, 't|f|f|f');
+  const kinds = ['current', 'home', 'remote'];
+  for (const left of kinds) {
+    for (const right of kinds) {
+      fixtureOrigin(tester, left);
+      fixtureOrigin(partner, right);
+      assert.equal(
+        owner(`SELECT v.kind,s.kind,p.within_radius FROM
+        ibeseech.location_origin(${profile(tester)},'local',NULL) v
+        CROSS JOIN ibeseech.location_origin(${profile(partner)},'local',NULL) s
+        CROSS JOIN ibeseech.discovery_proximity(${profile(tester)},${profile(partner)},'local',NULL) p;`),
+        `${left}|${right}|t`,
+      );
+      for (const [viewer, candidate] of [
+        [tester, partner],
+        [partner, tester],
+      ]) {
+        const response = query(viewer, { detail: candidate });
+        assert.equal(response.outcome, 'ok', `${left}/${right}`);
+        assert.equal(response.items[0]?.id, candidate.id, `${left}/${right}`);
+        if (left !== 'current' || right !== 'current')
+          assert.equal(response.items[0].distanceWithinMiles, undefined);
+      }
+    }
+  }
+  const remotePair = query(tester, { filters: { distance: 200 } });
+  assert.ok(remotePair.items.every((item) => item.id !== partner.id));
+  const cursor = query(tester, { size: 1 });
+  if (cursor.snapshotId) {
+    fixtureOrigin(tester, 'current');
+    assert.equal(
+      query(tester, {
+        size: 1,
+        snapshot: cursor.snapshotId,
+        key: cursor.nextKey,
+      }).outcome,
+      'conflict',
+    );
+    fixtureOrigin(tester, 'remote');
+  }
+  owner(
+    "DELETE FROM ibeseech.discovery_active_markets WHERE environment='local' AND country_code='US';",
+  );
+  assert.equal(call(tester, 'state').location.dating.kind, 'current');
+  assert.equal(query(tester, { detail: partner }).items[0]?.id, partner.id);
+  owner(
+    "INSERT INTO ibeseech.discovery_active_markets(environment,country_code) VALUES('local','US');",
+  );
+  const lease = issue(tester, partner);
+  assert.equal(lease.outcome, 'ok');
+  owner(`UPDATE ibeseech.device_dating_location SET expires_at=statement_timestamp()-interval '1 second',
+    observed_at=statement_timestamp()-interval '1 day' WHERE profile_id=${profile(partner)};`);
+  assert.deepEqual(query(tester, { detail: partner }).items, []);
+  assert.equal(redeem(tester, lease).outcome, 'denied');
+  owner('SELECT ibeseech.cleanup_device_dating_location();');
+  assert.equal(
+    owner(
+      `SELECT count(*) FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)};`,
+    ),
+    '0',
+  );
+
+  const exported = call(tester, 'export');
+  assert.equal(exported.outcome, 'ok');
+  assert.equal(exported.location.selectedLocations.length, 1);
+  assert.equal(JSON.stringify(exported).includes('precise_point'), false);
+  assert.equal(JSON.stringify(exported).includes('-97.74'), false);
+  owner(`SELECT ibeseech.purge_member_location('${tester.id}');`);
+  assert.equal(call(tester, 'state').location.home, null);
+  assert.equal(call(tester, 'state').location.current.state, 'unavailable');
+}

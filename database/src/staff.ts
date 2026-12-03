@@ -516,7 +516,7 @@ export class StaffGateway {
         action: operation,
         input,
       });
-    if (operation.startsWith('discovery.'))
+    if (operation.startsWith('discovery.') || operation.startsWith('location.'))
       return this.databaseCommand('discovery', {
         session,
         action: operation,

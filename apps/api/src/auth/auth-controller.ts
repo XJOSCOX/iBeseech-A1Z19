@@ -36,6 +36,7 @@ import {
   safeAuthError,
 } from './member-session-service.js';
 import { isRecord, uuidPattern } from './provider-contract.js';
+import { parseLocationCommand } from './location-command.js';
 import {
   type AuthClientResolver,
   type AuthRequestLimits,
@@ -695,6 +696,8 @@ export class AuthController {
         owner,
         undefined,
         request.headers['x-ibeseech-profile-catalog'] === '2',
+        request.headers['x-ibeseech-location-management'] === '2',
+        request.headers['accept-language'],
       );
     });
   }
@@ -719,6 +722,67 @@ export class AuthController {
           owner,
           parseProfileCompletion(body),
           request.headers['x-ibeseech-profile-catalog'] === '2',
+          request.headers['x-ibeseech-location-management'] === '2',
+          request.headers['accept-language'],
+        );
+      },
+      true,
+    );
+  }
+
+  @Get(['onboarding/location', 'member/location'])
+  memberLocation(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.locationRead(request, reply, 'state');
+  }
+
+  @Get('member/location/export')
+  memberLocationExport(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.locationRead(request, reply, 'export');
+  }
+
+  private locationRead(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    action: 'state' | 'export',
+  ) {
+    return this.execute('onboarding', request, reply, async () => {
+      const owner = await this.sessions().onboardingOwner(bearer(request));
+      this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+      if (!this.options.onboarding)
+        throw new ApplicationError('RESOURCE_NOT_FOUND');
+      return this.options.onboarding.location(owner, {
+        action,
+        operationId: null,
+        payload: '{}',
+      });
+    });
+  }
+
+  @Post(['onboarding/location', 'member/location'])
+  @HttpCode(200)
+  writeMemberLocation(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'onboarding',
+      request,
+      reply,
+      async () => {
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        this.options.limits?.consume('onboarding', 'identity', owner.accountId);
+        if (!this.options.onboarding)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.onboarding.location(
+          owner,
+          parseLocationCommand(body),
         );
       },
       true,
@@ -735,7 +799,11 @@ export class AuthController {
       this.options.limits?.consume('onboarding', 'identity', owner.accountId);
       if (!this.options.onboarding)
         throw new ApplicationError('RESOURCE_NOT_FOUND');
-      return this.options.onboarding.datingPreferences(owner);
+      return this.options.onboarding.datingPreferences(
+        owner,
+        undefined,
+        request.headers['accept-language'],
+      );
     });
   }
 
@@ -758,6 +826,7 @@ export class AuthController {
         return this.options.onboarding.datingPreferences(
           owner,
           parseDatingPreferenceMutation(body),
+          request.headers['accept-language'],
         );
       },
       true,

@@ -343,3 +343,94 @@ test('authenticated onboarding forwards only the verified owner session and neve
   );
   assert.equal(queries.at(-1).at(-1), reviewed.json().reviewToken);
 });
+
+test('shared location routes authorize the owner and keep proof payloads and outcomes bounded', async (t) => {
+  const owner = {
+    accountId: randomUUID(),
+    id: randomUUID(),
+    accessDigest: 'fixture',
+    environment: 'local',
+  };
+  const received = [];
+  const application = await createApiApplication(
+    readApiConfiguration(fixtureConfig),
+    async () => ({
+      client: {
+        async $queryRaw(_query, ...values) {
+          received.push(values);
+          return [
+            {
+              result: {
+                outcome: 'ok',
+                location: { current: { state: 'saved' } },
+              },
+            },
+          ];
+        },
+      },
+      async close() {},
+    }),
+    undefined,
+    {
+      configuration: fixtureConfig,
+      sessions: {
+        async onboardingOwner() {
+          return owner;
+        },
+      },
+    },
+  );
+  t.after(() => application.close());
+  const http = application.getHttpAdapter().getInstance();
+  assert.equal(
+    (await http.inject('/auth/member/location/export')).statusCode,
+    401,
+  );
+  assert.equal(received.length, 0);
+  const headers = { authorization: 'Bearer ' + 'x'.repeat(80) };
+  for (const url of [
+    '/auth/onboarding/location',
+    '/auth/member/location',
+    '/auth/member/location/export',
+  ]) {
+    const response = await http.inject({ url, headers });
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.headers['cache-control'], 'no-store');
+    assert.equal(response.json().location.current.state, 'saved');
+    assert.deepEqual(received.at(-1).slice(0, 4), [
+      owner.accountId,
+      owner.id,
+      owner.accessDigest,
+      owner.environment,
+    ]);
+  }
+  const request = {
+    action: 'submit',
+    operationId: randomUUID(),
+    value: {
+      challenge: randomUUID(),
+      fixAgeMs: 241,
+      accuracyMetres: 60,
+      latitudeE5: 3027000,
+      longitudeE5: -9774000,
+    },
+  };
+  const denied = await http.inject({
+    method: 'POST',
+    url: '/auth/onboarding/location',
+    headers,
+    payload: { ...request, value: { ...request.value, ownerId: randomUUID() } },
+  });
+  assert.equal(denied.statusCode, 400);
+  assert.equal(received.length, 3);
+  const accepted = await http.inject({
+    method: 'POST',
+    url: '/auth/member/location',
+    headers,
+    payload: request,
+  });
+  assert.equal(accepted.statusCode, 200);
+  assert.equal(received.at(-1)[5], request.operationId);
+  assert.equal(received.at(-1)[6], request.action);
+  assert.deepEqual(JSON.parse(received.at(-1)[7]), request.value);
+});
