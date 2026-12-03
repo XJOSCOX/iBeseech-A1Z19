@@ -62,6 +62,9 @@ export async function verifyLocationManagement({
   }
   assert.equal(originalEvidence(upgraded), evidenceBefore);
   assert.equal(fingerprint(upgraded), before);
+  owner(
+    "INSERT INTO ibeseech.discovery_active_markets(environment,country_code) VALUES('local','US') ON CONFLICT DO NOTHING;",
+  );
   const command = (actor, action, payload = {}, op = randomUUID()) =>
     `SELECT ibeseech.member_location_command(${args(actor)},'fixture1','${op}','${action}','${JSON.stringify(payload)}');`;
   const call = (...input) => JSON.parse(member(command(...input)));
@@ -203,6 +206,79 @@ export async function verifyLocationManagement({
   };
   assert.equal(call(secondSession, 'chooseTrip', travelChoice).outcome, 'ok');
   assert.equal(call(tester, 'state').location.dating.kind, 'current');
+
+  const originalTrip = call(tester, 'state').location;
+  const keptHome = call(secondSession, 'chooseTrip', {
+    choiceRevision: originalTrip.revisions.choice,
+    currentRevision: originalTrip.revisions.current,
+    tripRevision: originalTrip.revisions.trip,
+    mode: 'home',
+  }).location;
+  const policyRevision = (revision, overrides, source = null) =>
+    owner(`INSERT INTO ibeseech.location_policy_versions(environment,revision,settings,action,source_revision)
+      VALUES('local',${revision},ibeseech.location_policy_default() || '${JSON.stringify(overrides)}',
+        '${source === null ? 'publish' : 'rollback'}',${source ?? 'NULL'});`);
+  for (const [revision, overrides, source] of [
+    [2, { coldLaunch: false, defaultMode: 'current' }, null],
+    [3, {}, 1],
+  ]) {
+    policyRevision(revision, overrides, source);
+    const unchanged = call(tester, 'state').location;
+    assert.equal(unchanged.dating.kind, 'home');
+    assert.equal(unchanged.trip.choice, 'home');
+    assert.equal(unchanged.revisions.trip, keptHome.revisions.trip);
+  }
+
+  policyRevision(4, { travelDetection: false });
+  assert.equal(call(tester, 'state').location.dating.kind, 'current');
+  assert.equal(call(tester, 'state').location.trip, null);
+  const beforeResumeOp = randomUUID();
+  const beforeResumeProof = makeChallenge(secondSession, beforeResumeOp);
+  owner(`UPDATE ibeseech.location_challenges SET issued_at=statement_timestamp()-interval '20 seconds'
+    WHERE operation_id='${beforeResumeOp}';
+    UPDATE ibeseech.device_dating_location SET observed_at=statement_timestamp()-interval '30 seconds'
+      WHERE profile_id=${profile(tester)};`);
+  policyRevision(5, {}, 1);
+  assert.equal(call(tester, 'state').location.dating.kind, 'current');
+  assert.equal(call(tester, 'state').location.trip, null);
+  const preActivation = call(
+    secondSession,
+    'submit',
+    {
+      ...makeProof(beforeResumeProof.challenge, {
+        latitudeE5: 3150000,
+        longitudeE5: -9774000,
+      }),
+      fixAgeMs: 10000,
+    },
+    beforeResumeOp,
+  );
+  assert.equal(preActivation.outcome, 'ok');
+  assert.equal(preActivation.location.trip, null);
+  assert.equal(
+    call(secondSession, 'chooseTrip', {
+      choiceRevision: keptHome.revisions.choice,
+      currentRevision: keptHome.revisions.current,
+      tripRevision: keptHome.revisions.trip,
+      mode: 'home',
+    }).outcome,
+    'conflict',
+  );
+  const resumedOp = randomUUID();
+  const resumedChallenge = makeChallenge(secondSession, resumedOp);
+  const resumed = call(
+    secondSession,
+    'submit',
+    makeProof(resumedChallenge.challenge, {
+      latitudeE5: 3150000,
+      longitudeE5: -9774000,
+    }),
+    resumedOp,
+  );
+  assert.equal(resumed.outcome, 'ok');
+  assert.equal(resumed.location.dating.kind, 'home');
+  assert.equal(resumed.location.trip.choice, 'home');
+  assert.ok(resumed.location.revisions.current > keptHome.revisions.current);
 
   // Contend for the same account lock on two connections. Only the first
   // distinct mutation using that choice revision may be accepted.
@@ -352,7 +428,7 @@ export async function verifyLocationManagement({
     owner(`
     UPDATE ibeseech.member_location_state SET dating_mode='${kind === 'home' ? 'home' : 'current'}',
       remote_slot=${kind === 'remote' ? '1' : 'NULL'},remote_version=${kind === 'remote' ? "'fixture1'" : 'NULL'},
-      remote_city_id=${kind === 'remote' ? '1' : 'NULL'} WHERE profile_id=${profile(actor)};`);
+      remote_city_id=${kind === 'remote' ? `(SELECT city_id FROM ibeseech.discovery_selected_locations WHERE profile_id=${profile(actor)} AND slot=1)` : 'NULL'} WHERE profile_id=${profile(actor)};`);
   const state = call(tester, 'state').location;
   const activated = call(tester, 'setRemoteSlot', {
     slot: 1,
@@ -408,13 +484,92 @@ export async function verifyLocationManagement({
     );
     fixtureOrigin(tester, 'remote');
   }
-  owner(
-    "DELETE FROM ibeseech.discovery_active_markets WHERE environment='local' AND country_code='US';",
-  );
-  assert.equal(call(tester, 'state').location.dating.kind, 'current');
+  // Synthetic adjacent markets exercise both member orders while remaining
+  // inside radius. An unrelated environment cannot authorize the same country.
+  owner(`
+    UPDATE ibeseech.location_market_reference SET boundary=extensions.st_multi(
+      extensions.st_makeenvelope(-99,29,-97.73,32,4326)) WHERE version='fixture1' AND market_code='US-TX';
+    INSERT INTO ibeseech.location_market_reference(version,market_code,boundary)
+      VALUES('fixture1','CA-FIXTURE',extensions.st_multi(extensions.st_makeenvelope(-97.73,29,-96,32,4326)));
+    INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,label,center)
+      VALUES('fixture1',3,'CA-FIXTURE','Synthetic other market',extensions.st_geogfromtext('POINT(-97.72 30.27)'));
+    UPDATE ibeseech.device_dating_location SET city_id=3,
+      precise_point=extensions.st_geogfromtext('POINT(-97.72 30.27)')
+      WHERE profile_id=${profile(partner)};
+    UPDATE ibeseech.member_location_state SET home_city_id=3,home_market='CA-FIXTURE',
+      home_point=extensions.st_geogfromtext('POINT(-97.72 30.27)') WHERE profile_id=${profile(partner)};
+    UPDATE ibeseech.discovery_selected_locations SET city_id=3 WHERE profile_id=${profile(partner)};
+    INSERT INTO ibeseech.discovery_active_markets(environment,country_code)
+      VALUES('development','CA'),('local','CA');
+    DELETE FROM ibeseech.discovery_query_budget WHERE account_id IN ('${tester.id}','${partner.id}');
+  `);
+  fixtureOrigin(tester, 'home');
+  fixtureOrigin(partner, 'home');
   assert.equal(query(tester, { detail: partner }).items[0]?.id, partner.id);
+  const marketLease = issue(tester, partner);
+  assert.equal(marketLease.outcome, 'ok');
+  const marketCursor = query(tester, { size: 1 });
+  assert.ok(marketCursor.snapshotId && marketCursor.nextKey);
+  owner(`UPDATE ibeseech.discovery_page_keys SET key=99
+    WHERE snapshot_id='${marketCursor.snapshotId}' AND subject_id='${partner.id}';
+    DELETE FROM ibeseech.discovery_active_markets WHERE environment='local' AND country_code='CA';`);
+  const continued = query(tester, {
+    size: 1,
+    snapshot: marketCursor.snapshotId,
+    key: marketCursor.nextKey,
+  });
+  assert.equal(continued.outcome, 'ok');
+  assert.ok(continued.items.every((item) => item.id !== partner.id));
+  assert.equal(redeem(tester, marketLease).outcome, 'denied');
+
+  for (const left of kinds) {
+    fixtureOrigin(tester, left);
+    for (const right of kinds) {
+      fixtureOrigin(partner, right);
+      assert.equal(call(partner, 'state').location.dating.kind, null);
+      assert.deepEqual(query(tester, { detail: partner }).items, []);
+      assert.equal(query(partner, { detail: tester }).outcome, 'unavailable');
+    }
+  }
+  assert.equal(issue(tester, partner).outcome, 'denied');
+  const searched = query(tester, { filters: { age: [18, 99] } });
+  assert.equal(searched.outcome, 'ok');
+  assert.ok(searched.items.every((item) => item.id !== partner.id));
+  assert.equal(
+    JSON.parse(
+      member(`SELECT ibeseech.discovery_capabilities(${args(partner)});`),
+    ).locationReady,
+    false,
+  );
+  assert.equal(
+    JSON.parse(
+      member(
+        `SELECT ibeseech.discovery_query(${args(partner)},'{}',1,NULL,10,NULL,NULL,NULL);`,
+      ),
+    ).outcome,
+    'invalid',
+  );
+
+  // An inactive preferred origin may fall back to an independently authorized
+  // Current origin. Conversely, a qualifying fix abroad can support active Home.
+  fixtureOrigin(partner, 'home');
+  owner(`UPDATE ibeseech.device_dating_location SET city_id=1,
+    precise_point=extensions.st_geogfromtext('POINT(-97.74 30.27)') WHERE profile_id=${profile(partner)};`);
+  assert.equal(call(partner, 'state').location.dating.kind, 'current');
+  fixtureOrigin(partner, 'remote');
   owner(
-    "INSERT INTO ibeseech.discovery_active_markets(environment,country_code) VALUES('local','US');",
+    `UPDATE ibeseech.member_location_state SET remote_city_id=3 WHERE profile_id=${profile(partner)};`,
+  );
+  assert.equal(call(partner, 'state').location.dating.kind, 'current');
+  fixtureOrigin(partner, 'home');
+  owner(`UPDATE ibeseech.device_dating_location SET city_id=3,
+    precise_point=extensions.st_geogfromtext('POINT(-97.72 30.27)') WHERE profile_id=${profile(partner)};
+    UPDATE ibeseech.member_location_state SET home_city_id=1,home_market='US-TX',
+    home_point=extensions.st_geogfromtext('POINT(-97.74 30.27)') WHERE profile_id=${profile(partner)};`);
+  assert.equal(call(partner, 'state').location.dating.kind, 'home');
+  assert.equal(query(partner, { detail: tester }).items[0]?.id, tester.id);
+  owner(
+    "INSERT INTO ibeseech.discovery_active_markets(environment,country_code) VALUES('local','CA');",
   );
   const lease = issue(tester, partner);
   assert.equal(lease.outcome, 'ok');
