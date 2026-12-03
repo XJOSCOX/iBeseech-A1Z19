@@ -4,10 +4,12 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.feature.entry.AccountRouting
@@ -120,6 +122,10 @@ class LocationPermissionNativeTest {
                 LocationManagementScreen(coordinator, editor, onBack = {}, onNext = {}, onRecheck = {}, permissionActions = permissions)
             }
         }
+        compose.onNodeWithTag("location-disclosure-dismiss").performScrollTo().performClick()
+        compose.onNodeWithTag("location-disclosure-continue").assertDoesNotExist()
+        assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
+        compose.onNodeWithTag("location-allow").performScrollTo().performClick()
         acceptDisclosure()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             tapNative("permission_allow_one_time_button", "Only this time")
@@ -132,9 +138,9 @@ class LocationPermissionNativeTest {
     }
 
     private fun acceptDisclosure() {
-        compose.onNodeWithText(context.getString(R.string.location_permission_disclosure)).assertExists()
+        compose.onNodeWithText(context.getString(R.string.location_permission_disclosure)).performScrollTo().assertIsDisplayed()
         assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
-        compose.onNodeWithTag("location-disclosure-continue").performClick()
+        compose.onNodeWithTag("location-disclosure-continue").performScrollTo().performClick()
     }
 
     private fun tapNative(

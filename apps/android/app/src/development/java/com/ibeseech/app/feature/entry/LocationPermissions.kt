@@ -8,24 +8,17 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.ibeseech.app.R
 
 internal enum class LocationPermissionHistory { NeverRequested, Requested, Granted, Denied }
 
@@ -115,21 +108,12 @@ internal fun rememberLocationPermissionActions(
     val unavailable = coordinator?.permission == LocationPermission.None
     val action = locationPermissionAction(history, rationale(), unavailable && hasDatingLocationPermission(context))
     if (showDisclosure && coordinator != null) {
-        AlertDialog(
-            onDismissRequest = { showDisclosure = false },
-            title = { Text(stringResource(R.string.location_current)) },
-            text = { Text(stringResource(R.string.location_permission_disclosure)) },
-            confirmButton = {
-                TextButton(modifier = Modifier.testTag("location-disclosure-continue"), onClick = {
-                    showDisclosure = false
-                    launch()
-                }) { Text(stringResource(R.string.dating_location_device)) }
+        LocationPermissionScreen(
+            onContinue = {
+                showDisclosure = false
+                launch()
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    showDisclosure = true
-                }) { Text(stringResource(android.R.string.cancel)) }
-            },
+            onDismiss = { showDisclosure = false },
         )
     }
     return LocationPermissionActions(

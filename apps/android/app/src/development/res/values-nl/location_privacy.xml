@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="location_permission_disclosure">iBeseech stuurt je geschatte apparaatlocatie naar de eigen servers zolang de app open is. Daarmee vindt de app geschikte profielen in Ontdekken, kun je je thuislocatie bevestigen en kan de app reizen herkennen. Andere leden krijgen je exacte locatie niet.</string>
+  <string name="location_permission_heading">Ontdek mensen bij jou in de buurt</string>
+  <string name="location_permission_later">Niet nu</string>
 </resources>

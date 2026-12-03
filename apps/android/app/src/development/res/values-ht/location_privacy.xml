@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="location_permission_disclosure">iBeseech voye pozisyon apwoksimatif aparèy ou bay sèvè li yo pandan aplikasyon an ouvri. Li sèvi avè l pou jwenn pwofil ki elijib nan Dekouvri, pèmèt ou konfime kote ou rete, epi detekte vwayaj. Lòt manm pa resevwa pozisyon egzak ou.</string>
+  <string name="location_permission_heading">Dekouvri moun ki toupre w</string>
+  <string name="location_permission_later">Pa kounye a</string>
 </resources>
