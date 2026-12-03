@@ -13,7 +13,7 @@
     <string name="discovery_within">Binnen %1$d mijl</string>
     <string name="discovery_within_km">Binnen %1$d km</string>
     <string name="discovery_verified">Geverifieerd</string>
-    <string name="discovery_common_ground">Gemeenschappelijk</string>
+    <string name="discovery_common_ground">Wat jullie gemeen hebben</string>
     <string name="discovery_unavailable">Ontdekken is tijdelijk niet beschikbaar.</string>
     <string name="discovery_places">Plaatsen</string>
     <string name="discovery_places_help">Zoek een stad om te ontdekken. Je locatie blijft hetzelfde.</string>

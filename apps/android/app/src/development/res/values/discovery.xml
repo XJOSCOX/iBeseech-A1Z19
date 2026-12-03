@@ -13,7 +13,7 @@
     <string name="discovery_within">Within %1$d miles</string>
     <string name="discovery_within_km">Within %1$d km</string>
     <string name="discovery_verified">Verified</string>
-    <string name="discovery_common_ground">In common</string>
+    <string name="discovery_common_ground">Things you have in common</string>
     <string name="discovery_unavailable">Discovery is temporarily unavailable.</string>
     <string name="discovery_places">Places</string>
     <string name="discovery_places_help">Search a supported city for discovery. Your device location stays unchanged.</string>

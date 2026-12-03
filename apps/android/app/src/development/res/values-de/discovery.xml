@@ -13,7 +13,7 @@
     <string name="discovery_within">Innerhalb von %1$d Meilen</string>
     <string name="discovery_within_km">Innerhalb von %1$d km</string>
     <string name="discovery_verified">Verifiziert</string>
-    <string name="discovery_common_ground">Gemeinsamkeiten</string>
+    <string name="discovery_common_ground">Was ihr gemeinsam habt</string>
     <string name="discovery_unavailable">Entdecken ist vorübergehend nicht verfügbar.</string>
     <string name="discovery_places">Orte</string>
     <string name="discovery_places_help">Suche eine Stadt für Entdecken. Dein Standort bleibt unverändert.</string>

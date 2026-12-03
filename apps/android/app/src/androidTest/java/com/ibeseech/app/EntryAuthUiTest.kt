@@ -729,9 +729,10 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Languages spoken").performScrollTo().assertExists()
         compose.onNodeWithText("English").assertExists()
         compose.onNodeWithText("Spanish").assertExists()
-        compose.onNodeWithText("In common").performScrollTo().assertExists()
+        val commonGroundHeading = "Things you have in common"
+        compose.onNodeWithText(commonGroundHeading).performScrollTo().assertExists()
         val orderedHeadings =
-            listOf("About me", "Essentials", "Looking for", "In common", "Interests and hobbies", "Lifestyle", "Personal details")
+            listOf("About me", "Essentials", "Looking for", commonGroundHeading, "Interests and hobbies", "Lifestyle", "Personal details")
                 .map { label ->
                     val heading = compose.onNodeWithText(label).fetchSemanticsNode()
                     val coordinates = heading.layoutInfo.coordinates
@@ -885,7 +886,7 @@ class EntryAuthUiTest {
         compose.onNodeWithContentDescription("Super Like").assertDoesNotExist()
         assertTrue(compose.runOnIdle { scrollRange.value() } < beforeScroll)
 
-        val commonGround = compose.onNodeWithText("In common").performScrollTo()
+        val commonGround = compose.onNodeWithText(commonGroundHeading).performScrollTo()
         val heading = commonGround.fetchSemanticsNode().boundsInRoot
         val profileBounds = swipeProfile.fetchSemanticsNode().boundsInRoot
         val start = Offset(profileBounds.center.x + profileBounds.width * 0.32f, heading.center.y) - discoverBounds.topLeft
@@ -915,7 +916,7 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Essentials").assertDoesNotExist()
         compose.onNodeWithText("Lifestyle").assertDoesNotExist()
         compose.onNodeWithText("Languages spoken").assertDoesNotExist()
-        compose.onNodeWithText("In common").assertDoesNotExist()
+        compose.onNodeWithText(commonGroundHeading).assertDoesNotExist()
         compose.onNodeWithText("Photo Verified").assertExists()
         compose.onNodeWithTag("discovery-photo-verified-icon").assertExists()
         compose.onNodeWithContentDescription("Photo and identity verified").assertDoesNotExist()
