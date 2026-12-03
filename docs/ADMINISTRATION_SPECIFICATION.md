@@ -117,3 +117,7 @@ Prohibit:
 Exact permissions, configuration ranges, alert thresholds and retention remain pending.
 
 Event Manager is the D025 functional access package. Exact individual permissions and scopes remain open. The five platform roles, protected enforcement authority, independent review, staff MFA and separation of identities apply to every Event Center operation.
+
+## Location Management
+
+D297 adds a dedicated versioned Location Management surface. Follow the [P8.2-T002 Location Management contract](P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md) for defaults, ranges and protected invariants. Reuse signed staff authority, draft, validation, synthetic preview, publication, audit and rollback. Onboarding Management shares supported presentation and published defaults without creating independent account location state. Discovery Management continues to own radius and paid slot policy.

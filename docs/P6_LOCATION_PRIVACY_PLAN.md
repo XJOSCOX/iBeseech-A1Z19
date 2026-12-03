@@ -55,3 +55,5 @@ D226 requires the [worldwide catalog](../database/reference-data/p6-world/README
 ## P8.2 extension under D297
 
 The D243 requirements for foreground device evidence, approximate permission, private coordinates and secure completion remain in force. D297 plans replacing the single-location step and the issuance-based cooldowns with a shared location setup and acquisition coordinator. Confirmed Home, foreground Current and Dating origins are separate account concepts. Valid saved device evidence can still satisfy onboarding, and Home may be deferred while traveling. Only explicit confirmation establishes Home. [P8.2 Location Management plan](P8_2_LOCATION_MANAGEMENT_PLAN.md).
+
+The [P8.2-T002 Location Management contract](P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md) defines the saved-evidence window, foreground nonce lifecycle, retry behavior and legacy APK compatibility for this transition.

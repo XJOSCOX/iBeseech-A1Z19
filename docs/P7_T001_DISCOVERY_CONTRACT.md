@@ -91,3 +91,5 @@ The text above records the accepted Build 11 behavior and test evidence contract
 ## P8.2 location extension under D297
 
 D297 extends ordinary location modes to confirmed Home and Current for all tiers while preserving reciprocal verification, market, radius, privacy and delivery checks. Arbitrary remote locations remain Free 0, Gold 1 and Platinum up to 10. D297 also requires one protected resolver for Discover, Search, pagination, profile details and media. Home-based dating does not convey physical proximity. Existing ranking, query and anti-triangulation protections apply. [P8.2 Location Management plan](P8_2_LOCATION_MANAGEMENT_PLAN.md).
+
+The [P8.2-T002 Location Management contract](P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md) defines when the distance weight uses the disclosed stable band or a neutral value for P8.2, and how the shared authorization boundary handles mixed origins and expired evidence.
