@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,6 +45,7 @@ internal fun automaticallyRequestLocationPermission(
 
 internal class LocationPermissionActions(
     val request: () -> Unit,
+    val requestPrecision: () -> Unit,
     val openSettings: () -> Unit,
     val settingsRequired: Boolean,
 )
@@ -64,6 +66,7 @@ internal fun rememberLocationPermissionActions(
         mutableStateOf(LocationPermissionHistory.entries.firstOrNull { it.name == saved } ?: LocationPermissionHistory.NeverRequested)
     }
     var requesting by remember { mutableStateOf(false) }
+    var precisionRequest by remember { mutableStateOf(false) }
     var showDisclosure by remember(coordinator) { mutableStateOf(false) }
 
     fun record(value: LocationPermissionHistory) {
@@ -75,25 +78,35 @@ internal fun rememberLocationPermissionActions(
         activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION)
 
     val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            val granted = hasDatingLocationPermission(context)
             requesting = false
             record(if (granted) LocationPermissionHistory.Granted else LocationPermissionHistory.Denied)
             coordinator?.recheckPermission()
         }
 
-    fun launch() {
+    fun launch(includePrecision: Boolean) {
         if (coordinator == null || activity == null || requesting || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         requesting = true
         record(LocationPermissionHistory.Requested)
-        launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        launcher.launch(
+            if (includePrecision && coordinator.supportsOptionalPrecision) {
+                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+            } else {
+                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+            },
+        )
     }
 
-    LaunchedEffect(coordinator, requestOnEntry, lifecycle) {
+    LaunchedEffect(coordinator, coordinator?.hasCheckedServer, requestOnEntry, lifecycle) {
         if (coordinator != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val granted = hasDatingLocationPermission(context)
                 if (granted && history != LocationPermissionHistory.Granted) record(LocationPermissionHistory.Granted)
-                if (requestOnEntry && automaticallyRequestLocationPermission(history, granted, rationale())) {
+                if (requestOnEntry && coordinator.hasCheckedServer &&
+                    automaticallyRequestLocationPermission(history, granted, rationale())
+                ) {
+                    precisionRequest = false
                     record(LocationPermissionHistory.Requested)
                     showDisclosure = true
                 }
@@ -109,18 +122,42 @@ internal fun rememberLocationPermissionActions(
     val action = locationPermissionAction(history, rationale(), unavailable && hasDatingLocationPermission(context))
     if (showDisclosure && coordinator != null) {
         LocationPermissionScreen(
+            optionalPrecision = coordinator.supportsOptionalPrecision,
             onContinue = {
                 showDisclosure = false
-                launch()
+                launch(includePrecision = true)
             },
+            onApproximate =
+                if (coordinator.supportsOptionalPrecision && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                    {
+                        showDisclosure = false
+                        launch(includePrecision = false)
+                    }
+                } else {
+                    null
+                },
             onDismiss = { showDisclosure = false },
         )
     }
     return LocationPermissionActions(
         request = {
             when (action) {
-                LocationPermissionAction.Request, LocationPermissionAction.Explain -> showDisclosure = true
-                LocationPermissionAction.Settings -> settings()
+                LocationPermissionAction.Request, LocationPermissionAction.Explain -> {
+                    precisionRequest = false
+                    showDisclosure = true
+                }
+
+                LocationPermissionAction.Settings -> {
+                    settings()
+                }
+            }
+        },
+        requestPrecision = {
+            if (coordinator?.supportsOptionalPrecision == true && !precisionRequest) {
+                precisionRequest = true
+                showDisclosure = true
+            } else {
+                settings()
             }
         },
         openSettings = settings,

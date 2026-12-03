@@ -11,6 +11,9 @@ import kotlin.math.floor
 internal fun hasDatingLocationPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+internal fun hasPreciseDatingLocationPermission(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
 internal fun datingLocationCell(
     latitude: Double,
     longitude: Double,

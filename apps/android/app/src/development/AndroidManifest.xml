@@ -5,7 +5,9 @@
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
     </queries>
-    <application>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+  <application>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.profile-media"

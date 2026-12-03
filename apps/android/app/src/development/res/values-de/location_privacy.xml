@@ -8,4 +8,14 @@
   <string name="location_permission_details">Dein ungefährer Standort hilft iBeseech, Profile aus der passenden Gegend anzuzeigen. Wenn du deinen Wohnort bestätigst, kannst du dort auch auf Reisen weiter Leute kennenlernen. Je nach deinen Datenschutzeinstellungen sehen andere Mitglieder eine ungefähre Gegend oder einen Entfernungsbereich.</string>
   <string name="location_permission_show_details">Mehr erfahren</string>
   <string name="location_permission_hide_details">Details ausblenden</string>
+  <string name="location_permission_disclosure_precision">iBeseech sendet deinen Standort bei geöffneter App an seine Server, um Profile in Entdecken zu finden, deinen Wohnort zu bestätigen und Reisen zu erkennen. Ein ungefährer Standort reicht aus. Für bessere Ergebnisse in der Nähe kannst du den genauen Standort wählen. Andere Mitglieder erhalten deinen exakten Standort nicht.</string>
+  <string name="location_permission_precision_details">Ein genauerer Standort kann Orts- und Entfernungsschätzungen in Entdecken verbessern. iBeseech reduziert vor der Speicherung die Genauigkeit und speichert aktuelle genauere Standortdaten nur kurz. Den Zugriff kannst du in den Android-Einstellungen ändern.</string>
+  <string name="location_permission_use_precise">Genauen Standort verwenden</string>
+  <string name="location_status_precise">Genauer Standort</string>
+  <string name="location_status_accuracy">Geschätzte Genauigkeit ±%1$s m</string>
+  <string name="location_refreshing">Standort wird aktualisiert…</string>
+  <string name="location_refresh_next">Nächste Aktualisierung %1$s</string>
+  <string name="location_refresh_membership_limited">Das Aktualisierungslimit deiner Mitgliedschaft ist erreicht.</string>
+  <string name="location_refresh_disabled">Die manuelle Aktualisierung ist derzeit deaktiviert.</string>
+  <string name="location_permission_use_approximate">Ungefähren Standort verwenden</string>
 </resources>

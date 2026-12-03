@@ -35,6 +35,7 @@ import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -143,38 +144,68 @@ internal fun LocationManagementScreen(
                     ?: stringResource(R.string.member_profile_missing_location),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("location-current-state"),
             )
-            if (coordinator.usable && snapshot?.current?.precision == "approximate") {
+            val locale = LocalConfiguration.current.locales[0]
+            if (coordinator.usable && snapshot?.current?.precision != null) {
                 Text(
-                    text = stringResource(R.string.location_status_approximate),
+                    text =
+                        stringResource(
+                            if (snapshot.current.precision == "precise") {
+                                R.string.location_status_precise
+                            } else {
+                                R.string.location_status_approximate
+                            },
+                        ),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                val observedAt = coordinator.observedAt
-                val ageMinutes = coordinator.observationAgeMinutes
-                if (observedAt != null && ageMinutes != null) {
-                    val locale = LocalConfiguration.current.locales[0]
-                    val timestamp =
-                        remember(locale, observedAt) {
-                            DateTimeFormatter
-                                .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-                                .withLocale(locale)
-                                .withZone(ZoneId.systemDefault())
-                                .format(observedAt)
-                        }
-                    val relativeAge =
-                        remember(locale, ageMinutes) {
-                            RelativeDateTimeFormatter
-                                .getInstance(ULocale.forLocale(locale))
-                                .format(-ageMinutes.toDouble(), RelativeDateTimeFormatter.RelativeDateTimeUnit.MINUTE)
-                        }
+                snapshot.current.accuracyMetres?.let { metres ->
                     Text(
-                        text = stringResource(R.string.location_last_updated, timestamp, relativeAge),
+                        text = stringResource(R.string.location_status_accuracy, NumberFormat.getIntegerInstance(locale).format(metres)),
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag("location-last-updated"),
                     )
                 }
             }
+            val observedAt = coordinator.observedAt
+            val ageMinutes = coordinator.observationAgeMinutes
+            if (observedAt != null && ageMinutes != null) {
+                val timestamp =
+                    remember(locale, observedAt) {
+                        DateTimeFormatter
+                            .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                            .withLocale(locale)
+                            .withZone(ZoneId.systemDefault())
+                            .format(observedAt)
+                    }
+                val relativeAge =
+                    remember(locale, ageMinutes) {
+                        RelativeDateTimeFormatter
+                            .getInstance(ULocale.forLocale(locale))
+                            .format(-ageMinutes.toDouble(), RelativeDateTimeFormatter.RelativeDateTimeUnit.MINUTE)
+                    }
+                Text(
+                    text = stringResource(R.string.location_last_updated, timestamp, relativeAge),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("location-last-updated"),
+                )
+            }
             val currentPermission = coordinator.permission
-            val enabled = !coordinator.busy && coordinator.retrySeconds == null
+            val enabled = coordinator.manualRefreshEnabled
+            if (coordinator.refreshing) {
+                Text(
+                    text = stringResource(R.string.location_refreshing),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            coordinator.nextManualRefresh?.takeIf { coordinator.usable }?.let { next ->
+                val timestamp =
+                    remember(locale, next) {
+                        DateTimeFormatter
+                            .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                            .withLocale(locale)
+                            .withZone(ZoneId.systemDefault())
+                            .format(next)
+                    }
+                Text(text = stringResource(R.string.location_refresh_next, timestamp), modifier = Modifier.testTag("location-next-refresh"))
+            }
             if (currentPermission == LocationPermission.None && permissionActions != null) {
                 if (permissionActions.settingsRequired) {
                     Text(stringResource(R.string.location_permission_disclosure))
@@ -197,8 +228,17 @@ internal fun LocationManagementScreen(
                     Modifier.testTag("location-refresh"),
                     enabled = enabled,
                 )
-                if (currentPermission == LocationPermission.Approximate && permissionActions != null) {
+                if (currentPermission == LocationPermission.Approximate && coordinator.supportsOptionalPrecision &&
+                    permissionActions != null
+                ) {
+                    FoundationTextButton(stringResource(R.string.location_permission_use_precise), permissionActions.requestPrecision)
+                } else if (currentPermission == LocationPermission.Precise && permissionActions != null) {
                     FoundationTextButton(stringResource(R.string.dating_location_open_settings), permissionActions.openSettings)
+                }
+                if (coordinator.usable && snapshot?.refresh?.manual?.outcome == "refresh_disabled" &&
+                    coordinator.issue != LocationIssue.RefreshDisabled
+                ) {
+                    Text(stringResource(R.string.location_refresh_disabled))
                 }
             }
             coordinator.issue?.let { issue ->
@@ -353,6 +393,14 @@ private fun LocationIssueMessage(
             LocationIssue.RateLimited -> {
                 retrySeconds?.let { stringResource(R.string.location_rate_wait, it) }
                     ?: stringResource(R.string.auth_rate_limited)
+            }
+
+            LocationIssue.RefreshLimited -> {
+                stringResource(R.string.location_refresh_membership_limited)
+            }
+
+            LocationIssue.RefreshDisabled -> {
+                stringResource(R.string.location_refresh_disabled)
             }
 
             LocationIssue.Changed -> {

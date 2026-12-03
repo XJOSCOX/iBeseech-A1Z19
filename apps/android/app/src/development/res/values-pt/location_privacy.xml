@@ -8,4 +8,14 @@
   <string name="location_permission_details">Sua localização aproximada ajuda o iBeseech a escolher de que região mostrar perfis. Se você confirmar onde mora, pode continuar conhecendo pessoas lá quando viajar. Dependendo das suas configurações de privacidade, outros membros podem ver uma área geral ou uma faixa de distância.</string>
   <string name="location_permission_show_details">Saiba mais</string>
   <string name="location_permission_hide_details">Ocultar detalhes</string>
+  <string name="location_permission_disclosure_precision">O iBeseech envia a localização do seu dispositivo aos servidores enquanto o app está aberto para encontrar perfis em Descobrir, permitir que você confirme onde mora e detectar viagens. A localização aproximada é suficiente. Você pode escolher a precisa para melhorar os resultados por perto. Outros membros não recebem sua localização exata.</string>
+  <string name="location_permission_precision_details">A localização precisa pode melhorar as estimativas de área e distância em Descobrir. O iBeseech reduz a precisão antes de armazenar os dados e guarda a informação recente por pouco tempo. Você pode alterar o acesso nas configurações do Android.</string>
+  <string name="location_permission_use_precise">Usar localização precisa</string>
+  <string name="location_status_precise">Localização precisa</string>
+  <string name="location_status_accuracy">Precisão estimada ±%1$s m</string>
+  <string name="location_refreshing">Atualizando localização…</string>
+  <string name="location_refresh_next">Próxima atualização disponível %1$s</string>
+  <string name="location_refresh_membership_limited">Você atingiu o limite de atualização da sua assinatura.</string>
+  <string name="location_refresh_disabled">A atualização manual está desativada.</string>
+  <string name="location_permission_use_approximate">Usar localização aproximada</string>
 </resources>

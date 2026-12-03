@@ -771,6 +771,260 @@ export async function verifyLocationManagement({
   assert.equal(coarseLegacyFix.preciseLocation, false);
   assert.equal(coarseLegacyFix.deviceCity.precision, 'approximate');
 
+  const refreshMigration = '20261203000400_foreground_location_refresh';
+  assert.equal(names.indexOf(refreshMigration), 52);
+  for (const db of [clean, upgraded]) {
+    const durable = () =>
+      fingerprint(db, ['device_dating_location', 'member_location_state']);
+    const observations = () =>
+      owner(
+        `SELECT profile_id,version,city_id,region_code,observed_at,
+      expires_at,evidence_session,precise_point,approximate_cell_point FROM ibeseech.device_dating_location ORDER BY profile_id;`,
+        db,
+      );
+    const choices = () =>
+      owner(
+        `SELECT profile_id,home_point,dating_mode,trip_open,trip_choice,
+      remote_slot,choice_revision,trip_revision FROM ibeseech.member_location_state ORDER BY profile_id;`,
+        db,
+      );
+    const before = [durable(), observations(), choices()];
+    owner(migration(refreshMigration), db);
+    assert.deepEqual([durable(), observations(), choices()], before);
+    assert.equal(
+      owner(
+        `SELECT
+      ibeseech.location_policy_valid(ibeseech.location_policy_default() || '{"acquisitionSeconds":31}'),
+      ibeseech.location_policy_valid(jsonb_set(ibeseech.location_policy_default(),'{membershipRefresh,free,manualMinutes}','0')),
+      has_function_privilege('ibeseech_runtime','ibeseech.location_refresh_gate(uuid,text,text,text,timestamptz)','EXECUTE'),
+      has_function_privilege('ibeseech_staff_runtime','ibeseech.member_location_command(uuid,uuid,text,text,text,uuid,text,jsonb)','EXECUTE');`,
+        db,
+      ),
+      'f|f|f|f',
+    );
+  }
+
+  assert.equal(
+    owner(
+      'SELECT ibeseech.location_policy_valid(ibeseech.location_policy_default());',
+    ),
+    't',
+  );
+
+  const challengeObservation = (
+    actor,
+    op,
+    intent = 'manual',
+    precision = 'approximate',
+  ) =>
+    call(
+      actor,
+      'challengeObservation',
+      { intent, precision, renew: false },
+      op,
+    );
+  const submitObservation = (actor, op, challenge, coords, fixAgeMs = 0) =>
+    call(
+      actor,
+      'submitObservation',
+      { ...makeProof(challenge, coords), fixAgeMs },
+      op,
+    );
+  const coarse = { latitudeCell: 1513, longitudeCell: -4888 };
+  const precise = { latitudeE5: 3027050, longitudeE5: -9774150 };
+  const clearBudgets = () =>
+    owner('DELETE FROM ibeseech.location_request_budget;');
+  owner(`DELETE FROM ibeseech.discovery_entitlement_evidence WHERE account_id='${tester.id}';
+    UPDATE ibeseech.device_dating_location SET observed_at=now()-interval '1 hour'
+      WHERE profile_id=${profile(tester)};
+    DELETE FROM ibeseech.location_request_budget;`);
+
+  const failedOp = randomUUID();
+  const failed = challengeObservation(tester, failedOp, 'automatic');
+  assert.equal(failed.outcome, 'ok');
+  assert.equal(
+    submitObservation(tester, failedOp, failed.challenge, coarse, 89_999)
+      .outcome,
+    'challenge_expired',
+  );
+  assert.equal(call(tester, 'state').location.lastSuccessfulAt, null);
+
+  // Two authenticated devices can hold proofs at the same base revision. Only
+  // one succeeds under the shared Free allowance.
+  const autoOp = randomUUID();
+  const manualOp = randomUUID();
+  const automatic = challengeObservation(
+    tester,
+    autoOp,
+    'automatic',
+    'precise',
+  );
+  const manual = challengeObservation(secondSession, manualOp);
+  assert.equal(automatic.outcome, 'ok');
+  assert.equal(manual.outcome, 'ok');
+  assert.equal(
+    submitObservation(secondSession, autoOp, automatic.challenge, precise)
+      .outcome,
+    'challenge_expired',
+  );
+  const acceptedRefresh = submitObservation(
+    tester,
+    autoOp,
+    automatic.challenge,
+    precise,
+    15_000,
+  );
+  assert.equal(acceptedRefresh.outcome, 'ok');
+  assert.equal(acceptedRefresh.location.observation.precision, 'precise');
+  assert.equal(acceptedRefresh.location.current.precision, 'approximate');
+  assert.equal(acceptedRefresh.location.observation.accuracyMetres, 160);
+  assert.equal(acceptedRefresh.location.observation.belongsToSession, true);
+  assert.equal(JSON.stringify(acceptedRefresh).includes('-97.74'), false);
+  assert.equal(
+    JSON.stringify(acceptedRefresh).includes(String(precise.latitudeE5)),
+    false,
+  );
+  assert.equal(
+    submitObservation(tester, autoOp, automatic.challenge, precise, 15_000)
+      .replayed,
+    true,
+  );
+  const denied = submitObservation(
+    secondSession,
+    manualOp,
+    manual.challenge,
+    coarse,
+  );
+  assert.equal(denied.outcome, 'refresh_limited');
+  assert.ok(denied.nextAvailableAt);
+  assert.equal(
+    denied.location.lastSuccessfulAt,
+    acceptedRefresh.location.lastSuccessfulAt,
+  );
+  assert.equal(
+    challengeObservation(secondSession, randomUUID(), 'automatic').outcome,
+    'refresh_limited',
+  );
+
+  assert.equal(
+    call(secondSession, 'downgrade').location.observation.precision,
+    'precise',
+  );
+  assert.equal(
+    call(tester, 'downgrade').location.current.precision,
+    'approximate',
+  );
+  assert.equal(
+    call(tester, 'state').location.lastSuccessfulAt,
+    acceptedRefresh.location.lastSuccessfulAt,
+  );
+  assert.equal(
+    submitObservation(tester, autoOp, automatic.challenge, precise, 15_000)
+      .outcome,
+    'challenge_expired',
+  );
+
+  // Missing or expired evidence recovers even with a previously used allowance.
+  owner(`UPDATE ibeseech.device_dating_location SET expires_at=now()-interval '1 second'
+    WHERE profile_id=${profile(tester)};`);
+  clearBudgets();
+  const recoverOp = randomUUID();
+  const recovered = challengeObservation(secondSession, recoverOp);
+  assert.equal(recovered.outcome, 'ok');
+  assert.equal(
+    submitObservation(secondSession, recoverOp, recovered.challenge, coarse)
+      .outcome,
+    'ok',
+  );
+  assert.equal(
+    call(tester, 'clear', { reason: 'permission' }).location.current.state,
+    'fresh',
+  );
+  assert.equal(
+    call(tester, 'state').location.observation.belongsToSession,
+    false,
+  );
+
+  owner(`UPDATE ibeseech.member_location_state
+    SET last_manual_refresh_at=NULL,last_automatic_refresh_at=NULL WHERE profile_id=${profile(tester)};
+    UPDATE ibeseech.device_dating_location SET observed_at=now()-interval '1 hour'
+      WHERE profile_id=${profile(tester)};`);
+  clearBudgets();
+  const raceRequests = [tester, secondSession].map((actor) => {
+    const op = randomUUID();
+    const challenge = challengeObservation(actor, op);
+    assert.equal(challenge.outcome, 'ok');
+    return command(
+      actor,
+      'submitObservation',
+      makeProof(challenge.challenge, coarse),
+      op,
+    );
+  });
+  const raceResults = await Promise.all(
+    raceRequests.map(
+      (sql) =>
+        new Promise((resolve, reject) => {
+          const child = execFile(
+            'docker',
+            [
+              'exec',
+              '-i',
+              container,
+              'psql',
+              '-XqAt',
+              '-U',
+              'postgres',
+              '-d',
+              clean,
+              '-v',
+              'ON_ERROR_STOP=1',
+            ],
+            (error, stdout) => {
+              if (error) return reject(error);
+              try {
+                resolve(JSON.parse(stdout.trim()).outcome);
+              } catch (parseError) {
+                reject(parseError);
+              }
+            },
+          );
+          child.stdin.end(`SET ROLE ibeseech_runtime;\n${sql}`);
+        }),
+    ),
+  );
+  assert.deepEqual(raceResults.sort(), ['ok', 'refresh_limited']);
+
+  // The paid default admits consecutive successful writes. Existing Build 14
+  // commands remain coarse even when a legacy proof contains fine fields.
+  clearBudgets();
+  const paidOp = randomUUID();
+  const paid = challengeObservation(partner, paidOp, 'automatic', 'precise');
+  assert.equal(paid.outcome, 'ok');
+  assert.equal(
+    submitObservation(partner, paidOp, paid.challenge, precise).outcome,
+    'ok',
+  );
+  const legacyOp = randomUUID();
+  const old = makeChallenge(partner, legacyOp);
+  assert.equal(old.outcome, 'ok');
+  const legacyResult = call(
+    partner,
+    'submit',
+    makeProof(old.challenge, precise),
+    legacyOp,
+  );
+  assert.equal(legacyResult.outcome, 'ok');
+  assert.equal(legacyResult.location.current.precision, 'approximate');
+
+  fixtureOrigin(tester, 'current');
+  fixtureOrigin(partner, 'current');
+  assert.equal(
+    owner(`SELECT within_radius FROM ibeseech.discovery_proximity(
+    ${profile(tester)},${profile(partner)},'local',NULL);`),
+    't',
+  );
+
   const exported = call(tester, 'export');
   assert.equal(exported.outcome, 'ok');
   assert.equal(exported.location.selectedLocations.length, 1);

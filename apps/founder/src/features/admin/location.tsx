@@ -15,7 +15,25 @@ const modes = {
   home: 'Use Home location',
 } as const;
 type Mode = keyof typeof modes;
+const tiers = ['free', 'gold', 'platinum'] as const;
+const tierLabels = {
+  free: 'Free',
+  gold: 'Gold',
+  platinum: 'Platinum',
+} as const;
+type Tier = (typeof tiers)[number];
+type RefreshRule = {
+  automatic: boolean;
+  manual: boolean;
+  unlimited: boolean;
+  shared: boolean;
+  automaticMinutes: number;
+  manualMinutes: number;
+};
 type Policy = {
+  acquisitionSeconds: number;
+  recoveryRetries: number;
+  membershipRefresh: Record<Tier, RefreshRule>;
   foregroundMinutes: number;
   travelMiles: number;
   coldLaunch: boolean;
@@ -41,13 +59,33 @@ type Version = {
 const views = ['Current policy', 'Draft and preview', 'History'] as const;
 type View = (typeof views)[number];
 const switches = [
-  ['coldLaunch', 'Acquire location at cold launch'],
   ['travelDetection', 'Detect significant travel automatically'],
   ['recoverableRetry', 'Retry recoverable acquisition failures'],
 ] as const;
 
 function mode(value: unknown): value is Mode {
   return value === 'ask' || value === 'current' || value === 'home';
+}
+
+function readRefreshRule(value: unknown): RefreshRule | undefined {
+  const row = obj(value);
+  if (
+    typeof row.automatic !== 'boolean' ||
+    typeof row.manual !== 'boolean' ||
+    typeof row.unlimited !== 'boolean' ||
+    typeof row.shared !== 'boolean' ||
+    typeof row.automaticMinutes !== 'number' ||
+    typeof row.manualMinutes !== 'number'
+  )
+    return undefined;
+  return {
+    automatic: row.automatic,
+    manual: row.manual,
+    unlimited: row.unlimited,
+    shared: row.shared,
+    automaticMinutes: row.automaticMinutes,
+    manualMinutes: row.manualMinutes,
+  };
 }
 
 function readPolicy(value: unknown): Policy | undefined {
@@ -62,7 +100,22 @@ function readPolicy(value: unknown): Policy | undefined {
     typeof row.recoverableRetry !== 'boolean'
   )
     return undefined;
+  const refresh = obj(row.membershipRefresh);
+  const free = readRefreshRule(refresh.free);
+  const gold = readRefreshRule(refresh.gold);
+  const platinum = readRefreshRule(refresh.platinum);
+  if (
+    !free ||
+    !gold ||
+    !platinum ||
+    typeof row.acquisitionSeconds !== 'number' ||
+    typeof row.recoveryRetries !== 'number'
+  )
+    return undefined;
   return {
+    acquisitionSeconds: row.acquisitionSeconds,
+    recoveryRetries: row.recoveryRetries,
+    membershipRefresh: { free, gold, platinum },
     foregroundMinutes: row.foregroundMinutes,
     travelMiles: row.travelMiles,
     defaultMode: row.defaultMode,
@@ -99,7 +152,7 @@ function PolicySummary({ policy }: { policy: Policy }) {
   return (
     <dl className="onboarding-settings-grid">
       <div>
-        <dt>Foreground refresh</dt>
+        <dt>Evidence freshness interval</dt>
         <dd>{policy.foregroundMinutes} minutes</dd>
       </div>
       <div>
@@ -110,6 +163,38 @@ function PolicySummary({ policy }: { policy: Policy }) {
         <dt>Default Dating mode</dt>
         <dd>{modes[policy.defaultMode]}</dd>
       </div>
+      <div>
+        <dt>Acquisition timeout</dt>
+        <dd>{policy.acquisitionSeconds} seconds</dd>
+      </div>
+      <div>
+        <dt>Recovery retries per request</dt>
+        <dd>{policy.recoverableRetry ? policy.recoveryRetries : 0}</dd>
+      </div>
+      {tiers.map((tier) => {
+        const rule = policy.membershipRefresh[tier];
+        return (
+          <div key={tier}>
+            <dt>{tierLabels[tier]} refresh</dt>
+            <dd>
+              {rule.automatic ? 'Cold launch enabled' : 'Cold launch off'}
+            </dd>
+            <dd>
+              {rule.manual ? 'Manual refresh enabled' : 'Manual refresh off'}
+            </dd>
+            <dd>
+              {rule.unlimited
+                ? 'Unlimited'
+                : 'Automatic after ' +
+                  rule.automaticMinutes +
+                  ' min · Manual after ' +
+                  rule.manualMinutes +
+                  ' min · ' +
+                  (rule.shared ? 'Shared allowance' : 'Separate allowances')}
+            </dd>
+          </div>
+        );
+      })}
       {switches.map(([key, label]) => (
         <div key={key}>
           <dt>{label}</dt>
@@ -168,6 +253,60 @@ function SyntheticPreview({ policy }: { policy: Policy }) {
   );
 }
 
+function RefreshFields({
+  tier,
+  rule,
+  disabled,
+  onChange,
+}: {
+  tier: Tier;
+  rule: RefreshRule;
+  disabled: boolean;
+  onChange: (rule: RefreshRule) => void;
+}) {
+  const checks = [
+    ['automatic', 'Allow refresh on cold launch'],
+    ['manual', 'Allow manual refresh'],
+    ['unlimited', 'Unlimited refresh'],
+    ['shared', 'Share the successful-refresh allowance'],
+  ] as const;
+  const intervals = [
+    ['automaticMinutes', 'Minimum automatic refresh interval (minutes)'],
+    ['manualMinutes', 'Minimum manual refresh interval (minutes)'],
+  ] as const;
+  return (
+    <fieldset disabled={disabled} className="onboarding-settings-grid">
+      <legend>{tierLabels[tier]} refresh</legend>
+      {checks.map(([key, label]) => (
+        <Checkbox
+          key={key}
+          checked={rule[key]}
+          onChange={(event) =>
+            onChange({ ...rule, [key]: event.target.checked })
+          }
+        >
+          {label}
+        </Checkbox>
+      ))}
+      {intervals.map(([key, label]) => (
+        <label key={key}>
+          {label}
+          <TextInput
+            type="number"
+            min={1}
+            max={1440}
+            step={1}
+            value={rule[key] || ''}
+            onChange={(event) =>
+              onChange({ ...rule, [key]: Number(event.target.value) })
+            }
+          />
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 function LocationWorkspace({
   state,
   reload,
@@ -207,7 +346,19 @@ function LocationWorkspace({
     +minutes >= 5 &&
     +minutes <= 60 &&
     /^\d{1,5}$/.test(miles) &&
-    +miles >= 10;
+    +miles >= 10 &&
+    Number.isInteger(settings.acquisitionSeconds) &&
+    settings.acquisitionSeconds >= 10 &&
+    settings.acquisitionSeconds <= 30 &&
+    Number.isInteger(settings.recoveryRetries) &&
+    settings.recoveryRetries >= 0 &&
+    settings.recoveryRetries <= 2 &&
+    tiers.every((tier) => {
+      const rule = settings.membershipRefresh[tier];
+      return [rule.automaticMinutes, rule.manualMinutes].every(
+        (value) => Number.isInteger(value) && value >= 1 && value <= 1440,
+      );
+    });
   const proposal = {
     ...settings,
     foregroundMinutes: +minutes,
@@ -325,16 +476,17 @@ function LocationWorkspace({
           <ul>
             <li>Background and closed-app tracking are off.</li>
             <li>
-              Freshness requires usable evidence younger than twice the
-              foreground interval. Evidence expires within 24 hours.
+              Freshness requires usable evidence younger than twice the evidence
+              freshness interval. Coarse evidence expires within 24 hours.
             </li>
             <li>
-              The server owns the 90-second proof window, precision checks,
-              account and session budgets, and active-market checks.
+              The server owns the 90-second proof window, scoped precision
+              checks, account and session budgets, and active-market checks.
             </li>
             <li>
-              Refresh never extends an existing observation. Each operation has
-              a bounded acquisition window and retry budget.
+              Failed attempts never consume a membership allowance. Initial
+              setup and expired evidence can recover under the protected abuse
+              limits. No routine location checks run while the app remains open.
             </li>
             <li>
               Home changes require member confirmation and qualifying evidence.
@@ -368,7 +520,7 @@ function LocationWorkspace({
           >
             <legend>Editable policy</legend>
             <label>
-              Foreground refresh interval (minutes)
+              Evidence freshness interval (minutes)
               <TextInput
                 type="number"
                 min={5}
@@ -413,6 +565,40 @@ function LocationWorkspace({
                 ))}
               </Select>
             </label>
+            <label>
+              Acquisition timeout (seconds)
+              <TextInput
+                type="number"
+                min={10}
+                max={30}
+                step={1}
+                value={settings.acquisitionSeconds || ''}
+                onChange={(event) => {
+                  setSettings({
+                    ...settings,
+                    acquisitionSeconds: Number(event.target.value),
+                  });
+                  edit();
+                }}
+              />
+            </label>
+            <label>
+              Recovery retries per request
+              <TextInput
+                type="number"
+                min={0}
+                max={2}
+                step={1}
+                value={settings.recoveryRetries}
+                onChange={(event) => {
+                  setSettings({
+                    ...settings,
+                    recoveryRetries: Number(event.target.value),
+                  });
+                  edit();
+                }}
+              />
+            </label>
             {switches.map(([key, label]) => (
               <Checkbox
                 key={key}
@@ -426,6 +612,24 @@ function LocationWorkspace({
               </Checkbox>
             ))}
           </fieldset>
+          {tiers.map((tier) => (
+            <RefreshFields
+              key={tier}
+              tier={tier}
+              rule={settings.membershipRefresh[tier]}
+              disabled={busy || conflict || !state.canEdit}
+              onChange={(rule) => {
+                setSettings({
+                  ...settings,
+                  membershipRefresh: {
+                    ...settings.membershipRefresh,
+                    [tier]: rule,
+                  },
+                });
+                edit();
+              }}
+            />
+          ))}
           <p>
             The catalog determines the maximum travel threshold. A revision
             cannot set an unreachable threshold.

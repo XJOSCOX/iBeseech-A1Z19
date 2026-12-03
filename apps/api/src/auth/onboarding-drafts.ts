@@ -239,7 +239,11 @@ export class OnboardingDrafts {
     ) {
       onboardingError(result?.outcome);
     }
-    return result;
+    return command.action !== 'export' &&
+      isRecord(result?.location) &&
+      isRecord(result.location.refresh)
+      ? { ...result, observationProtocol: 3 }
+      : result;
   }
 
   async datingPreferences(

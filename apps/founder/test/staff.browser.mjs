@@ -1691,12 +1691,29 @@ test(
                 )
               ).rows[0].relation,
             );
-            const resetProofFixture = () =>
-              client.query(
+            const accountRefresh = (
+              await client.query(
+                "SELECT EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('ibeseech.member_location_state') AND attname='last_manual_refresh_at') AS supported",
+              )
+            ).rows[0].supported;
+            const coarseProjection = (
+              await client.query(
+                "SELECT EXISTS(SELECT 1 FROM pg_constraint WHERE conname IN ('device_dating_location_coarse_only','device_dating_location_scoped_precision')) AS supported",
+              )
+            ).rows[0].supported;
+            const resetProofFixture = async () => {
+              await client.query(
                 managedLocation
                   ? 'DELETE FROM ibeseech.location_challenges; DELETE FROM ibeseech.location_request_budget'
                   : 'DELETE FROM ibeseech.device_location_challenge',
               );
+              if (accountRefresh) {
+                await client.query(
+                  "UPDATE ibeseech.member_location_state SET last_automatic_refresh_at=now()-interval '2 hours',last_manual_refresh_at=now()-interval '2 hours' WHERE profile_id IN (SELECT id FROM ibeseech.member_profiles WHERE account_id=$1)",
+                  [one.account_id],
+                );
+              }
+            };
             await client.query('SET ROLE ibeseech_runtime');
             const request = await location('deviceChallenge', 'automatic', 8);
             assert.ok(request.challenge);
@@ -1723,7 +1740,11 @@ test(
               'explicit',
               8,
             );
-            if (managedLocation) assert.ok(subsequentChallenge.challenge);
+            if (accountRefresh) {
+              assert.equal(subsequentChallenge.challenge, null);
+              assert.ok(subsequentChallenge.automaticRefreshAfter > 0);
+            } else if (managedLocation)
+              assert.ok(subsequentChallenge.challenge);
             else assert.equal(subsequentChallenge.challenge, null);
             assert.equal(
               (await location('citySearch', 'Fixture West', 8)).outcome,
@@ -1952,8 +1973,10 @@ test(
                   true,
                 );
               } else {
-                if (geoname !== 'coastal')
+                if (geoname !== 'coastal' && !coarseProjection)
                   assert.equal(result.deviceCity?.code, geoname);
+                if (geoname && coarseProjection)
+                  assert.equal(result.deviceCity?.precision, 'approximate');
                 assert.equal(
                   result.location?.source,
                   geoname ? 'foreground' : undefined,
@@ -1973,7 +1996,7 @@ test(
                 'explicit',
                 10,
               );
-              assert.equal(preciseChallenge.preciseLocation, true);
+              assert.equal(preciseChallenge.preciseLocation, !coarseProjection);
               const preciseFix = {
                 latitudeE5: 3568000,
                 longitudeE5: 13969000,
@@ -1981,9 +2004,14 @@ test(
                 challenge: preciseChallenge.challenge,
               };
               const precise = await worldLocation('deviceFix', preciseFix, 10);
-              assert.equal(precise.deviceCity.code, '10866689');
-              assert.equal(precise.deviceCity.precision, 'precise');
-              assert.equal(precise.location.code, '10866689');
+              if (coarseProjection) {
+                assert.equal(precise.deviceCity.precision, 'approximate');
+                assert.equal(precise.location.code, precise.deviceCity.code);
+              } else {
+                assert.equal(precise.deviceCity.code, '10866689');
+                assert.equal(precise.deviceCity.precision, 'precise');
+                assert.equal(precise.location.code, '10866689');
+              }
               assert.equal(precise.discoveryEligible, false);
               await client.query('SAVEPOINT permission_downgrade');
               const cleared = await worldLocation('clearDevice', true, 10);
@@ -2050,13 +2078,18 @@ test(
               const subject = profiles.find(
                 (profile) => profile.account_id === two.account_id,
               ).id;
+              const subjectPoint = coarseProjection
+                ? 'coarse_point'
+                : 'precise_point';
               await client.query(
-                `INSERT INTO ibeseech.device_dating_location(profile_id,version,city_id,observed_at,expires_at,precise_point)
-                   VALUES($1,$2,1850147,statement_timestamp(),statement_timestamp()+interval '1 hour',
+                `INSERT INTO ibeseech.device_dating_location(profile_id,version,city_id,region_code,observed_at,expires_at,${subjectPoint})
+                   VALUES($1,$2,CASE WHEN $3::boolean THEN NULL ELSE 1850147 END,
+                     CASE WHEN $3::boolean THEN (SELECT market_code FROM ibeseech.location_city_reference
+                       WHERE version=$2 AND geoname_id=1850147) END,statement_timestamp(),statement_timestamp()+interval '1 hour',
                      extensions.st_geogfromtext('POINT(139.82 35.68)'))
-                   ON CONFLICT(profile_id) DO UPDATE SET version=excluded.version,city_id=excluded.city_id,
-                     observed_at=excluded.observed_at,expires_at=excluded.expires_at,precise_point=excluded.precise_point`,
-                [subject, worldManifest.version],
+                   ON CONFLICT(profile_id) DO UPDATE SET version=excluded.version,city_id=excluded.city_id,region_code=excluded.region_code,
+                     observed_at=excluded.observed_at,expires_at=excluded.expires_at,${subjectPoint}=excluded.${subjectPoint}`,
+                [subject, worldManifest.version, coarseProjection],
               );
               const radiusContains = async () =>
                 (
@@ -3931,6 +3964,23 @@ test(
               assert.equal(initial.status, 200);
               assert.equal(initial.body.revision, 1);
               assert.equal(initial.body.settings.foregroundMinutes, 15);
+              assert.equal(initial.body.settings.acquisitionSeconds, 30);
+              assert.deepEqual(initial.body.settings.membershipRefresh.free, {
+                automatic: true,
+                manual: true,
+                unlimited: false,
+                shared: true,
+                automaticMinutes: 60,
+                manualMinutes: 60,
+              });
+              assert.equal(
+                initial.body.settings.membershipRefresh.gold.unlimited,
+                true,
+              );
+              assert.equal(
+                initial.body.settings.membershipRefresh.platinum.unlimited,
+                true,
+              );
               const settings = {
                 ...initial.body.settings,
                 foregroundMinutes: 20,
@@ -3969,7 +4019,7 @@ test(
                 .click();
               assert.equal(
                 await page
-                  .getByLabel('Foreground refresh interval (minutes)')
+                  .getByLabel('Evidence freshness interval (minutes)')
                   .inputValue(),
                 '20',
               );
@@ -3983,9 +4033,17 @@ test(
               await page
                 .getByLabel('Significant travel threshold (miles)')
                 .fill('60');
-              await page
-                .getByLabel('Acquire location at cold launch')
+              const freeRefresh = page.getByRole('group', {
+                name: 'Free refresh',
+              });
+              await freeRefresh
+                .getByLabel('Allow refresh on cold launch')
                 .uncheck();
+              await freeRefresh
+                .getByLabel('Minimum manual refresh interval (minutes)')
+                .fill('75');
+              await page.getByLabel('Acquisition timeout (seconds)').fill('22');
+              await page.getByLabel('Recovery retries per request').fill('1');
               await page
                 .getByLabel('Detect significant travel automatically')
                 .uncheck();
@@ -4028,7 +4086,20 @@ test(
               assert.equal(updated.body.settings.foregroundMinutes, 20);
               assert.equal(updated.body.settings.travelMiles, 60);
               assert.equal(updated.body.settings.defaultMode, 'home');
-              assert.equal(updated.body.settings.coldLaunch, false);
+              assert.equal(
+                updated.body.settings.membershipRefresh.free.automatic,
+                false,
+              );
+              assert.equal(
+                updated.body.settings.membershipRefresh.free.manualMinutes,
+                75,
+              );
+              assert.equal(
+                updated.body.settings.membershipRefresh.gold.automatic,
+                true,
+              );
+              assert.equal(updated.body.settings.acquisitionSeconds, 22);
+              assert.equal(updated.body.settings.recoveryRetries, 1);
               assert.equal(updated.body.settings.travelDetection, false);
               assert.equal(updated.body.settings.recoverableRetry, false);
               await page

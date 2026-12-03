@@ -31,6 +31,7 @@ import com.ibeseech.app.feature.entry.LoginPreview
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
+import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
 import com.ibeseech.app.feature.entry.rememberLocationPermissionActions
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertFalse
@@ -90,22 +91,37 @@ class LocationPermissionNativeTest {
 
     @Test
     fun onboardingLocationAcquiresAfterNativeApproximateGrant() {
+        verifyModernOnboarding(precise = false)
+    }
+
+    @Test
+    fun onboardingLocationAcquiresAfterNativePreciseGrant() {
+        verifyModernOnboarding(precise = true)
+    }
+
+    private fun verifyModernOnboarding(precise: Boolean) {
         assertFalse(hasDatingLocationPermission(context))
         val submitted = ConcurrentLinkedQueue<LocationCommand>()
         val device =
             object : ForegroundLocationDevice {
                 override fun permission() =
                     when {
+                        hasPreciseDatingLocationPermission(context) -> LocationPermission.Precise
                         hasDatingLocationPermission(context) -> LocationPermission.Approximate
                         else -> LocationPermission.None
                     }
 
-                override suspend fun acquire(startedAt: Long) = DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 70f, startedAt))
+                override suspend fun acquire(
+                    startedAt: Long,
+                    timeoutMillis: Long,
+                    cacheAllowed: Boolean,
+                    preciseAllowed: Boolean,
+                ) = DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 70f, startedAt, permission()))
             }
         val coordinator =
             LocationCoordinator(device, { command ->
-                if (command?.action == "submit") submitted.add(command)
-                LocationResult("ok", challenge = "synthetic-challenge")
+                if (command?.action == "submitObservation") submitted.add(command)
+                LocationResult("ok", challenge = "synthetic-challenge", observationProtocol = 3)
             }, clock = { 100L })
         val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
         val editor =
@@ -123,7 +139,11 @@ class LocationPermissionNativeTest {
         compose.onNodeWithTag("location-disclosure-continue").assertDoesNotExist()
         assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
         compose.onNodeWithTag("location-allow").performScrollTo().performClick()
-        acceptDisclosure()
+        val useSeparateApproximate = !precise && Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+        acceptDisclosure(modern = true, useSeparateApproximate = useSeparateApproximate)
+        if (useSeparateApproximate.not() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (precise) tapNative("precision_radio_fine", "Precise") else tapNative("precision_radio_coarse", "Approximate")
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             tapNative("permission_allow_one_time_button", "Only this time")
         } else {
@@ -131,18 +151,29 @@ class LocationPermissionNativeTest {
         }
         compose.waitUntil(5_000) { submitted.isNotEmpty() }
         assertTrue(hasDatingLocationPermission(context))
-        assertTrue("latitudeCell" in submitted.first().value)
+        if (precise) {
+            assertTrue(hasPreciseDatingLocationPermission(context))
+            assertTrue("latitudeE5" in submitted.first().value)
+        } else {
+            assertFalse(hasPreciseDatingLocationPermission(context))
+            assertTrue("latitudeCell" in submitted.first().value)
+        }
     }
 
-    private fun acceptDisclosure() {
-        compose.onNodeWithText(context.getString(R.string.location_permission_disclosure)).performScrollTo().assertIsDisplayed()
+    private fun acceptDisclosure(
+        modern: Boolean = false,
+        useSeparateApproximate: Boolean = false,
+    ) {
+        val disclosure = if (modern) R.string.location_permission_disclosure_precision else R.string.location_permission_disclosure
+        compose.onNodeWithText(context.getString(disclosure)).performScrollTo().assertIsDisplayed()
         assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
         compose.onNodeWithTag("location-disclosure-details").assertDoesNotExist()
         compose.onNodeWithTag("location-disclosure-toggle-details").performScrollTo().performClick()
         compose.onNodeWithTag("location-disclosure-details").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("location-disclosure-toggle-details").performScrollTo().performClick()
         compose.onNodeWithTag("location-disclosure-details").assertDoesNotExist()
-        compose.onNodeWithTag("location-disclosure-continue").performScrollTo().performClick()
+        val action = if (useSeparateApproximate) "location-disclosure-approximate" else "location-disclosure-continue"
+        compose.onNodeWithTag(action).performScrollTo().performClick()
     }
 
     private fun tapNative(

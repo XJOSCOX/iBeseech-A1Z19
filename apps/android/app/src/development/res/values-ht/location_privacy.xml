@@ -8,4 +8,14 @@
   <string name="location_permission_details">Zòn apwoksimatif ou ede iBeseech chwazi ki zòn pou montre w pwofil. Lè w konfime kote w abite, ou ka kontinye rankontre moun la lè w ap vwayaje. Selon paramèt vi prive w, lòt manm ka wè yon zòn jeneral oswa yon seri distans.</string>
   <string name="location_permission_show_details">Aprann plis</string>
   <string name="location_permission_hide_details">Kache detay yo</string>
+  <string name="location_permission_disclosure_precision">iBeseech voye kote aparèy ou ye bay sèvè li yo pandan aplikasyon an ouvè pou jwenn pwofil nan Dekouvri, pou w konfime kote w abite, epi pou detekte vwayaj. Kote apwoksimatif sifi. Ou ka chwazi kote presi pou jwenn pi bon rezilta toupre w. Lòt manm pa resevwa kote egzak ou.</string>
+  <string name="location_permission_precision_details">Kote presi ka amelyore estimasyon zòn ak distans nan Dekouvri. iBeseech diminye presizyon an anvan li sere done yo epi li kenbe yo pou yon ti tan. Ou ka chanje aksè a nan paramèt Android yo.</string>
+  <string name="location_permission_use_precise">Sèvi ak kote presi</string>
+  <string name="location_status_precise">Kote presi</string>
+  <string name="location_status_accuracy">Presizyon estime ±%1$s m</string>
+  <string name="location_refreshing">Ap mete kote w ajou…</string>
+  <string name="location_refresh_next">Pwochen mizajou disponib %1$s</string>
+  <string name="location_refresh_membership_limited">Ou rive nan limit mizajou manm ou.</string>
+  <string name="location_refresh_disabled">Mizajou alamen dezaktive kounye a.</string>
+  <string name="location_permission_use_approximate">Sèvi ak kote apwoksimatif</string>
 </resources>

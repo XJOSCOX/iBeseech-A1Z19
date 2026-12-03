@@ -8,4 +8,14 @@
   <string name="location_permission_details">Je locatie bij benadering helpt iBeseech te kiezen uit welke omgeving je profielen ziet. Als je je thuislocatie bevestigt, kun je daar ook mensen blijven ontmoeten als je op reis bent. Afhankelijk van je privacyinstellingen kunnen andere leden een ruime omgeving of een afstandsbereik zien.</string>
   <string name="location_permission_show_details">Meer informatie</string>
   <string name="location_permission_hide_details">Details verbergen</string>
+  <string name="location_permission_disclosure_precision">iBeseech stuurt je apparaatlocatie naar zijn servers terwijl de app open is om profielen te vinden in Ontdek, je thuislocatie te laten bevestigen en reizen te herkennen. Een locatie bij benadering is voldoende. Je kunt Nauwkeurig kiezen voor betere resultaten in de buurt. Andere leden ontvangen je exacte locatie niet.</string>
+  <string name="location_permission_precision_details">Nauwkeurige toegang kan de geschatte omgeving en afstand in Ontdek verbeteren. iBeseech vermindert de nauwkeurigheid vóór opslag en bewaart de recente nauwkeurige gegevens kort. Je kunt de toegang aanpassen in de Android-instellingen.</string>
+  <string name="location_permission_use_precise">Nauwkeurige locatie gebruiken</string>
+  <string name="location_status_precise">Nauwkeurige locatie</string>
+  <string name="location_status_accuracy">Geschatte nauwkeurigheid ±%1$s m</string>
+  <string name="location_refreshing">Locatie wordt vernieuwd…</string>
+  <string name="location_refresh_next">Volgende vernieuwing beschikbaar %1$s</string>
+  <string name="location_refresh_membership_limited">Je hebt de vernieuwingslimiet van je lidmaatschap bereikt.</string>
+  <string name="location_refresh_disabled">Handmatig vernieuwen is uitgeschakeld.</string>
+  <string name="location_permission_use_approximate">Locatie bij benadering gebruiken</string>
 </resources>

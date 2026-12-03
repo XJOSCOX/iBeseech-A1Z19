@@ -165,7 +165,7 @@ test('version is public without database work and reports only trusted Developme
   const expected = {
     application: 'iBeseech',
     version: 1,
-    build: 14,
+    build: 15,
     environment: 'local',
   };
   const app = await createApiApplication(config, async () => ({
@@ -362,7 +362,10 @@ test('shared location routes authorize the owner and keep proof payloads and out
             {
               result: {
                 outcome: 'ok',
-                location: { current: { state: 'saved' } },
+                location: {
+                  current: { state: 'saved' },
+                  refresh: { manual: { outcome: 'ok' } },
+                },
               },
             },
           ];
@@ -397,6 +400,10 @@ test('shared location routes authorize the owner and keep proof payloads and out
     assert.equal(response.statusCode, 200);
     assert.equal(response.headers['cache-control'], 'no-store');
     assert.equal(response.json().location.current.state, 'saved');
+    assert.equal(
+      response.json().observationProtocol,
+      url.endsWith('/export') ? undefined : 3,
+    );
     assert.deepEqual(received.at(-1).slice(0, 4), [
       owner.accountId,
       owner.id,
@@ -433,4 +440,57 @@ test('shared location routes authorize the owner and keep proof payloads and out
   assert.equal(received.at(-1)[5], request.operationId);
   assert.equal(received.at(-1)[6], request.action);
   assert.deepEqual(JSON.parse(received.at(-1)[7]), request.value);
+  const envelope = (action, value) =>
+    http.inject({
+      method: 'POST',
+      url: '/auth/member/location',
+      headers,
+      payload: { action, operationId: request.operationId, value },
+    });
+  assert.equal(
+    (
+      await envelope('challengeObservation', {
+        precision: 'precise',
+        renew: false,
+      })
+    ).statusCode,
+    400,
+  );
+  assert.equal(
+    (
+      await envelope('challengeObservation', {
+        precision: 'precise',
+        renew: false,
+        intent: 'recovery',
+      })
+    ).statusCode,
+    400,
+  );
+  const challenge = await envelope('challengeObservation', {
+    precision: 'precise',
+    renew: false,
+    intent: 'automatic',
+  });
+  assert.equal(challenge.statusCode, 200);
+  assert.equal(challenge.json().observationProtocol, 3);
+  assert.equal(received.at(-1)[6], 'challengeObservation');
+  assert.equal(
+    (await envelope('submitObservation', request.value)).statusCode,
+    400,
+  );
+  assert.equal(
+    (
+      await envelope('submitObservation', {
+        ...request.value,
+        latitudeE5: 3027050,
+        longitudeE5: -9774150,
+      })
+    ).statusCode,
+    200,
+  );
+  assert.equal(
+    (await envelope('downgrade', { sessionId: randomUUID() })).statusCode,
+    400,
+  );
+  assert.equal((await envelope('downgrade', {})).statusCode, 200);
 });

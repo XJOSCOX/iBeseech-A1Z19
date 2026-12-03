@@ -63,7 +63,12 @@ class LocationManagementUiTest {
         object : ForegroundLocationDevice {
             override fun permission() = LocationPermission.Approximate
 
-            override suspend fun acquire(startedAt: Long) = DeviceObservation.Failure(LocationIssue.NoFix)
+            override suspend fun acquire(
+                startedAt: Long,
+                timeoutMillis: Long,
+                cacheAllowed: Boolean,
+                preciseAllowed: Boolean,
+            ) = DeviceObservation.Failure(LocationIssue.NoFix)
         }
 
     @Test

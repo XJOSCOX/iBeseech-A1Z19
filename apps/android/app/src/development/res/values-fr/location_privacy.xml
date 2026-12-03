@@ -8,4 +8,14 @@
   <string name="location_permission_details">Ta position approximative aide iBeseech à choisir dans quelle zone te montrer des profils. En confirmant ton lieu de résidence, tu peux continuer à y faire des rencontres quand tu voyages. Selon tes paramètres de confidentialité, les autres membres peuvent voir une zone générale ou une plage de distance.</string>
   <string name="location_permission_show_details">En savoir plus</string>
   <string name="location_permission_hide_details">Masquer les détails</string>
+  <string name="location_permission_disclosure_precision">iBeseech envoie la position de ton appareil à ses serveurs pendant que l’application est ouverte pour trouver des profils dans Découvrir, te permettre de confirmer ton lieu de résidence et détecter tes déplacements. La position approximative suffit. Tu peux choisir la position précise pour améliorer les résultats à proximité. Les autres membres ne reçoivent pas ta position exacte.</string>
+  <string name="location_permission_precision_details">La position précise peut améliorer les estimations de zone et de distance dans Découvrir. iBeseech réduit la précision avant le stockage et ne conserve ces données récentes que brièvement. Tu peux modifier cet accès dans les paramètres Android.</string>
+  <string name="location_permission_use_precise">Utiliser la position précise</string>
+  <string name="location_status_precise">Position précise</string>
+  <string name="location_status_accuracy">Précision estimée ±%1$s m</string>
+  <string name="location_refreshing">Actualisation de la position…</string>
+  <string name="location_refresh_next">Prochaine actualisation disponible %1$s</string>
+  <string name="location_refresh_membership_limited">Tu as atteint la limite d’actualisations de ton abonnement.</string>
+  <string name="location_refresh_disabled">L’actualisation manuelle est désactivée.</string>
+  <string name="location_permission_use_approximate">Utiliser la position approximative</string>
 </resources>

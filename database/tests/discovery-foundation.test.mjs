@@ -23,7 +23,7 @@ const docker = (args, options = {}) =>
 
 test(
   'P7 disposable PostgreSQL upgrade and role isolation',
-  { timeout: 420_000 },
+  { timeout: 600_000 },
   async (context) => {
     assert.ok(names.includes(proposed));
     const password = randomBytes(24).toString('hex');

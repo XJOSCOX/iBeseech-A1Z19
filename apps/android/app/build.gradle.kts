@@ -57,6 +57,7 @@ androidComponents {
         val permissions =
             tasks.register<VerifyAndroidPermissions>("verify" + title + "Permissions") {
                 manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+                fineLocation.set(("environment" to "development") in variant.productFlavors)
                 receiverPermission.set(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })
             }
         tasks.matching { it.name in setOf("check", "assemble$title", "bundle$title") }.configureEach {
@@ -184,6 +185,9 @@ abstract class VerifyAndroidPermissions : DefaultTask() {
     abstract val manifest: RegularFileProperty
 
     @get:Input
+    abstract val fineLocation: org.gradle.api.provider.Property<Boolean>
+
+    @get:Input
     abstract val receiverPermission: Property<String>
 
     @TaskAction
@@ -208,7 +212,7 @@ abstract class VerifyAndroidPermissions : DefaultTask() {
                 "android.permission.ACCESS_NETWORK_STATE",
                 "android.permission.ACCESS_COARSE_LOCATION",
                 receiverPermission.get(),
-            )
+            ) + if (fineLocation.get()) setOf("android.permission.ACCESS_FINE_LOCATION") else emptySet()
         check(actual == approved) {
             "Permission inventory changed. Review docs/ANDROID_PERMISSION_INVENTORY.md. Merged permissions: $actual"
         }

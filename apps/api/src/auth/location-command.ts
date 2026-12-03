@@ -3,7 +3,10 @@ import { isRecord, uuidPattern } from './provider-contract.js';
 
 const fields = {
   challenge: ['precision', 'renew'],
+  challengeObservation: ['precision', 'renew', 'intent'],
   submit: ['challenge', 'fixAgeMs', 'accuracyMetres'],
+  submitObservation: ['challenge', 'fixAgeMs', 'accuracyMetres'],
+  downgrade: [],
   cancel: [],
   clear: ['reason'],
   confirmHome: ['choiceRevision', 'currentRevision', 'tripRevision'],
@@ -50,14 +53,17 @@ export function parseLocationCommand(body: unknown): LocationCommand {
 
   const command = action as LocationAction;
   const expected: string[] = [...fields[command]];
-  if (command === 'submit') {
+  if (command === 'submit' || command === 'submitObservation') {
     const precise =
       Object.hasOwn(value, 'latitudeE5') || Object.hasOwn(value, 'longitudeE5');
     if (precise) {
       expected.push('latitudeE5', 'longitudeE5');
       if (
         !integerIn(value.latitudeE5, -9000000, 8999999) ||
-        !integerIn(value.longitudeE5, -18000000, 17999999)
+        !integerIn(value.longitudeE5, -18000000, 17999999) ||
+        (command === 'submitObservation' &&
+          (Math.abs((value.latitudeE5 as number) % 100) !== 50 ||
+            Math.abs((value.longitudeE5 as number) % 100) !== 50))
       )
         invalid();
     } else {
@@ -89,9 +95,15 @@ export function parseLocationCommand(body: unknown): LocationCommand {
     if (!integerIn(value[key], 0, Number.MAX_SAFE_INTEGER)) invalid();
   }
   if (
-    command === 'challenge' &&
+    (command === 'challenge' || command === 'challengeObservation') &&
     ((value.precision !== 'precise' && value.precision !== 'approximate') ||
       typeof value.renew !== 'boolean')
+  )
+    invalid();
+  if (
+    command === 'challengeObservation' &&
+    value.intent !== 'automatic' &&
+    value.intent !== 'manual'
   )
     invalid();
   if (

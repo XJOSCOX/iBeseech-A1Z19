@@ -19,10 +19,12 @@ import com.ibeseech.app.feature.entry.LocationPermission
 import com.ibeseech.app.feature.entry.LocationPolicy
 import com.ibeseech.app.feature.entry.LocationQuality
 import com.ibeseech.app.feature.entry.LocationRadius
+import com.ibeseech.app.feature.entry.LocationRefresh
 import com.ibeseech.app.feature.entry.LocationResult
 import com.ibeseech.app.feature.entry.LocationRevisions
 import com.ibeseech.app.feature.entry.LocationSnapshot
 import com.ibeseech.app.feature.entry.LocationTrip
+import com.ibeseech.app.feature.entry.RefreshAvailability
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -53,7 +55,15 @@ class LocationCoordinatorTest {
             revisions = LocationRevisions(5, 8, 2),
         )
 
+    private fun modern(
+        outcome: String,
+        state: LocationSnapshot? = null,
+        challenge: String? = null,
+        retryAfterSeconds: Long? = null,
+    ) = LocationResult(outcome, state, challenge, retryAfterSeconds, observationProtocol = 3)
+
     private class Device : ForegroundLocationDevice {
+        var lastTimeout: Long? = null
         var allowed = LocationPermission.Approximate
         var nextLongitude = -97.0
         val permissionEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -63,7 +73,15 @@ class LocationCoordinatorTest {
 
         override fun permission() = allowed
 
-        override suspend fun acquire(startedAt: Long) = fix(startedAt)
+        override suspend fun acquire(
+            startedAt: Long,
+            timeoutMillis: Long,
+            cacheAllowed: Boolean,
+            preciseAllowed: Boolean,
+        ): DeviceObservation {
+            lastTimeout = timeoutMillis
+            return fix(startedAt)
+        }
 
         override fun permissionChanges() = permissionEvents
     }
@@ -92,33 +110,33 @@ class LocationCoordinatorTest {
             val coordinator =
                 LocationCoordinator(device, {
                     commands.add(it)
-                    LocationResult("ok", fresh, challenge = proof)
+                    modern("ok", fresh, challenge = proof)
                 }, clock = { elapsed }, now = { now }, retryWait = { 0 })
             var active = launch { coordinator.runForeground() }
             started.await()
             repeat(10) { coordinator.refresh() }
             release.complete(Unit)
-            waitFor { commands.count { it?.action == "submit" } == 1 && !coordinator.busy }
-            assertEquals(1, commands.count { it?.action == "challenge" })
-            val approximate = commands.first { it?.action == "submit" }!!.value
+            waitFor { commands.count { it?.action == "submitObservation" } == 1 && !coordinator.busy }
+            assertEquals(1, commands.count { it?.action == "challengeObservation" })
+            val approximate = commands.first { it?.action == "submitObservation" }!!.value
             assertTrue("longitudeCell" in approximate)
             assertFalse("longitudeE5" in approximate)
             active.cancelAndJoin()
 
             active = launch { coordinator.runForeground() }
             waitFor { commands.count { it == null } == 2 && !coordinator.busy }
-            assertEquals(1, commands.count { it?.action == "challenge" })
+            assertEquals(1, commands.count { it?.action == "challengeObservation" })
             coordinator.refresh()
-            waitFor { commands.count { it?.action == "submit" } == 2 && !coordinator.busy }
+            waitFor { commands.count { it?.action == "submitObservation" } == 2 && !coordinator.busy }
 
             elapsed += 15 * 60_000L
             delay(1_050)
-            assertEquals(2, commands.count { it?.action == "submit" })
+            assertEquals(2, commands.count { it?.action == "submitObservation" })
             active.cancelAndJoin()
             active = launch { coordinator.runForeground() }
             waitFor { commands.count { it == null } == 3 }
             delay(1_050)
-            assertEquals(2, commands.count { it?.action == "submit" })
+            assertEquals(2, commands.count { it?.action == "submitObservation" })
             active.cancelAndJoin()
         }
 
@@ -132,28 +150,28 @@ class LocationCoordinatorTest {
             val phoneCoordinator =
                 LocationCoordinator(phone, { command ->
                     requests.add(command)
-                    LocationResult("ok", policy, challenge = proof)
+                    modern("ok", policy, challenge = proof)
                 }, clock = { 100L }, now = { now }, retryWait = { 0 })
             val tabletCoordinator =
-                LocationCoordinator(tablet, { LocationResult("ok", policy, challenge = proof) }, clock = { 100L }, now = { now })
+                LocationCoordinator(tablet, { modern("ok", policy, challenge = proof) }, clock = { 100L }, now = { now })
             var phoneActive = launch { phoneCoordinator.runForeground() }
             val tabletActive = launch { tabletCoordinator.runForeground() }
             waitFor { phoneCoordinator.snapshot != null && tabletCoordinator.snapshot != null && !phoneCoordinator.busy }
             assertFalse(phoneCoordinator.usable)
             assertTrue(tabletCoordinator.usable)
-            assertFalse(requests.any { it?.action == "challenge" })
+            assertFalse(requests.any { it?.action == "challengeObservation" })
 
             phone.allowed = LocationPermission.Approximate
             phoneCoordinator.recheckPermission()
-            waitFor { requests.count { it?.action == "submit" } == 1 && !phoneCoordinator.busy }
+            waitFor { requests.count { it?.action == "submitObservation" } == 1 && !phoneCoordinator.busy }
 
             phoneCoordinator.refresh()
-            waitFor { requests.count { it?.action == "submit" } == 2 && !phoneCoordinator.busy }
+            waitFor { requests.count { it?.action == "submitObservation" } == 2 && !phoneCoordinator.busy }
 
             phoneActive.cancelAndJoin()
             phoneActive = launch { phoneCoordinator.runForeground() }
             phoneCoordinator.refresh()
-            waitFor { requests.count { it?.action == "submit" } == 3 && !phoneCoordinator.busy }
+            waitFor { requests.count { it?.action == "submitObservation" } == 3 && !phoneCoordinator.busy }
             assertTrue("latitudeCell" in requests.last()!!.value)
             assertEquals(LocationPermission.Approximate, tabletCoordinator.permission)
             assertTrue(tabletCoordinator.usable)
@@ -162,7 +180,7 @@ class LocationCoordinatorTest {
         }
 
     @Test
-    fun failedColdLaunchSpendsNoChallengeAndRecoversOnOneEarlyFollowUp() =
+    fun failedColdLaunchSpendsNoChallengeAndManualRecoveryUsesOneObservation() =
         runBlocking {
             var elapsed = 100L
             val device = Device()
@@ -180,7 +198,7 @@ class LocationCoordinatorTest {
             val coordinator =
                 LocationCoordinator(device, {
                     commands.add(it)
-                    LocationResult("ok", fresh, challenge = proof)
+                    modern("ok", fresh, challenge = proof)
                 }, clock = { elapsed }, now = { now }, retryWait = { 0 })
             val active = launch { coordinator.runForeground() }
             waitFor { acquisitions == 3 && !coordinator.busy }
@@ -188,25 +206,26 @@ class LocationCoordinatorTest {
             assertEquals(LocationIssue.NoFix, coordinator.issue)
             receptionRestored = true
             elapsed += 60_000
-            waitFor { commands.any { it?.action == "submit" } && !coordinator.busy }
-            assertEquals(5, acquisitions)
-            assertEquals(1, commands.count { it?.action == "challenge" })
+            coordinator.refresh()
+            waitFor { commands.any { it?.action == "submitObservation" } && !coordinator.busy }
+            assertEquals(4, acquisitions)
+            assertEquals(1, commands.count { it?.action == "challengeObservation" })
             active.cancelAndJoin()
         }
 
     @Test
-    fun repeatedManualRefreshDoesNotReplenishRecoveryAndHonorsServerBudget() =
+    fun manualRefreshHonorsServerAbuseBudgetWithoutAnAutomaticRetry() =
         runBlocking {
             var elapsed = 100L
             val device = Device()
             var challenges = 0
             val coordinator =
                 LocationCoordinator(device, { command ->
-                    if (command?.action == "challenge") {
+                    if (command?.action == "challengeObservation") {
                         challenges++
-                        LocationResult("rate_limited", fresh, retryAfterSeconds = 90)
+                        modern("rate_limited", fresh, retryAfterSeconds = 90)
                     } else {
-                        LocationResult("ok", fresh)
+                        modern("ok", fresh)
                     }
                 }, clock = { elapsed }, now = { now }, retryWait = { 0 })
             val active = launch { coordinator.runForeground() }
@@ -216,77 +235,142 @@ class LocationCoordinatorTest {
             delay(100)
             assertEquals(1, challenges)
             elapsed += 1
-            waitFor { challenges == 2 && !coordinator.busy }
-            elapsed += 180_000
             delay(1_050)
-            assertEquals(2, challenges)
+            assertEquals(1, challenges)
             coordinator.refresh()
-            waitFor { challenges == 3 && !coordinator.busy }
+            waitFor { challenges == 2 && !coordinator.busy }
             active.cancelAndJoin()
         }
 
     @Test
-    fun slowWeakGpsLeavesTimeForPostChallengeApproximateProof() =
+    fun acceptsOneSlowObservationAndOneRecentlyCachedObservation() =
         runBlocking {
-            var elapsed = 100L
-            var fixes = 0
-            val device = Device().apply { allowed = LocationPermission.Approximate }
-            device.fix = {
-                elapsed += if (fixes++ == 0) 6_000 else 1_000
-                DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 800f, elapsed))
+            var elapsed = 40_000L
+            var attempts = 0
+            val device = Device()
+            device.fix = { started ->
+                attempts++
+                if (attempts == 1) elapsed += 22_000
+                val measured = if (attempts == 1) elapsed else started - 20_000
+                DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 800f, measured))
             }
             val commands = mutableListOf<LocationCommand>()
             val coordinator =
                 LocationCoordinator(device, { command ->
                     if (command != null) commands.add(command)
-                    if (command?.action == "challenge") {
-                        assertEquals(6_100L, elapsed)
-                        elapsed += 350
-                    }
-                    LocationResult("ok", fresh, challenge = proof)
+                    modern("ok", fresh, challenge = proof)
                 }, clock = { elapsed }, now = { now }, retryWait = { 0 })
             val active = launch { coordinator.runForeground() }
-            waitFor { commands.any { it.action == "submit" } && !coordinator.busy }
-            assertEquals(listOf("challenge", "submit"), commands.map { it.action })
-            assertEquals(JsonPrimitive("approximate"), commands.first().value["precision"])
+            waitFor { commands.any { it.action == "submitObservation" } && !coordinator.busy }
+            assertEquals(1, attempts)
+            assertEquals(listOf("challengeObservation", "submitObservation"), commands.map { it.action })
+            assertEquals(JsonPrimitive("automatic"), commands.first().value["intent"])
             assertEquals(JsonPrimitive(0), commands.last().value["fixAgeMs"])
             assertTrue("latitudeCell" in commands.last().value)
-            assertEquals(7_450L, elapsed)
+            coordinator.refresh()
+            waitFor { commands.size == 4 && !coordinator.busy }
+            assertEquals(2, attempts)
+            assertEquals(JsonPrimitive("manual"), commands[2].value["intent"])
+            assertEquals(JsonPrimitive(20_000), commands.last().value["fixAgeMs"])
             active.cancelAndJoin()
         }
 
     @Test
-    fun weakReceptionSelectsApproximateChallengeAndRejectsPreChallengeFix() =
+    fun policyTimeoutAndColdLaunchMembershipWindowAreRespected() =
         runBlocking {
-            var elapsed = 100L
-            var fixes = 0
-            val device = Device().apply { allowed = LocationPermission.Approximate }
-            device.fix = { started ->
-                fixes++
-                val observedAt = if (fixes == 2) started - 1 else started
-                DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 800f, observedAt))
-            }
-            val commands = mutableListOf<LocationCommand>()
+            val device = Device()
+            var elapsed = 1_000L
+            val end = now.plusSeconds(60)
+            val limited = RefreshAvailability("refresh_limited", end.toString(), 60)
+            var state =
+                fresh.copy(
+                    policy = fresh.policy.copy(acquisitionSeconds = 19),
+                    refresh = LocationRefresh(limited, limited),
+                )
+            val commands = mutableListOf<LocationCommand?>()
             val coordinator =
-                LocationCoordinator(device, { command ->
-                    if (command != null) commands.add(command)
-                    if (command?.action == "challenge") {
-                        assertTrue(fixes > 0)
-                        elapsed += 10
+                LocationCoordinator(device, { cmd ->
+                    commands.add(cmd)
+                    if (cmd?.action == "submitObservation") {
+                        state = state.copy(refresh = LocationRefresh(limited, limited))
                     }
+                    modern("ok", state, challenge = proof)
+                }, clock = { elapsed }, now = { now })
+            val running = launch { coordinator.runForeground() }
+            waitFor { coordinator.hasCheckedServer && coordinator.usable }
+            assertEquals(listOf(null), commands)
+            assertEquals(end, coordinator.nextManualRefresh)
+            coordinator.refresh()
+            delay(50)
+            assertEquals(listOf(null), commands)
+            elapsed += 60_001
+            waitFor { coordinator.manualRefreshEnabled }
+            coordinator.refresh()
+            waitFor { commands.any { it?.action == "submitObservation" } && !coordinator.busy }
+            assertEquals(19_000L, device.lastTimeout)
+            running.cancelAndJoin()
+        }
+
+    @Test
+    fun preciseDowngradeCancelsFineSubmissionAndClearsOnlyThatSessionPrecision() =
+        runBlocking {
+            val device = Device().apply { allowed = LocationPermission.Precise }
+            device.fix = { DeviceObservation.Fix(ForegroundFix(30.1234, -97.1234, 35f, it, LocationPermission.Precise)) }
+            val pending = CompletableDeferred<LocationCommand>()
+            val cancelled = CompletableDeferred<Unit>()
+            val calls = mutableListOf<String>()
+            val coordinator =
+                LocationCoordinator(device, { cmd ->
+                    if (cmd != null) calls.add(cmd.action)
+                    if (cmd?.action == "submitObservation" && !pending.isCompleted) {
+                        pending.complete(cmd)
+                        try {
+                            CompletableDeferred<LocationResult>().await()
+                        } finally {
+                            cancelled.complete(Unit)
+                        }
+                    } else {
+                        modern("ok", fresh, challenge = proof)
+                    }
+                }, clock = { 10_000L }, now = { now })
+            val running = launch { coordinator.runForeground() }
+            val proof = pending.await()
+            assertTrue("latitudeE5" in proof.value)
+            device.allowed = LocationPermission.Approximate
+            device.permissionEvents.emit(Unit)
+            withTimeout(900) { cancelled.await() }
+            waitFor { "downgrade" in calls && !coordinator.busy }
+            assertFalse(proof.stillAuthorized!!.invoke())
+            assertFalse("clear" in calls)
+            running.cancelAndJoin()
+        }
+
+    @Test
+    fun build14FallbackUsesOnePostChallengeCoarseObservation() =
+        runBlocking {
+            var acquisitions = 0
+            val operations = mutableListOf<LocationCommand>()
+            val device =
+                Device().apply {
+                    allowed = LocationPermission.Precise
+                    fix = {
+                        acquisitions++
+                        assertEquals("challenge", operations.single().action)
+                        DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 35f, it, LocationPermission.Precise))
+                    }
+                }
+            val coordinator =
+                LocationCoordinator(device, { cmd ->
+                    if (cmd != null) operations.add(cmd)
                     LocationResult("ok", fresh, challenge = proof)
-                }, clock = { elapsed }, now = { now }, retryWait = { 0 })
-            val active = launch { coordinator.runForeground() }
-            waitFor { commands.any { it.action == "submit" } && !coordinator.busy }
-            val challenges = commands.filter { it.action == "challenge" }
-            assertEquals(2, challenges.size)
-            assertEquals(challenges[0].operationId, challenges[1].operationId)
-            assertEquals(JsonPrimitive("approximate"), challenges.first().value["precision"])
-            val sent = commands.single { it.action == "submit" }
-            assertEquals(JsonPrimitive(0), sent.value["fixAgeMs"])
-            assertTrue("latitudeCell" in sent.value)
-            assertFalse("latitudeE5" in sent.value)
-            active.cancelAndJoin()
+                }, clock = { 10_000L }, now = { now })
+            val running = launch { coordinator.runForeground() }
+            waitFor { operations.any { it.action == "submit" } && !coordinator.busy }
+            assertEquals(1, acquisitions)
+            val payload = operations.last().value
+            assertTrue("latitudeCell" in payload)
+            assertFalse("latitudeE5" in payload)
+            running.cancelAndJoin()
         }
 
     @Test
@@ -307,7 +391,7 @@ class LocationCoordinatorTest {
             val coordinator =
                 LocationCoordinator(device, {
                     commands.add(it)
-                    LocationResult("ok", fresh)
+                    modern("ok", fresh)
                 }, clock = { 100L }, now = { now })
             val active = launch { coordinator.runForeground() }
             acquiring.await()
@@ -330,7 +414,7 @@ class LocationCoordinatorTest {
             val coordinator =
                 LocationCoordinator(device, { command ->
                     if (command != null) commands.add(command)
-                    if (command?.action == "submit") {
+                    if (command?.action == "submitObservation") {
                         submitting.complete(command)
                         try {
                             CompletableDeferred<LocationResult>().await()
@@ -339,7 +423,7 @@ class LocationCoordinatorTest {
                         }
                     } else {
                         // The permission clear keeps the other device's qualifying evidence.
-                        LocationResult("ok", fresh, challenge = proof)
+                        modern("ok", fresh, challenge = proof)
                     }
                 }, clock = { 100L }, now = { now }, retryWait = { 0 })
             val active = launch { coordinator.runForeground() }
@@ -349,7 +433,7 @@ class LocationCoordinatorTest {
             withTimeout(900) { cancelled.await() }
             waitFor { commands.any { it.action == "clear" } && !coordinator.busy }
             assertFalse(pending.stillAuthorized!!.invoke())
-            assertEquals(listOf("challenge", "submit", "clear"), commands.map { it.action })
+            assertEquals(listOf("challengeObservation", "submitObservation", "clear"), commands.map { it.action })
             assertEquals(LocationQuality.Unavailable, coordinator.quality)
             active.cancelAndJoin()
         }
@@ -363,21 +447,21 @@ class LocationCoordinatorTest {
             val coordinator =
                 LocationCoordinator(device, { request ->
                     if (request != null) commands.add(request)
-                    if (request?.action == "submit") {
+                    if (request?.action == "submitObservation") {
                         when (failures++) {
                             0 -> throw AuthException(AuthFailure.Network)
-                            1 -> LocationResult("challenge_expired", fresh)
-                            else -> LocationResult("ok", fresh)
+                            1 -> modern("challenge_expired", fresh)
+                            else -> modern("ok", fresh)
                         }
                     } else {
-                        LocationResult("ok", fresh, challenge = proof)
+                        modern("ok", fresh, challenge = proof)
                     }
                 }, clock = { 1_000L }, now = { now }, retryWait = { 0 })
             val active = launch { coordinator.runForeground() }
             waitFor { failures == 3 && !coordinator.busy }
-            val proofs = commands.filter { it.action == "submit" }
+            val proofs = commands.filter { it.action == "submitObservation" }
             assertEquals(proofs[0], proofs[1])
-            val challenges = commands.filter { it.action == "challenge" }
+            val challenges = commands.filter { it.action == "challengeObservation" }
             assertEquals(challenges[0].operationId, challenges[1].operationId)
             assertEquals(JsonPrimitive(true), challenges[1].value["renew"])
             assertEquals(LocationQuality.Fresh, coordinator.quality)
@@ -403,13 +487,13 @@ class LocationCoordinatorTest {
             val coordinator =
                 LocationCoordinator(device, {
                     commands.add(it)
-                    LocationResult("ok", precise, challenge = proof)
+                    modern("ok", precise, challenge = proof)
                 }, clock = { 200L }, now = { now }, retryWait = { 0 })
             var active = launch { coordinator.runForeground() }
             fetching.await()
             active.cancelAndJoin()
             assertTrue(cancelled.isCompleted)
-            assertFalse(commands.any { it?.action == "submit" })
+            assertFalse(commands.any { it?.action == "submitObservation" })
             device.allowed = LocationPermission.None
             active = launch { coordinator.runForeground() }
             waitFor { commands.any { it?.action == "clear" } && coordinator.issue == LocationIssue.Permission }
@@ -426,7 +510,7 @@ class LocationCoordinatorTest {
             val device = Device()
             val coordinator =
                 LocationCoordinator(device, {
-                    if (it == null) LocationResult("ok", prior) else throw AuthException(AuthFailure.Network)
+                    if (it == null) modern("ok", prior) else throw AuthException(AuthFailure.Network)
                 }, clock = { elapsed }, now = { now }, retryWait = { 0 })
             val active = launch { coordinator.runForeground() }
             waitFor { coordinator.issue == LocationIssue.Network && !coordinator.busy }
@@ -458,9 +542,9 @@ class LocationCoordinatorTest {
                     commands.add(command)
                     if (command?.action == "chooseTrip") {
                         remoteState = remoteState.copy(trip = LocationTrip(DatingMode.Current), revisions = LocationRevisions(6, 9, 3))
-                        LocationResult("conflict", remoteState)
+                        modern("conflict", remoteState)
                     } else {
-                        LocationResult("ok", remoteState)
+                        modern("ok", remoteState)
                     }
                 }, clock = { 2_000L }, now = { now }, retryWait = { 0 })
             var active = launch { coordinator.runForeground() }

@@ -41,7 +41,9 @@ import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 
 @Composable
 internal fun LocationPermissionScreen(
+    optionalPrecision: Boolean,
     onContinue: () -> Unit,
+    onApproximate: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     var detailsExpanded by rememberSaveable { mutableStateOf(false) }
@@ -108,12 +110,26 @@ internal fun LocationPermissionScreen(
                             style = typography.titleMedium,
                         )
                         Text(
-                            text = stringResource(R.string.location_permission_disclosure),
+                            text =
+                                stringResource(
+                                    if (optionalPrecision) {
+                                        R.string.location_permission_disclosure_precision
+                                    } else {
+                                        R.string.location_permission_disclosure
+                                    },
+                                ),
                             style = typography.bodyLarge,
                         )
                         if (detailsExpanded) {
                             Text(
-                                text = stringResource(R.string.location_permission_details),
+                                text =
+                                    stringResource(
+                                        if (optionalPrecision) {
+                                            R.string.location_permission_precision_details
+                                        } else {
+                                            R.string.location_permission_details
+                                        },
+                                    ),
                                 modifier = Modifier.testTag("location-disclosure-details"),
                                 style = typography.bodyLarge,
                             )
@@ -138,6 +154,13 @@ internal fun LocationPermissionScreen(
                         onClick = onContinue,
                         modifier = Modifier.fillMaxWidth().testTag("location-disclosure-continue"),
                     )
+                    if (onApproximate != null) {
+                        FoundationTextButton(
+                            label = stringResource(R.string.location_permission_use_approximate),
+                            onClick = onApproximate,
+                            modifier = Modifier.testTag("location-disclosure-approximate"),
+                        )
+                    }
                     FoundationTextButton(
                         label = stringResource(R.string.location_permission_later),
                         onClick = onDismiss,
