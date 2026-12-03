@@ -76,3 +76,7 @@ On December 2, 2026, D288 recorded both devices passing the Build 12 APK compati
 The owner manually deployed `21c68a96ef3bf13e053db786a2dfae73f34e7049`. Both origins reported Version 1, Build 12 at that SHA and passed readiness and authentication availability. All 47 checksums, protected data, signed Founder access and the two-member capacity were verified. Android acceptance remains pending. [Hosted verification and checklist](Tasks/Completed/P8.1-T006.md#d289-hosted-build-12-cutover-verification)
 
 D291 records final owner acceptance of Build 12 on both physical Android devices, including ordinary reciprocal Level 0 Discovery after both Development photo revocations. P8.1 is Completed for Development. [Final acceptance](Tasks/Completed/P8.1-T006.md#d291-final-owner-acceptance-and-closure)
+
+### D294 Development registration capacity
+
+The owner applied `LIMIT_USER=20` using the existing Build 12 artifact. Both API origins, all 47 migration checksums, two existing members, and 18 available slots were verified. Natural registration and Discovery acceptance remains a separate device step. [P8.2 hosted evidence](Tasks/In%20Progress/P8.2-T001.md#d294-hosted-activation-verification)
