@@ -83,3 +83,7 @@ T001 itself changes documentation only. No migration, runtime change, hosted wri
 ## Owner resolution under D263
 
 OD-017 retains the existing Man/Woman dating categories, preferences and filters with private identity and visibility protected. OD-015/016 permit entitled selected discovery locations in supported active countries without replacing device-derived physical evidence. OD-036 defers advanced Platinum compatibility filtering to P16; P7 has no compatibility threshold or displayed percentage. D263 approves the six approximate distance boundaries above with broader disclosure or suppression when privacy requires. Technical validation of anti-triangulation, travel, catalog and market policy remains in T003/T007. Production and real-user activation require their separate established approvals.
+
+## Applicability after P7 under D275
+
+The text above records the accepted Build 11 behavior and test evidence contract. D275 replaces the universal photo prerequisite for Discovery in the planned P8.1 release with reciprocal Level 0 and Level 1/2 cohorts. The approved P7 privacy, geography, ranking, filter entitlements, presence and controlled test-evidence protections carry forward. The 44-migration Build 11 runtime still follows its accepted P7 behavior until a separately authorized rollout. See the [P8.1 plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md).

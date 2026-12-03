@@ -87,3 +87,7 @@ Do not activate real payment collection.
 Preserve protected membership pricing.
 
 Financial viability, operating costs and funding decisions remain subject to their applicable approval boundaries.
+
+## D275 verification and Discovery release evidence
+
+Before launch, prove adult and account eligibility, reciprocal Discovery cohorts, truthful public badges and capability-specific verification gates with integrated Android and backend evidence. P8.1 architecture, P8.2 invited Development acceptance and synthetic evidence confer no Production clearance or live proof-processing authority. P12 delivers real verification processing subject to separate provider, consent, legal, privacy and security review. Preserve applicable photo verification requirements beyond Discovery, the independent market and activation gates, and the P18.1 launch requirements. [P8.1 plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md)

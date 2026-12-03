@@ -35,8 +35,11 @@ D221 prioritizes functional local development and defers production performance,
 ### Stage C — Core dating experience
 
 - P7: Location-based discovery, browsing, swiping and search. Completed for Development under D274 after acceptance of T001 under D263 and T002–T007 as an integrated release. [T001 contract](P7_T001_DISCOVERY_CONTRACT.md) · [Implementation plan](P7_DISCOVERY_IMPLEMENTATION_PLAN.md)
-- P8: Likes, passes, Super Likes, first impressions, rewinds and boosts.
-- P9: Mutual matching and connections.
+- P8: Planned as three sequential subphases under D275.
+  - P8.1: Verification architecture and reciprocal Discovery eligibility for Level 0 and the Level 1/2 cohort. Real verification processing remains in P12. [P8.1 plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md)
+  - P8.2: After P8.1 acceptance and separate authorization, expand invited adult Development testing to 20 total members. Verify ranking, distance, filtering, privacy, pagination, presence and performance. Document consent and Development data handling.
+  - P8.3: Preserve the original scope of Likes, Passes, Super Likes, First Impressions, Rewinds, Boosts, membership entitlements and configurable limits.
+- P9: Mutual matching and connections after P8.3 completion.
 - P10: Private text messaging.
 - P11: Notifications.
 

@@ -28,7 +28,7 @@ Preserve all previous approved product commitments, including:
 - Maximum $9.99 USD base membership price.
 - No advertisements ever.
 - Minimum age of 18.
-- Mandatory Level 1 photo and video verification.
+- Level 1 photo and video verification, with capability-specific requirements and reciprocal Discovery cohorts under D275.
 - Optional Level 2 government identity verification by default.
 - Free verification and essential safety features.
 - Free authorized text messaging.

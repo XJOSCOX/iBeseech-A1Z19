@@ -10,7 +10,7 @@ Require independent appeals, conflict checks, separation of duties, staff MFA, r
 
 Status: P0.3 protected product policy owner-approved; administrative implementation and open payment policy remain for later phases.
 
-Protected owner commitments: exactly Free, Gold and Platinum; Free $0, Gold $5.99/month and Platinum $9.99/month; monthly-only subscriptions; $9.99 maximum monthly membership price; permanently no ads; no virtual currency or individually purchased launch benefits; free safety, privacy, authorized match messaging and Hot Match; no paid Hot Match priority; mutual match consent and automatic exit of both; voluntary event exit; adult eligibility and photo verification before dating activity; blocking, authorization, mandatory-preference and administrative-audit integrity. Privacy protections in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md) are not tier-gated. No unauthorized chat access or membership disclosure.
+Protected owner commitments: exactly Free, Gold and Platinum; Free $0, Gold $5.99/month and Platinum $9.99/month; monthly-only subscriptions; $9.99 maximum monthly membership price; permanently no ads; no virtual currency or individually purchased launch benefits; free safety, privacy, authorized match messaging and Hot Match; no paid Hot Match priority; mutual match consent and automatic exit of both; voluntary event exit; adult eligibility and the applicable capability-specific verification requirements under D275; blocking, authorization, mandatory-preference and administrative-audit integrity. Privacy protections in [P0_MEMBERSHIP_APPROVAL_RECORD.md](P0_MEMBERSHIP_APPROVAL_RECORD.md) are not tier-gated. No unauthorized chat access or membership disclosure.
 
 Founder-configurable within approved bounds: feature allocations/limits, resets, boost duration, promotional access, feature flags, event schedule/time zone/duration/capacity/registration, inactivity/reconnection, monitoring, cancellation and announcements. All changes require authorization, validation, versioning, audit and rollback; pricing changes to confirmed USD amounts or the approved weekend schedule need a new owner decision. Existing subscription commitments must be respected. Regional pricing, tax treatment, refunds, cancellation, renewal and payment-processing policy await approval. Secrets stay outside the Founder panel; staff use MFA and least privilege.
 
@@ -38,7 +38,7 @@ RUL-001 continues to protect pricing and the permanent no-advertising policy. RU
 
 | Rule ID | Protected commitment | Decision |
 |---|---|---|
-| RUL-012 | Minimum age 18, with mandatory photo verification before dating and no platform-imposed maximum age. | D022, D029 |
+| RUL-012 | Require age 18+ with no platform-imposed maximum age. Under D275 apply the reciprocal Discovery matrix and retain photo verification for capabilities where required. | D022, D029, D275 |
 | RUL-013 | Inclusive platform eligibility. Respect voluntary personal dating preferences and never silently override mandatory preferences. | D029 |
 | RUL-014 | Each market remains Disabled until documented readiness and market-specific legal review support independent activation approval. | D027, D030, D032, D034 |
 | RUL-015 | Preserve applicable safety reporting, appeals, cancellation, data export and deletion access during market suspension, restriction or retirement. | D030 |
@@ -56,7 +56,7 @@ Use existing role and access controls in D025. Market configuration cannot overr
 |---|---|---|
 | RUL-021 | Deny staff access by default. Separate the six authorization inputs, protect Member accounts from staff privileges, enforce registered capabilities and prevent grants or custom packages from widening protected authority. | D025, D035–D036 |
 | RUL-022 | Founder alone issues permanent bans. Administrators apply temporary restrictions and suspensions up to 90 days. Explicitly delegated Moderators have a seven-day limit. Reviewers have no independent enforcement. Prevent circumvention through repeated extensions. | D025, D036–D037 |
-| RUL-023 | Public verification has exactly two levels. Free Level 1 Photo Verified requires photo and live video verification before dating. Free Level 2 Identity Verified is optional by default. Contact confirmation remains required at registration. | D038 |
+| RUL-023 | Level 0 is Unverified. Level 1 requires free photo and live video verification. Level 2 is free Identity Verified and optional by default. Only genuine verification creates badges. Discovery admits eligible 0/0 and 1/2-cohort pairs under D275. Contact confirmation is separate. | D038, D275 |
 | RUL-024 | Targeted screening is internal, free and subject to applicable lawful policy. Incomplete screening is never clearance. An automated or unconfirmed match alone cannot warrant a permanent ban. No paid verification or safety priority. | D022, D038–D039 |
 | RUL-025 | Preserve independent review and free appeals. Designated high-impact cases require two independent reviewers. The original decision-maker cannot solely adjudicate a permanent-ban appeal. | D038–D040 |
 | RUL-026 | Protect verification and screening evidence against unnecessary collection, access, disclosure, sale, unrelated advertising or AI training use and excessive retention. | D022, D038–D039 |
@@ -64,7 +64,7 @@ Use existing role and access controls in D025. Market configuration cannot overr
 | RUL-028 | Protect audit history from arbitrary alteration or erasure. Configuration publication and rollback preserve audit records, protected safety and existing subscription commitments. | D040–D042 |
 | RUL-029 | Preserve appropriate restriction details, appeals, safety reporting, cancellation, export, deletion and support during enforcement. | D030, D037, D040 |
 
-RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified. Protect the standing Hot Match schedule and confirmed pricing from ordinary configuration changes.
+Where RUL-006 and RUL-012 require photo verification, use D038 Level 1 Photo Verified. D275 defines the Discovery cohort policy. Protect the standing Hot Match schedule and confirmed pricing from ordinary configuration changes.
 
 ## Stable protected application rules
 
@@ -75,7 +75,7 @@ RUL-006 and RUL-012 photo verification now refer to D038 Level 1 Photo Verified.
 | RUL-032 | Provide legal documents before authentication, record versioned acknowledgment after successful authentication, and distinguish required agreement, privacy acknowledgment and optional cookie consent. | D044 |
 | RUL-033 | Create a new account only after successful authentication and eligibility and registration checks. Keep existing sign-in independent of new registration. Require ownership proof for linking. | D044, D051 |
 | RUL-034 | Configure phone sign-in separately from phone confirmation. Production email and phone confirmation requirements apply at their approved gates. Phone confirmation deferral applies only to authorized development test accounts. | D044, D051, D053 |
-| RUL-035 | Prevent incomplete profile publication and dating access without eligibility and mandatory Level 1 verification. Preserve Level 2 optionality and protected access on restricted accounts. | D038, D044–D045 |
+| RUL-035 | Prevent incomplete profile publication, enforce reciprocal Discovery eligibility and preserve capability-specific Level 1 gates, Level 2 optionality and protected access for restricted accounts. | D038, D044–D045, D275 |
 | RUL-036 | Use foreground location with manual fallback. Protect precise location, separate physical and selected locations, enforce tier and regional boundaries, and prohibit background and continuous tracking. | D045 |
 | RUL-037 | Use a separate secured Founder Center and enforce settings and staff permissions on the server. Keep credentials outside administrative interfaces. | D025, D042, D051 |
 | RUL-038 | Isolate four environments. Limit development activity to authorized accounts and synthetic or sandbox scenarios. Synthetic accounts cannot appear as genuine production members. | D053 |

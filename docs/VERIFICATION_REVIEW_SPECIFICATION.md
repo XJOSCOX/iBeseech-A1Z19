@@ -1,18 +1,18 @@
 # Verification and Independent Review Specification
 
-D045 places mandatory Level 1 photo and video verification and optional-by-default Level 2 in resumable onboarding. Account authentication and contact confirmations remain separate. Under D044, production email and phone confirmation apply at their approved gates and authorized development test accounts may defer phone confirmation. No ordinary dating access or publication of incomplete or ineligible profiles. Accessibility alternatives remain subject to approval. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
+D045 placed mandatory Level 1 photo and video verification and optional-by-default Level 2 in resumable onboarding. D275 changes the planned Discovery entry rule. Eligible unverified members may participate in the Level 0 cohort without a verification task blocking ordinary onboarding or Discovery. Account authentication and contact confirmations remain separate. Under D044, production email and phone confirmation apply at their approved gates and authorized development test accounts may defer phone confirmation. No ordinary dating access or publication of incomplete or ineligible profiles. Accessibility alternatives remain subject to approval. [Authentication Specification](AUTHENTICATION_SPECIFICATION.md) · [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
 
 D038 supersedes the earlier three-level description. Email and phone confirmation remain required registration security checks. Photo Verified is public Level 1. Identity Verified is public Level 2. Targeted screening is internal and governed separately. [Targeted Safety Screening Specification](TARGETED_SAFETY_SCREENING_SPECIFICATION.md).
 
 ## P0.6.4 — Verification and independent review
 
-Establish exactly two public verification levels.
+D275 establishes Level 0 Unverified, Level 1 Photo and Video Verified and Level 2 Identity Verified. Only genuine completed verification can produce a verified badge. P8.1 defines durable authorization and evidence contracts. Actual capture, proof processing and provider integration stay in P12. [P8.1 plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md)
 
 Email and phone confirmation remain registration security requirements, not additional public verification levels.
 
 ### Level 1 — Photo Verified
 
-Mandatory before dating participation.
+Required for capabilities whose approved policy requires Level 1. D275 permits eligible Level 0 members to discover each other, and eligible Level 1 and Level 2 members to discover each other. Other capability requirements, including Hot Match, retain their approved scope.
 
 Available free across Free, Gold and Platinum.
 

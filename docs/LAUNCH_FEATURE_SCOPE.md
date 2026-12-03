@@ -14,7 +14,7 @@ Android-first launch scope:
 - Automatic registration and onboarding.
 - Location-based discovery.
 - Complete dating profiles.
-- Mandatory photo and video verification.
+- Free photo and video verification with applicable capability-specific requirements. D275 requires reciprocal Discovery cohorts and truthful badge handling in the planned product. Production availability retains separate verification readiness and activation review.
 - Optional government identity verification.
 - Targeted safety screening subject to legal and provider readiness.
 - Swipe and browse discovery.

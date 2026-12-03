@@ -44,7 +44,7 @@ D241 saves an answer when the member presses Next or Done, commits a single choi
 
 Level 2 verification remains optional by default, subject to approved safety, fraud, age-assurance and legal exceptions.
 
-Require at least two profile photos. D238 caps profile media at ten total items, including at most one optional video. Android presents one swipeable frame, a position indicator and a direct gallery action for both types. The five-prompt maximum still applies when prompts are offered. The optional profile video is separate from mandatory Level 1 verification. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)
+Require at least two profile photos. D238 caps profile media at ten total items, including at most one optional video. Android presents one swipeable frame, a position indicator and a direct gallery action for both types. The five-prompt maximum still applies when prompts are offered. The optional profile video is separate from Level 1 live verification evidence. [Profile media policy](MEDIA_STORAGE_ARCHITECTURE.md#p6-profile-media)
 
 Support:
 
@@ -62,7 +62,7 @@ Do not publish incomplete or ineligible profiles.
 
 Prevent underage participation.
 
-Prevent ordinary dating access before mandatory eligibility and verification requirements are satisfied.
+D275 plans automatic Level 0 Discovery eligibility once both members meet the approved onboarding, adult, photo, location, preference, privacy and account gates. Keep security, legal acceptance and other capabilities' verification requirements in scope. P12 handles actual verification processing.
 
 
 Under D242 and D243, **Review profile** follows Photos and identifies missing requirements with links back to the relevant screens. **Complete profile** checks mandatory answers, adult eligibility, a current device-derived location, the minimum number of processed photos and current legal acceptance against protected server data. A stale review must be refreshed before submitting. Completion persists across sessions and routes the member to the private dashboard. Location expiry does not revoke dashboard access. The dashboard provides profile, photo, dating preference, location, privacy and account settings access. Level 1 and discovery authorization remain separate. D244 organizes review into photos, dating location, biography and About. Members can tap any available field to edit it directly from review, including unanswered optional fields, and return to finish.

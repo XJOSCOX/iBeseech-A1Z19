@@ -280,3 +280,5 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [Authentication trust boundaries](P4_AUTH_TRUST_BOUNDARIES.md)
 - [Authentication enforcement and verification matrix](P4_AUTH_ENFORCEMENT_MATRIX.md)
 - [Authentication owner decision brief](P4_AUTH_OWNER_DECISIONS.md)
+
+- [P8.1 Verification architecture and Discovery eligibility plan](P8_1_VERIFICATION_ELIGIBILITY_PLAN.md). Owner-approved roadmap under D275, with proposed and unregistered tasks.

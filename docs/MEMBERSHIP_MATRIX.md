@@ -2,7 +2,7 @@
 
 Android onboarding, passwordless authentication and verification preserve tier entitlements and prices. Manual location fallback is available for usable ordinary dating location without granting premium travel controls. No additional paid registration or verification features. [Onboarding Specification](ONBOARDING_SPECIFICATION.md).
 
-Verification, targeted screening and essential safety are free with no membership priority. Level 1 Photo Verified is required for dating and paid subscriptions. Level 2 Identity Verified is optional by default. Free controls include filtering or limiting communication to Identity Verified members. No price or tier allocation changes. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
+Verification, targeted screening and essential safety are free with no membership priority. D275 permits eligible Level 0 pairs in Discovery. The applicable verification requirements for other dating capabilities and paid subscriptions retain their approved scope. Level 2 Identity Verified is optional by default. Free controls include filtering or limiting communication to Identity Verified members. No price or tier allocation changes. [Verification Review Specification](VERIFICATION_REVIEW_SPECIFICATION.md).
 
 Approved USD base prices and allocations apply as recorded below. P0.5 approves planning for local currencies and potentially lower regional prices. Regional pricing, tax, rounding, mandatory charges and payment decisions remain open. [Localization Specification](LOCALIZATION_SPECIFICATION.md).
 

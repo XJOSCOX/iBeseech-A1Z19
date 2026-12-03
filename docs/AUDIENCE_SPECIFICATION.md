@@ -17,7 +17,7 @@ Enforce:
 - Inclusion of religious and nonreligious members.
 - Inclusion of parents and people with disabilities.
 - No minimum income requirement.
-- Mandatory photo verification before dating participation.
+- Capability-specific photo verification. D275 separately defines reciprocal cohorts for otherwise eligible Discovery members.
 
 Support relationship intentions:
 
