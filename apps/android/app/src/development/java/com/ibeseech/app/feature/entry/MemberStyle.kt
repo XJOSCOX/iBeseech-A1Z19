@@ -67,6 +67,7 @@ internal object DiscoveryStyle {
     val portraitReactionIconSize = 96.dp
     val portraitReactionSettle = tween<Float>(durationMillis = DesignTokens.MOTION_MILLIS)
     val badgeVerticalInset = 3.dp
+    val activityDotSize = 6.dp
     val verificationBadgeSize = 24.dp
     val verificationLabelIconSize = 18.dp
     val profilePanelShape = RoundedCornerShape(10.dp)
@@ -74,6 +75,7 @@ internal object DiscoveryStyle {
     val profileDetailIconSize = 20.dp
     val portraitInk = Color(0xFF1D1320)
     val onPortrait = Color(0xFFFFFAFC)
+    val portraitBorder = onPortrait.copy(alpha = 0.18f)
     val activeOnPortrait = DarkFeedback.success
     val portraitControl = portraitInk.copy(alpha = 0.82f)
     val notLikeReactionColor = Color(0xFFD6C3F2)

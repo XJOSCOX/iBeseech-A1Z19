@@ -9,6 +9,7 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -373,6 +374,7 @@ private fun DiscoveryPortraitCover(
         modifier,
         shape = DesignTokens.shapes.large,
         color = DiscoveryStyle.portraitInk,
+        border = BorderStroke(DesignTokens.borderWidth, DiscoveryStyle.portraitBorder),
         contentColor = DiscoveryStyle.onPortrait,
     ) {
         Box(Modifier.fillMaxSize()) {

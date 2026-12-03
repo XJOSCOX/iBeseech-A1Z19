@@ -563,7 +563,6 @@ internal fun DiscoveryScreen(
             }
         },
         scrollState = if (detail == null) feedScroll else detailScroll,
-        showBackdrop = false,
         showLoading = busy,
         overlay = {
             likeBurst?.let { burst ->

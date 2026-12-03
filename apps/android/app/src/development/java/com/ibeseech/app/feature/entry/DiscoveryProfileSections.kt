@@ -1,7 +1,9 @@
 package com.ibeseech.app.feature.entry
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -202,11 +204,16 @@ internal fun DiscoveryActivityBadge(
         color = if (onPortrait) DiscoveryStyle.portraitControl else MaterialTheme.colorScheme.surfaceContainer,
         contentColor = if (onPortrait) DiscoveryStyle.activeOnPortrait else LocalFeedbackColors.current.success,
     ) {
-        Text(
-            stringResource(label),
+        Row(
             Modifier.padding(horizontal = DesignTokens.compact, vertical = DiscoveryStyle.badgeVerticalInset),
-            style = MaterialTheme.typography.labelMedium,
-        )
+            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact / 2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (label == R.string.discovery_profile_online) {
+                Box(Modifier.size(DiscoveryStyle.activityDotSize).background(LocalContentColor.current, CircleShape))
+            }
+            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 
