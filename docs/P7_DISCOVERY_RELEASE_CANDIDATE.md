@@ -1,6 +1,6 @@
 # P7 discovery Development candidate
 
-**Status:** Backend Version 1, Build 10 is live in hosted Development after the owner's manual Render deployment. Deployment and all 41 migrations are verified. P7 remains In Progress pending the owner's Founder session and physical Android acceptance.
+**Status:** Backend Version 1, Build 11 is live in hosted Development after the owner's manual Render deployment. Deployment and all 44 migrations are verified. P7 remains In Progress pending physical Android acceptance. Earlier candidate and rollout records are retained below.
 
 ## Candidate artifacts
 
@@ -165,3 +165,16 @@ The owner accepted D270 preflight evidence at `b3f4e772deff08bed767747a3de6591b5
 - **Private deployment profile.** Updated only `APPROVED_DEPLOY_SHA` to `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c`. Verified every other byte was preserved, including `LIMIT_USER=2`. The owner's uncommitted UI edits were excluded from the evidence commit.
 
 Build 11 is ready for the owner's manual Render deployment. P7 stays In Progress pending deployment verification and physical Android acceptance. P8 has not started.
+
+## Hosted Build 11 deployment verification
+
+The owner manually deployed Build 11. At 2026-12-02 19:08:42 CST, the canonical and Render API origins both reported Backend Version 1, Build 11 at `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c`.
+
+- **Origin and authentication.** Version, readiness and member authentication availability returned HTTP 200 on both origins. Protected onboarding, media, privacy and Discovery capabilities returned HTTP 401 without a member session.
+- **Signed staff access.** The signed server-to-server registration-mode read returned HTTP 200 and invitation-only mode. The unsigned discovery-state request returned HTTP 404. A separately signed request with a synthetic invalid staff session was denied and disclosed no Discovery data.
+- **Ledger and preservation.** Read-only reconciliation matched all 44 hosted migration checksums to the exact Git artifacts. All rows were finished in one step, with zero failed or rolled-back entries. Prisma status exited successfully with zero pending migrations. All 28 protected table fingerprints matched the pre-migration snapshot. Both members remained active and onboarding-complete, and their privacy records, saved profile answers, 15 media records and 18 session records were preserved.
+- **Presence and privacy.** Both origins denied unauthenticated foreground start, unauthenticated stop and an invalid bearer with HTTP 401. A caller-supplied account ID was rejected with HTTP 400. Twelve deployed database routines matched the approved Git source, including the foreground command, activity state, privacy write and projection, Discovery query and signed configuration path. Member/staff runtime boundaries and forced RLS were verified. The hosted snapshot held zero presence leases. An authenticated heartbeat or badge transition on the physical Android devices remains part of owner acceptance. Positive multi-device, expiry, revocation and opt-in behavior was previously verified in the isolated restore and on the emulator.
+- **Discovery Management.** Onboarding stayed at revision 4 and Discovery at revision 1, with 27 approved and effective filters. The live default, published and effective timing values are 60-second heartbeat, 120-second Online timeout and 1,800-second Recently active timeout. The live validator accepted a supported timing combination and rejected an Online timeout shorter than two heartbeat intervals and a Recently active window shorter than the Online timeout. The authorized draft, publish and rollback workflow was verified in the local Founder browser fixture. No hosted settings were published during verification.
+- **APK and environment.** Recomputed SHA-256 `8077fbcc9a81f245abd7fbfcad3a448495c2112f7b10df68d7aa2e694779eadb` for `.tmp/p7-build11-artifacts/app-development-debug.apk`. The private Render profile retains `LIMIT_USER=2` and the exact live SHA. No environment or owner UI edits were made. The Administration Center remains local-only.
+
+P7 remains In Progress pending the [physical Android checklist](P7_PHYSICAL_ANDROID_ACCEPTANCE.md). P8 has not started.
