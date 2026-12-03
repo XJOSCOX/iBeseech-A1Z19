@@ -157,6 +157,11 @@ export function verifyReciprocalDiscovery({ psql, names, migration }) {
       member(`SELECT ibeseech.discovery_media_issue(
     ${args(actor)},'${target.id}','${target.media}',NULL);`),
     );
+  const legacyAuthorize = (actor, target) =>
+    JSON.parse(
+      member(`SELECT ibeseech.discovery_media_authorize(
+    ${args(actor)},'${target.id}','${target.media}',NULL);`),
+    );
   const redeem = (actor, lease) =>
     JSON.parse(
       member(`SELECT ibeseech.discovery_media_redeem(
@@ -192,6 +197,11 @@ export function verifyReciprocalDiscovery({ psql, names, migration }) {
       if (allowed) assert.equal(redeem(viewer, lease).outcome, 'ok');
     }
   }
+  const legacyAsset = legacyAuthorize(viewers[0], candidates[0]);
+  assert.equal(legacyAsset.outcome, 'ok');
+  assert.equal(legacyAsset.id, candidates[0].media);
+  assert.equal(legacyAsset.kind, 'photo');
+  assert.equal(legacyAuthorize(viewers[0], candidates[2]).outcome, 'denied');
   assert.deepEqual(
     query(viewers[0], { filters: { identityVerified: true } }).items,
     [],
@@ -360,6 +370,7 @@ export function verifyReciprocalDiscovery({ psql, names, migration }) {
     true,
   );
   assert.equal(redeem(tester, revokeLease).outcome, 'denied');
+  assert.equal(legacyAuthorize(tester, partner).outcome, 'denied');
   assert.equal(query(tester, { detail: partner }).items.length, 0);
   owner(`UPDATE ibeseech.discovery_verification_evidence
     SET issued_at=clock_timestamp()-interval '1 day', expires_at=clock_timestamp()-interval '1 hour'
