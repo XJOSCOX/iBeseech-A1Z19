@@ -74,6 +74,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 private enum class LoginStep { Methods, Email, Choices, Password, Create, Receipt, Verified }
 
@@ -269,7 +270,7 @@ internal fun LoginPreview(
                     sessions.restore()
                 } catch (failure: AuthException) {
                     if (!failure.reason.recoverableSessionCheck) throw failure
-                    delay(2_000)
+                    delay(2_000.milliseconds)
                     sessions.restore()
                 }
             routing = session?.routing

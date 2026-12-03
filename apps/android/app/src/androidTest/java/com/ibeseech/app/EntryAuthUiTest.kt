@@ -136,7 +136,12 @@ class EntryAuthUiTest {
     val compose = createComposeRule()
 
     @Test
-    fun restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck() {
+    fun restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck() = exerciseDiscoveryAndProfile(dark = true)
+
+    @Test
+    fun discoverySearchAndProfileInLightTheme() = exerciseDiscoveryAndProfile(dark = false)
+
+    private fun exerciseDiscoveryAndProfile(dark: Boolean) {
         val expires = Instant.now().plusSeconds(1200).toString()
         val lifecycleOwner =
             object : LifecycleOwner {
@@ -149,6 +154,7 @@ class EntryAuthUiTest {
         val discoveryFeedReads = AtomicInteger()
         val discoveryFilters = AtomicReference<Map<String, JsonElement>>(emptyMap())
         val discoveryTier = AtomicReference("free")
+        val candidateActivity = AtomicReference("online")
         val presenceStarts = AtomicInteger()
         val presenceStops = AtomicInteger()
         val discoveryVideoRequests = AtomicInteger()
@@ -332,7 +338,13 @@ class EntryAuthUiTest {
                         discoveryFilters.set(query.filters)
                         discoveryFeedReads.incrementAndGet()
                     }
-                    return DiscoveryPage(1, candidates.filter { query.detailId == null || query.detailId == it.id }, null)
+                    val visibleCandidates =
+                        candidates
+                            .filter { query.detailId == null || query.detailId == it.id }
+                            .map { candidate ->
+                                candidate.copy(activityStatus = candidate.activityStatus?.let { candidateActivity.get() })
+                            }
+                    return DiscoveryPage(1, visibleCandidates, null)
                 }
 
                 override fun discoveryPhoto(
@@ -560,7 +572,7 @@ class EntryAuthUiTest {
         compose.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner, LocalActivityResultRegistryOwner provides pickerOwner) {
                 FoundationLocale(AppLanguage.ENGLISH) {
-                    IbeseechTheme(dark = true) {
+                    IbeseechTheme(dark = dark) {
                         key(launchNumber.intValue) {
                             LoginPreview(true, {}, {}, api, sessions, onboardingSections = OnboardingSectionStore(preferences))
                         }
@@ -960,11 +972,14 @@ class EntryAuthUiTest {
             compose.hasEntryNode("discovery-search") && discoveryFeedReads.get() >= 2
         }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+        candidateActivity.set("recently_active")
         compose.onNodeWithText("Sam, 29").performScrollTo().performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Online").fetchSemanticsNodes().isNotEmpty() }
-        val detailBadge = compose.onNodeWithText("Online").fetchSemanticsNode().boundsInRoot
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Recently active").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Online").assertDoesNotExist()
+        val detailBadge = compose.onNodeWithText("Recently active").fetchSemanticsNode().boundsInRoot
         val detailName = compose.onNodeWithText("Sam, 29").fetchSemanticsNode().boundsInRoot
         assertTrue(detailBadge.bottom <= detailName.top)
+        candidateActivity.set("online")
         tap("discovery-detail-photo", scroll = true)
         compose.onNodeWithTag("discovery-photo-viewer").assertExists()
         pressBack()
@@ -1208,6 +1223,15 @@ class EntryAuthUiTest {
         compose.runOnIdle {
             assertTrue(draft.isEmpty())
             tier.value = "gold"
+        }
+        compose.onNodeWithTag("discovery-settings-upgrade-recentlyActive").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-recentlyActive").performScrollTo().performClick()
+        compose.onNodeWithText("Yes").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(JsonPrimitive(true), draft["recentlyActive"]) }
+        compose.onNodeWithTag("discovery-filter-done").performClick()
+        compose.runOnIdle {
+            draft.clear()
+            tier.value = "platinum"
         }
         compose.onNodeWithTag("discovery-settings-upgrade-recentlyActive").assertDoesNotExist()
         compose.onNodeWithTag("discovery-settings-filter-recentlyActive").performScrollTo().performClick()
