@@ -417,3 +417,5 @@ The T003 D092 follow-up covers isolated, expiring Founder-authorized test pairin
 D281 closes P8.1-T003 after targeted corrective D092 review and explicit owner acceptance. Zero implementation tasks are active at the D106 closure boundary. [Accepted task](Tasks/Completed/P8.1-T003.md#d281-acceptance)
 
 D282 T004 passed 112 JVM and 18 emulator tests plus Android lint and APK builds. Its prerequisite for T005 is satisfied. [T004](Tasks/In%20Progress/P8.1-T004.md)
+
+D282 T005 prepared Backend Version 1, Build 12 and the signed Development APK. Local clean install, exact-baseline upgrade, API and APK rollback rehearsal, and staff regressions passed. T004 and T005 await consolidated independent review. Hosted Build 11 and the existing Development cap remain in place. T006 is unregistered. [Candidate and evidence](Tasks/In%20Progress/P8.1-T005.md)
