@@ -90,6 +90,7 @@ import com.ibeseech.app.feature.entry.OnboardingMutation
 import com.ibeseech.app.feature.entry.OnboardingProgress
 import com.ibeseech.app.feature.entry.OnboardingSection
 import com.ibeseech.app.feature.entry.OnboardingSectionStore
+import com.ibeseech.app.feature.entry.PresenceSettings
 import com.ibeseech.app.feature.entry.PrivacyChange
 import com.ibeseech.app.feature.entry.ProfileAsset
 import com.ibeseech.app.feature.entry.ProfileMediaPolicy
@@ -140,6 +141,8 @@ class EntryAuthUiTest {
         val discoveryFeedReads = AtomicInteger()
         val discoveryFilters = AtomicReference<Map<String, JsonElement>>(emptyMap())
         val discoveryTier = AtomicReference("free")
+        val presenceStarts = AtomicInteger()
+        val presenceStops = AtomicInteger()
         val discoveryVideoRequests = AtomicInteger()
         val pauseForegroundCheck = AtomicBoolean(false)
         val allowForegroundCheck = CountDownLatch(1)
@@ -232,7 +235,7 @@ class EntryAuthUiTest {
                                     ),
                                 ),
                             commonGround = JsonObject(mapOf("interests" to JsonArray(listOf(JsonPrimitive("music"))))),
-                            recentlyActive = true,
+                            activityStatus = "online",
                         ),
                         DiscoveryProfile(
                             id = "synthetic-discover-riley",
@@ -256,6 +259,14 @@ class EntryAuthUiTest {
                             media = listOf(DiscoveryMedia("photo-e", "photo")),
                         ),
                     )
+
+                override fun updatePresence(
+                    access: String,
+                    foreground: Boolean,
+                ): PresenceSettings {
+                    if (foreground) presenceStarts.incrementAndGet() else presenceStops.incrementAndGet()
+                    return PresenceSettings(60)
+                }
 
                 override fun discoveryCapabilities(access: String): DiscoveryCapabilities {
                     discoveryCapabilityReads.incrementAndGet()
@@ -509,7 +520,7 @@ class EntryAuthUiTest {
                         false,
                         false,
                         sharedPrivacyFields,
-                        listOf("relationshipIntentions"),
+                        listOf("relationshipIntentions", "online", "recentlyActive"),
                         draftAnswers.filterKeys { it in sharedPrivacyFields },
                         false,
                     )
@@ -707,7 +718,8 @@ class EntryAuthUiTest {
         assertEquals(1, discoveryFeedReads.get())
         compose.onNodeWithText("Photo unverified").assertExists()
         compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
-        compose.onNode(hasText("Recently active") and hasAnyAncestor(hasTestTag("discovery-portrait"))).assertExists()
+        compose.onNode(hasText("Online") and hasAnyAncestor(hasTestTag("discovery-portrait"))).assertExists()
+        compose.waitUntil(10_000) { presenceStarts.get() > 0 }
         compose.onNodeWithContentDescription("Dating location").assertExists()
         compose.onNodeWithText("Pflugerville, TX").assertExists()
         compose.onNodeWithContentDescription("Approximate distance").assertExists()
@@ -758,16 +770,20 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-photo-viewer").assertDoesNotExist()
         compose.onNodeWithText("Sam, 29").assertExists()
         val checksBeforeBackground = restoreCalls.get()
+        val startsBeforeBackground = presenceStarts.get()
+        val stopsBeforeBackground = presenceStops.get()
         pauseForegroundCheck.set(true)
         try {
             compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.CREATED }
+            compose.waitUntil(10_000) { presenceStops.get() > stopsBeforeBackground }
+            assertEquals(startsBeforeBackground, presenceStarts.get())
             compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED }
             compose.waitUntil(10_000) { restoreCalls.get() > checksBeforeBackground && compose.hasEntryNode("entry-restoring") }
             compose.onNodeWithTag("discovery-cards").assertDoesNotExist()
         } finally {
             allowForegroundCheck.countDown()
         }
-        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
+        compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") && presenceStarts.get() > startsBeforeBackground }
         coverPhoto.assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
         assertEquals(1, discoveryCapabilityReads.get())
@@ -1086,6 +1102,11 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("member-profile-details-back").performClick()
 
         compose.onNodeWithText("Profile privacy").performScrollTo().performClick()
+        val onlineToggle = compose.onNodeWithText("Online")
+        val recentlyActiveToggle = compose.onNodeWithText("Recently active")
+        onlineToggle.performScrollTo().assertIsNotSelected().performClick()
+        onlineToggle.assertIsSelected()
+        recentlyActiveToggle.performScrollTo().assertIsNotSelected()
         val intentionsToggle = compose.onNodeWithText("Relationship intentions")
         intentionsToggle.performScrollTo().assertIsNotSelected().performClick()
         intentionsToggle.assertIsSelected()

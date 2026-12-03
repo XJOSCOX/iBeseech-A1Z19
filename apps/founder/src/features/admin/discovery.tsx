@@ -41,6 +41,11 @@ type Settings = {
   fairExposure: { windowHours: number; perCandidateCap: number };
   queryBudget: Record<string, number>;
   location: { maxSelected: Record<Tier, number> };
+  presence?: {
+    heartbeatSeconds: number;
+    onlineTimeoutSeconds: number;
+    recentlyActiveSeconds: number;
+  };
 };
 type Draft = {
   id: string;
@@ -67,8 +72,13 @@ const views: readonly View[] = [
 ];
 const tiers: readonly Tier[] = ['free', 'gold', 'platinum'];
 const clone = (settings: Settings): Settings => structuredClone(settings);
+const presenceFields = [
+  ['heartbeatSeconds', 'Foreground heartbeat (seconds)', 15, 120],
+  ['onlineTimeoutSeconds', 'Online timeout (seconds)', 45, 300],
+  ['recentlyActiveSeconds', 'Recently active window (seconds)', 300, 3600],
+] as const;
 const number = (value: string, fallback: number) =>
-  /^\d{1,3}$/.test(value) ? Number(value) : fallback;
+  /^\d{1,4}$/.test(value) ? Number(value) : fallback;
 
 function validDraft(value: unknown): Draft | null {
   const draft = obj(value);
@@ -84,7 +94,7 @@ function validDraft(value: unknown): Draft | null {
 function Workspace({ state, reload }: { state: State; reload: () => void }) {
   const saved = validDraft(state.draft);
   const [settings, setSettings] = useState<Settings>(
-    clone(saved?.settings ?? state.published),
+    clone({ ...state.published, ...saved?.settings }),
   );
   const [view, setView] = useState<View>('Ranking');
   const [reason, setReason] = useState('');
@@ -509,6 +519,39 @@ function Workspace({ state, reload }: { state: State; reload: () => void }) {
         view="Operations"
         active={view === 'Operations'}
       >
+        {settings.presence && (
+          <section className="admin-surface">
+            <h2>Activity and presence</h2>
+            <p>
+              The online timeout must allow at least two heartbeats. The
+              recently active window must be longer than the online timeout.
+            </p>
+            <div className="discovery-control-grid">
+              {presenceFields.map(([key, label, min, max]) => (
+                <label key={key}>
+                  {label}
+                  <TextInput
+                    type="number"
+                    min={min}
+                    max={max}
+                    value={settings.presence?.[key]}
+                    disabled={!state.canEdit}
+                    onChange={(event) =>
+                      change((draft) => {
+                        if (draft.presence) {
+                          draft.presence[key] = number(
+                            event.target.value,
+                            draft.presence[key],
+                          );
+                        }
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="admin-surface">
           <h2>Page and location limits</h2>
           <Checkbox

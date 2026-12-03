@@ -3769,6 +3769,75 @@ test(
             () => verifyMemberScreens(page, origin),
           );
           await screens.test(
+            'Founder validates, publishes and restores presence timings',
+            async () => {
+              await page.goto(origin + '/discovery');
+              await page.getByRole('tab', { name: 'Operations' }).click();
+              const heartbeat = page.getByLabel(
+                'Foreground heartbeat (seconds)',
+              );
+              const timeout = page.getByLabel('Online timeout (seconds)');
+              const recent = page.getByLabel(
+                'Recently active window (seconds)',
+              );
+              assert.equal(await heartbeat.inputValue(), '60');
+              assert.equal(await timeout.inputValue(), '120');
+              assert.equal(await recent.inputValue(), '1800');
+
+              await timeout.fill('119');
+              await page
+                .getByRole('button', { name: 'Validate preview' })
+                .click();
+              await page
+                .getByText('Review: presence', { exact: true })
+                .waitFor();
+              await heartbeat.fill('45');
+              await timeout.fill('90');
+              await recent.fill('900');
+              await page
+                .getByRole('button', { name: 'Validate preview' })
+                .click();
+              await page
+                .getByRole('alert')
+                .filter({ hasText: 'Review:' })
+                .waitFor({ state: 'hidden' });
+              await page.getByRole('button', { name: 'Save draft' }).click();
+              await page
+                .getByText('Saved draft (generation 1)', { exact: true })
+                .waitFor();
+              await page.getByRole('tab', { name: 'Operations' }).click();
+              await page
+                .getByLabel('Publication reason')
+                .fill('Synthetic presence configuration');
+              await page
+                .getByRole('button', { name: 'Publish saved draft' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Published revision 2' })
+                .waitFor();
+
+              await page.getByRole('tab', { name: 'Operations' }).click();
+              assert.equal(await heartbeat.inputValue(), '45');
+              assert.equal(await timeout.inputValue(), '90');
+              assert.equal(await recent.inputValue(), '900');
+
+              await page.getByRole('tab', { name: 'History' }).click();
+              await page
+                .getByLabel('Rollback reason')
+                .fill('Restore default presence policy');
+              await page
+                .getByRole('button', { name: 'Restore as new revision' })
+                .click();
+              await page
+                .getByRole('heading', { name: 'Published revision 3' })
+                .waitFor();
+              await page.getByRole('tab', { name: 'Operations' }).click();
+              assert.equal(await heartbeat.inputValue(), '60');
+              assert.equal(await timeout.inputValue(), '120');
+              assert.equal(await recent.inputValue(), '1800');
+            },
+          );
+          await screens.test(
             'active work survives stale MFA, renews in place, and locks after inactivity',
             async () => {
               const {

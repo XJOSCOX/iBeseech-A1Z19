@@ -423,6 +423,38 @@ export class AuthController {
     );
   }
 
+  @Post('presence/foreground')
+  @HttpCode(200)
+  updatePresence(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'discovery',
+      request,
+      reply,
+      async () => {
+        if (
+          typeof body !== 'object' ||
+          body === null ||
+          Object.keys(body).length !== 1 ||
+          !('foreground' in body) ||
+          typeof body.foreground !== 'boolean'
+        ) {
+          throw new ApplicationError('VALIDATION_FAILED', {
+            validationSection: 'body',
+          });
+        }
+        const owner = await this.sessions().onboardingOwner(bearer(request));
+        if (!this.options.discovery)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        return this.options.discovery.updatePresence(owner, body.foreground);
+      },
+      true,
+    );
+  }
+
   @Get('discovery/capabilities')
   discoveryCapabilities(
     @Req() request: FastifyRequest,
@@ -717,6 +749,7 @@ export class AuthController {
         owner,
         undefined,
         request.headers['x-ibeseech-profile-catalog'] === '2',
+        request.headers['x-ibeseech-activity-privacy'] === '1',
       );
     });
   }
@@ -745,6 +778,7 @@ export class AuthController {
           owner,
           body,
           request.headers['x-ibeseech-profile-catalog'] === '2',
+          request.headers['x-ibeseech-activity-privacy'] === '1',
         );
       },
       true,

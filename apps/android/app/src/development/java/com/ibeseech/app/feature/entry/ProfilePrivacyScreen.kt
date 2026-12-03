@@ -60,6 +60,7 @@ private val privacyFieldLabels =
     onboardingFieldLabels +
         mapOf(
             "city" to R.string.dating_location_title,
+            "online" to R.string.discovery_profile_online,
             "recentlyActive" to R.string.discovery_profile_recently_active,
             "approximateDistance" to R.string.profile_privacy_approximate_distance,
         )

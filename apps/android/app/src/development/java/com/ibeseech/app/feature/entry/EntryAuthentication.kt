@@ -121,6 +121,9 @@ internal fun LoginPreview(
     val scope = rememberCoroutineScope()
     val expectedSessionId = sessionId
     val dashboardReady = routing == AccountRouting.Dashboard || routing == AccountRouting.Member
+    if (dashboardReady && sessions != null && expectedSessionId != null) {
+        ObserveMemberPresence(sessions, expectedSessionId)
+    }
     var memberPage by remember(sessions, expectedSessionId) { mutableStateOf(MemberPage.Discover) }
     val retainMemberNavigation =
         dashboardReady &&

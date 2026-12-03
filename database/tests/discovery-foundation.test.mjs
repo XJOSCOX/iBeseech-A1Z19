@@ -998,6 +998,143 @@ ${sql}`,
           assert.equal(visible.lookingFor, undefined);
           assert.equal(visible.commonGround.intentions, undefined);
           assert.equal(visible.lastActivityAt, undefined);
+          const privacyRows = () =>
+            migratorSql(`SELECT jsonb_agg(to_jsonb(p) ORDER BY p.profile_id)
+            FROM ibeseech.member_profile_privacy p;`);
+          const existingPrivacy = privacyRows();
+          migratorSql(migration('20261202000200_new_profile_sharing_defaults'));
+          assert.equal(privacyRows(), existingPrivacy);
+          migratorSql(migration('20261202000300_member_presence'));
+          assert.equal(privacyRows(), existingPrivacy);
+          const presenceCommand = (
+            providerSession,
+            foreground,
+            unauthorized = false,
+          ) => {
+            const id = migratorSql(`SELECT id FROM ibeseech.account_sessions
+              WHERE provider_session_id='${providerSession}' AND account_id='${otherId}';`);
+            const digest = unauthorized
+              ? '0'
+              : providerSession === 'fixture-recent'
+                ? '3'
+                : '5';
+            return JSON.parse(
+              psql(
+                'p7_discovery_fixture',
+                `
+              SET ROLE ibeseech_runtime;
+              SELECT ibeseech.member_presence_update('${otherId}','${id}','v1.${digest.repeat(64)}','local',${foreground});
+            `,
+              ),
+            );
+          };
+          assert.equal(
+            migratorSql(`SELECT
+            has_table_privilege('ibeseech_runtime','ibeseech.member_presence','SELECT'),
+            has_function_privilege('ibeseech_staff_runtime','ibeseech.member_presence_update(uuid,uuid,text,text,boolean)','EXECUTE');`),
+            'f|f',
+          );
+          assert.equal(runPage().items[0].activityStatus, undefined);
+          assert.equal(
+            presenceCommand('fixture-recent', true).heartbeatSeconds,
+            60,
+          );
+          assert.equal(runPage().items[0].activityStatus, undefined);
+          assert.equal(
+            runPage({ filters: { recentlyActive: true } }).items.length,
+            0,
+          );
+          migratorSql(`UPDATE ibeseech.member_profile_privacy SET shown=shown||ARRAY['online']
+            WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');
+            INSERT INTO ibeseech.account_sessions(account_id,identity_id,provider_session_id,
+              original_method,environment,state,created_at,last_seen_at,expires_at,access_digest,refresh_digest,
+              sealed_provider,provider_expires_at,absolute_deadline,idle_deadline)
+            SELECT i.account_id,i.id,'fixture-device-two','PASSWORD','local','ACTIVE',now(),now(),now()+interval '1 hour',
+              'v1.'||repeat('5',64),'v1.'||repeat('6',64),'v1.synthetic',now()+interval '1 hour',
+              now()+interval '2160 hours',now()+interval '720 hours'
+            FROM ibeseech.provider_identities i WHERE i.account_id='${otherId}';`);
+          assert.equal(runPage().items[0].activityStatus, 'online');
+          assert.equal(detail().activityStatus, 'online');
+          assert.equal(
+            presenceCommand('fixture-recent', false, true).outcome,
+            'denied',
+          );
+          const subjectSession =
+            migratorSql(`SELECT id FROM ibeseech.account_sessions
+            WHERE provider_session_id='fixture-recent' AND account_id='${otherId}';`);
+          const readSubjectPrivacy = (activity) =>
+            JSON.parse(
+              memberSql(
+                `SELECT ibeseech.${activity ? 'profile_privacy_presence' : 'profile_privacy_full'}(
+              '${otherId}','${subjectSession}','v1.${'3'.repeat(64)}','local',NULL);`,
+              ),
+            );
+          assert.ok(readSubjectPrivacy(true).shown.includes('online'));
+          const olderPrivacy = readSubjectPrivacy(false);
+          assert.ok(!olderPrivacy.optionalFields.includes('online'));
+          assert.ok(!olderPrivacy.shown.includes('online'));
+          const olderWrite = {
+            version: 1,
+            revision: olderPrivacy.revision,
+            operationId: randomUUID(),
+            mode: olderPrivacy.mode,
+            verifiedOnly: olderPrivacy.verifiedOnly,
+            paused: olderPrivacy.paused,
+            shown: olderPrivacy.shown,
+          };
+          assert.equal(
+            JSON.parse(
+              memberSql(
+                `SELECT ibeseech.profile_privacy_full(
+              '${otherId}','${subjectSession}','v1.${'3'.repeat(64)}','local','${JSON.stringify(olderWrite)}');`,
+              ),
+            ).outcome,
+            'ok',
+          );
+          assert.ok(readSubjectPrivacy(true).shown.includes('online'));
+
+          assert.equal(detail().lastSeenAt, undefined);
+          assert.equal(
+            presenceCommand('fixture-device-two', true).outcome,
+            'ok',
+          );
+          assert.equal(presenceCommand('fixture-recent', false).outcome, 'ok');
+          assert.equal(runPage().items[0].activityStatus, 'online');
+          migratorSql(`UPDATE ibeseech.member_presence SET heartbeat_at=now()-interval '2 minutes'
+            WHERE session_id=(SELECT id FROM ibeseech.account_sessions WHERE provider_session_id='fixture-device-two');`);
+          assert.equal(runPage().items[0].activityStatus, 'recently_active');
+          assert.equal(
+            runPage({ filters: { recentlyActive: true } }).items.length,
+            1,
+          );
+          migratorSql(`UPDATE ibeseech.member_profile_privacy SET shown=array_remove(shown,'recentlyActive')
+            WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');`);
+          assert.equal(runPage().items[0].activityStatus, undefined);
+          assert.equal(
+            runPage({ filters: { recentlyActive: true } }).items.length,
+            0,
+          );
+          assert.equal(
+            presenceCommand('fixture-device-two', true).outcome,
+            'ok',
+          );
+          assert.equal(runPage().items[0].activityStatus, 'online');
+          migratorSql(`UPDATE ibeseech.member_profile_privacy SET shown=shown||ARRAY['recentlyActive']
+            WHERE profile_id=(SELECT id FROM ibeseech.member_profiles WHERE account_id='${otherId}');
+            UPDATE ibeseech.member_presence SET heartbeat_at=now()-interval '30 minutes';`);
+          assert.equal(runPage().items[0].activityStatus, undefined);
+          assert.equal(
+            runPage({ filters: { recentlyActive: true } }).items.length,
+            0,
+          );
+          assert.equal(
+            migratorSql(`SELECT
+            ibeseech.discovery_presence_settings_valid(ibeseech.discovery_presence_defaults()),
+            ibeseech.discovery_presence_settings_valid('{"heartbeatSeconds":60,"onlineTimeoutSeconds":119,"recentlyActiveSeconds":1800}'),
+            ibeseech.discovery_policy_errors(ibeseech.discovery_policy(1))::text;`),
+            't|f|{}',
+          );
+
           assert.equal(queryCount({ interests: 'music' }), '0');
           assert.equal(queryCount({}), '1');
           psql(
@@ -1009,12 +1146,6 @@ ${sql}`,
           );
           assert.equal(queryCount({}), '0');
 
-          const privacyRows = () =>
-            migratorSql(`SELECT jsonb_agg(to_jsonb(p) ORDER BY p.profile_id)
-            FROM ibeseech.member_profile_privacy p;`);
-          const existingPrivacy = privacyRows();
-          migratorSql(migration('20261202000200_new_profile_sharing_defaults'));
-          assert.equal(privacyRows(), existingPrivacy);
           assert.equal(
             memberSql(`SELECT has_function_privilege(current_user,
               'ibeseech.initialize_new_profile_sharing()','EXECUTE');`),

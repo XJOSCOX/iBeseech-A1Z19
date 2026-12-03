@@ -585,8 +585,8 @@ private fun DiscoveryPortraitSummary(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (person.recentlyActive) {
-                DiscoveryRecentlyActive(onPortrait = true, modifier = Modifier.align(Alignment.CenterVertically))
+            person.activityLabel?.let { label ->
+                DiscoveryActivityBadge(label, onPortrait = true, modifier = Modifier.align(Alignment.CenterVertically))
             }
         }
     }

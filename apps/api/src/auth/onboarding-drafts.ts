@@ -166,7 +166,12 @@ export class OnboardingDrafts {
     private readonly locationCatalog?: string,
   ) {}
 
-  async privacy(owner: Owner, change?: unknown, extended = false) {
+  async privacy(
+    owner: Owner,
+    change?: unknown,
+    extended = false,
+    activityPrivacy = false,
+  ) {
     if (
       change !== undefined &&
       (!isRecord(change) || Object.keys(change).length !== 7)
@@ -181,7 +186,9 @@ export class OnboardingDrafts {
     const [row] = await this.client().$queryRaw<
       { result: Record<string, unknown> }[]
     >`
-      SELECT CASE WHEN ${extended}::boolean THEN ibeseech.profile_privacy_full(
+      SELECT CASE WHEN ${activityPrivacy}::boolean THEN ibeseech.profile_privacy_presence(
+        ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,${payload}::jsonb
+      ) WHEN ${extended}::boolean THEN ibeseech.profile_privacy_full(
         ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,${payload}::jsonb
       ) ELSE ibeseech.profile_privacy_command(
         ${owner.accountId}::uuid,${owner.id}::uuid,${owner.accessDigest}::text,${owner.environment}::text,${payload}::jsonb

@@ -190,6 +190,11 @@ internal interface EntryAuthApi {
         change: PrivacyChange?,
     ): ProfilePrivacy = throw AuthException(AuthFailure.Unavailable)
 
+    fun updatePresence(
+        access: String,
+        foreground: Boolean,
+    ): PresenceSettings = throw AuthException(AuthFailure.Unavailable)
+
     fun discoveryCapabilities(access: String): DiscoveryCapabilities = throw AuthException(AuthFailure.Unavailable)
 
     fun discoveryCities(
@@ -334,6 +339,18 @@ internal class HttpEntryAuthApi(
         change: PrivacyChange?,
     ): ProfilePrivacy = decode(request("onboarding/privacy", body = change?.let { json.encodeToString(it) }, access = access))
 
+    override fun updatePresence(
+        access: String,
+        foreground: Boolean,
+    ): PresenceSettings =
+        decode(
+            request(
+                "presence/foreground",
+                body = json.encodeToString(ForegroundPresence(foreground)),
+                access = access,
+            ),
+        )
+
     override fun discoveryCapabilities(access: String): DiscoveryCapabilities = decode(request("discovery/capabilities", access = access))
 
     override fun discoveryCities(
@@ -463,6 +480,7 @@ internal class HttpEntryAuthApi(
                 .tag(RequestProgress::class.java, progress)
                 .header("Accept", "application/json")
                 .header("X-iBeseech-Profile-Catalog", "2")
+                .header("X-iBeseech-Activity-Privacy", "1")
                 .header("Cache-Control", "no-store")
                 .apply {
                     if (access != null) header("Authorization", "Bearer $access")

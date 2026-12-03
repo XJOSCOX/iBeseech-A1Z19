@@ -207,6 +207,11 @@ internal class EntrySessions(
             }
         }
 
+    suspend fun updatePresence(
+        expectedSessionId: String,
+        foreground: Boolean,
+    ): PresenceSettings = onboardingAccess(expectedSessionId) { access -> api.updatePresence(access, foreground) }
+
     suspend fun discoveryCapabilities(expectedSessionId: String): DiscoveryCapabilities =
         onboardingAccess(expectedSessionId) { access -> api.discoveryCapabilities(access) }
 

@@ -9,4 +9,5 @@
     <string name="discovery_profile_personality_type">Tipo de personalidade</string>
     <string name="discovery_profile_occupation_category">Área profissional</string>
     <string name="discovery_profile_recently_active">Atividade recente</string>
+    <string name="discovery_profile_online">Online</string>
 </resources>

@@ -255,6 +255,17 @@ export class DiscoveryService {
     }
   }
 
+  async updatePresence(owner: Owner, foreground: boolean) {
+    const [row] = await this.client().$queryRaw<
+      { result: { outcome: string; heartbeatSeconds: number } }[]
+    >`
+      SELECT ibeseech.member_presence_update(${owner.accountId}::uuid,${owner.id}::uuid,
+        ${owner.accessDigest}::text,${owner.environment}::text,${foreground}::boolean) AS result`;
+    if (row?.result.outcome !== 'ok')
+      throw new ApplicationError('AUTHENTICATION_REQUIRED');
+    return { heartbeatSeconds: row.result.heartbeatSeconds };
+  }
+
   async capabilities(owner: Owner) {
     const [row] = await this.client().$queryRaw<
       { result: Record<string, unknown> }[]

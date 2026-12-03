@@ -184,8 +184,17 @@ internal fun discoveryCityLabel(value: String): String {
     return "$city, $state"
 }
 
+internal val DiscoveryProfile.activityLabel: Int?
+    get() =
+        when (activityStatus) {
+            "online" -> R.string.discovery_profile_online
+            "recently_active" -> R.string.discovery_profile_recently_active
+            else -> null
+        }
+
 @Composable
-internal fun DiscoveryRecentlyActive(
+internal fun DiscoveryActivityBadge(
+    label: Int,
     onPortrait: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -196,7 +205,7 @@ internal fun DiscoveryRecentlyActive(
         contentColor = if (onPortrait) DiscoveryStyle.activeOnPortrait else LocalFeedbackColors.current.success,
     ) {
         Text(
-            stringResource(R.string.discovery_profile_recently_active),
+            stringResource(label),
             Modifier.padding(horizontal = DesignTokens.compact, vertical = DiscoveryStyle.badgeVerticalInset),
             style = MaterialTheme.typography.labelMedium,
         )

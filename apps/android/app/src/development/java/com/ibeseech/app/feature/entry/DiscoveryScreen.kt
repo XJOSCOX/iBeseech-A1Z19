@@ -45,6 +45,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationIconButton
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
@@ -53,9 +56,12 @@ import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import com.ibeseech.app.core.preferences.HeightDisplayUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -67,6 +73,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 @Serializable
 internal data class DiscoveryFilter(
@@ -193,7 +200,8 @@ internal data class DiscoveryProfile(
     val commonGround: JsonObject = JsonObject(emptyMap()),
     val identityVerified: Boolean = false,
     val photoVerified: Boolean = false,
-    val recentlyActive: Boolean = false,
+    val activityStatus: String? = null,
+    @Transient val activityObservedAt: Long? = null,
 )
 
 @Serializable
@@ -281,7 +289,44 @@ internal fun DiscoveryScreen(
     var preferenceSaveFailed by remember { mutableStateOf(false) }
     val feedScroll = rememberScrollState()
     val detailScroll = rememberScrollState()
-    val shown = detail ?: if (searchMode) null else page?.items?.getOrNull(cardIndex)
+    val selectedProfile = detail ?: if (searchMode) null else page?.items?.getOrNull(cardIndex)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val selectedId = selectedProfile?.id
+    val maxActivityAge = 30.seconds.inWholeMilliseconds
+    val observedAt = selectedProfile?.activityObservedAt
+    var currentActivity by remember(selectedProfile) {
+        val fresh = observedAt != null && SystemClock.elapsedRealtime() - observedAt < maxActivityAge
+        mutableStateOf(selectedProfile?.activityStatus.takeIf { fresh })
+    }
+    LaunchedEffect(lifecycle, sessions, sessionId, selectedProfile, selectedSlot) {
+        if (selectedId == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            try {
+                if (observedAt != null) {
+                    delay((maxActivityAge - (SystemClock.elapsedRealtime() - observedAt)).coerceAtLeast(0))
+                }
+                while (isActive) {
+                    currentActivity = null
+                    try {
+                        val response =
+                            withContext(Dispatchers.IO) {
+                                sessions.discoveryQuery(
+                                    sessionId,
+                                    DiscoveryQuery(emptyMap(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
+                                )
+                            }
+                        currentActivity = response.items.singleOrNull()?.activityStatus
+                    } catch (_: AuthException) {
+                        // The profile may still be visible while activity is unknown.
+                    }
+                    delay(maxActivityAge)
+                }
+            } finally {
+                currentActivity = null
+            }
+        }
+    }
+    val shown = selectedProfile?.copy(activityStatus = currentActivity)
 
     suspend fun refreshSaved() {
         try {
@@ -336,7 +381,9 @@ internal fun DiscoveryScreen(
                         ),
                     )
                 }
-            page = if (cursor == null) result else result.copy(items = page.orEmpty() + result.items)
+            val observedAt = SystemClock.elapsedRealtime()
+            val delivered = result.items.map { it.copy(activityObservedAt = observedAt) }
+            page = result.copy(items = if (cursor == null) delivered else page.orEmpty() + delivered)
             if (cursor == null) {
                 cardIndex = 0
                 feed.loadedAt = startedAt
@@ -366,7 +413,7 @@ internal fun DiscoveryScreen(
                         DiscoveryQuery(filters = emptyMap(), pageSize = 1, selectedSlot = selectedSlot, detailId = person.id),
                     )
                 }
-            detail = result.items.singleOrNull()
+            detail = result.items.singleOrNull()?.copy(activityObservedAt = SystemClock.elapsedRealtime())
             if (detail == null) load()
         } catch (error: AuthException) {
             failure = error.reason
@@ -620,7 +667,7 @@ internal fun DiscoveryScreen(
                     sessionId,
                     selectedSlot,
                     feed.portraitPhotos,
-                    next = page?.items?.getOrNull(cardIndex + 1),
+                    next = page?.items?.getOrNull(cardIndex + 1)?.copy(activityStatus = null),
                     canAdvance = page?.let { cardIndex + 1 < it.items.size || it.nextCursor != null } == true,
                     reactionsEnabled = !busy && !settingsOpen,
                     onReaction = ::advance,
@@ -1025,8 +1072,8 @@ private fun DiscoveryProfileCard(
                                 Modifier.align(Alignment.CenterVertically),
                                 style = MaterialTheme.typography.headlineMedium,
                             )
-                            if (person.recentlyActive) {
-                                DiscoveryRecentlyActive(onPortrait = false, modifier = Modifier.align(Alignment.CenterVertically))
+                            person.activityLabel?.let { label ->
+                                DiscoveryActivityBadge(label, onPortrait = false, modifier = Modifier.align(Alignment.CenterVertically))
                             }
                         }
                     }
