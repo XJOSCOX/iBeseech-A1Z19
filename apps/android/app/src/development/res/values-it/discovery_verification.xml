@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verification_unverified">Non verificato</string>
+    <string name="verification_photo_video">Foto e video verificati</string>
+    <string name="verification_identity">Identità verificata</string>
+    <string name="verification_unverified_discovery">I membri non verificati possono usare Scopri e Cerca.</string>
+    <string name="verification_verified_discovery">Puoi scoprire i profili verificati idonei.</string>
+    <string name="verification_clear_results">Rimuovi il filtro di identità verificata per vedere di nuovo i profili idonei.</string>
+    <string name="verification_clear_filter">Rimuovi filtro di identità verificata</string>
+    <string name="verification_visibility_label">Solo i membri con identità verificata possono vedermi</string>
+    <string name="verification_visibility_detail">Limita chi può scoprire il tuo profilo. I risultati della tua ricerca hanno un filtro separato.</string>
+    <string name="verification_clear_visibility">Questo limite è ancora attivo. Disattivalo per permettere ai membri non verificati idonei di vedere il tuo profilo.</string>
+</resources>

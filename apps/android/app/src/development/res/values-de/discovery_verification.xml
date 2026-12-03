@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verification_unverified">Nicht verifiziert</string>
+    <string name="verification_photo_video">Foto und Video verifiziert</string>
+    <string name="verification_identity">Identität verifiziert</string>
+    <string name="verification_unverified_discovery">Nicht verifizierte Mitglieder können Entdecken und Suchen nutzen.</string>
+    <string name="verification_verified_discovery">Du kannst berechtigte verifizierte Profile entdecken.</string>
+    <string name="verification_clear_results">Deaktiviere den Identitätsfilter, um wieder berechtigte Profile zu sehen.</string>
+    <string name="verification_clear_filter">Identitätsfilter deaktivieren</string>
+    <string name="verification_visibility_label">Nur Mitglieder mit verifizierter Identität können mich sehen</string>
+    <string name="verification_visibility_detail">Lege fest, wer dein Profil entdecken kann. Für deine Suchergebnisse gibt es einen eigenen Filter.</string>
+    <string name="verification_clear_visibility">Diese Einschränkung ist noch aktiv. Deaktiviere sie, damit berechtigte nicht verifizierte Mitglieder dein Profil sehen können.</string>
+</resources>

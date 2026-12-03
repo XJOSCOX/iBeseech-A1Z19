@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verification_unverified">Non vérifié</string>
+    <string name="verification_photo_video">Photo et vidéo vérifiées</string>
+    <string name="verification_identity">Identité vérifiée</string>
+    <string name="verification_unverified_discovery">Les membres non vérifiés peuvent utiliser Découvrir et Rechercher.</string>
+    <string name="verification_verified_discovery">Vous pouvez découvrir les profils vérifiés admissibles.</string>
+    <string name="verification_clear_results">Désactivez le filtre d’identité vérifiée pour retrouver les profils admissibles.</string>
+    <string name="verification_clear_filter">Désactiver le filtre d’identité vérifiée</string>
+    <string name="verification_visibility_label">Seuls les membres à l’identité vérifiée peuvent me voir</string>
+    <string name="verification_visibility_detail">Limitez qui peut découvrir votre profil. Vos résultats de recherche ont leur propre filtre.</string>
+    <string name="verification_clear_visibility">Cette limite est toujours active. Désactivez-la pour que les membres non vérifiés admissibles puissent voir votre profil.</string>
+</resources>

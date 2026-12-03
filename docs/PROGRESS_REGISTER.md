@@ -415,3 +415,5 @@ D280 implements P8.1-T003 after the D106 zero-active boundary. T003 is Awaiting 
 The T003 D092 follow-up covers isolated, expiring Founder-authorized test pairing, private session-bound media and the coordinated Android/API cutover and rollback. T003 remains Awaiting Review. [Review corrections](Tasks/Completed/P8.1-T003.md#d092-targeted-review-follow-up)
 
 D281 closes P8.1-T003 after targeted corrective D092 review and explicit owner acceptance. Zero implementation tasks are active at the D106 closure boundary. [Accepted task](Tasks/Completed/P8.1-T003.md#d281-acceptance)
+
+D282 T004 passed 112 JVM and 18 emulator tests plus Android lint and APK builds. Its prerequisite for T005 is satisfied. [T004](Tasks/In%20Progress/P8.1-T004.md)

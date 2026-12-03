@@ -165,16 +165,27 @@ internal class ProfilePrivacyEditor(
 @Composable
 internal fun ProfilePrivacyScreen(
     editor: ProfilePrivacyEditor,
+    verificationStatus: (suspend () -> GenuineVerification?)? = null,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val snapshot = editor.snapshot
     var preview by remember { mutableStateOf(false) }
+    var verification by remember { mutableStateOf<GenuineVerification?>(null) }
+    var statusReady by remember { mutableStateOf(verificationStatus == null) }
     val back: () -> Unit = { if (preview) preview = false else onBack() }
     BackHandler(onBack = back)
     LaunchedEffect(editor, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { editor.reconcile() }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            editor.reconcile()
+            try {
+                verification = verificationStatus?.invoke()
+                statusReady = true
+            } catch (_: AuthException) {
+                statusReady = false
+            }
+        }
     }
     ObserveSessionConnection(enabled = true, checkOnResume = false) {
         scope.launch { editor.reconcile() }
@@ -275,11 +286,21 @@ internal fun ProfilePrivacyScreen(
                     }
                 }
                 PrivacyCard {
+                    verification?.let { DiscoveryVerificationStatus(it) }
+                    val levelTwoVisibilityLabel =
+                        if (verification == null) R.string.profile_privacy_verified else R.string.verification_visibility_label
+                    val recoveryNeeded = verification == GenuineVerification.Unverified && snapshot.verifiedOnly
+                    val levelTwoVisibilityDetail =
+                        when {
+                            recoveryNeeded -> R.string.verification_clear_visibility
+                            verification != null -> R.string.verification_visibility_detail
+                            else -> R.string.profile_privacy_verified_detail
+                        }
                     PrivacySwitch(
-                        label = stringResource(R.string.profile_privacy_verified),
-                        detail = stringResource(R.string.profile_privacy_verified_detail),
+                        label = stringResource(levelTwoVisibilityLabel),
+                        detail = stringResource(levelTwoVisibilityDetail),
                         checked = snapshot.verifiedOnly,
-                        enabled = !editor.busy,
+                        enabled = !editor.busy && (snapshot.verifiedOnly || (statusReady && verification.canEditIdentityOnly(false))),
                     ) { checked ->
                         scope.launch { editor.change { it.copy(verifiedOnly = checked) } }
                     }

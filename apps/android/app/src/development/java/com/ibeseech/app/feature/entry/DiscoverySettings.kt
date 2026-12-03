@@ -174,6 +174,7 @@ internal fun DiscoverySettings(
     onBack: () -> Unit,
     onApply: () -> Unit,
     onClear: () -> Unit,
+    verification: GenuineVerification? = null,
 ) {
     var deeper by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -231,6 +232,7 @@ internal fun DiscoverySettings(
             Text(stringResource(R.string.auth_unavailable), color = MaterialTheme.colorScheme.error)
             if (!saveFailed) FoundationTextButton(stringResource(R.string.auth_retry), onRetry, enabled = !profilePreferences.busy)
         }
+        if (!deeper && verification != null) DiscoveryVerificationStatus(verification)
         for (id in sectionIds) {
             key(id) {
                 if (id !in discoveryProfilePreferenceIds && id !in filtersById) {
@@ -313,7 +315,13 @@ internal fun DiscoverySettings(
                             Column(Modifier.weight(1f)) {
                                 Text(label, style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    selectedSummary,
+                                    if (id == IDENTITY_VERIFICATION_FILTER && verification == GenuineVerification.Unverified &&
+                                        current == JsonPrimitive(true)
+                                    ) {
+                                        stringResource(R.string.verification_clear_results)
+                                    } else {
+                                        selectedSummary
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -321,7 +329,7 @@ internal fun DiscoverySettings(
                             if (id == "identityVerified") {
                                 Switch(
                                     checked = current == JsonPrimitive(true),
-                                    enabled = !saving,
+                                    enabled = !saving && verification.canEditIdentityOnly(current == JsonPrimitive(true)),
                                     onCheckedChange = { checked ->
                                         if (checked) draft[id] = JsonPrimitive(true) else draft.remove(id)
                                     },

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verification_unverified">Niet geverifieerd</string>
+    <string name="verification_photo_video">Foto en video geverifieerd</string>
+    <string name="verification_identity">Identiteit geverifieerd</string>
+    <string name="verification_unverified_discovery">Niet-geverifieerde leden kunnen Ontdekken en Zoeken gebruiken.</string>
+    <string name="verification_verified_discovery">Je kunt in aanmerking komende geverifieerde profielen ontdekken.</string>
+    <string name="verification_clear_results">Zet het identiteitsfilter uit om weer profielen te zien die in aanmerking komen.</string>
+    <string name="verification_clear_filter">Identiteitsfilter uitschakelen</string>
+    <string name="verification_visibility_label">Alleen leden met een geverifieerde identiteit kunnen mij zien</string>
+    <string name="verification_visibility_detail">Beperk wie je profiel kan ontdekken. Je zoekresultaten hebben een apart filter.</string>
+    <string name="verification_clear_visibility">Deze beperking staat nog aan. Zet die uit zodat niet-geverifieerde leden die in aanmerking komen je profiel kunnen zien.</string>
+</resources>

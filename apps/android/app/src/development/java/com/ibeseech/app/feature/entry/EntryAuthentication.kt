@@ -135,6 +135,7 @@ internal fun LoginPreview(
     // A foreground session check temporarily removes the member UI.
     val discoverFeed = remember(sessions, expectedSessionId, accountId, retainMemberNavigation) { DiscoveryFeedState() }
     val searchFeed = remember(discoverFeed) { DiscoveryFeedState() }
+    var identityOnly by rememberSaveable(accountId, expectedSessionId) { mutableStateOf(false) }
     val discoveryScope = key(discoverFeed) { rememberCoroutineScope() }
     val memberScreenState = key(discoverFeed) { rememberSaveableStateHolder() }
     val onboarding =
@@ -493,6 +494,12 @@ internal fun LoginPreview(
                                             onboarding = onboarding,
                                             datingPreferences = datingPreferences,
                                             onPreferencesSaved = { searchFeed.expireTraversal(force = true) },
+                                            identityOnly = identityOnly,
+                                            onIdentityOnlyChanged = { checked ->
+                                                identityOnly = checked
+                                                discoverFeed.expireTraversal(force = true)
+                                                searchFeed.expireTraversal(force = true)
+                                            },
                                             onSearch = { selectPage(MemberPage.Search) },
                                             onBack = discover,
                                         )
@@ -524,7 +531,15 @@ internal fun LoginPreview(
             }
 
             MemberPage.Privacy -> {
-                if (privacyEditor != null) ProfilePrivacyScreen(privacyEditor, home)
+                if (privacyEditor != null) {
+                    val verificationStatus =
+                        if (sessions != null && expectedSessionId != null) {
+                            suspend { sessions.discoveryCapabilities(expectedSessionId).genuineVerification }
+                        } else {
+                            null
+                        }
+                    ProfilePrivacyScreen(privacyEditor, verificationStatus, home)
+                }
             }
 
             MemberPage.Account -> {

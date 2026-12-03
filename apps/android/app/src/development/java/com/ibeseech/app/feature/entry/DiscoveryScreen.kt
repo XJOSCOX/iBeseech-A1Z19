@@ -168,7 +168,11 @@ internal data class DiscoveryCapabilities(
     val selectedLocations: List<DiscoverySelectedLocation>,
     val locationReady: Boolean,
     val distanceUnit: String = "mi",
-)
+    val verificationLevel: Int? = null,
+) {
+    val genuineVerification: GenuineVerification?
+        get() = GenuineVerification.fromApi(verificationLevel)
+}
 
 @Serializable
 internal data class DiscoveryQuery(
@@ -242,6 +246,7 @@ internal class DiscoveryFeedState {
     val portraitPhotos = DiscoveryPortraitPhotos()
     var loadedAt: Long? = null
     var lastVisibleCardId: String? = null
+    var verificationReadAt: Long? = null
 
     fun expireTraversal(force: Boolean = false) {
         val issuedAt = loadedAt ?: return
@@ -266,11 +271,23 @@ internal fun DiscoveryScreen(
     onboarding: OnboardingEditor,
     datingPreferences: DatingPreferenceEditor,
     onPreferencesSaved: () -> Unit,
+    identityOnly: Boolean,
+    onIdentityOnlyChanged: (Boolean) -> Unit,
     onSearch: () -> Unit,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var capabilities by feed::capabilities
+
+    fun verificationFilter(): Map<String, JsonElement> {
+        val config = capabilities ?: return emptyMap()
+        val supported =
+            config.policy.filters.any {
+                it.filterId == IDENTITY_VERIFICATION_FILTER && it.enabled && config.tier in it.allowedTiers
+            }
+        return if (identityOnly && supported) mapOf(IDENTITY_VERIFICATION_FILTER to JsonPrimitive(true)) else emptyMap()
+    }
+
     var page by feed::page
     var failure by feed::failure
     var openingDetail by remember { mutableStateOf(false) }
@@ -306,7 +323,7 @@ internal fun DiscoveryScreen(
         mutableStateOf(selectedProfile?.activityStatus.takeIf { fresh })
     }
     var currentProjection by remember(selectedProfile) { mutableStateOf(selectedProfile) }
-    LaunchedEffect(lifecycle, sessions, sessionId, selectedProfile, selectedSlot) {
+    LaunchedEffect(lifecycle, sessions, sessionId, selectedProfile, selectedSlot, identityOnly) {
         if (selectedId == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             try {
@@ -320,7 +337,7 @@ internal fun DiscoveryScreen(
                             withContext(Dispatchers.IO) {
                                 sessions.discoveryQuery(
                                     sessionId,
-                                    DiscoveryQuery(emptyMap(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
+                                    DiscoveryQuery(verificationFilter(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
                                 )
                             }
                         val refreshed = response.items.singleOrNull()?.takeIf { it.id == selectedId }
@@ -375,13 +392,17 @@ internal fun DiscoveryScreen(
         if (refreshPolicy) capabilities = null
         try {
             val current =
-                capabilities ?: withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }.also { capabilities = it }
+                capabilities ?: withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }.also {
+                    capabilities = it
+                    feed.verificationReadAt = SystemClock.elapsedRealtime()
+                }
             if (current.policy.status != "enabled") {
                 page = DiscoveryPage(current.revision, emptyList(), null)
                 feed.loadedAt = startedAt
                 return
             }
             val activeFilters = filters.toMutableMap()
+            activeFilters.putAll(verificationFilter())
             if (!searchMode) discoveryFeedExcludedFilterIds.forEach(activeFilters::remove)
             val canFilterAge = current.policy.filters.any { it.filterId == "age" && it.enabled && current.tier in it.allowedTiers }
             if (activeFilters["age"] == null && canFilterAge) {
@@ -429,7 +450,7 @@ internal fun DiscoveryScreen(
                 withContext(Dispatchers.IO) {
                     sessions.discoveryQuery(
                         sessionId,
-                        DiscoveryQuery(filters = emptyMap(), pageSize = 1, selectedSlot = selectedSlot, detailId = person.id),
+                        DiscoveryQuery(verificationFilter(), pageSize = 1, selectedSlot = selectedSlot, detailId = person.id),
                     )
                 }
             detail = result.items.singleOrNull()?.copy(activityObservedAt = SystemClock.elapsedRealtime())
@@ -456,6 +477,7 @@ internal fun DiscoveryScreen(
         likeBurst = null
         filterDraft.clear()
         filterDraft.putAll(filters)
+        if (identityOnly) filterDraft[IDENTITY_VERIFICATION_FILTER] = JsonPrimitive(true)
         if (!searchMode) {
             discoveryProfilePreferenceIds.forEach(filterDraft::remove)
             discoveryFeedExcludedFilterIds.forEach(filterDraft::remove)
@@ -478,8 +500,9 @@ internal fun DiscoveryScreen(
                 if (profilePreferences.takeCommittedChanges()) onPreferencesSaved()
                 filters.clear()
                 if (!clear) filters.putAll(filterDraft)
+                val nextIdentityOnly = filters.remove(IDENTITY_VERIFICATION_FILTER) == JsonPrimitive(true)
                 filterOpen = false
-                load()
+                if (nextIdentityOnly == identityOnly) load() else onIdentityOnlyChanged(nextIdentityOnly)
             } finally {
                 savingPreferences = false
             }
@@ -495,7 +518,7 @@ internal fun DiscoveryScreen(
         }
     }
 
-    LaunchedEffect(feed) {
+    LaunchedEffect(feed, identityOnly) {
         if (page == null && failure == null) feedScope.launch { load() }
     }
     LaunchedEffect(shown?.id, detail != null) {
@@ -507,7 +530,17 @@ internal fun DiscoveryScreen(
         }
     }
     val settingsOpen = filterOpen && !searchMode
-    LaunchedEffect(settingsOpen) {
+    LaunchedEffect(filterOpen) {
+        if (!filterOpen) return@LaunchedEffect
+        val lastRead = feed.verificationReadAt
+        if (capabilities?.verificationLevel != null && lastRead != null && SystemClock.elapsedRealtime() - lastRead >= maxActivityAge) {
+            try {
+                capabilities = withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }
+                feed.verificationReadAt = SystemClock.elapsedRealtime()
+            } catch (_: AuthException) {
+                // Retain the current policy when the status refresh cannot reach the server.
+            }
+        }
         if (settingsOpen) profilePreferences.load()
     }
     BackHandler(enabled = settingsOpen || detail != null || searchMode) {
@@ -535,6 +568,7 @@ internal fun DiscoveryScreen(
                     ?.bandsMiles
                     .orEmpty(),
                 capabilities?.distanceUnit == "km",
+                verification = capabilities?.genuineVerification,
             ) { value ->
                 if (value == null) filterDraft.remove(spec.filterId) else filterDraft[spec.filterId] = value
             }
@@ -719,7 +753,13 @@ internal fun DiscoveryScreen(
                 )
             }
         }
-        if (page?.items?.isEmpty() == true && !busy) Text(stringResource(R.string.discovery_empty))
+        if (page?.items?.isEmpty() == true && !busy) {
+            Text(stringResource(R.string.discovery_empty))
+            if (identityOnly && capabilities?.genuineVerification == GenuineVerification.Unverified) {
+                Text(stringResource(R.string.verification_clear_results))
+                FoundationTextButton(stringResource(R.string.verification_clear_filter), { onIdentityOnlyChanged(false) })
+            }
+        }
     }
     if (!searchMode) {
         DiscoverySettingsDrawer(open = settingsOpen, onDismiss = ::closeSettings) {
@@ -735,6 +775,7 @@ internal fun DiscoveryScreen(
                         .orEmpty(),
                 kilometres = capabilities?.distanceUnit == "km",
                 profilePreferences = profilePreferences,
+                verification = capabilities?.genuineVerification,
                 saving = savingPreferences,
                 saveFailed = preferenceSaveFailed,
                 onRetry = { scope.launch { profilePreferences.load() } },
@@ -753,6 +794,7 @@ internal fun DiscoveryScreen(
                     Modifier.heightIn(max = DiscoveryStyle.filterSheetMaxHeight).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                 ) {
+                    capabilities?.genuineVerification?.let { DiscoveryVerificationStatus(it) }
                     filterFields()
                 }
             },
@@ -784,7 +826,7 @@ internal fun DiscoveryScreen(
                         { savedLabel = it },
                         label = { Text(stringResource(R.string.discovery_filter_name)) },
                     )
-                    TextButton(enabled = savedLabel.trim().isNotEmpty() && filters.isNotEmpty(), onClick = {
+                    TextButton(enabled = savedLabel.trim().isNotEmpty() && (filters.isNotEmpty() || identityOnly), onClick = {
                         scope.launch {
                             try {
                                 withContext(Dispatchers.IO) {
@@ -794,7 +836,7 @@ internal fun DiscoveryScreen(
                                             put("action", JsonPrimitive("save"))
                                             put("id", JsonPrimitive(UUID.randomUUID().toString()))
                                             put("label", JsonPrimitive(savedLabel.trim()))
-                                            put("filters", JsonObject(filters.toMap()))
+                                            put("filters", JsonObject(filters + verificationFilter()))
                                         },
                                     )
                                 }
@@ -816,8 +858,13 @@ internal fun DiscoveryScreen(
                             TextButton(enabled = saved.active, onClick = {
                                 filters.clear()
                                 filters.putAll(saved.filters)
+                                val nextIdentityOnly = filters.remove(IDENTITY_VERIFICATION_FILTER) == JsonPrimitive(true)
                                 savedOpen = false
-                                feedScope.launch { load() }
+                                if (nextIdentityOnly == identityOnly) {
+                                    feedScope.launch { load() }
+                                } else {
+                                    onIdentityOnlyChanged(nextIdentityOnly)
+                                }
                             }) { Text(saved.label) }
                             TextButton(onClick = {
                                 scope.launch {
@@ -947,6 +994,7 @@ internal fun DiscoveryFilterEditor(
     distanceBands: List<Int>,
     kilometres: Boolean,
     showLabel: Boolean = true,
+    verification: GenuineVerification? = null,
     onChange: (JsonElement?) -> Unit,
 ) {
     if (showLabel) Text(discoveryFilterLabel(spec.filterId), style = MaterialTheme.typography.titleSmall)
@@ -1020,6 +1068,17 @@ internal fun DiscoveryFilterEditor(
             { input -> onChange(input.toIntOrNull()?.let(::JsonPrimitive)) },
             label = { Text("Photos") },
         )
+    } else if (spec.filterId == IDENTITY_VERIFICATION_FILTER) {
+        val checked = current == JsonPrimitive(true)
+        FilterChip(
+            checked,
+            enabled = verification.canEditIdentityOnly(checked),
+            onClick = { onChange(if (checked) null else JsonPrimitive(true)) },
+            label = { Text(stringResource(R.string.discovery_filter_identity_verified_only)) },
+        )
+        if (verification == GenuineVerification.Unverified && checked) {
+            Text(stringResource(R.string.verification_clear_results), style = MaterialTheme.typography.bodySmall)
+        }
     } else if (spec.allowedValues.isEmpty()) {
         FilterChip(current != null, onClick = { onChange(if (current == null) JsonPrimitive(true) else null) }, label = { Text("Yes") })
     } else {

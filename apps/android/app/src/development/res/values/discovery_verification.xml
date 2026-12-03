@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verification_unverified">Unverified</string>
+    <string name="verification_photo_video">Photo and video verified</string>
+    <string name="verification_identity">Identity verified</string>
+    <string name="verification_unverified_discovery">Unverified members can use Discover and Search.</string>
+    <string name="verification_verified_discovery">You can discover eligible verified profiles.</string>
+    <string name="verification_clear_results">Clear the identity-only filter to see eligible profiles again.</string>
+    <string name="verification_clear_filter">Clear identity-only filter</string>
+    <string name="verification_visibility_label">Only identity-verified members can see me</string>
+    <string name="verification_visibility_detail">Limit who can discover your profile. Your own search results have a separate filter.</string>
+    <string name="verification_clear_visibility">This limit is still on. Turn it off to let eligible unverified members see your profile.</string>
+</resources>

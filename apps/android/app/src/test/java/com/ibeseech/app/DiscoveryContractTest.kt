@@ -6,7 +6,9 @@ import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.DiscoveryCapabilities
 import com.ibeseech.app.feature.entry.DiscoveryPage
 import com.ibeseech.app.feature.entry.DiscoveryQuery
+import com.ibeseech.app.feature.entry.GenuineVerification
 import com.ibeseech.app.feature.entry.HttpEntryAuthApi
+import com.ibeseech.app.feature.entry.canEditIdentityOnly
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -18,6 +20,7 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -32,6 +35,11 @@ class DiscoveryContractTest {
                 """{"revision":9,"tier":"gold","locationReady":true,"selectedLocations":[],"policy":{"status":"enabled","distance":{"bandsMiles":[10,50]},"savedFilters":{"free":0,"gold":3,"platinum":10},"paging":{"defaultSize":7,"maxSize":12},"profile":{"allowedFieldOrder":["nameAge","media","lookingFor"]},"location":{"maxSelected":{"free":0,"gold":1,"platinum":10}},"filters":[{"filterId":"relationshipIntentions","enabled":true,"allowedTiers":["gold"],"valueType":"selection","allowedValues":["marriage","exploring"],"selectionLimit":2}],"newSetting":{"enabled":true}}}""",
             )
         assertEquals(9, capabilities.revision)
+        assertNull(capabilities.genuineVerification)
+        assertEquals(GenuineVerification.Unverified, capabilities.copy(verificationLevel = 0).genuineVerification)
+        assertEquals(GenuineVerification.PhotoAndVideo, capabilities.copy(verificationLevel = 1).genuineVerification)
+        assertEquals(GenuineVerification.Identity, capabilities.copy(verificationLevel = 2).genuineVerification)
+        assertNull(capabilities.copy(verificationLevel = 3).genuineVerification)
         assertEquals(7, capabilities.policy.paging.defaultSize)
         assertEquals(listOf("nameAge", "media", "lookingFor"), capabilities.policy.profile.allowedFieldOrder)
         assertEquals(1, capabilities.policy.location.maxSelected["gold"])
@@ -56,6 +64,14 @@ class DiscoveryContractTest {
                 ?.toString()
                 ?.trim('[', ']', '"'),
         )
+    }
+
+    @Test
+    fun verificationLossPreservesAnExistingChoiceButPreventsEnablingIt() {
+        assertTrue(GenuineVerification.Unverified.canEditIdentityOnly(checked = true))
+        assertFalse(GenuineVerification.Unverified.canEditIdentityOnly(checked = false))
+        assertTrue(GenuineVerification.PhotoAndVideo.canEditIdentityOnly(checked = false))
+        assertTrue(GenuineVerification.Identity.canEditIdentityOnly(checked = false))
     }
 
     @Test
@@ -121,6 +137,7 @@ class DiscoveryContractTest {
         var storageUrl = "https://fixture.storage.supabase.co/storage/v1/s3/test/photo.jpg"
         val bytes = ByteArray(32_768) { 42 }
         var storageRequests = 0
+        var apiGrant = false
         val apiClient =
             HealthHttpClient
                 .builder(origin)
@@ -145,9 +162,14 @@ class DiscoveryContractTest {
                 .addInterceptor { chain ->
                     storageRequests++
                     val request = chain.request()
-                    assertEquals(storageUrl, request.url.toString())
+                    if (apiGrant) {
+                        assertEquals(origin.resolve(storageUrl), request.url)
+                        assertEquals("Bearer synthetic-access", request.header("Authorization"))
+                    } else {
+                        assertEquals(storageUrl, request.url.toString())
+                        assertNull(request.header("Authorization"))
+                    }
                     assertEquals("GET", request.method)
-                    assertNull(request.header("Authorization"))
                     Response
                         .Builder()
                         .request(request)
@@ -167,6 +189,13 @@ class DiscoveryContractTest {
             }
         assertEquals(AuthFailure.Invalid, denied.reason)
         assertEquals(1, storageRequests)
+        apiGrant = true
+        storageUrl = "/auth/discovery/content/11111111-1111-1111-1111-111111111111"
+        assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null))
+        assertEquals(2, storageRequests)
+        storageUrl = "https://unapproved.example.test/auth/discovery/content/11111111-1111-1111-1111-111111111111"
+        assertThrows(AuthException::class.java) { api.discoveryPhoto("synthetic-access", "member", "media", null) }
+        assertEquals(2, storageRequests)
     }
 
     @Test

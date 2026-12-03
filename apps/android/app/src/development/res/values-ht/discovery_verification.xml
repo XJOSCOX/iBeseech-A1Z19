@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="verification_unverified">Pa verifye</string>
+    <string name="verification_photo_video">Foto ak videyo verifye</string>
+    <string name="verification_identity">Idantite verifye</string>
+    <string name="verification_unverified_discovery">Manm ki pa verifye yo ka itilize Dekouvri ak Chèche.</string>
+    <string name="verification_verified_discovery">Ou ka dekouvri pwofil verifye ki kalifye yo.</string>
+    <string name="verification_clear_results">Retire filtè idantite verifye a pou w wè pwofil ki kalifye yo ankò.</string>
+    <string name="verification_clear_filter">Retire filtè idantite verifye a</string>
+    <string name="verification_visibility_label">Se sèlman manm ki gen idantite verifye ki ka wè m</string>
+    <string name="verification_visibility_detail">Limite moun ki ka dekouvri pwofil ou. Rezilta rechèch ou yo gen yon lòt filtè.</string>
+    <string name="verification_clear_visibility">Limit sa a toujou aktive. Dezaktive l pou manm ki pa verifye epi ki kalifye yo ka wè pwofil ou.</string>
+</resources>
