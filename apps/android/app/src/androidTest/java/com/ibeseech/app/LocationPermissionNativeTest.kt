@@ -1,5 +1,6 @@
 package com.ibeseech.app
 
+import android.os.Build
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.runtime.LaunchedEffect
@@ -88,7 +89,7 @@ class LocationPermissionNativeTest {
     }
 
     @Test
-    fun onboardingLocationAcquiresAfterNativeApproximateOneTimeGrant() {
+    fun onboardingLocationAcquiresAfterNativeApproximateGrant() {
         assertFalse(hasDatingLocationPermission(context))
         val submitted = ConcurrentLinkedQueue<LocationCommand>()
         val device =
@@ -122,7 +123,11 @@ class LocationPermissionNativeTest {
             }
         }
         acceptDisclosure()
-        tapNative("permission_allow_one_time_button", "Only this time")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            tapNative("permission_allow_one_time_button", "Only this time")
+        } else {
+            tapNative("permission_allow_foreground_only_button", "Allow only while using the app", "While using the app")
+        }
         compose.waitUntil(5_000) { submitted.isNotEmpty() }
         assertTrue(hasDatingLocationPermission(context))
         assertFalse(hasPreciseDatingLocationPermission(context))
