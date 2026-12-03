@@ -47,3 +47,5 @@ apps/android/gradlew text eol=lf
 /database/migrations/20261201001500_discovery_management/migration.sql text eol=lf
 /database/migrations/20261202000000_discovery_profile_catalog/migration.sql text eol=lf
 /database/migrations/20261203000100_market_management/migration.sql text eol=lf
+/database/migrations/20261203000200_approximate_foreground_location/migration.sql text eol=lf
+/docs/P8_2_BUILD_14_MIGRATIONS.sha256 text eol=lf

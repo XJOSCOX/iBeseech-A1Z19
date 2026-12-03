@@ -50,7 +50,7 @@ internal fun automaticallyRequestLocationPermission(
 ): Boolean = history == LocationPermissionHistory.NeverRequested && !granted && !rationale
 
 internal class LocationPermissionActions(
-    val request: (precise: Boolean) -> Unit,
+    val request: () -> Unit,
     val openSettings: () -> Unit,
     val settingsRequired: Boolean,
 )
@@ -71,41 +71,28 @@ internal fun rememberLocationPermissionActions(
         mutableStateOf(LocationPermissionHistory.entries.firstOrNull { it.name == saved } ?: LocationPermissionHistory.NeverRequested)
     }
     var requesting by remember { mutableStateOf(false) }
-    var disclosureForPrecise by remember(coordinator) { mutableStateOf<Boolean?>(null) }
+    var showDisclosure by remember(coordinator) { mutableStateOf(false) }
 
     fun record(value: LocationPermissionHistory) {
         history = value
         preferences.edit().putString("history", value.name).apply()
     }
 
-    fun rationale(precise: Boolean = false): Boolean =
-        activity != null &&
-            (
-                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION) ||
-                    (!precise && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION))
-            )
+    fun rationale(): Boolean =
+        activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION)
 
     val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             requesting = false
-            when {
-                hasDatingLocationPermission(context) -> record(LocationPermissionHistory.Granted)
-                grants.isNotEmpty() -> record(LocationPermissionHistory.Denied)
-            }
+            record(if (granted) LocationPermissionHistory.Granted else LocationPermissionHistory.Denied)
             coordinator?.recheckPermission()
         }
 
-    fun launch(precise: Boolean) {
+    fun launch() {
         if (coordinator == null || activity == null || requesting || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         requesting = true
-        if (!hasDatingLocationPermission(context)) record(LocationPermissionHistory.Requested)
-        launcher.launch(
-            if (precise) {
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-            } else {
-                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
-            },
-        )
+        record(LocationPermissionHistory.Requested)
+        launcher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }
 
     LaunchedEffect(coordinator, requestOnEntry, lifecycle) {
@@ -115,7 +102,7 @@ internal fun rememberLocationPermissionActions(
                 if (granted && history != LocationPermissionHistory.Granted) record(LocationPermissionHistory.Granted)
                 if (requestOnEntry && automaticallyRequestLocationPermission(history, granted, rationale())) {
                     record(LocationPermissionHistory.Requested)
-                    disclosureForPrecise = false
+                    showDisclosure = true
                 }
             }
         }
@@ -127,34 +114,29 @@ internal fun rememberLocationPermissionActions(
     }
     val unavailable = coordinator?.permission == LocationPermission.None
     val action = locationPermissionAction(history, rationale(), unavailable && hasDatingLocationPermission(context))
-    val preciseRequest = disclosureForPrecise
-    if (preciseRequest != null && coordinator != null) {
+    if (showDisclosure && coordinator != null) {
         AlertDialog(
-            onDismissRequest = { disclosureForPrecise = null },
+            onDismissRequest = { showDisclosure = false },
             title = { Text(stringResource(R.string.location_current)) },
             text = { Text(stringResource(R.string.location_permission_disclosure)) },
             confirmButton = {
                 TextButton(modifier = Modifier.testTag("location-disclosure-continue"), onClick = {
-                    disclosureForPrecise = null
-                    launch(preciseRequest)
+                    showDisclosure = false
+                    launch()
                 }) { Text(stringResource(R.string.dating_location_device)) }
             },
             dismissButton = {
                 TextButton(onClick = {
-                    disclosureForPrecise = null
+                    showDisclosure = true
                 }) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }
     return LocationPermissionActions(
-        request = { precise ->
-            if (precise) {
-                disclosureForPrecise = true
-            } else {
-                when (action) {
-                    LocationPermissionAction.Request, LocationPermissionAction.Explain -> disclosureForPrecise = false
-                    LocationPermissionAction.Settings -> settings()
-                }
+        request = {
+            when (action) {
+                LocationPermissionAction.Request, LocationPermissionAction.Explain -> showDisclosure = true
+                LocationPermissionAction.Settings -> settings()
             }
         },
         openSettings = settings,

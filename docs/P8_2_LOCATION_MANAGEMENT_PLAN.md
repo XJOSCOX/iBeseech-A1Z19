@@ -2,6 +2,8 @@
 
 D297 approved the expanded product scope and original planning. Under D298 the independent plan review is accepted for contract development and T002 is authorized. The [P8.2-T002 Location Management contract](P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md) resolves the technical policies outlined here. T001 remains In Progress with physical acceptance alongside T006. The hosted baseline is Backend Version 1, Build 12 at `21c68a96ef3bf13e053db786a2dfae73f34e7049`, 48 applied migrations and `LIMIT_USER=20`, as recorded in [D296](Tasks/In%20Progress/P8.2-T001.md#d296-onboarding-persistence-and-hosted-migration-48). P8.3 follows acceptance of the expanded P8.2 scope. P8.4 retains its separately authorized transition and Production operating standards.
 
+D311 updates the implemented location permission and evidence architecture for the revised Build 14 candidate. Use the approximate-only amendment for current scope and release verification. This plan's earlier baseline and source investigation are historical. [D311 contract](P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md#d311-approximate-only-foreground-amendment)
+
 ## Source investigation
 
 - [Android entry orchestration](../apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthentication.kt) can skip the location step when evidence is usable. The [preference editor](../apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DatingPreferences.kt) also skips automatic acquisition while the saved fix is usable or the challenge window is cooling down. Thus an older qualifying fix can remain displayed after travel.

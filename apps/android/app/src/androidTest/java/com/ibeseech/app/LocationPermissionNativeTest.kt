@@ -29,7 +29,6 @@ import com.ibeseech.app.feature.entry.LoginPreview
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
-import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
 import com.ibeseech.app.feature.entry.rememberLocationPermissionActions
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.json.JsonObject
@@ -96,7 +95,6 @@ class LocationPermissionNativeTest {
             object : ForegroundLocationDevice {
                 override fun permission() =
                     when {
-                        hasPreciseDatingLocationPermission(context) -> LocationPermission.Precise
                         hasDatingLocationPermission(context) -> LocationPermission.Approximate
                         else -> LocationPermission.None
                     }
@@ -130,7 +128,6 @@ class LocationPermissionNativeTest {
         }
         compose.waitUntil(5_000) { submitted.isNotEmpty() }
         assertTrue(hasDatingLocationPermission(context))
-        assertFalse(hasPreciseDatingLocationPermission(context))
         assertTrue("latitudeCell" in submitted.first().value)
     }
 

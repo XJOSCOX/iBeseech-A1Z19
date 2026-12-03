@@ -26,7 +26,5 @@
     <string name="profile_privacy_recently_active_detail">Zeige Mitgliedern, die dein Profil sehen können, dass du kürzlich aktiv warst.</string>
     <string name="profile_privacy_paused_detail">Während der Pause ist dein Profil verborgen.</string>
     <string name="profile_privacy_approximate_distance">Ungefähre Entfernung</string>
-    <string name="dating_location_precise_explanation">Wähle den genauen oder ungefähren Standort, während die App geöffnet ist. Dein genauer Standort bleibt privat, und deine gewählte Stadt wird separat gespeichert.</string>
-    <string name="dating_location_precise_action">Genauen Standort verwenden</string>
     <string name="profile_privacy_done">Fertig</string>
 </resources>

@@ -150,7 +150,7 @@ internal fun LocationManagementScreen(
                 } else {
                     FoundationTextButton(
                         stringResource(R.string.dating_location_device),
-                        { permissionActions.request(false) },
+                        { permissionActions.request() },
                         Modifier.testTag("location-allow"),
                     )
                 }
@@ -162,9 +162,6 @@ internal fun LocationManagementScreen(
                     enabled = enabled,
                 )
                 if (currentPermission == LocationPermission.Approximate && permissionActions != null) {
-                    FoundationTextButton(stringResource(R.string.dating_location_precise_action), {
-                        permissionActions.request(true)
-                    })
                     FoundationTextButton(stringResource(R.string.dating_location_open_settings), permissionActions.openSettings)
                 }
             }

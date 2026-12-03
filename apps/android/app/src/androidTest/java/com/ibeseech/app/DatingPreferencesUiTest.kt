@@ -38,7 +38,6 @@ import com.ibeseech.app.feature.entry.DatingPreferences
 import com.ibeseech.app.feature.entry.DatingPreferencesScreen
 import com.ibeseech.app.feature.entry.OnboardingProgress
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
-import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

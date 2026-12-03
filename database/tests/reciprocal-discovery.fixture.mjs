@@ -34,9 +34,10 @@ export async function verifyReciprocalDiscovery({
     'authorization_staff',
     'authorization_audit',
   ];
-  const fingerprint = (db) =>
+  const fingerprint = (db, excluded = []) =>
     owner(
       tables
+        .filter((table) => !excluded.includes(table))
         .map(
           (table) =>
             `SELECT count(*),md5(coalesce(string_agg(t::text,',' ORDER BY t::text),'')) FROM ibeseech.${table} t;`,

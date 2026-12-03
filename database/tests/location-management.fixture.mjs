@@ -641,6 +641,120 @@ export async function verifyLocationManagement({
     '0',
   );
 
+  const coarseMigration = '20261203000200_approximate_foreground_location';
+  assert.equal(names.indexOf(coarseMigration), 50);
+  const savedChoices = () =>
+    owner('SELECT * FROM ibeseech.member_location_state ORDER BY profile_id;');
+  const savedChoicesBefore = savedChoices();
+  const beforeCoarsening = fingerprint(upgraded, ['device_dating_location']);
+  const priorCurrent = () =>
+    owner(
+      'SELECT profile_id,version,observed_at,expires_at,evidence_session FROM ibeseech.device_dating_location ORDER BY profile_id;',
+    );
+  const priorCurrentBefore = priorCurrent();
+  for (const db of [clean, upgraded]) {
+    owner(migration(coarseMigration), db);
+    assert.equal(
+      owner(
+        'SELECT count(*) FROM ibeseech.device_dating_location WHERE precise_point IS NOT NULL;',
+        db,
+      ),
+      '0',
+    );
+    assert.equal(
+      owner(
+        "SELECT has_function_privilege('ibeseech_runtime','ibeseech.location_coarse_market(text,extensions.geography,double precision)','EXECUTE');",
+        db,
+      ),
+      'f',
+    );
+  }
+  assert.equal(
+    fingerprint(upgraded, ['device_dating_location']),
+    beforeCoarsening,
+  );
+  assert.equal(savedChoices(), savedChoicesBefore);
+  assert.equal(priorCurrent(), priorCurrentBefore);
+  assert.equal(
+    owner(
+      "SELECT ibeseech.location_coarse_market('fixture1',extensions.st_geogfromtext('POINT(-97.73 30.27)'),3200) IS NULL;",
+    ),
+    't',
+  );
+  assert.equal(call(tester, 'state').location.current.state, 'unavailable');
+  owner(`UPDATE ibeseech.location_market_reference SET boundary=extensions.st_multi(
+    extensions.st_makeenvelope(-99,29,-97,32,4326)) WHERE version='fixture1' AND market_code='US-TX';
+    UPDATE ibeseech.location_market_reference SET boundary=extensions.st_multi(
+    extensions.st_makeenvelope(-96,29,-95,32,4326)) WHERE version='fixture1' AND market_code='CA-FIXTURE';
+    UPDATE ibeseech.discovery_selected_locations SET city_id=1 WHERE profile_id IN (${profile(tester)},${profile(partner)});
+    UPDATE ibeseech.member_location_state SET home_city_id=1,home_market='US-TX',
+      home_point=extensions.st_geogfromtext('POINT(-97.75 30.27)')
+      WHERE profile_id IN (${profile(tester)},${profile(partner)});
+    UPDATE ibeseech.device_dating_location SET observed_at=now()-interval '1 hour'
+      WHERE profile_id=${profile(tester)};
+    DELETE FROM ibeseech.location_request_budget;
+    DELETE FROM ibeseech.discovery_query_budget;`);
+  for (const [actor, precision, coords] of [
+    [tester, 'precise', { latitudeE5: 3027045, longitudeE5: -9774192 }],
+    [partner, 'approximate', { latitudeCell: 1513, longitudeCell: -4888 }],
+  ]) {
+    const op = randomUUID();
+    const proof = makeChallenge(actor, op, false, precision);
+    assert.equal(proof.outcome, 'ok');
+    const result = call(
+      actor,
+      'submit',
+      makeProof(proof.challenge, coords),
+      op,
+    );
+    assert.equal(result.outcome, 'ok');
+    assert.equal(result.location.current.precision, 'approximate');
+    assert.equal(
+      call(actor, 'submit', makeProof(proof.challenge, coords), op).outcome,
+      'ok',
+    );
+    assert.equal(
+      owner(`SELECT precise_point IS NULL AND accuracy_metres>=3200
+      FROM ibeseech.device_dating_location WHERE profile_id=${profile(actor)};`),
+      't',
+    );
+  }
+  for (const left of kinds) {
+    for (const right of kinds) {
+      fixtureOrigin(tester, left);
+      fixtureOrigin(partner, right);
+      for (const [viewer, subject] of [
+        [tester, partner],
+        [partner, tester],
+      ]) {
+        assert.equal(
+          owner(`SELECT within_radius FROM ibeseech.discovery_proximity(
+          ${profile(viewer)},${profile(subject)},'local',NULL);`),
+          't',
+        );
+      }
+    }
+  }
+
+  fixtureOrigin(tester, 'current');
+  fixtureOrigin(partner, 'current');
+  assert.equal(
+    owner(`SELECT within_radius AND distance_metres>=6400 FROM ibeseech.discovery_proximity(
+      ${profile(tester)},${profile(partner)},'local',NULL);`),
+    't',
+  );
+  const coarseLegacyChallenge = legacy(partner, 'deviceChallenge', 'explicit');
+  assert.ok(coarseLegacyChallenge.challenge);
+  const coarseLegacyFix = legacy(partner, 'deviceFix', {
+    challenge: coarseLegacyChallenge.challenge,
+    capturedAtMs: Date.now(),
+    latitudeE5: 3027012,
+    longitudeE5: -9774154,
+  });
+  assert.equal(coarseLegacyFix.outcome, 'ok');
+  assert.equal(coarseLegacyFix.preciseLocation, false);
+  assert.equal(coarseLegacyFix.deviceCity.precision, 'approximate');
+
   const exported = call(tester, 'export');
   assert.equal(exported.outcome, 'ok');
   assert.equal(exported.location.selectedLocations.length, 1);

@@ -24,37 +24,33 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 internal class ForegroundFix(
-    private val latitude: Double,
-    private val longitude: Double,
+    latitude: Double,
+    longitude: Double,
     val accuracy: Float,
     private val elapsedMillis: Long,
 ) {
+    private val latitude = (kotlin.math.floor(latitude * 50) + 0.5) / 50
+    private val longitude = (kotlin.math.floor(longitude * 50) + 0.5) / 50
+
     fun proof(
         challenge: String,
-        precision: LocationPermission,
         elapsedNow: Long,
         notBefore: Long = 0,
     ): JsonObject? {
         val age = elapsedNow - elapsedMillis
         if (elapsedMillis < notBefore || age !in 0..89_999 || !accuracy.isFinite() || accuracy !in 0f..20_000_000f) return null
-        val precise = precision == LocationPermission.Precise
-        if (precise && accuracy > 100f) return null
-        val quantized = datingLocationCell(latitude, longitude, 0, challenge, precise) ?: return null
+        val quantized = datingLocationCell(latitude, longitude, 0, challenge) ?: return null
         return JsonObject(quantized - "capturedAtMs" + mapOf("fixAgeMs" to JsonPrimitive(age), "accuracyMetres" to JsonPrimitive(accuracy)))
     }
 
-    fun meaningfullyDifferent(
-        other: ForegroundFix,
-        permission: LocationPermission,
-    ): Boolean {
+    fun meaningfullyDifferent(other: ForegroundFix): Boolean {
         val latDelta = Math.toRadians(other.latitude - latitude)
         val lonDelta = Math.toRadians(other.longitude - longitude)
         val chord =
             sin(latDelta / 2).let { it * it } +
                 cos(Math.toRadians(latitude)) * cos(Math.toRadians(other.latitude)) * sin(lonDelta / 2).let { it * it }
         val distance = 12_742_000 * asin(sqrt(chord.coerceIn(0.0, 1.0)))
-        val granularity = if (permission == LocationPermission.Precise) 100f else 3_200f
-        return distance > maxOf(granularity, accuracy + other.accuracy)
+        return distance > maxOf(3_200f, accuracy + other.accuracy)
     }
 
     override fun toString() = "ForegroundFix(redacted)"
@@ -69,10 +65,6 @@ internal class AndroidForegroundLocation(
 
     override fun permission(): LocationPermission =
         when {
-            hasPreciseDatingLocationPermission(context) && operationAllowed(AppOpsManager.OPSTR_FINE_LOCATION) -> {
-                LocationPermission.Precise
-            }
-
             hasDatingLocationPermission(context) && operationAllowed(AppOpsManager.OPSTR_COARSE_LOCATION) -> {
                 LocationPermission.Approximate
             }
@@ -91,7 +83,6 @@ internal class AndroidForegroundLocation(
         callbackFlow {
             val listener = AppOpsManager.OnOpChangedListener { _, _ -> trySend(Unit) }
             try {
-                appOps?.startWatchingMode(AppOpsManager.OPSTR_FINE_LOCATION, context.packageName, listener)
                 appOps?.startWatchingMode(AppOpsManager.OPSTR_COARSE_LOCATION, context.packageName, listener)
                 trySend(Unit)
                 awaitClose { appOps?.stopWatchingMode(listener) }
@@ -104,10 +95,8 @@ internal class AndroidForegroundLocation(
     private fun providers(service: LocationManager) =
         service
             .getProviders(true)
-            .filter {
-                it == "fused" || it == LocationManager.NETWORK_PROVIDER ||
-                    (it == LocationManager.GPS_PROVIDER && permission() == LocationPermission.Precise)
-            }.sortedBy { listOf("fused", LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).indexOf(it) }
+            .filter { it == "fused" || it == LocationManager.NETWORK_PROVIDER }
+            .sortedBy { it != "fused" }
 
     @Suppress("MissingPermission")
     override suspend fun acquire(startedAt: Long): DeviceObservation {
@@ -119,7 +108,7 @@ internal class AndroidForegroundLocation(
             val valid =
                 withTimeoutOrNull(7_500L) {
                     suspendCancellableCoroutine { continuation ->
-                        // A fresh fix can arrive from either fused, network, or GPS.
+                        // A fresh fix can arrive from the fused or network provider.
                         // Cached results from before challenge issuance cannot be submitted.
                         val signals = sources.map { CancellationSignal() }
                         val listener =

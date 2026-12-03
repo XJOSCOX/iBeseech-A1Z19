@@ -161,7 +161,7 @@ internal data class LocationResult(
 
 internal enum class LocationIssue { Permission, Services, NoFix, Network, Challenge, RateLimited, Changed, Unavailable, SessionEnded }
 
-internal enum class LocationPermission { None, Approximate, Precise }
+internal enum class LocationPermission { None, Approximate }
 
 internal sealed interface DeviceObservation {
     data class Fix(
@@ -307,7 +307,7 @@ internal class LocationCoordinator(
                 request(null)
                 checkPermission()
                 val current = snapshot?.current
-                if (current?.state != LocationQuality.Unavailable && !compatible(current) && current?.precision != null) {
+                if (permission == LocationPermission.None && current?.state != LocationQuality.Unavailable && current?.precision != null) {
                     permissionClearPending = true
                 }
                 val state = snapshot
@@ -405,7 +405,7 @@ internal class LocationCoordinator(
                     if (movementBaseline == null) movementBaseline = fix
                     val baseline = acceptedFix ?: movementBaseline
                     if (!busy && !isRecoverable() && clock() >= blockedUntil &&
-                        baseline?.meaningfullyDifferent(fix, permission) == true
+                        baseline?.meaningfullyDifferent(fix) == true
                     ) {
                         events.trySend(null)
                     }
@@ -415,7 +415,7 @@ internal class LocationCoordinator(
 
     private fun checkPermission() {
         val updated = device.permission()
-        if (updated != permission && (updated == LocationPermission.None || permission == LocationPermission.Precise)) {
+        if (updated != permission && updated == LocationPermission.None) {
             permissionClearPending = true
             acceptedFix = null
             movementBaseline = null
@@ -442,7 +442,7 @@ internal class LocationCoordinator(
 
     private fun compatible(value: CurrentLocation?): Boolean =
         value != null && value.state != LocationQuality.Unavailable && permission != LocationPermission.None &&
-            (value.precision != "precise" || permission == LocationPermission.Precise)
+            value.precision != "precise"
 
     private suspend fun refreshFromDevice() {
         checkPermission()
@@ -466,7 +466,7 @@ internal class LocationCoordinator(
         if (started >= (recoveryAt ?: Long.MAX_VALUE)) recoveryAt = null
         val authorizedPermission = permission
         val allowed = { device.permission() == authorizedPermission }
-        val succeeded = withTimeoutOrNull(60_000L) { acquireWithRetries(authorizedPermission, allowed) }
+        val succeeded = withTimeoutOrNull(60_000L) { acquireWithRetries(allowed) }
         if (succeeded == null) issue = LocationIssue.Network
         if (succeeded == true) {
             nextRefresh = clock() + interval
@@ -479,15 +479,11 @@ internal class LocationCoordinator(
         }
     }
 
-    private suspend fun acquireWithRetries(
-        authorizedPermission: LocationPermission,
-        allowed: () -> Boolean,
-    ): Boolean {
+    private suspend fun acquireWithRetries(allowed: () -> Boolean): Boolean {
         var operation = UUID.randomUUID().toString()
         var renew = false
         var submitted: LocationCommand? = null
         var lastFix: ForegroundFix? = null
-        var useApproximate = authorizedPermission == LocationPermission.Approximate
         repeat(3) { attempt ->
             if (!allowed()) throw CancellationException("Location permission changed")
             if (submitted == null) {
@@ -495,8 +491,6 @@ internal class LocationCoordinator(
                 val observation = acquireFix(probeStarted)
                 val sampleBudget = 7_500L - (clock() - probeStarted)
                 if (observation != null && sampleBudget > 0) {
-                    useApproximate = useApproximate || observation.accuracy > 100f
-                    val precision = if (useApproximate) LocationPermission.Approximate else LocationPermission.Precise
                     // Check reception before spending a challenge. Only a second fix,
                     // measured after the server issues the challenge, can become proof.
                     val challenged =
@@ -505,7 +499,7 @@ internal class LocationCoordinator(
                                 "challenge",
                                 operation,
                                 buildJsonObject {
-                                    put("precision", if (useApproximate) "approximate" else "precise")
+                                    put("precision", "approximate")
                                     put("renew", renew)
                                 },
                                 allowed,
@@ -517,14 +511,9 @@ internal class LocationCoordinator(
                         val fix = withTimeoutOrNull(sampleBudget) { acquireFix(proofStart) }
                         if (fix == null && issue == null) issue = LocationIssue.NoFix
                         if (fix != null) {
-                            val payload = fix.proof(challenged.challenge, precision, clock(), proofStart)
+                            val payload = fix.proof(challenged.challenge, clock(), proofStart)
                             if (payload == null) {
                                 issue = LocationIssue.NoFix
-                                if (!useApproximate && fix.accuracy > 100f) {
-                                    useApproximate = true
-                                    operation = UUID.randomUUID().toString()
-                                    renew = false
-                                }
                             } else {
                                 lastFix = fix
                                 submitted = LocationCommand("submit", operation, payload, allowed)
@@ -540,7 +529,7 @@ internal class LocationCoordinator(
                 val previous = acceptedFix ?: movementBaseline
                 val next = lastFix
                 if (snapshot?.dating?.kind == LocationKind.Current && next != null &&
-                    previous?.meaningfullyDifferent(next, authorizedPermission) == true
+                    previous?.meaningfullyDifferent(next) == true
                 ) {
                     currentMovementVersion++
                 }

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="location_permission_disclosure">iBeseech sends your device location to its servers while the app is open. It uses it to find eligible profiles in Discover, let you confirm Home, and detect travel. Approximate location works. Precise location can improve nearby results and help distinguish travel from location uncertainty. Other members do not receive your exact location.</string>
+  <string name="location_permission_disclosure">iBeseech sends your approximate device location to its servers while the app is open. It uses it to find eligible profiles in Discover, let you confirm Home, and detect travel. Other members do not receive your exact location.</string>
 </resources>

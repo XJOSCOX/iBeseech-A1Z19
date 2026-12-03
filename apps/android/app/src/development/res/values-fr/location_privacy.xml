@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="location_permission_disclosure">iBeseech envoie la position de votre appareil à ses serveurs lorsque l’application est ouverte. Elle l’utilise pour trouver des profils admissibles dans Découvrir, vous permettre de confirmer votre domicile et détecter les déplacements. La position approximative est utilisable. La position précise peut améliorer les résultats à proximité et mieux distinguer les déplacements des incertitudes de localisation. Votre position exacte est privée.</string>
+  <string name="location_permission_disclosure">iBeseech envoie la position approximative de votre appareil à ses serveurs lorsque l’application est ouverte. Elle l’utilise pour trouver des profils admissibles dans Découvrir, vous permettre de confirmer votre domicile et détecter les déplacements. Votre position exacte est privée.</string>
 </resources>

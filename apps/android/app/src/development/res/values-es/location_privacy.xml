@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="location_permission_disclosure">iBeseech envía la ubicación de tu dispositivo a sus servidores mientras la app está abierta. La usa para encontrar perfiles elegibles en Descubrir, permitirte confirmar tu hogar y detectar viajes. Puedes usar la ubicación aproximada. La ubicación precisa puede mejorar los resultados cercanos y distinguir los viajes de la incertidumbre de la ubicación. Otros miembros no reciben tu ubicación exacta.</string>
+  <string name="location_permission_disclosure">iBeseech envía la ubicación aproximada de tu dispositivo a sus servidores mientras la app está abierta. La usa para encontrar perfiles elegibles en Descubrir, permitirte confirmar tu hogar y detectar viajes. Otros miembros no reciben tu ubicación exacta.</string>
 </resources>

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="location_permission_disclosure">iBeseech voye pozisyon aparèy ou bay sèvè li yo pandan aplikasyon an ouvri. Li sèvi avè l pou jwenn pwofil ki elijib nan Dekouvri, pèmèt ou konfime kote ou rete, epi detekte vwayaj. Pozisyon apwoksimatif mache. Pozisyon presi ka amelyore rezilta ki toupre yo epi ede separe vwayaj ak ensètitid sou pozisyon an. Lòt manm pa resevwa pozisyon egzak ou.</string>
+  <string name="location_permission_disclosure">iBeseech voye pozisyon apwoksimatif aparèy ou bay sèvè li yo pandan aplikasyon an ouvri. Li sèvi avè l pou jwenn pwofil ki elijib nan Dekouvri, pèmèt ou konfime kote ou rete, epi detekte vwayaj. Lòt manm pa resevwa pozisyon egzak ou.</string>
 </resources>

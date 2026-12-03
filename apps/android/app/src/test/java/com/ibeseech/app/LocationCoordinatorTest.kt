@@ -151,10 +151,10 @@ class LocationCoordinatorTest {
             waitFor { requests.count { it?.action == "submit" } == 2 && !phoneCoordinator.busy }
 
             phoneActive.cancelAndJoin()
-            phone.allowed = LocationPermission.Precise
             phoneActive = launch { phoneCoordinator.runForeground() }
+            phoneCoordinator.refresh()
             waitFor { requests.count { it?.action == "submit" } == 3 && !phoneCoordinator.busy }
-            assertTrue("latitudeE5" in requests.last()!!.value)
+            assertTrue("latitudeCell" in requests.last()!!.value)
             assertEquals(LocationPermission.Approximate, tabletCoordinator.permission)
             assertTrue(tabletCoordinator.usable)
             phoneActive.cancelAndJoin()
@@ -230,7 +230,7 @@ class LocationCoordinatorTest {
         runBlocking {
             var elapsed = 100L
             var fixes = 0
-            val device = Device().apply { allowed = LocationPermission.Precise }
+            val device = Device().apply { allowed = LocationPermission.Approximate }
             device.fix = {
                 elapsed += if (fixes++ == 0) 6_000 else 1_000
                 DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 800f, elapsed))
@@ -260,7 +260,7 @@ class LocationCoordinatorTest {
         runBlocking {
             var elapsed = 100L
             var fixes = 0
-            val device = Device().apply { allowed = LocationPermission.Precise }
+            val device = Device().apply { allowed = LocationPermission.Approximate }
             device.fix = { started ->
                 fixes++
                 val observedAt = if (fixes == 2) started - 1 else started
@@ -292,7 +292,7 @@ class LocationCoordinatorTest {
     @Test
     fun foregroundRevocationCancelsActiveAcquisitionBeforeChallenge() =
         runBlocking {
-            val device = Device().apply { allowed = LocationPermission.Precise }
+            val device = Device().apply { allowed = LocationPermission.Approximate }
             val acquiring = CompletableDeferred<Unit>()
             val cancelled = CompletableDeferred<Unit>()
             device.fix = {
@@ -321,16 +321,16 @@ class LocationCoordinatorTest {
         }
 
     @Test
-    fun downgradeCancelsPendingPreciseSubmissionAndOnlySendsNewApproximateProof() =
+    fun revocationCancelsPendingCoarseSubmission() =
         runBlocking {
-            val device = Device().apply { allowed = LocationPermission.Precise }
+            val device = Device().apply { allowed = LocationPermission.Approximate }
             val submitting = CompletableDeferred<LocationCommand>()
             val cancelled = CompletableDeferred<Unit>()
             val commands = mutableListOf<LocationCommand>()
             val coordinator =
                 LocationCoordinator(device, { command ->
                     if (command != null) commands.add(command)
-                    if (command?.action == "submit" && "latitudeE5" in command.value) {
+                    if (command?.action == "submit") {
                         submitting.complete(command)
                         try {
                             CompletableDeferred<LocationResult>().await()
@@ -343,14 +343,14 @@ class LocationCoordinatorTest {
                     }
                 }, clock = { 100L }, now = { now }, retryWait = { 0 })
             val active = launch { coordinator.runForeground() }
-            val precise = submitting.await()
-            device.allowed = LocationPermission.Approximate
+            val pending = submitting.await()
+            device.allowed = LocationPermission.None
             device.permissionEvents.emit(Unit)
             withTimeout(900) { cancelled.await() }
-            waitFor { commands.any { it.action == "submit" && "latitudeCell" in it.value } && !coordinator.busy }
-            assertFalse(precise.stillAuthorized!!.invoke())
-            assertEquals(listOf("challenge", "submit", "clear", "challenge", "submit"), commands.map { it.action })
-            assertEquals(LocationQuality.Fresh, coordinator.quality)
+            waitFor { commands.any { it.action == "clear" } && !coordinator.busy }
+            assertFalse(pending.stillAuthorized!!.invoke())
+            assertEquals(listOf("challenge", "submit", "clear"), commands.map { it.action })
+            assertEquals(LocationQuality.Unavailable, coordinator.quality)
             active.cancelAndJoin()
         }
 
@@ -385,9 +385,9 @@ class LocationCoordinatorTest {
         }
 
     @Test
-    fun foregroundCancellationStopsAnOutstandingFixAndDowngradeClearsPreciseEvidence() =
+    fun foregroundCancellationStopsAnOutstandingFixAndRevocationClearsSessionEvidence() =
         runBlocking {
-            val device = Device().apply { allowed = LocationPermission.Precise }
+            val device = Device().apply { allowed = LocationPermission.Approximate }
             val fetching = CompletableDeferred<Unit>()
             val cancelled = CompletableDeferred<Unit>()
             device.fix = {
@@ -412,7 +412,7 @@ class LocationCoordinatorTest {
             assertFalse(commands.any { it?.action == "submit" })
             device.allowed = LocationPermission.None
             active = launch { coordinator.runForeground() }
-            waitFor { commands.any { it?.action == "clear" } }
+            waitFor { commands.any { it?.action == "clear" } && coordinator.issue == LocationIssue.Permission }
             assertEquals(LocationQuality.Unavailable, coordinator.quality)
             assertEquals(LocationIssue.Permission, coordinator.issue)
             active.cancelAndJoin()
