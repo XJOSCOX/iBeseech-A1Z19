@@ -56,7 +56,6 @@ class LocationCoordinatorTest {
     private class Device : ForegroundLocationDevice {
         var allowed = LocationPermission.Approximate
         var nextLongitude = -97.0
-        val updates = MutableSharedFlow<ForegroundFix>(extraBufferCapacity = 1)
         val permissionEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         var fix: suspend (Long) -> DeviceObservation = { started ->
             DeviceObservation.Fix(ForegroundFix(30.0, nextLongitude, 70f, started))
@@ -66,8 +65,6 @@ class LocationCoordinatorTest {
 
         override suspend fun acquire(startedAt: Long) = fix(startedAt)
 
-        override fun movement() = updates
-
         override fun permissionChanges() = permissionEvents
     }
 
@@ -76,7 +73,7 @@ class LocationCoordinatorTest {
     }
 
     @Test
-    fun coldForegroundCoalescesRequestsAndWarmResumeUsesFreshnessWithManualAndMovementRefresh() =
+    fun coldForegroundCoalescesRequestsAndElapsedTimeNeverTriggersAcquisitionOnResume() =
         runBlocking {
             var elapsed = 100L
             val device = Device()
@@ -114,11 +111,14 @@ class LocationCoordinatorTest {
             coordinator.refresh()
             waitFor { commands.count { it?.action == "submit" } == 2 && !coordinator.busy }
 
-            device.nextLongitude = -97.2
-            device.updates.emit(ForegroundFix(30.0, -97.2, 70f, elapsed))
-            waitFor { commands.count { it?.action == "submit" } == 3 && !coordinator.busy }
             elapsed += 15 * 60_000L
-            waitFor { commands.count { it?.action == "submit" } == 4 && !coordinator.busy }
+            delay(1_050)
+            assertEquals(2, commands.count { it?.action == "submit" })
+            active.cancelAndJoin()
+            active = launch { coordinator.runForeground() }
+            waitFor { commands.count { it == null } == 3 }
+            delay(1_050)
+            assertEquals(2, commands.count { it?.action == "submit" })
             active.cancelAndJoin()
         }
 

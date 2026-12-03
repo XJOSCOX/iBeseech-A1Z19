@@ -162,34 +162,6 @@ internal class AndroidForegroundLocation(
             DeviceObservation.Failure(LocationIssue.Services)
         }
     }
-
-    @Suppress("MissingPermission")
-    override fun movement() =
-        callbackFlow {
-            val service = manager
-            if (service == null || permission() == LocationPermission.None) {
-                close()
-                return@callbackFlow
-            }
-            val listener =
-                object : LocationListenerCompat {
-                    override fun onLocationChanged(location: Location) {
-                        location.safeFix(SystemClock.elapsedRealtime() - 30_000)?.let { trySend(it) }
-                    }
-                }
-            try {
-                // Coarse permission exposes only an approximate observation. This
-                // listener never sends coordinates and exists only while resumed.
-                providers(service).firstOrNull()?.let {
-                    service.requestLocationUpdates(it, 30_000, 100f, listener, Looper.getMainLooper())
-                }
-            } catch (_: SecurityException) {
-                close()
-            } catch (_: IllegalArgumentException) {
-                close()
-            }
-            awaitClose { service.removeUpdates(listener) }
-        }
 }
 
 @Suppress("DEPRECATION")

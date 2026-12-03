@@ -3,4 +3,9 @@
   <string name="location_permission_disclosure">O iBeseech envia a localização aproximada do seu dispositivo aos servidores enquanto o aplicativo está aberto. Ele a usa para encontrar perfis elegíveis em Descobrir, permitir que você confirme sua casa e detectar viagens. Outros membros não recebem sua localização exata.</string>
   <string name="location_permission_heading">Descubra pessoas perto de você</string>
   <string name="location_permission_later">Agora não</string>
+  <string name="location_permission_enable">Ativar localização</string>
+  <string name="location_permission_explanation">Como minha localização é usada?</string>
+  <string name="location_permission_details">Sua localização aproximada ajuda o iBeseech a escolher de que região mostrar perfis. Se você confirmar onde mora, pode continuar conhecendo pessoas lá quando viajar. Dependendo das suas configurações de privacidade, outros membros podem ver uma área geral ou uma faixa de distância.</string>
+  <string name="location_permission_show_details">Saiba mais</string>
+  <string name="location_permission_hide_details">Ocultar detalhes</string>
 </resources>

@@ -21,6 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -40,6 +44,7 @@ internal fun LocationPermissionScreen(
     onContinue: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var detailsExpanded by rememberSaveable { mutableStateOf(false) }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -98,7 +103,7 @@ internal fun LocationPermissionScreen(
                         verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                     ) {
                         Text(
-                            text = stringResource(R.string.location_current),
+                            text = stringResource(R.string.location_permission_explanation),
                             modifier = Modifier.semantics { heading() },
                             style = typography.titleMedium,
                         )
@@ -106,11 +111,30 @@ internal fun LocationPermissionScreen(
                             text = stringResource(R.string.location_permission_disclosure),
                             style = typography.bodyLarge,
                         )
+                        if (detailsExpanded) {
+                            Text(
+                                text = stringResource(R.string.location_permission_details),
+                                modifier = Modifier.testTag("location-disclosure-details"),
+                                style = typography.bodyLarge,
+                            )
+                        }
+                        FoundationTextButton(
+                            label =
+                                stringResource(
+                                    if (detailsExpanded) {
+                                        R.string.location_permission_hide_details
+                                    } else {
+                                        R.string.location_permission_show_details
+                                    },
+                                ),
+                            onClick = { detailsExpanded = !detailsExpanded },
+                            modifier = Modifier.testTag("location-disclosure-toggle-details"),
+                        )
                     }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     PrimaryButton(
-                        label = stringResource(R.string.dating_location_device),
+                        label = stringResource(R.string.location_permission_enable),
                         onClick = onContinue,
                         modifier = Modifier.fillMaxWidth().testTag("location-disclosure-continue"),
                     )

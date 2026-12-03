@@ -37,4 +37,6 @@
     <string name="location_trip_prompt">Èske ou an vwayaj?</string>
     <string name="location_trip_help">Chwazi ki kote pou dekouvri moun pandan vwayaj sa a.</string>
     <string name="location_ordinary">Sèvi ak preferans rankont mwen</string>
+    <string name="location_status_approximate">Kote apwoksimatif</string>
+    <string name="location_last_updated">Dènye mizajou %1$s · %2$s</string>
 </resources>

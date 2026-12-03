@@ -37,4 +37,6 @@
     <string name="location_trip_prompt">Sei in viaggio?</string>
     <string name="location_trip_help">Scegli dove conoscere persone durante questo viaggio.</string>
     <string name="location_ordinary">Usa la mia preferenza per gli incontri</string>
+    <string name="location_status_approximate">Posizione approssimativa</string>
+    <string name="location_last_updated">Ultimo aggiornamento %1$s · %2$s</string>
 </resources>

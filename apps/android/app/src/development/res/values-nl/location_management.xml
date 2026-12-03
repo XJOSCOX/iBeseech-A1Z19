@@ -37,4 +37,6 @@
     <string name="location_trip_prompt">Ben je op reis?</string>
     <string name="location_trip_help">Kies waar je tijdens deze reis mensen wilt ontdekken.</string>
     <string name="location_ordinary">Gebruik mijn ontmoetingsvoorkeur</string>
+    <string name="location_status_approximate">Locatie bij benadering</string>
+    <string name="location_last_updated">Laatst bijgewerkt %1$s · %2$s</string>
 </resources>

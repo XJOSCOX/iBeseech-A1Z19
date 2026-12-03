@@ -3,4 +3,9 @@
   <string name="location_permission_disclosure">iBeseech envoie la position approximative de votre appareil à ses serveurs lorsque l’application est ouverte. Elle l’utilise pour trouver des profils admissibles dans Découvrir, vous permettre de confirmer votre domicile et détecter les déplacements. Votre position exacte est privée.</string>
   <string name="location_permission_heading">Découvre des personnes près de toi</string>
   <string name="location_permission_later">Pas maintenant</string>
+  <string name="location_permission_enable">Activer la localisation</string>
+  <string name="location_permission_explanation">Comment ma position est-elle utilisée ?</string>
+  <string name="location_permission_details">Ta position approximative aide iBeseech à choisir dans quelle zone te montrer des profils. En confirmant ton lieu de résidence, tu peux continuer à y faire des rencontres quand tu voyages. Selon tes paramètres de confidentialité, les autres membres peuvent voir une zone générale ou une plage de distance.</string>
+  <string name="location_permission_show_details">En savoir plus</string>
+  <string name="location_permission_hide_details">Masquer les détails</string>
 </resources>

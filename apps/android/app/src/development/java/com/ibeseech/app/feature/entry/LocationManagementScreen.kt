@@ -1,6 +1,8 @@
 package com.ibeseech.app.feature.entry
 
 import android.content.Intent
+import android.icu.text.RelativeDateTimeFormatter
+import android.icu.util.ULocale
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -20,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -32,6 +35,9 @@ import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @StringRes
 internal fun DatingMode.label(): Int =
@@ -137,6 +143,36 @@ internal fun LocationManagementScreen(
                     ?: stringResource(R.string.member_profile_missing_location),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("location-current-state"),
             )
+            if (coordinator.usable && snapshot?.current?.precision == "approximate") {
+                Text(
+                    text = stringResource(R.string.location_status_approximate),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                val observedAt = coordinator.observedAt
+                val ageMinutes = coordinator.observationAgeMinutes
+                if (observedAt != null && ageMinutes != null) {
+                    val locale = LocalConfiguration.current.locales[0]
+                    val timestamp =
+                        remember(locale, observedAt) {
+                            DateTimeFormatter
+                                .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                                .withLocale(locale)
+                                .withZone(ZoneId.systemDefault())
+                                .format(observedAt)
+                        }
+                    val relativeAge =
+                        remember(locale, ageMinutes) {
+                            RelativeDateTimeFormatter
+                                .getInstance(ULocale.forLocale(locale))
+                                .format(-ageMinutes.toDouble(), RelativeDateTimeFormatter.RelativeDateTimeUnit.MINUTE)
+                        }
+                    Text(
+                        text = stringResource(R.string.location_last_updated, timestamp, relativeAge),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("location-last-updated"),
+                    )
+                }
+            }
             val currentPermission = coordinator.permission
             val enabled = !coordinator.busy && coordinator.retrySeconds == null
             if (currentPermission == LocationPermission.None && permissionActions != null) {

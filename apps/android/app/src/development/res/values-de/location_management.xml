@@ -37,4 +37,6 @@
     <string name="location_trip_prompt">Bist du auf Reisen?</string>
     <string name="location_trip_help">Wähle, wo du während dieser Reise Menschen entdecken möchtest.</string>
     <string name="location_ordinary">Meine Dating-Einstellung verwenden</string>
+    <string name="location_status_approximate">Ungefährer Standort</string>
+    <string name="location_last_updated">Zuletzt aktualisiert %1$s · %2$s</string>
 </resources>

@@ -3,4 +3,9 @@
   <string name="location_permission_disclosure">iBeseech stuurt je geschatte apparaatlocatie naar de eigen servers zolang de app open is. Daarmee vindt de app geschikte profielen in Ontdekken, kun je je thuislocatie bevestigen en kan de app reizen herkennen. Andere leden krijgen je exacte locatie niet.</string>
   <string name="location_permission_heading">Ontdek mensen bij jou in de buurt</string>
   <string name="location_permission_later">Niet nu</string>
+  <string name="location_permission_enable">Locatie inschakelen</string>
+  <string name="location_permission_explanation">Hoe wordt mijn locatie gebruikt?</string>
+  <string name="location_permission_details">Je locatie bij benadering helpt iBeseech te kiezen uit welke omgeving je profielen ziet. Als je je thuislocatie bevestigt, kun je daar ook mensen blijven ontmoeten als je op reis bent. Afhankelijk van je privacyinstellingen kunnen andere leden een ruime omgeving of een afstandsbereik zien.</string>
+  <string name="location_permission_show_details">Meer informatie</string>
+  <string name="location_permission_hide_details">Details verbergen</string>
 </resources>

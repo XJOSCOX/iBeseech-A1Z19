@@ -37,7 +37,6 @@ import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingProgress
 import com.ibeseech.app.feature.entry.ProfileReview
 import com.ibeseech.app.feature.entry.ProfileReviewScreen
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -65,8 +64,6 @@ class LocationManagementUiTest {
             override fun permission() = LocationPermission.Approximate
 
             override suspend fun acquire(startedAt: Long) = DeviceObservation.Failure(LocationIssue.NoFix)
-
-            override fun movement() = emptyFlow<com.ibeseech.app.feature.entry.ForegroundFix>()
         }
 
     @Test
@@ -98,7 +95,7 @@ class LocationManagementUiTest {
                         }
                     }
                 }
-                LocationResult("ok", stored, challenge = "fixture-proof")
+                LocationResult("ok", stored, challenge = "fixture-proof", serverTime = instant)
             }, clock = { 1_000 }, now = { instant })
         val draft =
             OnboardingDraft(
@@ -144,6 +141,8 @@ class LocationManagementUiTest {
         }
         compose.waitUntil(5_000) { location.usable && editor.canEdit && !location.busy }
         compose.onNodeWithTag("location-current-state").assertExists()
+        compose.onNodeWithText("Approximate location").assertExists()
+        compose.onNodeWithTag("location-last-updated").assertExists()
         compose.onNodeWithTag("location-defer-home").performScrollTo().performClick()
         compose.waitUntil(5_000) { location.snapshot?.homeDeferred == true && !location.busy }
         compose.onNodeWithTag("dating-preferences-next").performClick()

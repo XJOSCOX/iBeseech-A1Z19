@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -178,8 +177,6 @@ internal interface ForegroundLocationDevice {
 
     suspend fun acquire(startedAt: Long): DeviceObservation
 
-    fun movement(): Flow<ForegroundFix>
-
     fun permissionChanges(): Flow<Unit> = emptyFlow()
 }
 
@@ -211,6 +208,10 @@ internal class LocationCoordinator(
         private set
     var retrySeconds by mutableStateOf<Long?>(null)
         private set
+    var observedAt by mutableStateOf<Instant?>(null)
+        private set
+    var observationAgeMinutes by mutableStateOf<Long?>(null)
+        private set
     var busy by mutableStateOf(false)
         private set
     var permission by mutableStateOf(LocationPermission.None)
@@ -218,7 +219,6 @@ internal class LocationCoordinator(
 
     private var foreground: Job? = null
     private var acquisition: Job? = null
-    private var movement: Job? = null
     private var receiver: Channel<LocationCommand?>? = null
     private var coldPending = true
     private var permissionChecked = false
@@ -227,15 +227,12 @@ internal class LocationCoordinator(
     private var acceptedFix: ForegroundFix? = null
     private var readAt = 0L
     private var validity = 0L
-    private var nextRefresh = 0L
     private var recoveryAt: Long? = null
     private var recoveryUsed = false
     private var blockedUntil = 0L
     private var permissionClearPending = false
 
     val usable get() = quality != LocationQuality.Unavailable
-
-    private var movementBaseline: ForegroundFix? = null
 
     private var currentMovementVersion by mutableStateOf(0)
     val discoveryOriginKey: List<Any?>
@@ -292,7 +289,6 @@ internal class LocationCoordinator(
         foreground?.cancel()
         manualRefreshPending = false
         acceptedFix = null
-        movementBaseline = null
     }
 
     suspend fun runForeground() =
@@ -313,38 +309,34 @@ internal class LocationCoordinator(
                 val state = snapshot
                 if (state != null && coldPending) {
                     coldPending = false
-                    if (state.policy.coldLaunch || !usable) {
-                        if (permission != LocationPermission.None) events.trySend(null)
-                    } else {
-                        val untilDue = state.policy.foregroundMinutes * 60_000L - (state.current.ageSeconds ?: 0L) * 1_000L
-                        nextRefresh = clock() + untilDue.coerceAtLeast(0)
-                        if (shouldRefresh()) events.trySend(null)
+                    if ((state.policy.coldLaunch || !usable) && permission != LocationPermission.None) {
+                        events.trySend(null)
                     }
-                } else if (shouldRefresh()) {
-                    events.trySend(null)
                 }
                 val resumedWithPermissionChange = priorPermission != null && priorPermission != permission
                 if (resumedWithPermissionChange || permissionClearPending || manualRefreshPending) events.trySend(null)
                 manualRefreshPending = false
-                val scope = this
 
                 fun permissionChanged() {
                     val before = permission
                     checkPermission()
                     if (before != permission) {
                         acquisition?.cancel()
-                        watchMovement(scope, events)
                         events.trySend(null)
                     }
                 }
-                watchMovement(scope, events)
                 launch { device.permissionChanges().collect { permissionChanged() } }
                 launch { for (signal in permissionRechecks) permissionChanged() }
                 launch {
                     while (true) {
                         delay(1_000)
                         permissionChanged()
-                        if (shouldRefresh() && !busy) events.trySend(null)
+                        updateEvidenceQuality()
+                        if (!busy && permission != LocationPermission.None &&
+                            clock() >= maxOf(recoveryAt ?: Long.MAX_VALUE, blockedUntil)
+                        ) {
+                            events.trySend(null)
+                        }
                     }
                 }
                 for (action in events) {
@@ -375,50 +367,20 @@ internal class LocationCoordinator(
             } finally {
                 receiver = null
                 events.cancel()
-                movement?.cancel()
-                movement = null
+                recoveryAt = null
                 foreground = null
             }
         }
 
-    private fun shouldRefresh(): Boolean {
-        val elapsed = clock()
-        val recovery = recoveryAt?.takeUnless { snapshot?.policy?.recoverableRetry == false }
-        return permission != LocationPermission.None && elapsed >= blockedUntil &&
-            elapsed >= minOf(nextRefresh, recovery ?: Long.MAX_VALUE)
-    }
-
     private fun isRecoverable(): Boolean =
         issue in
             setOf(LocationIssue.NoFix, LocationIssue.Network, LocationIssue.Challenge, LocationIssue.Changed, LocationIssue.RateLimited)
-
-    private fun watchMovement(
-        scope: CoroutineScope,
-        events: Channel<LocationCommand?>,
-    ) {
-        movement?.cancel()
-        movement = null
-        if (permission == LocationPermission.None) return
-        movement =
-            scope.launch {
-                device.movement().collect { fix ->
-                    if (movementBaseline == null) movementBaseline = fix
-                    val baseline = acceptedFix ?: movementBaseline
-                    if (!busy && !isRecoverable() && clock() >= blockedUntil &&
-                        baseline?.meaningfullyDifferent(fix) == true
-                    ) {
-                        events.trySend(null)
-                    }
-                }
-            }
-    }
 
     private fun checkPermission() {
         val updated = device.permission()
         if (updated != permission && updated == LocationPermission.None) {
             permissionClearPending = true
             acceptedFix = null
-            movementBaseline = null
         }
         permission = updated
         updateEvidenceQuality()
@@ -427,6 +389,7 @@ internal class LocationCoordinator(
     private fun updateEvidenceQuality() {
         val value = snapshot?.current
         val elapsed = (clock() - readAt).coerceAtLeast(0)
+        observationAgeMinutes = value?.ageSeconds?.let { (it + elapsed / 1_000) / 60 }
         quality =
             when {
                 !compatible(value) || elapsed >= validity -> LocationQuality.Unavailable
@@ -458,22 +421,16 @@ internal class LocationCoordinator(
         val started = clock()
         if (started < blockedUntil) return
         issue = null
-        val interval = (snapshot?.policy?.foregroundMinutes ?: 15) * 60_000L
-        if (started >= nextRefresh) {
-            nextRefresh = started + interval
-            recoveryUsed = false
-        }
-        if (started >= (recoveryAt ?: Long.MAX_VALUE)) recoveryAt = null
+        recoveryAt = null
         val authorizedPermission = permission
         val allowed = { device.permission() == authorizedPermission }
         val succeeded = withTimeoutOrNull(60_000L) { acquireWithRetries(allowed) }
         if (succeeded == null) issue = LocationIssue.Network
         if (succeeded == true) {
-            nextRefresh = clock() + interval
             recoveryAt = null
             recoveryUsed = false
         } else if (!recoveryUsed && isRecoverable() && snapshot?.policy?.recoverableRetry != false) {
-            // One follow-up per routine interval. Manual requests do not replenish it.
+            // One follow-up after failure. Further attempts do not replenish it until success.
             recoveryAt = maxOf(clock() + 60_000L, blockedUntil)
             recoveryUsed = true
         }
@@ -526,7 +483,7 @@ internal class LocationCoordinator(
             }
             val response = submitted?.let { request(it) }
             if (response?.outcome == "ok") {
-                val previous = acceptedFix ?: movementBaseline
+                val previous = acceptedFix
                 val next = lastFix
                 if (snapshot?.dating?.kind == LocationKind.Current && next != null &&
                     previous?.meaningfullyDifferent(next) == true
@@ -583,6 +540,7 @@ internal class LocationCoordinator(
             response.location?.let { value ->
                 snapshot = value
                 readAt = clock()
+                observedAt = value.current.ageSeconds?.let { age -> response.serverTime?.minusSeconds(age) }
                 validity =
                     runCatching {
                         java.time.Duration

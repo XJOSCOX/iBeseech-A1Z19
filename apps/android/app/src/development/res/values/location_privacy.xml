@@ -3,4 +3,9 @@
   <string name="location_permission_disclosure">iBeseech sends your approximate device location to its servers while the app is open. It uses it to find eligible profiles in Discover, let you confirm Home, and detect travel. Other members do not receive your exact location.</string>
   <string name="location_permission_heading">Find people nearby</string>
   <string name="location_permission_later">Not now</string>
+  <string name="location_permission_enable">Enable location</string>
+  <string name="location_permission_explanation">How is my location used?</string>
+  <string name="location_permission_details">Your approximate area helps iBeseech choose where to show you profiles. Confirming Home lets you keep dating there when you travel. Other members may see a broad area or distance range based on your privacy settings.</string>
+  <string name="location_permission_show_details">Learn more</string>
+  <string name="location_permission_hide_details">Hide details</string>
 </resources>

@@ -32,7 +32,6 @@ import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
 import com.ibeseech.app.feature.entry.rememberLocationPermissionActions
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -102,8 +101,6 @@ class LocationPermissionNativeTest {
                     }
 
                 override suspend fun acquire(startedAt: Long) = DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 70f, startedAt))
-
-                override fun movement() = emptyFlow<ForegroundFix>()
             }
         val coordinator =
             LocationCoordinator(device, { command ->
@@ -140,6 +137,11 @@ class LocationPermissionNativeTest {
     private fun acceptDisclosure() {
         compose.onNodeWithText(context.getString(R.string.location_permission_disclosure)).performScrollTo().assertIsDisplayed()
         assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
+        compose.onNodeWithTag("location-disclosure-details").assertDoesNotExist()
+        compose.onNodeWithTag("location-disclosure-toggle-details").performScrollTo().performClick()
+        compose.onNodeWithTag("location-disclosure-details").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("location-disclosure-toggle-details").performScrollTo().performClick()
+        compose.onNodeWithTag("location-disclosure-details").assertDoesNotExist()
         compose.onNodeWithTag("location-disclosure-continue").performScrollTo().performClick()
     }
 

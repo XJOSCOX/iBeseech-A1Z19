@@ -3,4 +3,9 @@
   <string name="location_permission_disclosure">iBeseech voye pozisyon apwoksimatif aparèy ou bay sèvè li yo pandan aplikasyon an ouvri. Li sèvi avè l pou jwenn pwofil ki elijib nan Dekouvri, pèmèt ou konfime kote ou rete, epi detekte vwayaj. Lòt manm pa resevwa pozisyon egzak ou.</string>
   <string name="location_permission_heading">Dekouvri moun ki toupre w</string>
   <string name="location_permission_later">Pa kounye a</string>
+  <string name="location_permission_enable">Aktive lokalizasyon</string>
+  <string name="location_permission_explanation">Kijan nou itilize kote mwen ye a?</string>
+  <string name="location_permission_details">Zòn apwoksimatif ou ede iBeseech chwazi ki zòn pou montre w pwofil. Lè w konfime kote w abite, ou ka kontinye rankontre moun la lè w ap vwayaje. Selon paramèt vi prive w, lòt manm ka wè yon zòn jeneral oswa yon seri distans.</string>
+  <string name="location_permission_show_details">Aprann plis</string>
+  <string name="location_permission_hide_details">Kache detay yo</string>
 </resources>

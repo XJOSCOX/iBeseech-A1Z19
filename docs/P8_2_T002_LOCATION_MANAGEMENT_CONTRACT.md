@@ -114,3 +114,35 @@ Keep HTTP payload and bind-parameter capture out of application logs, tracing, c
 The latest device evidence is unlogged and omitted from project-produced logical backups. Recover durable account, profile, Home and Dating choices, then reacquire Current in the foreground. Do not create a separate exact-location archive, persist a staging dump in plaintext, or restore historical Current evidence as production input. Keep approved recovery checkpoints encrypted and access-scoped through the authorized rollback or recovery requirement. Expire superseded copies under the owner-approved retention schedule and any applicable hold. Do not keep a backup solely to preserve earlier device observations.
 
 Managed physical copies and point-in-time recovery are a separate provider lifecycle. Unlogged device rows and minimized logical dumps do not establish when provider media or earlier snapshots are overwritten. Confirm the actual plan, enabled backup modes, recovery window, access and expiry with the owner before promising a purge deadline. Require an isolated review of any restored pre-51 snapshot and reapply migration 51 or its verified successor before reopening traffic. [Supabase backup methods and recovery windows](https://supabase.com/docs/guides/platform/backups)
+
+## D317 foreground location revision
+
+The owner approves a local successor to Build 14 under P8.2. The D311 coarse-only permission and storage descriptions remain the deployed baseline. Apply D317 to the successor while retaining every existing migration and keeping hosted execution and deployment separately authorized.
+
+### Permission and acquisition
+
+The shared flow starts with a prominent foreground collection and server transmission disclosure. Use a native request for coarse and fine together when the reviewed successor supports both, and let Android grant either scope. Approximate is sufficient for both onboarding and ordinary Discovery. Ordinary nearby ranking, geographical classification and distance calculations may benefit from finer input, but any declaration must demonstrate a core function that coarse and transactional alternatives cannot adequately support. Never expose member coordinates. Preserve the coarse-only implementation path for distribution if the benefit does not meet policy or Google rejects the declaration.
+
+Trigger routine acquisition on a cold app launch or explicit Refresh. Warm resume reconciles permission, expiry and server state, with recovery only when needed for an explicit grant or permission change. There is no periodic acquisition or movement listener. For each attempt, select one qualifying observation using its monotonic age and accuracy, allow recent cache within the server freshness bound, cancel losing providers as soon as a qualifying result arrives, and cap acquisition at 30 seconds. Abort work on background, account change or permission change. Bound recovery to the same member operation, and honor server retry instructions. Classify observations as device-reported.
+
+The Build 14 writer rejects fixes captured before challenge issuance. A successor accepting a probe or cached observation must use an explicit proof protocol with validated maximum age and a session-bound, single-use challenge. Keep prior protocol validation during the compatibility window. Bind proofs to the applicable revision, authorization scope, intent and operation ID. Apply stale-observation and permission-change checks before writing any state. Network retry may replay the same operation, with no new refresh debit. Legacy requests and precise wire formats must not become an uncontrolled path to store precise observations or bypass admission.
+
+### Policy and refresh accounting
+
+| Tier | Automatic cold launch | Manual | Shared minimum by default |
+| --- | --- | --- | --- |
+| Free | Enabled | Enabled | 60 minutes across successful automatic and manual refreshes |
+| Gold | Enabled | Enabled | Unlimited routine refresh by default |
+| Platinum | Enabled | Enabled | Unlimited routine refresh by default |
+
+Founder policy independently configures each tier's cold-launch and manual availability, unlimited mode, minimum auto/manual intervals and shared accounting. It also configures timeout and bounded recovery within reviewed limits. Preserve existing draft, preview, publication, rollback, recent MFA, permission and audit boundaries. Publication must leave member Home, Dating mode and explicit travel choices intact.
+
+Resolve entitlement, policy and successful-refresh eligibility on the server. Serialize eligible proof success and its accounting for the same account across devices. Recheck eligibility at commit using authoritative time. Missing, expired and permission-incompatible evidence, and initial onboarding, remain recoverable independently of routine allowances. Reuse abuse limits for attempts and scope error responses separately from a membership limit. Only an accepted proof advances success timestamps. Do not debit by issuing a challenge or acquiring a location. Expose the effective policy and next eligible time so clients can explain decisions without imposing their own authoritative limit.
+
+### Data handling and rollout
+
+Preserve independent Home, Current and Dating locations. Keep stored Home coarse and confirmed by the member. Keep any necessary precise Current evidence ephemeral and session-scoped, with no history or extension of its validity on location reads. Coarsen or clear the affected session evidence and invalidate in-flight proofs when Android reports a precision downgrade or revocation. Android cannot report an OS change while the app is stopped or offline. Reconcile on the next foreground contact and enforce server expiry without a new background permission. Preserve qualifying evidence on other devices. Do not store raw coordinates in logs, analytics, crash diagnostics, exports or logical backups. Keep normal profile responses limited to privacy-approved areas and bands.
+
+Present authorized Current area and precision, server-derived last successful update, relative age and localized timestamp, acquisition progress and next permitted refresh. Distinguish permission, provider, network, membership and abuse failures. Retain valid saved evidence after a recoverable failure. Where geographic classification is uncertain, present the supported broader area and preserve existing fail-closed ambiguous-market behavior. Keep travel hysteresis, reciprocal radius and eligibility, active-market enforcement and premium remote entitlements.
+
+Validate clean installation and upgrade from exactly 52 applied migrations. Test mixed legacy and successor clients, rollback without broadening grants, scoped precision retirement if required, exact timing, cross-device quota races and replay, and end-to-end Founder policy and Discovery. Keep P8.2 enrollment and combined physical acceptance open. [Play compliance and release gate](GOOGLE_PLAY_COMPLIANCE_REGISTER.md#d317-optional-precise-location-review-gate)
