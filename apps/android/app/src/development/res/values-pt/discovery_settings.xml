@@ -13,4 +13,5 @@
     <string name="discovery_filter_unavailable">Indisponível</string>
     <string name="discovery_filter_weight">Peso</string>
     <string name="discovery_filter_available_with_tiers">Disponível com %1$s</string>
+    <string name="discovery_filter_upgrade">Mudar de plano</string>
 </resources>

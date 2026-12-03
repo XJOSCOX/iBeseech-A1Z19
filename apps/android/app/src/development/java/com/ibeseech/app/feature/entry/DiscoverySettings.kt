@@ -74,8 +74,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.ibeseech.app.R
+import com.ibeseech.app.core.designsystem.components.FoundationDialog
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
+import com.ibeseech.app.core.designsystem.theme.LocalFeedbackColors
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
@@ -237,7 +239,7 @@ internal fun DiscoverySettings(
                     } else {
                         stringResource(R.string.discovery_filter_available_with_tiers, requiredTiers.joinToString(" / "))
                     }
-                DiscoveryUnavailableFilter(discoveryFilterLabel(id), status)
+                DiscoveryUnavailableFilter(discoveryFilterLabel(id), status, showUpgrade = requiredTiers.isNotEmpty())
                 return@forEach
             }
             val current = if (id in discoveryProfilePreferenceIds) profilePreferences.value(id) else draft[id]
@@ -287,6 +289,14 @@ internal fun DiscoverySettings(
                     horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (id == "identityVerified") {
+                        Icon(
+                            painterResource(R.drawable.discovery_verification_scalloped),
+                            contentDescription = null,
+                            modifier = Modifier.size(DiscoveryStyle.verificationBadgeSize).testTag("discovery-settings-verification-icon"),
+                            tint = LocalFeedbackColors.current.info,
+                        )
+                    }
                     val label = discoveryFilterLabel(id)
                     Column(Modifier.weight(1f)) {
                         Text(label, style = MaterialTheme.typography.titleSmall)
@@ -342,13 +352,32 @@ internal fun DiscoverySettings(
 private fun DiscoveryUnavailableFilter(
     label: String,
     status: String = stringResource(R.string.discovery_filter_unavailable),
+    showUpgrade: Boolean = false,
 ) {
+    var upgradeOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = DesignTokens.gap, vertical = DesignTokens.compact)) {
         Text(label, style = MaterialTheme.typography.titleSmall)
-        Text(
-            status,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+            Text(
+                status,
+                Modifier.align(Alignment.CenterVertically),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (showUpgrade) {
+                FoundationTextButton(
+                    stringResource(R.string.discovery_filter_upgrade),
+                    onClick = { upgradeOpen = true },
+                    modifier = Modifier.align(Alignment.CenterVertically).testTag("discovery-settings-upgrade"),
+                )
+            }
+        }
+    }
+    if (showUpgrade && upgradeOpen) {
+        FoundationDialog(
+            title = stringResource(R.string.discovery_filter_upgrade),
+            detail = stringResource(R.string.nav_coming_soon),
+            onDismiss = { upgradeOpen = false },
         )
     }
 }

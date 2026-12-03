@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
@@ -1026,6 +1027,7 @@ class EntryAuthUiTest {
                 assertTrue(increment(1f))
             }
         compose.onNodeWithTag("discovery-filter-sheet").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-verification-icon").performScrollTo().assertIsDisplayed()
         tap("discovery-settings-filter-identityVerified", scroll = true)
         compose.onNodeWithTag("discovery-settings-filter-identityVerified").assertIsOn()
         tap("discovery-settings-filter-languages", scroll = true)
@@ -1040,6 +1042,11 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-settings-filter-height").assertDoesNotExist()
         compose.onNodeWithText("Height").assertExists()
         compose.onNodeWithText("Available with Gold / Platinum").assertExists()
+        tap("discovery-settings-upgrade", scroll = true)
+        compose.onNodeWithText("Coming soon").assertExists()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("Coming soon").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-settings-filter-height").assertDoesNotExist()
         compose.onNodeWithText("Weight").assertExists()
         compose.onNodeWithText("Unavailable").assertExists()
         compose.onNodeWithTag("discovery-settings-filter-education").assertDoesNotExist()
@@ -1101,6 +1108,7 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("entry-continue-onboarding").assertDoesNotExist()
         tap("discovery-open-settings")
         tap("discovery-settings-deeper")
+        compose.onNodeWithTag("discovery-settings-upgrade").assertDoesNotExist()
         tap("discovery-settings-filter-height", scroll = true)
         compose.onNodeWithTag("discovery-filter-sheet").assertExists()
     }

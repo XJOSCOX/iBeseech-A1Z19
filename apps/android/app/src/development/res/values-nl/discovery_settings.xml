@@ -13,4 +13,5 @@
     <string name="discovery_filter_unavailable">Niet beschikbaar</string>
     <string name="discovery_filter_weight">Gewicht</string>
     <string name="discovery_filter_available_with_tiers">Beschikbaar met %1$s</string>
+    <string name="discovery_filter_upgrade">Upgraden</string>
 </resources>
