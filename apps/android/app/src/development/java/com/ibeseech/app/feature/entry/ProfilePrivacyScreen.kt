@@ -284,6 +284,7 @@ internal fun ProfilePrivacyScreen(
                         FoundationDivider()
                         PrivacySwitch(
                             label = stringResource(privacyFieldLabels.getValue(field)),
+                            detail = if (field == "online") stringResource(R.string.profile_privacy_online_detail) else null,
                             checked = field in snapshot.shown,
                             enabled = !editor.busy,
                         ) { checked ->

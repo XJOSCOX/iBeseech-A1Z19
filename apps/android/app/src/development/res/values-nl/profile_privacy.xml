@@ -22,6 +22,7 @@
     <string name="profile_privacy_matches_detail">Alleen je wederzijdse matches kunnen je profiel zien.</string>
     <string name="profile_privacy_event_detail">Alleen bevoegde deelnemers aan hetzelfde evenement kunnen je profiel zien.</string>
     <string name="profile_privacy_verified_detail">Je instellingen sluiten ook niet-geverifieerde leden uit.</string>
+    <string name="profile_privacy_online_detail">Toon je onlinestatus aan leden die je profiel kunnen zien.</string>
     <string name="profile_privacy_paused_detail">Je profiel is verborgen zolang het gepauzeerd is.</string>
     <string name="profile_privacy_approximate_distance">Geschatte afstand</string>
     <string name="dating_location_precise_explanation">Kies je precieze of geschatte locatie terwijl de app open is. Je exacte locatie blijft privé en je gekozen stad wordt apart opgeslagen.</string>

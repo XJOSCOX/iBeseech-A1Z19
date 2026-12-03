@@ -22,6 +22,7 @@
     <string name="profile_privacy_matches_detail">Se sèlman moun ki matche ak ou tou ki ka wè pwofil ou.</string>
     <string name="profile_privacy_event_detail">Se sèlman patisipan ki kalifye nan menm evènman an ki ka wè pwofil ou.</string>
     <string name="profile_privacy_verified_detail">Règ ou yo eskli manm ki pa verifye tou.</string>
+    <string name="profile_privacy_online_detail">Montre estati ou sou entènèt bay manm ki ka wè pwofil ou.</string>
     <string name="profile_privacy_paused_detail">Pwofil ou kache pandan li an poz.</string>
     <string name="profile_privacy_approximate_distance">Distans apwoksimatif</string>
     <string name="dating_location_precise_explanation">Chwazi kote egzak oswa apwoksimatif pandan aplikasyon an louvri. Kote egzak ou rete prive, epi vil ou chwazi a rete separe.</string>
