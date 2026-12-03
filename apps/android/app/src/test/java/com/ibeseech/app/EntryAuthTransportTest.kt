@@ -182,6 +182,38 @@ class EntryAuthTransportTest {
         }
 
     @Test
+    fun queuedLocationProofCannotWriteCoordinatesAfterPermissionChanges() =
+        runBlocking {
+            val allowed =
+                java.util.concurrent.atomic
+                    .AtomicBoolean(true)
+            val client =
+                OkHttpClient
+                    .Builder()
+                    .addInterceptor { chain ->
+                        val sink = Buffer()
+                        allowed.set(false)
+                        try {
+                            requireNotNull(chain.request().body).writeTo(sink)
+                            throw AssertionError("A queued location proof wrote after permission changed")
+                        } catch (error: java.io.IOException) {
+                            assertEquals(0L, sink.size)
+                            throw error
+                        }
+                    }.build()
+            val api = HttpEntryAuthApi(origin, client)
+            val proof =
+                LocationCommand(
+                    "submit",
+                    "fixture-op",
+                    buildJsonObject { put("latitudeE5", 3_000_000) },
+                    allowed::get,
+                )
+            val failure = runCatching { api.location("synthetic-access", proof) }.exceptionOrNull()
+            assertTrue(failure is kotlinx.coroutines.CancellationException)
+        }
+
+    @Test
     fun interruptingLocationTransportCancelsItsHttpCall() =
         runBlocking {
             MockWebServer().use { server ->

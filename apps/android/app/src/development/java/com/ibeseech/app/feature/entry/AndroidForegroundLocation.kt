@@ -1,5 +1,6 @@
 package com.ibeseech.app.feature.entry
 
+import android.app.AppOpsManager
 import android.content.Context
 import android.location.Location
 import android.location.LocationManager
@@ -32,9 +33,10 @@ internal class ForegroundFix(
         challenge: String,
         precision: LocationPermission,
         elapsedNow: Long,
+        notBefore: Long = 0,
     ): JsonObject? {
         val age = elapsedNow - elapsedMillis
-        if (age !in 0..89_999 || !accuracy.isFinite() || accuracy !in 0f..20_000_000f) return null
+        if (elapsedMillis < notBefore || age !in 0..89_999 || !accuracy.isFinite() || accuracy !in 0f..20_000_000f) return null
         val precise = precision == LocationPermission.Precise
         if (precise && accuracy > 100f) return null
         val quantized = datingLocationCell(latitude, longitude, 0, challenge, precise) ?: return null
@@ -63,12 +65,40 @@ internal class AndroidForegroundLocation(
 ) : ForegroundLocationDevice {
     private val context = context.applicationContext
     private val manager get() = context.getSystemService(LocationManager::class.java)
+    private val appOps = context.getSystemService(AppOpsManager::class.java)
 
     override fun permission(): LocationPermission =
         when {
-            hasPreciseDatingLocationPermission(context) -> LocationPermission.Precise
-            hasDatingLocationPermission(context) -> LocationPermission.Approximate
-            else -> LocationPermission.None
+            hasPreciseDatingLocationPermission(context) && operationAllowed(AppOpsManager.OPSTR_FINE_LOCATION) -> {
+                LocationPermission.Precise
+            }
+
+            hasDatingLocationPermission(context) && operationAllowed(AppOpsManager.OPSTR_COARSE_LOCATION) -> {
+                LocationPermission.Approximate
+            }
+
+            else -> {
+                LocationPermission.None
+            }
+        }
+
+    private fun operationAllowed(operation: String): Boolean {
+        val mode = appOps?.checkOpNoThrow(operation, android.os.Process.myUid(), context.packageName)
+        return mode != AppOpsManager.MODE_IGNORED && mode != AppOpsManager.MODE_ERRORED
+    }
+
+    override fun permissionChanges() =
+        callbackFlow {
+            val listener = AppOpsManager.OnOpChangedListener { _, _ -> trySend(Unit) }
+            try {
+                appOps?.startWatchingMode(AppOpsManager.OPSTR_FINE_LOCATION, context.packageName, listener)
+                appOps?.startWatchingMode(AppOpsManager.OPSTR_COARSE_LOCATION, context.packageName, listener)
+                trySend(Unit)
+                awaitClose { appOps?.stopWatchingMode(listener) }
+            } catch (_: SecurityException) {
+                appOps?.stopWatchingMode(listener)
+                close()
+            }
         }
 
     private fun providers(service: LocationManager) =

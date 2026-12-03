@@ -461,3 +461,5 @@ The targeted D092 review of `bf06c005f9d77b4291023a1d0a5427056be89124` identifie
 D300 records targeted independent source acceptance of both T003 corrections and closes the task at `7fcb3b8bfeca474196371b7922b9440fa9d90d22`. T001 remains In Progress for T006. [Completed evidence](Tasks/Completed/P8.2-T003.md).
 
 P8.2-T004 implements shared Android Location Management across onboarding, Review, account settings and Discovery. Local JVM, emulator, API and disposable PostgreSQL tests passed, along with Android lint and APK builds. T004 is Awaiting Review. T001 remains In Progress for T006, and T005 remains Planned. Hosted Development was untouched. [Android scope and evidence](Tasks/In%20Progress/P8.2-T004.md).
+
+The P8.2-T004 targeted D092 follow-up corrects challenge timing, bounded acquisition recovery and permission cancellation through HTTP proof submission. Local Android, API and disposable database regressions passed and the Development APK was rebuilt. T004 remains Awaiting Review. [Corrective evidence](Tasks/In%20Progress/P8.2-T004.md#d092-targeted-source-review-corrections).

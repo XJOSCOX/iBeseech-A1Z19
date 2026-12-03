@@ -18,8 +18,10 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okio.BufferedSink
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.time.Instant
@@ -256,6 +258,22 @@ internal interface EntryAuthApi {
     )
 }
 
+private class PermissionBoundLocationBody(
+    private val body: RequestBody,
+    private val stillAuthorized: () -> Boolean,
+) : RequestBody() {
+    override fun contentType() = body.contentType()
+
+    override fun contentLength() = body.contentLength()
+
+    override fun isOneShot() = true
+
+    override fun writeTo(sink: BufferedSink) {
+        if (!stillAuthorized()) throw IOException("Location permission changed")
+        body.writeTo(sink)
+    }
+}
+
 internal class HttpEntryAuthApi(
     private val origin: HttpUrl,
     client: OkHttpClient = HealthHttpClient.builder(origin).build(),
@@ -339,18 +357,33 @@ internal class HttpEntryAuthApi(
         command: LocationCommand?,
     ): LocationResult =
         suspendCancellableCoroutine { continuation ->
+            command?.requireAuthorization()
             val path = "member/location"
             val progress = RequestProgress()
             val request = authRequest(path, command?.let { json.encodeToString(it) }, access, null, false, true, progress)
-            val call = client.newCall(request)
+            val proofPermission = command?.stillAuthorized
+            val body = request.body
+            val guardedRequest =
+                if (body != null && proofPermission != null) {
+                    request.newBuilder().post(PermissionBoundLocationBody(body, proofPermission)).build()
+                } else {
+                    request
+                }
+            val call = client.newCall(guardedRequest)
             continuation.invokeOnCancellation { call.cancel() }
+            if (!continuation.isActive) return@suspendCancellableCoroutine
+            command?.requireAuthorization()
             call.enqueue(
                 object : Callback {
                     override fun onFailure(
                         call: Call,
                         e: IOException,
                     ) {
-                        if (continuation.isActive) continuation.resumeWithException(transportFailure(e, progress))
+                        if (proofPermission?.invoke() == false) {
+                            continuation.cancel()
+                        } else if (continuation.isActive) {
+                            continuation.resumeWithException(transportFailure(e, progress))
+                        }
                     }
 
                     override fun onResponse(
