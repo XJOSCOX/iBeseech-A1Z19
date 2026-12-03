@@ -65,7 +65,11 @@ private val privacyFieldLabels =
             "approximateDistance" to R.string.profile_privacy_approximate_distance,
         )
 
-private val activityVisibilityFields = listOf("online", "recentlyActive")
+private val activityVisibilityDetails =
+    mapOf(
+        "online" to R.string.profile_privacy_online_detail,
+        "recentlyActive" to R.string.profile_privacy_recently_active_detail,
+    )
 
 private val privacyPreviewFieldOrder =
     listOf("firstName", "height", "languages", "occupation", "educationLevel", "school", "relationshipIntentions", "interests", "biography")
@@ -279,12 +283,12 @@ internal fun ProfilePrivacyScreen(
                     ) { checked ->
                         scope.launch { editor.change { it.copy(verifiedOnly = checked) } }
                     }
-                    for (field in activityVisibilityFields) {
+                    for ((field, detail) in activityVisibilityDetails) {
                         if (field !in snapshot.optionalFields) continue
                         FoundationDivider()
                         PrivacySwitch(
                             label = stringResource(privacyFieldLabels.getValue(field)),
-                            detail = if (field == "online") stringResource(R.string.profile_privacy_online_detail) else null,
+                            detail = stringResource(detail),
                             checked = field in snapshot.shown,
                             enabled = !editor.busy,
                         ) { checked ->
@@ -308,7 +312,7 @@ internal fun ProfilePrivacyScreen(
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
                         for (field in snapshot.optionalFields) {
-                            if (field in activityVisibilityFields || isOnboardingPromptField(field)) continue
+                            if (field in activityVisibilityDetails || isOnboardingPromptField(field)) continue
                             val label = privacyFieldLabels[field] ?: continue
                             FilterChip(
                                 selected = field in snapshot.shown,
