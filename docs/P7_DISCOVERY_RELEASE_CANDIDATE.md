@@ -119,3 +119,36 @@ No P8 durable interactions, P12 verification implementation, or Production activ
 5. For application rollback, use the existing reviewed manual deployment process and rehearse Build 10 with the additive schema before rollout. Restore policy values through Discovery Management history. Any database restore requires separate authorization and recovery planning.
 
 The candidate is pending independent review, hosted preflight, rollout authorization and physical acceptance. P7 remains In Progress.
+
+## D270 Build 11 independent review and Development preflight
+
+### Owner-supplied independent D092 outcome
+
+The independent reviewer compared actual GitHub source for Backend Version 1, Build 11 candidate `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c` against Build 10. The reviewed scope covered migration 42 and public photo verification, migration 43 and new-profile sharing defaults, migration 44 and authenticated session-specific presence, activity privacy and configurable thresholds, Android's foreground heartbeat lifecycle, database privileges and server-authoritative activity timestamps.
+
+The reviewer found no blocking defect within the inspected presence implementation and **conditionally accepted the exact candidate within the targeted source scope**. The reviewer required confirmation that migration 43 matches the owner's approved privacy decisions and that Development photo evidence cannot confer a public verification badge. The owner authorized this preflight. Hosted migration execution and Render deployment require separate authorization.
+
+This was a targeted source review. An exhaustive security or privacy audit, independent test execution and independent recomputation of migration or APK checksums were outside scope. The checks below are Codex preflight evidence. Hosted preservation, compatibility and runtime behavior were subject to preflight verification. Physical Build 11 Android acceptance is pending. Existing uncommitted owner UI work was outside the reviewed candidate.
+
+### Exact artifacts and hosted baseline
+
+- Both API origins returned HTTP 200 for version, readiness and member authentication availability and reported Version 1, Build 10 at `3b9f6688bed0885e10cf2f276028a9cb6fadd174`. A repeatable-read, read-only snapshot through the dedicated TLS-verified migration connection matched all 41 ledger entries against the exact bytes in both Git revisions. Each existing migration was finished in one step, with zero failed or rolled-back rows. The pending suffix is exactly migrations 42–44.
+- Recomputed the three pending SHA-256 checksums from the candidate's exact Git artifacts and matched the [Build 11 manifest](#build-11-presence-candidate-under-d269). Recomputed the retained APK checksum as `8077fbcc9a81f245abd7fbfcad3a448495c2112f7b10df68d7aa2e694779eadb`.
+- Migration 43's 20-field default set matches the approved D267 detailed contract. The new-profile trigger applies to inserts. Existing rows and implicit defaults are preserved. Religion, children and family plans, relationship structure, cannabis, Online and Recently active stay opt-in. The disposable fixture independently checked the new profile's visibility and existing records.
+- Migration 42 and the replacement projection in migration 44 require current, unrevoked P12 evidence for a public badge. The local regression proved Development photo evidence remains sufficient for the approved Development eligibility workflow without a public badge, and checked genuine evidence and revocation.
+
+### Encrypted backup and rehearsal
+
+- Snapshot cutoff was 18:52:34 CST on 2026-12-02. The app-schema archive was exported from that snapshot and encrypted using Windows CurrentUser DPAPI. The ignored local backup is `.tmp/p7/ibeseech-development-build11-preflight-20261203T005234220Z.dump.dpapi`, 13,058,294 bytes, ciphertext SHA-256 `f879dc75f446b05bebd51c97424cf307aae296e492ebfb6c68bf658dc8c2eab8`. Encryption round trip, archive scope, transactional restore in network-isolated PostgreSQL 17, restored ledger and aggregate counts all matched. The archive excludes provider schemas, storage object bytes and unlogged location data.
+- Applied the three exact candidate SQL artifacts in sequence to the restored database as `ibeseech_migrator`. All 28 protected table fingerprints matched both the original restore and the rehearsed schema, including saved privacy, answers, media metadata, credentials, sessions and configuration. Both admitted accounts remained active and onboarding-complete. The snapshot includes two profiles and drafts, 15 media records with 12 processed photos, 18 member sessions and one staff account. Onboarding remained revision 4. Discovery remained revision 1 with 27 filters.
+- The member role retained the approved API entry points without direct presence table access. Staff runtime remained limited to the signed dispatcher. The isolated signed staff operation succeeded. Migration 44 created no activity backfill.
+- The first canonical HTTP probe timed out and the first database attempt lacked the extra CA in that process. Retrying with the existing approved Supabase CA verified both origins and the database. The private runtime profile still matches the Render profile, with `LIMIT_USER=2` and the Build 10 approval SHA. No new environment variable or template change is needed. The private approval SHA remains unchanged during preflight.
+
+### Compatibility and activity validation
+
+- In a second network-isolated restore, the exact Build 10 member owner and Discovery capability methods were exercised before and after migrations 42–44 with two synthetic sessions for the restored accounts. Draft, legacy and extended privacy, dating preferences, completion and Discovery capabilities matched after normalization of the expected new presence policy and derived review token. This verified the existing Android API contracts. No physical Android device was connected to the restored database. The restored activity check verified that stopping one of two authenticated sessions leaves the member Online, that revoking the other denies its heartbeat, and that the exact 120-second and 30-minute boundaries expire as specified.
+- Rebuilt the instrumentation package from the staged candidate source and installed the independently rehashed Build 11 APK on the local emulator. The synthetic lifecycle and privacy regression passed, including background stop, foreground resume, signed-in presence and independent opt-ins.
+
+`node --test database/tests/discovery-foundation.test.mjs` passed during this preflight. It exercised unauthorized presence requests, multiple sessions, heartbeat and recent expiry, independent opt-ins, Gold filtering, legacy privacy writes, and verification badge eligibility. The 39 passing candidate Founder browser checks include rejection of invalid timing combinations, draft save, publication and rollback. Routine automated reads and token refresh do not write member presence.
+
+Preflight required no hosted database mutations or Render deployment. Preserve the local owner edits and recheck the hosted ledger, backup freshness and exact runtime SHA when the owner separately authorizes any hosted work. P7 remains In Progress. P8 has not started.
