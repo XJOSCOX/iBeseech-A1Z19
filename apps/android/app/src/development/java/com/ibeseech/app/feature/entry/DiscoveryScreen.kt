@@ -1063,18 +1063,14 @@ private fun DiscoveryProfileCard(
             fields.distinct().forEach { field ->
                 when (field) {
                     "nameAge" -> {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                            verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                        ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
+                            person.activityLabel?.let { label ->
+                                DiscoveryActivityBadge(label, onPortrait = false)
+                            }
                             Text(
                                 "${person.firstName}, ${person.age}",
-                                Modifier.align(Alignment.CenterVertically),
                                 style = MaterialTheme.typography.headlineMedium,
                             )
-                            person.activityLabel?.let { label ->
-                                DiscoveryActivityBadge(label, onPortrait = false, modifier = Modifier.align(Alignment.CenterVertically))
-                            }
                         }
                     }
 

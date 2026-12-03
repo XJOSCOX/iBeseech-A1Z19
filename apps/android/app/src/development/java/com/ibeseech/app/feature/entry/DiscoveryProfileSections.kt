@@ -196,10 +196,8 @@ internal val DiscoveryProfile.activityLabel: Int?
 internal fun DiscoveryActivityBadge(
     label: Int,
     onPortrait: Boolean,
-    modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
         shape = CircleShape,
         color = if (onPortrait) DiscoveryStyle.portraitControl else MaterialTheme.colorScheme.surfaceContainer,
         contentColor = if (onPortrait) DiscoveryStyle.activeOnPortrait else LocalFeedbackColors.current.success,

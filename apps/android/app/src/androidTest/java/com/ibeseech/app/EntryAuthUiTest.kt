@@ -718,7 +718,9 @@ class EntryAuthUiTest {
         assertEquals(1, discoveryFeedReads.get())
         compose.onNodeWithText("Photo unverified").assertExists()
         compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
-        compose.onNode(hasText("Online") and hasAnyAncestor(hasTestTag("discovery-portrait"))).assertExists()
+        val onlineBadge = compose.onNode(hasText("Online") and hasAnyAncestor(hasTestTag("discovery-portrait")))
+        val portraitName = compose.onNodeWithText("Sam, 29")
+        assertTrue(onlineBadge.fetchSemanticsNode().boundsInRoot.bottom <= portraitName.fetchSemanticsNode().boundsInRoot.top)
         compose.waitUntil(10_000) { presenceStarts.get() > 0 }
         compose.onNodeWithContentDescription("Dating location").assertExists()
         compose.onNodeWithText("Pflugerville, TX").assertExists()
@@ -950,6 +952,10 @@ class EntryAuthUiTest {
         }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
         compose.onNodeWithText("Sam, 29").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Online").fetchSemanticsNodes().isNotEmpty() }
+        val detailBadge = compose.onNodeWithText("Online").fetchSemanticsNode().boundsInRoot
+        val detailName = compose.onNodeWithText("Sam, 29").fetchSemanticsNode().boundsInRoot
+        assertTrue(detailBadge.bottom <= detailName.top)
         tap("discovery-detail-photo", scroll = true)
         compose.onNodeWithTag("discovery-photo-viewer").assertExists()
         pressBack()
@@ -1104,9 +1110,13 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Profile privacy").performScrollTo().performClick()
         val onlineToggle = compose.onNodeWithText("Online")
         val recentlyActiveToggle = compose.onNodeWithText("Recently active")
-        onlineToggle.performScrollTo().assertIsNotSelected().performClick()
-        onlineToggle.assertIsSelected()
-        recentlyActiveToggle.performScrollTo().assertIsNotSelected()
+        onlineToggle.performScrollTo().assertIsOff().performClick()
+        onlineToggle.assertIsOn()
+        recentlyActiveToggle.performScrollTo().assertIsOff().performClick()
+        recentlyActiveToggle.assertIsOn()
+        onlineToggle.performScrollTo().assertIsOn().performClick()
+        onlineToggle.assertIsOff()
+        recentlyActiveToggle.assertIsOn()
         val intentionsToggle = compose.onNodeWithText("Relationship intentions")
         intentionsToggle.performScrollTo().assertIsNotSelected().performClick()
         intentionsToggle.assertIsSelected()

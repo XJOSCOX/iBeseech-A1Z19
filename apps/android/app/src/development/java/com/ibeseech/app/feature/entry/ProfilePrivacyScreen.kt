@@ -65,6 +65,8 @@ private val privacyFieldLabels =
             "approximateDistance" to R.string.profile_privacy_approximate_distance,
         )
 
+private val activityVisibilityFields = listOf("online", "recentlyActive")
+
 private val privacyPreviewFieldOrder =
     listOf("firstName", "height", "languages", "occupation", "educationLevel", "school", "relationshipIntentions", "interests", "biography")
 
@@ -269,21 +271,26 @@ internal fun ProfilePrivacyScreen(
                     }
                 }
                 PrivacyCard {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = DesignTokens.touchTarget)
-                            .toggleable(snapshot.verifiedOnly, !editor.busy, Role.Switch) { checked ->
-                                scope.launch { editor.change { it.copy(verifiedOnly = checked) } }
-                            },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-                    ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact / 2)) {
-                            Text(stringResource(R.string.profile_privacy_verified), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(R.string.profile_privacy_verified_detail), style = MaterialTheme.typography.bodyMedium)
+                    PrivacySwitch(
+                        label = stringResource(R.string.profile_privacy_verified),
+                        detail = stringResource(R.string.profile_privacy_verified_detail),
+                        checked = snapshot.verifiedOnly,
+                        enabled = !editor.busy,
+                    ) { checked ->
+                        scope.launch { editor.change { it.copy(verifiedOnly = checked) } }
+                    }
+                    for (field in activityVisibilityFields) {
+                        if (field !in snapshot.optionalFields) continue
+                        FoundationDivider()
+                        PrivacySwitch(
+                            label = stringResource(privacyFieldLabels.getValue(field)),
+                            checked = field in snapshot.shown,
+                            enabled = !editor.busy,
+                        ) { checked ->
+                            scope.launch {
+                                editor.change { it.copy(shown = if (checked) it.shown + field else it.shown - field) }
+                            }
                         }
-                        Switch(snapshot.verifiedOnly, onCheckedChange = null, enabled = !editor.busy)
                     }
                     if (snapshot.paused) Text(stringResource(R.string.profile_privacy_paused_detail))
                     FoundationTextButton(
@@ -299,7 +306,8 @@ internal fun ProfilePrivacyScreen(
                         style = MaterialTheme.typography.titleSmall,
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
-                        for (field in snapshot.optionalFields.filterNot(::isOnboardingPromptField)) {
+                        for (field in snapshot.optionalFields) {
+                            if (field in activityVisibilityFields || isOnboardingPromptField(field)) continue
                             val label = privacyFieldLabels[field] ?: continue
                             FilterChip(
                                 selected = field in snapshot.shown,
@@ -334,6 +342,30 @@ internal fun ProfilePrivacyScreen(
             Text(stringResource(message), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             FoundationTextButton(stringResource(R.string.auth_retry), { scope.launch { editor.reconcile() } }, enabled = !editor.busy)
         }
+    }
+}
+
+@Composable
+private fun PrivacySwitch(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean,
+    detail: String? = null,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = DesignTokens.touchTarget)
+            .toggleable(checked, enabled, Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignTokens.compact / 2)) {
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        }
+        Switch(checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
