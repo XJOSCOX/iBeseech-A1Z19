@@ -69,8 +69,10 @@ D182 authorized T006 candidate preparation. Under D183 the owner approved, manua
 
 ## P8.1 Development database transition
 
-On December 2, 2026, D288 recorded both devices passing the Build 12 APK compatibility checks with Build 11 live. The dedicated migration role applied exact migrations 45–47. All 47 checksums and protected data preservation passed postflight. Build 11 at `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c` remains live on both origins with the two-member cap. The reviewed Build 12 SHA is `21c68a96ef3bf13e053db786a2dfae73f34e7049`. Manual cutover requires separate authorization. [T006 execution evidence and Render steps](Tasks/In%20Progress/P8.1-T006.md#d288-owner-device-checks-and-database-execution)
+On December 2, 2026, D288 recorded both devices passing the Build 12 APK compatibility checks with Build 11 live. The dedicated migration role applied exact migrations 45–47. All 47 checksums and protected data preservation passed postflight. Build 11 at `81ffe8ab2ab0b58cd7e8492bcf7fb7bf5e4a320c` remains live on both origins with the two-member cap. The reviewed Build 12 SHA is `21c68a96ef3bf13e053db786a2dfae73f34e7049`. Manual cutover requires separate authorization. [T006 execution evidence and Render steps](Tasks/Completed/P8.1-T006.md#d288-owner-device-checks-and-database-execution)
 
 ### D289 Build 12 cutover
 
-The owner manually deployed `21c68a96ef3bf13e053db786a2dfae73f34e7049`. Both origins reported Version 1, Build 12 at that SHA and passed readiness and authentication availability. All 47 checksums, protected data, signed Founder access and the two-member capacity were verified. Android acceptance remains pending. [Hosted verification and checklist](Tasks/In%20Progress/P8.1-T006.md#d289-hosted-build-12-cutover-verification)
+The owner manually deployed `21c68a96ef3bf13e053db786a2dfae73f34e7049`. Both origins reported Version 1, Build 12 at that SHA and passed readiness and authentication availability. All 47 checksums, protected data, signed Founder access and the two-member capacity were verified. Android acceptance remains pending. [Hosted verification and checklist](Tasks/Completed/P8.1-T006.md#d289-hosted-build-12-cutover-verification)
+
+D291 records final owner acceptance of Build 12 on both physical Android devices, including ordinary reciprocal Level 0 Discovery after both Development photo revocations. P8.1 is Completed for Development. [Final acceptance](Tasks/Completed/P8.1-T006.md#d291-final-owner-acceptance-and-closure)
