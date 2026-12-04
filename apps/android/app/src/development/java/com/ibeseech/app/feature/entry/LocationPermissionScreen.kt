@@ -2,6 +2,7 @@ package com.ibeseech.app.feature.entry
 
 import android.os.Build
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,12 +20,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -247,42 +246,74 @@ private fun LocationPrivacyNotice(
     onClose: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        modifier = Modifier.testTag("location-privacy-notice"),
-        title = { Text(stringResource(R.string.location_permission_explanation)) },
-        text = {
+    val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
+    val requiresPermission = notice == LocationNotice.Permission
+
+    Dialog(onDismissRequest = onClose) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().testTag("location-privacy-notice"),
+            shape = DesignTokens.shapes.large,
+            color = colors.surface,
+            contentColor = colors.onSurface,
+            border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
+        ) {
             Column(
-                Modifier.verticalScroll(rememberScrollState()),
+                Modifier.padding(DesignTokens.inset),
                 verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
             ) {
-                Text(
-                    stringResource(
-                        if (explainsPrecision) {
-                            R.string.location_permission_disclosure_precision
-                        } else {
-                            R.string.location_permission_disclosure
-                        },
-                    ),
-                )
-                Text(
-                    stringResource(
-                        if (explainsPrecision) R.string.location_permission_precision_details else R.string.location_permission_details,
-                    ),
-                )
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
+                ) {
+                    LocationGlyph(R.drawable.discovery_attribute_location)
+                    Text(
+                        stringResource(R.string.location_permission_explanation),
+                        Modifier.semantics { heading() },
+                        style = typography.headlineSmall,
+                    )
+                    Text(
+                        stringResource(
+                            if (explainsPrecision) {
+                                R.string.location_permission_disclosure_precision
+                            } else {
+                                R.string.location_permission_disclosure
+                            },
+                        ),
+                        style = typography.bodyLarge,
+                    )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = DesignTokens.shapes.medium,
+                        color = colors.surfaceContainerHigh,
+                        contentColor = colors.onSurfaceVariant,
+                    ) {
+                        Text(
+                            stringResource(
+                                if (explainsPrecision) {
+                                    R.string.location_permission_precision_details
+                                } else {
+                                    R.string.location_permission_details
+                                },
+                            ),
+                            modifier = Modifier.padding(DesignTokens.gap),
+                            style = typography.bodyMedium,
+                        )
+                    }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    PrimaryButton(
+                        stringResource(if (requiresPermission) action else R.string.discovery_done),
+                        onConfirm,
+                        Modifier.fillMaxWidth().testTag("location-privacy-confirm"),
+                    )
+                    if (requiresPermission) {
+                        FoundationTextButton(stringResource(R.string.discovery_cancel), onClose)
+                    }
+                }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag("location-privacy-confirm")) {
-                Text(stringResource(if (notice == LocationNotice.Permission) action else R.string.discovery_done))
-            }
-        },
-        dismissButton = {
-            if (notice == LocationNotice.Permission) {
-                TextButton(onClick = onClose) { Text(stringResource(R.string.discovery_cancel)) }
-            }
-        },
-    )
+        }
+    }
 }
 
 @Composable

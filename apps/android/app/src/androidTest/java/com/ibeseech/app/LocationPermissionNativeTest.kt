@@ -57,7 +57,7 @@ class LocationPermissionNativeTest {
         val disclosure = compose.onNodeWithText(context.getString(R.string.location_permission_disclosure))
         disclosure.assertDoesNotExist()
         compose.onNodeWithTag("location-privacy-help").performClick()
-        disclosure.assertIsDisplayed()
+        disclosure.performScrollTo().assertIsDisplayed()
         assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
         compose.onNodeWithTag("location-privacy-confirm").performClick()
         disclosure.assertDoesNotExist()
