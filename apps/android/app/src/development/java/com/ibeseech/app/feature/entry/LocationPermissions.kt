@@ -49,6 +49,7 @@ internal class LocationPermissionActions(
     val requestFromAccessPage: () -> Unit,
     val openSettings: () -> Unit,
     val settingsRequired: Boolean,
+    val accessRequestReady: Boolean,
 )
 
 @Composable
@@ -156,7 +157,7 @@ internal fun rememberLocationPermissionActions(
         requestFromAccessPage = {
             if (action == LocationPermissionAction.Settings) {
                 settings()
-            } else {
+            } else if (coordinator?.hasCheckedServer == true) {
                 launch(includePrecision = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
             }
         },
@@ -170,5 +171,6 @@ internal fun rememberLocationPermissionActions(
         },
         openSettings = settings,
         settingsRequired = action == LocationPermissionAction.Settings,
+        accessRequestReady = action == LocationPermissionAction.Settings || coordinator?.hasCheckedServer == true,
     )
 }

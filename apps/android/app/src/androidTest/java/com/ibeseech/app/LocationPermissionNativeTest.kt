@@ -5,6 +5,9 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -33,10 +36,12 @@ import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
 import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
 import com.ibeseech.app.feature.entry.rememberLocationPermissionActions
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.Instant
@@ -94,7 +99,29 @@ class LocationPermissionNativeTest {
         compose.onNodeWithTag("member-navigation").assertIsDisplayed()
     }
 
-    private fun showRestoredMember() {
+    @Test
+    fun returningMemberWaitsForLocationProtocolThenOffersBothScopes() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        assertFalse(hasDatingLocationPermission(context))
+        val response = CompletableDeferred<LocationResult>()
+        showRestoredMember { response.await() }
+
+        val allow = compose.onNodeWithTag("discovery-location-enable")
+        allow.performScrollTo().assertIsNotEnabled()
+        assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
+        response.complete(LocationResult("ok", observationProtocol = 3))
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag("discovery-location-enable") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        allow.performClick()
+        tapNative("precision_radio_fine", "Precise")
+        assertNotNull(findNative("precision_radio_coarse", "Approximate"))
+        tapNative("permission_allow_foreground_only_button", "Allow only while using the app", "While using the app")
+        compose.waitUntil(5_000) { hasPreciseDatingLocationPermission(context) }
+    }
+
+    private fun showRestoredMember(readLocation: suspend () -> LocationResult = { LocationResult("ok") }) {
         val expires = Instant.now().plusSeconds(1_200).toString()
         val credentials = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expires, expires)
         val member = UUID.randomUUID().toString()
@@ -114,7 +141,7 @@ class LocationPermissionNativeTest {
                 override suspend fun location(
                     access: String,
                     command: LocationCommand?,
-                ) = LocationResult("ok")
+                ) = readLocation()
             }
         val sessions = EntrySessions(api, storage)
         compose.setContent {

@@ -193,6 +193,7 @@ internal fun LocationAccessGate(
             stringResource(action),
             actions.requestFromAccessPage,
             Modifier.fillMaxWidth().testTag("discovery-location-enable"),
+            enabled = actions.accessRequestReady,
         )
     }
 
