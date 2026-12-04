@@ -1,0 +1,101 @@
+{
+  "environment": "Windows, Nest/Fastify inject, local deterministic database connector, outbound TCP denied",
+  "retentionFailure": {
+    "rejectedFirstCall": true,
+    "retriedNextTick": true,
+    "stoppedOnShutdown": true,
+    "typedFailureSignal": false
+  },
+  "mediaShutdown": {
+    "cleanupStarted": true,
+    "shutdownReturnedDuringDeletion": true
+  },
+  "samples": [
+    {
+      "startupMs": 153.236,
+      "firstReadinessMs": 10.240799999999922,
+      "cachedReadinessBurstMs": 0.8580000000000609,
+      "databaseCalls": 1,
+      "responseBytes": 18,
+      "cpuMicroseconds": {
+        "user": 62000,
+        "system": 125000
+      },
+      "rssDeltaBytes": 15867904,
+      "unsignedOrUnavailableRouteStatuses": [
+        404,
+        404,
+        404
+      ]
+    },
+    {
+      "startupMs": 4.499599999999987,
+      "firstReadinessMs": 1.3724000000000842,
+      "cachedReadinessBurstMs": 0.5980999999999312,
+      "databaseCalls": 1,
+      "responseBytes": 18,
+      "cpuMicroseconds": {
+        "user": 0,
+        "system": 0
+      },
+      "rssDeltaBytes": 487424,
+      "unsignedOrUnavailableRouteStatuses": [
+        404,
+        404,
+        404
+      ]
+    },
+    {
+      "startupMs": 3.7028999999999996,
+      "firstReadinessMs": 0.9028999999999314,
+      "cachedReadinessBurstMs": 0.30150000000003274,
+      "databaseCalls": 1,
+      "responseBytes": 18,
+      "cpuMicroseconds": {
+        "user": 0,
+        "system": 0
+      },
+      "rssDeltaBytes": -147456,
+      "unsignedOrUnavailableRouteStatuses": [
+        404,
+        404,
+        404
+      ]
+    },
+    {
+      "startupMs": 3.9767000000000507,
+      "firstReadinessMs": 1.2445000000000164,
+      "cachedReadinessBurstMs": 0.35990000000003874,
+      "databaseCalls": 1,
+      "responseBytes": 18,
+      "cpuMicroseconds": {
+        "user": 31000,
+        "system": 0
+      },
+      "rssDeltaBytes": 3166208,
+      "unsignedOrUnavailableRouteStatuses": [
+        404,
+        404,
+        404
+      ]
+    },
+    {
+      "startupMs": 5.788599999999974,
+      "firstReadinessMs": 1.14650000000006,
+      "cachedReadinessBurstMs": 0.2999999999999545,
+      "databaseCalls": 1,
+      "responseBytes": 18,
+      "cpuMicroseconds": {
+        "user": 0,
+        "system": 0
+      },
+      "rssDeltaBytes": 3702784,
+      "unsignedOrUnavailableRouteStatuses": [
+        404,
+        404,
+        404
+      ]
+    }
+  ],
+  "outboundConnections": 0
+}

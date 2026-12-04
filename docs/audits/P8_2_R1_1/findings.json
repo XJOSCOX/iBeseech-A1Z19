@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "audit": "P8.2-R1.1",
+  "baseline": "7f5c94f70c6d559332747775fe3d2bfadf4fdb0e",
+  "findings": [
+    {
+      "id": "R11-001",
+      "severity": "Medium",
+      "classification": "confirmed defect",
+      "source": [
+        "apps/api/src/auth/onboarding-drafts.ts:384",
+        "database/migrations/20261203000400_foreground_location_refresh/migration.sql:764"
+      ],
+      "affected": "Device location retention reconciliation",
+      "requirement": "D317 and D186. Enforce protected precision expiry and operationally observable retention cleanup.",
+      "rootCause": "The minute worker converts all rejected cleanup promises to undefined with no typed failure signal.",
+      "evidence": "Local synthetic timer rejects the first database call, then retries successfully on the next tick. The implementation provides no logger or outcome on the failed path. See api-diagnostics.mjs and api-diagnostics.json.",
+      "actual": "A failed deletion or coarsening attempt is silent. Freshness and session checks still prevent use of expired fine evidence.",
+      "expected": "Failures produce a redacted, bounded operational signal and the next safe retry remains available.",
+      "impact": "A persistent worker or database fault can delay physical cleanup and conceal retention backlog.",
+      "correction": "Report fixed failure and recovery events with bounded emission. Keep idempotent, bounded cleanup and fail-closed evidence reads.",
+      "regression": [
+        "Transient and repeated database failures",
+        "shutdown during cleanup",
+        "no member identifiers, coordinates or driver text in diagnostics"
+      ],
+      "rollout": "Backend change and reviewed deployment. Existing migration history can remain intact."
+    },
+    {
+      "id": "R11-002",
+      "severity": "Medium",
+      "classification": "confirmed defect",
+      "source": [
+        "apps/api/src/media/profile-media.ts:130",
+        "apps/api/src/media/profile-media.ts:403",
+        "apps/api/src/media/s3-media-storage.ts:190"
+      ],
+      "affected": "Profile-media reconciliation during graceful shutdown",
+      "requirement": "D092 and engineering standards for graceful shutdown, idempotent cleanup and sensitive temporary media.",
+      "rootCause": "Shutdown clears the interval and awaits media processing only; cleanup is tracked by a Boolean rather than a joinable task.",
+      "evidence": "A local synthetic storage deletion is held pending. onApplicationShutdown resolves while deletion is in flight. See api-diagnostics.mjs.",
+      "actual": "Application shutdown can begin disposing dependencies before asynchronous cleanup finishes.",
+      "expected": "The cleanup finishes within the shutdown budget or is deliberately canceled with retryable state preserved.",
+      "impact": "Original or derivative deletion and its database acknowledgement can be separated until later reconciliation. No unauthorized media delivery was observed.",
+      "correction": "Include cleanup in existing shutdown coordination. Preserve safe retry and bound the overall drain.",
+      "regression": [
+        "Shutdown before delete completes",
+        "delete succeeds but acknowledgement fails",
+        "provider timeout and next reconciliation"
+      ],
+      "rollout": "Backend release only unless a reviewer identifies a required durable retry change."
+    },
+    {
+      "id": "R11-003",
+      "severity": "Medium",
+      "classification": "confirmed performance bottleneck",
+      "source": [
+        "database/migrations/20261202000800_protected_location_management/migration.sql:1205",
+        "database/migrations/20261202000800_protected_location_management/migration.sql:1260",
+        "database/migrations/20261203000200_approximate_foreground_location/migration.sql:457",
+        "database/migrations/20261203000400_foreground_location_refresh/migration.sql:575"
+      ],
+      "affected": "Discover and filtered Search first-page cost under dense eligible cohorts",
+      "requirement": "D221, D261 and P7's reciprocal eligibility, privacy, ranking and stable paging contract.",
+      "rootCause": "The list path constructs materialized eligibility/disclosure/filter sets and evaluates protected geospatial, evidence and ranking work across candidates before returning a bounded page.",
+      "evidence": "Controlled PostgreSQL EXPLAIN ANALYZE on 20 and 100 members, 2,500 synthetic city references and a fixed result size. Compare first-page versus single-detail plans and emitted bytes in performance.json.",
+      "actual": "More eligible members materially increase database time even with the same ten returned records. This increase was reproduced without Free-tier infrastructure.",
+      "expected": "Maintain eligibility and accounting while reducing avoidable per-candidate work and keeping it inside a measured statement budget.",
+      "impact": "Broad low-selectivity discovery can occupy the small member pool and increase timeout likelihood.",
+      "correction": "Use measured inner plans to deduplicate viewer-invariant work and evaluate existing coarse/indexable prefilters before expensive per-candidate operations. Preserve final live checks.",
+      "regression": [
+        "All nine origin combinations",
+        "privacy, own/other preference and cohort changes across pages",
+        "same ranking, cursor renewal and impression accounting",
+        "representative bounded performance"
+      ],
+      "rollout": "Likely additive SQL and review if approved. Keep broad performance and infrastructure sizing under P25."
+    },
+    {
+      "id": "R11-004",
+      "severity": "Medium",
+      "classification": "confirmed source gap with retention policy decision pending",
+      "source": [
+        "database/migrations/20261201001200_discovery_foundation/migration.sql:66",
+        "database/migrations/20261201001400_discovery_query/migration.sql:20",
+        "database/migrations/20261202000800_protected_location_management/migration.sql:1155",
+        "database/migrations/20261202000800_protected_location_management/migration.sql:1285"
+      ],
+      "affected": "Discovery query-budget and exposure record lifecycle",
+      "requirement": "Privacy Architecture data minimization and P15 retention, plus D221 operational sizing.",
+      "rootCause": "Reads bound exposure by a score window, but the implemented backend does not register an age-based cleanup for the persisted exposure and request budget rows.",
+      "evidence": "Effective table/index inventory, source scan of writes, cascades and scheduled workers, and documented deferred retention gate. No growth projection or approved retention period assumed.",
+      "actual": "Rows can persist while their accounts remain and immutable policy windows advance; snapshot and location expiry workers do not cover these tables.",
+      "expected": "A reviewed retention policy and bounded cleanup define when operational rows expire and how replay or audit exceptions behave.",
+      "impact": "Potential accumulation of activity data and indexes, with storage and latency implications. No measured hosted growth incident observed.",
+      "correction": "Choose/document retention and legally required exceptions in P15. Add bounded cleanup after explicit approval and keep score/query windows correct during transitions.",
+      "regression": [
+        "No deletion within active budget/score window",
+        "bounded concurrent cleanup",
+        "account deletion and restore rules"
+      ],
+      "rollout": "Requires policy approval before any additive migration or purge of existing records."
+    },
+    {
+      "id": "R11-005",
+      "severity": "Low",
+      "classification": "confirmed documentation conflict",
+      "source": [
+        "docs/MASTER_PRODUCT_SPECIFICATION.md:12",
+        "docs/DECISION_REGISTER.md:420",
+        "packages/configuration/src/registration.ts:1",
+        "docs/P8_2_OWNER_ACCEPTANCE_CHECKLIST.md:1"
+      ],
+      "affected": "Development registration operating instructions",
+      "requirement": "D066 hierarchy, D293 and D326.",
+      "rootCause": "The master authentication row still summarizes an earlier disabled Development registration posture after D293 and D326 authorized normal capped registration.",
+      "evidence": "Owner's D293 latest approved decision and D326 hosted evidence govern. Read-only Build 16 availability and capacity agree with the later decisions.",
+      "actual": "The master row reads as disabled while approved Development admission is enabled and limited to 20.",
+      "expected": "The master summary points explicitly to the later Development configuration and retains Production's separate gates.",
+      "impact": "Operators or reviewers could apply the superseded registration posture when planning tests.",
+      "correction": "Reconcile the master summary with D293 and D326, retaining the original historical decision references.",
+      "regression": [
+        "Documentation link and authority checks",
+        "do not edit runtime configuration"
+      ],
+      "rollout": "Documentation only."
+    },
+    {
+      "id": "R11-006",
+      "severity": "Medium",
+      "classification": "improvement opportunity",
+      "source": [
+        "apps/api/src/common/request-budget.ts:7",
+        "apps/api/src/auth/auth-request-limits.ts:110",
+        "database/src/configuration.ts:65",
+        "apps/api/src/auth/member-session-service.ts:258"
+      ],
+      "affected": "Horizontal runtime, pool and abuse-budget planning",
+      "requirement": "D186, D221, D261 and P25.",
+      "rootCause": "HTTP/auth acceptance budgets are local to one process, whereas durable admission, Discovery and location limits execute in PostgreSQL. Separate runtime pools and read/admission paths are sized for current Development.",
+      "evidence": "Source topology and isolated rate-limit/deadline tests. Scope does not establish multi-instance effective limits or connection-exhaustion behavior.",
+      "actual": "Restart or an additional runtime process begins with fresh in-process quotas. Pool size is two for the normal configured member or hosted staff pool.",
+      "expected": "State clearly which limits are infrastructure guards and which need a distributed or durable guarantee at representative deployment scale.",
+      "impact": "Potential global-limit and resource pressure at future scale. No current quota bypass or hosted pool exhaustion is asserted.",
+      "correction": "Measure deployment topology and verify cross-instance objectives before adding centralized throttles or resizing. Use existing durable primitives where a global guarantee is required.",
+      "regression": [
+        "Process restart and two independent runtime instances",
+        "deadline hierarchy and queue saturation",
+        "reservation and audit invariants"
+      ],
+      "rollout": "P25 or approved stabilization follow-up. No current infrastructure change."
+    },
+    {
+      "id": "R11-007",
+      "severity": "Low",
+      "classification": "improvement opportunity",
+      "source": [
+        "database/migrations/20261202000800_protected_location_management/migration.sql:1075",
+        "database/migrations/20261204000200_confirmed_private_home_city/migration.sql:12",
+        "apps/api/src/staff/staff-controller.ts:72"
+      ],
+      "affected": "Maintenance of protected SQL and transport contracts",
+      "requirement": "D092, D186, D261 and existing API compatibility commitments.",
+      "rootCause": "Evolved, large protected routines embed multiple purposes, compatibility projections and status contracts across successive additive migrations.",
+      "evidence": "Effective schema and source history, including supported legacy location actions and Build 16 compatibility. The audit did not establish a safe removal window for legacy callers.",
+      "actual": "Changes require broad parity reviews; historical SQL contains superseded definitions and legacy compatibility remains reachable.",
+      "expected": "Retain additive history and require exact contract evidence for future replacements. Retire a compatibility path only after supported client and rollback evidence.",
+      "impact": "Risk of accidental broadening or regression in future corrections. Historical definitions are not independent active implementations.",
+      "correction": "Keep corrections local and evidence-led. Add branch-level parity and exact rollout compatibility tests before touching coupled routines.",
+      "regression": [
+        "Supported old/new request shapes",
+        "permission and policy parity",
+        "fresh and migrated installations",
+        "application rollback without precision leak"
+      ],
+      "rollout": "No deletion of historical migrations. Compatibility retirement requires separate approval."
+    },
+    {
+      "id": "R11-008",
+      "severity": "Informational",
+      "classification": "intentionally deferred",
+      "source": [
+        "docs/GOOGLE_PLAY_COMPLIANCE_REGISTER.md:32",
+        "docs/PRIVACY_ARCHITECTURE.md:15",
+        "docs/DEVELOPMENT_ROADMAP.md:80",
+        "docs/P8_2_OWNER_ACCEPTANCE_CHECKLIST.md:3"
+      ],
+      "affected": "Production privacy, provider recovery/retention, Play distribution, full verification, membership billing and P25",
+      "requirement": "D308, D317, D326, D327 and existing phase prerequisites.",
+      "rootCause": "These policies and operations have separate authorization and production evidence requirements.",
+      "evidence": "Current accepted Development baseline and deferred gates. npm audit and local verification do not substitute for independent P25/P28 evidence.",
+      "actual": "Development implements approved foundations; Production retention/deletion evidence, provider-managed backup lifecycle and launch approvals remain open.",
+      "expected": "Maintain each deferred phase and require exact environment and signed artifact evidence before activation.",
+      "impact": "No Production readiness conclusion can be drawn from the Development audit.",
+      "correction": "Use the existing P12, P15, P19, P25 and P28 workflows. Obtain separate approval for real-service and real-data exercises.",
+      "regression": [
+        "Provider/processor deletion and restore reapplication",
+        "representative 100/1,000/10,000 benchmarks",
+        "current Play policy and signed manifest checks"
+      ],
+      "rollout": "No R1.1 change."
+    }
+  ]
+}

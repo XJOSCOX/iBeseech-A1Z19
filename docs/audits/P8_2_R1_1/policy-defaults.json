@@ -1,0 +1,943 @@
+{
+  "scope": "clean synthetic local policy defaults; no hosted settings or member data",
+  "location": {
+    "coldLaunch": true,
+    "defaultMode": "ask",
+    "travelMiles": 50,
+    "recoveryRetries": 2,
+    "travelDetection": true,
+    "recoverableRetry": true,
+    "membershipRefresh": {
+      "free": {
+        "manual": true,
+        "shared": true,
+        "automatic": true,
+        "unlimited": false,
+        "manualMinutes": 60,
+        "automaticMinutes": 60
+      },
+      "gold": {
+        "manual": true,
+        "shared": false,
+        "automatic": true,
+        "unlimited": true,
+        "manualMinutes": 60,
+        "automaticMinutes": 60
+      },
+      "platinum": {
+        "manual": true,
+        "shared": false,
+        "automatic": true,
+        "unlimited": true,
+        "manualMinutes": 60,
+        "automaticMinutes": 60
+      }
+    },
+    "acquisitionSeconds": 30,
+    "backgroundTracking": false,
+    "recentEvidenceMinutes": 30
+  },
+  "presence": {
+    "heartbeatSeconds": 60,
+    "onlineTimeoutSeconds": 120,
+    "recentlyActiveSeconds": 1800
+  },
+  "discovery": {
+    "paging": {
+      "maxSize": 20,
+      "defaultSize": 10
+    },
+    "status": "enabled",
+    "filters": [
+      {
+        "enabled": true,
+        "filterId": "age",
+        "valueType": "range",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "distance",
+        "valueType": "range",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "datingCategory",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "man",
+          "woman"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "relationshipIntentions",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "marriage",
+          "life_partner",
+          "long_term",
+          "short_term",
+          "casual",
+          "friendship",
+          "exploring",
+          "undecided"
+        ],
+        "selectionLimit": 10
+      },
+      {
+        "enabled": true,
+        "filterId": "relationshipStructure",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "monogamous",
+          "non_monogamous",
+          "open",
+          "polyamorous",
+          "undecided"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "children",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "have_children",
+          "no_children"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "familyPlans",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "want_children",
+          "dont_want_children",
+          "open_to_children",
+          "undecided"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "religion",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "christian",
+          "muslim",
+          "jewish",
+          "hindu",
+          "buddhist",
+          "sikh",
+          "jain",
+          "bahai",
+          "shinto",
+          "taoist",
+          "traditional_faith",
+          "spiritual",
+          "agnostic",
+          "atheist",
+          "no_religion",
+          "other"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "languages",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "lang_en",
+          "lang_es",
+          "lang_fr",
+          "lang_ht",
+          "lang_pt",
+          "lang_de",
+          "lang_it",
+          "lang_nl",
+          "lang_ar",
+          "lang_zh",
+          "lang_hi",
+          "lang_bn",
+          "lang_id",
+          "lang_ja",
+          "lang_ko",
+          "lang_ru",
+          "lang_vi",
+          "lang_tr",
+          "lang_ur",
+          "lang_sw",
+          "lang_fil",
+          "other"
+        ],
+        "selectionLimit": 10
+      },
+      {
+        "enabled": true,
+        "filterId": "identityVerified",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "smoking",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "never_smoke",
+          "smoke_sometimes",
+          "smoke_regularly",
+          "quit_smoking"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "drinking",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "never_drink",
+          "drink_sometimes",
+          "drink_regularly"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "cannabis",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "never",
+          "sometimes",
+          "regularly"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "hasBiography",
+        "valueType": "selection",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "minimumPhotos",
+        "valueType": "range",
+        "allowedTiers": [
+          "free",
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "height",
+        "valueType": "range",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "education",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "no_formal_education",
+          "ged",
+          "high_school",
+          "vocational",
+          "some_college",
+          "associate",
+          "bachelor",
+          "master",
+          "doctorate",
+          "other"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "occupation",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "arts",
+          "business",
+          "education",
+          "healthcare",
+          "hospitality",
+          "public_service",
+          "science",
+          "technology",
+          "trades",
+          "student",
+          "other"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "fitness",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "rarely",
+          "sometimes",
+          "regularly"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "pets",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "no_pets",
+          "dog",
+          "cat",
+          "other"
+        ],
+        "selectionLimit": 4
+      },
+      {
+        "enabled": true,
+        "filterId": "diet",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "omnivore",
+          "vegetarian",
+          "vegan",
+          "pescatarian",
+          "other"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "zodiac",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "aries",
+          "taurus",
+          "gemini",
+          "cancer",
+          "leo",
+          "virgo",
+          "libra",
+          "scorpio",
+          "sagittarius",
+          "capricorn",
+          "aquarius",
+          "pisces"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "loveLanguage",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "words_of_affirmation",
+          "quality_time",
+          "physical_touch",
+          "acts_of_service",
+          "receiving_gifts"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "communicationStyle",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "in_person",
+          "phone_calls",
+          "video_calls",
+          "texting"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "interests",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "music",
+          "movies_tv",
+          "reading",
+          "cooking",
+          "travel",
+          "sports",
+          "fitness",
+          "outdoors",
+          "gaming",
+          "arts",
+          "photography",
+          "volunteering",
+          "pets",
+          "dancing",
+          "other"
+        ],
+        "selectionLimit": 20
+      },
+      {
+        "enabled": true,
+        "filterId": "personalityType",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [
+          "introvert",
+          "ambivert",
+          "extrovert"
+        ],
+        "selectionLimit": 1
+      },
+      {
+        "enabled": true,
+        "filterId": "recentlyActive",
+        "valueType": "selection",
+        "allowedTiers": [
+          "gold",
+          "platinum"
+        ],
+        "allowedValues": [],
+        "selectionLimit": 1
+      }
+    ],
+    "profile": {
+      "allowedFieldOrder": [
+        "nameAge",
+        "media",
+        "verification",
+        "location",
+        "lookingFor",
+        "aboutMe",
+        "interests",
+        "lifestyle"
+      ]
+    },
+    "ranking": {
+      "weights": {
+        "distance": 40,
+        "interests": 20,
+        "lifestyle": 10,
+        "intentions": 25,
+        "fairExposure": 5
+      }
+    },
+    "distance": {
+      "bandsMiles": [
+        5,
+        10,
+        25,
+        50,
+        100,
+        200
+      ],
+      "disclosureEpochHours": 24
+    },
+    "location": {
+      "maxSelected": {
+        "free": 0,
+        "gold": 1,
+        "platinum": 10
+      }
+    },
+    "presence": {
+      "heartbeatSeconds": 60,
+      "onlineTimeoutSeconds": 120,
+      "recentlyActiveSeconds": 1800
+    },
+    "revision": 1,
+    "highlights": [
+      {
+        "templateId": "sharedInterests",
+        "visibleFieldIds": [
+          "interests"
+        ]
+      },
+      {
+        "templateId": "sharedIntentions",
+        "visibleFieldIds": [
+          "relationshipIntentions"
+        ]
+      }
+    ],
+    "queryBudget": {
+      "maxRequests": 60,
+      "windowSeconds": 60,
+      "maxLocationChanges": 4
+    },
+    "fairExposure": {
+      "windowHours": 24,
+      "perCandidateCap": 5
+    },
+    "savedFilters": {
+      "free": 0,
+      "gold": 3,
+      "platinum": 10
+    },
+    "algorithmVersion": 1
+  },
+  "verification": {
+    "revision": 1,
+    "environment": "local",
+    "photo_months": 12,
+    "published_at": "2026-12-04T19:52:15.071343+00:00",
+    "restored_from": null,
+    "identity_months": 24
+  },
+  "onboardingFields": [
+    {
+      "key": "firstName",
+      "max": 80,
+      "required": true
+    },
+    {
+      "key": "sex",
+      "max": 80,
+      "options": [
+        "man",
+        "woman"
+      ],
+      "required": true
+    },
+    {
+      "key": "birthDate",
+      "max": 10,
+      "required": true
+    },
+    {
+      "key": "datingPreference",
+      "max": 64,
+      "options": [
+        "men",
+        "women",
+        "both"
+      ],
+      "required": true
+    },
+    {
+      "key": "religion",
+      "max": 100,
+      "options": [
+        "christian",
+        "muslim",
+        "jewish",
+        "hindu",
+        "buddhist",
+        "sikh",
+        "jain",
+        "bahai",
+        "shinto",
+        "taoist",
+        "traditional_faith",
+        "spiritual",
+        "agnostic",
+        "atheist",
+        "no_religion",
+        "other"
+      ],
+      "required": false
+    },
+    {
+      "key": "relationshipIntentions",
+      "max": 100,
+      "options": [
+        "marriage",
+        "life_partner",
+        "long_term",
+        "short_term",
+        "casual",
+        "friendship",
+        "exploring",
+        "undecided"
+      ],
+      "multiple": true,
+      "required": true
+    },
+    {
+      "key": "educationLevel",
+      "max": 100,
+      "options": [
+        "no_formal_education",
+        "ged",
+        "high_school",
+        "vocational",
+        "some_college",
+        "associate",
+        "bachelor",
+        "master",
+        "doctorate",
+        "other"
+      ],
+      "required": false
+    },
+    {
+      "key": "school",
+      "max": 160,
+      "required": false,
+      "educationLevels": [
+        "associate",
+        "bachelor",
+        "master",
+        "doctorate"
+      ]
+    },
+    {
+      "key": "occupation",
+      "max": 160,
+      "required": false
+    },
+    {
+      "key": "smoking",
+      "max": 80,
+      "options": [
+        "never_smoke",
+        "smoke_sometimes",
+        "smoke_regularly",
+        "quit_smoking"
+      ],
+      "required": false
+    },
+    {
+      "key": "drinking",
+      "max": 80,
+      "options": [
+        "never_drink",
+        "drink_sometimes",
+        "drink_regularly"
+      ],
+      "required": false
+    },
+    {
+      "key": "relationshipStructure",
+      "max": 64,
+      "options": [
+        "monogamous",
+        "non_monogamous",
+        "open",
+        "polyamorous",
+        "undecided"
+      ],
+      "required": false
+    },
+    {
+      "key": "height",
+      "max": 30,
+      "required": false
+    },
+    {
+      "key": "children",
+      "max": 100,
+      "options": [
+        "have_children",
+        "no_children"
+      ],
+      "required": false
+    },
+    {
+      "key": "familyPlans",
+      "max": 100,
+      "options": [
+        "want_children",
+        "dont_want_children",
+        "open_to_children",
+        "undecided"
+      ],
+      "required": false
+    },
+    {
+      "key": "languages",
+      "max": 240,
+      "options": [
+        "lang_en",
+        "lang_es",
+        "lang_fr",
+        "lang_ht",
+        "lang_pt",
+        "lang_de",
+        "lang_it",
+        "lang_nl",
+        "lang_ar",
+        "lang_zh",
+        "lang_hi",
+        "lang_bn",
+        "lang_id",
+        "lang_ja",
+        "lang_ko",
+        "lang_ru",
+        "lang_vi",
+        "lang_tr",
+        "lang_ur",
+        "lang_sw",
+        "lang_fil",
+        "other"
+      ],
+      "multiple": true,
+      "required": false
+    },
+    {
+      "key": "interests",
+      "max": 400,
+      "options": [
+        "music",
+        "movies_tv",
+        "reading",
+        "cooking",
+        "travel",
+        "sports",
+        "fitness",
+        "outdoors",
+        "gaming",
+        "arts",
+        "photography",
+        "volunteering",
+        "pets",
+        "dancing",
+        "other"
+      ],
+      "multiple": true,
+      "required": false
+    },
+    {
+      "key": "cannabis",
+      "max": 160,
+      "options": [
+        "never",
+        "sometimes",
+        "regularly"
+      ],
+      "required": false
+    },
+    {
+      "key": "pets",
+      "max": 160,
+      "options": [
+        "no_pets",
+        "dog",
+        "cat",
+        "other"
+      ],
+      "multiple": true,
+      "required": false
+    },
+    {
+      "key": "fitness",
+      "max": 160,
+      "options": [
+        "rarely",
+        "sometimes",
+        "regularly"
+      ],
+      "required": false
+    },
+    {
+      "key": "diet",
+      "max": 160,
+      "options": [
+        "omnivore",
+        "vegetarian",
+        "vegan",
+        "pescatarian",
+        "other"
+      ],
+      "required": false
+    },
+    {
+      "key": "zodiac",
+      "max": 160,
+      "options": [
+        "aries",
+        "taurus",
+        "gemini",
+        "cancer",
+        "leo",
+        "virgo",
+        "libra",
+        "scorpio",
+        "sagittarius",
+        "capricorn",
+        "aquarius",
+        "pisces"
+      ],
+      "required": false
+    },
+    {
+      "key": "loveLanguage",
+      "max": 160,
+      "options": [
+        "words_of_affirmation",
+        "quality_time",
+        "physical_touch",
+        "acts_of_service",
+        "receiving_gifts"
+      ],
+      "required": false
+    },
+    {
+      "key": "communicationStyle",
+      "max": 160,
+      "options": [
+        "in_person",
+        "phone_calls",
+        "video_calls",
+        "texting"
+      ],
+      "required": false
+    },
+    {
+      "key": "personalityType",
+      "max": 160,
+      "options": [
+        "introvert",
+        "ambivert",
+        "extrovert"
+      ],
+      "required": false
+    },
+    {
+      "key": "occupationCategory",
+      "max": 160,
+      "options": [
+        "arts",
+        "business",
+        "education",
+        "healthcare",
+        "hospitality",
+        "public_service",
+        "science",
+        "technology",
+        "trades",
+        "student",
+        "other"
+      ],
+      "required": false
+    },
+    {
+      "key": "biography",
+      "max": 1500,
+      "required": false
+    }
+  ],
+  "onboardingRevision": 2
+}

@@ -1,6 +1,6 @@
 # P8.3 Member Interaction Implementation Plan
 
-Status: Proposed for owner and D092 review on December 3, 2026. D324 authorizes planning. D326 closed P8.2 and verified zero active tasks. Interaction policies and implementation task registration still require explicit owner approval and separate authorization under D106 and D118. Planned task identifiers below are proposals. [P8.2 acceptance reconciliation](Tasks/Completed/P8.2-T006.md#d324-owner-lifecycle-acceptance-and-targeted-review-reconciliation)
+Status: Proposed for owner and D092 review on December 3, 2026. D324 authorizes planning. D326 closed P8.2 and verified zero active tasks at that checkpoint. D327 inserts P8.2-R stabilization review before P8.3 and authorizes R1.1 only. Interaction policies and implementation task registration still require explicit owner approval and separate authorization under D106 and D118. Planned task identifiers below are proposals. [P8.2 acceptance reconciliation](Tasks/Completed/P8.2-T006.md#d324-owner-lifecycle-acceptance-and-targeted-review-reconciliation)
 
 ## Approved scope and source baseline
 
