@@ -127,6 +127,7 @@ import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import com.ibeseech.app.feature.entry.profileMediaCache
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -1461,6 +1462,9 @@ class EntryAuthUiTest {
         try {
             val stored = checkNotNull(storage.read())
             val account = UUID.randomUUID().toString()
+            val locationReadStarted = AtomicBoolean(false)
+            val allowLocationRead = CompletableDeferred<Unit>()
+            val discoveryReads = AtomicInteger()
             val api =
                 object : EntryAuthApi by SyntheticEntryAuth {
                     override fun restore(access: String): ActiveSession {
@@ -1471,7 +1475,16 @@ class EntryAuthUiTest {
                     override suspend fun location(
                         access: String,
                         command: LocationCommand?,
-                    ) = LocationResult("ok")
+                    ): LocationResult {
+                        locationReadStarted.set(true)
+                        allowLocationRead.await()
+                        return LocationResult("ok")
+                    }
+
+                    override fun discoveryCapabilities(access: String): DiscoveryCapabilities {
+                        discoveryReads.incrementAndGet()
+                        throw AuthException(AuthFailure.Unavailable)
+                    }
 
                     override fun updatePresence(
                         access: String,
@@ -1482,6 +1495,14 @@ class EntryAuthUiTest {
             compose.waitUntil(10_000) { compose.hasEntryNode("member-navigation") }
             compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
             compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
+            compose.waitUntil(10_000) { locationReadStarted.get() }
+            compose.onNodeWithText("Unavailable").assertDoesNotExist()
+            compose.onNodeWithText("Refresh").assertDoesNotExist()
+            assertEquals(0, discoveryReads.get())
+            allowLocationRead.complete(Unit)
+            compose.waitUntil(10_000) { discoveryReads.get() > 0 }
+            compose.onNodeWithText("Unavailable").assertExists()
+            compose.onNodeWithText("Refresh").assertExists()
         } finally {
             storage.clear()
         }

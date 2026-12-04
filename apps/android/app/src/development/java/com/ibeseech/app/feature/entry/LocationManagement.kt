@@ -287,6 +287,7 @@ internal class LocationCoordinator(
     private var acquisition: Job? = null
     private var receiver: Channel<LocationWork>? = null
     private var coldPending = true
+    private var initialLocationPending by mutableStateOf(true)
     private var permissionChecked = false
     private val permissionRechecks = Channel<Unit>(Channel.CONFLATED)
     private var manualRefreshPending = false
@@ -307,6 +308,9 @@ internal class LocationCoordinator(
                 (!usable || (snapshot?.refresh?.manual?.outcome != "refresh_disabled" && nextManualRefresh == null))
 
     val usable get() = quality != LocationQuality.Unavailable
+
+    val waitingForInitialDatingLocation: Boolean
+        get() = initialLocationPending && (!usable || snapshot?.dating?.kind == null)
 
     private var currentMovementVersion by mutableStateOf(0)
     val discoveryOriginKey: List<Any?>
@@ -405,6 +409,8 @@ internal class LocationCoordinator(
                             permissionOnly = intent == null || resumedWithNewGrant,
                         ),
                     )
+                } else {
+                    initialLocationPending = false
                 }
 
                 fun permissionChanged() {
@@ -446,6 +452,7 @@ internal class LocationCoordinator(
                     } finally {
                         busy = false
                     }
+                    initialLocationPending = false
                 }
             } finally {
                 receiver = null

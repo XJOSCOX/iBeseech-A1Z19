@@ -92,9 +92,10 @@ internal val discoveryFeedExcludedFilterIds = setOf("minimumPhotos", "hasBiograp
 private val discoveryAgeRange = 18f..120f
 
 @Composable
-internal fun DiscoverySettingsDrawer(
+internal fun EntrySideDrawer(
     open: Boolean,
     onDismiss: () -> Unit,
+    tag: String,
     content: @Composable () -> Unit,
 ) {
     val transition = remember { MutableTransitionState(false) }
@@ -115,16 +116,16 @@ internal fun DiscoverySettingsDrawer(
         val scrimAlpha by animateFloatAsState(
             targetValue = if (open) DiscoveryStyle.SETTINGS_SCRIM_ALPHA else 0f,
             animationSpec = tween(DiscoveryStyle.SETTINGS_DRAWER_MILLIS),
-            label = "Discover settings scrim",
+            label = "Side drawer scrim",
         )
-        Box(Modifier.fillMaxSize().testTag("discovery-settings-drawer")) {
+        Box(Modifier.fillMaxSize().testTag("$tag-drawer")) {
             Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha)))
             Box(
                 Modifier
                     .align(AbsoluteAlignment.CenterLeft)
                     .fillMaxWidth(1f - DiscoveryStyle.SETTINGS_DRAWER_WIDTH_FRACTION)
                     .fillMaxHeight()
-                    .testTag("discovery-settings-dismiss")
+                    .testTag("$tag-dismiss")
                     .clickable(
                         interactionSource = null,
                         indication = null,

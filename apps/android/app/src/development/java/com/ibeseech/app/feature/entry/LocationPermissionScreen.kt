@@ -1,8 +1,6 @@
 package com.ibeseech.app.feature.entry
 
 import android.os.Build
-import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -165,13 +164,14 @@ internal fun LocationAccessGate(
     optionalPrecision: Boolean,
 ) {
     val explainsPrecision = optionalPrecision && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    var notice by rememberSaveable(explainsPrecision) { mutableStateOf<LocationNotice?>(null) }
-    var noticeRead by rememberSaveable(explainsPrecision) { mutableStateOf(false) }
+    var showPrivacy by rememberSaveable { mutableStateOf(false) }
+    val disclosure =
+        if (explainsPrecision) R.string.location_permission_disclosure_precision else R.string.location_permission_disclosure
     val action = if (actions.settingsRequired) R.string.dating_location_open_settings else R.string.location_permission_enable
 
     EntryPanel(
         modifier = Modifier.testTag("discovery-location-access-required"),
-        header = { LocationPrivacyHelp { notice = LocationNotice.Help } },
+        header = { LocationPrivacyHelp { showPrivacy = true } },
         contentAlignment = Alignment.CenterVertically,
     ) { compact ->
         LocationGlyph(R.drawable.discovery_attribute_location, Modifier.align(Alignment.CenterHorizontally), large = true)
@@ -182,32 +182,25 @@ internal fun LocationAccessGate(
             textAlign = TextAlign.Center,
         )
         LocationPermissionInvitation()
+        Text(
+            stringResource(disclosure),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
         PrimaryButton(
             stringResource(action),
-            {
-                if (noticeRead) actions.requestFromAccessPage() else notice = LocationNotice.Permission
-            },
+            actions.requestFromAccessPage,
             Modifier.fillMaxWidth().testTag("discovery-location-enable"),
         )
     }
 
-    val currentNotice = notice
-    if (currentNotice != null) {
-        LocationPrivacyNotice(
-            explainsPrecision = explainsPrecision,
-            action = action,
-            notice = currentNotice,
-            onClose = { notice = null },
-            onConfirm = {
-                noticeRead = true
-                notice = null
-                if (currentNotice == LocationNotice.Permission) actions.requestFromAccessPage()
-            },
-        )
+    val closePrivacy = { showPrivacy = false }
+    EntrySideDrawer(open = showPrivacy, onDismiss = closePrivacy, tag = "location-privacy") {
+        LocationPrivacyNotice(explainsPrecision, disclosure, closePrivacy)
     }
 }
-
-private enum class LocationNotice { Help, Permission }
 
 @Composable
 private fun LocationPrivacyHelp(onClick: () -> Unit) {
@@ -241,78 +234,50 @@ private fun LocationPrivacyHelp(onClick: () -> Unit) {
 @Composable
 private fun LocationPrivacyNotice(
     explainsPrecision: Boolean,
-    @StringRes action: Int,
-    notice: LocationNotice,
+    disclosure: Int,
     onClose: () -> Unit,
-    onConfirm: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
-    val requiresPermission = notice == LocationNotice.Permission
-
-    Dialog(onDismissRequest = onClose) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .testTag("location-privacy-notice")
+            .verticalScroll(rememberScrollState())
+            .padding(DesignTokens.inset),
+        verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
+    ) {
+        LocationGlyph(R.drawable.discovery_attribute_location)
+        Text(
+            stringResource(R.string.location_permission_explanation),
+            Modifier.semantics { heading() },
+            style = typography.headlineSmall,
+        )
+        Text(stringResource(disclosure), style = typography.bodyLarge)
         Surface(
-            modifier = Modifier.fillMaxWidth().testTag("location-privacy-notice"),
-            shape = DesignTokens.shapes.large,
-            color = colors.surface,
-            contentColor = colors.onSurface,
-            border = BorderStroke(DesignTokens.borderWidth, colors.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+            shape = DesignTokens.shapes.medium,
+            color = colors.surfaceContainerHigh,
+            contentColor = colors.onSurfaceVariant,
         ) {
-            Column(
-                Modifier.padding(DesignTokens.inset),
-                verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
-            ) {
-                Column(
-                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
-                ) {
-                    LocationGlyph(R.drawable.discovery_attribute_location)
-                    Text(
-                        stringResource(R.string.location_permission_explanation),
-                        Modifier.semantics { heading() },
-                        style = typography.headlineSmall,
-                    )
-                    Text(
-                        stringResource(
-                            if (explainsPrecision) {
-                                R.string.location_permission_disclosure_precision
-                            } else {
-                                R.string.location_permission_disclosure
-                            },
-                        ),
-                        style = typography.bodyLarge,
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = DesignTokens.shapes.medium,
-                        color = colors.surfaceContainerHigh,
-                        contentColor = colors.onSurfaceVariant,
-                    ) {
-                        Text(
-                            stringResource(
-                                if (explainsPrecision) {
-                                    R.string.location_permission_precision_details
-                                } else {
-                                    R.string.location_permission_details
-                                },
-                            ),
-                            modifier = Modifier.padding(DesignTokens.gap),
-                            style = typography.bodyMedium,
-                        )
-                    }
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    PrimaryButton(
-                        stringResource(if (requiresPermission) action else R.string.discovery_done),
-                        onConfirm,
-                        Modifier.fillMaxWidth().testTag("location-privacy-confirm"),
-                    )
-                    if (requiresPermission) {
-                        FoundationTextButton(stringResource(R.string.discovery_cancel), onClose)
-                    }
-                }
-            }
+            Text(
+                stringResource(
+                    if (explainsPrecision) {
+                        R.string.location_permission_precision_details
+                    } else {
+                        R.string.location_permission_details
+                    },
+                ),
+                modifier = Modifier.padding(DesignTokens.gap),
+                style = typography.bodyMedium,
+            )
         }
+        PrimaryButton(
+            stringResource(R.string.discovery_done),
+            onClose,
+            Modifier.fillMaxWidth().testTag("location-privacy-confirm"),
+        )
     }
 }
 

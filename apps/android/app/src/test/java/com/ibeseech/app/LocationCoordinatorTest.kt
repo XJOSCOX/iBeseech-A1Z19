@@ -117,16 +117,25 @@ class LocationCoordinatorTest {
                 DeviceObservation.Fix(ForegroundFix(30.0, device.nextLongitude, 70f, it))
             }
             val commands = mutableListOf<LocationCommand?>()
+            val missing =
+                fresh.copy(
+                    current = CurrentLocation(LocationQuality.Unavailable),
+                    dating = DatingLocation(DatingMode.Ask),
+                )
             val coordinator =
                 LocationCoordinator(device, {
                     commands.add(it)
-                    modern("ok", fresh, challenge = proof)
+                    val state = if (commands.size == 1) missing else fresh
+                    modern("ok", state, challenge = proof)
                 }, clock = { elapsed }, now = { now }, retryWait = { 0 })
+            assertTrue(coordinator.waitingForInitialDatingLocation)
             var active = launch { coordinator.runForeground() }
             started.await()
+            assertTrue(coordinator.waitingForInitialDatingLocation)
             repeat(10) { coordinator.refresh() }
             release.complete(Unit)
             waitFor { commands.count { it?.action == "submitObservation" } == 1 && !coordinator.busy }
+            assertFalse(coordinator.waitingForInitialDatingLocation)
             assertEquals(1, commands.count { it?.action == "challengeObservation" })
             val approximate = commands.first { it?.action == "submitObservation" }!!.value
             assertTrue("longitudeCell" in approximate)

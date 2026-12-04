@@ -399,7 +399,7 @@ internal fun DiscoveryScreen(
         cursor: String? = null,
         refreshPolicy: Boolean = false,
     ) {
-        if (feed.loading) return
+        if (feed.loading || location?.waitingForInitialDatingLocation == true) return
         feed.loading = true
         failure = null
         val startedAt = SystemClock.elapsedRealtime()
@@ -562,8 +562,9 @@ internal fun DiscoveryScreen(
         }
     }
 
-    LaunchedEffect(feed, legacyIdentityFilter) {
-        if (page == null && failure == null) feedScope.launch { load() }
+    val waitingForLocation = location?.waitingForInitialDatingLocation == true
+    LaunchedEffect(feed, legacyIdentityFilter, waitingForLocation) {
+        if (!waitingForLocation && page == null && failure == null) feedScope.launch { load() }
     }
     LaunchedEffect(sessionCheckRevision) {
         if (page == null && failure in setOf(AuthFailure.Network, AuthFailure.Timeout, AuthFailure.Unavailable)) {
@@ -726,10 +727,10 @@ internal fun DiscoveryScreen(
     ) { compact ->
         capabilities?.let { config ->
             if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
-            if (!config.locationReady) {
+            if (!config.locationReady && !waitingForLocation) {
                 Text(stringResource(R.string.discovery_location_needed))
                 onLocation?.let { FoundationTextButton(stringResource(R.string.location_manage), it) }
-            } else if (searchMode && detail == null) {
+            } else if (config.locationReady && !waitingForLocation && searchMode && detail == null) {
                 location?.snapshot?.let { snapshot ->
                     if (snapshot.dating.kind != null) {
                         Text(DatingOriginLabel(snapshot, location.quality), style = MaterialTheme.typography.labelLarge)
@@ -848,7 +849,7 @@ internal fun DiscoveryScreen(
         }
     }
     if (!searchMode) {
-        DiscoverySettingsDrawer(open = settingsOpen, onDismiss = ::closeSettings) {
+        EntrySideDrawer(open = settingsOpen, onDismiss = ::closeSettings, tag = "discovery-settings") {
             DiscoverySettings(
                 filters = availableFilters,
                 enabledFilters = enabledFilters,
