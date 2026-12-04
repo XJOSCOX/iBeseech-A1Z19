@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="location_permission_disclosure_summary">While you use the app, iBeseech receives your location to show nearby profiles, confirm Home, and detect travel.</string>
   <string name="location_permission_disclosure">We send your approximate location to iBeseech while you use the app to show nearby profiles, confirm Home, and detect travel. Other members never see your exact location.</string>
   <string name="location_permission_heading">Someone special might be closer than you think</string>
   <string name="location_permission_invitation">Share your location so we can show you people nearby.</string>

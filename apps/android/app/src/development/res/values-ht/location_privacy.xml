@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="location_permission_disclosure_summary">Pandan w ap itilize aplikasyon an, iBeseech resevwa pozisyon w pou montre w pwofil ki toupre w, konfime zòn lakay ou epi detekte vwayaj.</string>
   <string name="location_permission_disclosure">Nou voye pozisyon apwoksimatif ou bay iBeseech pandan w ap itilize aplikasyon an pou montre w pwofil ki toupre w, konfime zòn lakay ou epi detekte vwayaj. Lòt manm pa janm wè pozisyon egzak ou.</string>
   <string name="location_permission_heading">Yon moun espesyal ka pi pre w pase sa w panse</string>
   <string name="location_permission_invitation">Pataje pozisyon w pou nou ka montre w moun ki toupre w.</string>

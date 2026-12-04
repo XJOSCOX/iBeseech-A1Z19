@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="location_permission_disclosure_summary">Terwijl je de app gebruikt, ontvangt iBeseech je locatie om profielen in de buurt te tonen, je woongebied te bevestigen en reizen te herkennen.</string>
   <string name="location_permission_disclosure">We sturen je geschatte locatie naar iBeseech terwijl je de app gebruikt om profielen in de buurt te tonen, je woongebied te bevestigen en reizen te herkennen. Andere leden zien je exacte locatie nooit.</string>
   <string name="location_permission_heading">Iemand bijzonders is misschien dichterbij dan je denkt</string>
   <string name="location_permission_invitation">Deel je locatie zodat we je mensen in de buurt kunnen laten zien.</string>

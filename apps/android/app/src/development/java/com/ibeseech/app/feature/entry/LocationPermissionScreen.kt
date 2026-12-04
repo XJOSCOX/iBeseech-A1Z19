@@ -183,7 +183,7 @@ internal fun LocationAccessGate(
         )
         LocationPermissionInvitation()
         Text(
-            stringResource(disclosure),
+            stringResource(R.string.location_permission_disclosure_summary),
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="location_permission_disclosure_summary">Enquanto você usa o app, o iBeseech recebe sua localização para mostrar perfis próximos, confirmar onde você mora e detectar viagens.</string>
   <string name="location_permission_disclosure">Enviamos sua localização aproximada ao iBeseech enquanto você usa o app para mostrar perfis próximos, confirmar onde você mora e detectar viagens. Outros membros nunca veem sua localização exata.</string>
   <string name="location_permission_heading">Alguém especial pode estar mais perto do que você imagina</string>
   <string name="location_permission_invitation">Compartilhe sua localização para ver pessoas perto de você.</string>
