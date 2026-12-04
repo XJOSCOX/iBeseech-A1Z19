@@ -13,6 +13,7 @@ import {
   type DatabaseConnector,
 } from './database/database.service.js';
 import { HealthService } from './health/health.service.js';
+import type { FoundationAdapter } from './common/errors/foundation-adapter.js';
 
 export async function runApiProcess(
   input: EnvironmentInput,
@@ -50,18 +51,33 @@ export async function runApiProcess(
     return;
   }
   const health = app.get(HealthService);
+  const adapter = app.getHttpAdapter() as FoundationAdapter;
   let stopping = false;
   const stop = () => {
     if (stopping) return;
     stopping = true;
     health.beginShutdown();
+    adapter.beginShutdown();
     logger.lifecycle('application.shutdown.started');
+    // Use the existing connection budget, including the protected auth window.
+    // At the deadline terminate the owned process rather than serving with
+    // partially closed dependencies. Unacknowledged work remains retryable.
+    const deadline = setTimeout(() => {
+      logger.lifecycle('application.shutdown.deadline_exceeded');
+      process.exit(1);
+    }, adapter.connectionTimeoutMs);
     void app
       .close()
-      .then(() => logger.lifecycle('application.shutdown.completed'))
+      .then(() => {
+        clearTimeout(deadline);
+        logger.lifecycle('application.shutdown.completed');
+      })
       .catch(() => {
         logger.lifecycle('application.shutdown.failed');
         process.exitCode = 1;
+        // Allow normal exit, but keep the deadline armed if a dependency
+        // rejected disposal and still owns a live handle.
+        deadline.unref();
       })
       .finally(() => {
         process.off('SIGINT', stop);

@@ -14,6 +14,9 @@ import { createRequestId, requestIdHeader } from '../request-correlation.js';
 import { sendHttpError, sendNotFound } from './http-error-handler.js';
 
 export class FoundationAdapter extends FastifyAdapter {
+  private stopping = false;
+  private readonly handlers = new Set<Promise<unknown>>();
+  readonly connectionTimeoutMs: number;
   constructor(
     logger?: BackendLogger,
     noIndex = false,
@@ -21,6 +24,10 @@ export class FoundationAdapter extends FastifyAdapter {
     auth?: AuthenticationDeadlines,
   ) {
     const complete = logger && requestCompletion(logger);
+    const connectionTimeoutMs = Math.max(
+      limits.HTTP_CONNECTION_TIMEOUT_MS,
+      auth ? auth.refreshHandlerMs + 1_000 : 0,
+    );
     super({
       logger: false,
       trustProxy: false,
@@ -29,10 +36,7 @@ export class FoundationAdapter extends FastifyAdapter {
         connectionsCheckingInterval: 500,
       },
       requestTimeout: limits.HTTP_RECEIPT_TIMEOUT_MS,
-      connectionTimeout: Math.max(
-        limits.HTTP_CONNECTION_TIMEOUT_MS,
-        auth ? auth.refreshHandlerMs + 1_000 : 0,
-      ),
+      connectionTimeout: connectionTimeoutMs,
       keepAliveTimeout: limits.HTTP_KEEP_ALIVE_TIMEOUT_MS,
       handlerTimeout: limits.HTTP_HANDLER_TIMEOUT_MS,
       bodyLimit: limits.HTTP_MAX_BODY_BYTES,
@@ -53,23 +57,36 @@ export class FoundationAdapter extends FastifyAdapter {
         sendHttpError(error, request, reply, true);
       },
     });
-    if (auth) {
-      const handlerBudgets: Readonly<Record<string, number>> = {
-        '/auth/password': auth.passwordHandlerMs,
-        '/auth/session/refresh': auth.refreshHandlerMs,
-        '/auth/session/sign-out': auth.signOutHandlerMs,
-        '/auth/session/sign-out-all': auth.signOutHandlerMs,
+    this.connectionTimeoutMs = connectionTimeoutMs;
+    const handlerBudgets: Readonly<Record<string, number>> = auth
+      ? {
+          '/auth/password': auth.passwordHandlerMs,
+          '/auth/session/refresh': auth.refreshHandlerMs,
+          '/auth/session/sign-out': auth.signOutHandlerMs,
+          '/auth/session/sign-out-all': auth.signOutHandlerMs,
+        }
+      : {};
+    const handlers = this.handlers;
+    this.getInstance().addHook('onRoute', (route) => {
+      const budget = handlerBudgets[route.url];
+      if (route.method === 'POST' && budget !== undefined)
+        route.handlerTimeout = budget;
+      const handler = route.handler;
+      route.handler = function (request, reply) {
+        const active = handler.call(this, request, reply);
+        if (!(active instanceof Promise)) return active;
+        handlers.add(active);
+        return active.finally(() => {
+          handlers.delete(active);
+        });
       };
-      this.getInstance().addHook('onRoute', (route) => {
-        const budget = handlerBudgets[route.url];
-        if (route.method === 'POST' && budget !== undefined)
-          route.handlerTimeout = budget;
-      });
-    }
+    });
     const admit = createRequestBudget(limits);
     this.getInstance().addHook('onRequest', (request, reply, done) => {
       reply.header(requestIdHeader, request.id);
       if (noIndex) reply.header('x-robots-tag', 'noindex, nofollow');
+      if (this.stopping)
+        return done(new ApplicationError('SERVICE_UNAVAILABLE'));
       const admission = admit(
         request.method === 'GET' && request.url === healthPaths.ready,
       );
@@ -101,6 +118,18 @@ export class FoundationAdapter extends FastifyAdapter {
     super.setErrorHandler((error, request, reply) => {
       sendHttpError(error, request, reply, true);
     });
+  }
+
+  override async close(): Promise<undefined> {
+    await super.close();
+    // A disconnected client may have ended the HTTP lifecycle while its
+    // authenticated handler was still finishing a bounded database action.
+    await Promise.allSettled(this.handlers);
+    return undefined;
+  }
+
+  beginShutdown(): void {
+    this.stopping = true;
   }
 
   override setNotFoundHandler() {

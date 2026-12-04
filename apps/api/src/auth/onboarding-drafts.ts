@@ -1,3 +1,6 @@
+import { httpResourceDefaults } from '@ibeseech/configuration/server';
+import type { BackendLogger } from '../common/logging/backend-logger.js';
+import { drainMaintenance } from '../common/maintenance-drain.js';
 import type { DatabaseConnection } from '@ibeseech/database';
 import type { LocationCommand } from './location-command.js';
 import { ApplicationError } from '../common/errors/application-error.js';
@@ -383,17 +386,28 @@ export const DEVICE_LOCATION_RETENTION = Symbol('DEVICE_LOCATION_RETENTION');
 
 export class DeviceLocationRetention {
   private readonly timer: ReturnType<typeof setInterval>;
-  private running: Promise<unknown> | undefined;
+  private running?: Promise<void>;
+  private shutdown?: Promise<void>;
+  private failed = false;
 
-  constructor(client: () => DatabaseConnection['client']) {
+  constructor(
+    client: () => DatabaseConnection['client'],
+    private readonly logger?: BackendLogger,
+    private readonly drainMs = httpResourceDefaults.HTTP_HANDLER_TIMEOUT_MS,
+  ) {
     this.timer = setInterval(() => {
-      this.running ??= Promise.resolve()
-        .then(
-          () =>
-            client()
-              .$executeRaw`SELECT ibeseech.cleanup_device_dating_location()`,
-        )
-        .catch(() => undefined)
+      if (this.running || this.shutdown) return;
+      this.running = Promise.resolve()
+        .then(async () => {
+          if (this.shutdown) return;
+          try {
+            await client()
+              .$executeRaw`SELECT ibeseech.cleanup_device_dating_location()`;
+            this.recordOutcome(false);
+          } catch {
+            this.recordOutcome(true);
+          }
+        })
         .finally(() => {
           this.running = undefined;
         });
@@ -401,9 +415,22 @@ export class DeviceLocationRetention {
     this.timer.unref();
   }
 
-  async onApplicationShutdown() {
+  private recordOutcome(failed: boolean) {
+    if (failed === this.failed) return;
+    this.failed = failed;
+    this.logger?.lifecycle(
+      failed ? 'location.cleanup.failed' : 'location.cleanup.recovered',
+    );
+  }
+
+  beforeApplicationShutdown(): Promise<void> {
     clearInterval(this.timer);
-    await this.running;
+    return (this.shutdown ??= this.drain());
+  }
+
+  private async drain() {
+    if (!(await drainMaintenance([this.running], this.drainMs)))
+      this.logger?.lifecycle('location.cleanup.drain_timed_out');
   }
 }
 

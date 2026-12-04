@@ -234,3 +234,54 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     await release(samePort);
   });
 }
+
+for (const closeBehavior of ['stall', 'reject']) {
+  test(`process bounds graceful shutdown when a dependency close must ${closeBehavior}`, async (t) => {
+    const reservation = await reserveLoopbackPort();
+    const { port } = reservation.address();
+    await release(reservation);
+    const child = fork(fixture, [], {
+      cwd: tmpdir(),
+      env: {
+        ...environment(port),
+        HTTP_RECEIPT_TIMEOUT_MS: '500',
+        HTTP_HANDLER_TIMEOUT_MS: '750',
+        HTTP_CONNECTION_TIMEOUT_MS: '1000',
+        IBESEECH_TEST_DATABASE_CLOSE_BEHAVIOR: closeBehavior,
+      },
+      execArgv: ['--import', lifecycleBridge],
+      silent: true,
+    });
+    t.after(() => {
+      if (child.exitCode === null && child.signalCode === null) child.kill();
+    });
+    const finished = once(child, 'close', {
+      signal: globalThis.AbortSignal.timeout(8_000),
+    });
+    void finished.catch(() => undefined);
+    const lines = createInterface({ input: child.stdout });
+    const stdout = [];
+    let stderr = '';
+    lines.on('line', (line) => stdout.push(JSON.parse(line)));
+    child.stderr.setEncoding('utf8').on('data', (chunk) => {
+      stderr += chunk;
+    });
+    const ready = globalThis.AbortSignal.timeout(5_000);
+    while (!stdout.some(({ event }) => event === 'http.listener.started'))
+      await once(lines, 'line', { signal: ready });
+    child.send('SIGTERM');
+    assert.deepEqual(await finished, [1, null]);
+    assert.equal(
+      records(stderr).filter(
+        ({ event }) => event === 'application.shutdown.deadline_exceeded',
+      ).length,
+      1,
+    );
+    assert(
+      !stdout.some(({ event }) => event === 'application.shutdown.completed'),
+    );
+    assert.ok(!stderr.includes('private dependency error'));
+    const samePort = await reserveLoopbackPort(port);
+    await release(samePort);
+  });
+}

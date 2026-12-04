@@ -42,7 +42,8 @@ export interface MediaStorage {
     mime: string,
     signal: AbortSignal,
   ): Promise<void>;
-  delete(path: string): Promise<void>;
+  delete(path: string, signal?: AbortSignal): Promise<void>;
+  close?(): void;
 }
 
 export class S3MediaStorage implements MediaStorage {
@@ -187,12 +188,16 @@ export class S3MediaStorage implements MediaStorage {
     );
   }
 
-  async delete(path: string) {
+  async delete(path: string, signal?: AbortSignal) {
+    const timeout = AbortSignal.timeout(6_000);
     await this.s3.send(
       new DeleteObjectCommand({ Bucket: this.bucket, Key: path }),
       {
-        abortSignal: AbortSignal.timeout(6_000),
+        abortSignal: signal ? AbortSignal.any([timeout, signal]) : timeout,
       },
     );
+  }
+  close() {
+    this.s3.destroy();
   }
 }

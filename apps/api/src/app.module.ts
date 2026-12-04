@@ -46,6 +46,8 @@ import {
   IngressDiagnosticsController,
 } from './auth/ingress-diagnostics.js';
 
+const HTTP_SHUTDOWN_ADMISSION = Symbol('HTTP_SHUTDOWN_ADMISSION');
+
 @Module({})
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- Nest uses the decorated class as the module token.
 export class AppModule {
@@ -55,6 +57,7 @@ export class AppModule {
     logger?: BackendLogger,
     authentication?: IsolatedAuthenticationOptions,
     runtimeInput: EnvironmentInput = {},
+    stopAcceptingRequests?: () => void,
   ): DynamicModule {
     const isolated =
       (configuration.environment === 'local' ||
@@ -144,12 +147,24 @@ export class AppModule {
         ...(ingressDiagnostics ? [IngressDiagnosticsController] : []),
       ],
       providers: [
+        ...(stopAcceptingRequests
+          ? [
+              {
+                provide: HTTP_SHUTDOWN_ADMISSION,
+                useValue: { onModuleDestroy: stopAcceptingRequests },
+              },
+            ]
+          : []),
         ...(hostedStaff ? [{ provide: STAFF_API, useValue: hostedStaff }] : []),
         {
           provide: DEVICE_LOCATION_RETENTION,
           inject: [DatabaseService],
           useFactory: (service: DatabaseService) =>
-            new DeviceLocationRetention(() => service.client),
+            new DeviceLocationRetention(
+              () => service.client,
+              logger,
+              configuration.httpResources.HTTP_HANDLER_TIMEOUT_MS,
+            ),
         },
         ...(ingressDiagnostics
           ? [{ provide: INGRESS_DIAGNOSTICS, useValue: ingressDiagnostics }]
@@ -170,6 +185,8 @@ export class AppModule {
                   parsed.status === 'ready'
                     ? parsed.locationCatalog
                     : undefined,
+                  logger,
+                  configuration.httpResources.HTTP_HANDLER_TIMEOUT_MS,
                 )
               : null,
         },

@@ -150,8 +150,10 @@ try {
   assert.match(read.headers.get('cache-control') ?? '', /no-store/);
   assert.deepEqual(Buffer.from(await read.arrayBuffer()), bytes);
   await storage.delete(preview);
+  await storage.delete(preview);
   assert.equal((await globalThis.fetch(link)).ok, false);
   await storage.delete(original);
+  await storage.delete(original, globalThis.AbortSignal.timeout(5000));
   assert.equal(
     await storage.fetchOriginal(
       original,
@@ -160,6 +162,7 @@ try {
     ),
     null,
   );
+  storage.close();
   globalThis.console.log(
     'Private local storage: signed upload, tampering denial, bounded read, preview and deletion passed.',
   );

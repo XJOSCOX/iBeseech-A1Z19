@@ -1,3 +1,6 @@
+import { httpResourceDefaults } from '@ibeseech/configuration/server';
+import type { BackendLogger } from '../common/logging/backend-logger.js';
+import { drainMaintenance } from '../common/maintenance-drain.js';
 import { createWriteStream } from 'node:fs';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -128,22 +131,53 @@ export function parseMediaCommand(body: unknown) {
 }
 
 export class ProfileMedia {
-  private processing: Promise<void> | undefined;
-  private cleaning = false;
+  private processing?: Promise<void>;
+  private cleaning?: Promise<void>;
+  private draining?: Promise<void>;
+  private disposed = false;
+  private drainTimedOut = false;
+  private cleanupFailed = false;
+  private readonly stopping = new AbortController();
   private readonly cleaner: ReturnType<typeof setInterval>;
 
   constructor(
     private readonly database: () => Client,
     private readonly storage: MediaStorage,
     private readonly locationCatalog?: string,
+    private readonly logger?: BackendLogger,
+    private readonly drainMs = httpResourceDefaults.HTTP_HANDLER_TIMEOUT_MS,
   ) {
-    this.cleaner = setInterval(() => void this.cleanup(), 60_000);
+    this.cleaner = setInterval(() => {
+      if (this.cleaning || this.stopping.signal.aborted) return;
+      this.cleaning = this.cleanup(this.stopping.signal).finally(() => {
+        this.cleaning = undefined;
+      });
+    }, 60_000);
     this.cleaner.unref();
   }
 
+  beforeApplicationShutdown(): Promise<void> {
+    return (this.draining ??= this.drain());
+  }
+
   async onApplicationShutdown() {
+    await this.beforeApplicationShutdown();
+    if (this.disposed) return;
+    this.disposed = true;
+    this.storage.close?.();
+  }
+
+  private async drain() {
     clearInterval(this.cleaner);
-    await this.processing;
+    this.stopping.abort();
+    if (
+      !(await drainMaintenance([this.cleaning, this.processing], this.drainMs))
+    ) {
+      // A driver operation may already be in flight. Never start another one
+      // after the application's dependency disposal phase can begin.
+      this.drainTimedOut = true;
+      this.logger?.lifecycle('media.maintenance.drain_timed_out');
+    }
   }
 
   async discoveryRead(
@@ -294,6 +328,8 @@ export class ProfileMedia {
   }
 
   private async finalize(owner: Owner, id: string) {
+    if (this.stopping.signal.aborted)
+      throw new ApplicationError('SERVICE_UNAVAILABLE');
     if (this.processing)
       throw new ApplicationError('RATE_LIMIT_EXCEEDED', {
         retryAfterSeconds: 3,
@@ -312,10 +348,12 @@ export class ProfileMedia {
           asset,
           asset.attempt_id,
           result.reservationPolicy ?? result.policy,
-        ).finally(() => {
-          this.processing = undefined;
-          release();
-        });
+        )
+          .catch(() => this.logger?.lifecycle('media.processing.failed'))
+          .finally(() => {
+            this.processing = undefined;
+            release();
+          });
       } else {
         this.processing = undefined;
         release();
@@ -336,13 +374,18 @@ export class ProfileMedia {
   ) {
     let folder: string | undefined;
     try {
-      const signal = AbortSignal.timeout(45_000);
+      const signal = AbortSignal.any([
+        AbortSignal.timeout(45_000),
+        this.stopping.signal,
+      ]);
+      signal.throwIfAborted();
       const source = await this.storage.fetchOriginal(
         mediaPath(owner.accountId, asset),
         asset.declared_bytes,
         signal,
       );
       if (!source) {
+        signal.throwIfAborted();
         await this.command(owner, 'release', asset.id, { attemptId });
         return;
       }
@@ -381,17 +424,23 @@ export class ProfileMedia {
         derivativeMime(asset.kind),
         signal,
       );
+      signal.throwIfAborted();
       await this.command(owner, 'complete', asset.id, {
         ...metadata,
         attemptId,
       });
     } catch (error) {
-      await this.command(
-        owner,
-        error instanceof InvalidMedia ? 'reject' : 'release',
-        asset.id,
-        { attemptId },
-      ).catch(() => undefined);
+      if (!this.drainTimedOut) {
+        await this.command(
+          owner,
+          error instanceof InvalidMedia && !this.stopping.signal.aborted
+            ? 'reject'
+            : 'release',
+          asset.id,
+          { attemptId },
+        ).catch(() => this.logger?.lifecycle('media.processing.failed'));
+      }
+      // A timed-out or unacknowledged attempt remains fenced by its DB lease.
     } finally {
       if (folder)
         await rm(folder, { recursive: true, force: true }).catch(
@@ -400,39 +449,46 @@ export class ProfileMedia {
     }
   }
 
-  private async cleanup() {
-    if (this.cleaning) return;
-    this.cleaning = true;
+  private async cleanup(signal: AbortSignal) {
+    let failed = false;
     try {
       const [row] = await this.database().$queryRaw<
         { result: { originals: CleanupMedia[]; derivatives: CleanupMedia[] } }[]
       >`
         SELECT ibeseech.profile_media_storage_cleanup(NULL,NULL,true) AS result
       `;
-      for (const asset of row?.result.originals ?? []) {
-        try {
-          await this.storage.delete(mediaPath(asset.account_id, asset));
-          await this.database()
-            .$queryRaw`SELECT ibeseech.profile_media_storage_cleanup(${asset.id}::uuid,NULL,true)`;
-        } catch {
-          // Leave this object eligible for retry and continue the batch.
-        }
-      }
-      for (const asset of row?.result.derivatives ?? []) {
-        try {
-          await this.storage.delete(
-            mediaPath(asset.account_id, asset, asset.id),
-          );
-          await this.database()
-            .$queryRaw`SELECT ibeseech.profile_media_storage_cleanup(NULL,${asset.id}::uuid,true)`;
-        } catch {
-          // Leave this object eligible for retry and continue the batch.
+      for (const [original, assets] of [
+        [true, row?.result.originals ?? []],
+        [false, row?.result.derivatives ?? []],
+      ] as const) {
+        for (const asset of assets) {
+          if (signal.aborted) return;
+          try {
+            // S3 DELETE is idempotent. A failed acknowledgement leaves this
+            // exact key eligible for the next bounded batch.
+            await this.storage.delete(
+              mediaPath(
+                asset.account_id,
+                asset,
+                original ? undefined : asset.id,
+              ),
+              signal,
+            );
+            if (signal.aborted) return;
+            await this.database()
+              .$queryRaw`SELECT ibeseech.profile_media_storage_cleanup(${original ? asset.id : null}::uuid,${original ? null : asset.id}::uuid,true)`;
+          } catch {
+            failed = true;
+          }
         }
       }
     } catch {
-      // Leave unsuccessful deletions eligible for the next reconciliation.
-    } finally {
-      this.cleaning = false;
+      failed = true;
     }
+    if (signal.aborted || failed === this.cleanupFailed) return;
+    this.cleanupFailed = failed;
+    this.logger?.lifecycle(
+      failed ? 'media.cleanup.failed' : 'media.cleanup.recovered',
+    );
   }
 }

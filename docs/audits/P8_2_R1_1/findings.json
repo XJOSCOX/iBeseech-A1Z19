@@ -24,7 +24,13 @@
         "shutdown during cleanup",
         "no member identifiers, coordinates or driver text in diagnostics"
       ],
-      "rollout": "Backend change and reviewed deployment. Existing migration history can remain intact."
+      "rollout": "Backend change and reviewed deployment. Existing migration history can remain intact.",
+      "correctionStatus": {
+        "group": "R1.3-A",
+        "localStatus": "Corrected in the Build 17 candidate and awaiting independent source review",
+        "hostedStatus": "Build 16 remains deployed",
+        "evidence": "../../Tasks/In Progress/P8.2-R1.3-A.md"
+      }
     },
     {
       "id": "R11-002",
@@ -48,7 +54,13 @@
         "delete succeeds but acknowledgement fails",
         "provider timeout and next reconciliation"
       ],
-      "rollout": "Backend release only unless a reviewer identifies a required durable retry change."
+      "rollout": "Backend release only unless a reviewer identifies a required durable retry change.",
+      "correctionStatus": {
+        "group": "R1.3-A",
+        "localStatus": "Corrected in the Build 17 candidate and awaiting independent source review",
+        "hostedStatus": "Build 16 remains deployed",
+        "evidence": "../../Tasks/In Progress/P8.2-R1.3-A.md"
+      }
     },
     {
       "id": "R11-003",

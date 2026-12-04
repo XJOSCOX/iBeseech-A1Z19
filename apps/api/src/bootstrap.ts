@@ -46,6 +46,7 @@ export async function createApiApplication(
         logger,
         authentication,
         runtimeInput,
+        () => adapter.beginShutdown(),
       ),
       adapter,
       { logger: false, abortOnError: false, rawBody: true },
