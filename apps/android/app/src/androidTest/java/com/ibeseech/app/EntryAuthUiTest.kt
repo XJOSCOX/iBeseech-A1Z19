@@ -176,6 +176,7 @@ class EntryAuthUiTest {
         val savedIdentityOnly = AtomicBoolean(false)
         val discoveryTier = AtomicReference("free")
         val candidateActivity = AtomicReference("online")
+        val firstDiscoveryUnavailable = AtomicBoolean(false)
         val presenceStarts = AtomicInteger()
         val presenceStops = AtomicInteger()
         val discoveryVideoRequests = AtomicInteger()
@@ -359,6 +360,7 @@ class EntryAuthUiTest {
                     query: DiscoveryQuery,
                 ): DiscoveryPage {
                     if (query.detailId == null) {
+                        if (!firstDiscoveryUnavailable.getAndSet(true)) throw AuthException(AuthFailure.Unavailable)
                         val serverFilters =
                             if (durablePreference && savedIdentityOnly.get()) {
                                 check("identityVerified" !in query.filters)
@@ -786,7 +788,9 @@ class EntryAuthUiTest {
         val reactionLabels = listOf("Not like", "Like", "Super Like")
         for (label in reactionLabels) compose.onNodeWithContentDescription(label).assertDoesNotExist()
         assertEquals(reactionLabels, swipeProfile.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label })
+        assertTrue(firstDiscoveryUnavailable.get())
         assertEquals(1, discoveryFeedReads.get())
+        compose.onNodeWithText("Discovery is temporarily unavailable.").assertDoesNotExist()
         compose.onNodeWithText("Photo unverified").assertExists()
         compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
         val onlineBadge = compose.onNode(hasText("Online") and hasAnyAncestor(hasTestTag("discovery-portrait")))
@@ -864,13 +868,13 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") && presenceStarts.get() > startsBeforeBackground }
         coverPhoto.assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
-        if (!durablePreference) assertEquals(1, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(2, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
         assertEquals(3, portraitPhotoReads.get())
         tap("member-tab-Events")
         tap("member-tab-Discover")
         coverPhoto.assertExists()
-        if (!durablePreference) assertEquals(1, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(2, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
         assertEquals(3, portraitPhotoReads.get())
 
@@ -1069,7 +1073,7 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         tap("member-tab-Discover")
         compose.onNodeWithText("Riley, 31").assertExists()
-        if (!durablePreference) assertEquals(2, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(3, discoveryCapabilityReads.get())
         assertEquals(2, discoveryFeedReads.get())
         dragPortrait("Like", Offset(1f, 0f), complete = false)
         compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-next-preview") }

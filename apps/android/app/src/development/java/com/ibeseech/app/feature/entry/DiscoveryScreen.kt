@@ -402,6 +402,7 @@ internal fun DiscoveryScreen(
     suspend fun load(
         cursor: String? = null,
         refreshPolicy: Boolean = false,
+        retryTransient: Boolean = false,
     ) {
         if (feed.loading || location?.waitingForDatingLocation == true) return
         feed.loading = true
@@ -413,7 +414,8 @@ internal fun DiscoveryScreen(
             feed.loadedAt = null
         }
         if (refreshPolicy) capabilities = null
-        try {
+
+        suspend fun loadPage() {
             val current =
                 capabilities ?: withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }.also {
                     capabilities = it
@@ -451,6 +453,17 @@ internal fun DiscoveryScreen(
             if (cursor == null) {
                 cardIndex = 0
                 feed.loadedAt = startedAt
+            }
+        }
+
+        try {
+            try {
+                loadPage()
+            } catch (error: AuthException) {
+                if (!retryTransient || cursor != null || !error.reason.recoverableSessionCheck) throw error
+                if (location?.waitingForDatingLocation == true) return
+                capabilities = null
+                loadPage()
             }
         } catch (error: AuthException) {
             failure = error.reason
@@ -577,7 +590,7 @@ internal fun DiscoveryScreen(
     val waitingForLocation = location?.waitingForDatingLocation == true
     LaunchedEffect(feed, legacyIdentityFilter, waitingForLocation) {
         if (!waitingForLocation && page == null && failure == null) {
-            feedScope.launch { load(refreshPolicy = capabilities?.locationReady == false) }
+            feedScope.launch { load(refreshPolicy = capabilities?.locationReady == false, retryTransient = true) }
         }
     }
     LaunchedEffect(sessionCheckRevision) {
@@ -804,9 +817,17 @@ internal fun DiscoveryScreen(
         failure?.takeUnless { waitingForLocation }?.let { reason ->
             val message =
                 when (reason) {
-                    AuthFailure.RateLimited -> stringResource(R.string.auth_rate_limited)
-                    AuthFailure.Conflict -> stringResource(R.string.discovery_unavailable)
-                    else -> reason.name
+                    AuthFailure.RateLimited -> {
+                        stringResource(R.string.auth_rate_limited)
+                    }
+
+                    AuthFailure.Conflict, AuthFailure.Unavailable, AuthFailure.Network, AuthFailure.Timeout -> {
+                        stringResource(R.string.discovery_unavailable)
+                    }
+
+                    else -> {
+                        reason.name
+                    }
                 }
             Text(message, color = MaterialTheme.colorScheme.error)
             FoundationTextButton(stringResource(R.string.discovery_refresh), { feedScope.launch { load(refreshPolicy = true) } })
