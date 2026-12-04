@@ -128,14 +128,14 @@ class LocationCoordinatorTest {
                     val state = if (commands.size == 1) missing else fresh
                     modern("ok", state, challenge = proof)
                 }, clock = { elapsed }, now = { now }, retryWait = { 0 })
-            assertTrue(coordinator.waitingForInitialDatingLocation)
+            assertTrue(coordinator.waitingForDatingLocation)
             var active = launch { coordinator.runForeground() }
             started.await()
-            assertTrue(coordinator.waitingForInitialDatingLocation)
+            assertTrue(coordinator.waitingForDatingLocation)
             repeat(10) { coordinator.refresh() }
             release.complete(Unit)
             waitFor { commands.count { it?.action == "submitObservation" } == 1 && !coordinator.busy }
-            assertFalse(coordinator.waitingForInitialDatingLocation)
+            assertFalse(coordinator.waitingForDatingLocation)
             assertEquals(1, commands.count { it?.action == "challengeObservation" })
             val approximate = commands.first { it?.action == "submitObservation" }!!.value
             assertTrue("longitudeCell" in approximate)
@@ -197,6 +197,48 @@ class LocationCoordinatorTest {
             assertTrue(tabletCoordinator.usable)
             phoneActive.cancelAndJoin()
             tabletActive.cancelAndJoin()
+        }
+
+    @Test
+    fun grantWithMissingEvidenceStaysPendingAndSupportsDirectRetryAfterNoFix() =
+        runBlocking {
+            val device = Device().apply { allowed = LocationPermission.None }
+            val started = CompletableDeferred<Unit>()
+            val noFix = CompletableDeferred<Unit>()
+            device.fix = {
+                started.complete(Unit)
+                noFix.await()
+                DeviceObservation.Failure(LocationIssue.NoFix)
+            }
+            val missing =
+                fresh.copy(
+                    policy = fresh.policy.copy(coldLaunch = false, recoverableRetry = false),
+                    current = CurrentLocation(LocationQuality.Unavailable),
+                    dating = DatingLocation(DatingMode.Ask),
+                )
+            val requests = mutableListOf<LocationCommand?>()
+            val coordinator =
+                LocationCoordinator(device, { command ->
+                    requests.add(command)
+                    modern("ok", if (command?.action == "submitObservation") fresh else missing, challenge = proof)
+                }, clock = { 100L }, now = { now })
+            val foreground = launch { coordinator.runForeground() }
+            waitFor { coordinator.hasCheckedServer && !coordinator.waitingForDatingLocation }
+
+            device.allowed = LocationPermission.Approximate
+            coordinator.recheckPermission()
+            started.await()
+            assertTrue(coordinator.waitingForDatingLocation)
+            assertFalse(requests.any { it?.action == "challengeObservation" })
+
+            noFix.complete(Unit)
+            waitFor { !coordinator.waitingForDatingLocation && coordinator.issue == LocationIssue.NoFix }
+            device.fix = { time -> DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 70f, time)) }
+            coordinator.refresh()
+            assertTrue(coordinator.waitingForDatingLocation)
+            waitFor { coordinator.usable && !coordinator.waitingForDatingLocation }
+            assertEquals(1, requests.count { it?.action == "submitObservation" })
+            foreground.cancelAndJoin()
         }
 
     @Test

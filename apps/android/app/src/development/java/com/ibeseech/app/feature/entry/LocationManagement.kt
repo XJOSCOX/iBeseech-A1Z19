@@ -287,7 +287,7 @@ internal class LocationCoordinator(
     private var acquisition: Job? = null
     private var receiver: Channel<LocationWork>? = null
     private var coldPending = true
-    private var initialLocationPending by mutableStateOf(true)
+    private var locationResolutionPending by mutableStateOf(true)
     private var permissionChecked = false
     private val permissionRechecks = Channel<Unit>(Channel.CONFLATED)
     private var manualRefreshPending = false
@@ -309,8 +309,8 @@ internal class LocationCoordinator(
 
     val usable get() = quality != LocationQuality.Unavailable
 
-    val waitingForInitialDatingLocation: Boolean
-        get() = initialLocationPending && (!usable || snapshot?.dating?.kind == null)
+    val waitingForDatingLocation: Boolean
+        get() = locationResolutionPending && (!usable || snapshot?.dating?.kind == null || permissionClearPending)
 
     private var currentMovementVersion by mutableStateOf(0)
     val discoveryOriginKey: List<Any?>
@@ -327,7 +327,12 @@ internal class LocationCoordinator(
     fun refresh() {
         if (busy) return
         val events = receiver
-        if (events == null) manualRefreshPending = true else events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual))
+        if (events == null) {
+            manualRefreshPending = true
+            locationResolutionPending = true
+        } else if (events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual)).isSuccess) {
+            locationResolutionPending = true
+        }
     }
 
     fun recheckPermission() {
@@ -389,6 +394,7 @@ internal class LocationCoordinator(
                 val state = snapshot
                 val locallyGranted = permission != LocationPermission.None
                 val resumedWithNewGrant = priorPermission != null && permission > priorPermission
+                val resumeLocationRecovery = !coldPending && waitingForDatingLocation
                 val automatic =
                     coldPending && state != null && (
                         state.refresh?.automatic?.outcome == "ok" ||
@@ -396,22 +402,22 @@ internal class LocationCoordinator(
                     )
                 val intent =
                     when {
-                        manualRefreshPending || resumedWithNewGrant -> LocationRefreshIntent.Manual
+                        manualRefreshPending || resumedWithNewGrant || resumeLocationRecovery -> LocationRefreshIntent.Manual
                         automatic -> LocationRefreshIntent.Automatic
                         else -> null
                     }
                 coldPending = false
-                manualRefreshPending = false
                 if ((locallyGranted && intent != null) || permissionClearPending || precisionDowngradePending) {
                     events.trySend(
                         LocationWork.Refresh(
                             intent ?: LocationRefreshIntent.Manual,
-                            permissionOnly = intent == null || resumedWithNewGrant,
+                            permissionOnly = intent == null || resumedWithNewGrant || (resumeLocationRecovery && !manualRefreshPending),
                         ),
                     )
                 } else {
-                    initialLocationPending = false
+                    locationResolutionPending = false
                 }
+                manualRefreshPending = false
 
                 fun permissionChanged() {
                     val before = permission
@@ -440,8 +446,12 @@ internal class LocationCoordinator(
                                 job.start()
                                 job.join()
                                 acquisition = null
-                                if ((permissionClearPending || precisionDowngradePending) && job.isCancelled) {
-                                    events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual, permissionOnly = true))
+                                if (job.isCancelled) {
+                                    if (permissionClearPending || precisionDowngradePending) {
+                                        events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual, permissionOnly = true))
+                                    }
+                                } else {
+                                    locationResolutionPending = false
                                 }
                             }
 
@@ -452,7 +462,6 @@ internal class LocationCoordinator(
                     } finally {
                         busy = false
                     }
-                    initialLocationPending = false
                 }
             } finally {
                 receiver = null
@@ -471,6 +480,7 @@ internal class LocationCoordinator(
             }
             acceptedFix = null
         }
+        if (permission == LocationPermission.None && updated != LocationPermission.None) locationResolutionPending = true
         permission = updated
         updateEvidenceQuality()
     }

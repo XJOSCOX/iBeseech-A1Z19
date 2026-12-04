@@ -1465,6 +1465,8 @@ class EntryAuthUiTest {
             val locationReadStarted = AtomicBoolean(false)
             val allowLocationRead = CompletableDeferred<Unit>()
             val discoveryReads = AtomicInteger()
+            val profileQueries = AtomicInteger()
+            val locationRefreshes = AtomicInteger()
             val api =
                 object : EntryAuthApi by SyntheticEntryAuth {
                     override fun restore(access: String): ActiveSession {
@@ -1476,6 +1478,10 @@ class EntryAuthUiTest {
                         access: String,
                         command: LocationCommand?,
                     ): LocationResult {
+                        if (command?.action == "challenge") {
+                            locationRefreshes.incrementAndGet()
+                            return LocationResult("rate_limited", retryAfterSeconds = 10)
+                        }
                         locationReadStarted.set(true)
                         allowLocationRead.await()
                         return LocationResult("ok")
@@ -1483,7 +1489,30 @@ class EntryAuthUiTest {
 
                     override fun discoveryCapabilities(access: String): DiscoveryCapabilities {
                         discoveryReads.incrementAndGet()
-                        throw AuthException(AuthFailure.Unavailable)
+                        return DiscoveryCapabilities(
+                            revision = 1,
+                            policy =
+                                DiscoveryPolicy(
+                                    "enabled",
+                                    emptyList(),
+                                    DiscoveryPaging(10, 20),
+                                    DiscoveryProfileOrder(emptyList()),
+                                    DiscoveryLocationLimits(emptyMap()),
+                                    emptyMap(),
+                                    DiscoveryDistance(listOf(5, 25)),
+                                ),
+                            tier = "free",
+                            selectedLocations = emptyList(),
+                            locationReady = false,
+                        )
+                    }
+
+                    override fun discoveryQuery(
+                        access: String,
+                        query: DiscoveryQuery,
+                    ): DiscoveryPage {
+                        profileQueries.incrementAndGet()
+                        throw AuthException(AuthFailure.Conflict)
                     }
 
                     override fun updatePresence(
@@ -1501,8 +1530,15 @@ class EntryAuthUiTest {
             assertEquals(0, discoveryReads.get())
             allowLocationRead.complete(Unit)
             compose.waitUntil(10_000) { discoveryReads.get() > 0 }
-            compose.onNodeWithText("Unavailable").assertExists()
-            compose.onNodeWithText("Refresh").assertExists()
+            compose.waitUntil(10_000) { compose.hasEntryNode("discovery-refresh-location") }
+            compose.onNodeWithText("Refresh location").assertExists()
+            compose.onNodeWithText("Conflict").assertDoesNotExist()
+            compose.onNodeWithText("No profiles match right now.").assertDoesNotExist()
+            assertEquals(0, profileQueries.get())
+            compose.onNodeWithTag("discovery-refresh-location").performClick()
+            compose.waitUntil(10_000) { locationRefreshes.get() == 1 }
+            compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+            assertEquals(0, profileQueries.get())
         } finally {
             storage.clear()
         }

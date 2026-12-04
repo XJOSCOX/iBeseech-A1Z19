@@ -339,7 +339,7 @@ internal fun LocationManagementScreen(
 }
 
 @Composable
-private fun LocationIssueMessage(
+internal fun LocationIssueMessage(
     issue: LocationIssue,
     retrySeconds: Long?,
 ) {

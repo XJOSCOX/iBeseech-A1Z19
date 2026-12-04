@@ -399,7 +399,7 @@ internal fun DiscoveryScreen(
         cursor: String? = null,
         refreshPolicy: Boolean = false,
     ) {
-        if (feed.loading || location?.waitingForInitialDatingLocation == true) return
+        if (feed.loading || location?.waitingForDatingLocation == true) return
         feed.loading = true
         failure = null
         val startedAt = SystemClock.elapsedRealtime()
@@ -420,6 +420,7 @@ internal fun DiscoveryScreen(
                 feed.loadedAt = startedAt
                 return
             }
+            if (!current.locationReady) return
             val activeFilters = filters.toMutableMap()
             activeFilters.putAll(verificationFilter())
             if (!searchMode) discoveryFeedExcludedFilterIds.forEach(activeFilters::remove)
@@ -455,6 +456,13 @@ internal fun DiscoveryScreen(
                 page = null
                 detail = null
                 feed.portraitPhotos.clear()
+                try {
+                    val refreshed = withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }
+                    capabilities = refreshed
+                    if (!refreshed.locationReady) failure = null
+                } catch (refreshError: AuthException) {
+                    if (refreshError.reason in setOf(AuthFailure.Denied, AuthFailure.SessionEnded)) onSessionRejected()
+                }
             }
         } finally {
             feed.loading = false
@@ -562,9 +570,11 @@ internal fun DiscoveryScreen(
         }
     }
 
-    val waitingForLocation = location?.waitingForInitialDatingLocation == true
+    val waitingForLocation = location?.waitingForDatingLocation == true
     LaunchedEffect(feed, legacyIdentityFilter, waitingForLocation) {
-        if (!waitingForLocation && page == null && failure == null) feedScope.launch { load() }
+        if (!waitingForLocation && page == null && failure == null) {
+            feedScope.launch { load(refreshPolicy = capabilities?.locationReady == false) }
+        }
     }
     LaunchedEffect(sessionCheckRevision) {
         if (page == null && failure in setOf(AuthFailure.Network, AuthFailure.Timeout, AuthFailure.Unavailable)) {
@@ -729,6 +739,15 @@ internal fun DiscoveryScreen(
             if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
             if (!config.locationReady && !waitingForLocation) {
                 Text(stringResource(R.string.discovery_location_needed))
+                location?.let { coordinator ->
+                    coordinator.issue?.let { LocationIssueMessage(it, coordinator.retrySeconds) }
+                    FoundationTextButton(
+                        label = stringResource(R.string.dating_location_refresh),
+                        onClick = coordinator::refresh,
+                        modifier = Modifier.testTag("discovery-refresh-location"),
+                        enabled = coordinator.manualRefreshEnabled,
+                    )
+                }
                 onLocation?.let { FoundationTextButton(stringResource(R.string.location_manage), it) }
             } else if (config.locationReady && !waitingForLocation && searchMode && detail == null) {
                 location?.snapshot?.let { snapshot ->
@@ -760,8 +779,13 @@ internal fun DiscoveryScreen(
                 }
             }
         }
-        failure?.let { reason ->
-            val message = if (reason == AuthFailure.RateLimited) stringResource(R.string.auth_rate_limited) else reason.name
+        failure?.takeUnless { waitingForLocation }?.let { reason ->
+            val message =
+                when (reason) {
+                    AuthFailure.RateLimited -> stringResource(R.string.auth_rate_limited)
+                    AuthFailure.Conflict -> stringResource(R.string.discovery_unavailable)
+                    else -> reason.name
+                }
             Text(message, color = MaterialTheme.colorScheme.error)
             FoundationTextButton(stringResource(R.string.discovery_refresh), { feedScope.launch { load(refreshPolicy = true) } })
         }
