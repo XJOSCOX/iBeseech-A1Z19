@@ -27,9 +27,9 @@
       "rollout": "Backend change and reviewed deployment. Existing migration history can remain intact.",
       "correctionStatus": {
         "group": "R1.3-A",
-        "localStatus": "Corrected in the Build 17 candidate and awaiting independent source review",
-        "hostedStatus": "Build 16 remains deployed",
-        "evidence": "../../Tasks/In Progress/P8.2-R1.3-A.md"
+        "localStatus": "Locally accepted after final targeted D092 review at 24e3baf1c2c7bf6ef092393535d6c80222ec8a80",
+        "hostedStatus": "Build 16 remains deployed. Activation and integrated acceptance remain under R1.4",
+        "evidence": "../../Tasks/Completed/P8.2-R1.3-A.md"
       }
     },
     {
@@ -57,9 +57,9 @@
       "rollout": "Backend release only unless a reviewer identifies a required durable retry change.",
       "correctionStatus": {
         "group": "R1.3-A",
-        "localStatus": "Corrected in the Build 17 candidate and awaiting independent source review",
-        "hostedStatus": "Build 16 remains deployed",
-        "evidence": "../../Tasks/In Progress/P8.2-R1.3-A.md"
+        "localStatus": "Locally accepted after final targeted D092 review at 24e3baf1c2c7bf6ef092393535d6c80222ec8a80",
+        "hostedStatus": "Build 16 remains deployed. Activation and integrated acceptance remain under R1.4",
+        "evidence": "../../Tasks/Completed/P8.2-R1.3-A.md"
       }
     },
     {
