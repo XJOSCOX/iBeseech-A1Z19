@@ -231,7 +231,7 @@
     },
     {
       "path": "database/migrations/20261204000400_discovery_operational_retention/migration.sql",
-      "sha256": "ebbf44eb49c23d6251a84d9941642111dcf59a56ebe1fbed6e97ccd91b43a02e"
+      "sha256": "6ab32f1299416b96de1f3083ad46b7aed3da950ae3dfacf46ae21f82df0a749d"
     }
   ]
 }

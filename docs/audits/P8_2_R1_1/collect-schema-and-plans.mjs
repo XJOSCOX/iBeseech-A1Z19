@@ -10,12 +10,14 @@ import {
   compareRetentionSpot,
 } from './compare-discovery.mjs';
 import { verifyDiscoveryReplay } from './verify-discovery-replay.mjs';
+import { verifyRetentionContention } from './verify-retention-contention.mjs';
 import { verifyDiscoveryRetention } from './verify-discovery-retention.mjs';
 
 const folder = resolve(process.argv[2] ?? '.tmp/p82-r11');
 mkdirSync(folder, { recursive: true });
 const retention = [
   '--compare-retention',
+  '--retention-contention',
   '--spot-retention',
   '--replay-retention',
   '--clean-retention',
@@ -318,7 +320,16 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (process.argv[3] === '--spot-retention') {
+    if (process.argv[3] === '--retention-contention') {
+      await verifyRetentionContention({
+        folder,
+        container,
+        owner,
+        psql,
+        addMembers,
+        candidatePath: process.argv[4],
+      });
+    } else if (process.argv[3] === '--spot-retention') {
       compareRetentionSpot({
         folder,
         owner,

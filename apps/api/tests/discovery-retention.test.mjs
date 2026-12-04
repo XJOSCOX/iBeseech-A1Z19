@@ -112,3 +112,40 @@ test('Discovery shutdown fences later categories and owns late failures after th
     ['discovery.retention.drain_timed_out'],
   );
 });
+
+test('repeated busy sweeps remain visible with bounded redacted counts and reset on progress', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const { records, logger } = diagnostics();
+  let tick = 1;
+  const calls = [];
+  const worker = new DiscoveryRetention(
+    () => ({
+      async $queryRaw(_sql, category) {
+        calls.push(category);
+        if (category === 'query_budget' && tick !== 9)
+          return [{ outcome: 'busy', detail: privateError.message }];
+        return [healthy];
+      },
+    }),
+    logger,
+  );
+  t.after(() => worker.beforeApplicationShutdown());
+  for (; tick <= 10; tick++) {
+    t.mock.timers.tick(minute);
+    await setImmediate();
+  }
+  assert.deepEqual(
+    records.map(({ event, category, consecutiveBusySweeps }) => [
+      event,
+      category,
+      consecutiveBusySweeps,
+    ]),
+    [1, 2, 4, 8, 1].map((count) => [
+      'discovery.retention.contended',
+      'query_budget',
+      count,
+    ]),
+  );
+  assert(!JSON.stringify(records).includes(privateError.message));
+  assert.equal(calls.length, 10 * discoveryRetentionCategories.length);
+});

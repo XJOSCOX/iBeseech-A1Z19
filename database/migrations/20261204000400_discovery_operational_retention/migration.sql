@@ -13,13 +13,16 @@ CREATE INDEX discovery_location_budget_retention_idx ON ibeseech.discovery_locat
 CREATE INDEX discovery_exposure_retention_idx ON ibeseech.discovery_exposure(shown_at,id);
 CREATE INDEX discovery_distance_retention_idx ON ibeseech.discovery_distance_disclosures(epoch_start,viewer_id,subject_id);
 
--- Protect statements that began before a sweep acquired its exclusive fence.
--- Admitted readers/writers hold the shared fence until commit, even if a
--- privileged fixture runs without the production PostgreSQL statement limit.
+-- Pin the statement's oldest relevant time until transaction completion.
+-- The two-int namespace is separate from worker coordination and application
+-- authorization locks. Requests never wait for a retention worker.
 CREATE FUNCTION ibeseech.discovery_retention_request_ready() RETURNS boolean
 LANGUAGE plpgsql VOLATILE SET search_path=pg_catalog,pg_temp AS $$
+DECLARE
+  request_second bigint := floor(extract(epoch FROM statement_timestamp()))::bigint;
+  pin_slot integer := (mod(request_second+2147483648,4294967296)-2147483648)::integer;
 BEGIN
-  PERFORM pg_advisory_xact_lock_shared(61924,4);
+  PERFORM pg_advisory_xact_lock_shared(19267,pin_slot);
   RETURN clock_timestamp() <= statement_timestamp()+interval '5 seconds';
 END
 $$;
@@ -74,36 +77,62 @@ DECLARE
   time_column text;
   retention interval;
   batch_size integer;
+  worker_slot integer;
+  sweep_at timestamptz;
+  sweep_second bigint;
+  oldest_pin timestamptz;
+  wall_cutoff timestamptz;
   cutoff timestamptz;
   oldest timestamptz;
 BEGIN
   CASE category
     WHEN 'query_budget' THEN
+      worker_slot := 1;
       relation := 'ibeseech.discovery_query_budget'::regclass; time_column := 'window_start';
       retention := interval '3605 seconds'; batch_size := 100;
     WHEN 'exposure' THEN
+      worker_slot := 2;
       relation := 'ibeseech.discovery_exposure'::regclass; time_column := 'shown_at';
       retention := interval '168 hours 5 seconds'; batch_size := 200;
     WHEN 'location_budget' THEN
+      worker_slot := 3;
       relation := 'ibeseech.discovery_location_change_budget'::regclass; time_column := 'window_start';
       retention := interval '3605 seconds'; batch_size := 100;
     WHEN 'distance_disclosures' THEN
+      worker_slot := 4;
       relation := 'ibeseech.discovery_distance_disclosures'::regclass; time_column := 'epoch_start';
       retention := interval '168 hours 5 seconds'; batch_size := 200;
     WHEN 'page_snapshots' THEN
+      worker_slot := 5;
       relation := 'ibeseech.discovery_page_snapshots'::regclass; time_column := 'expires_at';
       retention := interval '5 seconds';
     WHEN 'media_leases' THEN
+      worker_slot := 6;
       relation := 'ibeseech.discovery_media_leases'::regclass; time_column := 'expires_at';
       retention := interval '5 seconds'; batch_size := 200;
     ELSE RAISE EXCEPTION 'Unsupported Discovery retention category' USING ERRCODE='22023';
   END CASE;
-  IF NOT pg_try_advisory_xact_lock(61924,4) THEN
+  -- A competing worker may defer only the category it is already servicing.
+  IF NOT pg_try_advisory_xact_lock(19268,worker_slot) THEN
     outcome := 'busy';
     RETURN NEXT;
     RETURN;
   END IF;
-  cutoff := clock_timestamp()-retention;
+  -- Sample the clock before reading pins. A request that pins after the
+  -- snapshot must still pass its five-second admission guard.
+  sweep_at := clock_timestamp();
+  sweep_second := floor(extract(epoch FROM sweep_at))::bigint;
+  -- pg_locks exposes integer slots as unsigned OIDs. Decode each as the
+  -- nearest second to this sweep, including across a signed integer wrap.
+  SELECT to_timestamp(min(sweep_second-
+    (mod(mod(sweep_second,4294967296)-l.objid::bigint+6442450944,4294967296)-2147483648)))
+    INTO oldest_pin
+    FROM pg_catalog.pg_locks l
+    WHERE l.locktype='advisory'
+      AND l.database=(SELECT oid FROM pg_catalog.pg_database WHERE datname=current_database())
+      AND l.objsubid=2 AND l.classid=19267 AND l.mode='ShareLock' AND l.granted;
+  wall_cutoff := sweep_at-retention;
+  cutoff := least(wall_cutoff,oldest_pin-(retention-interval '5 seconds'));
   IF category='page_snapshots' THEN
     SELECT p.deleted_rows,p.batch_saturated INTO deleted_rows,batch_saturated
       FROM ibeseech.discovery_prune_snapshots(cutoff) p;
@@ -117,9 +146,9 @@ BEGIN
     batch_saturated := deleted_rows=batch_size;
   END IF;
   EXECUTE format('SELECT %2$I FROM %1$s WHERE %2$I<=$1 ORDER BY %2$I LIMIT 1',relation,time_column)
-    INTO oldest USING cutoff;
+    INTO oldest USING wall_cutoff;
   oldest_eligible_age_seconds := CASE WHEN oldest IS NOT NULL
-    THEN least(2147483647,floor(extract(epoch FROM cutoff-oldest)))::integer END;
+    THEN least(2147483647,floor(extract(epoch FROM wall_cutoff-oldest)))::integer END;
   outcome := 'ok';
   RETURN NEXT;
 END
@@ -552,6 +581,25 @@ BEGIN
     selected_slot,expires_at) VALUES (env,viewer,member_session,subject,media,(asset->>'attemptId')::uuid,
       slot,statement_timestamp()+interval '60 seconds') RETURNING id INTO lease_id;
   RETURN jsonb_build_object('outcome','ok','id',media,'leaseId',lease_id,'expiresInSeconds',60);
+END
+$$;
+
+CREATE OR REPLACE FUNCTION ibeseech.discovery_media_redeem(
+  viewer uuid, member_session uuid, digest text, env text, lease_id uuid
+) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE lease ibeseech.discovery_media_leases; asset jsonb;
+BEGIN
+  IF NOT ibeseech.discovery_retention_request_ready() THEN RETURN '{"outcome":"denied"}'; END IF;
+  SELECT * INTO lease FROM ibeseech.discovery_media_leases
+    WHERE id=lease_id AND environment=env AND viewer_id=viewer AND session_id=member_session
+      AND expires_at>clock_timestamp();
+  IF lease.id IS NULL THEN RETURN '{"outcome":"denied"}'; END IF;
+  asset:=ibeseech.discovery_media_asset(viewer,member_session,digest,env,lease.subject_id,lease.media_id,
+    lease.selected_slot,false);
+  IF asset->>'outcome' IS DISTINCT FROM 'ok' OR asset->>'attemptId' IS DISTINCT FROM lease.attempt_id::text
+    OR lease.expires_at<=clock_timestamp()
+  THEN RETURN '{"outcome":"denied"}'; END IF;
+  RETURN asset;
 END
 $$;
 

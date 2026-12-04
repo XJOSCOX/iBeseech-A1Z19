@@ -1,0 +1,398 @@
+{
+  "discoveryFirst": {
+    "baseline": [
+      {
+        "executionMs": 772.446,
+        "buffers": {
+          "hits": 24108,
+          "reads": 0,
+          "dirtied": 8,
+          "written": 10
+        }
+      },
+      {
+        "executionMs": 736.245,
+        "buffers": {
+          "hits": 24600,
+          "reads": 0,
+          "dirtied": 6,
+          "written": 6
+        }
+      },
+      {
+        "executionMs": 780.467,
+        "buffers": {
+          "hits": 24830,
+          "reads": 0,
+          "dirtied": 3,
+          "written": 3
+        }
+      },
+      {
+        "executionMs": 753.424,
+        "buffers": {
+          "hits": 24870,
+          "reads": 0,
+          "dirtied": 2,
+          "written": 2
+        }
+      },
+      {
+        "executionMs": 802.7,
+        "buffers": {
+          "hits": 24875,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      },
+      {
+        "executionMs": 741.907,
+        "buffers": {
+          "hits": 24752,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      },
+      {
+        "executionMs": 691.619,
+        "buffers": {
+          "hits": 24875,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 5
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "executionMs": 749.167,
+        "buffers": {
+          "hits": 24359,
+          "reads": 0,
+          "dirtied": 11,
+          "written": 13
+        }
+      },
+      {
+        "executionMs": 755.383,
+        "buffers": {
+          "hits": 24904,
+          "reads": 0,
+          "dirtied": 7,
+          "written": 7
+        }
+      },
+      {
+        "executionMs": 722.222,
+        "buffers": {
+          "hits": 25133,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      },
+      {
+        "executionMs": 685.8,
+        "buffers": {
+          "hits": 25178,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      },
+      {
+        "executionMs": 772.012,
+        "buffers": {
+          "hits": 25180,
+          "reads": 0,
+          "dirtied": 6,
+          "written": 6
+        }
+      },
+      {
+        "executionMs": 842.311,
+        "buffers": {
+          "hits": 25057,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 5
+        }
+      },
+      {
+        "executionMs": 772.932,
+        "buffers": {
+          "hits": 25175,
+          "reads": 0,
+          "dirtied": 2,
+          "written": 2
+        }
+      }
+    ]
+  },
+  "discoveryFiltered": {
+    "baseline": [
+      {
+        "executionMs": 701.829,
+        "buffers": {
+          "hits": 24752,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 8
+        }
+      },
+      {
+        "executionMs": 704.925,
+        "buffers": {
+          "hits": 24973,
+          "reads": 0,
+          "dirtied": 3,
+          "written": 3
+        }
+      },
+      {
+        "executionMs": 932.587,
+        "buffers": {
+          "hits": 24973,
+          "reads": 0,
+          "dirtied": 3,
+          "written": 3
+        }
+      },
+      {
+        "executionMs": 744.304,
+        "buffers": {
+          "hits": 24851,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      },
+      {
+        "executionMs": 725.818,
+        "buffers": {
+          "hits": 24973,
+          "reads": 0,
+          "dirtied": 3,
+          "written": 3
+        }
+      },
+      {
+        "executionMs": 711.415,
+        "buffers": {
+          "hits": 24971,
+          "reads": 0,
+          "dirtied": 2,
+          "written": 2
+        }
+      },
+      {
+        "executionMs": 798.343,
+        "buffers": {
+          "hits": 24863,
+          "reads": 0,
+          "dirtied": 6,
+          "written": 6
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "executionMs": 715.701,
+        "buffers": {
+          "hits": 25056,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 8
+        }
+      },
+      {
+        "executionMs": 715.803,
+        "buffers": {
+          "hits": 25280,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 5
+        }
+      },
+      {
+        "executionMs": 769.362,
+        "buffers": {
+          "hits": 25282,
+          "reads": 0,
+          "dirtied": 6,
+          "written": 6
+        }
+      },
+      {
+        "executionMs": 701.983,
+        "buffers": {
+          "hits": 25153,
+          "reads": 0,
+          "dirtied": 3,
+          "written": 3
+        }
+      },
+      {
+        "executionMs": 716.096,
+        "buffers": {
+          "hits": 25276,
+          "reads": 0,
+          "dirtied": 3,
+          "written": 3
+        }
+      },
+      {
+        "executionMs": 712.956,
+        "buffers": {
+          "hits": 25282,
+          "reads": 0,
+          "dirtied": 6,
+          "written": 6
+        }
+      },
+      {
+        "executionMs": 760.519,
+        "buffers": {
+          "hits": 25162,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      }
+    ]
+  },
+  "discoverySecond": {
+    "baseline": [
+      {
+        "executionMs": 1780.453,
+        "buffers": {
+          "hits": 39717,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 5
+        }
+      },
+      {
+        "executionMs": 1374.327,
+        "buffers": {
+          "hits": 39628,
+          "reads": 0,
+          "dirtied": 3,
+          "written": 3
+        }
+      },
+      {
+        "executionMs": 1371.656,
+        "buffers": {
+          "hits": 39633,
+          "reads": 0,
+          "dirtied": 3,
+          "written": 3
+        }
+      },
+      {
+        "executionMs": 1326.673,
+        "buffers": {
+          "hits": 39640,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 5
+        }
+      },
+      {
+        "executionMs": 1406.818,
+        "buffers": {
+          "hits": 39776,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      },
+      {
+        "executionMs": 1498.534,
+        "buffers": {
+          "hits": 39963,
+          "reads": 0,
+          "dirtied": 10,
+          "written": 13
+        }
+      },
+      {
+        "executionMs": 1352.697,
+        "buffers": {
+          "hits": 38313,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 5
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "executionMs": 1511.275,
+        "buffers": {
+          "hits": 40030,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 5
+        }
+      },
+      {
+        "executionMs": 1426.784,
+        "buffers": {
+          "hits": 39942,
+          "reads": 0,
+          "dirtied": 5,
+          "written": 5
+        }
+      },
+      {
+        "executionMs": 1271.317,
+        "buffers": {
+          "hits": 39970,
+          "reads": 0,
+          "dirtied": 9,
+          "written": 9
+        }
+      },
+      {
+        "executionMs": 1372.963,
+        "buffers": {
+          "hits": 39969,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      },
+      {
+        "executionMs": 1260.065,
+        "buffers": {
+          "hits": 40114,
+          "reads": 0,
+          "dirtied": 6,
+          "written": 6
+        }
+      },
+      {
+        "executionMs": 1279.924,
+        "buffers": {
+          "hits": 40296,
+          "reads": 0,
+          "dirtied": 8,
+          "written": 11
+        }
+      },
+      {
+        "executionMs": 1270.233,
+        "buffers": {
+          "hits": 40396,
+          "reads": 0,
+          "dirtied": 4,
+          "written": 4
+        }
+      }
+    ]
+  }
+}

@@ -102,11 +102,15 @@ export class BackendLogger {
       | 'discovery.retention.backlog'
       | 'discovery.retention.contended',
     category: DiscoveryRetentionCategory,
-    backlog?: { ageSeconds: number | null; saturated: boolean },
+    details?: {
+      ageSeconds?: number | null;
+      saturated?: boolean;
+      consecutiveBusySweeps?: number;
+    },
   ): void {
     if (!discoveryRetentionCategories.includes(category)) return;
     const [level, module] = lifecycleEvents[event];
-    const { ageSeconds, saturated } = backlog ?? {};
+    const { ageSeconds, saturated, consecutiveBusySweeps } = details ?? {};
     this.write(level, event, module, {
       category,
       ...(event === 'discovery.retention.backlog' && {
@@ -117,6 +121,10 @@ export class BackendLogger {
           }),
         batchSaturated: saturated === true,
       }),
+      ...(event === 'discovery.retention.contended' &&
+        typeof consecutiveBusySweeps === 'number' &&
+        Number.isSafeInteger(consecutiveBusySweeps) &&
+        consecutiveBusySweeps > 0 && { consecutiveBusySweeps }),
     });
   }
 

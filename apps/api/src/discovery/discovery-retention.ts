@@ -18,7 +18,7 @@ interface SweepResult {
 export class DiscoveryRetention {
   private readonly timer: ReturnType<typeof setInterval>;
   private readonly failed = new Set<DiscoveryRetentionCategory>();
-  private readonly contended = new Set<DiscoveryRetentionCategory>();
+  private readonly contended = new Map<DiscoveryRetentionCategory, number>();
   private running?: Promise<void>;
   private shutdown?: Promise<void>;
   private drainTimedOut = false;
@@ -46,11 +46,13 @@ export class DiscoveryRetention {
         `;
         if (this.drainTimedOut) return;
         if (row?.outcome === 'busy') {
-          if (!this.contended.has(category)) {
-            this.contended.add(category);
+          const consecutiveBusySweeps = (this.contended.get(category) ?? 0) + 1;
+          this.contended.set(category, consecutiveBusySweeps);
+          if (Number.isInteger(Math.log2(consecutiveBusySweeps))) {
             this.logger?.discoveryRetention(
               'discovery.retention.contended',
               category,
+              { consecutiveBusySweeps },
             );
           }
           continue;

@@ -168,6 +168,22 @@ export async function verifyDiscoveryRetention({
   assert.equal(JSON.parse(expired[2]).deleted_rows, 0);
   assert.equal(expired[3], 'denied');
 
+  const heldPins = `SELECT count(*) FROM pg_locks WHERE pid=pg_backend_pid()
+    AND locktype='advisory' AND classid=19267 AND objsubid=2 AND granted;`;
+  assert.deepEqual(
+    run(`${queries.mediaAuthorization};${heldPins}`)
+      .split('\n')
+      .map((line, i) => (i === 0 ? JSON.parse(line).outcome : line)),
+    ['ok', '1'],
+  );
+  assert.deepEqual(
+    run(`SELECT ibeseech.discovery_media_redeem(${account(1)},${session(1)},
+      'v1.'||lpad('1',64,'0'),'local',gen_random_uuid())->>'outcome';${heldPins}`).split(
+      '\n',
+    ),
+    ['denied', '1'],
+  );
+
   const publish = (settings) => `WITH new_version AS (
     INSERT INTO ibeseech.discovery_policy_versions(settings,previous_revision,reason)
     SELECT ${settings},revision,'Synthetic retention replay' FROM ibeseech.discovery_policy_versions
@@ -224,18 +240,38 @@ export async function verifyDiscoveryRetention({
   const ready = once(stream, 'line', {
     signal: globalThis.AbortSignal.timeout(10_000),
   });
+  owner(`INSERT INTO ibeseech.discovery_query_budget(account_id,window_start,requests)
+    VALUES(${account(1)},now()-interval '3620 seconds',1),(${account(1)},now()-interval '3900 seconds',1);
+    INSERT INTO ibeseech.discovery_distance_disclosures(viewer_id,subject_id,epoch_start,band_miles)
+    VALUES(${account(1)},${account(2)},now()-interval '168 hours 20 seconds',25),
+      (${account(1)},${account(2)},now()-interval '168 hours 300 seconds',25);`);
   try {
     holder.stdin.write(
-      `BEGIN; SET LOCAL ROLE ibeseech_runtime; ${runtimeQuery};\n`,
+      `BEGIN; SET LOCAL ROLE ibeseech_runtime;
+       DO $$ BEGIN PERFORM pg_advisory_xact_lock_shared(19267,floor(extract(epoch FROM now()-interval '120 seconds'))::integer); END $$;
+       ${runtimeQuery};\n`,
     );
     assert.equal(JSON.parse((await ready)[0]).outcome, 'ok');
-    assert.equal(read(sweep('query_budget')).outcome, 'busy');
-    assert.equal(read(sweep('page_snapshots')).outcome, 'busy');
+    assert.equal(
+      owner(`SELECT count(*) FROM pg_locks
+      WHERE locktype='advisory' AND classid=19267 AND objsubid=2 AND granted;`),
+      '2',
+    );
+    for (const category of ['query_budget', 'distance_disclosures']) {
+      const row = read(sweep(category));
+      assert.equal(row.outcome, 'ok');
+      assert.equal(row.deleted_rows, 1);
+      assert(row.oldest_eligible_age_seconds >= 15);
+    }
+    assert.equal(read(sweep('page_snapshots')).outcome, 'ok');
   } finally {
     holder.stdin.end('ROLLBACK;\n');
     assert.equal((await closed)[0], 0);
   }
-  assert.equal(read(sweep('query_budget')).outcome, 'ok');
+  assert.equal(read(sweep('query_budget')).deleted_rows, 1);
+  assert.equal(read(sweep('distance_disclosures')).deleted_rows, 1);
+  owner(`INSERT INTO ibeseech.discovery_exposure(viewer_id,subject_id,shown_at)
+    VALUES(${account(1)},${account(2)},now()-interval '169 hours');`);
   const worker = spawn('docker', [
     'exec',
     '-i',
@@ -261,12 +297,14 @@ export async function verifyDiscoveryRetention({
     worker.stdin
       .write(`BEGIN; SET LOCAL ROLE ibeseech_runtime; ${sweep('exposure')}
 `);
-    assert.equal(JSON.parse((await workerReady)[0]).outcome, 'ok');
-    assert.equal(read(sweep('media_leases')).outcome, 'busy');
+    assert.equal(JSON.parse((await workerReady)[0]).deleted_rows, 1);
+    assert.equal(read(sweep('exposure')).outcome, 'busy');
+    assert.equal(read(sweep('media_leases')).outcome, 'ok');
   } finally {
     worker.stdin.end('ROLLBACK;\n');
     assert.equal((await workerClosed)[0], 0);
   }
+  assert.equal(read(sweep('exposure')).deleted_rows, 1);
   // Use an intentionally unlimited synthetic caller to establish the guard
   // independently of the production pool's configured statement timeout.
   owner(`SET statement_timeout=0; SET ROLE ibeseech_runtime;
