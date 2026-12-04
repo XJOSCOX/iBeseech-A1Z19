@@ -729,7 +729,7 @@ internal fun DiscoveryScreen(
             if (!config.locationReady) {
                 Text(stringResource(R.string.discovery_location_needed))
                 onLocation?.let { FoundationTextButton(stringResource(R.string.location_manage), it) }
-            } else if (detail == null) {
+            } else if (searchMode && detail == null) {
                 location?.snapshot?.let { snapshot ->
                     if (snapshot.dating.kind != null) {
                         Text(DatingOriginLabel(snapshot, location.quality), style = MaterialTheme.typography.labelLarge)

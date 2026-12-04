@@ -797,6 +797,7 @@ class EntryAuthUiTest {
         val portraitName = compose.onNodeWithText("Sam, 29")
         assertTrue(onlineBadge.fetchSemanticsNode().boundsInRoot.bottom <= portraitName.fetchSemanticsNode().boundsInRoot.top)
         compose.waitUntil(10_000) { presenceStarts.get() > 0 }
+        compose.onNodeWithText("Current location").assertDoesNotExist()
         val profileCity = compose.onNodeWithText("Pflugerville")
         val distance = compose.onNodeWithText("Within 5 miles")
         compose.onNodeWithText("Pflugerville, TX").assertDoesNotExist()
