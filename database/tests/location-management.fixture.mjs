@@ -773,6 +773,8 @@ export async function verifyLocationManagement({
 
   const refreshMigration = '20261203000400_foreground_location_refresh';
   assert.equal(names.indexOf(refreshMigration), 52);
+  const validatorMigration = '20261203000500_bound_location_policy_validation';
+  assert.equal(names.indexOf(validatorMigration), 53);
   for (const db of [clean, upgraded]) {
     const durable = () =>
       fingerprint(db, ['device_dating_location', 'member_location_state']);
@@ -801,6 +803,48 @@ export async function verifyLocationManagement({
         db,
       ),
       'f|f|f|f',
+    );
+    const policyAndData = () => [
+      fingerprint(db),
+      owner(
+        [
+          'member_location_state',
+          'location_policy_versions',
+          'location_policy_drafts',
+        ]
+          .map(
+            (table) =>
+              `SELECT count(*), md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), ''))
+             FROM ibeseech.${table} t;`,
+          )
+          .join('\n'),
+        db,
+      ),
+    ];
+    const beforeValidator = policyAndData();
+    const oneMinuteConfig = `jsonb_set(
+      jsonb_set(ibeseech.location_policy_default(),'{membershipRefresh,free,automaticMinutes}','1'),
+      '{membershipRefresh,free,manualMinutes}','1')`;
+    const previousResult = owner(
+      `SELECT ibeseech.location_policy_valid(${oneMinuteConfig});`,
+      db,
+    );
+    owner(migration(validatorMigration), db);
+    assert.deepEqual(policyAndData(), beforeValidator);
+    assert.equal(
+      owner(
+        `SET statement_timeout='4000ms';
+         WITH settings AS (SELECT ${oneMinuteConfig} AS config)
+         SELECT ibeseech.location_policy_valid(config),
+           ibeseech.location_policy_valid(config || '{"travelMiles":99999}'),
+           ibeseech.location_policy_valid(config || '{"backgroundTracking":true}'),
+           ibeseech.location_policy_valid(jsonb_set(config,'{membershipRefresh,free,manualMinutes}','0')),
+           has_function_privilege('ibeseech_runtime','ibeseech.location_policy_valid(jsonb)','EXECUTE'),
+           has_function_privilege('ibeseech_staff_runtime','ibeseech.location_policy_valid(jsonb)','EXECUTE')
+         FROM settings;`,
+        db,
+      ),
+      `${previousResult}|f|f|f|f|f`,
     );
   }
 

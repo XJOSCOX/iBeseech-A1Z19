@@ -3935,7 +3935,8 @@ test(
                     ('policy-fixture','CA',extensions.st_multi(extensions.st_makeenvelope(-124,49,-112,55,4326)));
                 INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,label,center)
                   VALUES ('policy-fixture',1,'US-POLICY','Synthetic One',extensions.st_geogfromtext('POINT(-97 30)')),
-                    ('policy-fixture',2,'US-POLICY','Synthetic Two',extensions.st_geogfromtext('POINT(-97 33)'));
+                    ('policy-fixture',2,'US-POLICY','Synthetic Two',extensions.st_geogfromtext('POINT(-97 33)')),
+                    ('policy-fixture',3,'CA','Synthetic Three',extensions.st_geogfromtext('POINT(-120 50)'));
               `);
               const signedStaffRequest = (payload) =>
                 page.evaluate(async (command) => {
@@ -4037,11 +4038,11 @@ test(
                 name: 'Free refresh',
               });
               await freeRefresh
-                .getByLabel('Allow refresh on cold launch')
-                .uncheck();
+                .getByLabel('Minimum automatic refresh interval (minutes)')
+                .fill('1');
               await freeRefresh
                 .getByLabel('Minimum manual refresh interval (minutes)')
-                .fill('75');
+                .fill('1');
               await page.getByLabel('Acquisition timeout (seconds)').fill('22');
               await page.getByLabel('Recovery retries per request').fill('1');
               await page
@@ -4086,14 +4087,14 @@ test(
               assert.equal(updated.body.settings.recentEvidenceMinutes, 40);
               assert.equal(updated.body.settings.travelMiles, 60);
               assert.equal(updated.body.settings.defaultMode, 'home');
-              assert.equal(
-                updated.body.settings.membershipRefresh.free.automatic,
-                false,
-              );
-              assert.equal(
-                updated.body.settings.membershipRefresh.free.manualMinutes,
-                75,
-              );
+              assert.deepEqual(updated.body.settings.membershipRefresh.free, {
+                automatic: true,
+                manual: true,
+                unlimited: false,
+                shared: true,
+                automaticMinutes: 1,
+                manualMinutes: 1,
+              });
               assert.equal(
                 updated.body.settings.membershipRefresh.gold.automatic,
                 true,
