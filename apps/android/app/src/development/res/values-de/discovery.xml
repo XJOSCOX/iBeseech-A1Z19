@@ -7,6 +7,8 @@
     <string name="discovery_more">Weitere Profile</string>
     <string name="discovery_loading_nearby">Wir suchen nach Menschen in deiner Nähe…</string>
     <string name="discovery_empty">Im Moment passen keine Profile.</string>
+    <string name="discovery_load_failed">Die Profile konnten gerade nicht geladen werden.</string>
+    <string name="discovery_search_again">Erneut suchen</string>
     <string name="discovery_refresh">Aktualisieren</string>
     <string name="discovery_location_needed">Aktualisiere deinen Gerätestandort, um Mitglieder zu entdecken.</string>
     <string name="discovery_about">Über mich</string>

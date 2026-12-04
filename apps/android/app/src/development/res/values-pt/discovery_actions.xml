@@ -12,4 +12,6 @@
     <string name="discovery_action_not_like">Não curtir</string>
     <string name="discovery_action_super_like">Super Like</string>
     <string name="discovery_action_like">Curtir</string>
+    <string name="discovery_photo_load_failed">Não conseguimos carregar esta foto.</string>
+    <string name="discovery_reload_photo">Recarregar foto</string>
 </resources>

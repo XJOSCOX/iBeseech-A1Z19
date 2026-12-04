@@ -69,6 +69,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
@@ -129,9 +130,16 @@ internal fun discoveryPhotoState(
             val bitmap =
                 try {
                     withContext(Dispatchers.IO) {
-                        sessions.discoveryPhoto(sessionId, memberId, mediaId, selectedSlot)?.let { bytes ->
+                        val bytes =
+                            try {
+                                sessions.discoveryPhoto(sessionId, memberId, mediaId, selectedSlot)
+                            } catch (failure: AuthException) {
+                                if (!failure.reason.recoverableSessionCheck) throw failure
+                                sessions.discoveryPhoto(sessionId, memberId, mediaId, selectedSlot)
+                            }
+                        bytes?.let {
                             val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                            BitmapFactory.decodeByteArray(it, 0, it.size, options)
                         }
                     }
                 } catch (_: AuthException) {
@@ -496,12 +504,14 @@ private fun DiscoveryPortraitPhoto(
                 feedback,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(stringResource(R.string.discovery_photo_unavailable), color = DiscoveryStyle.onPortrait)
+                val message = if (photo == null) R.string.discovery_photo_unavailable else R.string.discovery_photo_load_failed
+                Text(stringResource(message), color = DiscoveryStyle.onPortrait, textAlign = TextAlign.Center)
                 if (photo != null && allowRetry) {
                     TextButton(
                         onClick = { retry++ },
+                        modifier = Modifier.testTag("discovery-reload-photo"),
                         colors = ButtonDefaults.textButtonColors(contentColor = DiscoveryStyle.onPortrait),
-                    ) { Text(stringResource(R.string.auth_retry)) }
+                    ) { Text(stringResource(R.string.discovery_reload_photo)) }
                 }
             }
         }

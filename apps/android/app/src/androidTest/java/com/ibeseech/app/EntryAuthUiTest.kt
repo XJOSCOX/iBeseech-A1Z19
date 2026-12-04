@@ -176,7 +176,9 @@ class EntryAuthUiTest {
         val savedIdentityOnly = AtomicBoolean(false)
         val discoveryTier = AtomicReference("free")
         val candidateActivity = AtomicReference("online")
-        val firstDiscoveryUnavailable = AtomicBoolean(false)
+        val initialDiscoveryFailures = if (dark) 1 else 2
+        val discoveryFailuresRemaining = AtomicInteger(initialDiscoveryFailures)
+        val portraitFailuresRemaining = AtomicInteger(initialDiscoveryFailures)
         val presenceStarts = AtomicInteger()
         val presenceStops = AtomicInteger()
         val discoveryVideoRequests = AtomicInteger()
@@ -360,7 +362,9 @@ class EntryAuthUiTest {
                     query: DiscoveryQuery,
                 ): DiscoveryPage {
                     if (query.detailId == null) {
-                        if (!firstDiscoveryUnavailable.getAndSet(true)) throw AuthException(AuthFailure.Unavailable)
+                        if (discoveryFailuresRemaining.getAndUpdate { (it - 1).coerceAtLeast(0) } > 0) {
+                            throw AuthException(AuthFailure.Unavailable)
+                        }
                         val serverFilters =
                             if (durablePreference && savedIdentityOnly.get()) {
                                 check("identityVerified" !in query.filters)
@@ -387,6 +391,9 @@ class EntryAuthUiTest {
                     selectedSlot: Int?,
                 ): ByteArray {
                     check(candidates.single { it.id == memberId }.media.any { it.id == mediaId })
+                    if (mediaId == "photo-a" && portraitFailuresRemaining.getAndUpdate { (it - 1).coerceAtLeast(0) } > 0) {
+                        throw AuthException(AuthFailure.Timeout)
+                    }
                     portraitPhotoReads.incrementAndGet()
                     val bitmap = Bitmap.createBitmap(48, 72, Bitmap.Config.ARGB_8888)
                     try {
@@ -780,17 +787,32 @@ class EntryAuthUiTest {
         tap("member-complete-profile")
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+        if (!dark) {
+            compose.waitUntil(10_000) { compose.hasEntryNode("discovery-search-again") }
+            compose.onNodeWithText("We couldn’t load profiles just now.").assertIsDisplayed()
+            compose.onNodeWithText("Search again").performClick()
+        }
+        if (!dark) {
+            val reloadPortrait = hasTestTag("discovery-reload-photo") and hasAnyAncestor(hasTestTag("discovery-portrait"))
+            compose.waitUntil(10_000) { compose.onAllNodes(reloadPortrait).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("We couldn’t load this photo.").assertExists()
+            compose.onNodeWithText("Sam, 29").assertExists()
+            compose.onNode(reloadPortrait).performClick()
+        }
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
         compose.onNodeWithText("Sam, 29").assertExists()
+        assertEquals(0, portraitFailuresRemaining.get())
+        compose.onNodeWithText("We couldn’t load this photo.").assertDoesNotExist()
         val portrait = compose.onNodeWithTag("discovery-portrait")
         val swipeProfile = compose.onNodeWithTag("discovery-swipe-profile")
         val discover = compose.onNodeWithTag("discovery-cards")
         val reactionLabels = listOf("Not like", "Like", "Super Like")
         for (label in reactionLabels) compose.onNodeWithContentDescription(label).assertDoesNotExist()
         assertEquals(reactionLabels, swipeProfile.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label })
-        assertTrue(firstDiscoveryUnavailable.get())
+        assertEquals(0, discoveryFailuresRemaining.get())
         assertEquals(1, discoveryFeedReads.get())
-        compose.onNodeWithText("Discovery is temporarily unavailable.").assertDoesNotExist()
+        compose.onNodeWithText("We couldn’t load profiles just now.").assertDoesNotExist()
+        compose.onNodeWithTag("discovery-search-again").assertDoesNotExist()
         compose.onNodeWithText("Photo unverified").assertExists()
         compose.onNodeWithTag("discovery-photo-unverified-icon").assertExists()
         val onlineBadge = compose.onNode(hasText("Online") and hasAnyAncestor(hasTestTag("discovery-portrait")))
@@ -868,13 +890,13 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("discovery-cards") && presenceStarts.get() > startsBeforeBackground }
         coverPhoto.assertExists()
         compose.onNodeWithText("Sam, 29").assertExists()
-        if (!durablePreference) assertEquals(2, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(initialDiscoveryFailures + 1, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
         assertEquals(3, portraitPhotoReads.get())
         tap("member-tab-Events")
         tap("member-tab-Discover")
         coverPhoto.assertExists()
-        if (!durablePreference) assertEquals(2, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(initialDiscoveryFailures + 1, discoveryCapabilityReads.get())
         assertEquals(1, discoveryFeedReads.get())
         assertEquals(3, portraitPhotoReads.get())
 
@@ -1073,7 +1095,7 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("member-dashboard") }
         tap("member-tab-Discover")
         compose.onNodeWithText("Riley, 31").assertExists()
-        if (!durablePreference) assertEquals(3, discoveryCapabilityReads.get())
+        if (!durablePreference) assertEquals(initialDiscoveryFailures + 2, discoveryCapabilityReads.get())
         assertEquals(2, discoveryFeedReads.get())
         dragPortrait("Like", Offset(1f, 0f), complete = false)
         compose.waitUntil(10_000) { !compose.hasEntryNode("discovery-next-preview") }

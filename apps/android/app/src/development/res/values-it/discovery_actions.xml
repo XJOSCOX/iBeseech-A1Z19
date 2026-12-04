@@ -12,4 +12,6 @@
     <string name="discovery_action_not_like">Passa</string>
     <string name="discovery_action_super_like">Super Mi piace</string>
     <string name="discovery_action_like">Mi piace</string>
+    <string name="discovery_photo_load_failed">Non siamo riusciti a caricare questa foto.</string>
+    <string name="discovery_reload_photo">Ricarica foto</string>
 </resources>

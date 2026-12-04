@@ -815,22 +815,17 @@ internal fun DiscoveryScreen(
             }
         }
         failure?.takeUnless { waitingForLocation }?.let { reason ->
-            val message =
-                when (reason) {
-                    AuthFailure.RateLimited -> {
-                        stringResource(R.string.auth_rate_limited)
-                    }
-
-                    AuthFailure.Conflict, AuthFailure.Unavailable, AuthFailure.Network, AuthFailure.Timeout -> {
-                        stringResource(R.string.discovery_unavailable)
-                    }
-
-                    else -> {
-                        reason.name
-                    }
-                }
-            Text(message, color = MaterialTheme.colorScheme.error)
-            FoundationTextButton(stringResource(R.string.discovery_refresh), { feedScope.launch { load(refreshPolicy = true) } })
+            val rateLimited = reason == AuthFailure.RateLimited
+            Text(
+                stringResource(if (rateLimited) R.string.auth_rate_limited else R.string.discovery_load_failed),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            FoundationTextButton(
+                stringResource(if (rateLimited) R.string.discovery_refresh else R.string.discovery_search_again),
+                onClick = { feedScope.launch { load(refreshPolicy = true) } },
+                modifier = Modifier.testTag("discovery-search-again"),
+            )
         }
         if (shown != null) {
             val kilometres = capabilities?.distanceUnit == "km"

@@ -7,6 +7,8 @@
     <string name="discovery_more">Mais perfis</string>
     <string name="discovery_loading_nearby">Buscando pessoas perto de você…</string>
     <string name="discovery_empty">Não há perfis correspondentes no momento.</string>
+    <string name="discovery_load_failed">Não conseguimos carregar os perfis agora.</string>
+    <string name="discovery_search_again">Buscar novamente</string>
     <string name="discovery_refresh">Atualizar</string>
     <string name="discovery_location_needed">Atualize a localização do dispositivo para descobrir membros.</string>
     <string name="discovery_about">Sobre mim</string>

@@ -13,4 +13,6 @@
     <string name="discovery_action_not_like">Not like</string>
     <string name="discovery_action_super_like">Super Like</string>
     <string name="discovery_action_like">Like</string>
+    <string name="discovery_photo_load_failed">We couldn’t load this photo.</string>
+    <string name="discovery_reload_photo">Reload photo</string>
 </resources>

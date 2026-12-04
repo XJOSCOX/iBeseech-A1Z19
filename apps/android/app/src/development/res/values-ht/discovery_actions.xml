@@ -12,4 +12,6 @@
     <string name="discovery_action_not_like">Pa renmen</string>
     <string name="discovery_action_super_like">Renmen anpil</string>
     <string name="discovery_action_like">Renmen</string>
+    <string name="discovery_photo_load_failed">Nou pa t ka chaje foto sa a.</string>
+    <string name="discovery_reload_photo">Rechaje foto a</string>
 </resources>

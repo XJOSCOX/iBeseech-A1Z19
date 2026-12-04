@@ -486,6 +486,10 @@ internal class HttpEntryAuthApi(
                         }.build(),
                 ).execute()
                 .use { response ->
+                    when (response.code) {
+                        408, 504 -> throw AuthException(AuthFailure.Timeout)
+                        500, 502, 503 -> throw AuthException(AuthFailure.Unavailable)
+                    }
                     if (!response.isSuccessful) return@use null
                     val payload = response.body ?: return@use null
                     val maxBytes = 8_388_608L
@@ -493,8 +497,10 @@ internal class HttpEntryAuthApi(
                     val source = payload.source()
                     if (source.request(maxBytes + 1)) null else source.readByteArray()
                 }
-        } catch (_: IOException) {
-            null
+        } catch (failure: AuthException) {
+            throw failure
+        } catch (failure: IOException) {
+            throw AuthException(if (failure is InterruptedIOException) AuthFailure.Timeout else AuthFailure.Network)
         }
     }
 
@@ -669,6 +675,7 @@ internal class HttpEntryAuthApi(
                 status == 400 && matches("INVALID_REQUEST") -> if (registration) AuthFailure.Legal else AuthFailure.Invalid
                 status == 503 && matches("DEPENDENCY_TIMEOUT") -> AuthFailure.Timeout
                 status == 429 -> AuthFailure.RateLimited
+                path == "discovery/media" && status in 400..499 -> AuthFailure.Invalid
                 else -> AuthFailure.Unavailable
             }
         return AuthException(

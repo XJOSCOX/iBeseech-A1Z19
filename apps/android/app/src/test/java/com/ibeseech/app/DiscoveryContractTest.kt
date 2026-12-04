@@ -145,6 +145,7 @@ class DiscoveryContractTest {
         var storageUrl = "https://fixture.storage.supabase.co/storage/v1/s3/test/photo.jpg"
         val bytes = ByteArray(32_768) { 42 }
         var storageRequests = 0
+        var downloadStatus = 200
         var apiGrant = false
         val apiClient =
             HealthHttpClient
@@ -182,7 +183,7 @@ class DiscoveryContractTest {
                         .Builder()
                         .request(request)
                         .protocol(Protocol.HTTP_1_1)
-                        .code(200)
+                        .code(downloadStatus)
                         .message("OK")
                         .body(bytes.toResponseBody("image/jpeg".toMediaType()))
                         .build()
@@ -204,6 +205,17 @@ class DiscoveryContractTest {
         storageUrl = "https://unapproved.example.test/auth/discovery/content/11111111-1111-1111-1111-111111111111"
         assertThrows(AuthException::class.java) { api.discoveryPhoto("synthetic-access", "member", "media", null) }
         assertEquals(2, storageRequests)
+
+        storageUrl = "/auth/discovery/content/11111111-1111-1111-1111-111111111111"
+        downloadStatus = 503
+        val unavailable =
+            assertThrows(AuthException::class.java) {
+                api.discoveryPhoto("synthetic-access", "member", "media", null)
+            }
+        assertEquals(AuthFailure.Unavailable, unavailable.reason)
+        downloadStatus = 403
+        assertNull(api.discoveryPhoto("synthetic-access", "member", "media", null))
+        assertEquals(4, storageRequests)
     }
 
     @Test
