@@ -11,3 +11,5 @@ D328 accepts the backend audit and scopes the review of its report and all eight
 | Existing future gates | R11-008 | Preserve the P12, P15, P19, P25 and P28 work and release gates in the accepted audit. |
 
 The owner must approve later groups, R2, R3 and P8.3 separately. Hosted application, migrations, development policy and member data remain on the accepted Build 16 baseline during local candidate validation.
+
+D333 R1.4 integrates the four locally accepted groups. [Final disposition and remaining gates](r14/FINDINGS.md) · [Integrated acceptance and preflight](r14/REPORT.md)

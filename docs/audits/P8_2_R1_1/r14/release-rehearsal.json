@@ -1,0 +1,325 @@
+{
+  "builds": {
+    "baseline": "1f984298b232f8bc892170fc8a02ea49e1ac0b3c",
+    "candidate": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9"
+  },
+  "prisma": {
+    "previous": 56,
+    "applied": [
+      "20261204000300_discovery_delivery_performance",
+      "20261204000400_discovery_operational_retention",
+      "20261204000500_credential_attempt_budgets"
+    ],
+    "confirmed": 59,
+    "zeroPending": true,
+    "syntheticLedger": true
+  },
+  "verifiedOperations": [
+    {
+      "method": "GET",
+      "route": "/auth/availability",
+      "registered": true,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/auth/discovery/capabilities",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/discovery/cities",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "route": "/auth/discovery/content/:leaseId",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/discovery/locations",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/discovery/media",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/discovery/query",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/discovery/saved-filters",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/email",
+      "registered": true,
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "route": "/auth/legal-requirements",
+      "registered": true,
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "route": "/auth/member/location",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/member/location",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "route": "/auth/member/location/export",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "route": "/auth/onboarding",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/onboarding",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "route": "/auth/onboarding/location",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/onboarding/location",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "route": "/auth/onboarding/media",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/onboarding/media",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "route": "/auth/onboarding/preferences",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/onboarding/preferences",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "route": "/auth/onboarding/privacy",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/onboarding/privacy",
+      "registered": true,
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "route": "/auth/onboarding/review",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/onboarding/review",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/password",
+      "registered": true,
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "/auth/presence/foreground",
+      "registered": true,
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "/auth/register",
+      "registered": true,
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "route": "/auth/session",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/session/refresh",
+      "registered": true,
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "/auth/session/restore",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/session/sign-out",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "route": "/auth/session/sign-out-all",
+      "registered": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "route": "/health",
+      "registered": true,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/health/live",
+      "registered": true,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/health/ready",
+      "registered": true,
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/internal/staff/v1",
+      "registered": false,
+      "status": 404
+    },
+    {
+      "method": "POST",
+      "route": "/operations/ingress-diagnostics",
+      "registered": false,
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "/version",
+      "registered": true,
+      "status": 200
+    }
+  ],
+  "oldRuntimeWorksOnUpgrade": true,
+  "candidateActivated": true,
+  "oldRuntimeWorksOnRollback": true,
+  "protectedResponsesPreserved": true,
+  "concurrentMaintenance": {
+    "baseline": {
+      "maintenanceStatements": 1,
+      "samples": [
+        {
+          "discoveryMs": 322.7827000000034,
+          "maintenanceMs": 15.848100000002887,
+          "response": 200
+        },
+        {
+          "discoveryMs": 323.914300000004,
+          "maintenanceMs": 1.362200000003213,
+          "response": 200
+        },
+        {
+          "discoveryMs": 299.6400000000067,
+          "maintenanceMs": 1.6345000000001164,
+          "response": 200
+        },
+        {
+          "discoveryMs": 332.9274000000005,
+          "maintenanceMs": 1.265400000003865,
+          "response": 200
+        },
+        {
+          "discoveryMs": 335.3671000000031,
+          "maintenanceMs": 1.8698000000003958,
+          "response": 200
+        }
+      ]
+    },
+    "candidate": {
+      "maintenanceStatements": 8,
+      "samples": [
+        {
+          "discoveryMs": 163.136599999998,
+          "maintenanceMs": 27.137699999999313,
+          "response": 200
+        },
+        {
+          "discoveryMs": 158.89289999999892,
+          "maintenanceMs": 7.913999999997031,
+          "response": 200
+        },
+        {
+          "discoveryMs": 162.48749999999563,
+          "maintenanceMs": 7.726499999997031,
+          "response": 200
+        },
+        {
+          "discoveryMs": 165.06319999999687,
+          "maintenanceMs": 9.043399999995017,
+          "response": 200
+        },
+        {
+          "discoveryMs": 170.75969999999506,
+          "maintenanceMs": 8.069900000002235,
+          "response": 200
+        }
+      ]
+    }
+  },
+  "discoveryReturned": 10,
+  "searchReturned": 10,
+  "durableDuringBuild17Restart": true,
+  "legacyProviderCallsDuringOverlap": 1,
+  "legacyProviderCallsAfterRollback": 1,
+  "notes": "Loopback-only synthetic PostgreSQL and stubbed password provider. No hosted mutations."
+}

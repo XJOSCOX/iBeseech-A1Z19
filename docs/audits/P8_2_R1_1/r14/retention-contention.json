@@ -1,0 +1,1106 @@
+{
+  "fixture": {
+    "accounts": 20,
+    "foregroundSessions": 4,
+    "maintenanceCycles": 6,
+    "seededRowsPerCategory": 160,
+    "arrivalRowsPerCycle": 20,
+    "bounds": {
+      "statementMs": 4000,
+      "lockMs": 250,
+      "idleTransactionMs": 2000
+    }
+  },
+  "results": {
+    "reviewed": {
+      "sweepMs": [
+        4.1524999999965075,
+        2.4682000000029802,
+        3.199300000000221,
+        3.007499999999709,
+        2.80279999999766,
+        2.832699999999022
+      ],
+      "request": {
+        "discover": {
+          "samples": [
+            212.3266999999978,
+            160.65669999999955,
+            199.85059999999794,
+            194.3466000000044,
+            220.88190000000031,
+            228.24400000000605,
+            233.03029999999853,
+            218.463800000005,
+            193.6646999999939,
+            162.00240000000485,
+            173.3252999999968,
+            175.52610000000277,
+            169.50789999999688
+          ],
+          "p50": 194.3466000000044,
+          "p95": 233.03029999999853,
+          "max": 233.03029999999853
+        },
+        "search": {
+          "samples": [
+            206.29290000000037,
+            196.0274999999965,
+            209.73920000000362,
+            217.9844000000012,
+            265.04589999999735,
+            222.2144000000044,
+            190.04270000000542,
+            205.11040000000503,
+            153.85549999999785,
+            166.98349999999482,
+            164.20150000000285,
+            171.31039999999484
+          ],
+          "p50": 196.0274999999965,
+          "p95": 265.04589999999735,
+          "max": 265.04589999999735
+        }
+      },
+      "outcomes": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "errors": [],
+      "sweeps": [
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "busy",
+              "deleted_rows": null,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": null
+            }
+          ]
+        ]
+      ],
+      "backlog": [
+        [
+          160,
+          160,
+          160,
+          160,
+          160,
+          160
+        ],
+        [
+          160,
+          160,
+          160,
+          160,
+          160,
+          160
+        ],
+        [
+          180,
+          180,
+          180,
+          180,
+          180,
+          180
+        ],
+        [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        [
+          220,
+          220,
+          220,
+          220,
+          220,
+          220
+        ],
+        [
+          240,
+          240,
+          240,
+          240,
+          240,
+          240
+        ],
+        [
+          260,
+          260,
+          260,
+          260,
+          260,
+          260
+        ]
+      ],
+      "locks": [
+        {
+          "common": 1,
+          "waiters": 0,
+          "workers": 0,
+          "readPins": 0
+        },
+        {
+          "common": 1,
+          "waiters": 0,
+          "workers": 0,
+          "readPins": 0
+        },
+        {
+          "common": 1,
+          "waiters": 0,
+          "workers": 0,
+          "readPins": 0
+        },
+        {
+          "common": 1,
+          "waiters": 0,
+          "workers": 0,
+          "readPins": 0
+        },
+        {
+          "common": 1,
+          "waiters": 0,
+          "workers": 0,
+          "readPins": 0
+        },
+        {
+          "common": 1,
+          "waiters": 0,
+          "workers": 0,
+          "readPins": 0
+        }
+      ],
+      "cleanup": {
+        "query_budget": {
+          "ok": 0,
+          "busy": 6,
+          "deleted": 0
+        },
+        "exposure": {
+          "ok": 0,
+          "busy": 6,
+          "deleted": 0
+        },
+        "location_budget": {
+          "ok": 0,
+          "busy": 6,
+          "deleted": 0
+        },
+        "distance_disclosures": {
+          "ok": 0,
+          "busy": 6,
+          "deleted": 0
+        },
+        "page_snapshots": {
+          "ok": 0,
+          "busy": 6,
+          "deleted": 0
+        },
+        "media_leases": {
+          "ok": 0,
+          "busy": 6,
+          "deleted": 0
+        }
+      }
+    },
+    "candidate": {
+      "sweepMs": [
+        23.293499999999767,
+        15.256300000008196,
+        15.021599999992759,
+        14.818700000003446,
+        16.060899999996764,
+        14.611399999994319
+      ],
+      "request": {
+        "discover": {
+          "samples": [
+            200.69479999999749,
+            171.1371999999974,
+            221.47340000000258,
+            180.40899999999965,
+            169.35570000000007,
+            167.66210000000137,
+            178.9786000000022,
+            162.04309999999532,
+            176.8246000000072,
+            169.23829999999725,
+            173.34249999999884,
+            168.54839999999967,
+            185.74860000000626
+          ],
+          "p50": 173.34249999999884,
+          "p95": 221.47340000000258,
+          "max": 221.47340000000258
+        },
+        "search": {
+          "samples": [
+            224.50930000000517,
+            225.94030000000203,
+            167.39409999999043,
+            170.62199999998847,
+            167.54109999998764,
+            164.6152000000002,
+            178.49409999999625,
+            178.56350000000384,
+            155.64860000000044,
+            167.01929999999993,
+            178.9545000000071,
+            188.66220000000612
+          ],
+          "p50": 170.62199999998847,
+          "p95": 225.94030000000203,
+          "max": 225.94030000000203
+        }
+      },
+      "outcomes": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "errors": [],
+      "sweeps": [
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 100,
+              "oldest_eligible_age_seconds": 3657,
+              "batch_saturated": true
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "ok",
+              "deleted_rows": 160,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 100,
+              "oldest_eligible_age_seconds": 3657,
+              "batch_saturated": true
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "ok",
+              "deleted_rows": 160,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "ok",
+              "deleted_rows": 50,
+              "oldest_eligible_age_seconds": 3597,
+              "batch_saturated": true
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "ok",
+              "deleted_rows": 160,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 80,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 80,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "ok",
+              "deleted_rows": 50,
+              "oldest_eligible_age_seconds": 3598,
+              "batch_saturated": true
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "ok",
+              "deleted_rows": 50,
+              "oldest_eligible_age_seconds": 3598,
+              "batch_saturated": true
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "ok",
+              "deleted_rows": 50,
+              "oldest_eligible_age_seconds": 3595,
+              "batch_saturated": true
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "ok",
+              "deleted_rows": 40,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ]
+        ],
+        [
+          [
+            "query_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "exposure",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "location_budget",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "distance_disclosures",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "page_snapshots",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ],
+          [
+            "media_leases",
+            {
+              "outcome": "ok",
+              "deleted_rows": 20,
+              "oldest_eligible_age_seconds": null,
+              "batch_saturated": false
+            }
+          ]
+        ]
+      ],
+      "backlog": [
+        [
+          160,
+          160,
+          160,
+          160,
+          160,
+          160
+        ],
+        [
+          60,
+          0,
+          60,
+          0,
+          110,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          80,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          50,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "locks": [
+        {
+          "common": 0,
+          "waiters": 0,
+          "workers": 0,
+          "readPins": 1
+        },
+        {
+          "common": 0,
+          "waiters": 0,
+          "workers": 1,
+          "readPins": 1
+        },
+        {
+          "common": 0,
+          "waiters": 0,
+          "workers": 1,
+          "readPins": 1
+        },
+        {
+          "common": 0,
+          "waiters": 0,
+          "workers": 1,
+          "readPins": 1
+        },
+        {
+          "common": 0,
+          "waiters": 0,
+          "workers": 0,
+          "readPins": 1
+        },
+        {
+          "common": 0,
+          "waiters": 0,
+          "workers": 1,
+          "readPins": 1
+        }
+      ],
+      "cleanup": {
+        "query_budget": {
+          "ok": 6,
+          "busy": 0,
+          "deleted": 260
+        },
+        "exposure": {
+          "ok": 6,
+          "busy": 0,
+          "deleted": 260
+        },
+        "location_budget": {
+          "ok": 6,
+          "busy": 0,
+          "deleted": 260
+        },
+        "distance_disclosures": {
+          "ok": 6,
+          "busy": 0,
+          "deleted": 260
+        },
+        "page_snapshots": {
+          "ok": 6,
+          "busy": 0,
+          "deleted": 260
+        },
+        "media_leases": {
+          "ok": 6,
+          "busy": 0,
+          "deleted": 260
+        }
+      }
+    }
+  }
+}

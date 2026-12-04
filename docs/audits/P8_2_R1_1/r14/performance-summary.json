@@ -1,0 +1,490 @@
+{
+  "20": {
+    "dense": {
+      "readiness": {
+        "oldMedian": 0.019,
+        "newMedian": 0.02,
+        "changePercent": 5.26,
+        "oldRange": [
+          0.017,
+          0.023
+        ],
+        "newRange": [
+          0.017,
+          0.026
+        ],
+        "items": null
+      },
+      "admission": {
+        "oldMedian": 1.284,
+        "newMedian": 2.144,
+        "changePercent": 66.98,
+        "oldRange": [
+          1.26,
+          1.917
+        ],
+        "newRange": [
+          1.771,
+          2.729
+        ],
+        "items": null
+      },
+      "authRouting": {
+        "oldMedian": 2.366,
+        "newMedian": 2.918,
+        "changePercent": 23.33,
+        "oldRange": [
+          2.295,
+          3.728
+        ],
+        "newRange": [
+          2.153,
+          3.868
+        ],
+        "items": null
+      },
+      "locationRead": {
+        "oldMedian": 50.256,
+        "newMedian": 49.066,
+        "changePercent": -2.37,
+        "oldRange": [
+          45.967,
+          57.129
+        ],
+        "newRange": [
+          44.349,
+          52.517
+        ],
+        "items": null
+      },
+      "discoveryFirst": {
+        "oldMedian": 328.031,
+        "newMedian": 231.372,
+        "changePercent": -29.47,
+        "oldRange": [
+          316.831,
+          353.918
+        ],
+        "newRange": [
+          204.874,
+          253.935
+        ],
+        "items": 10
+      },
+      "discoveryDetail": {
+        "oldMedian": 72.454,
+        "newMedian": 74.192,
+        "changePercent": 2.4,
+        "oldRange": [
+          67.679,
+          84.939
+        ],
+        "newRange": [
+          65.888,
+          75.482
+        ],
+        "items": 1
+      },
+      "discoveryFiltered": {
+        "oldMedian": 354.66,
+        "newMedian": 223.431,
+        "changePercent": -37.0,
+        "oldRange": [
+          344.216,
+          368.62
+        ],
+        "newRange": [
+          207.872,
+          239.216
+        ],
+        "items": 10
+      },
+      "onboardingRead": {
+        "oldMedian": 6.317,
+        "newMedian": 5.996,
+        "changePercent": -5.08,
+        "oldRange": [
+          5.587,
+          8.155
+        ],
+        "newRange": [
+          5.007,
+          6.195
+        ],
+        "items": null
+      },
+      "discoverySecond": {
+        "oldMedian": 534.041,
+        "newMedian": 351.967,
+        "changePercent": -34.09,
+        "oldRange": [
+          495.737,
+          605.61
+        ],
+        "newRange": [
+          317.529,
+          359.279
+        ],
+        "items": 9
+      },
+      "mediaAuthorization": {
+        "oldMedian": 76.338,
+        "newMedian": 78.422,
+        "changePercent": 2.73,
+        "oldRange": [
+          71.497,
+          95.578
+        ],
+        "newRange": [
+          64.302,
+          84.714
+        ],
+        "items": null
+      },
+      "founderLocationValidation": {
+        "oldMedian": 32.585,
+        "newMedian": 25.862,
+        "changePercent": -20.63,
+        "oldRange": [
+          27.024,
+          33.549
+        ],
+        "newRange": [
+          24.307,
+          29.366
+        ],
+        "items": null
+      },
+      "activeMarketProximity": {
+        "oldMedian": 7.499,
+        "newMedian": 7.433,
+        "changePercent": -0.88,
+        "oldRange": [
+          6.529,
+          9.38
+        ],
+        "newRange": [
+          6.736,
+          8.321
+        ],
+        "items": null
+      },
+      "catalogRadius": {
+        "oldMedian": 9.635,
+        "newMedian": 10.629,
+        "changePercent": 10.32,
+        "oldRange": [
+          8.256,
+          11.963
+        ],
+        "newRange": [
+          8.808,
+          13.127
+        ],
+        "items": null
+      }
+    },
+    "selective": {
+      "discoveryFirst": {
+        "oldMedian": 300.94,
+        "newMedian": 121.289,
+        "changePercent": -59.7,
+        "oldRange": [
+          269.538,
+          304.194
+        ],
+        "newRange": [
+          111.834,
+          133.816
+        ],
+        "items": 5
+      },
+      "discoveryDetail": {
+        "oldMedian": 65.197,
+        "newMedian": 68.826,
+        "changePercent": 5.57,
+        "oldRange": [
+          62.44,
+          76.147
+        ],
+        "newRange": [
+          63.737,
+          74.856
+        ],
+        "items": 1
+      },
+      "discoveryFiltered": {
+        "oldMedian": 280.471,
+        "newMedian": 122.07,
+        "changePercent": -56.48,
+        "oldRange": [
+          270.396,
+          318.33
+        ],
+        "newRange": [
+          111.715,
+          127.338
+        ],
+        "items": 5
+      },
+      "mediaAuthorization": {
+        "oldMedian": 69.742,
+        "newMedian": 67.306,
+        "changePercent": -3.49,
+        "oldRange": [
+          66.668,
+          81.103
+        ],
+        "newRange": [
+          63.22,
+          69.539
+        ],
+        "items": null
+      }
+    }
+  },
+  "100": {
+    "dense": {
+      "readiness": {
+        "oldMedian": 0.021,
+        "newMedian": 0.022,
+        "changePercent": 4.76,
+        "oldRange": [
+          0.014,
+          0.023
+        ],
+        "newRange": [
+          0.02,
+          0.026
+        ],
+        "items": null
+      },
+      "admission": {
+        "oldMedian": 1.305,
+        "newMedian": 1.31,
+        "changePercent": 0.38,
+        "oldRange": [
+          1.169,
+          1.589
+        ],
+        "newRange": [
+          1.21,
+          1.726
+        ],
+        "items": null
+      },
+      "authRouting": {
+        "oldMedian": 2.021,
+        "newMedian": 2.201,
+        "changePercent": 8.91,
+        "oldRange": [
+          1.907,
+          2.578
+        ],
+        "newRange": [
+          2.05,
+          2.365
+        ],
+        "items": null
+      },
+      "locationRead": {
+        "oldMedian": 41.859,
+        "newMedian": 41.606,
+        "changePercent": -0.6,
+        "oldRange": [
+          39.104,
+          43.574
+        ],
+        "newRange": [
+          39.881,
+          45.446
+        ],
+        "items": null
+      },
+      "discoveryFirst": {
+        "oldMedian": 1263.613,
+        "newMedian": 707.723,
+        "changePercent": -43.99,
+        "oldRange": [
+          1242.397,
+          1280.032
+        ],
+        "newRange": [
+          673.15,
+          759.024
+        ],
+        "items": 10
+      },
+      "discoveryDetail": {
+        "oldMedian": 69.404,
+        "newMedian": 68.194,
+        "changePercent": -1.74,
+        "oldRange": [
+          65.097,
+          72.271
+        ],
+        "newRange": [
+          67.556,
+          81.971
+        ],
+        "items": 1
+      },
+      "discoveryFiltered": {
+        "oldMedian": 1273.32,
+        "newMedian": 708.419,
+        "changePercent": -44.36,
+        "oldRange": [
+          1227.826,
+          1349.116
+        ],
+        "newRange": [
+          693.832,
+          723.318
+        ],
+        "items": 10
+      },
+      "onboardingRead": {
+        "oldMedian": 5.843,
+        "newMedian": 6.492,
+        "changePercent": 11.11,
+        "oldRange": [
+          5.461,
+          8.107
+        ],
+        "newRange": [
+          5.028,
+          8.1
+        ],
+        "items": null
+      },
+      "discoverySecond": {
+        "oldMedian": 2466.353,
+        "newMedian": 1362.188,
+        "changePercent": -44.77,
+        "oldRange": [
+          2328.4,
+          2475.119
+        ],
+        "newRange": [
+          1284.267,
+          1372.813
+        ],
+        "items": 10
+      },
+      "mediaAuthorization": {
+        "oldMedian": 69.491,
+        "newMedian": 70.968,
+        "changePercent": 2.13,
+        "oldRange": [
+          60.542,
+          84.382
+        ],
+        "newRange": [
+          64.178,
+          73.669
+        ],
+        "items": null
+      },
+      "founderLocationValidation": {
+        "oldMedian": 25.595,
+        "newMedian": 24.202,
+        "changePercent": -5.44,
+        "oldRange": [
+          24.99,
+          30.796
+        ],
+        "newRange": [
+          23.478,
+          28.031
+        ],
+        "items": null
+      },
+      "activeMarketProximity": {
+        "oldMedian": 6.987,
+        "newMedian": 6.705,
+        "changePercent": -4.04,
+        "oldRange": [
+          5.714,
+          8.801
+        ],
+        "newRange": [
+          5.965,
+          7.437
+        ],
+        "items": null
+      },
+      "catalogRadius": {
+        "oldMedian": 8.741,
+        "newMedian": 8.507,
+        "changePercent": -2.68,
+        "oldRange": [
+          7.731,
+          9.163
+        ],
+        "newRange": [
+          7.371,
+          11.898
+        ],
+        "items": null
+      }
+    },
+    "selective": {
+      "discoveryFirst": {
+        "oldMedian": 1162.305,
+        "newMedian": 268.286,
+        "changePercent": -76.92,
+        "oldRange": [
+          1112.528,
+          1174.832
+        ],
+        "newRange": [
+          257.004,
+          280.515
+        ],
+        "items": 10
+      },
+      "discoveryDetail": {
+        "oldMedian": 63.282,
+        "newMedian": 69.773,
+        "changePercent": 10.26,
+        "oldRange": [
+          61.732,
+          69.687
+        ],
+        "newRange": [
+          59.792,
+          72.902
+        ],
+        "items": 1
+      },
+      "discoveryFiltered": {
+        "oldMedian": 1137.493,
+        "newMedian": 270.209,
+        "changePercent": -76.25,
+        "oldRange": [
+          1113.786,
+          1192.809
+        ],
+        "newRange": [
+          251.452,
+          280.909
+        ],
+        "items": 10
+      },
+      "mediaAuthorization": {
+        "oldMedian": 73.56,
+        "newMedian": 70.035,
+        "changePercent": -4.79,
+        "oldRange": [
+          69.348,
+          77.145
+        ],
+        "newRange": [
+          63.228,
+          74.206
+        ],
+        "items": null
+      }
+    }
+  }
+}

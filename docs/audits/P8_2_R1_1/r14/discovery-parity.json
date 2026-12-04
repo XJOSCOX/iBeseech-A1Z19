@@ -1,0 +1,84 @@
+{
+  "audit_schema": {
+    "rankedProfiles": 19,
+    "pageSizes": [
+      10,
+      9
+    ],
+    "impressions": 19,
+    "replayStable": true,
+    "weightedRanking": true,
+    "restrictedAccountDenial": true,
+    "reciprocalBlockAndLeaseDenial": true,
+    "reciprocalRadiusCommit": true,
+    "deniedMedia": true,
+    "inFlightPolicyRevisionStable": true,
+    "stalePolicyCursor": "conflict",
+    "marketDenial": true,
+    "farCurrentWithHomeAndRemote": true,
+    "orderedOrigins": [
+      "home|home",
+      "home|current",
+      "home|remote",
+      "current|home",
+      "current|current",
+      "current|remote",
+      "remote|home",
+      "remote|current",
+      "remote|remote"
+    ],
+    "entitlementAndPrivacyParity": true,
+    "cohorts": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "replay_candidate": {
+    "rankedProfiles": 19,
+    "pageSizes": [
+      10,
+      9
+    ],
+    "impressions": 19,
+    "replayStable": true,
+    "weightedRanking": true,
+    "restrictedAccountDenial": true,
+    "reciprocalBlockAndLeaseDenial": true,
+    "reciprocalRadiusCommit": true,
+    "deniedMedia": true,
+    "inFlightPolicyRevisionStable": true,
+    "stalePolicyCursor": "conflict",
+    "marketDenial": true,
+    "farCurrentWithHomeAndRemote": true,
+    "orderedOrigins": [
+      "home|home",
+      "home|current",
+      "home|remote",
+      "current|home",
+      "current|current",
+      "current|remote",
+      "remote|home",
+      "remote|current",
+      "remote|remote"
+    ],
+    "entitlementAndPrivacyParity": true,
+    "cohorts": [
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true
+    ]
+  }
+}

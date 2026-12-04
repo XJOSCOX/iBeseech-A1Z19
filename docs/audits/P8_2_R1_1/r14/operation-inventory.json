@@ -1,0 +1,738 @@
+{
+  "source": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+  "operations": [
+    {
+      "verb": "GET",
+      "route": "/auth/availability",
+      "source": "apps/api/src/auth/auth-controller.ts:284",
+      "handler": "availability",
+      "boundary": "public entry with applicable ingress, operation budget and admission controls",
+      "literalRouteTestReferences": [
+        "apps/api/tests/ingress-diagnostics.test.mjs",
+        "apps/api/tests/restricted-password.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs"
+      ],
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/discovery/capabilities",
+      "source": "apps/api/src/auth/auth-controller.ts:465",
+      "handler": "discoveryCapabilities",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "discovery",
+        "staff"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/discovery/cities",
+      "source": "apps/api/src/auth/auth-controller.ts:526",
+      "handler": "discoveryCities",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "discovery"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/discovery/content/:leaseId",
+      "source": "apps/api/src/auth/auth-controller.ts:604",
+      "handler": "discoveryContent",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "media",
+        "discovery"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/discovery/locations",
+      "source": "apps/api/src/auth/auth-controller.ts:501",
+      "handler": "discoveryLocations",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "discovery",
+        "location"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/discovery/media",
+      "source": "apps/api/src/auth/auth-controller.ts:576",
+      "handler": "discoveryMedia",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/discovery-rollout.mjs"
+      ],
+      "domains": [
+        "identity",
+        "media",
+        "discovery"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/discovery/query",
+      "source": "apps/api/src/auth/auth-controller.ts:479",
+      "handler": "discoveryQuery",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "discovery"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/discovery/saved-filters",
+      "source": "apps/api/src/auth/auth-controller.ts:551",
+      "handler": "discoverySavedFilters",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "discovery"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/email",
+      "source": "apps/api/src/auth/auth-controller.ts:318",
+      "handler": "email",
+      "boundary": "public entry with applicable ingress, operation budget and admission controls",
+      "literalRouteTestReferences": [
+        "apps/api/tests/restricted-password.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs"
+      ],
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/legal-requirements",
+      "source": "apps/api/src/auth/auth-controller.ts:297",
+      "handler": "legalRequirements",
+      "boundary": "public entry with applicable ingress, operation budget and admission controls",
+      "literalRouteTestReferences": [
+        "apps/api/tests/restricted-password.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "registration"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/member/location",
+      "source": "apps/api/src/auth/auth-controller.ts:750",
+      "handler": "memberLocation",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/location-rollout.mjs",
+        "apps/api/tests/onboarding.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "location"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/member/location",
+      "source": "apps/api/src/auth/auth-controller.ts:784",
+      "handler": "writeMemberLocation",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/location-rollout.mjs",
+        "apps/api/tests/onboarding.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "location"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/member/location/export",
+      "source": "apps/api/src/auth/auth-controller.ts:758",
+      "handler": "memberLocationExport",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/onboarding.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "location"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/onboarding",
+      "source": "apps/api/src/auth/auth-controller.ts:658",
+      "handler": "draft",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/discovery-rollout.mjs",
+        "apps/api/tests/fixtures/location-rollout.mjs",
+        "apps/api/tests/maintenance-shutdown.test.mjs",
+        "apps/api/tests/onboarding.test.mjs",
+        "apps/founder/test/staff.browser.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/onboarding",
+      "source": "apps/api/src/auth/auth-controller.ts:676",
+      "handler": "saveDraft",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/discovery-rollout.mjs",
+        "apps/api/tests/fixtures/location-rollout.mjs",
+        "apps/api/tests/maintenance-shutdown.test.mjs",
+        "apps/api/tests/onboarding.test.mjs",
+        "apps/founder/test/staff.browser.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/onboarding/location",
+      "source": "apps/api/src/auth/auth-controller.ts:750",
+      "handler": "memberLocation",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/onboarding.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding",
+        "location"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/onboarding/location",
+      "source": "apps/api/src/auth/auth-controller.ts:784",
+      "handler": "writeMemberLocation",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/onboarding.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding",
+        "location"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/onboarding/media",
+      "source": "apps/api/src/auth/auth-controller.ts:853",
+      "handler": "media",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "onboarding",
+        "media"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/onboarding/media",
+      "source": "apps/api/src/auth/auth-controller.ts:917",
+      "handler": "commandMedia",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "onboarding",
+        "media"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/onboarding/preferences",
+      "source": "apps/api/src/auth/auth-controller.ts:809",
+      "handler": "datingPreferences",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/location-rollout.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/onboarding/preferences",
+      "source": "apps/api/src/auth/auth-controller.ts:827",
+      "handler": "saveDatingPreferences",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/location-rollout.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/onboarding/privacy",
+      "source": "apps/api/src/auth/auth-controller.ts:867",
+      "handler": "profilePrivacy",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/discovery-rollout.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding",
+        "discovery"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/onboarding/privacy",
+      "source": "apps/api/src/auth/auth-controller.ts:886",
+      "handler": "saveProfilePrivacy",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/discovery-rollout.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding",
+        "discovery"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/onboarding/review",
+      "source": "apps/api/src/auth/auth-controller.ts:702",
+      "handler": "profileReview",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/location-rollout.mjs",
+        "apps/api/tests/onboarding.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/onboarding/review",
+      "source": "apps/api/src/auth/auth-controller.ts:722",
+      "handler": "completeProfile",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/location-rollout.mjs",
+        "apps/api/tests/onboarding.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "onboarding"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/password",
+      "source": "apps/api/src/auth/auth-controller.ts:373",
+      "handler": "password",
+      "boundary": "public entry with applicable ingress, operation budget and admission controls",
+      "literalRouteTestReferences": [
+        "apps/api/tests/configurable-auth-deadlines.test.mjs",
+        "apps/api/tests/restricted-password.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs"
+      ],
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/presence/foreground",
+      "source": "apps/api/src/auth/auth-controller.ts:433",
+      "handler": "updatePresence",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "identity",
+        "discovery"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/register",
+      "source": "apps/api/src/auth/auth-controller.ts:345",
+      "handler": "register",
+      "boundary": "public entry with applicable ingress, operation budget and admission controls",
+      "literalRouteTestReferences": [
+        "apps/api/tests/restricted-password.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs"
+      ],
+      "domains": [
+        "identity",
+        "registration"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/auth/session",
+      "source": "apps/api/src/auth/auth-controller.ts:423",
+      "handler": "status",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/fixtures/password-fixture.mjs",
+        "apps/api/tests/hosted.test.mjs",
+        "apps/api/tests/restricted-password.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs"
+      ],
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/session/refresh",
+      "source": "apps/api/src/auth/auth-controller.ts:408",
+      "handler": "refresh",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/restricted-password.test.mjs"
+      ],
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/session/restore",
+      "source": "apps/api/src/auth/auth-controller.ts:397",
+      "handler": "restore",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/restricted-password.test.mjs"
+      ],
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/session/sign-out",
+      "source": "apps/api/src/auth/auth-controller.ts:939",
+      "handler": "signout",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/restricted-password.test.mjs"
+      ],
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/auth/session/sign-out-all",
+      "source": "apps/api/src/auth/auth-controller.ts:950",
+      "handler": "revoke",
+      "boundary": "member session or refresh credential, with operation-specific database authorization",
+      "literalRouteTestReferences": [
+        "apps/api/tests/restricted-password.test.mjs"
+      ],
+      "domains": [
+        "identity"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/health",
+      "source": "apps/api/src/health/health.controller.ts:9",
+      "handler": "live",
+      "boundary": "public operational metadata without member payload",
+      "literalRouteTestReferences": [
+        "apps/api/tests/health.test.mjs",
+        "apps/api/tests/hosted.test.mjs",
+        "apps/api/tests/maintenance-shutdown.test.mjs",
+        "apps/api/tests/profile-media-storage.fixture.mjs",
+        "apps/api/tests/resource-protection.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs"
+      ],
+      "domains": [
+        "runtime"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/health/live",
+      "source": "apps/api/src/health/health.controller.ts:9",
+      "handler": "live",
+      "boundary": "public operational metadata without member payload",
+      "literalRouteTestReferences": [
+        "apps/api/tests/health.test.mjs",
+        "apps/api/tests/hosted.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs"
+      ],
+      "domains": [
+        "runtime"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/health/ready",
+      "source": "apps/api/src/health/health.controller.ts:15",
+      "handler": "ready",
+      "boundary": "public operational metadata without member payload",
+      "literalRouteTestReferences": [
+        "apps/api/tests/health.test.mjs",
+        "apps/api/tests/hosted.test.mjs",
+        "apps/api/tests/maintenance-shutdown.test.mjs",
+        "apps/api/tests/profile-media-storage.fixture.mjs",
+        "apps/api/tests/resource-protection.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs"
+      ],
+      "domains": [
+        "runtime"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/internal/staff/v1",
+      "source": "apps/api/src/staff/staff-controller.ts:129",
+      "handler": "command",
+      "boundary": "signed staff transport and protected command authority",
+      "literalRouteTestReferences": [],
+      "domains": [
+        "staff"
+      ]
+    },
+    {
+      "verb": "POST",
+      "route": "/operations/ingress-diagnostics",
+      "source": "apps/api/src/auth/ingress-diagnostics.ts:118",
+      "handler": "verify",
+      "boundary": "guarded Development ingress diagnostics",
+      "literalRouteTestReferences": [
+        "apps/api/tests/ingress-diagnostics.test.mjs"
+      ],
+      "domains": [
+        "runtime",
+        "identity"
+      ]
+    },
+    {
+      "verb": "GET",
+      "route": "/version",
+      "source": "apps/api/src/version.ts:38",
+      "handler": "read",
+      "boundary": "public operational metadata without member payload",
+      "literalRouteTestReferences": [
+        "apps/api/tests/onboarding.test.mjs"
+      ],
+      "domains": [
+        "runtime"
+      ]
+    }
+  ],
+  "domainTraceability": {
+    "runtime": {
+      "requirements": [
+        "D092",
+        "D186",
+        "D189",
+        "D221",
+        "D261",
+        "ENGINEERING_STANDARDS.md",
+        "DATABASE_SECURITY_SETUP.md"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/configurable-auth-deadlines.test.mjs",
+        "apps/api/tests/database.test.mjs",
+        "apps/api/tests/fixtures/credential-budget-process.mjs",
+        "apps/api/tests/fixtures/database.mjs",
+        "apps/api/tests/fixtures/process.mjs",
+        "apps/api/tests/health.test.mjs",
+        "apps/api/tests/hosted.test.mjs",
+        "apps/api/tests/logging.test.mjs",
+        "apps/api/tests/process.test.mjs",
+        "apps/api/tests/resource-protection.test.mjs",
+        "database/tests/configuration.test.mjs",
+        "database/tests/runtime-deadlines.test.mjs",
+        "packages/configuration/tests/auth-deadlines.test.mjs",
+        "packages/configuration/tests/configuration.test.mjs"
+      ]
+    },
+    "identity": {
+      "requirements": [
+        "AUTHENTICATION_SPECIFICATION.md",
+        "D170",
+        "D171",
+        "D189",
+        "D320",
+        "D326"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/configurable-auth-deadlines.test.mjs",
+        "apps/api/tests/fixtures/password-fixture.mjs",
+        "apps/api/tests/restricted-password.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs",
+        "database/tests/account-admission.test.mjs",
+        "database/tests/run-account-admission-fixture.ps1",
+        "database/tests/staff-crypto.test.mjs",
+        "packages/configuration/tests/auth-deadlines.test.mjs"
+      ]
+    },
+    "registration": {
+      "requirements": [
+        "D098",
+        "D167",
+        "D293",
+        "D296",
+        "REGISTRATION_CAPACITY_SPECIFICATION.md"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/restricted-password.test.mjs",
+        "apps/api/tests/runtime-authentication.test.mjs",
+        "database/tests/account-admission.test.mjs",
+        "database/tests/run-account-admission-fixture.ps1",
+        "packages/configuration/tests/staff-registration.test.mjs"
+      ]
+    },
+    "onboarding": {
+      "requirements": [
+        "D214",
+        "D242",
+        "D243",
+        "D297",
+        "ONBOARDING_SPECIFICATION.md",
+        "PROFILE_SPECIFICATION.md"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/onboarding.test.mjs",
+        "database/tests/account-admission.test.mjs",
+        "database/tests/discovery-foundation.test.mjs",
+        "database/tests/run-account-admission-fixture.ps1"
+      ]
+    },
+    "media": {
+      "requirements": [
+        "D243",
+        "D289",
+        "D308",
+        "P7_T001_DISCOVERY_CONTRACT.md",
+        "P8_1_VERIFICATION_PRIVACY_CONTRACT.md"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/discovery-retention.test.mjs",
+        "apps/api/tests/discovery.test.mjs",
+        "apps/api/tests/fixtures/discovery-rollout.mjs",
+        "apps/api/tests/profile-media-storage.fixture.mjs",
+        "apps/api/tests/profile-media.test.mjs",
+        "database/tests/discovery-foundation.test.mjs",
+        "database/tests/reciprocal-discovery.fixture.mjs"
+      ]
+    },
+    "discovery": {
+      "requirements": [
+        "D235",
+        "D263",
+        "D274",
+        "D275",
+        "D276",
+        "D296",
+        "P7_T001_DISCOVERY_CONTRACT.md",
+        "DISCOVERY_SPECIFICATION.md"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/discovery-retention.test.mjs",
+        "apps/api/tests/discovery.test.mjs",
+        "apps/api/tests/fixtures/discovery-rollout.mjs",
+        "apps/api/tests/onboarding.test.mjs",
+        "database/tests/discovery-foundation.test.mjs",
+        "database/tests/reciprocal-discovery.fixture.mjs",
+        "database/tests/verification-assurance.fixture.mjs"
+      ]
+    },
+    "assurance": {
+      "requirements": [
+        "D275",
+        "D276",
+        "D279",
+        "D281",
+        "D286",
+        "P8_1_VERIFICATION_PRIVACY_CONTRACT.md"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/discovery-retention.test.mjs",
+        "apps/api/tests/discovery.test.mjs",
+        "apps/api/tests/fixtures/discovery-rollout.mjs",
+        "database/tests/discovery-foundation.test.mjs",
+        "database/tests/reciprocal-discovery.fixture.mjs",
+        "database/tests/verification-assurance.fixture.mjs"
+      ]
+    },
+    "location": {
+      "requirements": [
+        "D243",
+        "D297",
+        "D298",
+        "D303",
+        "D304",
+        "D317",
+        "D325",
+        "P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/discovery-retention.test.mjs",
+        "apps/api/tests/discovery.test.mjs",
+        "apps/api/tests/fixtures/discovery-rollout.mjs",
+        "apps/api/tests/onboarding.test.mjs",
+        "database/tests/discovery-foundation.test.mjs",
+        "database/tests/location-management.fixture.mjs",
+        "database/tests/reciprocal-discovery.fixture.mjs"
+      ]
+    },
+    "staff": {
+      "requirements": [
+        "D090",
+        "D109",
+        "D186",
+        "D248",
+        "D304",
+        "STAFF_SECURITY_SPECIFICATION.md",
+        "DATABASE_SECURITY_SETUP.md"
+      ],
+      "suiteCandidates": [
+        "apps/api/tests/staff-transport.test.mjs",
+        "apps/founder/test/staff.browser.mjs",
+        "database/tests/location-management.fixture.mjs",
+        "database/tests/run-authorization-fixture.mjs",
+        "database/tests/staff-crypto.test.mjs"
+      ]
+    }
+  }
+}

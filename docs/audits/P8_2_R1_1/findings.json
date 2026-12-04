@@ -30,6 +30,11 @@
         "localStatus": "Locally accepted after final targeted D092 review at 24e3baf1c2c7bf6ef092393535d6c80222ec8a80",
         "hostedStatus": "Build 16 remains deployed. Activation and integrated acceptance remain under R1.4",
         "evidence": "../../Tasks/Completed/P8.2-R1.3-A.md"
+      },
+      "integratedDisposition": {
+        "task": "R1.4",
+        "status": "Local integrated verification passed; final independent review pending",
+        "evidence": "r14/FINDINGS.md"
       }
     },
     {
@@ -60,6 +65,11 @@
         "localStatus": "Locally accepted after final targeted D092 review at 24e3baf1c2c7bf6ef092393535d6c80222ec8a80",
         "hostedStatus": "Build 16 remains deployed. Activation and integrated acceptance remain under R1.4",
         "evidence": "../../Tasks/Completed/P8.2-R1.3-A.md"
+      },
+      "integratedDisposition": {
+        "task": "R1.4",
+        "status": "Local integrated verification passed; final independent review pending",
+        "evidence": "r14/FINDINGS.md"
       }
     },
     {
@@ -93,6 +103,11 @@
         "hostedStatus": "Build 16 remains deployed. Activation and integrated acceptance remain under R1.4",
         "evidence": "r13-b/measurements.json",
         "task": "../../Tasks/Completed/P8.2-R1.3-B.md"
+      },
+      "integratedDisposition": {
+        "task": "R1.4",
+        "status": "Local integrated verification passed; final independent review pending",
+        "evidence": "r14/FINDINGS.md"
       }
     },
     {
@@ -124,6 +139,11 @@
         "localStatus": "D331 contract accepted and six-category local retention implemented in Build 17 with additive migration 58. D092 confirmed the original retention boundaries. Local fixtures reproduced common-lock starvation and verified corrected statement-time pins and per-category worker coordination. Final targeted D092 source review and local implementation accepted under D332 at 96af90b3c2cd1ae60baea6a11730ac271675b0f6.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
         "evidence": "../../Tasks/Completed/P8.2-R1.3-C.md"
+      },
+      "integratedDisposition": {
+        "task": "R1.4",
+        "status": "Local integrated verification passed; final independent review pending",
+        "evidence": "r14/FINDINGS.md"
       }
     },
     {
@@ -154,6 +174,11 @@
         "localStatus": "Reconciled master, configuration, Founder and development documents with D293 and D326. Original historical decisions and Production gates are retained.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
         "evidence": "../../Tasks/Completed/P8.2-R1.3-D.md"
+      },
+      "integratedDisposition": {
+        "task": "R1.4",
+        "status": "Local integrated verification passed; final independent review pending",
+        "evidence": "r14/FINDINGS.md"
       }
     },
     {
@@ -185,6 +210,11 @@
         "localStatus": "Confirmed cross-process credential attempt bypass and added protected persistence with migration 59. Two backend processes and restart, separate DB roles and real pool saturation/recovery verified. The targeted D092 follow-up reproduced an idle retention gap and split counters upon active session-key rotation. The corrected candidate uses bounded idle cleanup, stable domain-separated identity digests, and protected binding-root replacement. Local implementation accepted under D333 at 7c85330423a29f6213ffb4c05f755a1eda1cb1e9. The signed staff gateway overrides the shared pg default to four connections per gateway. Member Prisma uses two per process. P25 topology validation remains gated.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
         "evidence": "../../Tasks/Completed/P8.2-R1.3-D.md"
+      },
+      "integratedDisposition": {
+        "task": "R1.4",
+        "status": "Local integrated verification passed; final independent review pending",
+        "evidence": "r14/FINDINGS.md"
       }
     },
     {
@@ -216,6 +246,11 @@
         "localStatus": "Reviewed effective SQL, authoritative policy, live compatibility paths and service outlines. Staff pool close now shares one shutdown result. No supported client path or historical migration removed.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
         "evidence": "../../Tasks/Completed/P8.2-R1.3-D.md"
+      },
+      "integratedDisposition": {
+        "task": "R1.4",
+        "status": "Local integrated verification passed; final independent review pending",
+        "evidence": "r14/FINDINGS.md"
       }
     },
     {
@@ -241,7 +276,12 @@
         "representative 100/1,000/10,000 benchmarks",
         "current Play policy and signed manifest checks"
       ],
-      "rollout": "No R1.1 change."
+      "rollout": "No R1.1 change.",
+      "integratedDisposition": {
+        "task": "R1.4",
+        "status": "Owner-approved future gates retained",
+        "evidence": "r14/FINDINGS.md"
+      }
     }
   ]
 }

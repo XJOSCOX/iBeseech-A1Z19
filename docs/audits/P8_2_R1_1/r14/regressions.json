@@ -1,0 +1,71 @@
+{
+  "full.log": [
+    {
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "tests": 117,
+      "pass": 117,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "authorization.log": [
+    {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "founder.log": [
+    {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "founder-browser.log": [
+    {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "Android rerun": {
+    "tests": 137,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "storage": "Private local storage: signed upload, tampering denial, bounded read, preview and deletion passed.",
+  "npmAudit": {
+    "npm-audit-runtime.json": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "npm-audit-all.json": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  }
+}

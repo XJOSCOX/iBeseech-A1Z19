@@ -1,0 +1,201 @@
+{
+  "countsBuild16And17": {
+    "relations": [
+      89,
+      91
+    ],
+    "functions": [
+      189,
+      197
+    ],
+    "indexes": [
+      152,
+      159
+    ],
+    "constraints": [
+      407,
+      415
+    ],
+    "triggers": [
+      401,
+      401
+    ],
+    "policies": [
+      94,
+      96
+    ],
+    "roles": [
+      3,
+      3
+    ]
+  },
+  "existingFunctionGrantOwnerAndSearchPathMetadataPreserved": true,
+  "existingRelationMetadataPreserved": true,
+  "newRelations": [
+    {
+      "acl": [
+        "ibeseech_migrator=arwdDxtm/ibeseech_migrator"
+      ],
+      "rls": true,
+      "kind": "r",
+      "name": "auth_credential_attempt_roots",
+      "view": null,
+      "owner": "ibeseech_migrator",
+      "forced": true,
+      "persistence": "p"
+    },
+    {
+      "acl": [
+        "ibeseech_migrator=arwdDxtm/ibeseech_migrator"
+      ],
+      "rls": true,
+      "kind": "r",
+      "name": "auth_credential_attempt_windows",
+      "view": null,
+      "owner": "ibeseech_migrator",
+      "forced": true,
+      "persistence": "p"
+    }
+  ],
+  "newFunctions": [
+    {
+      "acl": [
+        "ibeseech_migrator=X/ibeseech_migrator",
+        "ibeseech_runtime=X/ibeseech_migrator"
+      ],
+      "name": "auth_claim_credential_attempt",
+      "owner": "ibeseech_migrator",
+      "staff": false,
+      "config": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "member": true,
+      "public": false,
+      "returns": "integer",
+      "arguments": "env text, action text, blinded_subject text, root_commitment text",
+      "securityDefiner": true
+    },
+    {
+      "acl": [
+        "ibeseech_migrator=X/ibeseech_migrator",
+        "ibeseech_runtime=X/ibeseech_migrator"
+      ],
+      "name": "auth_credential_attempt_sweep",
+      "owner": "ibeseech_migrator",
+      "staff": false,
+      "config": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "member": true,
+      "public": false,
+      "returns": "TABLE(outcome text, deleted_rows integer, oldest_eligible_age_seconds integer, batch_saturated boolean)",
+      "arguments": "",
+      "securityDefiner": true
+    },
+    {
+      "acl": [
+        "ibeseech_migrator=X/ibeseech_migrator"
+      ],
+      "name": "auth_prune_credential_attempt_windows",
+      "owner": "ibeseech_migrator",
+      "staff": false,
+      "config": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "member": false,
+      "public": false,
+      "returns": "integer",
+      "arguments": "cutoff timestamp with time zone, batch_size integer",
+      "securityDefiner": false
+    },
+    {
+      "acl": [
+        "ibeseech_migrator=X/ibeseech_migrator"
+      ],
+      "name": "auth_rebind_credential_attempt_root",
+      "owner": "ibeseech_migrator",
+      "staff": false,
+      "config": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "member": false,
+      "public": false,
+      "returns": "boolean",
+      "arguments": "env text, expected text, replacement text",
+      "securityDefiner": false
+    },
+    {
+      "acl": [
+        "ibeseech_migrator=X/ibeseech_migrator"
+      ],
+      "name": "discovery_proximity_resolved",
+      "owner": "ibeseech_migrator",
+      "staff": false,
+      "config": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "member": false,
+      "public": false,
+      "returns": "TABLE(within_radius boolean, distance_metres double precision, remote_origin boolean)",
+      "arguments": "viewer_point geography, viewer_kind text, viewer_fresh boolean, viewer_radius integer, viewer_accuracy double precision, subject_profile uuid, request_environment text",
+      "securityDefiner": false
+    },
+    {
+      "acl": [
+        "ibeseech_migrator=X/ibeseech_migrator"
+      ],
+      "name": "discovery_prune_snapshots",
+      "owner": "ibeseech_migrator",
+      "staff": false,
+      "config": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "member": false,
+      "public": false,
+      "returns": "TABLE(deleted_rows integer, batch_saturated boolean)",
+      "arguments": "cutoff timestamp with time zone",
+      "securityDefiner": false
+    },
+    {
+      "acl": [
+        "ibeseech_migrator=X/ibeseech_migrator"
+      ],
+      "name": "discovery_retention_request_ready",
+      "owner": "ibeseech_migrator",
+      "staff": false,
+      "config": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "member": false,
+      "public": false,
+      "returns": "boolean",
+      "arguments": "",
+      "securityDefiner": false
+    },
+    {
+      "acl": [
+        "ibeseech_migrator=X/ibeseech_migrator",
+        "ibeseech_runtime=X/ibeseech_migrator"
+      ],
+      "name": "discovery_retention_sweep",
+      "owner": "ibeseech_migrator",
+      "staff": false,
+      "config": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "member": true,
+      "public": false,
+      "returns": "TABLE(outcome text, deleted_rows integer, oldest_eligible_age_seconds integer, batch_saturated boolean)",
+      "arguments": "category text",
+      "securityDefiner": true
+    }
+  ],
+  "build17Checks": {
+    "database": "17.12|3.3 USE_GEOS=1 USE_PROJ=1 USE_STATS=1",
+    "missingPins": [],
+    "publicDefiners": [],
+    "invalidIndexes": [],
+    "unvalidatedConstraints": []
+  },
+  "unchangedInventoriedOperations": 39
+}

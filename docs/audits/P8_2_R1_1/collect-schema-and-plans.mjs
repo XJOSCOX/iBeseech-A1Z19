@@ -16,6 +16,7 @@ import { verifyDiscoveryRetention } from './verify-discovery-retention.mjs';
 const folder = resolve(process.argv[2] ?? '.tmp/p82-r11');
 mkdirSync(folder, { recursive: true });
 const runtimeArchitecture = process.argv[3] === '--runtime-architecture';
+const integratedRehearsal = process.argv[3] === '--integrated-rehearsal';
 const cleanArchitecture = process.argv[3] === '--clean-runtime-architecture';
 const architecture = runtimeArchitecture || cleanArchitecture;
 const retention = [
@@ -68,7 +69,7 @@ const container = docker(
     '--pull',
     'never',
     '--rm',
-    ...(runtimeArchitecture
+    ...(runtimeArchitecture || integratedRehearsal
       ? ['-p', '127.0.0.1::5432']
       : ['--network', 'none']),
     '--label',
@@ -80,7 +81,9 @@ const container = docker(
     'postgres',
     '-c',
     'shared_preload_libraries=',
-    ...(runtimeArchitecture ? ['-c', 'listen_addresses=*'] : []),
+    ...(runtimeArchitecture || integratedRehearsal
+      ? ['-c', 'listen_addresses=*']
+      : []),
   ],
   {
     env: { ...process.env, POSTGRES_PASSWORD: randomBytes(24).toString('hex') },
@@ -220,13 +223,14 @@ try {
       process.argv[4],
       'Pass the new migration for the clean-install check.',
     );
-    const path = process.argv[4];
-    const bytes = readFileSync(path);
-    commands.push({
-      path,
-      bytes,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-    });
+    for (const path of process.argv.slice(4)) {
+      const bytes = readFileSync(path);
+      commands.push({
+        path,
+        bytes,
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+      });
+    }
   }
   owner(commands.map(({ bytes }) => bytes.toString()).join('\n'));
   const schema = JSON.parse(local(pg));
@@ -327,14 +331,17 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (runtimeArchitecture) {
+    if (integratedRehearsal || runtimeArchitecture) {
       const port = docker(['port', container, '5432/tcp']).match(
         /^127[.]0[.]0[.]1:([0-9]+)$/,
       )?.[1];
       assert(port, 'Expected a disposable loopback listener.');
-      const { verifyRuntimeArchitecture } =
-        await import('./verify-runtime-architecture.mjs');
-      await verifyRuntimeArchitecture({
+      const verify = integratedRehearsal
+        ? (await import('./verify-integrated-release.mjs'))
+            .verifyIntegratedRelease
+        : (await import('./verify-runtime-architecture.mjs'))
+            .verifyRuntimeArchitecture;
+      await verify({
         folder,
         port,
         psql,

@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BASELINE = "7f5c94f70c6d559332747775fe3d2bfadf4fdb0e"
+BASELINE = sys.argv[3] if len(sys.argv)>3 else "7f5c94f70c6d559332747775fe3d2bfadf4fdb0e"
 DOMAINS = {
     "runtime": (
         r"config|deadline|health|bootstrap|log|process|budget|version|certificate|environment|ingress|resource",
