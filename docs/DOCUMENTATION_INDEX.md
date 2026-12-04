@@ -295,3 +295,8 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [Google Play compliance register](GOOGLE_PLAY_COMPLIANCE_REGISTER.md)
 
 - [Proposed P8.3 plan](P8_3_MEMBER_INTERACTION_PLAN.md) covers the original interaction scope, D118 task sequence and owner decisions. Planning only under D324.
+
+## P8.2 Development closure
+
+- [D326 final Development acceptance](P8_2_OWNER_ACCEPTANCE_CHECKLIST.md#d326-final-development-acceptance) reconciles the completed task records, hosted baseline, physical and adjudicated evidence, and future release gates.
+- [Enrollment T001](Tasks/Completed/P8.2-T001.md) · [Hosted rollout T006](Tasks/Completed/P8.2-T006.md) · [Market Management T007](Tasks/Completed/P8.2-T007.md)

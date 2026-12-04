@@ -56,3 +56,7 @@ D129 adds a P4 verification gate to RISK-014 and RISK-023. The two-identity Deve
 P3-T025 preserves RISK-025 and the provider TLS uncertainty. The findings register tracks the dashboard evidence gap, current resource-budget controls, build bootstrap version drift and future authentication and staff-gateway barriers. No risk was closed. [P3 findings](P3_SECURITY_FINDINGS_REGISTER.md).
 
 P3-T026 preserved RISK-025, AUD-001–003, provider-internal TLS and all remaining deployment, device, legal and market requirements. [Final residual gates and responsible phases](P3_FINAL_FOUNDATION_ACCEPTANCE.md#security-dispositions-and-unresolved-work).
+
+## D326 residual risk handoff
+
+P8.2 accepted Development controls for coarse Discovery, private confirmed Home, restricted market authority and encrypted restoration. RISK-001, RISK-009, RISK-019 and RISK-020 remain open for P15 protected access, deletion and retention policy and P25 privacy and recovery audits. Provider-managed backup retention and legacy precise-proof retirement still require evidence before the applicable release gate. P25 retains representative 100-, 1,000- and 10,000-member performance, query cost and capacity tests under D221. P28 retains the signed-artifact, Play declaration, disclosure and Production launch gates. [D326 final Development acceptance](P8_2_OWNER_ACCEPTANCE_CHECKLIST.md#d326-final-development-acceptance)
