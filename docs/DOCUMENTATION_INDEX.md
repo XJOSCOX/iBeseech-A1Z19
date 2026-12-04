@@ -293,3 +293,5 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 
 - [Android permission inventory](ANDROID_PERMISSION_INVENTORY.md)
 - [Google Play compliance register](GOOGLE_PLAY_COMPLIANCE_REGISTER.md)
+
+- [Proposed P8.3 plan](P8_3_MEMBER_INTERACTION_PLAN.md) covers the original interaction scope, D118 task sequence and owner decisions. Planning only under D324.
