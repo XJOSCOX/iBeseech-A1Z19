@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -29,6 +30,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
@@ -77,6 +79,56 @@ internal fun DatingOriginLabel(
     if (quality == LocationQuality.Unavailable) return stringResource(R.string.location_no_dating_origin)
     if (kind == LocationKind.Current && quality == LocationQuality.Saved) return stringResource(R.string.location_saved_area, area)
     return stringResource(R.string.location_origin_area, stringResource(kind.label()), area)
+}
+
+@Composable
+internal fun OnboardingLocationStep(
+    coordinator: LocationCoordinator,
+    permissionActions: LocationPermissionActions,
+    onReady: () -> Unit,
+) {
+    if (coordinator.permission == LocationPermission.None) {
+        LocationAccessGate(
+            permissionActions,
+            optionalPrecision = coordinator.supportsOptionalPrecision && coordinator.hasCheckedServer,
+            onboarding = true,
+        )
+        return
+    }
+
+    val waiting = coordinator.waitingForDatingLocation || coordinator.busy
+    val ready = coordinator.usable && !waiting
+    LaunchedEffect(ready) {
+        if (ready) onReady()
+    }
+
+    val context = LocalContext.current
+    EntryPanel(
+        modifier = Modifier.testTag("onboarding-location-acquisition"),
+        contentAlignment = Alignment.CenterVertically,
+    ) {
+        LocationGlyph(R.drawable.discovery_attribute_location, Modifier.align(Alignment.CenterHorizontally))
+        Text(
+            stringResource(if (waiting || ready) R.string.location_refreshing else R.string.location_current),
+            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+        )
+        if (!waiting && !ready) {
+            LocationIssueMessage(coordinator.issue ?: LocationIssue.Unavailable, coordinator.retrySeconds)
+            if (coordinator.issue == LocationIssue.Services) {
+                FoundationTextButton(stringResource(R.string.location_open_services), {
+                    context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                })
+            }
+            PrimaryButton(
+                stringResource(R.string.dating_location_refresh),
+                coordinator::refresh,
+                Modifier.fillMaxWidth().testTag("onboarding-location-retry"),
+                enabled = coordinator.manualRefreshEnabled,
+            )
+        }
+    }
 }
 
 @Composable

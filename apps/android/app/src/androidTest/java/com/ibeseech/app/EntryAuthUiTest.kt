@@ -647,9 +647,8 @@ class EntryAuthUiTest {
         compose.onNodeWithText("Done").performClick()
         compose.onNodeWithText("Your profile details are complete").assertExists()
         compose.onNodeWithTag("onboarding-continue-location").performClick()
-        compose.waitUntil(10_000) { compose.hasEntryNode("dating-preferences-next") }
-        compose.onNodeWithTag("dating-preferences-next").performClick()
         compose.waitUntil(10_000) { compose.hasEntryNode("profile-media-back") }
+        compose.onNodeWithTag("location-management").assertDoesNotExist()
         compose.onNodeWithText("Dating location").assertDoesNotExist()
         compose.onNodeWithText("Progress", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Let others see how beautiful you are.").assertExists()
@@ -749,7 +748,6 @@ class EntryAuthUiTest {
 
         photosReady.set(true)
         tap("onboarding-continue-location")
-        tap("dating-preferences-next")
         tap("profile-media-review", scroll = true)
         compose.waitUntil(10_000) { sections.read(ownerId) == OnboardingSection.Review }
         compose.runOnIdle { launchNumber.intValue++ }

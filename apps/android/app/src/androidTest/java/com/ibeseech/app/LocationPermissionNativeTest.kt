@@ -4,7 +4,11 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
@@ -18,9 +22,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.feature.entry.AccountRouting
 import com.ibeseech.app.feature.entry.ActiveSession
-import com.ibeseech.app.feature.entry.DatingPreferenceEditor
+import com.ibeseech.app.feature.entry.CurrentLocation
+import com.ibeseech.app.feature.entry.DatingLocation
+import com.ibeseech.app.feature.entry.DatingMode
 import com.ibeseech.app.feature.entry.DatingPreferencePolicy
-import com.ibeseech.app.feature.entry.DatingPreferences
 import com.ibeseech.app.feature.entry.DeviceObservation
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
@@ -28,17 +33,22 @@ import com.ibeseech.app.feature.entry.ForegroundFix
 import com.ibeseech.app.feature.entry.ForegroundLocationDevice
 import com.ibeseech.app.feature.entry.LocationCommand
 import com.ibeseech.app.feature.entry.LocationCoordinator
-import com.ibeseech.app.feature.entry.LocationManagementScreen
+import com.ibeseech.app.feature.entry.LocationKind
 import com.ibeseech.app.feature.entry.LocationPermission
+import com.ibeseech.app.feature.entry.LocationPolicy
+import com.ibeseech.app.feature.entry.LocationQuality
+import com.ibeseech.app.feature.entry.LocationRadius
 import com.ibeseech.app.feature.entry.LocationResult
+import com.ibeseech.app.feature.entry.LocationRevisions
+import com.ibeseech.app.feature.entry.LocationSnapshot
 import com.ibeseech.app.feature.entry.LoginPreview
+import com.ibeseech.app.feature.entry.OnboardingLocationStep
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
 import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
 import com.ibeseech.app.feature.entry.rememberLocationPermissionActions
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -199,21 +209,47 @@ class LocationPermissionNativeTest {
                     preciseAllowed: Boolean,
                 ) = DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 70f, startedAt, permission()))
             }
+        val acceptObservation = CompletableDeferred<Unit>()
+        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
         val coordinator =
             LocationCoordinator(device, { command ->
-                if (command?.action == "submitObservation") submitted.add(command)
-                LocationResult("ok", challenge = "synthetic-challenge", observationProtocol = 3)
+                if (command?.action == "submitObservation") {
+                    submitted.add(command)
+                    acceptObservation.await()
+                    val current =
+                        CurrentLocation(
+                            LocationQuality.Fresh,
+                            "Test area",
+                            ageSeconds = 0,
+                            expiresAt = Instant.now().plusSeconds(600).toString(),
+                            precision = if (precise) "precise" else "approximate",
+                        )
+                    LocationResult(
+                        "ok",
+                        LocationSnapshot(
+                            LocationPolicy(15, true, true, true),
+                            current,
+                            dating = DatingLocation(DatingMode.Ask, LocationKind.Current, "Test area"),
+                            radius = LocationRadius(25, "mi", policy),
+                            remoteSlots = 0,
+                            revisions = LocationRevisions(0, 1, 0),
+                        ),
+                        observationProtocol = 3,
+                    )
+                } else {
+                    LocationResult("ok", challenge = "synthetic-challenge", observationProtocol = 3)
+                }
             }, clock = { 100L })
-        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
-        val editor =
-            DatingPreferenceEditor {
-                DatingPreferences(0, policy, emptyMap(), JsonObject(emptyMap()), false, null, false, false)
-            }
+        val advanced = mutableStateOf(false)
         compose.setContent {
             IbeseechTheme {
                 val permissions = rememberLocationPermissionActions(coordinator)
                 LaunchedEffect(coordinator) { coordinator.runForeground() }
-                LocationManagementScreen(coordinator, editor, onBack = {}, onNext = {}, onRecheck = {}, permissionActions = permissions)
+                if (advanced.value) {
+                    Text("Next onboarding step", Modifier.testTag("onboarding-next-step"))
+                } else {
+                    OnboardingLocationStep(coordinator, permissions) { advanced.value = true }
+                }
             }
         }
         compose.onNodeWithTag("onboarding-location-access-required").assertIsDisplayed()
@@ -263,7 +299,14 @@ class LocationPermissionNativeTest {
         }
         compose.waitUntil(5_000) { submitted.isNotEmpty() }
         compose.onNodeWithTag("onboarding-location-access-required").assertDoesNotExist()
-        compose.onNodeWithTag("location-current-state").assertExists()
+        compose.onNodeWithTag("onboarding-location-acquisition").assertIsDisplayed()
+        compose.onNodeWithTag("onboarding-next-step").assertDoesNotExist()
+        compose.onNodeWithTag("location-management").assertDoesNotExist()
+        acceptObservation.complete(Unit)
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag("onboarding-next-step")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("onboarding-location-acquisition").assertDoesNotExist()
         assertTrue(hasDatingLocationPermission(context))
         if (precise) {
             assertTrue(hasPreciseDatingLocationPermission(context))

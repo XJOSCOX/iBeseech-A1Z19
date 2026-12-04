@@ -675,18 +675,11 @@ internal fun LoginPreview(
                 onRecheck = recheck,
                 onReview = { showProfileReview = true },
             )
-        } else if (showDatingLocation && datingPreferences != null && location != null) {
-            LocationManagementScreen(
-                location,
-                datingPreferences,
-                onBack = { showDatingLocation = false },
-                onNext = {
-                    showDatingLocation = false
-                    showProfileMedia = profileMedia != null
-                },
-                onRecheck = recheck,
-                permissionActions = locationPermissions,
-            )
+        } else if (showDatingLocation && location != null) {
+            OnboardingLocationStep(location, locationPermissions) {
+                showDatingLocation = false
+                showProfileMedia = profileMedia != null
+            }
         } else if ((showDatingPreferences || nextPreferences) && datingPreferences != null) {
             DatingPreferencesScreen(
                 datingPreferences,
