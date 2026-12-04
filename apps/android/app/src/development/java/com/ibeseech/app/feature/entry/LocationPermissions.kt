@@ -46,6 +46,7 @@ internal fun automaticallyRequestLocationPermission(
 internal class LocationPermissionActions(
     val request: () -> Unit,
     val requestPrecision: () -> Unit,
+    val requestFromAccessPage: () -> Unit,
     val openSettings: () -> Unit,
     val settingsRequired: Boolean,
 )
@@ -150,6 +151,13 @@ internal fun rememberLocationPermissionActions(
                 LocationPermissionAction.Settings -> {
                     settings()
                 }
+            }
+        },
+        requestFromAccessPage = {
+            if (action == LocationPermissionAction.Settings) {
+                settings()
+            } else {
+                launch(includePrecision = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
             }
         },
         requestPrecision = {

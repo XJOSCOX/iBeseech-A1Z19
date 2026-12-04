@@ -50,10 +50,13 @@ class LocationPermissionNativeTest {
     private val context = instrumentation.targetContext
 
     @Test
-    fun restoredMemberOnACleanInstallRequestsNativePermissionOnce() {
+    fun restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker() {
         assertFalse(hasDatingLocationPermission(context))
         showRestoredMember()
-        acceptDisclosure()
+        compose.onNodeWithTag("location-disclosure-dismiss").assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.location_permission_disclosure)).performScrollTo().assertIsDisplayed()
+        assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
+        compose.onNodeWithTag("discovery-location-enable").performScrollTo().performClick()
         tapNative("permission_deny_button", "Don’t allow", "Don't allow")
         compose.waitUntil(5_000) {
             findNative("permission_deny_button", "Don’t allow", "Don't allow") == null
@@ -70,16 +73,14 @@ class LocationPermissionNativeTest {
         showRestoredMember()
         compose.onNodeWithTag("discovery-location-access-required").assertIsDisplayed()
         compose.onNodeWithTag("dating-preferences-next").assertDoesNotExist()
-        compose.onNodeWithTag("member-tab-Profile").performClick()
-        compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
-        compose.onNodeWithTag("member-tab-Discover").performClick()
-        compose.onNodeWithTag("discovery-location-access-required").assertIsDisplayed()
+        compose.onNodeWithTag("member-navigation").assertDoesNotExist()
+        compose.onNodeWithTag("member-tab-Profile").assertDoesNotExist()
         compose.onNodeWithTag("discovery-location-enable").performScrollTo().performClick()
-        acceptDisclosure()
         tapNative("permission_allow_foreground_only_button", "Allow only while using the app", "While using the app")
         compose.waitUntil(5_000) { hasDatingLocationPermission(context) }
         compose.waitForIdle()
         compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
+        compose.onNodeWithTag("member-navigation").assertIsDisplayed()
     }
 
     private fun showRestoredMember() {

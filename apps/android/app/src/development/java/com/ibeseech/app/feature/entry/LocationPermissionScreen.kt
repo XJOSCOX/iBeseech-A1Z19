@@ -1,5 +1,6 @@
 package com.ibeseech.app.feature.entry
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -148,7 +149,11 @@ internal fun LocationPermissionScreen(
 }
 
 @Composable
-internal fun LocationAccessGate(actions: LocationPermissionActions) {
+internal fun LocationAccessGate(
+    actions: LocationPermissionActions,
+    optionalPrecision: Boolean,
+) {
+    val explainsPrecision = optionalPrecision && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     EntryPanel(
         modifier = Modifier.testTag("discovery-location-access-required"),
         contentAlignment = Alignment.CenterVertically,
@@ -161,15 +166,19 @@ internal fun LocationAccessGate(actions: LocationPermissionActions) {
             textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(R.string.location_permission_help),
+            stringResource(
+                if (explainsPrecision) R.string.location_permission_disclosure_precision else R.string.location_permission_disclosure,
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
         PrimaryButton(
             stringResource(
                 if (actions.settingsRequired) R.string.dating_location_open_settings else R.string.location_permission_enable,
             ),
-            actions.request,
+            actions.requestFromAccessPage,
             Modifier.fillMaxWidth().testTag("discovery-location-enable"),
         )
     }

@@ -126,7 +126,6 @@ internal fun LoginPreview(
         ObserveMemberPresence(sessions, expectedSessionId)
     }
     var memberPage by remember(sessions, expectedSessionId) { mutableStateOf(MemberPage.Discover) }
-    val showingDiscovery = memberPage == MemberPage.Discover || memberPage == MemberPage.Search
     val retainMemberNavigation =
         dashboardReady &&
             when (memberPage) {
@@ -218,7 +217,7 @@ internal fun LoginPreview(
     val locationPermissions =
         rememberLocationPermissionActions(
             location.takeIf { step == LoginStep.Verified && (dashboardReady || routing == AccountRouting.Onboarding) },
-            requestOnEntry = (dashboardReady && showingDiscovery) || activeSection == OnboardingSection.Location,
+            requestOnEntry = activeSection == OnboardingSection.Location,
         )
     LaunchedEffect(onboardingSections, accountId, activeSection, dashboardReady) {
         val owner = accountId ?: return@LaunchedEffect
@@ -443,6 +442,10 @@ internal fun LoginPreview(
         }
         return
     }
+    if (step == LoginStep.Verified && dashboardReady && location != null && locationAccessMissing) {
+        LocationAccessGate(locationPermissions, location.supportsOptionalPrecision && location.hasCheckedServer)
+        return
+    }
     openDocument?.let { id ->
         LegalViewer(id, library, authorizedPolicy = loadedPolicies.firstOrNull { it.id == id }?.document) {
             openDocument = null
@@ -493,9 +496,7 @@ internal fun LoginPreview(
                             }
 
                             else -> {
-                                if (location != null && locationAccessMissing) {
-                                    LocationAccessGate(locationPermissions)
-                                } else if (sessions != null && expectedSessionId != null && datingPreferences != null) {
+                                if (sessions != null && expectedSessionId != null && datingPreferences != null) {
                                     memberScreenState.SaveableStateProvider(memberPage.name) {
                                         val search = memberPage == MemberPage.Search
                                         DiscoveryScreen(
