@@ -2,6 +2,9 @@ package com.ibeseech.app
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +20,8 @@ import com.ibeseech.app.feature.entry.DatingPreferenceEditor
 import com.ibeseech.app.feature.entry.DatingPreferencePolicy
 import com.ibeseech.app.feature.entry.DatingPreferences
 import com.ibeseech.app.feature.entry.DeviceObservation
+import com.ibeseech.app.feature.entry.DiscoveryLocationValues
+import com.ibeseech.app.feature.entry.DiscoveryProfile
 import com.ibeseech.app.feature.entry.ForegroundLocationDevice
 import com.ibeseech.app.feature.entry.HomeLocation
 import com.ibeseech.app.feature.entry.LocationCoordinator
@@ -60,9 +65,10 @@ class LocationManagementUiTest {
             revisions = LocationRevisions(2, 3, 4),
             lastSuccessfulAt = instant.minusSeconds(10).toString(),
         )
+    private val devicePermission = mutableStateOf(LocationPermission.Approximate)
     private val device =
         object : ForegroundLocationDevice {
-            override fun permission() = LocationPermission.Approximate
+            override fun permission() = devicePermission.value
 
             override suspend fun acquire(
                 startedAt: Long,
@@ -150,18 +156,53 @@ class LocationManagementUiTest {
         compose.onNodeWithText("Approximate location").assertExists()
         compose.onNodeWithTag("location-last-updated").assertExists()
         compose.onNodeWithTag("location-observation-age").assertExists()
+        compose.runOnIdle {
+            devicePermission.value = LocationPermission.None
+            location.recheckPermission()
+        }
+        compose.waitUntil(5_000) { location.permission == LocationPermission.None }
+        compose.onNodeWithTag("dating-preferences-next").assertIsNotEnabled()
+        compose.runOnIdle {
+            devicePermission.value = LocationPermission.Approximate
+            location.recheckPermission()
+        }
+        compose.waitUntil(5_000) { location.permission == LocationPermission.Approximate && location.usable && !location.busy }
         compose.onNodeWithTag("location-defer-home").performScrollTo().performClick()
         compose.waitUntil(5_000) { location.snapshot?.homeDeferred == true && !location.busy }
         compose.onNodeWithTag("dating-preferences-next").performClick()
         compose.onNodeWithText("Home area deferred").performScrollTo().assertExists()
         compose.onNodeWithTag("member-edit-dating-location").performScrollTo().performClick()
         compose.onNodeWithTag("location-dating-mode").performScrollTo().performClick()
+        compose.onNodeWithTag("location-mode-Ask").assertIsSelected().performClick()
+        compose.runOnIdle { assertTrue("setMode" !in requested) }
+        compose.onNodeWithTag("location-dating-mode").performClick()
         compose.onNodeWithTag("location-mode-Home").performClick()
         compose.waitUntil(5_000) { location.snapshot?.dating?.mode == DatingMode.Home && !location.busy }
         compose.onNodeWithTag("dating-preferences-next").performClick()
         compose.onNodeWithTag("member-complete-profile").performClick()
         compose.waitUntil(5_000) { done.value }
         assertTrue("deferHome" in requested && "setMode" in requested)
+    }
+
+    @Test
+    fun discoveryShowsOnlyThePublishedDistanceBandBelowTheCity() {
+        val distance = mutableStateOf<Int?>(15)
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme {
+                    DiscoveryLocationValues(
+                        DiscoveryProfile("fixture", "Fixture", 25, emptyList(), "Austin (US-TX)", distance.value),
+                        kilometres = false,
+                    )
+                }
+            }
+        }
+        val city = compose.onNodeWithText("Austin, TX")
+        val band = compose.onNodeWithText("Within 15 miles")
+        assertTrue(band.getUnclippedBoundsInRoot().top >= city.getUnclippedBoundsInRoot().bottom)
+        compose.runOnIdle { distance.value = null }
+        city.assertExists()
+        band.assertDoesNotExist()
     }
 
     @Test

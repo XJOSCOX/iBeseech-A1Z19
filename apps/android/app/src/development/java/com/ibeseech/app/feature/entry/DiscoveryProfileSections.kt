@@ -148,11 +148,13 @@ private fun DiscoveryEssentials(
     showLocation: Boolean,
     showHeight: Boolean,
 ) {
-    val location = if (showLocation) discoveryLocationChips(person, kilometres) else emptyList()
+    val hasLocation = showLocation && (!person.location.isNullOrBlank() || person.distanceWithinMiles != null)
     val height = if (showHeight) person.visibleAttribute("height")?.let { discoveryAttributeChip("height", it, imperialHeight) } else null
-    val essentials = listOfNotNull(height) + location
-    if (essentials.isNotEmpty()) {
-        DiscoveryProfilePanel(R.string.discovery_section_essentials) { DiscoveryChipGrid(essentials) }
+    if (hasLocation || height != null) {
+        DiscoveryProfilePanel(R.string.discovery_section_essentials) {
+            if (hasLocation) DiscoveryLocationValues(person, kilometres)
+            if (height != null) DiscoveryChipGrid(listOf(height))
+        }
     }
 }
 
@@ -243,35 +245,31 @@ internal fun DiscoveryLocationValues(
     person: DiscoveryProfile,
     kilometres: Boolean,
 ) {
-    val location = discoveryLocationChips(person, kilometres)
-    if (location.isNotEmpty()) DiscoveryChipGrid(location)
-}
+    val city = person.location?.takeIf(String::isNotBlank)
+    val distance = person.distanceWithinMiles
+    if (city == null && distance == null) return
 
-@Composable
-private fun discoveryLocationChips(
-    person: DiscoveryProfile,
-    kilometres: Boolean,
-): List<DiscoveryChip> =
-    buildList {
-        person.location?.takeIf(String::isNotBlank)?.let { city ->
-            add(
-                DiscoveryChip(
-                    discoveryCityLabel(city),
-                    R.drawable.discovery_attribute_location,
-                    stringResource(R.string.dating_location_title),
-                ),
-            )
-        }
-        person.distanceWithinMiles?.let { distance ->
-            add(
-                DiscoveryChip(
-                    discoveryDistanceLabel(distance, kilometres),
-                    R.drawable.discovery_attribute_distance,
-                    stringResource(R.string.profile_privacy_approximate_distance),
-                ),
-            )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(
+            painterResource(if (city != null) R.drawable.discovery_attribute_location else R.drawable.discovery_attribute_distance),
+            contentDescription = null,
+            modifier = Modifier.size(DesignTokens.iconSize),
+        )
+        Column {
+            city?.let { Text(discoveryCityLabel(it), style = MaterialTheme.typography.bodyLarge) }
+            distance?.let {
+                Text(
+                    discoveryDistanceLabel(it, kilometres),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
+}
 
 private fun discoveryChoices(values: List<String>): List<String> = values.map(String::trim).filter(String::isNotEmpty).distinct()
 

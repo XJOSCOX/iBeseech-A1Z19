@@ -136,6 +136,7 @@ internal fun ProfileReviewScreen(
             load(null)
         }
     }
+    val permissionMissing = location?.permission == LocationPermission.None
     val leave = { if (!busy) onBack() }
     BackHandler(onBack = leave)
     EntryPanel(
@@ -144,12 +145,21 @@ internal fun ProfileReviewScreen(
         showBackdrop = false,
         showLoading = busy,
         footer =
-            if (review?.ready == true && failure == null && (location?.usable != false)) {
+            if (permissionMissing) {
+                {
+                    PrimaryButton(
+                        stringResource(R.string.location_permission_enable),
+                        onLocation,
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy,
+                    )
+                }
+            } else if (review?.ready == true && failure == null && (location?.usable != false)) {
                 {
                     PrimaryButton(
                         stringResource(R.string.member_profile_complete),
                         {
-                            if (!busy) {
+                            if (!busy && location?.permission != LocationPermission.None) {
                                 val token = review?.reviewToken
                                 if (token != null) scope.launch { load(token) }
                             }
@@ -209,7 +219,9 @@ internal fun ProfileReviewScreen(
                 )
                 FoundationDivider()
                 ProfileReviewRow(
-                    stringResource(R.string.dating_location_title),
+                    stringResource(
+                        if (snapshot.locationManagement != null) R.string.location_current else R.string.dating_location_title,
+                    ),
                     if (snapshot.locationManagement != null) {
                         LocationCurrentLabel(snapshot.locationManagement, location?.quality ?: snapshot.locationManagement.current.state)
                     } else if (city != null) {

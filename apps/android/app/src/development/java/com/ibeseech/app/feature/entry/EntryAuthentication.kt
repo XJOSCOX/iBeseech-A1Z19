@@ -126,6 +126,7 @@ internal fun LoginPreview(
         ObserveMemberPresence(sessions, expectedSessionId)
     }
     var memberPage by remember(sessions, expectedSessionId) { mutableStateOf(MemberPage.Discover) }
+    val showingDiscovery = memberPage == MemberPage.Discover || memberPage == MemberPage.Search
     val retainMemberNavigation =
         dashboardReady &&
             when (memberPage) {
@@ -170,7 +171,9 @@ internal fun LoginPreview(
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { location.runForeground() }
         }
     }
-    val discoverFeed = remember(sessions, expectedSessionId, accountId, location?.discoveryOriginKey) { DiscoveryFeedState() }
+    val locationAccessMissing = location?.permission == LocationPermission.None
+    val discoverFeed =
+        remember(sessions, expectedSessionId, accountId, locationAccessMissing, location?.discoveryOriginKey) { DiscoveryFeedState() }
     val searchFeed = remember(discoverFeed) { DiscoveryFeedState() }
     val discoveryScope = key(discoverFeed) { rememberCoroutineScope() }
     val memberScreenState = key(expectedSessionId, accountId) { rememberSaveableStateHolder() }
@@ -215,7 +218,7 @@ internal fun LoginPreview(
     val locationPermissions =
         rememberLocationPermissionActions(
             location.takeIf { step == LoginStep.Verified && (dashboardReady || routing == AccountRouting.Onboarding) },
-            requestOnEntry = dashboardReady || activeSection == OnboardingSection.Location,
+            requestOnEntry = (dashboardReady && showingDiscovery) || activeSection == OnboardingSection.Location,
         )
     LaunchedEffect(onboardingSections, accountId, activeSection, dashboardReady) {
         val owner = accountId ?: return@LaunchedEffect
@@ -459,8 +462,10 @@ internal fun LoginPreview(
         )
     ) {
         val home = { memberPage = MemberPage.Dashboard }
-        if (dashboardReady && location != null && memberPage != MemberPage.Location) LocationTripPrompt(location)
-        if (remoteSettingsOpen && location != null && sessions != null && expectedSessionId != null) {
+        if (dashboardReady && location != null && !locationAccessMissing && memberPage != MemberPage.Location) {
+            LocationTripPrompt(location)
+        }
+        if (remoteSettingsOpen && !locationAccessMissing && location != null && sessions != null && expectedSessionId != null) {
             LocationRemoteDialog(sessions, expectedSessionId, location, { remoteSettingsOpen = false })
         }
         val details = { memberPage = MemberPage.Details }
@@ -488,7 +493,9 @@ internal fun LoginPreview(
                             }
 
                             else -> {
-                                if (sessions != null && expectedSessionId != null && onboarding != null && datingPreferences != null) {
+                                if (location != null && locationAccessMissing) {
+                                    LocationAccessGate(locationPermissions)
+                                } else if (sessions != null && expectedSessionId != null && datingPreferences != null) {
                                     memberScreenState.SaveableStateProvider(memberPage.name) {
                                         val search = memberPage == MemberPage.Search
                                         DiscoveryScreen(

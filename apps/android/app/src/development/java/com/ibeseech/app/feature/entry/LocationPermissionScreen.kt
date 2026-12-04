@@ -1,9 +1,7 @@
 package com.ibeseech.app.feature.entry
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,12 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,10 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ibeseech.app.R
@@ -67,36 +62,16 @@ internal fun LocationPermissionScreen(
                         .padding(DesignTokens.inset),
                 verticalArrangement = Arrangement.spacedBy(DesignTokens.inset, Alignment.CenterVertically),
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(DesignTokens.touchTarget * 2)
-                            .border(DesignTokens.borderWidth, colors.outlineVariant, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(DesignTokens.touchTarget + DesignTokens.gap)
-                                .background(colors.primaryContainer, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.discovery_attribute_location),
-                            contentDescription = null,
-                            modifier = Modifier.size(DesignTokens.iconSize),
-                            tint = colors.onPrimaryContainer,
-                        )
-                    }
-                }
+                LocationGlyph(R.drawable.discovery_attribute_location, Modifier.align(Alignment.CenterHorizontally), large = true)
                 Text(
                     text = stringResource(R.string.location_permission_heading),
-                    modifier = Modifier.semantics { heading() },
+                    modifier = Modifier.fillMaxWidth().semantics { heading() },
                     style = loginHeadingStyle(compact = true),
+                    textAlign = TextAlign.Center,
                     color = colors.onBackground,
                 )
                 Surface(
-                    shape = MaterialTheme.shapes.large,
+                    shape = DesignTokens.shapes.large,
                     color = colors.surfaceVariant,
                     contentColor = colors.onSurfaceVariant,
                 ) {
@@ -148,7 +123,7 @@ internal fun LocationPermissionScreen(
                         )
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     PrimaryButton(
                         label = stringResource(R.string.location_permission_enable),
                         onClick = onContinue,
@@ -169,5 +144,33 @@ internal fun LocationPermissionScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun LocationAccessGate(actions: LocationPermissionActions) {
+    EntryPanel(
+        modifier = Modifier.testTag("discovery-location-access-required"),
+        contentAlignment = Alignment.CenterVertically,
+    ) { compact ->
+        LocationGlyph(R.drawable.discovery_attribute_location, Modifier.align(Alignment.CenterHorizontally), large = true)
+        Text(
+            stringResource(R.string.location_permission_heading),
+            Modifier.fillMaxWidth().semantics { heading() },
+            style = loginHeadingStyle(compact),
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(R.string.location_permission_help),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PrimaryButton(
+            stringResource(
+                if (actions.settingsRequired) R.string.dating_location_open_settings else R.string.location_permission_enable,
+            ),
+            actions.request,
+            Modifier.fillMaxWidth().testTag("discovery-location-enable"),
+        )
     }
 }

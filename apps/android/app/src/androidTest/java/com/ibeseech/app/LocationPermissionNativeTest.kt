@@ -52,6 +52,37 @@ class LocationPermissionNativeTest {
     @Test
     fun restoredMemberOnACleanInstallRequestsNativePermissionOnce() {
         assertFalse(hasDatingLocationPermission(context))
+        showRestoredMember()
+        acceptDisclosure()
+        tapNative("permission_deny_button", "Don’t allow", "Don't allow")
+        compose.waitUntil(5_000) {
+            findNative("permission_deny_button", "Don’t allow", "Don't allow") == null
+        }
+        compose.waitForIdle()
+        assertFalse(hasDatingLocationPermission(context))
+        assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
+        compose.onNodeWithTag("discovery-location-access-required").assertIsDisplayed()
+    }
+
+    @Test
+    fun returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate() {
+        assertFalse(hasDatingLocationPermission(context))
+        showRestoredMember()
+        compose.onNodeWithTag("discovery-location-access-required").assertIsDisplayed()
+        compose.onNodeWithTag("dating-preferences-next").assertDoesNotExist()
+        compose.onNodeWithTag("member-tab-Profile").performClick()
+        compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
+        compose.onNodeWithTag("member-tab-Discover").performClick()
+        compose.onNodeWithTag("discovery-location-access-required").assertIsDisplayed()
+        compose.onNodeWithTag("discovery-location-enable").performScrollTo().performClick()
+        acceptDisclosure()
+        tapNative("permission_allow_foreground_only_button", "Allow only while using the app", "While using the app")
+        compose.waitUntil(5_000) { hasDatingLocationPermission(context) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
+    }
+
+    private fun showRestoredMember() {
         val expires = Instant.now().plusSeconds(1_200).toString()
         val credentials = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expires, expires)
         val member = UUID.randomUUID().toString()
@@ -79,14 +110,6 @@ class LocationPermissionNativeTest {
                 LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = api, sessions = sessions)
             }
         }
-        acceptDisclosure()
-        tapNative("permission_deny_button", "Don’t allow", "Don't allow")
-        compose.waitUntil(5_000) {
-            findNative("permission_deny_button", "Don’t allow", "Don't allow") == null
-        }
-        compose.waitForIdle()
-        assertFalse(hasDatingLocationPermission(context))
-        assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
     }
 
     @Test

@@ -6,10 +6,8 @@ import android.icu.util.ULocale
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -33,7 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
-import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.time.ZoneId
@@ -100,10 +98,12 @@ internal fun LocationManagementScreen(
         val captured = snapshot ?: return
         confirmation = HomeConfirmation(choice, captured.current.label, captured.revisions)
     }
-    var modesOpen by remember { mutableStateOf(false) }
+    var modesOpen by rememberSaveable { mutableStateOf(false) }
     val changeReady = snapshot != null && !coordinator.busy
     val radius = preferences.snapshot
-    val canContinue = coordinator.usable && !coordinator.busy && !preferences.busy && preferences.failure == null
+    val canContinue =
+        coordinator.permission != LocationPermission.None && coordinator.usable &&
+            !coordinator.busy && !preferences.busy && preferences.failure == null
 
     LaunchedEffect(coordinator, preferences) {
         if (coordinator.snapshot == null) coordinator.sync()
@@ -119,7 +119,6 @@ internal fun LocationManagementScreen(
     EntryPanel(
         modifier = Modifier.testTag("location-management"),
         header = { EntryBackToolbar(onBack, "dating-preferences-back") },
-        showBackdrop = false,
         showLoading = coordinator.busy || preferences.busy,
         footer =
             onNext?.let { next ->
@@ -138,13 +137,21 @@ internal fun LocationManagementScreen(
             Modifier.semantics { heading() },
             style = loginHeadingStyle(compact),
         )
-        LocationGroup(R.string.location_current) {
+        LocationPanel(R.string.location_current, R.drawable.discovery_attribute_location, featured = true) {
             Text(
                 snapshot?.let { LocationCurrentLabel(it, coordinator.quality) }
                     ?: stringResource(R.string.member_profile_missing_location),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("location-current-state"),
+                style = MaterialTheme.typography.headlineSmall,
             )
             val locale = LocalConfiguration.current.locales[0]
+            val timestampFormat =
+                remember(locale) {
+                    DateTimeFormatter
+                        .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                        .withLocale(locale)
+                        .withZone(ZoneId.systemDefault())
+                }
             if (coordinator.usable && snapshot?.current?.precision != null) {
                 Text(
                     text =
@@ -165,16 +172,8 @@ internal fun LocationManagementScreen(
                 }
             }
             coordinator.lastSuccessfulAt?.let { updatedAt ->
-                val timestamp =
-                    remember(locale, updatedAt) {
-                        DateTimeFormatter
-                            .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-                            .withLocale(locale)
-                            .withZone(ZoneId.systemDefault())
-                            .format(updatedAt)
-                    }
                 Text(
-                    text = stringResource(R.string.location_last_updated, timestamp),
+                    text = stringResource(R.string.location_last_updated, timestampFormat.format(updatedAt)),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.testTag("location-last-updated"),
                 )
@@ -201,15 +200,11 @@ internal fun LocationManagementScreen(
                 )
             }
             coordinator.nextManualRefresh?.takeIf { coordinator.usable }?.let { next ->
-                val timestamp =
-                    remember(locale, next) {
-                        DateTimeFormatter
-                            .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-                            .withLocale(locale)
-                            .withZone(ZoneId.systemDefault())
-                            .format(next)
-                    }
-                Text(text = stringResource(R.string.location_refresh_next, timestamp), modifier = Modifier.testTag("location-next-refresh"))
+                Text(
+                    text = stringResource(R.string.location_refresh_next, timestampFormat.format(next)),
+                    modifier = Modifier.testTag("location-next-refresh"),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             if (currentPermission == LocationPermission.None && permissionActions != null) {
                 if (permissionActions.settingsRequired) {
@@ -220,17 +215,17 @@ internal fun LocationManagementScreen(
                         Modifier.testTag("location-open-settings"),
                     )
                 } else {
-                    FoundationTextButton(
+                    PrimaryButton(
                         stringResource(R.string.dating_location_device),
                         { permissionActions.request() },
-                        Modifier.testTag("location-allow"),
+                        Modifier.fillMaxWidth().testTag("location-allow"),
                     )
                 }
             } else if (currentPermission != LocationPermission.None) {
-                FoundationTextButton(
+                PrimaryButton(
                     stringResource(R.string.dating_location_refresh),
                     coordinator::refresh,
-                    Modifier.testTag("location-refresh"),
+                    Modifier.fillMaxWidth().testTag("location-refresh"),
                     enabled = enabled,
                 )
                 if (currentPermission == LocationPermission.Approximate && coordinator.supportsOptionalPrecision &&
@@ -257,11 +252,12 @@ internal fun LocationManagementScreen(
             }
         }
         if (snapshot != null) {
-            LocationGroup(R.string.location_home) {
+            LocationPanel(R.string.location_home, R.drawable.discovery_attribute_family) {
                 Text(
                     snapshot.home?.area ?: stringResource(
                         if (snapshot.homeDeferred) R.string.location_home_deferred else R.string.location_home_unset,
                     ),
+                    style = MaterialTheme.typography.titleLarge,
                 )
                 if (snapshot.home == null) {
                     if (!snapshot.homeDeferred) Text(stringResource(R.string.location_home_question))
@@ -292,17 +288,16 @@ internal fun LocationManagementScreen(
                     )
                 }
             }
-            LocationGroup(R.string.location_dating) {
-                Text(DatingOriginLabel(snapshot, coordinator.quality), Modifier.testTag("location-dating-origin"))
+            LocationPanel(R.string.location_dating, R.drawable.nav_discover) {
+                Text(
+                    DatingOriginLabel(snapshot, coordinator.quality),
+                    Modifier.testTag("location-dating-origin"),
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 if (snapshot.dating.reason == "home_unavailable") {
                     Text(stringResource(R.string.location_home_fallback), style = MaterialTheme.typography.bodySmall)
                 }
-                FoundationTextButton(
-                    stringResource(snapshot.dating.mode.label()),
-                    { modesOpen = true },
-                    Modifier.testTag("location-dating-mode"),
-                    enabled = changeReady,
-                )
+                LocationModeControl(snapshot.dating.mode, changeReady) { modesOpen = true }
                 snapshot.trip?.let { trip ->
                     val choice = trip.choice
                     if (choice != null) Text(stringResource(R.string.location_trip_choice, stringResource(choice.label())))
@@ -314,7 +309,7 @@ internal fun LocationManagementScreen(
             }
         }
         if (radius != null) {
-            LocationGroup(R.string.dating_radius_title) {
+            LocationPanel(R.string.dating_radius_title, R.drawable.discovery_attribute_distance) {
                 DatingRadiusFields(radius, preferences.canEdit && !coordinator.busy) { field, value ->
                     scope.launch {
                         preferences.update(field, value)
@@ -329,42 +324,17 @@ internal fun LocationManagementScreen(
         }
     }
 
-    if (modesOpen) {
-        AlertDialog(
-            onDismissRequest = { modesOpen = false },
-            title = { Text(stringResource(R.string.location_dating)) },
-            text = {
-                Column {
-                    DatingMode.entries.forEach { mode ->
-                        FoundationTextButton(stringResource(mode.label()), {
-                            modesOpen = false
-                            coordinator.select(LocationChoice.Mode, mode)
-                        }, Modifier.fillMaxWidth().testTag("location-mode-${mode.name}"))
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { modesOpen = false }) { Text(stringResource(R.string.discovery_done)) } },
-        )
+    if (modesOpen && snapshot != null) {
+        LocationModeSheet(snapshot.dating.mode, changeReady, { modesOpen = false }) { mode ->
+            modesOpen = false
+            if (mode != snapshot.dating.mode) coordinator.select(LocationChoice.Mode, mode)
+        }
     }
     confirmation?.let { pending ->
         LocationHomeConfirmation(pending.choice, pending.area, { confirmation = null }) {
             confirmation = null
             coordinator.select(pending.choice, expected = pending.revisions)
         }
-    }
-}
-
-@Composable
-private fun LocationGroup(
-    @StringRes title: Int,
-    body: @Composable () -> Unit,
-) {
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = DesignTokens.compact),
-        verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
-    ) {
-        Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-        body()
     }
 }
 
