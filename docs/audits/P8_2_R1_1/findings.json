@@ -153,7 +153,7 @@
         "group": "R1.3-D",
         "localStatus": "Reconciled master, configuration, Founder and development documents with D293 and D326. Original historical decisions and Production gates are retained.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
-        "evidence": "../../Tasks/In Progress/P8.2-R1.3-D.md"
+        "evidence": "../../Tasks/Completed/P8.2-R1.3-D.md"
       }
     },
     {
@@ -182,9 +182,9 @@
       "rollout": "P25 or approved stabilization follow-up. No current infrastructure change.",
       "correctionStatus": {
         "group": "R1.3-D",
-        "localStatus": "Confirmed cross-process credential attempt bypass and added protected persistence with migration 59. Two backend processes and restart, separate DB roles and real pool saturation/recovery verified. The targeted D092 follow-up reproduced an idle retention gap and split counters upon active session-key rotation. The corrected candidate uses bounded idle cleanup, stable domain-separated identity digests, and protected binding-root replacement. Final review pending. The signed staff gateway overrides the shared pg default to four connections per gateway. Member Prisma uses two per process. P25 topology validation remains gated.",
+        "localStatus": "Confirmed cross-process credential attempt bypass and added protected persistence with migration 59. Two backend processes and restart, separate DB roles and real pool saturation/recovery verified. The targeted D092 follow-up reproduced an idle retention gap and split counters upon active session-key rotation. The corrected candidate uses bounded idle cleanup, stable domain-separated identity digests, and protected binding-root replacement. Local implementation accepted under D333 at 7c85330423a29f6213ffb4c05f755a1eda1cb1e9. The signed staff gateway overrides the shared pg default to four connections per gateway. Member Prisma uses two per process. P25 topology validation remains gated.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
-        "evidence": "../../Tasks/In Progress/P8.2-R1.3-D.md"
+        "evidence": "../../Tasks/Completed/P8.2-R1.3-D.md"
       }
     },
     {
@@ -215,7 +215,7 @@
         "group": "R1.3-D",
         "localStatus": "Reviewed effective SQL, authoritative policy, live compatibility paths and service outlines. Staff pool close now shares one shutdown result. No supported client path or historical migration removed.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
-        "evidence": "../../Tasks/In Progress/P8.2-R1.3-D.md"
+        "evidence": "../../Tasks/Completed/P8.2-R1.3-D.md"
       }
     },
     {
