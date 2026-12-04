@@ -1152,6 +1152,23 @@ export async function verifyLocationManagement({
     ROLLBACK;`).split('\n');
   assert.equal(JSON.parse(originWithLabel).kind, 'home');
   assert.equal(originWithLabel, originWithoutLabel);
+  const clearedBeforeConfirm = call(partner, 'clearHome', {
+    choiceRevision: move.location.revisions.choice,
+    tripRevision: move.location.revisions.trip,
+  });
+  assert.equal(clearedBeforeConfirm.outcome, 'ok');
+  const confirmation = call(partner, 'confirmHome', {
+    choiceRevision: clearedBeforeConfirm.location.revisions.choice,
+    currentRevision: clearedBeforeConfirm.location.revisions.current,
+    tripRevision: clearedBeforeConfirm.location.revisions.trip,
+  });
+  assert.equal(confirmation.outcome, 'ok');
+  assert.equal(
+    confirmation.location.home.area,
+    paidFix.location.observation.label,
+  );
+  assert.equal(call({ ...tester, id: partner.id }, 'state').outcome, 'denied');
+  assert.equal(call({ ...tester, id: partner.id }, 'export').outcome, 'denied');
   const retainedPrecision = () =>
     owner(`SELECT precise_point IS NOT NULL
     FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)};`);
@@ -1168,15 +1185,21 @@ export async function verifyLocationManagement({
       ROLLBACK;`),
     'f\nt',
   );
-  assert.equal(
+  assert.deepEqual(
     owner(`BEGIN;
       UPDATE ibeseech.device_dating_location SET expires_at=statement_timestamp()-interval '1 minute',
         observed_at=statement_timestamp()-interval '1 day' WHERE profile_id=${profile(partner)};
       SELECT precise FROM ibeseech.location_effective_observation(${profile(partner)},statement_timestamp());
       DO $$ BEGIN PERFORM ibeseech.cleanup_device_dating_location(); END $$;
       SELECT NOT EXISTS(SELECT 1 FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)});
-      ROLLBACK;`),
-    'f\nt',
+      SET LOCAL ROLE ibeseech_runtime;
+      ${command(partner, 'state')}
+      ROLLBACK;`)
+      .split('\n')
+      .map((line, index) =>
+        index === 2 ? JSON.parse(line).location.home.area : line,
+      ),
+    ['f', 't', move.location.home.area],
   );
 
   const downgraded = call(partner, 'downgrade');
