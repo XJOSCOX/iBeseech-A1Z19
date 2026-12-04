@@ -164,7 +164,9 @@ internal fun LocationAccessGate(
     optionalPrecision: Boolean,
     onboarding: Boolean = false,
 ) {
-    val explainsPrecision = optionalPrecision && (onboarding || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+    val onboardingAccuracyChoice = onboarding && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val explainsPrecision =
+        onboardingAccuracyChoice || (optionalPrecision && (onboarding || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S))
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
     val disclosure =
         if (explainsPrecision) R.string.location_permission_disclosure_precision else R.string.location_permission_disclosure
@@ -189,12 +191,25 @@ internal fun LocationAccessGate(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        PrimaryButton(
-            stringResource(R.string.location_permission_enable),
-            actions.requestFromAccessPage,
-            Modifier.fillMaxWidth().testTag("discovery-location-enable"),
-            enabled = actions.accessRequestReady,
-        )
+        val checkIssue = actions.accessCheckIssue
+        if (checkIssue != null && !onboardingAccuracyChoice) {
+            LocationIssueMessage(checkIssue, actions.accessCheckRetrySeconds)
+            val retry = actions.retryAccessCheck
+            if (retry != null) {
+                PrimaryButton(
+                    stringResource(R.string.auth_retry),
+                    retry,
+                    Modifier.fillMaxWidth().testTag("location-access-retry-check"),
+                )
+            }
+        } else {
+            PrimaryButton(
+                stringResource(R.string.location_permission_enable),
+                { actions.requestFromAccessPage(onboardingAccuracyChoice) },
+                Modifier.fillMaxWidth().testTag("discovery-location-enable"),
+                enabled = actions.accessRequestReady(onboardingAccuracyChoice),
+            )
+        }
         if (actions.accessSettingsAvailable) {
             FoundationTextButton(
                 stringResource(R.string.dating_location_open_settings),

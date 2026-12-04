@@ -382,9 +382,16 @@ internal class LocationCoordinator(
             try {
                 val priorPermission = permission.takeIf { permissionChecked }
                 checkPermission()
+                val permissionBeforeRead = permission
                 permissionChecked = true
-                request(null)
-                hasCheckedServer = true
+                // A failed policy read leaves the available permission scopes unresolved.
+                busy = true
+                try {
+                    request(null)
+                    if (!hasCheckedServer && issue in setOf(LocationIssue.Network, LocationIssue.Unavailable)) request(null)
+                } finally {
+                    busy = false
+                }
                 checkPermission()
                 val current = snapshot?.current
                 if (current?.belongsToSession == true) {
@@ -393,7 +400,7 @@ internal class LocationCoordinator(
                 }
                 val state = snapshot
                 val locallyGranted = permission != LocationPermission.None
-                val resumedWithNewGrant = priorPermission != null && permission > priorPermission
+                val grantedDuringEntry = permission > (priorPermission ?: permissionBeforeRead)
                 val resumeLocationRecovery = !coldPending && waitingForDatingLocation
                 val automatic =
                     coldPending && state != null && (
@@ -402,7 +409,7 @@ internal class LocationCoordinator(
                     )
                 val intent =
                     when {
-                        manualRefreshPending || resumedWithNewGrant || resumeLocationRecovery -> LocationRefreshIntent.Manual
+                        manualRefreshPending || grantedDuringEntry || resumeLocationRecovery -> LocationRefreshIntent.Manual
                         automatic -> LocationRefreshIntent.Automatic
                         else -> null
                     }
@@ -411,7 +418,7 @@ internal class LocationCoordinator(
                     events.trySend(
                         LocationWork.Refresh(
                             intent ?: LocationRefreshIntent.Manual,
-                            permissionOnly = intent == null || resumedWithNewGrant || (resumeLocationRecovery && !manualRefreshPending),
+                            permissionOnly = intent == null || grantedDuringEntry || (resumeLocationRecovery && !manualRefreshPending),
                         ),
                     )
                 } else {
@@ -525,6 +532,13 @@ internal class LocationCoordinator(
         permissionOnly: Boolean,
     ) {
         checkPermission()
+        // Onboarding can receive a device grant before the first server policy read succeeds.
+        if (!hasCheckedServer && permission != LocationPermission.None) {
+            if (clock() < blockedUntil) return
+            request(null)
+            if (!hasCheckedServer) return
+            checkPermission()
+        }
         val repairingPermission = permissionClearPending || precisionDowngradePending
         if (permissionClearPending) {
             if (request(command("clear", buildJsonObject { put("reason", "permission") }))?.outcome == "ok") {
@@ -700,7 +714,10 @@ internal class LocationCoordinator(
             command?.requireAuthorization()
             val response = transport(command)
             command?.requireAuthorization()
-            supportsOptionalPrecision = response.observationProtocol >= 3
+            if (command == null && response.outcome == "ok") {
+                supportsOptionalPrecision = response.observationProtocol >= 3
+                hasCheckedServer = true
+            }
             response.location?.let { state ->
                 val value =
                     if (supportsOptionalPrecision && state.observation != null) {

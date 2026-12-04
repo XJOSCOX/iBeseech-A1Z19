@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isEnabled
@@ -22,6 +23,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.feature.entry.AccountRouting
 import com.ibeseech.app.feature.entry.ActiveSession
+import com.ibeseech.app.feature.entry.AuthException
+import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.CurrentLocation
 import com.ibeseech.app.feature.entry.DatingLocation
 import com.ibeseech.app.feature.entry.DatingMode
@@ -64,6 +67,7 @@ import org.junit.Test
 import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicInteger
 
 class LocationPermissionNativeTest {
     @get:Rule
@@ -305,9 +309,16 @@ class LocationPermissionNativeTest {
                 ) = DeviceObservation.Fix(ForegroundFix(30.0, -97.0, 70f, startedAt, permission()))
             }
         val acceptObservation = CompletableDeferred<Unit>()
+        val completeFirstRead = CompletableDeferred<Unit>()
+        val policyReads = AtomicInteger()
         val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
         val coordinator =
             LocationCoordinator(device, { command ->
+                if (precise && command == null) {
+                    val attempt = policyReads.incrementAndGet()
+                    if (attempt == 1) completeFirstRead.await()
+                    if (attempt <= 2) throw AuthException(AuthFailure.Timeout)
+                }
                 if (command?.action == "submitObservation") {
                     submitted.add(command)
                     acceptObservation.await()
@@ -366,6 +377,10 @@ class LocationPermissionNativeTest {
             val allow = compose.onNodeWithTag("discovery-location-enable")
             allow.performScrollTo().performClick()
             compose.waitUntil(5_000) { findNative("permission_deny_button", "Don’t allow", "Don't allow") != null }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                assertNotNull(findNative("precision_radio_fine", "Precise"))
+                assertNotNull(findNative("precision_radio_coarse", "Approximate"))
+            }
             instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_BACK").close()
             compose.waitUntil(5_000) { findNative("permission_deny_button", "Don’t allow", "Don't allow") == null }
             compose.onNodeWithTag("onboarding-location-access-required").assertIsDisplayed()
@@ -380,17 +395,29 @@ class LocationPermissionNativeTest {
             assertFalse(hasDatingLocationPermission(context))
         }
 
+        if (precise && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            completeFirstRead.complete(Unit)
+            compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("location-access-retry-check")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("location-access-retry-check").performScrollTo().performClick()
+        }
         val button =
             if (precise && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) "onboarding-location-use-precise" else "discovery-location-enable"
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(button) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag(button).performScrollTo().performClick()
+        val allow = compose.onNodeWithTag(button)
+        allow.performScrollTo().assertIsEnabled().performClick()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (precise) tapNative("precision_radio_fine", "Precise") else tapNative("precision_radio_coarse", "Approximate")
+            assertNotNull(findNative("precision_radio_fine", "Precise"))
+            assertNotNull(findNative("precision_radio_coarse", "Approximate"))
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             tapNative("permission_allow_one_time_button", "Only this time")
         } else {
             tapNative("permission_allow_foreground_only_button", "Allow only while using the app", "While using the app")
+        }
+        if (precise && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            assertTrue(submitted.isEmpty())
+            completeFirstRead.complete(Unit)
         }
         compose.waitUntil(5_000) { submitted.isNotEmpty() }
         compose.onNodeWithTag("onboarding-location-access-required").assertDoesNotExist()

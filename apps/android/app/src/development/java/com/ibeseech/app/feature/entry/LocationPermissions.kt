@@ -41,11 +41,14 @@ internal fun locationPermissionAction(
 internal class LocationPermissionActions(
     val request: () -> Unit,
     val requestPrecision: () -> Unit,
-    val requestFromAccessPage: () -> Unit,
+    val requestFromAccessPage: (Boolean) -> Unit,
     val requestPreciseFromAccessPage: (() -> Unit)?,
     val openSettings: () -> Unit,
     val settingsRequired: Boolean,
-    val accessRequestReady: Boolean,
+    val accessRequestReady: (Boolean) -> Boolean,
+    val accessCheckIssue: LocationIssue?,
+    val accessCheckRetrySeconds: Long?,
+    val retryAccessCheck: (() -> Unit)?,
     val accessSettingsAvailable: Boolean,
 )
 
@@ -88,13 +91,16 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
             coordinator?.recheckPermission()
         }
 
-    fun launch(includePrecision: Boolean) {
+    fun launch(
+        includePrecision: Boolean,
+        onboardingAccuracyChoice: Boolean = false,
+    ) {
         if (coordinator == null || activity == null || requesting || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         requesting = true
         requestedWithRationale = rationale()
         if (history != LocationPermissionHistory.Denied) record(LocationPermissionHistory.Requested)
         launcher.launch(
-            if (includePrecision && coordinator.supportsOptionalPrecision) {
+            if (includePrecision && (onboardingAccuracyChoice || coordinator.supportsOptionalPrecision)) {
                 arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
             } else {
                 arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -150,9 +156,9 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
                 }
             }
         },
-        requestFromAccessPage = {
-            if (coordinator?.hasCheckedServer == true) {
-                launch(includePrecision = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        requestFromAccessPage = { onboardingAccuracyChoice ->
+            if (onboardingAccuracyChoice || coordinator?.hasCheckedServer == true) {
+                launch(includePrecision = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, onboardingAccuracyChoice)
             }
         },
         requestPreciseFromAccessPage =
@@ -173,7 +179,17 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
         },
         openSettings = settings,
         settingsRequired = action == LocationPermissionAction.Settings,
-        accessRequestReady = coordinator?.hasCheckedServer == true && !requesting,
+        accessRequestReady = { onboardingAccuracyChoice ->
+            coordinator != null && (onboardingAccuracyChoice || coordinator.hasCheckedServer) && !requesting
+        },
+        accessCheckIssue = coordinator?.issue?.takeUnless { coordinator.hasCheckedServer || coordinator.busy },
+        accessCheckRetrySeconds = coordinator?.retrySeconds,
+        retryAccessCheck =
+            if (coordinator != null && !coordinator.hasCheckedServer && !coordinator.busy && coordinator.retrySeconds == null) {
+                coordinator::sync
+            } else {
+                null
+            },
         accessSettingsAvailable =
             action == LocationPermissionAction.Settings ||
                 (unavailable && history == LocationPermissionHistory.Requested && !hasRationale && !requesting),
