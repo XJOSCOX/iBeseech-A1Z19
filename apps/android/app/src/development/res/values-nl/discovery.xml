@@ -5,6 +5,7 @@
     <string name="discovery_apply">Profielen tonen</string>
     <string name="discovery_next">Volgend profiel</string>
     <string name="discovery_more">Meer profielen</string>
+    <string name="discovery_loading_nearby">We zoeken mensen bij jou in de buurt…</string>
     <string name="discovery_empty">Er zijn nu geen passende profielen.</string>
     <string name="discovery_refresh">Vernieuwen</string>
     <string name="discovery_location_needed">Vernieuw je apparaatlocatie om leden te ontdekken.</string>

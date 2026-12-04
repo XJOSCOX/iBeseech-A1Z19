@@ -5,6 +5,7 @@
     <string name="discovery_apply">Afficher les profils</string>
     <string name="discovery_next">Profil suivant</string>
     <string name="discovery_more">Plus de profils</string>
+    <string name="discovery_loading_nearby">Recherche de personnes près de toi…</string>
     <string name="discovery_empty">Aucun profil ne correspond pour le moment.</string>
     <string name="discovery_refresh">Actualiser</string>
     <string name="discovery_location_needed">Actualisez la position de votre appareil pour découvrir des membres.</string>

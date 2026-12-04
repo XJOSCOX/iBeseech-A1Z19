@@ -44,6 +44,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -682,6 +686,9 @@ internal fun DiscoveryScreen(
             }
         }
     }
+    val showFeedLoadingMessage =
+        !searchMode && detail == null && page == null &&
+            (waitingForLocation || (feed.loading && failure == null && capabilities?.locationReady != false))
     EntryPanel(
         modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards"),
         header = {
@@ -724,7 +731,8 @@ internal fun DiscoveryScreen(
             }
         },
         scrollState = if (detail == null) feedScroll else detailScroll,
-        showLoading = openingDetail || (feed.loading && page == null),
+        contentAlignment = if (showFeedLoadingMessage) Alignment.CenterVertically else Alignment.Top,
+        showLoading = openingDetail || (feed.loading && page == null && !showFeedLoadingMessage),
         overlay = {
             likeBurst?.let { burst ->
                 key(burst) {
@@ -735,6 +743,20 @@ internal fun DiscoveryScreen(
             }
         },
     ) { compact ->
+        if (showFeedLoadingMessage) {
+            LocationGlyph(R.drawable.nav_discover, Modifier.align(Alignment.CenterHorizontally))
+            Text(
+                stringResource(R.string.discovery_loading_nearby),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag("discovery-loading-message")
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+            )
+            return@EntryPanel
+        }
         capabilities?.let { config ->
             if (config.policy.status != "enabled") Text(stringResource(R.string.discovery_unavailable))
             if (!config.locationReady && !waitingForLocation) {

@@ -1525,12 +1525,14 @@ class EntryAuthUiTest {
             compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
             compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
             compose.waitUntil(10_000) { locationReadStarted.get() }
+            compose.onNodeWithText("Looking for people nearby…").assertIsDisplayed()
             compose.onNodeWithText("Unavailable").assertDoesNotExist()
             compose.onNodeWithText("Refresh").assertDoesNotExist()
             assertEquals(0, discoveryReads.get())
             allowLocationRead.complete(Unit)
             compose.waitUntil(10_000) { discoveryReads.get() > 0 }
             compose.waitUntil(10_000) { compose.hasEntryNode("discovery-refresh-location") }
+            compose.onNodeWithTag("discovery-loading-message").assertDoesNotExist()
             compose.onNodeWithText("Refresh location").assertExists()
             compose.onNodeWithText("Conflict").assertDoesNotExist()
             compose.onNodeWithText("No profiles match right now.").assertDoesNotExist()
