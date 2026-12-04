@@ -118,7 +118,13 @@
         "bounded concurrent cleanup",
         "account deletion and restore rules"
       ],
-      "rollout": "Requires policy approval before any additive migration or purge of existing records."
+      "rollout": "Requires policy approval before any additive migration or purge of existing records.",
+      "correctionStatus": {
+        "group": "R1.3-C",
+        "localStatus": "D330 contract and implementation plan delivered for independent review. Proposed retention periods await owner approval.",
+        "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
+        "evidence": "../../Tasks/In Progress/P8.2-R1.3-C.md"
+      }
     },
     {
       "id": "R11-005",
