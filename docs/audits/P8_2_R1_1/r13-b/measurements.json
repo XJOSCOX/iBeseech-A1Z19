@@ -1,0 +1,3788 @@
+{
+  "baseline": "24e3baf1c2c7bf6ef092393535d6c80222ec8a80",
+  "migration": "database/migrations/20261204000300_discovery_delivery_performance/migration.sql",
+  "migrationSha256": "3edb04a06cc2d5b10987987da9750065272057755d195becd8a8d94cff29b14a",
+  "fixture": {
+    "cities": 2500,
+    "marketPolygons": 1,
+    "repetitions": 5,
+    "pageSize": 10
+  },
+  "results": {
+    "20": {
+      "dense": {
+        "baseline": {
+          "readiness": {
+            "sanity": null,
+            "executionMs": [
+              0.021,
+              0.036,
+              0.021,
+              0.021,
+              0.021
+            ],
+            "medianMs": 0.021,
+            "sharedBuffers": [
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              0.021,
+              0.036
+            ],
+            "sampleStandardDeviationMs": 0.0067
+          },
+          "admission": {
+            "sanity": null,
+            "executionMs": [
+              1.381,
+              1.216,
+              1.226,
+              1.323,
+              1.228
+            ],
+            "medianMs": 1.228,
+            "sharedBuffers": [
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1.216,
+              1.381
+            ],
+            "sampleStandardDeviationMs": 0.0735
+          },
+          "authRouting": {
+            "sanity": null,
+            "executionMs": [
+              1.909,
+              2.234,
+              2.18,
+              2.71,
+              1.942
+            ],
+            "medianMs": 2.18,
+            "sharedBuffers": [
+              {
+                "hits": 1114,
+                "reads": 2,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1.909,
+              2.71
+            ],
+            "sampleStandardDeviationMs": 0.3212
+          },
+          "locationRead": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 1972
+            },
+            "executionMs": [
+              38.443,
+              40.356,
+              39.947,
+              46.702,
+              45.079
+            ],
+            "medianMs": 40.356,
+            "sharedBuffers": [
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              38.443,
+              46.702
+            ],
+            "sampleStandardDeviationMs": 3.5743
+          },
+          "discoveryFirst": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              306.833,
+              358.284,
+              333.152,
+              322.16,
+              309.352
+            ],
+            "medianMs": 322.16,
+            "sharedBuffers": [
+              {
+                "hits": 11548,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 11549,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 11549,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 11549,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 11563,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 4
+              }
+            ],
+            "rangeMs": [
+              306.833,
+              358.284
+            ],
+            "sampleStandardDeviationMs": 20.9325
+          },
+          "discoveryDetail": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 1,
+              "bytes": 510
+            },
+            "executionMs": [
+              58.457,
+              55.297,
+              63.482,
+              67.501,
+              53.924
+            ],
+            "medianMs": 58.457,
+            "sharedBuffers": [
+              {
+                "hits": 6241,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6241,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6241,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6241,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6241,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              53.924,
+              67.501
+            ],
+            "sampleStandardDeviationMs": 5.6888
+          },
+          "discoveryFiltered": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              317.3,
+              336.336,
+              343.316,
+              337.482,
+              322.52
+            ],
+            "medianMs": 336.336,
+            "sharedBuffers": [
+              {
+                "hits": 11648,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 11654,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 6
+              },
+              {
+                "hits": 11712,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 11797,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 2
+              },
+              {
+                "hits": 11794,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              }
+            ],
+            "rangeMs": [
+              317.3,
+              343.316
+            ],
+            "sampleStandardDeviationMs": 10.966
+          },
+          "onboardingRead": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 3516
+            },
+            "executionMs": [
+              5.815,
+              6.461,
+              5.933,
+              6.798,
+              4.907
+            ],
+            "medianMs": 5.933,
+            "sharedBuffers": [
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              4.907,
+              6.798
+            ],
+            "sampleStandardDeviationMs": 0.7213
+          },
+          "discoverySecond": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 9,
+              "bytes": 3886
+            },
+            "executionMs": [
+              424.36,
+              490.445,
+              458.146,
+              447.38,
+              456.497
+            ],
+            "medianMs": 456.497,
+            "sharedBuffers": [
+              {
+                "hits": 15402,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 2
+              },
+              {
+                "hits": 15402,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 2
+              },
+              {
+                "hits": 15406,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 15399,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 15398,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              424.36,
+              490.445
+            ],
+            "sampleStandardDeviationMs": 23.7944
+          },
+          "mediaAuthorization": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 131
+            },
+            "executionMs": [
+              62.461,
+              61.008,
+              62.305,
+              66.143,
+              54.231
+            ],
+            "medianMs": 62.305,
+            "sharedBuffers": [
+              {
+                "hits": 6030,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6030,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6030,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6030,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6030,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              54.231,
+              66.143
+            ],
+            "sampleStandardDeviationMs": 4.3544
+          },
+          "founderLocationValidation": {
+            "sanity": null,
+            "executionMs": [
+              28.073,
+              21.687,
+              26.728,
+              27.407,
+              24.7
+            ],
+            "medianMs": 26.728,
+            "sharedBuffers": [
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              21.687,
+              28.073
+            ],
+            "sampleStandardDeviationMs": 2.5838
+          },
+          "activeMarketProximity": {
+            "sanity": null,
+            "executionMs": [
+              8.256,
+              6.647,
+              6.443,
+              5.855,
+              8.081
+            ],
+            "medianMs": 6.647,
+            "sharedBuffers": [
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              5.855,
+              8.256
+            ],
+            "sampleStandardDeviationMs": 1.0578
+          },
+          "catalogRadius": {
+            "sanity": null,
+            "executionMs": [
+              8.353,
+              9.21,
+              9.964,
+              7.891,
+              7.989
+            ],
+            "medianMs": 8.353,
+            "sharedBuffers": [
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              7.891,
+              9.964
+            ],
+            "sampleStandardDeviationMs": 0.8855
+          }
+        },
+        "candidate": {
+          "readiness": {
+            "sanity": null,
+            "executionMs": [
+              0.022,
+              0.024,
+              0.021,
+              0.021,
+              0.021
+            ],
+            "medianMs": 0.021,
+            "sharedBuffers": [
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              0.021,
+              0.024
+            ],
+            "sampleStandardDeviationMs": 0.0013,
+            "medianImprovementPercent": 0.0
+          },
+          "admission": {
+            "sanity": null,
+            "executionMs": [
+              1.448,
+              1.299,
+              1.236,
+              1.397,
+              1.327
+            ],
+            "medianMs": 1.327,
+            "sharedBuffers": [
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1.236,
+              1.448
+            ],
+            "sampleStandardDeviationMs": 0.083,
+            "medianImprovementPercent": -8.062
+          },
+          "authRouting": {
+            "sanity": null,
+            "executionMs": [
+              1.896,
+              2.139,
+              1.995,
+              2.44,
+              2.01
+            ],
+            "medianMs": 2.01,
+            "sharedBuffers": [
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1116,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1.896,
+              2.44
+            ],
+            "sampleStandardDeviationMs": 0.2108,
+            "medianImprovementPercent": 7.798
+          },
+          "locationRead": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 1974
+            },
+            "executionMs": [
+              37.285,
+              35.289,
+              43.589,
+              35.857,
+              45.231
+            ],
+            "medianMs": 37.285,
+            "sharedBuffers": [
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4293,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              35.289,
+              45.231
+            ],
+            "sampleStandardDeviationMs": 4.6223,
+            "medianImprovementPercent": 7.61
+          },
+          "discoveryFirst": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              190.994,
+              198.601,
+              218.877,
+              200.606,
+              212.419
+            ],
+            "medianMs": 200.606,
+            "sharedBuffers": [
+              {
+                "hits": 9849,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 2
+              },
+              {
+                "hits": 9875,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 4
+              },
+              {
+                "hits": 9895,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              },
+              {
+                "hits": 9888,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 9886,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              190.994,
+              218.877
+            ],
+            "sampleStandardDeviationMs": 11.198,
+            "medianImprovementPercent": 37.731
+          },
+          "discoveryDetail": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 1,
+              "bytes": 510
+            },
+            "executionMs": [
+              67.08,
+              60.78,
+              63.684,
+              57.51,
+              65.86
+            ],
+            "medianMs": 63.684,
+            "sharedBuffers": [
+              {
+                "hits": 6249,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6249,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6249,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6249,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6249,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              57.51,
+              67.08
+            ],
+            "sampleStandardDeviationMs": 3.8846,
+            "medianImprovementPercent": -8.942
+          },
+          "discoveryFiltered": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              192.568,
+              176.191,
+              176.677,
+              174.509,
+              203.843
+            ],
+            "medianMs": 176.677,
+            "sharedBuffers": [
+              {
+                "hits": 9888,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 9888,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 9886,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 9888,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 9888,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              }
+            ],
+            "rangeMs": [
+              174.509,
+              203.843
+            ],
+            "sampleStandardDeviationMs": 12.9322,
+            "medianImprovementPercent": 47.47
+          },
+          "onboardingRead": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 3516
+            },
+            "executionMs": [
+              4.78,
+              5.244,
+              5.441,
+              5.355,
+              4.928
+            ],
+            "medianMs": 5.244,
+            "sharedBuffers": [
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2245,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              4.78,
+              5.441
+            ],
+            "sampleStandardDeviationMs": 0.2836,
+            "medianImprovementPercent": 11.613
+          },
+          "discoverySecond": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 9,
+              "bytes": 3886
+            },
+            "executionMs": [
+              290.76,
+              287.045,
+              305.567,
+              295.546,
+              311.451
+            ],
+            "medianMs": 295.546,
+            "sharedBuffers": [
+              {
+                "hits": 12078,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 12077,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 12076,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 12080,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 12074,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              287.045,
+              311.451
+            ],
+            "sampleStandardDeviationMs": 10.2056,
+            "medianImprovementPercent": 35.258
+          },
+          "mediaAuthorization": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 131
+            },
+            "executionMs": [
+              54.8,
+              67.711,
+              60.011,
+              57.945,
+              61.919
+            ],
+            "medianMs": 60.011,
+            "sharedBuffers": [
+              {
+                "hits": 6032,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6032,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6032,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6032,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6032,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              54.8,
+              67.711
+            ],
+            "sampleStandardDeviationMs": 4.8287,
+            "medianImprovementPercent": 3.682
+          },
+          "founderLocationValidation": {
+            "sanity": null,
+            "executionMs": [
+              25.514,
+              22.068,
+              21.32,
+              20.86,
+              21.071
+            ],
+            "medianMs": 21.32,
+            "sharedBuffers": [
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1557,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              20.86,
+              25.514
+            ],
+            "sampleStandardDeviationMs": 1.9261,
+            "medianImprovementPercent": 20.233
+          },
+          "activeMarketProximity": {
+            "sanity": null,
+            "executionMs": [
+              6.027,
+              6.952,
+              6.088,
+              6.694,
+              6.326
+            ],
+            "medianMs": 6.326,
+            "sharedBuffers": [
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 473,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              6.027,
+              6.952
+            ],
+            "sampleStandardDeviationMs": 0.3974,
+            "medianImprovementPercent": 4.829
+          },
+          "catalogRadius": {
+            "sanity": null,
+            "executionMs": [
+              9.713,
+              9.316,
+              8.634,
+              10.506,
+              8.466
+            ],
+            "medianMs": 9.316,
+            "sharedBuffers": [
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 129,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              8.466,
+              10.506
+            ],
+            "sampleStandardDeviationMs": 0.8308,
+            "medianImprovementPercent": -11.529
+          }
+        }
+      },
+      "selective": {
+        "baseline": {
+          "discoveryFirst": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 5,
+              "bytes": 2198
+            },
+            "executionMs": [
+              266.12,
+              232.781,
+              242.497,
+              265.554,
+              257.258
+            ],
+            "medianMs": 257.258,
+            "sharedBuffers": [
+              {
+                "hits": 10401,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 10412,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 4
+              },
+              {
+                "hits": 10413,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 10415,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 10413,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              232.781,
+              266.12
+            ],
+            "sampleStandardDeviationMs": 14.7213
+          },
+          "discoveryDetail": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 1,
+              "bytes": 510
+            },
+            "executionMs": [
+              57.334,
+              59.615,
+              60.262,
+              57.901,
+              62.949
+            ],
+            "medianMs": 59.615,
+            "sharedBuffers": [
+              {
+                "hits": 6241,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 6240,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6240,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6240,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6240,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              57.334,
+              62.949
+            ],
+            "sampleStandardDeviationMs": 2.2178
+          },
+          "discoveryFiltered": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 5,
+              "bytes": 2198
+            },
+            "executionMs": [
+              288.501,
+              244.277,
+              238.163,
+              253.135,
+              304.148
+            ],
+            "medianMs": 253.135,
+            "sharedBuffers": [
+              {
+                "hits": 10442,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 10442,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 10442,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 10442,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 10442,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              238.163,
+              304.148
+            ],
+            "sampleStandardDeviationMs": 29.0398
+          },
+          "mediaAuthorization": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 131
+            },
+            "executionMs": [
+              57.848,
+              69.926,
+              58.597,
+              63.597,
+              58.539
+            ],
+            "medianMs": 58.597,
+            "sharedBuffers": [
+              {
+                "hits": 6007,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6007,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6007,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6007,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6007,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              57.848,
+              69.926
+            ],
+            "sampleStandardDeviationMs": 5.1411
+          }
+        },
+        "candidate": {
+          "discoveryFirst": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 5,
+              "bytes": 2198
+            },
+            "executionMs": [
+              109.946,
+              100.953,
+              94.351,
+              114.169,
+              117.205
+            ],
+            "medianMs": 109.946,
+            "sharedBuffers": [
+              {
+                "hits": 7472,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 7479,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 7477,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 7479,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 7477,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              94.351,
+              117.205
+            ],
+            "sampleStandardDeviationMs": 9.4901,
+            "medianImprovementPercent": 57.262
+          },
+          "discoveryDetail": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 1,
+              "bytes": 510
+            },
+            "executionMs": [
+              61.093,
+              56.61,
+              60.352,
+              63.396,
+              64.628
+            ],
+            "medianMs": 61.093,
+            "sharedBuffers": [
+              {
+                "hits": 6242,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6242,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6242,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6242,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6242,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              56.61,
+              64.628
+            ],
+            "sampleStandardDeviationMs": 3.0972,
+            "medianImprovementPercent": -2.479
+          },
+          "discoveryFiltered": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 5,
+              "bytes": 2198
+            },
+            "executionMs": [
+              93.238,
+              106.88,
+              114.169,
+              111.026,
+              93.976
+            ],
+            "medianMs": 106.88,
+            "sharedBuffers": [
+              {
+                "hits": 7477,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 7489,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 7488,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 7499,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 7500,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              }
+            ],
+            "rangeMs": [
+              93.238,
+              114.169
+            ],
+            "sampleStandardDeviationMs": 9.7117,
+            "medianImprovementPercent": 57.777
+          },
+          "mediaAuthorization": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 131
+            },
+            "executionMs": [
+              59.307,
+              56.682,
+              59.37,
+              62.037,
+              60.052
+            ],
+            "medianMs": 59.37,
+            "sharedBuffers": [
+              {
+                "hits": 6011,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6011,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6011,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6011,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6011,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              56.682,
+              62.037
+            ],
+            "sampleStandardDeviationMs": 1.9194,
+            "medianImprovementPercent": -1.319
+          }
+        }
+      }
+    },
+    "100": {
+      "dense": {
+        "baseline": {
+          "readiness": {
+            "sanity": null,
+            "executionMs": [
+              0.032,
+              0.022,
+              0.022,
+              0.021,
+              0.023
+            ],
+            "medianMs": 0.022,
+            "sharedBuffers": [
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              0.021,
+              0.032
+            ],
+            "sampleStandardDeviationMs": 0.0045
+          },
+          "admission": {
+            "sanity": null,
+            "executionMs": [
+              1.252,
+              1.392,
+              1.333,
+              1.257,
+              1.361
+            ],
+            "medianMs": 1.333,
+            "sharedBuffers": [
+              {
+                "hits": 659,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1.252,
+              1.392
+            ],
+            "sampleStandardDeviationMs": 0.0625
+          },
+          "authRouting": {
+            "sanity": null,
+            "executionMs": [
+              2.067,
+              1.844,
+              2.273,
+              2.036,
+              2.503
+            ],
+            "medianMs": 2.067,
+            "sharedBuffers": [
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1.844,
+              2.503
+            ],
+            "sampleStandardDeviationMs": 0.2516
+          },
+          "locationRead": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 1976
+            },
+            "executionMs": [
+              48.468,
+              46.381,
+              43.551,
+              42.332,
+              44.502
+            ],
+            "medianMs": 44.502,
+            "sharedBuffers": [
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              42.332,
+              48.468
+            ],
+            "sampleStandardDeviationMs": 2.4181
+          },
+          "discoveryFirst": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              1196.894,
+              1220.773,
+              1196.746,
+              1339.678,
+              1377.355
+            ],
+            "medianMs": 1220.773,
+            "sharedBuffers": [
+              {
+                "hits": 35514,
+                "reads": 0,
+                "dirtied": 8,
+                "written": 6
+              },
+              {
+                "hits": 36113,
+                "reads": 0,
+                "dirtied": 8,
+                "written": 10
+              },
+              {
+                "hits": 36358,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 2
+              },
+              {
+                "hits": 36386,
+                "reads": 0,
+                "dirtied": 5,
+                "written": 5
+              },
+              {
+                "hits": 36387,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              }
+            ],
+            "rangeMs": [
+              1196.746,
+              1377.355
+            ],
+            "sampleStandardDeviationMs": 85.798
+          },
+          "discoveryDetail": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 1,
+              "bytes": 510
+            },
+            "executionMs": [
+              65.297,
+              71.118,
+              64.269,
+              79.387,
+              71.673
+            ],
+            "medianMs": 71.118,
+            "sharedBuffers": [
+              {
+                "hits": 6332,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6332,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6332,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6332,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6331,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              64.269,
+              79.387
+            ],
+            "sampleStandardDeviationMs": 6.0522
+          },
+          "discoveryFiltered": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              1245.809,
+              1216.147,
+              1202.318,
+              1217.565,
+              1314.368
+            ],
+            "medianMs": 1217.565,
+            "sharedBuffers": [
+              {
+                "hits": 36396,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              },
+              {
+                "hits": 36267,
+                "reads": 0,
+                "dirtied": 5,
+                "written": 6
+              },
+              {
+                "hits": 36493,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 36495,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              },
+              {
+                "hits": 36379,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 2
+              }
+            ],
+            "rangeMs": [
+              1202.318,
+              1314.368
+            ],
+            "sampleStandardDeviationMs": 44.8712
+          },
+          "onboardingRead": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 3516
+            },
+            "executionMs": [
+              4.987,
+              6.087,
+              4.816,
+              6.423,
+              5.055
+            ],
+            "medianMs": 5.055,
+            "sharedBuffers": [
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              4.816,
+              6.423
+            ],
+            "sampleStandardDeviationMs": 0.7284
+          },
+          "discoverySecond": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              2293.915,
+              2331.586,
+              2299.74,
+              2213.708,
+              2224.145
+            ],
+            "medianMs": 2293.915,
+            "sharedBuffers": [
+              {
+                "hits": 61342,
+                "reads": 0,
+                "dirtied": 5,
+                "written": 3
+              },
+              {
+                "hits": 61753,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 2
+              },
+              {
+                "hits": 62003,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 62099,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              },
+              {
+                "hits": 62179,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              }
+            ],
+            "rangeMs": [
+              2213.708,
+              2331.586
+            ],
+            "sampleStandardDeviationMs": 51.2016
+          },
+          "mediaAuthorization": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 131
+            },
+            "executionMs": [
+              59.04,
+              70.389,
+              73.392,
+              62.157,
+              59.717
+            ],
+            "medianMs": 62.157,
+            "sharedBuffers": [
+              {
+                "hits": 6104,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6104,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6104,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6104,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6104,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              59.04,
+              73.392
+            ],
+            "sampleStandardDeviationMs": 6.5376
+          },
+          "founderLocationValidation": {
+            "sanity": null,
+            "executionMs": [
+              27.904,
+              24.436,
+              22.895,
+              23.826,
+              24.222
+            ],
+            "medianMs": 24.222,
+            "sharedBuffers": [
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              22.895,
+              27.904
+            ],
+            "sampleStandardDeviationMs": 1.9089
+          },
+          "activeMarketProximity": {
+            "sanity": null,
+            "executionMs": [
+              6.285,
+              7.752,
+              6.118,
+              6.704,
+              6.21
+            ],
+            "medianMs": 6.285,
+            "sharedBuffers": [
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              6.118,
+              7.752
+            ],
+            "sampleStandardDeviationMs": 0.6747
+          },
+          "catalogRadius": {
+            "sanity": null,
+            "executionMs": [
+              7.568,
+              11.016,
+              7.991,
+              7.533,
+              8.954
+            ],
+            "medianMs": 7.991,
+            "sharedBuffers": [
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              7.533,
+              11.016
+            ],
+            "sampleStandardDeviationMs": 1.4608
+          }
+        },
+        "candidate": {
+          "readiness": {
+            "sanity": null,
+            "executionMs": [
+              0.022,
+              0.024,
+              0.022,
+              0.021,
+              0.024
+            ],
+            "medianMs": 0.022,
+            "sharedBuffers": [
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 0,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              0.021,
+              0.024
+            ],
+            "sampleStandardDeviationMs": 0.0013,
+            "medianImprovementPercent": 0.0
+          },
+          "admission": {
+            "sanity": null,
+            "executionMs": [
+              1.345,
+              1.289,
+              1.212,
+              1.294,
+              1.21
+            ],
+            "medianMs": 1.289,
+            "sharedBuffers": [
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 657,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1.21,
+              1.345
+            ],
+            "sampleStandardDeviationMs": 0.0582,
+            "medianImprovementPercent": 3.301
+          },
+          "authRouting": {
+            "sanity": null,
+            "executionMs": [
+              2.138,
+              1.914,
+              2.742,
+              1.983,
+              1.999
+            ],
+            "medianMs": 1.999,
+            "sharedBuffers": [
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1118,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1.914,
+              2.742
+            ],
+            "sampleStandardDeviationMs": 0.338,
+            "medianImprovementPercent": 3.29
+          },
+          "locationRead": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 1976
+            },
+            "executionMs": [
+              51.605,
+              41.296,
+              39.978,
+              43.109,
+              42.108
+            ],
+            "medianMs": 42.108,
+            "sharedBuffers": [
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 4325,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              39.978,
+              51.605
+            ],
+            "sampleStandardDeviationMs": 4.609,
+            "medianImprovementPercent": 5.38
+          },
+          "discoveryFirst": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              611.548,
+              683.363,
+              630.739,
+              635.789,
+              636.429
+            ],
+            "medianMs": 635.789,
+            "sharedBuffers": [
+              {
+                "hits": 25062,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 25080,
+                "reads": 0,
+                "dirtied": 5,
+                "written": 5
+              },
+              {
+                "hits": 24962,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              },
+              {
+                "hits": 25189,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              },
+              {
+                "hits": 25184,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              }
+            ],
+            "rangeMs": [
+              611.548,
+              683.363
+            ],
+            "sampleStandardDeviationMs": 26.4821,
+            "medianImprovementPercent": 47.919
+          },
+          "discoveryDetail": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 1,
+              "bytes": 510
+            },
+            "executionMs": [
+              70.085,
+              69.491,
+              63.745,
+              62.557,
+              61.724
+            ],
+            "medianMs": 63.745,
+            "sharedBuffers": [
+              {
+                "hits": 6335,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6335,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6335,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6335,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6335,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              61.724,
+              70.085
+            ],
+            "sampleStandardDeviationMs": 3.967,
+            "medianImprovementPercent": 10.367
+          },
+          "discoveryFiltered": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              683.672,
+              649.067,
+              767.746,
+              726.544,
+              703.665
+            ],
+            "medianMs": 703.665,
+            "sharedBuffers": [
+              {
+                "hits": 25271,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 25156,
+                "reads": 0,
+                "dirtied": 5,
+                "written": 5
+              },
+              {
+                "hits": 25293,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              },
+              {
+                "hits": 25295,
+                "reads": 0,
+                "dirtied": 5,
+                "written": 5
+              },
+              {
+                "hits": 25179,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              }
+            ],
+            "rangeMs": [
+              649.067,
+              767.746
+            ],
+            "sampleStandardDeviationMs": 44.6651,
+            "medianImprovementPercent": 42.207
+          },
+          "onboardingRead": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 3516
+            },
+            "executionMs": [
+              5.813,
+              5.068,
+              6.38,
+              7.58,
+              7.007
+            ],
+            "medianMs": 6.38,
+            "sharedBuffers": [
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 2257,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              5.068,
+              7.58
+            ],
+            "sampleStandardDeviationMs": 0.9843,
+            "medianImprovementPercent": -26.212
+          },
+          "discoverySecond": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              1288.62,
+              1324.816,
+              1293.671,
+              1208.022,
+              1309.758
+            ],
+            "medianMs": 1293.671,
+            "sharedBuffers": [
+              {
+                "hits": 40164,
+                "reads": 0,
+                "dirtied": 8,
+                "written": 8
+              },
+              {
+                "hits": 40472,
+                "reads": 0,
+                "dirtied": 6,
+                "written": 6
+              },
+              {
+                "hits": 40461,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 40354,
+                "reads": 0,
+                "dirtied": 4,
+                "written": 4
+              },
+              {
+                "hits": 40466,
+                "reads": 0,
+                "dirtied": 6,
+                "written": 6
+              }
+            ],
+            "rangeMs": [
+              1208.022,
+              1324.816
+            ],
+            "sampleStandardDeviationMs": 45.3105,
+            "medianImprovementPercent": 43.604
+          },
+          "mediaAuthorization": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 131
+            },
+            "executionMs": [
+              69.437,
+              59.261,
+              76.962,
+              60.96,
+              68.247
+            ],
+            "medianMs": 68.247,
+            "sharedBuffers": [
+              {
+                "hits": 6108,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6108,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6108,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6108,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6108,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              59.261,
+              76.962
+            ],
+            "sampleStandardDeviationMs": 7.1258,
+            "medianImprovementPercent": -9.798
+          },
+          "founderLocationValidation": {
+            "sanity": null,
+            "executionMs": [
+              23.194,
+              27.092,
+              26.229,
+              23.125,
+              24.004
+            ],
+            "medianMs": 24.004,
+            "sharedBuffers": [
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 1558,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              23.125,
+              27.092
+            ],
+            "sampleStandardDeviationMs": 1.8227,
+            "medianImprovementPercent": 0.9
+          },
+          "activeMarketProximity": {
+            "sanity": null,
+            "executionMs": [
+              7.511,
+              6.128,
+              6.219,
+              8.923,
+              7.196
+            ],
+            "medianMs": 7.196,
+            "sharedBuffers": [
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 474,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              6.128,
+              8.923
+            ],
+            "sampleStandardDeviationMs": 1.1376,
+            "medianImprovementPercent": -14.495
+          },
+          "catalogRadius": {
+            "sanity": null,
+            "executionMs": [
+              7.803,
+              7.744,
+              7.563,
+              10.079,
+              8.727
+            ],
+            "medianMs": 7.803,
+            "sharedBuffers": [
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 130,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              7.563,
+              10.079
+            ],
+            "sampleStandardDeviationMs": 1.0502,
+            "medianImprovementPercent": 2.353
+          }
+        }
+      },
+      "selective": {
+        "baseline": {
+          "discoveryFirst": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              1098.927,
+              1024.116,
+              1050.22,
+              1028.893,
+              1136.153
+            ],
+            "medianMs": 1050.22,
+            "sharedBuffers": [
+              {
+                "hits": 30562,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 30562,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 30562,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 30635,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 30585,
+                "reads": 0,
+                "dirtied": 2,
+                "written": 2
+              }
+            ],
+            "rangeMs": [
+              1024.116,
+              1136.153
+            ],
+            "sampleStandardDeviationMs": 48.4046
+          },
+          "discoveryDetail": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 1,
+              "bytes": 510
+            },
+            "executionMs": [
+              62.552,
+              67.337,
+              80.734,
+              55.946,
+              60.813
+            ],
+            "medianMs": 62.552,
+            "sharedBuffers": [
+              {
+                "hits": 6334,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6334,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6334,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6334,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6334,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              55.946,
+              80.734
+            ],
+            "sampleStandardDeviationMs": 9.4523
+          },
+          "discoveryFiltered": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              1108.187,
+              1095.336,
+              1053.069,
+              1061.07,
+              1031.422
+            ],
+            "medianMs": 1061.07,
+            "sharedBuffers": [
+              {
+                "hits": 30607,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 30655,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 4
+              },
+              {
+                "hits": 30682,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 30747,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 30756,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              1031.422,
+              1108.187
+            ],
+            "sampleStandardDeviationMs": 31.443
+          },
+          "mediaAuthorization": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 131
+            },
+            "executionMs": [
+              62.196,
+              67.456,
+              59.738,
+              56.955,
+              59.834
+            ],
+            "medianMs": 59.834,
+            "sharedBuffers": [
+              {
+                "hits": 6115,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6115,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6115,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6115,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6115,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              56.955,
+              67.456
+            ],
+            "sampleStandardDeviationMs": 3.9417
+          }
+        },
+        "candidate": {
+          "discoveryFirst": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              248.576,
+              284.348,
+              220.016,
+              226.106,
+              247.334
+            ],
+            "medianMs": 247.334,
+            "sharedBuffers": [
+              {
+                "hits": 12084,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 2
+              },
+              {
+                "hits": 12073,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 12082,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              },
+              {
+                "hits": 12047,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 12052,
+                "reads": 0,
+                "dirtied": 1,
+                "written": 1
+              }
+            ],
+            "rangeMs": [
+              220.016,
+              284.348
+            ],
+            "sampleStandardDeviationMs": 25.2354,
+            "medianImprovementPercent": 76.449
+          },
+          "discoveryDetail": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 1,
+              "bytes": 510
+            },
+            "executionMs": [
+              62.608,
+              68.158,
+              77.187,
+              67.222,
+              63.76
+            ],
+            "medianMs": 67.222,
+            "sharedBuffers": [
+              {
+                "hits": 6329,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6329,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6329,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6329,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6329,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              62.608,
+              77.187
+            ],
+            "sampleStandardDeviationMs": 5.7414,
+            "medianImprovementPercent": -7.466
+          },
+          "discoveryFiltered": {
+            "sanity": {
+              "outcome": "ok",
+              "items": 10,
+              "bytes": 4339
+            },
+            "executionMs": [
+              275.939,
+              250.065,
+              243.91,
+              243.029,
+              247.837
+            ],
+            "medianMs": 247.837,
+            "sharedBuffers": [
+              {
+                "hits": 11776,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 11776,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 11776,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 11861,
+                "reads": 0,
+                "dirtied": 3,
+                "written": 3
+              },
+              {
+                "hits": 11862,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              243.029,
+              275.939
+            ],
+            "sampleStandardDeviationMs": 13.6011,
+            "medianImprovementPercent": 76.643
+          },
+          "mediaAuthorization": {
+            "sanity": {
+              "outcome": "ok",
+              "items": null,
+              "bytes": 131
+            },
+            "executionMs": [
+              65.092,
+              67.786,
+              77.682,
+              75.003,
+              69.203
+            ],
+            "medianMs": 69.203,
+            "sharedBuffers": [
+              {
+                "hits": 6114,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6114,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6114,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6114,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              },
+              {
+                "hits": 6114,
+                "reads": 0,
+                "dirtied": 0,
+                "written": 0
+              }
+            ],
+            "rangeMs": [
+              65.092,
+              77.682
+            ],
+            "sampleStandardDeviationMs": 5.2232,
+            "medianImprovementPercent": -15.658
+          }
+        }
+      }
+    }
+  },
+  "nestedStageCounts": {
+    "20/dense/baseline/discoveryFirst": {
+      "onboardingExpansions": 218,
+      "eligibilityExecutions": 20,
+      "originExecutions": 50,
+      "eligible": 19,
+      "disclosed": 19,
+      "filtered": 19,
+      "new_keys": 19,
+      "indexes": [
+        "accounts_pkey",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "20/dense/baseline/discoveryFiltered": {
+      "onboardingExpansions": 218,
+      "eligibilityExecutions": 20,
+      "originExecutions": 50,
+      "eligible": 19,
+      "disclosed": 19,
+      "filtered": 19,
+      "new_keys": 19,
+      "indexes": [
+        "accounts_pkey",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "20/dense/candidate/discoveryFirst": {
+      "onboardingExpansions": 105,
+      "eligibilityExecutions": 20,
+      "originExecutions": 31,
+      "viewer_geo": 1,
+      "candidates": 19,
+      "nearby": 19,
+      "geographic": 19,
+      "assured": 19,
+      "cohort": 19,
+      "eligible": 19,
+      "disclosed": 19,
+      "filtered": 19,
+      "new_keys": 19,
+      "indexes": [
+        "accounts_pkey",
+        "discovery_exposure_subject_time_idx",
+        "location_city_geography",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "20/dense/candidate/discoveryFiltered": {
+      "onboardingExpansions": 105,
+      "eligibilityExecutions": 20,
+      "originExecutions": 31,
+      "viewer_geo": 1,
+      "candidates": 19,
+      "nearby": 19,
+      "geographic": 19,
+      "assured": 19,
+      "cohort": 19,
+      "eligible": 19,
+      "disclosed": 19,
+      "filtered": 19,
+      "new_keys": 19,
+      "indexes": [
+        "accounts_pkey",
+        "discovery_exposure_subject_time_idx",
+        "location_city_geography",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "20/selective/baseline/discoveryFirst": {
+      "onboardingExpansions": 166,
+      "eligibilityExecutions": 20,
+      "originExecutions": 45,
+      "eligible": 5,
+      "disclosed": 5,
+      "filtered": 5,
+      "new_keys": 5,
+      "indexes": [
+        "accounts_pkey",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "20/selective/baseline/discoveryFiltered": {
+      "onboardingExpansions": 166,
+      "eligibilityExecutions": 20,
+      "originExecutions": 45,
+      "eligible": 5,
+      "disclosed": 5,
+      "filtered": 5,
+      "new_keys": 5,
+      "indexes": [
+        "accounts_pkey",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "20/selective/candidate/discoveryFirst": {
+      "onboardingExpansions": 39,
+      "eligibilityExecutions": 6,
+      "originExecutions": 12,
+      "viewer_geo": 1,
+      "candidates": 19,
+      "nearby": 5,
+      "geographic": 5,
+      "assured": 5,
+      "cohort": 5,
+      "eligible": 5,
+      "disclosed": 5,
+      "filtered": 5,
+      "new_keys": 5,
+      "indexes": [
+        "accounts_pkey",
+        "location_city_geography",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "20/selective/candidate/discoveryFiltered": {
+      "onboardingExpansions": 39,
+      "eligibilityExecutions": 6,
+      "originExecutions": 12,
+      "viewer_geo": 1,
+      "candidates": 19,
+      "nearby": 5,
+      "geographic": 5,
+      "assured": 5,
+      "cohort": 5,
+      "eligible": 5,
+      "disclosed": 5,
+      "filtered": 5,
+      "new_keys": 5,
+      "indexes": [
+        "accounts_pkey",
+        "location_city_geography",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "100/dense/baseline/discoveryFirst": {
+      "onboardingExpansions": 1018,
+      "eligibilityExecutions": 100,
+      "originExecutions": 210,
+      "eligible": 99,
+      "disclosed": 99,
+      "filtered": 99,
+      "new_keys": 99,
+      "indexes": [
+        "accounts_pkey",
+        "onboarding_drafts_pkey",
+        "profile_media_owner_idx"
+      ]
+    },
+    "100/dense/baseline/discoveryFiltered": {
+      "onboardingExpansions": 1018,
+      "eligibilityExecutions": 100,
+      "originExecutions": 210,
+      "eligible": 99,
+      "disclosed": 99,
+      "filtered": 99,
+      "new_keys": 99,
+      "indexes": [
+        "accounts_pkey",
+        "onboarding_drafts_pkey",
+        "profile_media_owner_idx"
+      ]
+    },
+    "100/dense/candidate/discoveryFirst": {
+      "onboardingExpansions": 425,
+      "eligibilityExecutions": 100,
+      "originExecutions": 111,
+      "viewer_geo": 1,
+      "candidates": 99,
+      "nearby": 99,
+      "geographic": 99,
+      "assured": 99,
+      "cohort": 99,
+      "eligible": 99,
+      "disclosed": 99,
+      "filtered": 99,
+      "new_keys": 99,
+      "indexes": [
+        "accounts_pkey",
+        "location_city_geography",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "100/dense/candidate/discoveryFiltered": {
+      "onboardingExpansions": 425,
+      "eligibilityExecutions": 100,
+      "originExecutions": 111,
+      "viewer_geo": 1,
+      "candidates": 99,
+      "nearby": 99,
+      "geographic": 99,
+      "assured": 99,
+      "cohort": 99,
+      "eligible": 99,
+      "disclosed": 99,
+      "filtered": 99,
+      "new_keys": 99,
+      "indexes": [
+        "accounts_pkey",
+        "location_city_geography",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "100/selective/baseline/discoveryFirst": {
+      "onboardingExpansions": 796,
+      "eligibilityExecutions": 100,
+      "originExecutions": 210,
+      "eligible": 25,
+      "disclosed": 25,
+      "filtered": 25,
+      "new_keys": 25,
+      "indexes": [
+        "accounts_pkey",
+        "onboarding_drafts_pkey",
+        "profile_media_owner_idx"
+      ]
+    },
+    "100/selective/baseline/discoveryFiltered": {
+      "onboardingExpansions": 796,
+      "eligibilityExecutions": 100,
+      "originExecutions": 210,
+      "eligible": 25,
+      "disclosed": 25,
+      "filtered": 25,
+      "new_keys": 25,
+      "indexes": [
+        "accounts_pkey",
+        "onboarding_drafts_pkey",
+        "profile_media_owner_idx"
+      ]
+    },
+    "100/selective/candidate/discoveryFirst": {
+      "onboardingExpansions": 129,
+      "eligibilityExecutions": 26,
+      "originExecutions": 37,
+      "viewer_geo": 1,
+      "candidates": 99,
+      "nearby": 25,
+      "geographic": 25,
+      "assured": 25,
+      "cohort": 25,
+      "eligible": 25,
+      "disclosed": 25,
+      "filtered": 25,
+      "new_keys": 25,
+      "indexes": [
+        "accounts_pkey",
+        "discovery_exposure_subject_time_idx",
+        "location_city_geography",
+        "onboarding_drafts_pkey"
+      ]
+    },
+    "100/selective/candidate/discoveryFiltered": {
+      "onboardingExpansions": 129,
+      "eligibilityExecutions": 26,
+      "originExecutions": 37,
+      "viewer_geo": 1,
+      "candidates": 99,
+      "nearby": 25,
+      "geographic": 25,
+      "assured": 25,
+      "cohort": 25,
+      "eligible": 25,
+      "disclosed": 25,
+      "filtered": 25,
+      "new_keys": 25,
+      "indexes": [
+        "accounts_pkey",
+        "location_city_geography",
+        "onboarding_drafts_pkey"
+      ]
+    }
+  }
+}

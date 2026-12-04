@@ -1245,6 +1245,28 @@ export async function verifyLocationManagement({
     't',
   );
 
+  const performanceMigration = '20261204000300_discovery_delivery_performance';
+  assert.equal(names.indexOf(performanceMigration), 56);
+
+  for (const db of [clean, upgraded]) {
+    const baseline = fingerprint(db);
+    owner(migration(performanceMigration), db);
+    assert.equal(fingerprint(db), baseline);
+    assert.equal(
+      owner(
+        `SELECT
+      has_function_privilege('ibeseech_runtime',
+        'ibeseech.discovery_proximity_resolved(extensions.geography,text,boolean,integer,double precision,uuid,text)','EXECUTE'),
+      has_function_privilege('ibeseech_staff_runtime',
+        'ibeseech.discovery_proximity_resolved(extensions.geography,text,boolean,integer,double precision,uuid,text)','EXECUTE'),
+      has_function_privilege('ibeseech_runtime',
+        'ibeseech.discovery_query(uuid,uuid,text,text,jsonb,integer,uuid,integer,uuid,bigint,integer)','EXECUTE');`,
+        db,
+      ),
+      'f|f|t',
+    );
+  }
+
   const exported = call(tester, 'export');
   assert.equal(exported.outcome, 'ok');
   assert.equal(exported.location.selectedLocations.length, 1);

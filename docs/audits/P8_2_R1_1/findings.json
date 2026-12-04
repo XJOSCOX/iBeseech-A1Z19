@@ -86,7 +86,14 @@
         "same ranking, cursor renewal and impression accounting",
         "representative bounded performance"
       ],
-      "rollout": "Likely additive SQL and review if approved. Keep broad performance and infrastructure sizing under P25."
+      "rollout": "Likely additive SQL and review if approved. Keep broad performance and infrastructure sizing under P25.",
+      "correctionStatus": {
+        "group": "R1.3-B",
+        "localStatus": "Integrated Build 17 candidate with additive migration 57",
+        "hostedStatus": "Build 16 remains deployed. Activation and integrated acceptance remain under R1.4",
+        "evidence": "r13-b/measurements.json",
+        "task": "../../Tasks/In Progress/P8.2-R1.3-B.md"
+      }
     },
     {
       "id": "R11-004",

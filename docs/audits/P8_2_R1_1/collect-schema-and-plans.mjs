@@ -5,12 +5,15 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { compareDiscovery } from './compare-discovery.mjs';
+import { verifyDiscoveryReplay } from './verify-discovery-replay.mjs';
 
 const folder = resolve(process.argv[2] ?? '.tmp/p82-r11');
 mkdirSync(folder, { recursive: true });
 const migrations = readdirSync('database/migrations')
   .filter((name) => /^\d{14}_/.test(name))
-  .sort();
+  .sort()
+  .slice(0, 56);
 assert.equal(migrations.length, 56);
 const commands = migrations.map((name) => {
   const path = 'database/migrations/' + name + '/migration.sql';
@@ -185,7 +188,21 @@ try {
     REVOKE ALL ON SCHEMA ibeseech FROM PUBLIC;
     GRANT USAGE ON SCHEMA ibeseech TO ibeseech_runtime,ibeseech_staff_runtime;`);
   const start = performance.now();
-  owner(commands.map((c) => c.bytes.toString()).join('\n'));
+  const cleanCandidate = process.argv[3] === '--clean-candidate';
+  if (cleanCandidate) {
+    assert(
+      process.argv[4],
+      'Pass the new migration for the clean-install check.',
+    );
+    const path = process.argv[4];
+    const bytes = readFileSync(path);
+    commands.push({
+      path,
+      bytes,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+  }
+  owner(commands.map(({ bytes }) => bytes.toString()).join('\n'));
   const schema = JSON.parse(local(pg));
   const migrationMs = Math.round(performance.now() - start);
   writeFileSync(
@@ -251,101 +268,128 @@ try {
     resolve(folder, 'policy-defaults.json'),
     JSON.stringify(policyInventory, null, 2) + '\n',
   );
-  owner(seeds);
-  const auth = `(SELECT s.account_id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
+  if (!cleanCandidate) {
+    owner(seeds);
+    const auth = `(SELECT s.account_id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
     (SELECT s.id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
     'v1.'||lpad('1',64,'0'),'local'`;
-  const queries = {
-    readiness: 'SELECT 1',
-    admission: "SELECT ibeseech.registration_room('local',20)",
-    authRouting:
-      "SELECT * FROM ibeseech.password_account_routing('local','https://fixture.invalid','audit-1')",
-    locationRead: `SELECT ibeseech.member_location_command(${auth},'audit-fixture',NULL,'state','{}')`,
-    discoveryFirst: `SELECT ibeseech.discovery_query(${auth},'{}',NULL,NULL,10,NULL,NULL,NULL)`,
-    discoveryDetail: `SELECT ibeseech.discovery_query(${auth},'{}',NULL,(SELECT account_id FROM ibeseech.provider_identities WHERE subject='audit-2'),10,NULL,NULL,NULL)`,
-    discoveryFiltered: `SELECT ibeseech.discovery_query(${auth},'{"age":[30,45]}',NULL,NULL,10,NULL,NULL,NULL)`,
+    const queries = {
+      readiness: 'SELECT 1',
+      admission: "SELECT ibeseech.registration_room('local',20)",
+      authRouting:
+        "SELECT * FROM ibeseech.password_account_routing('local','https://fixture.invalid','audit-1')",
+      locationRead: `SELECT ibeseech.member_location_command(${auth},'audit-fixture',NULL,'state','{}')`,
+      discoveryFirst: `SELECT ibeseech.discovery_query(${auth},'{}',NULL,NULL,10,NULL,NULL,NULL)`,
+      discoveryDetail: `SELECT ibeseech.discovery_query(${auth},'{}',NULL,(SELECT account_id FROM ibeseech.provider_identities WHERE subject='audit-2'),10,NULL,NULL,NULL)`,
+      discoveryFiltered: `SELECT ibeseech.discovery_query(${auth},'{"age":[30,45]}',NULL,NULL,10,NULL,NULL,NULL)`,
 
-    onboardingRead: `SELECT ibeseech.onboarding_draft_full(${auth},1,NULL,NULL,NULL,NULL)`,
-    discoverySecond: `WITH first AS MATERIALIZED (
+      onboardingRead: `SELECT ibeseech.onboarding_draft_full(${auth},1,NULL,NULL,NULL,NULL)`,
+      discoverySecond: `WITH first AS MATERIALIZED (
       SELECT ibeseech.discovery_query(${auth},'{}',NULL,NULL,10,NULL,NULL,NULL) AS response
     )
     SELECT ibeseech.discovery_query(${auth},'{}',NULL,NULL,10,
       (response->>'snapshotId')::uuid,(response->>'nextKey')::bigint,NULL) FROM first`,
-    mediaAuthorization: `SELECT ibeseech.discovery_media_issue(${auth},
+      mediaAuthorization: `SELECT ibeseech.discovery_media_issue(${auth},
       (SELECT account_id FROM ibeseech.provider_identities WHERE subject='audit-2'),
       (SELECT m.id FROM ibeseech.profile_media m JOIN ibeseech.member_profiles p ON p.id=m.profile_id
         JOIN ibeseech.provider_identities i ON i.account_id=p.account_id WHERE i.subject='audit-2' ORDER BY m.position LIMIT 1),NULL)`,
-    founderLocationValidation:
-      "SELECT ibeseech.location_policy_valid(settings) FROM ibeseech.location_policy('local')",
-    activeMarketProximity: `SELECT ibeseech.location_coarse_market('audit-fixture',extensions.st_geogfromtext('POINT(-97.74 30.27)'),3200)`,
-    catalogRadius: `SELECT geoname_id FROM ibeseech.location_city_reference
+      founderLocationValidation:
+        "SELECT ibeseech.location_policy_valid(settings) FROM ibeseech.location_policy('local')",
+      activeMarketProximity: `SELECT ibeseech.location_coarse_market('audit-fixture',extensions.st_geogfromtext('POINT(-97.74 30.27)'),3200)`,
+      catalogRadius: `SELECT geoname_id FROM ibeseech.location_city_reference
       WHERE version='audit-fixture' AND market_code='US'
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
-  };
-  const perf = {
-    fixture: { cities: 2500, marketPolygons: 1, repetitions: 5 },
-    results: {},
-  };
-  for (const size of [20, 100]) {
-    owner(addMembers(size === 20 ? 1 : 21, size));
-    local('ANALYZE;');
-    perf.results[size] = {};
-    for (const [key, query] of Object.entries(queries)) {
-      let sanity = null;
-      if (
-        key.startsWith('discovery') ||
-        ['locationRead', 'onboardingRead', 'mediaAuthorization'].includes(key)
-      ) {
-        sanity = JSON.parse(owner('BEGIN;\n' + query + ';\nROLLBACK;'));
-        assert.equal(sanity.outcome, 'ok', key);
-        sanity = {
-          outcome: sanity.outcome,
-          items: sanity.items?.length ?? null,
-          bytes: Buffer.byteLength(JSON.stringify(sanity)),
-        };
-      }
-      const plans = Array.from(
-        { length: 5 },
-        () =>
-          JSON.parse(
-            owner(
-              'BEGIN;\nEXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ' +
-                query +
-                ';\nROLLBACK;',
-            ),
-          )[0],
-      );
-      const timing = plans
-        .map((p) => p['Execution Time'])
-        .sort((a, b) => a - b);
-      perf.results[size][key] = {
-        sanity,
-        executionMs: timing,
-        medianMs: timing[2],
-        examplePlan: plans[0],
+    };
+    if (process.argv[3] === '--verify-replay') {
+      await verifyDiscoveryReplay({
+        folder,
+        container,
+        owner,
+        psql,
+        queries,
+        addMembers,
+        candidatePath: process.argv[4],
+      });
+    } else if (process.argv[3] === '--compare-discovery') {
+      compareDiscovery({
+        folder,
+        container,
+        owner,
+        local,
+        psql,
+        queries,
+        addMembers,
+        candidatePath: process.argv[4],
+      });
+    } else {
+      const perf = {
+        fixture: { cities: 2500, marketPolygons: 1, repetitions: 5 },
+        results: {},
       };
-    }
-  }
-  writeFileSync(
-    resolve(folder, 'performance.json'),
-    JSON.stringify(perf, null, 2) + '\n',
-  );
-  console.log(
-    JSON.stringify(
-      Object.fromEntries(
-        Object.entries(perf.results).map(([k, v]) => [
-          k,
+      for (const size of [20, 100]) {
+        owner(addMembers(size === 20 ? 1 : 21, size));
+        local('ANALYZE;');
+        perf.results[size] = {};
+        for (const [key, query] of Object.entries(queries)) {
+          let sanity = null;
+          if (
+            key.startsWith('discovery') ||
+            ['locationRead', 'onboardingRead', 'mediaAuthorization'].includes(
+              key,
+            )
+          ) {
+            sanity = JSON.parse(owner('BEGIN;\n' + query + ';\nROLLBACK;'));
+            assert.equal(sanity.outcome, 'ok', key);
+            sanity = {
+              outcome: sanity.outcome,
+              items: sanity.items?.length ?? null,
+              bytes: Buffer.byteLength(JSON.stringify(sanity)),
+            };
+          }
+          const plans = Array.from(
+            { length: 5 },
+            () =>
+              JSON.parse(
+                owner(
+                  'BEGIN;\nEXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ' +
+                    query +
+                    ';\nROLLBACK;',
+                ),
+              )[0],
+          );
+          const timing = plans
+            .map((p) => p['Execution Time'])
+            .sort((a, b) => a - b);
+          perf.results[size][key] = {
+            sanity,
+            executionMs: timing,
+            medianMs: timing[2],
+            examplePlan: plans[0],
+          };
+        }
+      }
+      writeFileSync(
+        resolve(folder, 'performance.json'),
+        JSON.stringify(perf, null, 2) + '\n',
+      );
+      console.log(
+        JSON.stringify(
           Object.fromEntries(
-            Object.entries(v).map(([name, x]) => [
-              name,
-              [x.medianMs, x.sanity],
+            Object.entries(perf.results).map(([k, v]) => [
+              k,
+              Object.fromEntries(
+                Object.entries(v).map(([name, x]) => [
+                  name,
+                  [x.medianMs, x.sanity],
+                ]),
+              ),
             ]),
           ),
-        ]),
-      ),
-    ),
-  );
+        ),
+      );
+    }
+  }
 } catch (error) {
   console.error(error.name + ': ' + error.message.split('\n')[0]);
   // This fixture has synthetic data only. Report one diagnostic line.
