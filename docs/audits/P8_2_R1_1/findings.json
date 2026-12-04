@@ -89,10 +89,10 @@
       "rollout": "Likely additive SQL and review if approved. Keep broad performance and infrastructure sizing under P25.",
       "correctionStatus": {
         "group": "R1.3-B",
-        "localStatus": "Integrated Build 17 candidate with additive migration 57",
+        "localStatus": "Locally accepted under D330 targeted SQL review at 75960753ea0024813f825b266a58a1abb8c7793e. Measured Discover and Search gains and the detail/media regression of up to 9.37 ms remain recorded in the paired evidence",
         "hostedStatus": "Build 16 remains deployed. Activation and integrated acceptance remain under R1.4",
         "evidence": "r13-b/measurements.json",
-        "task": "../../Tasks/In Progress/P8.2-R1.3-B.md"
+        "task": "../../Tasks/Completed/P8.2-R1.3-B.md"
       }
     },
     {
