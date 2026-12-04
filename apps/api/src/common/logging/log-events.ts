@@ -10,6 +10,11 @@ export const lifecycleEvents = {
   'location.cleanup.failed': ['warn', 'location'],
   'location.cleanup.recovered': ['info', 'location'],
   'location.cleanup.drain_timed_out': ['error', 'location'],
+  'discovery.retention.failed': ['warn', 'discovery'],
+  'discovery.retention.recovered': ['info', 'discovery'],
+  'discovery.retention.contended': ['warn', 'discovery'],
+  'discovery.retention.backlog': ['info', 'discovery'],
+  'discovery.retention.drain_timed_out': ['error', 'discovery'],
   'media.processing.failed': ['warn', 'media'],
   'media.cleanup.failed': ['warn', 'media'],
   'media.cleanup.recovered': ['info', 'media'],
@@ -40,3 +45,14 @@ export const severity = {
 export type LogSeverity = Exclude<keyof typeof severity, 'silent'>;
 export type DatabaseFailureCategory =
   'configuration' | 'target' | 'connection' | 'identity' | 'timeout';
+
+export const discoveryRetentionCategories = [
+  'query_budget',
+  'exposure',
+  'location_budget',
+  'distance_disclosures',
+  'page_snapshots',
+  'media_leases',
+] as const;
+export type DiscoveryRetentionCategory =
+  (typeof discoveryRetentionCategories)[number];

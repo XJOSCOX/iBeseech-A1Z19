@@ -121,7 +121,7 @@
       "rollout": "Requires policy approval before any additive migration or purge of existing records.",
       "correctionStatus": {
         "group": "R1.3-C",
-        "localStatus": "D330 contract and implementation plan delivered for independent review. Proposed retention periods await owner approval.",
+        "localStatus": "D331 contract accepted and six-category local retention implemented in Build 17 with additive migration 58. Targeted independent source review is pending.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
         "evidence": "../../Tasks/In Progress/P8.2-R1.3-C.md"
       }

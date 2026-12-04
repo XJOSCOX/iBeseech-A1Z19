@@ -204,3 +204,60 @@ export function compareDiscovery({
     );
   }
 }
+
+// Follow-up for dense latency variability. Both phases share the same cloned
+// data, and the timed commands alternate phase order without worker contention.
+export function compareRetentionSpot({
+  folder,
+  owner,
+  local,
+  psql,
+  queries,
+  addMembers,
+  candidatePath,
+}) {
+  owner(addMembers(1, 100));
+  local('ANALYZE;');
+  psql('CREATE DATABASE candidate_schema TEMPLATE audit_schema;');
+  psql(
+    'SET ROLE ibeseech_migrator;' + readFileSync(candidatePath, 'utf8'),
+    'postgres',
+    'candidate_schema',
+  );
+  const run = (phase, sql) =>
+    psql(
+      'BEGIN; SET ROLE ibeseech_migrator;' + sql + ';ROLLBACK;',
+      'postgres',
+      phase === 'baseline' ? 'audit_schema' : 'candidate_schema',
+    );
+  const out = {};
+  for (const name of [
+    'discoveryFirst',
+    'discoveryFiltered',
+    'discoverySecond',
+  ]) {
+    const result = (out[name] = { baseline: [], candidate: [] });
+    for (const phase of ['baseline', 'candidate'])
+      assert.equal(JSON.parse(run(phase, queries[name])).outcome, 'ok');
+    for (let round = 0; round < 7; round++) {
+      for (const phase of round % 2 === 0
+        ? ['baseline', 'candidate']
+        : ['candidate', 'baseline']) {
+        const [sample] = JSON.parse(
+          run(
+            phase,
+            'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ' + queries[name],
+          ),
+        );
+        result[phase].push({
+          executionMs: sample['Execution Time'],
+          buffers: blocks(sample.Plan),
+        });
+      }
+    }
+  }
+  writeFileSync(
+    resolve(folder, 'spot.json'),
+    JSON.stringify(out, null, 2) + '\n',
+  );
+}

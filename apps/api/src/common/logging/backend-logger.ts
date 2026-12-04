@@ -5,7 +5,9 @@ import { healthPaths } from '../../health/health-paths.js';
 import { errors } from '../errors/error-contract.js';
 import { isRequestId } from '../request-correlation.js';
 import {
+  discoveryRetentionCategories,
   lifecycleEvents,
+  type DiscoveryRetentionCategory,
   severity,
   type DatabaseFailureCategory,
   type LifecycleEvent,
@@ -93,6 +95,31 @@ export class BackendLogger {
     this.write(level, event, module, failure);
   }
 
+  discoveryRetention(
+    event:
+      | 'discovery.retention.failed'
+      | 'discovery.retention.recovered'
+      | 'discovery.retention.backlog'
+      | 'discovery.retention.contended',
+    category: DiscoveryRetentionCategory,
+    backlog?: { ageSeconds: number | null; saturated: boolean },
+  ): void {
+    if (!discoveryRetentionCategories.includes(category)) return;
+    const [level, module] = lifecycleEvents[event];
+    const { ageSeconds, saturated } = backlog ?? {};
+    this.write(level, event, module, {
+      category,
+      ...(event === 'discovery.retention.backlog' && {
+        ...(typeof ageSeconds === 'number' &&
+          Number.isSafeInteger(ageSeconds) &&
+          ageSeconds >= 0 && {
+            oldestEligibleAgeSeconds: ageSeconds,
+          }),
+        batchSaturated: saturated === true,
+      }),
+    });
+  }
+
   registrationFailed(
     stage: RegistrationFailureStage,
     category: RegistrationFailureCategory,
@@ -145,7 +172,7 @@ export class BackendLogger {
     event:
       LifecycleEvent | 'http.request.completed' | 'auth.registration.failed',
     module: string,
-    attributes: Record<string, string | number>,
+    attributes: Record<string, string | number | boolean>,
   ): void {
     if (severity[level] < severity[this.configuration?.logLevel ?? 'info'])
       return;

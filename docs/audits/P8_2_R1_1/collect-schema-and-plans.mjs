@@ -5,22 +5,37 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { compareDiscovery } from './compare-discovery.mjs';
+import {
+  compareDiscovery,
+  compareRetentionSpot,
+} from './compare-discovery.mjs';
 import { verifyDiscoveryReplay } from './verify-discovery-replay.mjs';
+import { verifyDiscoveryRetention } from './verify-discovery-retention.mjs';
 
 const folder = resolve(process.argv[2] ?? '.tmp/p82-r11');
 mkdirSync(folder, { recursive: true });
+const retention = [
+  '--compare-retention',
+  '--spot-retention',
+  '--replay-retention',
+  '--clean-retention',
+  '--verify-retention',
+].includes(process.argv[3]);
+const baselineCount = retention ? 57 : 56;
+const baselineSha = retention
+  ? '75960753ea0024813f825b266a58a1abb8c7793e'
+  : '7f5c94f70c6d559332747775fe3d2bfadf4fdb0e';
 const migrations = readdirSync('database/migrations')
   .filter((name) => /^\d{14}_/.test(name))
   .sort()
-  .slice(0, 56);
-assert.equal(migrations.length, 56);
+  .slice(0, baselineCount);
+assert.equal(migrations.length, baselineCount);
 const commands = migrations.map((name) => {
   const path = 'database/migrations/' + name + '/migration.sql';
   const bytes = execFileSync('git', [
     'cat-file',
     'blob',
-    '7f5c94f70c6d559332747775fe3d2bfadf4fdb0e:' + path,
+    baselineSha + ':' + path,
   ]);
   assert.equal(
     bytes.toString(),
@@ -188,7 +203,9 @@ try {
     REVOKE ALL ON SCHEMA ibeseech FROM PUBLIC;
     GRANT USAGE ON SCHEMA ibeseech TO ibeseech_runtime,ibeseech_staff_runtime;`);
   const start = performance.now();
-  const cleanCandidate = process.argv[3] === '--clean-candidate';
+  const cleanCandidate = ['--clean-candidate', '--clean-retention'].includes(
+    process.argv[3],
+  );
   if (cleanCandidate) {
     assert(
       process.argv[4],
@@ -301,7 +318,30 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (process.argv[3] === '--verify-replay') {
+    if (process.argv[3] === '--spot-retention') {
+      compareRetentionSpot({
+        folder,
+        owner,
+        local,
+        psql,
+        queries,
+        addMembers,
+        candidatePath: process.argv[4],
+      });
+    } else if (process.argv[3] === '--verify-retention') {
+      await verifyDiscoveryRetention({
+        folder,
+        container,
+        docker,
+        owner,
+        psql,
+        queries,
+        addMembers,
+        candidatePath: process.argv[4],
+      });
+    } else if (
+      ['--verify-replay', '--replay-retention'].includes(process.argv[3])
+    ) {
       await verifyDiscoveryReplay({
         folder,
         container,
@@ -311,7 +351,9 @@ try {
         addMembers,
         candidatePath: process.argv[4],
       });
-    } else if (process.argv[3] === '--compare-discovery') {
+    } else if (
+      ['--compare-discovery', '--compare-retention'].includes(process.argv[3])
+    ) {
       compareDiscovery({
         folder,
         container,
@@ -391,7 +433,9 @@ try {
     }
   }
 } catch (error) {
-  console.error(error.name + ': ' + error.message.split('\n')[0]);
+  if (retention && error instanceof assert.AssertionError)
+    console.error(error.stack);
+  else console.error(error.name + ': ' + error.message.split('\n')[0]);
   // This fixture has synthetic data only. Report one diagnostic line.
   console.error(
     String(error.stderr ?? error.message)

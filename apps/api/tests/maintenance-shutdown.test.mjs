@@ -249,6 +249,8 @@ async function checkNestDrain(t, timesOut) {
   const order = [];
   const { logger, logs } = logsFor();
   const processingStarted = Promise.withResolvers();
+  const discovery = Promise.withResolvers();
+  let discoveryQueries = 0;
   const lateTeardownStarted = Promise.withResolvers();
   const finishLateTeardown = Promise.withResolvers();
   const lateStream = new PassThrough({
@@ -303,6 +305,17 @@ async function checkNestDrain(t, timesOut) {
           order.push('location-settled');
         },
         async $queryRaw(parts, ...args) {
+          if (parts[0].includes('discovery_retention_sweep')) {
+            discoveryQueries++;
+            if (timesOut) return discovery.promise;
+            return [
+              {
+                outcome: 'ok',
+                oldest_eligible_age_seconds: null,
+                batch_saturated: false,
+              },
+            ];
+          }
           if (parts[0].includes('profile_media_storage_cleanup')) {
             if (args.length) acks++;
             return jobs();
@@ -400,7 +413,12 @@ async function checkNestDrain(t, timesOut) {
       await lateTeardownStarted.promise;
       assert.equal(complete, false);
       finishLateTeardown.resolve();
+      await turn();
+      assert.equal(complete, false);
+      discovery.reject(privateError);
       await closing;
+      assert.equal(discoveryQueries, 1);
+      assert(events(logs).includes('discovery.retention.drain_timed_out'));
       assert(lateStream.destroyed);
       assert.equal(writes, 0);
       assert.equal(acks, 0);
@@ -427,6 +445,7 @@ async function checkNestDrain(t, timesOut) {
     location.resolve();
     release.resolve();
     finishLateTeardown.resolve();
+    discovery.resolve([]);
     lateStream.destroy();
     await (closing ?? closeApiApplication(app));
   }

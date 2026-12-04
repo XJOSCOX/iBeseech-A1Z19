@@ -1267,6 +1267,24 @@ export async function verifyLocationManagement({
     );
   }
 
+  const retentionMigration = '20261204000400_discovery_operational_retention';
+  assert.equal(names.indexOf(retentionMigration), 57);
+  for (const db of [clean, upgraded]) {
+    const baseline = fingerprint(db);
+    owner(migration(retentionMigration), db);
+    assert.equal(fingerprint(db), baseline);
+    assert.equal(
+      owner(
+        `SELECT
+        has_function_privilege('ibeseech_runtime','ibeseech.discovery_retention_sweep(text)','EXECUTE'),
+        has_function_privilege('ibeseech_staff_runtime','ibeseech.discovery_retention_sweep(text)','EXECUTE'),
+        has_function_privilege('ibeseech_runtime','ibeseech.discovery_retention_request_ready()','EXECUTE');`,
+        db,
+      ),
+      't|f|f',
+    );
+  }
+
   const exported = call(tester, 'export');
   assert.equal(exported.outcome, 'ok');
   assert.equal(exported.location.selectedLocations.length, 1);

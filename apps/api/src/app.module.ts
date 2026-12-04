@@ -16,6 +16,10 @@ import {
   DatabaseService,
   type DatabaseConnector,
 } from './database/database.service.js';
+import {
+  DISCOVERY_RETENTION,
+  DiscoveryRetention,
+} from './discovery/discovery-retention.js';
 import { HealthModule } from './health/health.module.js';
 import { VERSION, VersionController, versionPayload } from './version.js';
 import {
@@ -161,6 +165,16 @@ export class AppModule {
           inject: [DatabaseService],
           useFactory: (service: DatabaseService) =>
             new DeviceLocationRetention(
+              () => service.client,
+              logger,
+              configuration.httpResources.HTTP_HANDLER_TIMEOUT_MS,
+            ),
+        },
+        {
+          provide: DISCOVERY_RETENTION,
+          inject: [DatabaseService],
+          useFactory: (service: DatabaseService) =>
+            new DiscoveryRetention(
               () => service.client,
               logger,
               configuration.httpResources.HTTP_HANDLER_TIMEOUT_MS,
