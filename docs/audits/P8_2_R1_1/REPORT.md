@@ -2,7 +2,7 @@
 
 ## Backend audit summary
 
-**Decision and scope.** D327 authorizes a source, schema and local behavior audit from P0 through accepted P8.2. The audit uses documentation baseline `7f5c94f70c6d559332747775fe3d2bfadf4fdb0e`, hosted Backend Version 1 Build 16 `1f984298b232f8bc892170fc8a02ea49e1ac0b3c`, and the exact 56-migration chain. R1.1 is Awaiting Review under D092. The findings support a corrective plan. They grant no implementation or rollout approval. [Task](../../Tasks/In%20Progress/P8.2-R1.1.md)
+**Decision and scope.** D327 authorizes a source, schema and local behavior audit from P0 through accepted P8.2. The audit uses documentation baseline `7f5c94f70c6d559332747775fe3d2bfadf4fdb0e`, hosted Backend Version 1 Build 16 `1f984298b232f8bc892170fc8a02ea49e1ac0b3c`, and the exact 56-migration chain. R1.1 was accepted under D328 after targeted R1.2 review. The findings support a corrective plan. They grant no implementation or rollout approval. [Task](../../Tasks/Completed/P8.2-R1.1.md)
 
 **Result.** The audit records two reproducible reliability defects, an isolated Discovery scalability bottleneck, a retention lifecycle gap with policy still pending, a documentation conflict, two improvement opportunities and one deferred-scope record. No Critical or High issue was confirmed in the evidence reviewed. This is scoped engineering evidence and leaves independent security, privacy, Production and representative performance gates open. [Machine-readable findings](findings.json)
 

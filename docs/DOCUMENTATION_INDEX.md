@@ -303,4 +303,4 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 
 ## P8.2-R1.1 backend audit
 
-- [Audit reports and corrective plan](audits/P8_2_R1_1/REPORT.md) · [Backend inventory](audits/P8_2_R1_1/inventory.json) · [Findings register](audits/P8_2_R1_1/findings.json) · [Task](Tasks/In%20Progress/P8.2-R1.1.md).
+- [Audit reports and corrective plan](audits/P8_2_R1_1/REPORT.md) · [Backend inventory](audits/P8_2_R1_1/inventory.json) · [Findings register](audits/P8_2_R1_1/findings.json) · [Task](Tasks/Completed/P8.2-R1.1.md).
