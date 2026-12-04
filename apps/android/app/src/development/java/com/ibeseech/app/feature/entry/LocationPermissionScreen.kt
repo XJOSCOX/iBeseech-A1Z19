@@ -71,6 +71,7 @@ internal fun LocationPermissionScreen(
                     textAlign = TextAlign.Center,
                     color = colors.onBackground,
                 )
+                LocationPermissionInvitation()
                 Surface(
                     shape = DesignTokens.shapes.large,
                     color = colors.surfaceVariant,
@@ -165,11 +166,12 @@ internal fun LocationAccessGate(
             style = loginHeadingStyle(compact),
             textAlign = TextAlign.Center,
         )
+        LocationPermissionInvitation()
         Text(
             stringResource(
                 if (explainsPrecision) R.string.location_permission_disclosure_precision else R.string.location_permission_disclosure,
             ),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -182,4 +184,14 @@ internal fun LocationAccessGate(
             Modifier.fillMaxWidth().testTag("discovery-location-enable"),
         )
     }
+}
+
+@Composable
+private fun LocationPermissionInvitation() {
+    Text(
+        stringResource(R.string.location_permission_invitation),
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
 }

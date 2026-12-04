@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="location_permission_disclosure">Während du die App nutzt, senden wir deinen ungefähren Standort an iBeseech, um Profile in deiner Nähe zu zeigen, deinen Wohnort zu bestätigen und Reisen zu erkennen. Andere Mitglieder sehen deinen genauen Standort nie.</string>
-  <string name="location_permission_heading">Beginnen wir in deiner Nähe</string>
+  <string name="location_permission_heading">Ein besonderer Mensch ist vielleicht näher, als du denkst</string>
+  <string name="location_permission_invitation">Teile deinen Standort, damit wir dir Menschen in deiner Nähe zeigen können.</string>
   <string name="location_permission_later">Jetzt nicht</string>
   <string name="location_permission_enable">Standort erlauben</string>
   <string name="location_permission_explanation">Wie wird mein Standort verwendet?</string>
