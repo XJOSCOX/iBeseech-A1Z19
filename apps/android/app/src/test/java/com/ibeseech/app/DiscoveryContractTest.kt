@@ -9,6 +9,7 @@ import com.ibeseech.app.feature.entry.DiscoveryQuery
 import com.ibeseech.app.feature.entry.GenuineVerification
 import com.ibeseech.app.feature.entry.HttpEntryAuthApi
 import com.ibeseech.app.feature.entry.canEditIdentityOnly
+import com.ibeseech.app.feature.entry.discoveryCityLabel
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -27,6 +28,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DiscoveryContractTest {
+    @Test
+    fun profileCityOmitsStateInBothLocationFormats() {
+        assertEquals("Mountain View", discoveryCityLabel("Mountain View, CA"))
+        assertEquals("Pflugerville", discoveryCityLabel("Pflugerville (US-TX)"))
+        assertEquals("Austin", discoveryCityLabel("Austin"))
+    }
+
     @Test
     fun policyAndProjectionAllowPublishedChangesWithoutNewApk() {
         val json = Json { ignoreUnknownKeys = true }

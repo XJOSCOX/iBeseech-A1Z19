@@ -180,13 +180,9 @@ internal fun discoveryImperialHeight(value: String): String {
     return "$feet'$inches\""
 }
 
-private val usCityAndState = Regex("(.+) \\(US-([A-Z]{2})\\)")
+private val discoveryRegionSuffix = Regex(" (?:\\([A-Z]{2}-[A-Z0-9]{1,3}\\))$|, [A-Z]{2}$")
 
-internal fun discoveryCityLabel(value: String): String {
-    val cityAndState = usCityAndState.matchEntire(value) ?: return value
-    val (city, state) = cityAndState.destructured
-    return "$city, $state"
-}
+internal fun discoveryCityLabel(value: String): String = value.trim().replace(discoveryRegionSuffix, "")
 
 internal val DiscoveryProfile.activityLabel: Int?
     get() =

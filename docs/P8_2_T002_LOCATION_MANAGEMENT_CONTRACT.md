@@ -178,7 +178,7 @@ The current device must have an Android foreground location grant to enter Disco
 
 For members who already completed onboarding, show a dedicated access page in the Discover or Search destination. On denial, dismissal or revocation, continue showing that page there and offer the existing scoped native request or Settings recovery. Keep private Profile, settings, drafts, sign-out and account recovery available. For members still in onboarding, preserve the step order, saved drafts, edit paths and completed work. Keep Continue unavailable at the existing location step and require location access at Review before submission. Never return a completed member to onboarding because a permission changed. Do not request background access.
 
-Show a member's privacy-authorized city and, when returned by the server, the authorized approximate distance band on the next line. Keep preferred units, profile field configuration and every server-side distance and city disclosure rule.
+Show the member's privacy-authorized city without a state or province suffix. When the server returns an authorized approximate distance band, show it on the next line. Keep preferred units, profile field configuration and every server-side distance and city disclosure rule.
 
 ### D322 full-screen Android access for returning members
 
