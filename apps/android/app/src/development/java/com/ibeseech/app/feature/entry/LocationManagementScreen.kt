@@ -89,6 +89,15 @@ internal fun LocationManagementScreen(
     onRecheck: () -> Unit,
     permissionActions: LocationPermissionActions? = null,
 ) {
+    if (onNext != null && coordinator.permission == LocationPermission.None && permissionActions != null) {
+        LocationAccessGate(
+            permissionActions,
+            optionalPrecision = coordinator.supportsOptionalPrecision && coordinator.hasCheckedServer,
+            onboarding = true,
+        )
+        return
+    }
+
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snapshot = coordinator.snapshot

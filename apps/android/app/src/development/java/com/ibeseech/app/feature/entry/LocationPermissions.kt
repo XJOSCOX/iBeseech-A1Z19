@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
@@ -37,26 +38,18 @@ internal fun locationPermissionAction(
         else -> LocationPermissionAction.Request
     }
 
-internal fun automaticallyRequestLocationPermission(
-    history: LocationPermissionHistory,
-    granted: Boolean,
-    rationale: Boolean,
-): Boolean = history == LocationPermissionHistory.NeverRequested && !granted && !rationale
-
 internal class LocationPermissionActions(
     val request: () -> Unit,
     val requestPrecision: () -> Unit,
     val requestFromAccessPage: () -> Unit,
+    val requestPreciseFromAccessPage: (() -> Unit)?,
     val openSettings: () -> Unit,
     val settingsRequired: Boolean,
     val accessRequestReady: Boolean,
 )
 
 @Composable
-internal fun rememberLocationPermissionActions(
-    coordinator: LocationCoordinator?,
-    requestOnEntry: Boolean,
-): LocationPermissionActions {
+internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?): LocationPermissionActions {
     val activity = LocalActivity.current
     val context = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -68,6 +61,7 @@ internal fun rememberLocationPermissionActions(
         mutableStateOf(LocationPermissionHistory.entries.firstOrNull { it.name == saved } ?: LocationPermissionHistory.NeverRequested)
     }
     var requesting by remember { mutableStateOf(false) }
+    var requestedWithRationale by rememberSaveable { mutableStateOf(false) }
     var precisionRequest by remember { mutableStateOf(false) }
     var showDisclosure by remember(coordinator) { mutableStateOf(false) }
 
@@ -80,16 +74,23 @@ internal fun rememberLocationPermissionActions(
         activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION)
 
     val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val granted = hasDatingLocationPermission(context)
             requesting = false
-            record(if (granted) LocationPermissionHistory.Granted else LocationPermissionHistory.Denied)
+            if (granted) {
+                record(LocationPermissionHistory.Granted)
+            } else if (result.isNotEmpty() && (requestedWithRationale || rationale())) {
+                // Android can also return false for every permission when Back dismisses the prompt.
+                record(LocationPermissionHistory.Denied)
+            }
+            requestedWithRationale = false
             coordinator?.recheckPermission()
         }
 
     fun launch(includePrecision: Boolean) {
         if (coordinator == null || activity == null || requesting || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         requesting = true
+        requestedWithRationale = rationale()
         record(LocationPermissionHistory.Requested)
         launcher.launch(
             if (includePrecision && coordinator.supportsOptionalPrecision) {
@@ -100,18 +101,11 @@ internal fun rememberLocationPermissionActions(
         )
     }
 
-    LaunchedEffect(coordinator, coordinator?.hasCheckedServer, requestOnEntry, lifecycle) {
+    LaunchedEffect(coordinator, lifecycle) {
         if (coordinator != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val granted = hasDatingLocationPermission(context)
                 if (granted && history != LocationPermissionHistory.Granted) record(LocationPermissionHistory.Granted)
-                if (requestOnEntry && coordinator.hasCheckedServer &&
-                    automaticallyRequestLocationPermission(history, granted, rationale())
-                ) {
-                    precisionRequest = false
-                    record(LocationPermissionHistory.Requested)
-                    showDisclosure = true
-                }
             }
         }
     }
@@ -161,6 +155,14 @@ internal fun rememberLocationPermissionActions(
                 launch(includePrecision = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
             }
         },
+        requestPreciseFromAccessPage =
+            if (action != LocationPermissionAction.Settings && coordinator?.supportsOptionalPrecision == true &&
+                coordinator.hasCheckedServer && Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+            ) {
+                { launch(includePrecision = true) }
+            } else {
+                null
+            },
         requestPrecision = {
             if (coordinator?.supportsOptionalPrecision == true && !precisionRequest) {
                 precisionRequest = true

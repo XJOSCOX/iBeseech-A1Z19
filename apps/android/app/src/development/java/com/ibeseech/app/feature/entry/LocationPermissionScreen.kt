@@ -162,15 +162,16 @@ internal fun LocationPermissionScreen(
 internal fun LocationAccessGate(
     actions: LocationPermissionActions,
     optionalPrecision: Boolean,
+    onboarding: Boolean = false,
 ) {
-    val explainsPrecision = optionalPrecision && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val explainsPrecision = optionalPrecision && (onboarding || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
     val disclosure =
         if (explainsPrecision) R.string.location_permission_disclosure_precision else R.string.location_permission_disclosure
     val action = if (actions.settingsRequired) R.string.dating_location_open_settings else R.string.location_permission_enable
 
     EntryPanel(
-        modifier = Modifier.testTag("discovery-location-access-required"),
+        modifier = Modifier.testTag(if (onboarding) "onboarding-location-access-required" else "discovery-location-access-required"),
         header = { LocationPrivacyHelp { showPrivacy = true } },
         contentAlignment = Alignment.CenterVertically,
     ) { compact ->
@@ -195,6 +196,15 @@ internal fun LocationAccessGate(
             Modifier.fillMaxWidth().testTag("discovery-location-enable"),
             enabled = actions.accessRequestReady,
         )
+        if (onboarding) {
+            actions.requestPreciseFromAccessPage?.let { request ->
+                FoundationTextButton(
+                    stringResource(R.string.location_permission_use_precise),
+                    request,
+                    Modifier.align(Alignment.CenterHorizontally).testTag("onboarding-location-use-precise"),
+                )
+            }
+        }
     }
 
     val closePrivacy = { showPrivacy = false }

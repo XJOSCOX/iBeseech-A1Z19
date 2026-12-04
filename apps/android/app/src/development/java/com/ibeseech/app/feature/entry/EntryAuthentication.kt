@@ -222,7 +222,6 @@ internal fun LoginPreview(
     val locationPermissions =
         rememberLocationPermissionActions(
             location.takeIf { step == LoginStep.Verified && (dashboardReady || routing == AccountRouting.Onboarding) },
-            requestOnEntry = activeSection == OnboardingSection.Location,
         )
     LaunchedEffect(onboardingSections, accountId, activeSection, dashboardReady) {
         val owner = accountId ?: return@LaunchedEffect
