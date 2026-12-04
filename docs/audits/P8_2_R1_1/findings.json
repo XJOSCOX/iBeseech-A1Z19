@@ -121,9 +121,9 @@
       "rollout": "Requires policy approval before any additive migration or purge of existing records.",
       "correctionStatus": {
         "group": "R1.3-C",
-        "localStatus": "D331 contract accepted and six-category local retention implemented in Build 17 with additive migration 58. D092 confirmed the original retention boundaries. Local fixtures reproduced common-lock starvation and verified corrected statement-time pins and per-category worker coordination. Final independent source review is pending.",
+        "localStatus": "D331 contract accepted and six-category local retention implemented in Build 17 with additive migration 58. D092 confirmed the original retention boundaries. Local fixtures reproduced common-lock starvation and verified corrected statement-time pins and per-category worker coordination. Final targeted D092 source review and local implementation accepted under D332 at 96af90b3c2cd1ae60baea6a11730ac271675b0f6.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
-        "evidence": "../../Tasks/In Progress/P8.2-R1.3-C.md"
+        "evidence": "../../Tasks/Completed/P8.2-R1.3-C.md"
       }
     },
     {
