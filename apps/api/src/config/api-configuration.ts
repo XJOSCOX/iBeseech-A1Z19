@@ -5,6 +5,7 @@ import {
   httpResourceVariables,
   authenticationVariables,
   authDeadlineVariables,
+  developmentDatabaseStatementTimeoutVariable,
   runtimeAuthenticationVariables,
   ingressDiagnosticsVariables,
   profileMediaVariables,
@@ -48,6 +49,7 @@ function applicationFields(input: EnvironmentInput) {
 const processOnlyInputs = [
   ...authenticationVariables,
   ...authDeadlineVariables,
+  developmentDatabaseStatementTimeoutVariable,
   ...runtimeAuthenticationVariables,
   ...ingressDiagnosticsVariables,
   ...profileMediaVariables,

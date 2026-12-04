@@ -3,6 +3,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import {
   readStaffCapacity,
   staffAuthorizationCodeDigest,
+  type DatabaseRuntimeDeadlines,
   type StaffRegistrationPolicy,
 } from '@ibeseech/configuration/server';
 import { URL } from 'node:url';
@@ -37,6 +38,7 @@ function normalizedStaffName(input: unknown) {
 interface StaffOptions {
   readonly environment?: 'local' | 'development';
   readonly databaseUrl: string;
+  readonly databaseRuntimeDeadlines?: DatabaseRuntimeDeadlines;
   readonly key: string;
   readonly tokenSeconds: number;
   readonly idleSeconds: number;
@@ -89,9 +91,15 @@ export class StaffGateway {
     const url = new URL(options.databaseUrl);
     const hosted = options.environment === 'development';
     if (hosted) assertDevelopmentStaffTarget(url);
-    const connection = hosted
-      ? poolOptions(url)
-      : { connectionString: options.databaseUrl };
+    const connection =
+      hosted || options.databaseRuntimeDeadlines
+        ? poolOptions(url, options.databaseRuntimeDeadlines)
+        : {
+            connectionString: options.databaseUrl,
+            statement_timeout: 3_000,
+            lock_timeout: 1_000,
+            idle_in_transaction_session_timeout: 3_000,
+          };
     this.databaseKey = staffDatabaseSigningKey(options.key);
     this.policy = {
       mode: options.staffRegistration?.mode ?? 'invite_only',
@@ -101,9 +109,6 @@ export class StaffGateway {
       ...connection,
       max: 4,
       connectionTimeoutMillis: 2_000,
-      statement_timeout: 3_000,
-      lock_timeout: 1_000,
-      idle_in_transaction_session_timeout: 3_000,
     });
     this.pool.on('error', () => undefined);
   }

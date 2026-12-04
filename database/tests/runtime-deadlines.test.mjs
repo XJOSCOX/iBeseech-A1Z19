@@ -9,6 +9,7 @@ import {
   openDatabaseClient,
 } from '../dist/src/index.js';
 import { poolOptions } from '../dist/src/configuration.js';
+import { StaffGateway, staffToken } from '../dist/src/staff.js';
 import {
   enforceRuntimeDeadlines,
   runtimeDeadlines,
@@ -59,6 +60,53 @@ test('a longer Development pool deadline is set and verified for each connection
   });
   assert.deepEqual(calls[0].values, ['4000', '250', '2000']);
   assert.match(calls[1].sql, /pg_settings/);
+});
+
+test('the signed staff gateway uses the configured connection and query deadlines', async (t) => {
+  const query = t.mock.method(pg.Pool.prototype, 'query', async function (sql) {
+    assert.match(sql, /ibeseech[.]staff_database_command/);
+    assert.equal(this.options.query_timeout, 4750);
+    assert.equal(this.options.max, 4);
+    assert.equal(this.options.connectionTimeoutMillis, 2000);
+    assert.equal(this.options.statement_timeout, undefined);
+    let initialized;
+    await this.options.onConnect({
+      async query(_sql, values) {
+        if (values) initialized = values;
+        return {
+          rows: [
+            { name: 'statement_timeout', setting: '4000', unit: 'ms' },
+            { name: 'lock_timeout', setting: '250', unit: 'ms' },
+            {
+              name: 'idle_in_transaction_session_timeout',
+              setting: '2000',
+              unit: 'ms',
+            },
+          ],
+        };
+      },
+    });
+    assert.deepEqual(initialized, ['4000', '250', '2000']);
+    return { rows: [{ result: { ok: true } }] };
+  });
+  const gateway = new StaffGateway({
+    databaseUrl: 'postgresql://127.0.0.1:5432/postgres',
+    databaseRuntimeDeadlines: {
+      ...runtimeDeadlines,
+      statementMs: 4000,
+      clientQueryMs: 4750,
+    },
+    key: staffToken(),
+    tokenSeconds: 300,
+    idleSeconds: 900,
+    lifetimeSeconds: 28800,
+  });
+  t.after(() => gateway.close());
+  assert.equal(
+    (await gateway.admin(staffToken(), 'location.preview', {})).ok,
+    true,
+  );
+  assert.equal(query.mock.callCount(), 1);
 });
 
 test('classifies database-side resource failures without reading exception text', () => {

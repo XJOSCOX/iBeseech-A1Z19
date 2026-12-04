@@ -72,9 +72,13 @@ test('dotenv cannot enable public binding or supply authentication inputs to the
   });
   writeFileSync(
     file,
-    'APP_NAME=iBeseech\nAPP_ENV=development\nPORT=3100\nHOSTED_LISTENER_ENABLED=true\nRENDER=true\nDATABASE_URL=private-local-fixture\nAUTH_EMAIL_AVAILABLE=true\nAUTH_SESSION_KEY_VERSION=fixture-only\nADMIN_GATEWAY_ENABLED=true\nSTAFF_API_SIGNING_KEY=fixture-only',
+    'APP_NAME=iBeseech\nAPP_ENV=development\nPORT=3100\nHOSTED_LISTENER_ENABLED=true\nRENDER=true\nDATABASE_URL=private-local-fixture\nAUTH_EMAIL_AVAILABLE=true\nAUTH_SESSION_KEY_VERSION=fixture-only\nADMIN_GATEWAY_ENABLED=true\nSTAFF_API_SIGNING_KEY=fixture-only\nDEVELOPMENT_DATABASE_STATEMENT_TIMEOUT_MS=4500',
   );
   const localUrl = pathToFileURL(file);
+  assert.equal(
+    loadApiEnvironment({}, localUrl).DEVELOPMENT_DATABASE_STATEMENT_TIMEOUT_MS,
+    undefined,
+  );
   assert.equal(
     loadApiEnvironment({}, localUrl).AUTH_EMAIL_AVAILABLE,
     undefined,
@@ -114,6 +118,7 @@ test('dotenv cannot enable public binding or supply authentication inputs to the
       DATING_LOCATION_CATALOG_VERSION: 'world-geonames-ne512-r1',
       ADMIN_GATEWAY_ENABLED: 'true',
       STAFF_API_SIGNING_KEY: 'process-fixture',
+      DEVELOPMENT_DATABASE_STATEMENT_TIMEOUT_MS: '4000',
       REAL_USER_OPERATIONS_ALLOWED: 'true',
     },
     localUrl,
@@ -128,6 +133,7 @@ test('dotenv cannot enable public binding or supply authentication inputs to the
     DATING_LOCATION_CATALOG_VERSION: 'world-geonames-ne512-r1',
     ADMIN_GATEWAY_ENABLED: 'true',
     STAFF_API_SIGNING_KEY: 'process-fixture',
+    DEVELOPMENT_DATABASE_STATEMENT_TIMEOUT_MS: '4000',
   });
   assert.equal(readApiConfiguration(projected).port, 4222);
 });

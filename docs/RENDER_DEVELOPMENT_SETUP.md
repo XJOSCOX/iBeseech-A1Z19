@@ -38,6 +38,7 @@ The pinned package and lockfile require Node 24.22.3 and npm 11.19.1. The build 
 | `APPROVED_DEPLOY_SHA` | The full SHA after independent review and explicit owner deployment approval |
 | `DATABASE_URL` | Enter the existing restricted runtime connection directly in Render. Use the dedicated Development session pooler on 5432 and the approved TLS mode. |
 | `NODE_EXTRA_CA_CERTS` | `/etc/secrets/supabase-ca.pem` |
+| `DEVELOPMENT_DATABASE_STATEMENT_TIMEOUT_MS` | `4000` for the hosted member and signed staff database pools. The derived client query deadline is 4,750 ms. |
 
 Once the deployment gate is satisfied, the owner adds a Render Secret File named `supabase-ca.pem` containing the existing Supabase project CA from the ignored local setup. The CA is public trust material. Render mounts it at the absolute path before startup. Enter only the runtime database URL through the provider Dashboard. Migration and bootstrap credentials, Supabase provider keys and the full local environment file stay outside this service. No registration capacity value is approved or needed. [Render environment and secret files](https://render.com/docs/configure-environment-variables) · [Supabase Development setup](SUPABASE_DEVELOPMENT_SETUP.md)
 

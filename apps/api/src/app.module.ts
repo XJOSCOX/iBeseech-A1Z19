@@ -97,6 +97,7 @@ export class AppModule {
           new StaffGateway({
             ...staff,
             environment: 'development',
+            databaseRuntimeDeadlines: parsed.databaseRuntimeDeadlines,
             staffRegistration: readStaffRegistration(runtimeInput),
             staffCapacity: readStaffCapacity(runtimeInput),
             memberEmail:
