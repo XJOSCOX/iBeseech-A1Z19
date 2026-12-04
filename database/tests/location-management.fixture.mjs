@@ -775,6 +775,8 @@ export async function verifyLocationManagement({
   assert.equal(names.indexOf(refreshMigration), 52);
   const validatorMigration = '20261203000500_bound_location_policy_validation';
   assert.equal(names.indexOf(validatorMigration), 53);
+  const homeLabelMigration = '20261204000100_private_home_area_label';
+  assert.equal(names.indexOf(homeLabelMigration), 54);
   for (const db of [clean, upgraded]) {
     const durable = () =>
       fingerprint(db, ['device_dating_location', 'member_location_state']);
@@ -846,7 +848,32 @@ export async function verifyLocationManagement({
       ),
       `${previousResult}|f|f|f|f|f`,
     );
+    owner(migration(homeLabelMigration), db);
+    assert.deepEqual(policyAndData(), beforeValidator);
   }
+  const homeArea = `SELECT ibeseech.location_snapshot(${profile(tester)},'fixture1','local','{}')->'home'->>'area';`;
+  assert.equal(
+    owner(
+      `BEGIN;
+      ${homeArea}
+      UPDATE ibeseech.member_location_state SET home_city_id=NULL WHERE profile_id=${profile(tester)};
+      ${homeArea}
+      UPDATE ibeseech.member_location_state SET home_point=extensions.st_geogfromtext('POINT(-97.01 30.27)')
+        WHERE profile_id=${profile(tester)};
+      ${homeArea}
+      UPDATE ibeseech.member_location_state SET home_point=extensions.st_geogfromtext('POINT(-97.75 30.27)')
+        WHERE profile_id=${profile(tester)};
+      INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,label,center)
+        VALUES('fixture1',100,'US-TX','Ambiguous adjacent city',extensions.st_geogfromtext('POINT(-97.76 30.27)'));
+      ${homeArea}
+      SELECT has_function_privilege('ibeseech_runtime',
+        'ibeseech.location_home_area_label(text,text,extensions.geography,double precision)','EXECUTE'),
+        has_function_privilege('ibeseech_staff_runtime',
+        'ibeseech.location_home_area_label(text,text,extensions.geography,double precision)','EXECUTE');
+      ROLLBACK;`,
+    ),
+    'Fixture One\nFixture One\nUS-TX\nUS-TX\nf|f',
+  );
 
   assert.equal(
     owner(

@@ -10,6 +10,7 @@ import com.ibeseech.app.feature.entry.GenuineVerification
 import com.ibeseech.app.feature.entry.HttpEntryAuthApi
 import com.ibeseech.app.feature.entry.canEditIdentityOnly
 import com.ibeseech.app.feature.entry.discoveryCityLabel
+import com.ibeseech.app.feature.entry.homeAreaLabel
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -26,6 +27,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class DiscoveryContractTest {
     @Test
@@ -33,6 +35,15 @@ class DiscoveryContractTest {
         assertEquals("Mountain View", discoveryCityLabel("Mountain View, CA"))
         assertEquals("Pflugerville", discoveryCityLabel("Pflugerville (US-TX)"))
         assertEquals("Austin", discoveryCityLabel("Austin"))
+    }
+
+    @Test
+    fun privateHomeAreaKeepsTheUsStateAndLocalizesCountryFallback() {
+        assertEquals("Austin, TX", homeAreaLabel("Austin (US-TX)", Locale.US))
+        assertEquals("Austin, TX", homeAreaLabel("Austin, TX", Locale.US))
+        assertEquals("United States", homeAreaLabel("US", Locale.US))
+        assertEquals("États-Unis", homeAreaLabel("US", Locale.FRANCE))
+        assertEquals("Paris (FR-11)", homeAreaLabel("Paris (FR-11)", Locale.FRANCE))
     }
 
     @Test

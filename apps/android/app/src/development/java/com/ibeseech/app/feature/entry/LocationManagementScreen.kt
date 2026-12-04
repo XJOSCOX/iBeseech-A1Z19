@@ -39,6 +39,7 @@ import java.text.NumberFormat
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
 
 @StringRes
 internal fun DatingMode.label(): Int =
@@ -55,6 +56,20 @@ internal fun LocationKind.label(): Int =
         LocationKind.Home -> R.string.location_home
         LocationKind.Remote -> R.string.discovery_places
     }
+
+private val usLocationSubdivision = Regex(""" \((US-[A-Z]{2})\)$""")
+
+internal fun homeAreaLabel(
+    label: String,
+    locale: Locale,
+): String {
+    val subdivision = usLocationSubdivision.find(label)
+    if (subdivision != null) return label.substring(0, subdivision.range.first) + ", " + subdivision.groupValues[1].removePrefix("US-")
+    if (label.length == 2 && label in Locale.getISOCountries()) {
+        return Locale.forLanguageTag("und-$label").getDisplayCountry(locale)
+    }
+    return label
+}
 
 @Composable
 internal fun LocationCurrentLabel(
@@ -157,6 +172,7 @@ internal fun LocationManagementScreen(
     }
 
     val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
     val scope = rememberCoroutineScope()
     val snapshot = coordinator.snapshot
     var confirmation by remember { mutableStateOf<HomeConfirmation?>(null) }
@@ -211,7 +227,6 @@ internal fun LocationManagementScreen(
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("location-current-state"),
                 style = MaterialTheme.typography.headlineSmall,
             )
-            val locale = LocalConfiguration.current.locales[0]
             val timestampFormat =
                 remember(locale) {
                     DateTimeFormatter
@@ -321,7 +336,7 @@ internal fun LocationManagementScreen(
         if (snapshot != null) {
             LocationPanel(R.string.location_home, R.drawable.discovery_attribute_family) {
                 Text(
-                    snapshot.home?.area ?: stringResource(
+                    snapshot.home?.let { homeAreaLabel(it.area, locale) } ?: stringResource(
                         if (snapshot.homeDeferred) R.string.location_home_deferred else R.string.location_home_unset,
                     ),
                     style = MaterialTheme.typography.titleLarge,
@@ -502,7 +517,10 @@ private fun LocationHomeConfirmation(
                 if (action == LocationChoice.ClearHome) {
                     stringResource(R.string.location_clear_question)
                 } else {
-                    stringResource(R.string.location_confirm_question, area.orEmpty())
+                    stringResource(
+                        R.string.location_confirm_question,
+                        homeAreaLabel(area.orEmpty(), LocalConfiguration.current.locales[0]),
+                    )
                 },
             )
         },
