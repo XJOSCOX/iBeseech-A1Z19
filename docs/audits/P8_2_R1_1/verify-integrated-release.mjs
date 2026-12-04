@@ -5,12 +5,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
+import process from 'node:process';
 import pg from 'pg';
 import { SessionCredentials } from '../../../apps/api/dist/auth/session-credentials.js';
 
 const sha16 = '1f984298b232f8bc892170fc8a02ea49e1ac0b3c';
 const sha17 = '7c85330423a29f6213ffb4c05f755a1eda1cb1e9';
 const passwordRoute = '/auth/password';
+const renderOrigins = ['api-dev.ibeseech.com', 'ibeseech-api-dev.onrender.com'];
 const publicOperations = new Set([
   'GET /auth/availability',
   'GET /auth/legal-requirements',
@@ -222,25 +224,29 @@ export async function verifyIntegratedRelease({
   globalThis.fetch = async (uri) => {
     assert(providers.includes(String(uri)), 'unexpected network boundary');
     providerCalls++;
-    return Response.json(
+    return globalThis.Response.json(
       { error_code: 'invalid_credentials' },
       { status: 400 },
     );
   };
-  const start = async (build, variant) => {
+  const start = async (build, variant, overrides = {}) => {
+    const input = { ...configuration, ...overrides };
     const app = await build.createApiApplication(
-      build.readApiConfiguration(configuration),
-      () => build.openDatabaseClient(configuration),
+      build.readApiConfiguration(input),
+      () => build.openDatabaseClient(input),
       undefined,
       undefined,
-      configuration,
+      input,
     );
     const server = app.getHttpAdapter().getInstance();
-    const inject = async (method, url, accessToken, payload) =>
+    const inject = async (method, url, accessToken, payload, host) =>
       server.inject({
         method,
         url,
-        headers: accessToken ? { authorization: 'Bearer ' + accessToken } : {},
+        headers: {
+          ...(host ? { host } : {}),
+          ...(accessToken ? { authorization: 'Bearer ' + accessToken } : {}),
+        },
         ...(payload === undefined ? {} : { payload }),
       });
     const stop = async () => {
@@ -353,6 +359,82 @@ export async function verifyIntegratedRelease({
     });
     return { status: result.statusCode, providerCalls: providerCalls - before };
   };
+  const paused = {
+    AUTH_EMAIL_AVAILABLE: 'false',
+    AUTH_PASSWORD_SIGNIN_AVAILABLE: 'false',
+  };
+  const checkPause = async (api) => {
+    const before = providerCalls;
+    const result = [];
+    for (const host of renderOrigins) {
+      const get = (route) =>
+        api.inject('GET', route, access.token, undefined, host);
+      const post = (route, payload) =>
+        api.inject('POST', route, undefined, payload, host);
+      const availability = await get('/auth/availability');
+      assert.equal(availability.statusCode, 200);
+      assert.equal(availability.headers['cache-control'], 'no-store');
+      assert(
+        Object.values(availability.json()).every((value) => value === false),
+      );
+      const email = await post('/auth/email', {
+        email: 'synthetic@example.invalid',
+      });
+      assert.equal(email.statusCode, 200);
+      assert.equal(email.json().next, 'unavailable');
+      const password = await post(passwordRoute, {
+        email: 'synthetic@example.invalid',
+        password: 'synthetic-incorrect',
+      });
+      const register = await post('/auth/register', {});
+      const session = await get('/auth/session');
+      const refresh = await post('/auth/session/refresh', {
+        refreshToken: 'fixture',
+      });
+      const discovery = await api.inject(
+        'POST',
+        '/auth/discovery/query',
+        access.token,
+        {
+          pageSize: 10,
+          filters: {},
+        },
+        host,
+      );
+      assert.deepEqual(
+        [password, register, session, refresh, discovery].map(
+          (res) => res.statusCode,
+        ),
+        [404, 404, 404, 404, 404],
+      );
+      assert.equal((await get('/health/ready')).statusCode, 200);
+      result.push({
+        host,
+        email: 'unavailable',
+        password: 404,
+        register: 404,
+        session: 404,
+        refresh: 404,
+        discovery: 404,
+        readiness: 200,
+      });
+    }
+    assert.equal(providerCalls, before);
+    return result;
+  };
+  const credentialState = () => {
+    const windows = owner(`SELECT count(*) AS windows,
+      encode(sha256(convert_to(coalesce(string_agg(to_jsonb(w)::text,chr(10)
+      ORDER BY to_jsonb(w)::text),''),'UTF8')),'hex')
+      FROM ibeseech.auth_credential_attempt_windows w;`);
+    const roots = owner(`SELECT count(*) AS roots,
+      encode(sha256(convert_to(coalesce(string_agg(to_jsonb(r)::text,chr(10)
+      ORDER BY to_jsonb(r)::text),''),'UTF8')),'hex')
+      FROM ibeseech.auth_credential_attempt_roots r;`);
+    assert.notEqual(windows.split('|')[0], '0');
+    assert.notEqual(roots.split('|')[0], '0');
+    return { windows, roots };
+  };
   try {
     const old = await start(baseline, 16);
     const original = await checkMember(old);
@@ -424,6 +506,57 @@ export async function verifyIntegratedRelease({
     assert.deepEqual(await checkMember(restored), original);
     const rollback = await tryPassword(restored);
     assert.equal(rollback.providerCalls, 1);
+    const beforePause = credentialState();
+    const oldClosed = await start(baseline, 16, paused);
+    await restored.stop();
+    const newClosed = await start(candidate, 17, paused);
+    const overlap = await Promise.all([
+      checkPause(oldClosed),
+      checkPause(newClosed),
+    ]);
+    await oldClosed.stop();
+    const reopened = await start(candidate, 17);
+    assert.deepEqual(await checkMember(reopened), original);
+    assert.deepEqual(await tryPassword(reopened), {
+      status: 429,
+      providerCalls: 0,
+    });
+    assert.deepEqual(credentialState(), beforePause);
+    // Close the current Build 17 generation before serving a Build 16 worker.
+    await reopened.stop();
+    const oldRollback = await start(baseline, 16, paused);
+    const rollbackPaused = await Promise.all([
+      checkPause(newClosed),
+      checkPause(oldRollback),
+    ]);
+    assert.deepEqual(credentialState(), beforePause);
+    await oldRollback.stop();
+    const recovered = await start(candidate, 17);
+    assert.deepEqual(await checkMember(recovered), original);
+    assert.deepEqual(await tryPassword(recovered), {
+      status: 429,
+      providerCalls: 0,
+    });
+    assert.deepEqual(credentialState(), beforePause);
+    writeFileSync(
+      resolve(folder, 'credential-cutover-rehearsal.json'),
+      JSON.stringify(
+        {
+          builds: { baseline: sha16, candidate: sha17 },
+          originHosts: renderOrigins,
+          overlap: { build16: overlap[0], build17: overlap[1] },
+          rollback: { build17: rollbackPaused[0], build16: rollbackPaused[1] },
+          providerCallsWhilePaused: 0,
+          existingAccessRestoredAfterBuild17Reopening: true,
+          durableAllowanceStillExhausted: true,
+          activeCountersAndRootCommitmentsUnchanged: true,
+          scope:
+            'Exact local binaries, synthetic database and stub provider. Host headers represent the two Render origins. No hosted routing or settings changed.',
+        },
+        null,
+        2,
+      ) + '\n',
+    );
     const result = {
       builds: { baseline: sha16, candidate: sha17 },
       prisma,

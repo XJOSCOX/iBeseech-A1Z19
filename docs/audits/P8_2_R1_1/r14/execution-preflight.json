@@ -1,0 +1,54 @@
+{
+  "candidate": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+  "deployed": "1f984298b232f8bc892170fc8a02ea49e1ac0b3c",
+  "cutoff": "2026-12-04T23:42:56.368Z",
+  "origins": 2,
+  "appliedChecksums": 56,
+  "verifiedCandidateChecksums": 59,
+  "state": {
+    "accounts": 7,
+    "onboarded": 6,
+    "profiles": 7,
+    "member_sessions": 32,
+    "media": 23,
+    "markets": ["US"],
+    "capacity": 20
+  },
+  "free": {
+    "automatic": "1",
+    "manual": "1",
+    "shared": "true"
+  },
+  "bindingRoot": {
+    "localProfile": true,
+    "renderProfile": true,
+    "same": true
+  },
+  "backup": {
+    "sha": "cb9a148b75615f18e7bb0e58a6bbb63538a8c5013c15f6b1fc1c5653b6615585",
+    "bytes": 13282022,
+    "archiveEntries": 1024,
+    "encryptedRoundTrip": true,
+    "restored": true
+  },
+  "rehearsal": {
+    "migrations": [
+      "20261204000300_discovery_delivery_performance",
+      "20261204000400_discovery_operational_retention",
+      "20261204000500_credential_attempt_budgets"
+    ],
+    "protectedFingerprints": 43,
+    "locationResponsesPreserved": true,
+    "existingPoliciesPreserved": true,
+    "security": {
+      "rootDirect": false,
+      "staffClaim": false,
+      "memberClaim": true,
+      "attemptDirect": false,
+      "staffStaffCommand": true,
+      "memberStaffCommand": false,
+      "credentialForcedRls": true
+    },
+    "archiveNetworkIsolated": true
+  }
+}
