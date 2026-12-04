@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { fork } from 'node:child_process';
+import { execFileSync, fork } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { poolOptions } from '../../../database/dist/src/configuration.js';
 import {
@@ -45,8 +46,26 @@ export async function verifyRuntimeArchitecture({
   const url = (user) =>
     new URL(`postgresql://${user}:${password}@127.0.0.1:${port}/audit_schema`);
   const key = randomBytes(32).toString('hex');
+  const rotatedKey = randomBytes(32).toString('hex');
+  const bindingRoot = randomBytes(32).toString('hex');
+  const reviewedSql = execFileSync(
+    'git',
+    [
+      'show',
+      '8dd40ba5a2d644fec1de24c66f836f96591974eb:database/migrations/20261204000500_credential_attempt_budgets/migration.sql',
+    ],
+    { encoding: 'utf8' },
+  );
+  psql('CREATE DATABASE audit_reviewed59 TEMPLATE audit_schema;');
+  psql(
+    'SET ROLE ibeseech_migrator;\n' + reviewedSql,
+    'postgres',
+    'audit_reviewed59',
+  );
   const clients = new Set();
-  const open = async (mode) => {
+  const open = async (mode, active = key, root = bindingRoot) => {
+    const target = url('ibeseech_runtime');
+    if (mode === 'reviewed-digest') target.pathname = '/audit_reviewed59';
     const child = fork(
       resolve('apps/api/tests/fixtures/credential-budget-process.mjs'),
       [mode],
@@ -54,8 +73,9 @@ export async function verifyRuntimeArchitecture({
         stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
         env: {
           ...process.env,
-          IBESEECH_AUDIT_RUNTIME_URL: url('ibeseech_runtime').href,
-          IBESEECH_AUDIT_BLINDING_KEY: key,
+          IBESEECH_AUDIT_RUNTIME_URL: target.href,
+          IBESEECH_AUDIT_BLINDING_KEY: active,
+          IBESEECH_AUDIT_BINDING_ROOT: root,
         },
       },
     );
@@ -72,7 +92,7 @@ export async function verifyRuntimeArchitecture({
         child.send({ id: 1, operation, email });
         const [{ result, retry, providerCalls }] = await receive;
         if (result === 'RATE_LIMIT_EXCEEDED') assert(retry >= 1 && retry <= 60);
-        if (result === 'ok') assert.equal(providerCalls, 1);
+        assert.equal(providerCalls, result === 'ok' ? 1 : 0);
         return result;
       },
       async close() {
@@ -106,8 +126,30 @@ export async function verifyRuntimeArchitecture({
     assert.equal(evidence.reviewedAfterRestart, 'ok');
     await Promise.all([legacy2.close(), legacyRestart.close()]);
 
+    const priorKey = await open('reviewed-digest');
+    const differentKey = await open('reviewed-digest', rotatedKey);
+    for (let i = 0; i < 5; i++) assert.equal(await priorKey.call(), 'ok');
+    evidence.reviewedRotationExtraAttempt = await differentKey.call();
+    assert.equal(evidence.reviewedRotationExtraAttempt, 'ok');
+    await Promise.all([priorKey.close(), differentKey.close()]);
+    const reviewedDatabase = (statement) =>
+      psql(
+        'SET ROLE ibeseech_migrator;\n' + statement,
+        'postgres',
+        'audit_reviewed59',
+      );
+    reviewedDatabase(
+      `UPDATE ${counters} SET reset_at=clock_timestamp()-interval '10 minutes';`,
+    );
+    evidence.reviewedIdleExpired = Number(
+      reviewedDatabase(
+        `SELECT count(*) FROM ${counters} WHERE reset_at<=clock_timestamp();`,
+      ),
+    );
+    assert.equal(evidence.reviewedIdleExpired, 2);
+
     const first = await open('protected');
-    const second = await open('protected');
+    const second = await open('protected', rotatedKey);
     assert.equal(await first.call(), 'SERVICE_UNAVAILABLE');
     assert.throws(
       () => psql(bytes.toString(), 'postgres', 'audit_schema'),
@@ -131,6 +173,18 @@ export async function verifyRuntimeArchitecture({
     ]);
     await first.close();
     const restarted = await open('protected');
+    const wrongRoot = await open(
+      'protected',
+      rotatedKey,
+      randomBytes(32).toString('hex'),
+    );
+    assert.equal(await wrongRoot.call(), 'SERVICE_UNAVAILABLE');
+    await wrongRoot.close();
+    evidence.sessionKeyRotation = {
+      mixedKeysShareFinalAttempt: true,
+      oldSessionKeyAfterRollback: true,
+      differentBindingRootDenied: true,
+    };
     assert.equal(
       await restarted.call('password', 'MEMBER@EXAMPLE.INVALID'),
       'RATE_LIMIT_EXCEEDED',
@@ -150,10 +204,34 @@ export async function verifyRuntimeArchitecture({
   }
 
   const db = (sql) => psql(sql, 'postgres', 'audit_schema');
-  const protectedClaim = `SELECT ibeseech.auth_claim_credential_attempt('local','password',repeat('1',64));`;
+  const rootTable = 'ibeseech.auth_credential_attempt_roots';
+  const commitment = owner(
+    `SELECT commitment FROM ${rootTable} WHERE environment='local';`,
+  );
+  assert.match(commitment, /^[a-f0-9]{64}$/);
+  const argument = (env, digest, root = commitment) =>
+    `'${env}','password','${digest}','${root}'`;
+  const claim = (...args) =>
+    `SELECT ibeseech.auth_claim_credential_attempt(${argument(...args)});`;
+  const protectedClaim = claim('local', '1'.repeat(64));
+  assert.throws(
+    () =>
+      db(
+        `SET ROLE ibeseech_runtime; SELECT ibeseech.auth_claim_credential_attempt('local','password',repeat('1',64));`,
+      ),
+    /does not exist/,
+  );
   for (const role of ['ibeseech_runtime', 'ibeseech_staff_runtime']) {
+    for (const table of [counters, rootTable])
+      assert.throws(
+        () => db(`SET ROLE ${role}; SELECT * FROM ${table};`),
+        /permission denied/,
+      );
     assert.throws(
-      () => db(`SET ROLE ${role}; SELECT * FROM ${counters};`),
+      () =>
+        db(
+          `SET ROLE ${role}; SELECT ibeseech.auth_rebind_credential_attempt_root('local',NULL,NULL);`,
+        ),
       /permission denied/,
     );
   }
@@ -185,7 +263,7 @@ export async function verifyRuntimeArchitecture({
     assert.throws(
       () =>
         db(
-          `SET ROLE ibeseech_runtime; SELECT ibeseech.auth_claim_credential_attempt(${args});`,
+          `SET ROLE ibeseech_runtime; SELECT ibeseech.auth_claim_credential_attempt(${args},'${commitment}');`,
         ),
       /Invalid credential budget scope/,
     );
@@ -196,9 +274,7 @@ export async function verifyRuntimeArchitecture({
   assert.equal(db('SET ROLE ibeseech_runtime; ' + protectedClaim), '0');
   assert.equal(owner(expired), '24');
   assert.equal(
-    db(
-      "SET ROLE ibeseech_runtime; SELECT ibeseech.auth_claim_credential_attempt('development','password',repeat('1',64));",
-    ),
+    db('SET ROLE ibeseech_runtime; ' + claim('development', '1'.repeat(64))),
     '0',
   );
   evidence.protected = {
@@ -210,6 +286,175 @@ export async function verifyRuntimeArchitecture({
     boundedPrune: 16,
     isolation: true,
     restart: true,
+  };
+
+  const rebind = (expected, replacement) =>
+    `SELECT ibeseech.auth_rebind_credential_attempt_root('local','${expected}','${replacement}');`;
+  const replacement = '2'.repeat(64);
+  assert.equal(owner(rebind(commitment, replacement)), 'f');
+  owner(
+    `UPDATE ${counters} SET reset_at=clock_timestamp()-interval '1 second' WHERE environment='local';`,
+  );
+  assert.equal(owner(rebind('3'.repeat(64), replacement)), 'f');
+  assert.equal(owner(rebind(commitment, replacement)), 't');
+  assert.equal(db('SET ROLE ibeseech_runtime; ' + protectedClaim), '');
+  assert.equal(
+    db(
+      'SET ROLE ibeseech_runtime; ' +
+        claim('local', '1'.repeat(64), replacement),
+    ),
+    '0',
+  );
+  assert.equal(owner(rebind(replacement, commitment)), 'f');
+  evidence.bindingRootReplacement = {
+    activeWindowDenied: true,
+    staleCommitmentDenied: true,
+    acceptsReplacementAfterExpiry: true,
+    retiredRootDenied: true,
+    pendingClaimBlocksReplacement: true,
+  };
+
+  const sweep = () =>
+    JSON.parse(
+      db(`SET ROLE ibeseech_runtime;
+    SELECT row_to_json(s) FROM ibeseech.auth_credential_attempt_sweep() s;`),
+    );
+  assert.throws(
+    () =>
+      db(
+        'SET ROLE ibeseech_staff_runtime; SELECT * FROM ibeseech.auth_credential_attempt_sweep();',
+      ),
+    /permission denied/,
+  );
+  // Drain old seed rows, then introduce a known idle backlog alongside live windows.
+  sweep();
+  const seedExpired = (count, seed) =>
+    owner(`INSERT INTO ${counters}
+    SELECT 'local','password',lpad(n::text,64,'f'),clock_timestamp()-interval '10 minutes',1
+    FROM generate_series(${seed},${seed + count - 1})n;`);
+  seedExpired(300, 1000);
+  const idle = [sweep(), sweep(), sweep()];
+  assert.deepEqual(
+    idle.map((x) => x.deleted_rows),
+    [128, 128, 44],
+  );
+  assert.deepEqual(
+    idle.map((x) => x.batch_saturated),
+    [true, true, false],
+  );
+  assert(idle[0].oldest_eligible_age_seconds >= 600);
+  assert.equal(idle[2].oldest_eligible_age_seconds, null);
+  assert.equal(
+    owner(`SELECT count(*) FROM ${counters} WHERE reset_at>clock_timestamp();`),
+    '2',
+  );
+  const backlog = [];
+  for (let wave = 0; wave < 3; wave++) {
+    seedExpired(40, 2000 + 40 * wave);
+    for (let offset = 0; offset < 3; offset++) {
+      const digest = String(3010 + 3 * wave + offset).padStart(64, '0');
+      assert.equal(
+        db('SET ROLE ibeseech_runtime; ' + claim('local', digest, replacement)),
+        '0',
+      );
+    }
+    backlog.push(Number(owner(expired)));
+  }
+  assert.deepEqual(backlog, [0, 0, 0]);
+  const heldCounter = '4'.repeat(64);
+  owner(
+    `INSERT INTO ${counters} VALUES ('local','password','${heldCounter}',clock_timestamp()-interval '1 minute',5);`,
+  );
+  const connection = new pg.Client({
+    connectionString: url('ibeseech_runtime').href,
+  });
+  await connection.connect();
+  try {
+    await connection.query('BEGIN');
+    await connection.query(claim('local', heldCounter, replacement));
+    assert.equal(sweep().deleted_rows, 0);
+    assert.throws(
+      () =>
+        owner("SET lock_timeout='250ms'; " + rebind(replacement, commitment)),
+      /lock timeout/,
+    );
+    await connection.query('COMMIT');
+    assert.equal(
+      owner(
+        `SELECT attempts FROM ${counters} WHERE subject_digest='${heldCounter}';`,
+      ),
+      '1',
+    );
+    await connection.query('BEGIN');
+    await connection.query(
+      'SELECT * FROM ibeseech.auth_credential_attempt_sweep();',
+    );
+    assert.equal(sweep().outcome, 'busy');
+    await connection.query('ROLLBACK');
+    assert.equal(sweep().outcome, 'ok');
+  } finally {
+    await connection.end();
+  }
+  // Put the sweep first this time. The new claim must wait for its deletion
+  // and then create exactly one window once the old expiry is committed.
+  const sweptCounter = '5'.repeat(64);
+  owner(
+    `INSERT INTO ${counters} VALUES ('local','password','${sweptCounter}',clock_timestamp()-interval '1 minute',5);`,
+  );
+  const sweepFirst = new pg.Client({
+    connectionString: url('ibeseech_runtime').href,
+  });
+  const claimSecond = new pg.Client({
+    connectionString: url('ibeseech_runtime').href,
+  });
+  await Promise.all([sweepFirst.connect(), claimSecond.connect()]);
+  try {
+    await sweepFirst.query('BEGIN');
+    const removed = await sweepFirst.query(
+      'SELECT deleted_rows FROM ibeseech.auth_credential_attempt_sweep();',
+    );
+    assert.equal(removed.rows[0].deleted_rows, 1);
+    const pid = (await claimSecond.query('SELECT pg_backend_pid() AS pid'))
+      .rows[0].pid;
+    const pending = claimSecond.query(
+      claim('local', sweptCounter, replacement),
+    );
+    try {
+      let seesLock = false;
+      for (let n = 0; n < 15; n++) {
+        const { rows } = await sweepFirst.query(
+          "SELECT wait_event_type='Lock' AS waiting FROM pg_stat_activity WHERE pid=$1",
+          [pid],
+        );
+        if (rows[0].waiting) {
+          seesLock = true;
+          break;
+        }
+        await delay(15);
+      }
+      assert.equal(seesLock, true);
+      await sweepFirst.query('COMMIT');
+      assert.equal((await pending).rows[0].auth_claim_credential_attempt, 0);
+    } finally {
+      await sweepFirst.query('ROLLBACK');
+      await pending.catch(() => undefined);
+    }
+    assert.equal(
+      owner(
+        `SELECT attempts FROM ${counters} WHERE subject_digest='${sweptCounter}';`,
+      ),
+      '1',
+    );
+  } finally {
+    await Promise.all([sweepFirst.end(), claimSecond.end()]);
+  }
+  evidence.retention = {
+    idleBatchDeletes: idle.map((x) => x.deleted_rows),
+    sustainedTrafficBacklog: backlog,
+    protectedLiveWindows: 2,
+    concurrentResetSurvived: true,
+    sweepThenClaimSerialized: true,
+    redundantSweeperExcluded: true,
   };
 
   const staffKey = staffToken();

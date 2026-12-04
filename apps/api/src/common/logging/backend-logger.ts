@@ -5,9 +5,9 @@ import { healthPaths } from '../../health/health-paths.js';
 import { errors } from '../errors/error-contract.js';
 import { isRequestId } from '../request-correlation.js';
 import {
-  discoveryRetentionCategories,
+  operationalRetentionCategories,
   lifecycleEvents,
-  type DiscoveryRetentionCategory,
+  type OperationalRetentionCategory,
   severity,
   type DatabaseFailureCategory,
   type LifecycleEvent,
@@ -95,25 +95,23 @@ export class BackendLogger {
     this.write(level, event, module, failure);
   }
 
-  discoveryRetention(
-    event:
-      | 'discovery.retention.failed'
-      | 'discovery.retention.recovered'
-      | 'discovery.retention.backlog'
-      | 'discovery.retention.contended',
-    category: DiscoveryRetentionCategory,
+  operationalRetention(
+    event: 'failed' | 'recovered' | 'backlog' | 'contended',
+    category: OperationalRetentionCategory,
     details?: {
       ageSeconds?: number | null;
       saturated?: boolean;
       consecutiveBusySweeps?: number;
     },
   ): void {
-    if (!discoveryRetentionCategories.includes(category)) return;
-    const [level, module] = lifecycleEvents[event];
+    if (!operationalRetentionCategories.includes(category)) return;
+    const domain = category === 'credential_attempts' ? 'auth' : 'discovery';
+    const name = `${domain}.retention.${event}` as const;
+    const [level, module] = lifecycleEvents[name];
     const { ageSeconds, saturated, consecutiveBusySweeps } = details ?? {};
-    this.write(level, event, module, {
+    this.write(level, name, module, {
       category,
-      ...(event === 'discovery.retention.backlog' && {
+      ...(event === 'backlog' && {
         ...(typeof ageSeconds === 'number' &&
           Number.isSafeInteger(ageSeconds) &&
           ageSeconds >= 0 && {
@@ -121,7 +119,7 @@ export class BackendLogger {
           }),
         batchSaturated: saturated === true,
       }),
-      ...(event === 'discovery.retention.contended' &&
+      ...(event === 'contended' &&
         typeof consecutiveBusySweeps === 'number' &&
         Number.isSafeInteger(consecutiveBusySweeps) &&
         consecutiveBusySweeps > 0 && { consecutiveBusySweeps }),

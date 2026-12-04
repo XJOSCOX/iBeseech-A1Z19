@@ -316,6 +316,14 @@ async function checkNestDrain(t, timesOut) {
               },
             ];
           }
+          if (parts[0].includes('auth_credential_attempt_sweep'))
+            return [
+              {
+                outcome: 'ok',
+                oldest_eligible_age_seconds: null,
+                batch_saturated: false,
+              },
+            ];
           if (parts[0].includes('profile_media_storage_cleanup')) {
             if (args.length) acks++;
             return jobs();
@@ -418,7 +426,7 @@ async function checkNestDrain(t, timesOut) {
       discovery.reject(privateError);
       await closing;
       assert.equal(discoveryQueries, 1);
-      assert(events(logs).includes('discovery.retention.drain_timed_out'));
+      assert(events(logs).includes('operational.retention.drain_timed_out'));
       assert(lateStream.destroyed);
       assert.equal(writes, 0);
       assert.equal(acks, 0);

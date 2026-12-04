@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 import { BackendLogger } from '../dist/common/logging/backend-logger.js';
-import { discoveryRetentionCategories } from '../dist/common/logging/log-events.js';
-import { DiscoveryRetention } from '../dist/discovery/discovery-retention.js';
+import { operationalRetentionCategories } from '../dist/common/logging/log-events.js';
+import { OperationalRetention } from '../dist/common/operational-retention.js';
 
 const minute = 60_000;
 const healthy = {
@@ -29,9 +29,9 @@ test('Discovery sweeps are serial, isolate failures, and report bounded redacted
   const calls = [];
   const first = Promise.withResolvers();
   let tick = 1;
-  const worker = new DiscoveryRetention(
+  const worker = new OperationalRetention(
     () => ({
-      async $queryRaw(_sql, category) {
+      async $queryRaw(_sql, category = 'credential_attempts') {
         calls.push(category);
         if (category === 'query_budget') {
           if (tick === 1) return first.promise;
@@ -58,7 +58,7 @@ test('Discovery sweeps are serial, isolate failures, and report bounded redacted
   assert.deepEqual(calls, ['query_budget']);
   first.reject(privateError);
   await setImmediate();
-  assert.deepEqual(calls, discoveryRetentionCategories);
+  assert.deepEqual(calls, operationalRetentionCategories);
   for (tick = 2; tick <= 4; tick++) {
     t.mock.timers.tick(minute);
     await setImmediate();
@@ -75,7 +75,7 @@ test('Discovery sweeps are serial, isolate failures, and report bounded redacted
   assert.equal(records[1].oldestEligibleAgeSeconds, 61);
   assert.equal(records[1].batchSaturated, true);
   assert(!JSON.stringify(records).includes(privateError.message));
-  assert.equal(calls.length, 4 * discoveryRetentionCategories.length);
+  assert.equal(calls.length, 4 * operationalRetentionCategories.length);
 });
 
 test('Discovery shutdown fences later categories and owns late failures after the drain expires', async (t) => {
@@ -83,9 +83,9 @@ test('Discovery shutdown fences later categories and owns late failures after th
   const { records, logger } = diagnostics();
   const pending = Promise.withResolvers();
   const calls = [];
-  const worker = new DiscoveryRetention(
+  const worker = new OperationalRetention(
     () => ({
-      async $queryRaw(_sql, category) {
+      async $queryRaw(_sql, category = 'credential_attempts') {
         calls.push(category);
         return pending.promise;
       },
@@ -109,7 +109,7 @@ test('Discovery shutdown fences later categories and owns late failures after th
   assert.deepEqual(calls, ['query_budget']);
   assert.deepEqual(
     records.map(({ event }) => event),
-    ['discovery.retention.drain_timed_out'],
+    ['operational.retention.drain_timed_out'],
   );
 });
 
@@ -118,9 +118,9 @@ test('repeated busy sweeps remain visible with bounded redacted counts and reset
   const { records, logger } = diagnostics();
   let tick = 1;
   const calls = [];
-  const worker = new DiscoveryRetention(
+  const worker = new OperationalRetention(
     () => ({
-      async $queryRaw(_sql, category) {
+      async $queryRaw(_sql, category = 'credential_attempts') {
         calls.push(category);
         if (category === 'query_budget' && tick !== 9)
           return [{ outcome: 'busy', detail: privateError.message }];
@@ -147,5 +147,54 @@ test('repeated busy sweeps remain visible with bounded redacted counts and reset
     ]),
   );
   assert(!JSON.stringify(records).includes(privateError.message));
-  assert.equal(calls.length, 10 * discoveryRetentionCategories.length);
+  assert.equal(calls.length, 10 * operationalRetentionCategories.length);
+});
+
+test('idle credential maintenance is isolated and drains a pending sweep during shutdown', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+  const { records, logger } = diagnostics();
+  const late = Promise.withResolvers();
+  let attempt = 0;
+  const worker = new OperationalRetention(
+    () => ({
+      async $queryRaw(sql, category) {
+        if (category) return [healthy];
+        assert.match(sql[0], /auth_credential_attempt_sweep/);
+        if (++attempt === 1) throw privateError;
+        if (attempt === 2)
+          return [
+            {
+              ...healthy,
+              oldest_eligible_age_seconds: 15,
+              batch_saturated: true,
+            },
+          ];
+        return late.promise;
+      },
+    }),
+    logger,
+    100,
+  );
+  t.after(() => worker.beforeApplicationShutdown());
+  for (let i = 0; i < 3; i++) {
+    t.mock.timers.tick(minute);
+    await setImmediate();
+  }
+  const shutdown = worker.beforeApplicationShutdown();
+  t.mock.timers.tick(100);
+  await shutdown;
+  late.resolve([{ ...healthy, oldest_eligible_age_seconds: 60 }]);
+  await worker.waitForPendingMaintenance();
+  t.mock.timers.tick(minute);
+  assert.equal(attempt, 3);
+  assert.deepEqual(
+    records.map(({ event }) => event),
+    [
+      'auth.retention.failed',
+      'auth.retention.recovered',
+      'auth.retention.backlog',
+      'operational.retention.drain_timed_out',
+    ],
+  );
+  assert(!JSON.stringify(records).includes(privateError.message));
 });

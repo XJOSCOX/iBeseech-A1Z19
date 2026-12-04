@@ -17,9 +17,9 @@ import {
   type DatabaseConnector,
 } from './database/database.service.js';
 import {
-  DISCOVERY_RETENTION,
-  DiscoveryRetention,
-} from './discovery/discovery-retention.js';
+  OPERATIONAL_RETENTION,
+  OperationalRetention,
+} from './common/operational-retention.js';
 import { HealthModule } from './health/health.module.js';
 import { VERSION, VersionController, versionPayload } from './version.js';
 import {
@@ -171,10 +171,10 @@ export class AppModule {
             ),
         },
         {
-          provide: DISCOVERY_RETENTION,
+          provide: OPERATIONAL_RETENTION,
           inject: [DatabaseService],
           useFactory: (service: DatabaseService) =>
-            new DiscoveryRetention(
+            new OperationalRetention(
               () => service.client,
               logger,
               configuration.httpResources.HTTP_HANDLER_TIMEOUT_MS,

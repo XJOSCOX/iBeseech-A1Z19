@@ -235,7 +235,7 @@
     },
     {
       "path": "database/migrations/20261204000500_credential_attempt_budgets/migration.sql",
-      "sha256": "4f891335f87978874616ba3b24ec0f76287b3102fb6a20855e788f13de95f6e9"
+      "sha256": "39c2ec0abc695c5aca0760c55fa8b315f9e84ecae0e8aa8174ed6be00f68a9eb"
     }
   ]
 }

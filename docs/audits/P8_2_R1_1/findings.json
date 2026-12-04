@@ -182,7 +182,7 @@
       "rollout": "P25 or approved stabilization follow-up. No current infrastructure change.",
       "correctionStatus": {
         "group": "R1.3-D",
-        "localStatus": "Confirmed cross-process credential attempt bypass and added protected persistence with migration 59. Two backend processes and restart, separate DB roles and real pool saturation/recovery verified. The signed staff gateway overrides the shared pg default to four connections per gateway. Member Prisma uses two per process. P25 topology validation remains gated.",
+        "localStatus": "Confirmed cross-process credential attempt bypass and added protected persistence with migration 59. Two backend processes and restart, separate DB roles and real pool saturation/recovery verified. The targeted D092 follow-up reproduced an idle retention gap and split counters upon active session-key rotation. The corrected candidate uses bounded idle cleanup, stable domain-separated identity digests, and protected binding-root replacement. Final review pending. The signed staff gateway overrides the shared pg default to four connections per gateway. Member Prisma uses two per process. P25 topology validation remains gated.",
         "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
         "evidence": "../../Tasks/In Progress/P8.2-R1.3-D.md"
       }

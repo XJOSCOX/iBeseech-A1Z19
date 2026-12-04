@@ -1317,6 +1317,7 @@ test(
           AUTH_SUPABASE_ENVIRONMENT_CLAIM: 'ibeseech_environment',
           AUTH_SESSION_KEY_VERSION: 'runtime-fixture-v1',
           AUTH_SESSION_DIGEST_KEY: randomBytes(32).toString('base64url'),
+          AUTH_REGISTRATION_BINDING_KEY: randomBytes(32).toString('base64url'),
           AUTH_SESSION_CUSTODY_KEY: randomBytes(32).toString('base64url'),
         };
         const app = await createApiApplication(
@@ -1433,7 +1434,6 @@ test(
           ...input,
           LIMIT_USER: String(admittedBefore + 1),
           PUBLIC_REGISTRATION_ALLOWED: 'true',
-          AUTH_REGISTRATION_BINDING_KEY: randomBytes(32).toString('base64url'),
           SUPABASE_SECRET_KEY: 'sb_secret_fixture',
         };
         const registrationApp = await createApiApplication(

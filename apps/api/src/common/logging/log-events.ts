@@ -14,7 +14,11 @@ export const lifecycleEvents = {
   'discovery.retention.recovered': ['info', 'discovery'],
   'discovery.retention.contended': ['warn', 'discovery'],
   'discovery.retention.backlog': ['info', 'discovery'],
-  'discovery.retention.drain_timed_out': ['error', 'discovery'],
+  'auth.retention.failed': ['warn', 'auth'],
+  'auth.retention.recovered': ['info', 'auth'],
+  'auth.retention.contended': ['warn', 'auth'],
+  'auth.retention.backlog': ['info', 'auth'],
+  'operational.retention.drain_timed_out': ['error', 'database'],
   'media.processing.failed': ['warn', 'media'],
   'media.cleanup.failed': ['warn', 'media'],
   'media.cleanup.recovered': ['info', 'media'],
@@ -46,13 +50,14 @@ export type LogSeverity = Exclude<keyof typeof severity, 'silent'>;
 export type DatabaseFailureCategory =
   'configuration' | 'target' | 'connection' | 'identity' | 'timeout';
 
-export const discoveryRetentionCategories = [
+export const operationalRetentionCategories = [
   'query_budget',
   'exposure',
   'location_budget',
   'distance_disclosures',
   'page_snapshots',
   'media_leases',
+  'credential_attempts',
 ] as const;
-export type DiscoveryRetentionCategory =
-  (typeof discoveryRetentionCategories)[number];
+export type OperationalRetentionCategory =
+  (typeof operationalRetentionCategories)[number];

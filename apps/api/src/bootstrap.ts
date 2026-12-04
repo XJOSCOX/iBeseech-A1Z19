@@ -23,14 +23,14 @@ import {
   type DatabaseConnector,
 } from './database/database.service.js';
 import {
-  DISCOVERY_RETENTION,
-  type DiscoveryRetention,
-} from './discovery/discovery-retention.js';
+  OPERATIONAL_RETENTION,
+  type OperationalRetention,
+} from './common/operational-retention.js';
 import { PROFILE_MEDIA, type ProfileMedia } from './media/profile-media.js';
 
 export async function closeApiApplication(app: NestFastifyApplication) {
   const location = app.get<DeviceLocationRetention>(DEVICE_LOCATION_RETENTION);
-  const discovery = app.get<DiscoveryRetention>(DISCOVERY_RETENTION);
+  const retention = app.get<OperationalRetention>(OPERATIONAL_RETENTION);
   const media = app.get<ProfileMedia | null>(PROFILE_MEDIA);
   try {
     await app.close();
@@ -39,7 +39,7 @@ export async function closeApiApplication(app: NestFastifyApplication) {
     // could prevent the database module from disconnecting its pending query.
     await Promise.allSettled([
       location.waitForPendingMaintenance(),
-      discovery.waitForPendingMaintenance(),
+      retention.waitForPendingMaintenance(),
       media?.waitForPendingMaintenance(),
     ]);
   }

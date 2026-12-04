@@ -1,13 +1,13 @@
 import { httpResourceDefaults } from '@ibeseech/configuration/server';
 import type { DatabaseConnection } from '@ibeseech/database';
-import type { BackendLogger } from '../common/logging/backend-logger.js';
+import type { BackendLogger } from './logging/backend-logger.js';
 import {
-  discoveryRetentionCategories,
-  type DiscoveryRetentionCategory,
-} from '../common/logging/log-events.js';
-import { drainMaintenance } from '../common/maintenance-drain.js';
+  operationalRetentionCategories,
+  type OperationalRetentionCategory,
+} from './logging/log-events.js';
+import { drainMaintenance } from './maintenance-drain.js';
 
-export const DISCOVERY_RETENTION = Symbol('DISCOVERY_RETENTION');
+export const OPERATIONAL_RETENTION = Symbol('OPERATIONAL_RETENTION');
 
 interface SweepResult {
   outcome: 'ok' | 'busy';
@@ -15,10 +15,10 @@ interface SweepResult {
   batch_saturated: boolean | null;
 }
 
-export class DiscoveryRetention {
+export class OperationalRetention {
   private readonly timer: ReturnType<typeof setInterval>;
-  private readonly failed = new Set<DiscoveryRetentionCategory>();
-  private readonly contended = new Map<DiscoveryRetentionCategory, number>();
+  private readonly failed = new Set<OperationalRetentionCategory>();
+  private readonly contended = new Map<OperationalRetentionCategory, number>();
   private running?: Promise<void>;
   private shutdown?: Promise<void>;
   private drainTimedOut = false;
@@ -38,45 +38,42 @@ export class DiscoveryRetention {
   }
 
   private async sweep() {
-    for (const category of discoveryRetentionCategories) {
+    for (const category of operationalRetentionCategories) {
       if (this.shutdown) return;
       try {
-        const [row] = await this.client().$queryRaw<SweepResult[]>`
-          SELECT * FROM ibeseech.discovery_retention_sweep(${category}::text)
-        `;
+        const client = this.client();
+        const [row] =
+          category === 'credential_attempts'
+            ? await client.$queryRaw<
+                SweepResult[]
+              >`SELECT * FROM ibeseech.auth_credential_attempt_sweep()`
+            : await client.$queryRaw<SweepResult[]>`
+              SELECT * FROM ibeseech.discovery_retention_sweep(${category}::text)
+            `;
         if (this.drainTimedOut) return;
         if (row?.outcome === 'busy') {
           const consecutiveBusySweeps = (this.contended.get(category) ?? 0) + 1;
           this.contended.set(category, consecutiveBusySweeps);
           if (Number.isInteger(Math.log2(consecutiveBusySweeps))) {
-            this.logger?.discoveryRetention(
-              'discovery.retention.contended',
-              category,
-              { consecutiveBusySweeps },
-            );
+            this.logger?.operationalRetention('contended', category, {
+              consecutiveBusySweeps,
+            });
           }
           continue;
         }
         if (row?.outcome !== 'ok') throw new Error('Invalid retention outcome');
         this.contended.delete(category);
         if (this.failed.delete(category))
-          this.logger?.discoveryRetention(
-            'discovery.retention.recovered',
-            category,
-          );
+          this.logger?.operationalRetention('recovered', category);
         if (row.batch_saturated || row.oldest_eligible_age_seconds !== null)
-          this.logger?.discoveryRetention(
-            'discovery.retention.backlog',
-            category,
-            {
-              ageSeconds: row.oldest_eligible_age_seconds,
-              saturated: row.batch_saturated === true,
-            },
-          );
+          this.logger?.operationalRetention('backlog', category, {
+            ageSeconds: row.oldest_eligible_age_seconds,
+            saturated: row.batch_saturated === true,
+          });
       } catch {
         if (this.drainTimedOut || this.failed.has(category)) continue;
         this.failed.add(category);
-        this.logger?.discoveryRetention('discovery.retention.failed', category);
+        this.logger?.operationalRetention('failed', category);
       }
     }
   }
@@ -93,7 +90,7 @@ export class DiscoveryRetention {
   private async drain() {
     if (!(await drainMaintenance([this.running], this.drainMs))) {
       this.drainTimedOut = true;
-      this.logger?.lifecycle('discovery.retention.drain_timed_out');
+      this.logger?.lifecycle('operational.retention.drain_timed_out');
     }
   }
 }

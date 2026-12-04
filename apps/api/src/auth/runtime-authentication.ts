@@ -82,6 +82,7 @@ export function createRuntimeAuthentication(
     connection.status !== 'configured' ||
     token.status !== 'configured' ||
     ring.status !== 'configured' ||
+    ring.value.bindingKey === undefined ||
     (hosted &&
       ((!config.trustedProxyCidrs && !renderEdge && !sharedDevelopmentBudget) ||
         token.value.algorithms.length !== 1 ||
@@ -100,8 +101,7 @@ export function createRuntimeAuthentication(
     const registrationOptions =
       policy.registrationRequested &&
       policy.limit !== undefined &&
-      registration.status === 'configured' &&
-      ring.value.bindingKey !== undefined
+      registration.status === 'configured'
         ? {
             limit: policy.limit,
             secretKey: registration.value.secretKey,
@@ -153,7 +153,7 @@ export function createRuntimeAuthentication(
       credentialAttempts: new CredentialAttempts(
         database,
         policy.environment,
-        keyBytes(active.digestKey),
+        keyBytes(ring.value.bindingKey),
       ),
       onboarding: new OnboardingDrafts(database, config.locationCatalog),
       discovery: new DiscoveryService(database, keyBytes(active.digestKey)),

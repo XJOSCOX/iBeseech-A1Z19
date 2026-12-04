@@ -666,6 +666,7 @@ test('restricted hosted Development shares endpoint budgets without any client a
   for (const patch of [
     { AUTH_DEVELOPMENT_SHARED_RATE_LIMIT: 'false' },
     { AUTH_DEVELOPMENT_SHARED_RATE_LIMIT: 'yes' },
+    { AUTH_REGISTRATION_BINDING_KEY: undefined },
     { AUTH_TRUSTED_INGRESS: 'render-free-edge' },
     { AUTH_TRUSTED_PROXY_CIDRS: '192.0.2.5/32' },
     { RENDER_SERVICE_TYPE: 'worker' },
@@ -925,15 +926,16 @@ test('transport bounds failures and never retries uncertain writes', async () =>
 
 test('enabled HTTP authentication requires a protected credential claim before invoking a provider', async (t) => {
   const network = t.mock.method(globalThis, 'fetch', noNetwork);
-  let claims = 0;
+  const claims = [];
   let deny = true;
   const client = {
-    async $queryRaw(parts, environment, action, digest) {
+    async $queryRaw(parts, environment, action, digest, commitment) {
       assert.match(parts.join(''), /ibeseech[.]auth_claim_credential_attempt/);
       assert.equal(environment, 'local');
       assert.match(action, /^(register|password)$/);
       assert.match(digest, /^[a-f0-9]{64}$/);
-      claims++;
+      assert.match(commitment, /^[a-f0-9]{64}$/);
+      claims.push([action, digest, commitment]);
       if (!deny) throw new Error('synthetic private database failure');
       return [{ retry: 21 }];
     },
@@ -975,6 +977,36 @@ test('enabled HTTP authentication requires a protected credential claim before i
     assert.equal(result.json().code, 'RATE_LIMIT_EXCEEDED');
     assert.equal(result.headers['retry-after'], '21');
   }
+  const rotated = {
+    ...local,
+    AUTH_SESSION_KEY_VERSION: 'k3',
+    AUTH_SESSION_DIGEST_KEY: bytes(),
+    AUTH_SESSION_CUSTODY_KEY: bytes(),
+    AUTH_SESSION_PREVIOUS_KEYS: JSON.stringify([
+      {
+        version: local.AUTH_SESSION_KEY_VERSION,
+        digestKey: local.AUTH_SESSION_DIGEST_KEY,
+        custodyKey: local.AUTH_SESSION_CUSTODY_KEY,
+      },
+    ]),
+  };
+  const updated = await createApiApplication(
+    readApiConfiguration(rotated),
+    async () => ({ client, close: async () => {} }),
+    undefined,
+    undefined,
+    rotated,
+  );
+  t.after(() => updated.close());
+  const rotation = await updated.getHttpAdapter().getInstance().inject({
+    url: '/auth/password',
+    method: 'POST',
+    payload: credential,
+  });
+  assert.equal(rotation.statusCode, 429);
+  assert.deepEqual(claims[2], claims[0]);
+  assert.notEqual(claims[1][1], claims[0][1]);
+
   deny = false;
   const unavailable = await http.inject({
     url: '/auth/password',
@@ -983,6 +1015,6 @@ test('enabled HTTP authentication requires a protected credential claim before i
   });
   assert.equal(unavailable.statusCode, 503);
   assert.doesNotMatch(unavailable.body, /synthetic private/);
-  assert.equal(claims, 3);
+  assert.equal(claims.length, 4);
   assert.equal(network.mock.callCount(), 0);
 });

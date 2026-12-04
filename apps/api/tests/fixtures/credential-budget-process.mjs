@@ -1,14 +1,17 @@
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { URL } from 'node:url';
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { openDatabaseClient } from '@ibeseech/database';
 import { AuthController } from '../../dist/auth/auth-controller.js';
 import { AuthRequestLimits } from '../../dist/auth/auth-request-limits.js';
 import { CredentialAttempts } from '../../dist/auth/credential-attempts.js';
 
 const url = new URL(process.env.IBESEECH_AUDIT_RUNTIME_URL);
-if (url.hostname !== '127.0.0.1' || url.pathname !== '/audit_schema')
+if (
+  url.hostname !== '127.0.0.1' ||
+  !['/audit_schema', '/audit_reviewed59'].includes(url.pathname)
+)
   throw new Error('Expected a disposable local database.');
 const { client, close } = await openDatabaseClient({
   APP_NAME: 'iBeseech',
@@ -17,6 +20,30 @@ const { client, close } = await openDatabaseClient({
   DATABASE_URL: url.href,
 });
 const key = Buffer.from(process.env.IBESEECH_AUDIT_BLINDING_KEY, 'hex');
+const bindingRoot = Buffer.from(process.env.IBESEECH_AUDIT_BINDING_ROOT, 'hex');
+const mode = process.argv[2];
+const credentialAttempts =
+  mode === 'protected'
+    ? new CredentialAttempts(() => client, 'local', bindingRoot)
+    : mode === 'reviewed-digest'
+      ? {
+          async consume(operation, email) {
+            const digest = createHmac('sha256', key)
+              .update(
+                `ibeseech.auth-credential-attempt.v1\0local\0${operation}\0${email.toLowerCase()}`,
+              )
+              .digest('hex');
+            const [{ retry }] = await client.$queryRaw`
+            SELECT ibeseech.auth_claim_credential_attempt('local'::text, ${operation}::text, ${digest}::text) AS retry
+          `;
+            if (retry > 0)
+              throw Object.assign(new Error('Rate limited'), {
+                code: 'RATE_LIMIT_EXCEEDED',
+                details: { retryAfterSeconds: retry },
+              });
+          },
+        }
+      : undefined;
 let providerCalls = 0;
 const registration = {
   appliesTo: () => true,
@@ -33,9 +60,7 @@ const controller = new AuthController({
     limit: 20,
   },
   limits: new AuthRequestLimits(key),
-  ...(process.argv[2] === 'protected' && {
-    credentialAttempts: new CredentialAttempts(() => client, 'local', key),
-  }),
+  credentialAttempts,
   sessions: {
     async signIn() {
       providerCalls++;
@@ -52,9 +77,9 @@ process.on('message', async ({ id, operation, email }) => {
     process.disconnect();
     return;
   }
+  const prior = providerCalls;
   try {
     const password = 'Synthetic!123';
-    const prior = providerCalls;
     if (operation === 'password')
       await controller.password({ email, password }, request, reply);
     else
@@ -82,6 +107,7 @@ process.on('message', async ({ id, operation, email }) => {
       id,
       result: error.code,
       retry: error.details?.retryAfterSeconds,
+      providerCalls: providerCalls - prior,
     });
   }
 });
