@@ -1,21 +1,30 @@
 package com.ibeseech.app.feature.entry
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -155,8 +166,13 @@ internal fun LocationAccessGate(
     optionalPrecision: Boolean,
 ) {
     val explainsPrecision = optionalPrecision && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    var notice by rememberSaveable(explainsPrecision) { mutableStateOf<LocationNotice?>(null) }
+    var noticeRead by rememberSaveable(explainsPrecision) { mutableStateOf(false) }
+    val action = if (actions.settingsRequired) R.string.dating_location_open_settings else R.string.location_permission_enable
+
     EntryPanel(
         modifier = Modifier.testTag("discovery-location-access-required"),
+        header = { LocationPrivacyHelp { notice = LocationNotice.Help } },
         contentAlignment = Alignment.CenterVertically,
     ) { compact ->
         LocationGlyph(R.drawable.discovery_attribute_location, Modifier.align(Alignment.CenterHorizontally), large = true)
@@ -167,23 +183,106 @@ internal fun LocationAccessGate(
             textAlign = TextAlign.Center,
         )
         LocationPermissionInvitation()
-        Text(
-            stringResource(
-                if (explainsPrecision) R.string.location_permission_disclosure_precision else R.string.location_permission_disclosure,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
         PrimaryButton(
-            stringResource(
-                if (actions.settingsRequired) R.string.dating_location_open_settings else R.string.location_permission_enable,
-            ),
-            actions.requestFromAccessPage,
+            stringResource(action),
+            {
+                if (noticeRead) actions.requestFromAccessPage() else notice = LocationNotice.Permission
+            },
             Modifier.fillMaxWidth().testTag("discovery-location-enable"),
         )
     }
+
+    val currentNotice = notice
+    if (currentNotice != null) {
+        LocationPrivacyNotice(
+            explainsPrecision = explainsPrecision,
+            action = action,
+            notice = currentNotice,
+            onClose = { notice = null },
+            onConfirm = {
+                noticeRead = true
+                notice = null
+                if (currentNotice == LocationNotice.Permission) actions.requestFromAccessPage()
+            },
+        )
+    }
+}
+
+private enum class LocationNotice { Help, Permission }
+
+@Composable
+private fun LocationPrivacyHelp(onClick: () -> Unit) {
+    val description = stringResource(R.string.location_permission_explanation)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        IconButton(
+            onClick = onClick,
+            modifier =
+                Modifier
+                    .size(DesignTokens.touchTarget)
+                    .semantics { contentDescription = description }
+                    .testTag("location-privacy-help"),
+        ) {
+            Box(
+                Modifier
+                    .size(DesignTokens.iconSize + DesignTokens.compact)
+                    .border(DesignTokens.borderWidth, MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "?",
+                    modifier = Modifier.clearAndSetSemantics {},
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocationPrivacyNotice(
+    explainsPrecision: Boolean,
+    @StringRes action: Int,
+    notice: LocationNotice,
+    onClose: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        modifier = Modifier.testTag("location-privacy-notice"),
+        title = { Text(stringResource(R.string.location_permission_explanation)) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.gap),
+            ) {
+                Text(
+                    stringResource(
+                        if (explainsPrecision) {
+                            R.string.location_permission_disclosure_precision
+                        } else {
+                            R.string.location_permission_disclosure
+                        },
+                    ),
+                )
+                Text(
+                    stringResource(
+                        if (explainsPrecision) R.string.location_permission_precision_details else R.string.location_permission_details,
+                    ),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag("location-privacy-confirm")) {
+                Text(stringResource(if (notice == LocationNotice.Permission) action else R.string.discovery_done))
+            }
+        },
+        dismissButton = {
+            if (notice == LocationNotice.Permission) {
+                TextButton(onClick = onClose) { Text(stringResource(R.string.discovery_cancel)) }
+            }
+        },
+    )
 }
 
 @Composable
