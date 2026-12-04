@@ -185,6 +185,50 @@ class LocationManagementUiTest {
     }
 
     @Test
+    fun permanentMovePreviewsCityAndSavesTheConfirmedPrivateLabel() {
+        var stored =
+            saved.copy(
+                current = saved.current.copy(state = LocationQuality.Fresh, label = "Austin (US-TX)", ageSeconds = 0),
+                home = HomeLocation("US"),
+            )
+        val editor =
+            DatingPreferenceEditor {
+                DatingPreferences(0, radius, emptyMap(), JsonObject(emptyMap()), false, null, false, false)
+            }
+        val location =
+            LocationCoordinator(device, { command ->
+                if (command?.action == "relocateHome") {
+                    assertEquals(JsonPrimitive(3), command.value["currentRevision"])
+                    stored = stored.copy(home = HomeLocation("Austin (US-TX)"))
+                }
+                LocationResult("ok", stored, serverTime = instant)
+            }, clock = { 1_000 }, now = { instant })
+        compose.setContent {
+            FoundationLocale(AppLanguage.ENGLISH) {
+                IbeseechTheme {
+                    LaunchedEffect(location) { location.runForeground() }
+                    LocationManagementScreen(location, editor, {}, onRecheck = {})
+                }
+            }
+        }
+        compose.waitUntil(5_000) { location.quality == LocationQuality.Fresh && !location.busy }
+        compose.onNodeWithText("United States").performScrollTo().assertExists()
+        compose.onNodeWithText("Confirm a permanent move").performScrollTo().performClick()
+        compose.onNodeWithText("Set Austin, TX as the area where you normally live?").assertExists()
+        compose.runOnIdle {
+            stored = stored.copy(revisions = stored.revisions.copy(current = 3))
+            location.sync()
+        }
+        compose.waitUntil(5_000) { location.snapshot?.revisions?.current == 3L && !location.busy }
+        compose.onNodeWithTag("location-confirm-home-dialog").assertIsNotEnabled()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Confirm a permanent move").performScrollTo().performClick()
+        compose.onNodeWithTag("location-confirm-home-dialog").performClick()
+        compose.waitUntil(5_000) { location.snapshot?.home?.area == "Austin (US-TX)" }
+        compose.onNodeWithText("Austin, TX").performScrollTo().assertExists()
+    }
+
+    @Test
     fun discoveryShowsOnlyThePublishedDistanceBandBelowTheCity() {
         val distance = mutableStateOf<Int?>(15)
         compose.setContent {
@@ -197,7 +241,7 @@ class LocationManagementUiTest {
                 }
             }
         }
-        val city = compose.onNodeWithText("Austin, TX")
+        val city = compose.onNodeWithText("Austin")
         val band = compose.onNodeWithText("Within 15 miles")
         assertTrue(band.getUnclippedBoundsInRoot().top >= city.getUnclippedBoundsInRoot().bottom)
         compose.runOnIdle { distance.value = null }

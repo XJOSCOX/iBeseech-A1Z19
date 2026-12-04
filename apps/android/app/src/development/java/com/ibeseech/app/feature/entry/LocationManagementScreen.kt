@@ -413,7 +413,7 @@ internal fun LocationManagementScreen(
         }
     }
     confirmation?.let { pending ->
-        LocationHomeConfirmation(pending.choice, pending.area, { confirmation = null }) {
+        LocationHomeConfirmation(pending.choice, pending.area, pending.canConfirm(coordinator), { confirmation = null }) {
             confirmation = null
             coordinator.select(pending.choice, expected = pending.revisions)
         }
@@ -494,12 +494,20 @@ private class HomeConfirmation(
     val choice: LocationChoice,
     val area: String?,
     val revisions: LocationRevisions,
-)
+) {
+    fun canConfirm(coordinator: LocationCoordinator): Boolean {
+        if (coordinator.busy) return false
+        if (choice == LocationChoice.ClearHome) return true
+        val state = coordinator.snapshot ?: return false
+        return coordinator.quality == LocationQuality.Fresh && state.revisions == revisions && state.current.label == area
+    }
+}
 
 @Composable
 private fun LocationHomeConfirmation(
     action: LocationChoice,
     area: String?,
+    canConfirm: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -524,7 +532,11 @@ private fun LocationHomeConfirmation(
                 },
             )
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(label)) } },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = canConfirm, modifier = Modifier.testTag("location-confirm-home-dialog")) {
+                Text(stringResource(label))
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.discovery_cancel)) } },
     )
 }
@@ -539,7 +551,7 @@ internal fun LocationTripPrompt(coordinator: LocationCoordinator) {
     if (snapshot.dating.mode != DatingMode.Ask || trip.choice != null || dismissed || coordinator.quality != LocationQuality.Fresh) return
     val pending = relocate
     if (pending != null) {
-        LocationHomeConfirmation(pending.choice, pending.area, { relocate = null }) {
+        LocationHomeConfirmation(pending.choice, pending.area, pending.canConfirm(coordinator), { relocate = null }) {
             relocate = null
             coordinator.select(pending.choice, expected = pending.revisions)
         }

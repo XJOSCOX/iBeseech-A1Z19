@@ -875,6 +875,31 @@ export async function verifyLocationManagement({
     'Fixture One\nFixture One\nUS-TX\nUS-TX\nf|f',
   );
 
+  const confirmedLabelMigration = '20261204000200_confirmed_private_home_city';
+  assert.equal(names.indexOf(confirmedLabelMigration), 55);
+  for (const db of [clean, upgraded]) {
+    const homeState = () =>
+      owner(
+        `SELECT coalesce(jsonb_agg(to_jsonb(s)-'home_confirmed_city_label' ORDER BY profile_id),'[]')
+        FROM ibeseech.member_location_state s;`,
+        db,
+      );
+    const prior = [fingerprint(db), homeState()];
+    owner(migration(confirmedLabelMigration), db);
+    assert.deepEqual([fingerprint(db), homeState()], prior);
+    assert.equal(
+      owner(
+        `SELECT relrowsecurity AND relforcerowsecurity,
+        NOT has_column_privilege('ibeseech_runtime',oid,'home_confirmed_city_label','SELECT,INSERT,UPDATE'),
+        NOT has_column_privilege('ibeseech_staff_runtime',oid,'home_confirmed_city_label','SELECT,INSERT,UPDATE'),
+        NOT EXISTS (SELECT FROM ibeseech.member_location_state WHERE home_confirmed_city_label IS NOT NULL)
+        FROM pg_class WHERE oid='ibeseech.member_location_state'::regclass;`,
+        db,
+      ),
+      't|t|t|t',
+    );
+  }
+
   assert.equal(
     owner(
       'SELECT ibeseech.location_policy_valid(ibeseech.location_policy_default());',
@@ -1090,13 +1115,43 @@ export async function verifyLocationManagement({
   // The paid default admits consecutive successful writes. Existing Build 14
   // commands remain coarse even when a legacy proof contains fine fields.
   clearBudgets();
+  owner(`INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,label,center)
+    VALUES ('fixture1',100,'US-TX','Adjacent fixture city',extensions.st_geogfromtext('POINT(-97.77 30.27)'));`);
   const paidOp = randomUUID();
   const paid = challengeObservation(partner, paidOp, 'automatic', 'precise');
   assert.equal(paid.outcome, 'ok');
+  const paidFix = submitObservation(partner, paidOp, paid.challenge, precise);
+  assert.equal(paidFix.outcome, 'ok');
+  assert.equal(paidFix.location.observation.label, 'Fixture One');
+
+  const move = call(partner, 'relocateHome', {
+    choiceRevision: paidFix.location.revisions.choice,
+    currentRevision: paidFix.location.revisions.current,
+    tripRevision: paidFix.location.revisions.trip,
+  });
+  assert.equal(move.outcome, 'ok');
+  assert.equal(move.location.home.area, paidFix.location.observation.label);
   assert.equal(
-    submitObservation(partner, paidOp, paid.challenge, precise).outcome,
-    'ok',
+    call(partner, 'export').location.home.area,
+    move.location.home.area,
   );
+  assert.equal(
+    owner(`SELECT s.home_confirmed_city_label='Fixture One', s.home_city_id IS NULL,
+      extensions.st_equals(s.home_point::extensions.geometry,l.approximate_cell_point::extensions.geometry),
+      ibeseech.location_home_area_label(s.home_version,s.home_market,s.home_point,s.home_uncertainty_metres) IS NULL
+      FROM ibeseech.member_location_state s JOIN ibeseech.device_dating_location l USING (profile_id)
+      WHERE s.profile_id=${profile(partner)};`),
+    't|t|t|t',
+  );
+  const discoveryOrigin = `SELECT to_jsonb(o) FROM ibeseech.location_origin(${profile(partner)},'local',NULL) o;`;
+  const [originWithLabel, originWithoutLabel] = owner(`BEGIN;
+    UPDATE ibeseech.member_location_state SET dating_mode='home' WHERE profile_id=${profile(partner)};
+    ${discoveryOrigin}
+    UPDATE ibeseech.member_location_state SET home_confirmed_city_label=NULL WHERE profile_id=${profile(partner)};
+    ${discoveryOrigin}
+    ROLLBACK;`).split('\n');
+  assert.equal(JSON.parse(originWithLabel).kind, 'home');
+  assert.equal(originWithLabel, originWithoutLabel);
   const retainedPrecision = () =>
     owner(`SELECT precise_point IS NOT NULL
     FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)};`);
@@ -1122,6 +1177,25 @@ export async function verifyLocationManagement({
       SELECT NOT EXISTS(SELECT 1 FROM ibeseech.device_dating_location WHERE profile_id=${profile(partner)});
       ROLLBACK;`),
     'f\nt',
+  );
+
+  const downgraded = call(partner, 'downgrade');
+  assert.equal(downgraded.outcome, 'ok');
+  assert.equal(downgraded.location.home.area, move.location.home.area);
+  assert.equal(retainedPrecision(), 'f');
+  const clear = call(partner, 'clearHome', {
+    choiceRevision: downgraded.location.revisions.choice,
+    tripRevision: downgraded.location.revisions.trip,
+  });
+  assert.equal(clear.outcome, 'ok');
+  assert.equal(clear.location.home, null);
+  assert.equal(
+    owner(`SELECT home_confirmed_city_label IS NULL
+    FROM ibeseech.member_location_state WHERE profile_id=${profile(partner)};`),
+    't',
+  );
+  owner(
+    "DELETE FROM ibeseech.location_city_reference WHERE version='fixture1' AND geoname_id=100;",
   );
   const legacyOp = randomUUID();
   const old = makeChallenge(partner, legacyOp);
