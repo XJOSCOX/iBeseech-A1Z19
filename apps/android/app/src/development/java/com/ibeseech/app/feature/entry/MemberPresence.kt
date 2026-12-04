@@ -2,6 +2,7 @@ package com.ibeseech.app.feature.entry
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -26,7 +27,9 @@ internal data class PresenceSettings(
 internal fun ObserveMemberPresence(
     sessions: EntrySessions,
     sessionId: String,
+    onSessionRejected: () -> Unit,
 ) {
+    val sessionRejected = rememberUpdatedState(onSessionRejected)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle, sessions, sessionId) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -38,7 +41,11 @@ internal fun ObserveMemberPresence(
                             withContext(Dispatchers.IO) { sessions.updatePresence(sessionId, foreground = true) }
                                 .heartbeatSeconds
                                 .coerceIn(15, 120)
-                    } catch (_: AuthException) {
+                    } catch (failure: AuthException) {
+                        if (failure.reason == AuthFailure.SessionEnded || failure.reason == AuthFailure.Denied) {
+                            sessionRejected.value()
+                            break
+                        }
                         // Absence of a heartbeat lets the server expire the lease.
                     }
                     delay(heartbeatSeconds * 1_000L)

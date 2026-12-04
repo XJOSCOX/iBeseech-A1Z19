@@ -70,9 +70,11 @@ import com.ibeseech.app.feature.entry.legal.LegalViewer
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -92,7 +94,11 @@ internal fun LoginPreview(
     var availability by remember { mutableStateOf<Availability?>(null) }
     var availabilityFailure by remember { mutableStateOf<AuthFailure?>(null) }
     var restoring by remember { mutableStateOf(sessions != null) }
-    var restoreAttempt by remember { mutableIntStateOf(0) }
+    val sessionChecks = remember(sessions) { Channel<Unit>(Channel.CONFLATED) }
+    var sessionCheckedAt by remember(sessions) { mutableIntStateOf(0) }
+    var verifiedUntil by remember(sessions) { mutableStateOf<Instant?>(null) }
+    var authorizationVersion by remember(sessions) { mutableIntStateOf(0) }
+    var requiresAuthorizationCheck by remember(sessions) { mutableStateOf(false) }
     var restoreFailure by remember { mutableStateOf<AuthFailure?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     var email by remember { mutableStateOf("") }
@@ -122,16 +128,15 @@ internal fun LoginPreview(
     val scope = rememberCoroutineScope()
     val expectedSessionId = sessionId
     val dashboardReady = routing == AccountRouting.Dashboard || routing == AccountRouting.Member
-    if (dashboardReady && sessions != null && expectedSessionId != null) {
-        ObserveMemberPresence(sessions, expectedSessionId)
+    val onSessionRejected: () -> Unit = {
+        requiresAuthorizationCheck = true
+        authorizationVersion++
+        sessionChecks.trySend(Unit)
+    }
+    if (dashboardReady && sessions != null && expectedSessionId != null && !requiresAuthorizationCheck) {
+        ObserveMemberPresence(sessions, expectedSessionId, onSessionRejected)
     }
     var memberPage by remember(sessions, expectedSessionId) { mutableStateOf(MemberPage.Discover) }
-    val retainMemberNavigation =
-        dashboardReady &&
-            when (memberPage) {
-                MemberPage.Dashboard, MemberPage.Discover, MemberPage.Search, MemberPage.Events, MemberPage.Likes, MemberPage.Chat -> true
-                else -> false
-            }
     var legacyIdentityFilter by remember(accountId, expectedSessionId) { mutableStateOf(false) }
     val onboarding =
         remember(sessions, expectedSessionId) {
@@ -258,50 +263,81 @@ internal fun LoginPreview(
         sessionId = session.sessionId
         accountId = session.accountId
         routing = session.routing
+        verifiedUntil = Instant.parse(session.sessionExpiresAt)
+        requiresAuthorizationCheck = false
         step = LoginStep.Verified
     }
 
     ObserveSessionConnection(enabled = sessions != null) {
         if (!busy && !restoring && (step == LoginStep.Verified || restoreFailure?.canCheckAgain() == true)) {
-            restoring = true
-            restoreAttempt++
+            sessionChecks.trySend(Unit)
         }
     }
-    LaunchedEffect(sessions, restoreAttempt) {
+    LaunchedEffect(location?.issue) {
+        if (location?.issue == LocationIssue.SessionEnded && step == LoginStep.Verified) onSessionRejected()
+    }
+    LaunchedEffect(lifecycle, verifiedUntil) {
+        val deadline = verifiedUntil ?: return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            delay(
+                java.time.Duration
+                    .between(Instant.now(), deadline)
+                    .toMillis()
+                    .coerceAtLeast(0),
+            )
+            onSessionRejected()
+        }
+    }
+    LaunchedEffect(sessions) {
         if (sessions == null) return@LaunchedEffect
-        restoring = true
-        try {
-            val session =
-                try {
-                    sessions.restore()
-                } catch (failure: AuthException) {
-                    if (!failure.reason.recoverableSessionCheck) throw failure
-                    delay(2_000.milliseconds)
-                    sessions.restore()
+        sessionChecks.trySend(Unit)
+        for (request in sessionChecks) {
+            val checkedVersion = authorizationVersion
+            val previousSession = sessionId
+            val previousAccount = accountId
+            val hasVisibleSession = step == LoginStep.Verified && previousSession != null && restoreFailure == null
+            restoring = !hasVisibleSession
+            try {
+                val session =
+                    try {
+                        sessions.restore()
+                    } catch (failure: AuthException) {
+                        if (hasVisibleSession || !failure.reason.recoverableSessionCheck) throw failure
+                        delay(2_000.milliseconds)
+                        sessions.restore()
+                    }
+                if (sessionId != previousSession || accountId != previousAccount || checkedVersion != authorizationVersion) continue
+                restoreFailure = null
+                requiresAuthorizationCheck = false
+                if (session != null) {
+                    verified(session)
+                    sessionCheckedAt++
+                } else {
+                    routing = null
+                    verifiedUntil = null
+                    if (step == LoginStep.Verified) {
+                        sessionId = null
+                        accountId = null
+                        step = LoginStep.Methods
+                    }
                 }
-            routing = session?.routing
-            restoreFailure = null
-            if (session != null) {
-                if (session.sessionId == expectedSessionId && session.accountId == accountId && retainMemberNavigation) {
-                    discoverFeed.expireTraversal()
-                    searchFeed.expireTraversal()
+            } catch (failure: AuthException) {
+                if (sessionId != previousSession || accountId != previousAccount || checkedVersion != authorizationVersion) continue
+                val hasUsableSession = hasVisibleSession && !requiresAuthorizationCheck && verifiedUntil?.isAfter(Instant.now()) == true
+                if (!hasUsableSession || !failure.reason.recoverableSessionCheck) {
+                    routing = null
+                    requiresAuthorizationCheck = false
+                    restoreFailure = failure.reason
+                    if (failure.reason == AuthFailure.SessionEnded) {
+                        sessionId = null
+                        accountId = null
+                        verifiedUntil = null
+                        step = LoginStep.Methods
+                    }
                 }
-                verified(session)
-            } else if (step == LoginStep.Verified) {
-                sessionId = null
-                accountId = null
-                step = LoginStep.Methods
+            } finally {
+                restoring = false
             }
-        } catch (failure: AuthException) {
-            routing = null
-            restoreFailure = failure.reason
-            if (failure.reason == AuthFailure.SessionEnded) {
-                sessionId = null
-                accountId = null
-                step = LoginStep.Methods
-            }
-        } finally {
-            restoring = false
         }
     }
     LaunchedEffect(reload) {
@@ -409,6 +445,8 @@ internal fun LoginPreview(
             val confirmed = sessions?.signOut(all) == true
             sessionId = null
             accountId = null
+            verifiedUntil = null
+            requiresAuthorizationCheck = false
             routing = null
             logoutError = !confirmed
             restoreFailure = null
@@ -427,7 +465,7 @@ internal fun LoginPreview(
                     (dashboardReady && memberPage == MemberPage.Photos)
             )
     // Returning from the picker rechecks the session while the media screen holds its result.
-    if (restoring && !editingProfileMedia) {
+    if (requiresAuthorizationCheck || (restoring && !editingProfileMedia)) {
         EntryPanel(Modifier.testTag("entry-restoring"), showLoading = true) {}
         return
     }
@@ -436,8 +474,7 @@ internal fun LoginPreview(
         EntryPanel(Modifier.testTag("entry-session-unavailable")) {
             AuthFormHeading(R.string.auth_session_check, stringResource(interruptedCheck.message()))
             FoundationTextButton(stringResource(R.string.auth_retry), {
-                restoring = true
-                restoreAttempt++
+                sessionChecks.trySend(Unit)
             })
         }
         return
@@ -453,8 +490,8 @@ internal fun LoginPreview(
         return
     }
     val recheck: () -> Unit = {
-        restoring = true
-        restoreAttempt++
+        sessionChecks.trySend(Unit)
+        Unit
     }
     if (step == LoginStep.Verified && onboarding != null && (
             dashboardReady ||
@@ -502,6 +539,8 @@ internal fun LoginPreview(
                                         DiscoveryScreen(
                                             sessions = sessions,
                                             sessionId = expectedSessionId,
+                                            sessionCheckRevision = sessionCheckedAt,
+                                            onSessionRejected = onSessionRejected,
                                             searchMode = search,
                                             feed = if (search) searchFeed else discoverFeed,
                                             feedScope = discoveryScope,

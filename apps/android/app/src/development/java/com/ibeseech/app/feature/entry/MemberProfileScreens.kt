@@ -129,7 +129,7 @@ internal fun ProfileReviewScreen(
         }
     }
 
-    LaunchedEffect(location?.snapshot?.revisions?.choice, location?.snapshot?.revisions?.trip, location?.quality) {
+    LaunchedEffect(location?.snapshot?.revisions?.choice, location?.snapshot?.revisions?.trip, location?.usable) {
         if (!busy ||
             review == null
         ) {
@@ -143,7 +143,7 @@ internal fun ProfileReviewScreen(
         modifier = Modifier.testTag("member-profile-review"),
         header = { EntryBackToolbar(leave, "profile-review-back") },
         showBackdrop = false,
-        showLoading = busy,
+        showLoading = busy && review == null,
         footer =
             if (permissionMissing) {
                 {

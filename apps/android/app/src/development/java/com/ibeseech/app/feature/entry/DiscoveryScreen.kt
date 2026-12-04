@@ -267,6 +267,8 @@ internal fun DiscoveryScreen(
     sessions: EntrySessions,
     sessionId: String,
     searchMode: Boolean,
+    sessionCheckRevision: Int,
+    onSessionRejected: () -> Unit,
     feed: DiscoveryFeedState,
     feedScope: CoroutineScope,
     onboarding: OnboardingEditor,
@@ -324,52 +326,62 @@ internal fun DiscoveryScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val selectedId = selectedProfile?.id
     val maxActivityAge = 30.seconds.inWholeMilliseconds
-    val observedAt = selectedProfile?.activityObservedAt
+    var observedAt by remember(selectedProfile) { mutableStateOf(selectedProfile?.activityObservedAt) }
     var currentActivity by remember(selectedProfile) {
-        val fresh = observedAt != null && SystemClock.elapsedRealtime() - observedAt < maxActivityAge
+        val fresh = selectedProfile?.activityObservedAt?.let { SystemClock.elapsedRealtime() - it < maxActivityAge } == true
         mutableStateOf(selectedProfile?.activityStatus.takeIf { fresh })
     }
     var currentProjection by remember(selectedProfile) { mutableStateOf(selectedProfile) }
     LaunchedEffect(lifecycle, sessions, sessionId, selectedProfile, selectedSlot, identityOnly) {
         if (selectedId == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            try {
-                if (observedAt != null) {
-                    delay((maxActivityAge - (SystemClock.elapsedRealtime() - observedAt)).coerceAtLeast(0))
-                }
-                while (isActive) {
-                    currentActivity = null
-                    try {
-                        val response =
-                            withContext(Dispatchers.IO) {
-                                sessions.discoveryQuery(
-                                    sessionId,
-                                    DiscoveryQuery(verificationFilter(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
-                                )
-                            }
-                        val refreshed = response.items.singleOrNull()?.takeIf { it.id == selectedId }
-                        currentProjection = refreshed
-                        currentActivity = refreshed?.activityStatus
-                    } catch (failure: AuthException) {
-                        if (failure.reason in setOf(AuthFailure.Denied, AuthFailure.SessionEnded, AuthFailure.Conflict)) {
+            while (isActive) {
+                val dueIn = observedAt?.let { maxActivityAge - (SystemClock.elapsedRealtime() - it) } ?: 0
+                delay(dueIn.coerceAtLeast(0))
+                currentActivity = null
+                try {
+                    val response =
+                        withContext(Dispatchers.IO) {
+                            sessions.discoveryQuery(
+                                sessionId,
+                                DiscoveryQuery(verificationFilter(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
+                            )
+                        }
+                    val refreshed = response.items.singleOrNull()?.takeIf { it.id == selectedId }
+                    currentProjection = refreshed
+                    currentActivity = refreshed?.activityStatus
+                } catch (failure: AuthException) {
+                    when (failure.reason) {
+                        AuthFailure.Denied, AuthFailure.SessionEnded -> {
+                            currentProjection = null
+                            onSessionRejected()
+                        }
+
+                        AuthFailure.Conflict -> {
                             currentProjection = null
                         }
+
+                        else -> {
+                            Unit
+                        }
                     }
-                    if (currentProjection == null) {
-                        feed.portraitPhotos.clear()
-                        page = page?.let { it.copy(items = it.items.filterNot { profile -> profile.id == selectedId }) }
-                        cardIndex = cardIndex.coerceAtMost((page?.items?.lastIndex ?: 0).coerceAtLeast(0))
-                        if (detail?.id == selectedId) detail = null
-                        return@repeatOnLifecycle
-                    }
-                    delay(maxActivityAge)
                 }
-            } finally {
-                currentActivity = null
+                if (currentProjection == null) {
+                    feed.portraitPhotos.clear()
+                    page = page?.let { it.copy(items = it.items.filterNot { profile -> profile.id == selectedId }) }
+                    cardIndex = cardIndex.coerceAtMost((page?.items?.lastIndex ?: 0).coerceAtLeast(0))
+                    if (detail?.id == selectedId) detail = null
+                    return@repeatOnLifecycle
+                }
+                observedAt = SystemClock.elapsedRealtime()
             }
         }
     }
-    val shown = currentProjection?.copy(activityStatus = currentActivity)
+    val showDistance = location?.quality != LocationQuality.Saved
+    val shown =
+        currentProjection?.let {
+            it.copy(activityStatus = currentActivity, distanceWithinMiles = it.distanceWithinMiles.takeIf { showDistance })
+        }
 
     suspend fun refreshSaved() {
         try {
@@ -437,6 +449,7 @@ internal fun DiscoveryScreen(
             }
         } catch (error: AuthException) {
             failure = error.reason
+            if (error.reason == AuthFailure.Denied || error.reason == AuthFailure.SessionEnded) onSessionRejected()
             if (error.reason == AuthFailure.Conflict) {
                 capabilities = null
                 page = null
@@ -464,8 +477,7 @@ internal fun DiscoveryScreen(
             if (detail == null) load()
         } catch (error: AuthException) {
             failure = error.reason
-            page = null
-            feed.portraitPhotos.clear()
+            if (error.reason == AuthFailure.Denied || error.reason == AuthFailure.SessionEnded) onSessionRejected()
         } finally {
             openingDetail = false
         }
@@ -553,6 +565,11 @@ internal fun DiscoveryScreen(
     LaunchedEffect(feed, legacyIdentityFilter) {
         if (page == null && failure == null) feedScope.launch { load() }
     }
+    LaunchedEffect(sessionCheckRevision) {
+        if (page == null && failure in setOf(AuthFailure.Network, AuthFailure.Timeout, AuthFailure.Unavailable)) {
+            feedScope.launch { load() }
+        }
+    }
     LaunchedEffect(shown?.id, detail != null) {
         if (detail != null) {
             detailScroll.scrollTo(0)
@@ -571,17 +588,32 @@ internal fun DiscoveryScreen(
         }
         feed.verificationReadAt = SystemClock.elapsedRealtime()
         try {
-            val previous = capabilities?.resultsIdentityOnly
-            val previousLevel = capabilities?.verificationLevel
+            val previous = capabilities ?: return
             val refreshed = withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }
             capabilities = refreshed
             feed.verificationReadAt = SystemClock.elapsedRealtime()
-            if (previous != refreshed.resultsIdentityOnly || previousLevel != refreshed.verificationLevel) {
+            if (previous.resultsIdentityOnly != refreshed.resultsIdentityOnly ||
+                previous.verificationLevel != refreshed.verificationLevel ||
+                previous.policy.status != refreshed.policy.status || previous.revision != refreshed.revision ||
+                previous.locationReady != refreshed.locationReady || previous.tier != refreshed.tier
+            ) {
                 detail = null
-                load()
+                if (refreshed.locationReady && refreshed.policy.status == "enabled") {
+                    load()
+                } else {
+                    page = DiscoveryPage(refreshed.revision, emptyList(), null)
+                    cardIndex = 0
+                    feed.loadedAt = null
+                    feed.portraitPhotos.clear()
+                }
             }
-        } catch (_: AuthException) {
-            // Discovery delivery continues to enforce the saved privacy setting on the server.
+        } catch (failure: AuthException) {
+            if (failure.reason == AuthFailure.Denied || failure.reason == AuthFailure.SessionEnded) {
+                detail = null
+                page = null
+                feed.portraitPhotos.clear()
+                onSessionRejected()
+            }
         }
     }
 
@@ -681,7 +713,7 @@ internal fun DiscoveryScreen(
             }
         },
         scrollState = if (detail == null) feedScroll else detailScroll,
-        showLoading = busy,
+        showLoading = openingDetail || (feed.loading && page == null),
         overlay = {
             likeBurst?.let { burst ->
                 key(burst) {
@@ -782,7 +814,9 @@ internal fun DiscoveryScreen(
                     Column(Modifier.padding(DesignTokens.gap)) {
                         Text("${person.firstName}, ${person.age}", style = MaterialTheme.typography.titleLarge)
                         person.location?.let { Text(discoveryCityLabel(it)) }
-                        person.distanceWithinMiles?.let { Text(discoveryDistanceLabel(it, capabilities?.distanceUnit == "km")) }
+                        person.distanceWithinMiles?.takeIf { showDistance }?.let {
+                            Text(discoveryDistanceLabel(it, capabilities?.distanceUnit == "km"))
+                        }
                     }
                 }
             }

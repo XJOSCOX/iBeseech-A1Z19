@@ -280,7 +280,7 @@ internal class LocationCoordinator(
         private set
     var busy by mutableStateOf(false)
         private set
-    var permission by mutableStateOf(LocationPermission.None)
+    var permission by mutableStateOf(device.permission())
         private set
 
     private var foreground: Job? = null
@@ -316,7 +316,7 @@ internal class LocationCoordinator(
                 snapshot?.dating?.area,
                 snapshot?.dating?.savedRemoteSlot,
                 snapshot?.radius?.miles,
-                quality,
+                usable,
                 currentMovementVersion,
             )
 

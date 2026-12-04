@@ -91,6 +91,16 @@ class LocationCoordinatorTest {
     }
 
     @Test
+    fun devicePermissionIsKnownBeforeStartingTheForegroundCoordinator() {
+        for (initial in LocationPermission.entries) {
+            val device = Device().apply { allowed = initial }
+            val coordinator = LocationCoordinator(device, { error("No server request before foreground entry") })
+            assertEquals(initial, coordinator.permission)
+            assertFalse(coordinator.hasCheckedServer)
+        }
+    }
+
+    @Test
     fun coldForegroundCoalescesRequestsAndElapsedTimeNeverTriggersAcquisitionOnResume() =
         runBlocking {
             var elapsed = 100L

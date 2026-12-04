@@ -2,7 +2,11 @@ package com.ibeseech.app
 
 import android.Manifest
 import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Build
+import android.os.ParcelFileDescriptor
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
@@ -90,6 +94,7 @@ import com.ibeseech.app.feature.entry.DiscoveryQuery
 import com.ibeseech.app.feature.entry.DiscoverySettings
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.KeystoreSessionStorage
 import com.ibeseech.app.feature.entry.LegalRequirement
 import com.ibeseech.app.feature.entry.LegalRequirements
 import com.ibeseech.app.feature.entry.LocationCommand
@@ -130,6 +135,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -172,6 +178,7 @@ class EntryAuthUiTest {
         val presenceStops = AtomicInteger()
         val discoveryVideoRequests = AtomicInteger()
         val pauseForegroundCheck = AtomicBoolean(false)
+        val foregroundFailure = AtomicReference<AuthFailure?>(null)
         val allowForegroundCheck = CountDownLatch(1)
         val photosReady = AtomicBoolean(false)
         val reviewedLocationReady = AtomicBoolean(false)
@@ -424,6 +431,7 @@ class EntryAuthUiTest {
                 override fun restore(access: String): ActiveSession {
                     if (restoreCalls.incrementAndGet() == 3) check(allowRecheck.await(20, TimeUnit.SECONDS))
                     if (pauseForegroundCheck.compareAndSet(true, false)) check(allowForegroundCheck.await(20, TimeUnit.SECONDS))
+                    foregroundFailure.getAndSet(null)?.let { throw AuthException(it) }
                     return ActiveSession(
                         "active",
                         ownerId,
@@ -512,7 +520,7 @@ class EntryAuthUiTest {
                     "ok",
                     LocationSnapshot(
                         LocationPolicy(15, false, true, true),
-                        CurrentLocation(LocationQuality.Saved, city.label, 1, expires, "approximate"),
+                        CurrentLocation(LocationQuality.Fresh, city.label, 1, expires, "approximate"),
                         homeDeferred = true,
                         dating = DatingLocation(DatingMode.Ask, LocationKind.Current, city.label),
                         radius = LocationRadius(25, "mi", preferencesPolicy),
@@ -789,9 +797,8 @@ class EntryAuthUiTest {
         val portraitName = compose.onNodeWithText("Sam, 29")
         assertTrue(onlineBadge.fetchSemanticsNode().boundsInRoot.bottom <= portraitName.fetchSemanticsNode().boundsInRoot.top)
         compose.waitUntil(10_000) { presenceStarts.get() > 0 }
-        compose.onNodeWithContentDescription("Dating location").assertExists()
         compose.onNodeWithText("Pflugerville, TX").assertExists()
-        compose.onNodeWithContentDescription("Approximate distance").assertExists()
+        compose.onNodeWithText("Within 5 miles").assertExists()
         compose.onNodeWithText("Synthetic profile details").performScrollTo().assertExists()
         compose.onNodeWithText("Looking for").performScrollTo().assertExists()
         compose.onNodeWithText("Long-term relationship").assertExists()
@@ -847,8 +854,11 @@ class EntryAuthUiTest {
             compose.waitUntil(10_000) { presenceStops.get() > stopsBeforeBackground }
             assertEquals(startsBeforeBackground, presenceStarts.get())
             compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED }
-            compose.waitUntil(10_000) { restoreCalls.get() > checksBeforeBackground && compose.hasEntryNode("entry-restoring") }
-            compose.onNodeWithTag("discovery-cards").assertDoesNotExist()
+            compose.waitUntil(10_000) { restoreCalls.get() > checksBeforeBackground }
+            compose.onNodeWithTag("entry-restoring").assertDoesNotExist()
+            compose.onNodeWithTag("discovery-cards").assertExists()
+            compose.onNodeWithText("Sam, 29").assertExists()
+            assertEquals(1, discoveryFeedReads.get())
         } finally {
             allowForegroundCheck.countDown()
         }
@@ -1018,6 +1028,20 @@ class EntryAuthUiTest {
             compose.hasEntryNode("discovery-search") && discoveryFeedReads.get() >= 2
         }
         compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+        val searchRequests = discoveryFeedReads.get()
+        foregroundFailure.set(AuthFailure.Network)
+        repeat(2) {
+            val previousChecks = restoreCalls.get()
+            compose.runOnUiThread {
+                lifecycleOwner.lifecycle.currentState = Lifecycle.State.CREATED
+                lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
+            }
+            compose.waitUntil(10_000) { restoreCalls.get() > previousChecks }
+            compose.onNodeWithTag("entry-restoring").assertDoesNotExist()
+            compose.onNodeWithTag("discovery-search").assertExists()
+            compose.onNodeWithText("Sam, 29").assertExists()
+            assertEquals(searchRequests, discoveryFeedReads.get())
+        }
         candidateActivity.set("recently_active")
         compose.onNodeWithText("Sam, 29").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Recently active").fetchSemanticsNodes().isNotEmpty() }
@@ -1172,6 +1196,16 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
         compose.onNodeWithTag("member-profile-field-firstName").performScrollTo().performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("Updated fixture")
+        val checksWhileEditing = restoreCalls.get()
+        compose.runOnUiThread {
+            repeat(3) {
+                lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED
+                lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED
+            }
+        }
+        compose.waitUntil(10_000) { restoreCalls.get() > checksWhileEditing }
+        compose.onNodeWithTag("entry-restoring").assertDoesNotExist()
+        compose.onNodeWithText("Updated fixture").assertExists()
         tap("onboarding-next")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-profile-details-back") }
         compose.onNodeWithText("Updated fixture").assertExists()
@@ -1287,6 +1321,167 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-settings-filter-recentlyActive").performScrollTo().performClick()
         compose.onNodeWithText("Yes").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(JsonPrimitive(true), draft["recentlyActive"]) }
+    }
+
+    @Test
+    fun aRevokedSessionClosesTheWorkspaceOnWarmResume() = exerciseForegroundAuthorization()
+
+    @Test
+    fun aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("memberNetworkSwitch") == "true")
+        assumeTrue(Build.FINGERPRINT.contains("sdk_gphone"))
+        exerciseForegroundAuthorization(switchNetwork = true)
+    }
+
+    @Test
+    fun aVisibleSessionClosesAtItsLocalDeadline() = exerciseForegroundAuthorization(expiresWhileVisible = true)
+
+    private fun exerciseForegroundAuthorization(
+        switchNetwork: Boolean = false,
+        expiresWhileVisible: Boolean = false,
+    ) {
+        val instrument = InstrumentationRegistry.getInstrumentation()
+        val context = instrument.targetContext
+        InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
+            context.packageName,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        )
+        val owner =
+            object : LifecycleOwner {
+                override val lifecycle = LifecycleRegistry.createUnsafe(this)
+            }
+        val expires = Instant.now().plusSeconds(if (expiresWhileVisible) 10 else 1_200).toString()
+        val account = UUID.randomUUID().toString()
+        val credentials = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expires, expires)
+        val stored = AtomicReference<SessionCredentials?>(credentials)
+        val revoked = AtomicBoolean(false)
+        val checks = AtomicInteger()
+        val storage =
+            object : SessionStorage {
+                override fun read() = stored.get()
+
+                override fun replace(credentials: SessionCredentials) = stored.set(credentials)
+
+                override fun clear() = stored.set(null)
+            }
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override fun restore(access: String): ActiveSession {
+                    checks.incrementAndGet()
+                    if (revoked.get()) throw AuthException(AuthFailure.Denied)
+                    return ActiveSession("active", account, credentials.sessionId, expires, AccountRouting.Dashboard)
+                }
+
+                override suspend fun location(
+                    access: String,
+                    command: LocationCommand?,
+                ) = LocationResult("ok")
+
+                override fun updatePresence(
+                    access: String,
+                    foreground: Boolean,
+                ) = PresenceSettings(60)
+            }
+        val sessions = EntrySessions(api, storage)
+        compose.runOnUiThread { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        compose.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                IbeseechTheme {
+                    LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = api, sessions = sessions)
+                }
+            }
+        }
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-navigation") }
+        compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
+        compose.onNodeWithTag("member-tab-Events").performClick()
+        compose.onNodeWithTag("member-placeholder-Events").assertExists()
+        if (switchNetwork) {
+            val network = context.getSystemService(ConnectivityManager::class.java)
+            val initial = checkNotNull(network.activeNetwork)
+            val initialCapabilities = checkNotNull(network.getNetworkCapabilities(initial))
+            assertTrue(initialCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))
+            assertTrue(initialCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+
+            fun wifi(state: String) {
+                ParcelFileDescriptor
+                    .AutoCloseInputStream(
+                        instrument.uiAutomation.executeShellCommand("svc wifi " + state),
+                    ).use { it.readBytes() }
+            }
+
+            fun validated(transport: Int): Boolean =
+                network.getNetworkCapabilities(network.activeNetwork)?.let {
+                    it.hasTransport(transport) && it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                } == true
+
+            try {
+                val previous = checks.get()
+                wifi("disable")
+                compose.waitUntil(15_000) { validated(NetworkCapabilities.TRANSPORT_CELLULAR) && checks.get() > previous }
+                compose.onNodeWithTag("member-placeholder-Events").assertExists()
+
+                val afterHandoff = checks.get()
+                wifi("enable")
+                compose.waitUntil(30_000) { validated(NetworkCapabilities.TRANSPORT_WIFI) && checks.get() > afterHandoff }
+                compose.onNodeWithTag("entry-restoring").assertDoesNotExist()
+                compose.onNodeWithTag("member-placeholder-Events").assertExists()
+            } finally {
+                wifi("enable")
+            }
+        }
+        if (!expiresWhileVisible) {
+            compose.runOnUiThread {
+                owner.lifecycle.currentState = Lifecycle.State.CREATED
+                revoked.set(true)
+                owner.lifecycle.currentState = Lifecycle.State.RESUMED
+            }
+        }
+        compose.waitUntil(15_000) { compose.hasEntryNode("entry-login") }
+        compose.onNodeWithTag("member-navigation").assertDoesNotExist()
+        assertTrue(stored.get() == null)
+    }
+
+    @Test
+    fun aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant() {
+        val phase = InstrumentationRegistry.getArguments().getString("memberColdPass")
+        assumeTrue(phase == "seed" || phase == "restore")
+        val instrument = InstrumentationRegistry.getInstrumentation()
+        val context = instrument.targetContext
+        val storage = KeystoreSessionStorage(context, "member-lifecycle-fixture")
+        if (phase == "seed") {
+            val expires = Instant.now().plusSeconds(1_200).toString()
+            val credentials = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expires, expires)
+            storage.replace(credentials)
+            instrument.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
+            return
+        }
+        try {
+            val stored = checkNotNull(storage.read())
+            val account = UUID.randomUUID().toString()
+            val api =
+                object : EntryAuthApi by SyntheticEntryAuth {
+                    override fun restore(access: String): ActiveSession {
+                        assertEquals(stored.accessToken, access)
+                        return ActiveSession("active", account, stored.sessionId, stored.sessionExpiresAt, AccountRouting.Dashboard)
+                    }
+
+                    override suspend fun location(
+                        access: String,
+                        command: LocationCommand?,
+                    ) = LocationResult("ok")
+
+                    override fun updatePresence(
+                        access: String,
+                        foreground: Boolean,
+                    ) = PresenceSettings(60)
+                }
+            launch(api, sessions = EntrySessions(api, storage))
+            compose.waitUntil(10_000) { compose.hasEntryNode("member-navigation") }
+            compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
+            compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
+        } finally {
+            storage.clear()
+        }
     }
 
     @Test
