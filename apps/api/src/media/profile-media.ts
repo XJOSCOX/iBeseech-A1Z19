@@ -6,7 +6,7 @@ import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Transform } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
+import { finished, pipeline } from 'node:stream/promises';
 import type { DatabaseConnection } from '@ibeseech/database';
 import { onboardingError } from '../auth/onboarding-drafts.js';
 import { isRecord, uuidPattern } from '../auth/provider-contract.js';
@@ -134,7 +134,7 @@ export class ProfileMedia {
   private processing?: Promise<void>;
   private cleaning?: Promise<void>;
   private draining?: Promise<void>;
-  private disposed = false;
+  private disposal?: Promise<void>;
   private drainTimedOut = false;
   private cleanupFailed = false;
   private readonly stopping = new AbortController();
@@ -160,11 +160,17 @@ export class ProfileMedia {
     return (this.draining ??= this.drain());
   }
 
-  async onApplicationShutdown() {
+  onApplicationShutdown(): Promise<void> {
+    return (this.disposal ??= this.dispose());
+  }
+
+  private async dispose() {
     await this.beforeApplicationShutdown();
-    if (this.disposed) return;
-    this.disposed = true;
     this.storage.close?.();
+  }
+
+  async waitForPendingMaintenance(): Promise<void> {
+    await Promise.allSettled([this.cleaning, this.processing]);
   }
 
   private async drain() {
@@ -379,17 +385,27 @@ export class ProfileMedia {
         this.stopping.signal,
       ]);
       signal.throwIfAborted();
+      folder = await mkdtemp(join(tmpdir(), 'ibeseech-media-'));
+      signal.throwIfAborted();
       const source = await this.storage.fetchOriginal(
         mediaPath(owner.accountId, asset),
         asset.declared_bytes,
         signal,
       );
-      if (!source) {
+      if (signal.aborted) {
+        if (source) {
+          const settled = finished(source, { cleanup: true }).catch(
+            () => undefined,
+          );
+          source.destroy();
+          await settled;
+        }
         signal.throwIfAborted();
+      }
+      if (!source) {
         await this.command(owner, 'release', asset.id, { attemptId });
         return;
       }
-      folder = await mkdtemp(join(tmpdir(), 'ibeseech-media-'));
       const input = join(folder, 'source');
       const output = join(
         folder,
@@ -410,6 +426,7 @@ export class ProfileMedia {
       );
       if ((await stat(input)).size !== asset.declared_bytes)
         throw new InvalidMedia();
+      signal.throwIfAborted();
       const metadata = await processMedia(
         input,
         output,
@@ -418,6 +435,7 @@ export class ProfileMedia {
         policy,
         signal,
       );
+      signal.throwIfAborted();
       await this.storage.writeDerivative(
         mediaPath(owner.accountId, asset, attemptId),
         output,

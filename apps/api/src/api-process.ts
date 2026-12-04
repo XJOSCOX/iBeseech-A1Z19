@@ -2,7 +2,11 @@ import process from 'node:process';
 import { getCACertificates } from 'node:tls';
 import { openDevelopmentRuntime } from '@ibeseech/database';
 import type { EnvironmentInput } from '@ibeseech/configuration/server';
-import { ApiListenerError, startApi } from './bootstrap.js';
+import {
+  ApiListenerError,
+  closeApiApplication,
+  startApi,
+} from './bootstrap.js';
 import { BackendLogger } from './common/logging/backend-logger.js';
 import {
   readApiConfiguration,
@@ -66,8 +70,7 @@ export async function runApiProcess(
       logger.lifecycle('application.shutdown.deadline_exceeded');
       process.exit(1);
     }, adapter.connectionTimeoutMs);
-    void app
-      .close()
+    void closeApiApplication(app)
       .then(() => {
         clearTimeout(deadline);
         logger.lifecycle('application.shutdown.completed');

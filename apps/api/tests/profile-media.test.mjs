@@ -229,7 +229,7 @@ test('Discovery media returns a local path and only streams a reauthorized deriv
   ]);
 });
 
-test('Discovery content is private and terminates a disconnected download', async (t) => {
+test('Discovery media drains during Nest shutdown after client disconnect', async (t) => {
   const lease = '10c8ce7a-6631-4c05-a454-ec591e20c621';
   const subject = '0ecbd114-a9e8-453e-a23b-f70f4c208b94';
   const asset = {
@@ -250,11 +250,19 @@ test('Discovery content is private and terminates a disconnected download', asyn
   const otherToken = 'b'.repeat(80);
   const activeSession = { authorization: 'Bearer ' + token };
   const path = '/auth/discovery/content/' + lease;
-  const streamed = new PassThrough();
+  const destructionStarted = Promise.withResolvers();
+  const finishDestroy = Promise.withResolvers();
+  const streamed = new PassThrough({
+    destroy(error, done) {
+      destructionStarted.resolve();
+      void finishDestroy.promise.then(() => done(error));
+    },
+  });
   const reads = [];
   let expired = false;
   let slow = false;
   let abortSignal;
+  let storageClosed = false;
   const service = new ProfileMedia(
     () => ({
       async $queryRaw(parts, account, session, digest, env, leaseId) {
@@ -272,6 +280,9 @@ test('Discovery content is private and terminates a disconnected download', asyn
       },
     }),
     {
+      close() {
+        storageClosed = true;
+      },
       async readDerivative(_path, range, signal) {
         reads.push(range);
         if (slow) {
@@ -289,10 +300,10 @@ test('Discovery content is private and terminates a disconnected download', asyn
       },
     },
   );
-  t.after(() => service.onApplicationShutdown());
   const module = await Test.createTestingModule({
     controllers: [AuthController],
     providers: [
+      { provide: ProfileMedia, useValue: service },
       {
         provide: AUTHENTICATION,
         useValue: {
@@ -309,12 +320,17 @@ test('Discovery content is private and terminates a disconnected download', asyn
       },
     ],
   }).compile();
-  const app = module.createNestApplication(new FoundationAdapter(), {
+  const adapter = new FoundationAdapter();
+  const app = module.createNestApplication(adapter, {
     logger: false,
   });
   app.useGlobalFilters(new HttpErrorFilter());
   await app.init();
-  t.after(() => app.close());
+  let shutdown;
+  t.after(async () => {
+    finishDestroy.resolve();
+    await (shutdown ?? app.close());
+  });
   const http = app.getHttpAdapter().getInstance();
 
   const get = async (headers, status) => {
@@ -352,11 +368,25 @@ test('Discovery content is private and terminates a disconnected download', asyn
     headers: activeSession,
   });
   t.after(() => pending.destroy());
-  pending.on('response', (reply) =>
-    reply.once('data', () => pending.destroy()),
-  );
+  const response = once(pending, 'response', {
+    signal: globalThis.AbortSignal.timeout(5_000),
+  });
   pending.end();
+  const [reply] = await response;
+  reply.resume();
+  adapter.beginShutdown();
+  shutdown = app.close();
+  await new Promise((resolve) => globalThis.setImmediate(resolve));
+  assert.equal(storageClosed, false);
+  assert.equal(streamed.destroyed, false);
+  pending.destroy();
+  await destructionStarted.promise;
+  await new Promise((resolve) => globalThis.setImmediate(resolve));
+  assert.equal(storageClosed, false);
+  finishDestroy.resolve();
   await closed;
+  await shutdown;
+  assert.equal(storageClosed, true);
   assert.ok(abortSignal.aborted);
   assert.ok(streamed.destroyed);
 });

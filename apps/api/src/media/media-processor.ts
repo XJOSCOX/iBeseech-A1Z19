@@ -82,6 +82,7 @@ async function mediaCommand(
   parameters: string[],
   signal: AbortSignal,
 ) {
+  signal.throwIfAborted();
   try {
     return await runFile(executable, parameters, {
       signal,

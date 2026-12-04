@@ -9,6 +9,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import type { Readable } from 'node:stream';
+import { finished } from 'node:stream/promises';
 
 export interface SignedUpload {
   url: string;
@@ -152,6 +153,7 @@ export class S3MediaStorage implements MediaStorage {
         { abortSignal: signal },
       );
       if (ContentLength !== bytes) return null;
+      signal.throwIfAborted();
       const response = await this.s3.send(
         new GetObjectCommand({ Bucket: this.bucket, Key: path }),
         { abortSignal: signal },
@@ -175,17 +177,25 @@ export class S3MediaStorage implements MediaStorage {
     signal: AbortSignal,
   ) {
     const { size } = await stat(file);
-    await this.s3.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: path,
-        Body: createReadStream(file),
-        ContentType: mime,
-        ContentLength: size,
-        CacheControl: 'private, no-store',
-      }),
-      { abortSignal: signal },
-    );
+    signal.throwIfAborted();
+    const source = createReadStream(file);
+    const settled = finished(source, { cleanup: true }).catch(() => undefined);
+    try {
+      await this.s3.send(
+        new PutObjectCommand({
+          Bucket: this.bucket,
+          Key: path,
+          Body: source,
+          ContentType: mime,
+          ContentLength: size,
+          CacheControl: 'private, no-store',
+        }),
+        { abortSignal: signal },
+      );
+    } finally {
+      source.destroy();
+      await settled;
+    }
   }
 
   async delete(path: string, signal?: AbortSignal) {

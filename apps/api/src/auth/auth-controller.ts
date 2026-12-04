@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { EnvironmentInput } from '@ibeseech/configuration/server';
+import { finished } from 'node:stream/promises';
 import { setTimeout as wait } from 'node:timers/promises';
 import { ApplicationError } from '../common/errors/application-error.js';
 import {
@@ -622,20 +623,33 @@ export class AuthController {
         signal,
       );
     });
-    if (signal.aborted) {
-      body.stream.destroy();
-      return reply;
+    // Fastify owns response errors. The route also owns the source until its
+    // stream teardown completes, even if the client socket has already closed.
+    const settled = finished(body.stream, { cleanup: true }).catch(
+      () => undefined,
+    );
+    const destroyStream = () => body.stream.destroy();
+    try {
+      if (signal.aborted) destroyStream();
+      else {
+        signal.addEventListener('abort', destroyStream, { once: true });
+        if (body.contentRange)
+          reply.code(206).header('content-range', body.contentRange);
+        if (body.bytes !== undefined)
+          reply.header('content-length', body.bytes);
+        reply
+          .type(body.mime)
+          .header('accept-ranges', 'bytes')
+          .send(body.stream);
+      }
+    } catch (error) {
+      destroyStream();
+      throw error;
+    } finally {
+      await settled;
+      signal.removeEventListener('abort', destroyStream);
     }
-    signal.addEventListener('abort', () => body.stream.destroy(), {
-      once: true,
-    });
-    if (body.contentRange)
-      reply.code(206).header('content-range', body.contentRange);
-    if (body.bytes !== undefined) reply.header('content-length', body.bytes);
-    return reply
-      .type(body.mime)
-      .header('accept-ranges', 'bytes')
-      .send(body.stream);
+    return reply;
   }
 
   @Get('onboarding')

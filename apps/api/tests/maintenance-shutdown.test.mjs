@@ -2,11 +2,15 @@ import { FoundationAdapter } from '../dist/common/errors/foundation-adapter.js';
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { PassThrough } from 'node:stream';
 import {
   DeviceLocationRetention,
   DEVICE_LOCATION_RETENTION,
 } from '../dist/auth/onboarding-drafts.js';
-import { createApiApplication } from '../dist/bootstrap.js';
+import {
+  closeApiApplication,
+  createApiApplication,
+} from '../dist/bootstrap.js';
 import { BackendLogger } from '../dist/common/logging/backend-logger.js';
 import { readApiConfiguration } from '../dist/config/api-configuration.js';
 import { ProfileMedia, PROFILE_MEDIA } from '../dist/media/profile-media.js';
@@ -194,11 +198,11 @@ test('shutdown timeout fences an uncooperative media deletion and never acknowle
   assert(signal.aborted);
   assert.equal(closed, 0);
   t.mock.timers.tick(100);
-  await shutdown;
+  await turn();
   assert.equal(closed, 1);
   assert.deepEqual(events(logs), ['media.maintenance.drain_timed_out']);
   pending.resolve();
-  await turn();
+  await shutdown;
   assert.equal(acks, 0);
   t.mock.timers.tick(interval);
   await media.onApplicationShutdown();
@@ -233,9 +237,30 @@ test('location shutdown is bounded and does not schedule new SQL after a stalled
   assert.equal(calls, 1);
 });
 
-test('Nest rejects new requests and keeps dependencies open until cleanup and canceled processing drain', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval'] });
+for (const timesOut of [false, true]) {
+  const phase = timesOut ? 'after disposal begins' : 'before disposal';
+  test(`Nest settles maintenance ${phase}`, { timeout: 8_000 }, (t) =>
+    checkNestDrain(t, timesOut),
+  );
+}
+
+async function checkNestDrain(t, timesOut) {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   const order = [];
+  const { logger, logs } = logsFor();
+  const processingStarted = Promise.withResolvers();
+  const lateTeardownStarted = Promise.withResolvers();
+  const finishLateTeardown = Promise.withResolvers();
+  const lateStream = new PassThrough({
+    destroy(error, done) {
+      lateTeardownStarted.resolve();
+      void finishLateTeardown.promise.then(() => done(error));
+    },
+  });
+  let complete = false;
+  let writes = 0;
+  let acks = 0;
+  let releases = 0;
   const location = Promise.withResolvers();
   const deletion = Promise.withResolvers();
   const processing = Promise.withResolvers();
@@ -252,14 +277,25 @@ test('Nest rejects new requests and keeps dependencies open until cleanup and ca
     'fetchOriginal',
     async (_path, _bytes, signal) => {
       processingSignal = signal;
+      processingStarted.resolve();
       return processing.promise;
     },
   );
+  t.mock.method(S3MediaStorage.prototype, 'writeDerivative', async () => {
+    writes++;
+  });
   t.mock.method(S3MediaStorage.prototype, 'close', () => {
     order.push('storage-disposed');
   });
   const app = await createApiApplication(
-    configuration,
+    readApiConfiguration({
+      APP_NAME: 'iBeseech',
+      APP_ENV: 'local',
+      PORT: '3000',
+      LOG_LEVEL: 'info',
+      HTTP_RECEIPT_TIMEOUT_MS: '500',
+      HTTP_HANDLER_TIMEOUT_MS: '750',
+    }),
     async () => ({
       client: {
         async $executeRaw() {
@@ -268,7 +304,7 @@ test('Nest rejects new requests and keeps dependencies open until cleanup and ca
         },
         async $queryRaw(parts, ...args) {
           if (parts[0].includes('profile_media_storage_cleanup')) {
-            if (args.length) throw new Error('Late cleanup acknowledgement');
+            if (args.length) acks++;
             return jobs();
           }
           if (args[4] === 'claim')
@@ -288,6 +324,7 @@ test('Nest rejects new requests and keeps dependencies open until cleanup and ca
               },
             ];
           assert.equal(args[4], 'release');
+          releases++;
           await release.promise;
           order.push('processing-settled');
           return [{ result: { outcome: 'ok' } }];
@@ -297,7 +334,7 @@ test('Nest rejects new requests and keeps dependencies open until cleanup and ca
         order.push('database-disposed');
       },
     }),
-    undefined,
+    logger,
     undefined,
     {
       APP_NAME: 'iBeseech',
@@ -325,8 +362,11 @@ test('Nest rejects new requests and keeps dependencies open until cleanup and ca
     });
     t.mock.timers.tick(interval);
     await turn();
+    await processingStarted.promise;
     assert(deletionSignal && processingSignal);
-    closing = app.close();
+    closing = closeApiApplication(app).then(() => {
+      complete = true;
+    });
     await turn();
     assert(deletionSignal.aborted && processingSignal.aborted);
     assert.equal(
@@ -335,9 +375,40 @@ test('Nest rejects new requests and keeps dependencies open until cleanup and ca
       503,
     );
     await assert.rejects(
-      media.access(owner, { action: 'finalize', id: asset.id, parameters: {} }),
+      media.access(owner, {
+        action: 'finalize',
+        id: asset.id,
+        parameters: {},
+      }),
       { code: 'SERVICE_UNAVAILABLE' },
     );
+    if (timesOut) {
+      t.mock.timers.tick(750);
+      await turn();
+      assert.equal(complete, false);
+      assert.deepEqual(order.slice().sort(), [
+        'database-disposed',
+        'storage-disposed',
+      ]);
+      assert(events(logs).includes('location.cleanup.drain_timed_out'));
+      assert(events(logs).includes('media.maintenance.drain_timed_out'));
+      location.reject(privateError);
+      deletion.reject(privateError);
+      await turn();
+      assert.equal(complete, false);
+      processing.resolve(lateStream);
+      await lateTeardownStarted.promise;
+      assert.equal(complete, false);
+      finishLateTeardown.resolve();
+      await closing;
+      assert(lateStream.destroyed);
+      assert.equal(writes, 0);
+      assert.equal(acks, 0);
+      assert.equal(releases, 0);
+      assert(!events(logs).includes('location.cleanup.failed'));
+      assert(!logs.join('').includes(privateError.message));
+      return;
+    }
     deletion.resolve();
     processing.reject(privateError);
     location.resolve();
@@ -355,9 +426,11 @@ test('Nest rejects new requests and keeps dependencies open until cleanup and ca
     processing.resolve(null);
     location.resolve();
     release.resolve();
-    await (closing ?? app.close());
+    finishLateTeardown.resolve();
+    lateStream.destroy();
+    await (closing ?? closeApiApplication(app));
   }
-});
+}
 
 test('adapter drains an admitted handler even after its client disconnects', async () => {
   const adapter = new FoundationAdapter();

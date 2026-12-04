@@ -388,6 +388,7 @@ export class DeviceLocationRetention {
   private readonly timer: ReturnType<typeof setInterval>;
   private running?: Promise<void>;
   private shutdown?: Promise<void>;
+  private drainTimedOut = false;
   private failed = false;
 
   constructor(
@@ -416,7 +417,7 @@ export class DeviceLocationRetention {
   }
 
   private recordOutcome(failed: boolean) {
-    if (failed === this.failed) return;
+    if (this.drainTimedOut || failed === this.failed) return;
     this.failed = failed;
     this.logger?.lifecycle(
       failed ? 'location.cleanup.failed' : 'location.cleanup.recovered',
@@ -428,9 +429,15 @@ export class DeviceLocationRetention {
     return (this.shutdown ??= this.drain());
   }
 
+  async waitForPendingMaintenance(): Promise<void> {
+    await this.running;
+  }
+
   private async drain() {
-    if (!(await drainMaintenance([this.running], this.drainMs)))
+    if (!(await drainMaintenance([this.running], this.drainMs))) {
+      this.drainTimedOut = true;
       this.logger?.lifecycle('location.cleanup.drain_timed_out');
+    }
   }
 }
 

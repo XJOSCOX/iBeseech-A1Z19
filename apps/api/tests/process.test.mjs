@@ -235,8 +235,13 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   });
 }
 
-for (const closeBehavior of ['stall', 'reject']) {
-  test(`process bounds graceful shutdown when a dependency close must ${closeBehavior}`, async (t) => {
+for (const closeBehavior of [
+  'stall',
+  'reject',
+  'maintenance',
+  'maintenance-settles',
+]) {
+  test(`process bounds graceful shutdown with shutdown fixture ${closeBehavior}`, async (t) => {
     const reservation = await reserveLoopbackPort();
     const { port } = reservation.address();
     await release(reservation);
@@ -270,17 +275,26 @@ for (const closeBehavior of ['stall', 'reject']) {
     while (!stdout.some(({ event }) => event === 'http.listener.started'))
       await once(lines, 'line', { signal: ready });
     child.send('SIGTERM');
-    assert.deepEqual(await finished, [1, null]);
+    const settles = closeBehavior === 'maintenance-settles';
+    assert.deepEqual(await finished, [settles ? 0 : 1, null]);
     assert.equal(
       records(stderr).filter(
         ({ event }) => event === 'application.shutdown.deadline_exceeded',
       ).length,
-      1,
+      settles ? 0 : 1,
     );
-    assert(
-      !stdout.some(({ event }) => event === 'application.shutdown.completed'),
+    assert.equal(
+      stdout.filter(({ event }) => event === 'application.shutdown.completed')
+        .length,
+      settles ? 1 : 0,
     );
     assert.ok(!stderr.includes('private dependency error'));
+    if (closeBehavior.startsWith('maintenance')) {
+      assert(
+        stdout.some(({ event }) => event === 'database.cleanup.completed'),
+      );
+      assert.match(stderr, /"event":"location.cleanup.drain_timed_out"/);
+    }
     const samePort = await reserveLoopbackPort(port);
     await release(samePort);
   });

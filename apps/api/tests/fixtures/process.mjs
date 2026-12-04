@@ -1,5 +1,6 @@
 import process from 'node:process';
 import { setInterval } from 'node:timers';
+import { mock } from 'node:test';
 import {
   reportApiStartupFailure,
   runApiProcess,
@@ -7,6 +8,13 @@ import {
 import { openFixtureDatabase } from './database.mjs';
 
 const closeBehavior = process.env.IBESEECH_TEST_DATABASE_CLOSE_BEHAVIOR;
+const location = Promise.withResolvers();
+const holdsMaintenance = closeBehavior?.startsWith('maintenance');
+if (holdsMaintenance) {
+  mock.timers.enable({ apis: ['setInterval'] });
+  process.once('SIGTERM', () => mock.timers.tick(60_000));
+}
+
 const open = closeBehavior
   ? async () => ({
       ...(await openFixtureDatabase()),
@@ -15,7 +23,11 @@ const open = closeBehavior
           setInterval(() => undefined, 500);
           throw new Error('private dependency error');
         }
-        await new Promise(() => undefined);
+        if (closeBehavior === 'maintenance-settles') location.resolve();
+        if (!holdsMaintenance) await new Promise(() => undefined);
+      },
+      client: {
+        $executeRaw: () => location.promise,
       },
     })
   : openFixtureDatabase;

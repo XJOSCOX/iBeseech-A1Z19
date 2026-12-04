@@ -5,6 +5,10 @@ import {
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { IsolatedAuthenticationOptions } from './auth/auth-controller.js';
+import {
+  DEVICE_LOCATION_RETENTION,
+  type DeviceLocationRetention,
+} from './auth/onboarding-drafts.js';
 import { AppModule } from './app.module.js';
 import { FoundationAdapter } from './common/errors/foundation-adapter.js';
 import { HttpErrorFilter } from './common/errors/http-error-handler.js';
@@ -18,6 +22,22 @@ import {
   DatabaseService,
   type DatabaseConnector,
 } from './database/database.service.js';
+import { PROFILE_MEDIA, type ProfileMedia } from './media/profile-media.js';
+
+export async function closeApiApplication(app: NestFastifyApplication) {
+  const location = app.get<DeviceLocationRetention>(DEVICE_LOCATION_RETENTION);
+  const media = app.get<ProfileMedia | null>(PROFILE_MEDIA);
+  try {
+    await app.close();
+  } finally {
+    // Nest disposes modules sequentially. Waiting in a worker's final hook
+    // could prevent the database module from disconnecting its pending query.
+    await Promise.allSettled([
+      location.waitForPendingMaintenance(),
+      media?.waitForPendingMaintenance(),
+    ]);
+  }
+}
 
 export async function createApiApplication(
   configuration: ApiConfiguration,
@@ -101,7 +121,7 @@ export async function startApi(
     return app;
   } catch {
     logger?.lifecycle('http.listener.failed');
-    await app.close().catch(() => undefined);
+    await closeApiApplication(app).catch(() => undefined);
     throw new ApiListenerError();
   }
 }
