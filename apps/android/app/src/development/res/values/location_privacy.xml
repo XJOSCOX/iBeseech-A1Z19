@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="location_permission_disclosure">iBeseech sends your approximate device location to its servers while the app is open. It uses it to find eligible profiles in Discover, let you confirm Home, and detect travel. Other members do not receive your exact location.</string>
-  <string name="location_permission_heading">Turn on location to continue</string>
+  <string name="location_permission_disclosure">We send your approximate location to iBeseech while you use the app to show nearby profiles, confirm Home, and detect travel. Other members never see your exact location.</string>
+  <string name="location_permission_heading">Let’s start nearby</string>
   <string name="location_permission_later">Not now</string>
-  <string name="location_permission_enable">Allow location access</string>
+  <string name="location_permission_enable">Allow location</string>
   <string name="location_permission_explanation">How is my location used?</string>
   <string name="location_permission_details">Your approximate area helps iBeseech choose where to show you profiles. Confirming Home lets you keep dating there when you travel. Other members may see a broad area or distance range based on your privacy settings.</string>
   <string name="location_permission_show_details">Learn more</string>
   <string name="location_permission_hide_details">Hide details</string>
-  <string name="location_permission_disclosure_precision">iBeseech sends your device location to its servers while the app is open to find profiles in Discover, let you confirm Home, and detect travel. Approximate location is enough. You can choose Precise for better nearby results. Other members do not receive your exact location.</string>
+  <string name="location_permission_disclosure_precision">We send your location to iBeseech while you use the app to show nearby profiles, confirm Home, and detect travel. Approximate is enough. Other members never see your exact location.</string>
   <string name="location_permission_precision_details">Precise access can improve area and distance estimates in Discover. iBeseech reduces the precision before sending it. The finer location can be used for up to 24 hours while your session and permission remain valid. You can change access in Android Settings.</string>
   <string name="location_permission_use_precise">Use precise location</string>
   <string name="location_status_precise">Precise location</string>

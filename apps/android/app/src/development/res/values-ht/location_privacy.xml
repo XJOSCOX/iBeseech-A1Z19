@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="location_permission_disclosure">iBeseech voye pozisyon apwoksimatif aparèy ou bay sèvè li yo pandan aplikasyon an ouvri. Li sèvi avè l pou jwenn pwofil ki elijib nan Dekouvri, pèmèt ou konfime kote ou rete, epi detekte vwayaj. Lòt manm pa resevwa pozisyon egzak ou.</string>
-  <string name="location_permission_heading">Aktive lokalizasyon pou w kontinye</string>
+  <string name="location_permission_disclosure">Nou voye pozisyon apwoksimatif ou bay iBeseech pandan w ap itilize aplikasyon an pou montre w pwofil ki toupre w, konfime zòn lakay ou epi detekte vwayaj. Lòt manm pa janm wè pozisyon egzak ou.</string>
+  <string name="location_permission_heading">Ann kòmanse toupre w</string>
   <string name="location_permission_later">Pa kounye a</string>
-  <string name="location_permission_enable">Pèmèt aksè ak lokalizasyon</string>
+  <string name="location_permission_enable">Pèmèt lokalizasyon</string>
   <string name="location_permission_explanation">Kijan nou itilize kote mwen ye a?</string>
   <string name="location_permission_details">Zòn apwoksimatif ou ede iBeseech chwazi ki zòn pou montre w pwofil. Lè w konfime kote w abite, ou ka kontinye rankontre moun la lè w ap vwayaje. Selon paramèt vi prive w, lòt manm ka wè yon zòn jeneral oswa yon seri distans.</string>
   <string name="location_permission_show_details">Aprann plis</string>
   <string name="location_permission_hide_details">Kache detay yo</string>
-  <string name="location_permission_disclosure_precision">iBeseech voye kote aparèy ou ye bay sèvè li yo pandan aplikasyon an ouvè pou jwenn pwofil nan Dekouvri, pou w konfime kote w abite, epi pou detekte vwayaj. Kote apwoksimatif sifi. Ou ka chwazi kote presi pou jwenn pi bon rezilta toupre w. Lòt manm pa resevwa kote egzak ou.</string>
+  <string name="location_permission_disclosure_precision">Nou voye pozisyon ou bay iBeseech pandan w ap itilize aplikasyon an pou montre w pwofil ki toupre w, konfime zòn lakay ou epi detekte vwayaj. Yon pozisyon apwoksimatif sifi. Lòt manm pa janm wè pozisyon egzak ou.</string>
   <string name="location_permission_precision_details">Kote presi ka amelyore estimasyon zòn ak distans nan Dekouvri. iBeseech diminye presizyon an anvan li voye kote a. Li ka itilize kote ki pi presi a pandan jiska 24 èdtan toutotan sesyon w ak pèmisyon w toujou valab. Ou ka chanje aksè a nan paramèt Android yo.</string>
   <string name="location_permission_use_precise">Sèvi ak kote presi</string>
   <string name="location_status_precise">Kote presi</string>

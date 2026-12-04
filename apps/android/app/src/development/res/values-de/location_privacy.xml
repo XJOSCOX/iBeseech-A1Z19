@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="location_permission_disclosure">iBeseech sendet den ungefähren Gerätestandort an seine Server, solange die App geöffnet ist. So findet die App passende Profile in Entdecken, lässt dich deinen Wohnort bestätigen und erkennt Reisen. Andere Mitglieder erhalten deinen genauen Standort nicht.</string>
-  <string name="location_permission_heading">Aktiviere den Standortzugriff, um fortzufahren</string>
+  <string name="location_permission_disclosure">Während du die App nutzt, senden wir deinen ungefähren Standort an iBeseech, um Profile in deiner Nähe zu zeigen, deinen Wohnort zu bestätigen und Reisen zu erkennen. Andere Mitglieder sehen deinen genauen Standort nie.</string>
+  <string name="location_permission_heading">Beginnen wir in deiner Nähe</string>
   <string name="location_permission_later">Jetzt nicht</string>
-  <string name="location_permission_enable">Standortzugriff erlauben</string>
+  <string name="location_permission_enable">Standort erlauben</string>
   <string name="location_permission_explanation">Wie wird mein Standort verwendet?</string>
   <string name="location_permission_details">Dein ungefährer Standort hilft iBeseech, Profile aus der passenden Gegend anzuzeigen. Wenn du deinen Wohnort bestätigst, kannst du dort auch auf Reisen weiter Leute kennenlernen. Je nach deinen Datenschutzeinstellungen sehen andere Mitglieder eine ungefähre Gegend oder einen Entfernungsbereich.</string>
   <string name="location_permission_show_details">Mehr erfahren</string>
   <string name="location_permission_hide_details">Details ausblenden</string>
-  <string name="location_permission_disclosure_precision">iBeseech sendet deinen Standort bei geöffneter App an seine Server, um Profile in Entdecken zu finden, deinen Wohnort zu bestätigen und Reisen zu erkennen. Ein ungefährer Standort reicht aus. Für bessere Ergebnisse in der Nähe kannst du den genauen Standort wählen. Andere Mitglieder erhalten deinen exakten Standort nicht.</string>
+  <string name="location_permission_disclosure_precision">Während du die App nutzt, senden wir deinen Standort an iBeseech, um Profile in deiner Nähe zu zeigen, deinen Wohnort zu bestätigen und Reisen zu erkennen. Ein ungefährer Standort reicht. Andere Mitglieder sehen deinen genauen Standort nie.</string>
   <string name="location_permission_precision_details">Ein genauerer Standort kann Orts- und Entfernungsschätzungen in Entdecken verbessern. iBeseech reduziert die Genauigkeit vor der Übertragung. Der genauere Standort kann bis zu 24 Stunden lang genutzt werden, solange deine Sitzung und Berechtigung gültig sind. Den Zugriff kannst du in den Android-Einstellungen ändern.</string>
   <string name="location_permission_use_precise">Genauen Standort verwenden</string>
   <string name="location_status_precise">Genauer Standort</string>

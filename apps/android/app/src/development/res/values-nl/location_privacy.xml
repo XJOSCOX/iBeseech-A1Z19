@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="location_permission_disclosure">iBeseech stuurt je geschatte apparaatlocatie naar de eigen servers zolang de app open is. Daarmee vindt de app geschikte profielen in Ontdekken, kun je je thuislocatie bevestigen en kan de app reizen herkennen. Andere leden krijgen je exacte locatie niet.</string>
-  <string name="location_permission_heading">Schakel je locatie in om door te gaan</string>
+  <string name="location_permission_disclosure">We sturen je geschatte locatie naar iBeseech terwijl je de app gebruikt om profielen in de buurt te tonen, je woongebied te bevestigen en reizen te herkennen. Andere leden zien je exacte locatie nooit.</string>
+  <string name="location_permission_heading">Laten we dichtbij beginnen</string>
   <string name="location_permission_later">Niet nu</string>
-  <string name="location_permission_enable">Locatietoegang toestaan</string>
+  <string name="location_permission_enable">Locatie toestaan</string>
   <string name="location_permission_explanation">Hoe wordt mijn locatie gebruikt?</string>
   <string name="location_permission_details">Je locatie bij benadering helpt iBeseech te kiezen uit welke omgeving je profielen ziet. Als je je thuislocatie bevestigt, kun je daar ook mensen blijven ontmoeten als je op reis bent. Afhankelijk van je privacyinstellingen kunnen andere leden een ruime omgeving of een afstandsbereik zien.</string>
   <string name="location_permission_show_details">Meer informatie</string>
   <string name="location_permission_hide_details">Details verbergen</string>
-  <string name="location_permission_disclosure_precision">iBeseech stuurt je apparaatlocatie naar zijn servers terwijl de app open is om profielen te vinden in Ontdek, je thuislocatie te laten bevestigen en reizen te herkennen. Een locatie bij benadering is voldoende. Je kunt Nauwkeurig kiezen voor betere resultaten in de buurt. Andere leden ontvangen je exacte locatie niet.</string>
+  <string name="location_permission_disclosure_precision">We sturen je locatie naar iBeseech terwijl je de app gebruikt om profielen in de buurt te tonen, je woongebied te bevestigen en reizen te herkennen. Je geschatte locatie is voldoende. Andere leden zien je exacte locatie nooit.</string>
   <string name="location_permission_precision_details">Nauwkeurige toegang kan de geschatte omgeving en afstand in Ontdek verbeteren. iBeseech vermindert de nauwkeurigheid vóór verzending. De nauwkeurigere locatie kan tot 24 uur worden gebruikt zolang je sessie en toestemming geldig zijn. Je kunt de toegang aanpassen in de Android-instellingen.</string>
   <string name="location_permission_use_precise">Nauwkeurige locatie gebruiken</string>
   <string name="location_status_precise">Nauwkeurige locatie</string>
