@@ -46,6 +46,7 @@ internal class LocationPermissionActions(
     val openSettings: () -> Unit,
     val settingsRequired: Boolean,
     val accessRequestReady: Boolean,
+    val accessSettingsAvailable: Boolean,
 )
 
 @Composable
@@ -91,7 +92,7 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
         if (coordinator == null || activity == null || requesting || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         requesting = true
         requestedWithRationale = rationale()
-        record(LocationPermissionHistory.Requested)
+        if (history != LocationPermissionHistory.Denied) record(LocationPermissionHistory.Requested)
         launcher.launch(
             if (includePrecision && coordinator.supportsOptionalPrecision) {
                 arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
@@ -115,7 +116,8 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
         Unit
     }
     val unavailable = coordinator?.permission == LocationPermission.None
-    val action = locationPermissionAction(history, rationale(), unavailable && hasDatingLocationPermission(context))
+    val hasRationale = rationale()
+    val action = locationPermissionAction(history, hasRationale, unavailable && hasDatingLocationPermission(context))
     if (showDisclosure && coordinator != null) {
         LocationPermissionScreen(
             optionalPrecision = coordinator.supportsOptionalPrecision,
@@ -149,14 +151,12 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
             }
         },
         requestFromAccessPage = {
-            if (action == LocationPermissionAction.Settings) {
-                settings()
-            } else if (coordinator?.hasCheckedServer == true) {
+            if (coordinator?.hasCheckedServer == true) {
                 launch(includePrecision = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
             }
         },
         requestPreciseFromAccessPage =
-            if (action != LocationPermissionAction.Settings && coordinator?.supportsOptionalPrecision == true &&
+            if (coordinator?.supportsOptionalPrecision == true &&
                 coordinator.hasCheckedServer && Build.VERSION.SDK_INT < Build.VERSION_CODES.S
             ) {
                 { launch(includePrecision = true) }
@@ -173,6 +173,9 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
         },
         openSettings = settings,
         settingsRequired = action == LocationPermissionAction.Settings,
-        accessRequestReady = action == LocationPermissionAction.Settings || coordinator?.hasCheckedServer == true,
+        accessRequestReady = coordinator?.hasCheckedServer == true && !requesting,
+        accessSettingsAvailable =
+            action == LocationPermissionAction.Settings ||
+                (unavailable && history == LocationPermissionHistory.Requested && !hasRationale && !requesting),
     )
 }

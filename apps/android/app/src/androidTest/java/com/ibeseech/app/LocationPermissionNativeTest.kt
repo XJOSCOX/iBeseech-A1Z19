@@ -1,5 +1,6 @@
 package com.ibeseech.app
 
+import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
@@ -80,6 +81,14 @@ class LocationPermissionNativeTest {
         assertFalse(hasDatingLocationPermission(context))
         assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
         compose.onNodeWithTag("discovery-location-access-required").assertIsDisplayed()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            compose.onNodeWithText("Allow location").performScrollTo().performClick()
+            tapNative("permission_deny_button", "Don’t allow", "Don't allow")
+            compose.waitUntil(5_000) { findNative("permission_deny_button", "Don’t allow", "Don't allow") == null }
+            compose.onNodeWithTag("location-access-open-settings").assertExists()
+            compose.onNodeWithText("Allow location").assertExists()
+            assertFalse(hasDatingLocationPermission(context))
+        }
     }
 
     @Test
@@ -163,6 +172,16 @@ class LocationPermissionNativeTest {
 
     private fun verifyModernOnboarding(precise: Boolean) {
         assertFalse(hasDatingLocationPermission(context))
+        if (!precise) {
+            // Simulate the saved history from an older app that misclassified a cancellation.
+            assertTrue(
+                context
+                    .getSharedPreferences("foreground_location_permission", Context.MODE_PRIVATE)
+                    .edit()
+                    .putString("history", "Denied")
+                    .commit(),
+            )
+        }
         val submitted = ConcurrentLinkedQueue<LocationCommand>()
         val device =
             object : ForegroundLocationDevice {
@@ -204,6 +223,8 @@ class LocationPermissionNativeTest {
         assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
 
         if (!precise) {
+            compose.onNodeWithTag("location-access-open-settings").assertExists()
+            compose.onNodeWithText("Allow location").assertExists()
             compose.onNodeWithTag("location-privacy-help").performClick()
             compose
                 .onNodeWithText(

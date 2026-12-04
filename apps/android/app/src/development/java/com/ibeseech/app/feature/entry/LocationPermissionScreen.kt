@@ -168,7 +168,6 @@ internal fun LocationAccessGate(
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
     val disclosure =
         if (explainsPrecision) R.string.location_permission_disclosure_precision else R.string.location_permission_disclosure
-    val action = if (actions.settingsRequired) R.string.dating_location_open_settings else R.string.location_permission_enable
 
     EntryPanel(
         modifier = Modifier.testTag(if (onboarding) "onboarding-location-access-required" else "discovery-location-access-required"),
@@ -191,11 +190,18 @@ internal fun LocationAccessGate(
             textAlign = TextAlign.Center,
         )
         PrimaryButton(
-            stringResource(action),
+            stringResource(R.string.location_permission_enable),
             actions.requestFromAccessPage,
             Modifier.fillMaxWidth().testTag("discovery-location-enable"),
             enabled = actions.accessRequestReady,
         )
+        if (actions.accessSettingsAvailable) {
+            FoundationTextButton(
+                stringResource(R.string.dating_location_open_settings),
+                actions.openSettings,
+                Modifier.align(Alignment.CenterHorizontally).testTag("location-access-open-settings"),
+            )
+        }
         if (onboarding) {
             actions.requestPreciseFromAccessPage?.let { request ->
                 FoundationTextButton(
