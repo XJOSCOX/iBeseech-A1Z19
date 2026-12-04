@@ -85,6 +85,7 @@ internal fun DatingOriginLabel(
 internal fun OnboardingLocationStep(
     coordinator: LocationCoordinator,
     permissionActions: LocationPermissionActions,
+    replaceLocationRevision: Long? = null,
     onReady: () -> Unit,
 ) {
     if (coordinator.permission == LocationPermission.None) {
@@ -97,7 +98,12 @@ internal fun OnboardingLocationStep(
     }
 
     val waiting = coordinator.waitingForDatingLocation || coordinator.busy
-    val ready = coordinator.usable && !waiting
+    val currentRevision = coordinator.snapshot?.revisions?.current
+    val needsNewObservation = replaceLocationRevision != null && replaceLocationRevision == currentRevision
+    val ready = coordinator.usable && !waiting && !needsNewObservation
+    LaunchedEffect(replaceLocationRevision) {
+        if (needsNewObservation && !waiting && coordinator.manualRefreshEnabled) coordinator.refresh()
+    }
     LaunchedEffect(ready) {
         if (ready) onReady()
     }
@@ -194,7 +200,7 @@ internal fun LocationManagementScreen(
             },
     ) { compact ->
         Text(
-            stringResource(R.string.location_manage),
+            stringResource(if (onNext == null) R.string.location_manage else R.string.dating_location_title),
             Modifier.semantics { heading() },
             style = loginHeadingStyle(compact),
         )

@@ -124,6 +124,7 @@ import com.ibeseech.app.feature.entry.ProfileReview
 import com.ibeseech.app.feature.entry.RegistrationSubmission
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
+import com.ibeseech.app.feature.entry.hasDatingLocationPermission
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import com.ibeseech.app.feature.entry.profileMediaCache
@@ -182,7 +183,6 @@ class EntryAuthUiTest {
         val foregroundFailure = AtomicReference<AuthFailure?>(null)
         val allowForegroundCheck = CountDownLatch(1)
         val photosReady = AtomicBoolean(false)
-        val reviewedLocationReady = AtomicBoolean(false)
         val complete = AtomicBoolean(false)
         val token = "a".repeat(64)
         val ownerId = UUID.randomUUID().toString()
@@ -556,16 +556,15 @@ class EntryAuthUiTest {
                         assertEquals(token, reviewToken)
                         complete.set(true)
                     }
-                    val located = reviewedLocationReady.get()
                     return ProfileReview(
                         onboarding(access),
                         emptyList(),
                         2,
                         2,
-                        city.label.takeIf { located },
+                        city.label,
                         null,
-                        located,
-                        located,
+                        true,
+                        true,
                         complete.get(),
                         token,
                     )
@@ -752,11 +751,9 @@ class EntryAuthUiTest {
         compose.waitUntil(10_000) { sections.read(ownerId) == OnboardingSection.Review }
         compose.runOnIdle { launchNumber.intValue++ }
         tap("entry-continue-onboarding")
-        compose.waitUntil(10_000) { compose.hasEntryNode("member-fix-dating-location") }
-        compose.onNodeWithTag("member-complete-profile").assertDoesNotExist()
-        tap("member-fix-dating-location", scroll = true)
+        compose.waitUntil(10_000) { compose.hasEntryNode("member-edit-dating-location") }
+        tap("member-edit-dating-location", scroll = true)
         compose.onNodeWithTag("location-current-state").assertExists()
-        reviewedLocationReady.set(true)
         tap("dating-preferences-next")
         compose.waitUntil(10_000) { compose.hasEntryNode("member-complete-profile") }
         compose.onNodeWithText("Pflugerville").assertExists()
@@ -1669,7 +1666,10 @@ class EntryAuthUiTest {
                 OnboardingSection.Biography to "Biography",
                 OnboardingSection.Details to "Your profile details are complete",
                 OnboardingSection.Privacy to "Profile privacy",
-                OnboardingSection.Location to "Dating location",
+                OnboardingSection.Location to
+                    context.getString(
+                        if (hasDatingLocationPermission(context)) R.string.location_current else R.string.location_permission_enable,
+                    ),
             )
         for ((section, heading) in checkpoints) {
             compose.runOnIdle {

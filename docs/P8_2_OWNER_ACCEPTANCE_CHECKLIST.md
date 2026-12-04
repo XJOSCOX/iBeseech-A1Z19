@@ -16,6 +16,8 @@ Build and install `developmentDebug` in Android Studio from the P8.2 source cont
 
 ## Owner physical Android checks
 
+On a saved Photos or Review checkpoint, fully close the app, revoke its Android location access, and reopen onboarding. Expect location sharing before the saved step is shown. Grant access and verify that the app returns to the same step with saved photos and answers intact. If Review reports missing Current location, its action should open onboarding recovery.
+
 ### T001 and T006 — Natural onboarding, untouched radius and reciprocal delivery
 
 1. On C’s phone, complete the ordinary signup if needed. At the onboarding location step on a device without a grant, tap **Allow location** and dismiss the Android prompt once. Confirm the sharing page stays visible and offers no **Not now** action. Tap **Allow location** again and grant foreground access. Wait for the app to get usable location and move to **Photos** automatically. If the location fix fails, verify **Refresh location** stays available and Photos does not open.

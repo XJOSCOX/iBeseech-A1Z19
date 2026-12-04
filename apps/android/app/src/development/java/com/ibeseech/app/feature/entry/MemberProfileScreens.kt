@@ -99,6 +99,7 @@ internal fun ProfileReviewScreen(
     onBack: () -> Unit,
     onEditField: (OnboardingDraft, String) -> Unit,
     onLocation: () -> Unit,
+    onRecoverLocation: () -> Unit = onLocation,
     onCompleted: () -> Unit,
     onRecheck: () -> Unit,
     location: LocationCoordinator? = null,
@@ -149,7 +150,7 @@ internal fun ProfileReviewScreen(
                 {
                     PrimaryButton(
                         stringResource(R.string.location_permission_enable),
-                        onLocation,
+                        onRecoverLocation,
                         Modifier.fillMaxWidth(),
                         enabled = !busy,
                     )
@@ -229,7 +230,7 @@ internal fun ProfileReviewScreen(
                     } else {
                         stringResource(R.string.member_profile_missing_location)
                     },
-                    onLocation,
+                    if (city == null || permissionMissing) onRecoverLocation else onLocation,
                     Modifier.testTag(if (city == null) "member-fix-dating-location" else "member-edit-dating-location"),
                     enabled = !busy,
                     needsAttention = city == null,

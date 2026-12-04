@@ -42,7 +42,13 @@ import com.ibeseech.app.feature.entry.LocationResult
 import com.ibeseech.app.feature.entry.LocationRevisions
 import com.ibeseech.app.feature.entry.LocationSnapshot
 import com.ibeseech.app.feature.entry.LoginPreview
+import com.ibeseech.app.feature.entry.OnboardingDraft
+import com.ibeseech.app.feature.entry.OnboardingField
 import com.ibeseech.app.feature.entry.OnboardingLocationStep
+import com.ibeseech.app.feature.entry.OnboardingProgress
+import com.ibeseech.app.feature.entry.OnboardingSection
+import com.ibeseech.app.feature.entry.OnboardingSectionStore
+import com.ibeseech.app.feature.entry.ProfileReview
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
@@ -140,10 +146,72 @@ class LocationPermissionNativeTest {
         compose.waitUntil(5_000) { hasPreciseDatingLocationPermission(context) }
     }
 
-    private fun showRestoredMember(readLocation: suspend () -> LocationResult = { LocationResult("ok") }) {
+    @Test
+    fun savedPhotosWaitForLocationPermissionThenResumePhotos() =
+        verifyResumedOnboardingLocation(OnboardingSection.Photos, "profile-media-back")
+
+    @Test
+    fun savedReviewWaitsForLocationPermissionThenResumesReview() =
+        verifyResumedOnboardingLocation(OnboardingSection.Review, "member-profile-review")
+
+    private fun verifyResumedOnboardingLocation(
+        section: OnboardingSection,
+        restoredTag: String,
+    ) {
+        assertFalse(hasDatingLocationPermission(context))
+        val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
+        val snapshot =
+            LocationSnapshot(
+                LocationPolicy(15, true, true, true),
+                CurrentLocation(
+                    LocationQuality.Fresh,
+                    "Test area",
+                    ageSeconds = 0,
+                    expiresAt = Instant.now().plusSeconds(600).toString(),
+                    precision = "approximate",
+                ),
+                dating = DatingLocation(DatingMode.Ask, LocationKind.Current, "Test area"),
+                radius = LocationRadius(25, "mi", policy),
+                remoteSlots = 0,
+                revisions = LocationRevisions(1, 0, 0),
+            )
+        showRestoredMember(section) { LocationResult("ok", snapshot, observationProtocol = 3) }
+        val handoff = hasTestTag("entry-continue-onboarding")
+        compose.waitUntil(5_000) { compose.onAllNodes(handoff).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(handoff).performClick()
+        val allow = hasTestTag("discovery-location-enable") and isEnabled()
+        compose.waitUntil(5_000) { compose.onAllNodes(allow).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("onboarding-location-access-required").assertIsDisplayed()
+        compose.onNodeWithTag(restoredTag).assertDoesNotExist()
+        compose.onNodeWithTag("location-management").assertDoesNotExist()
+        compose.onNode(allow).performScrollTo().performClick()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) tapNative("precision_radio_coarse", "Approximate")
+        tapNative("permission_allow_foreground_only_button", "Allow only while using the app", "While using the app")
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(restoredTag)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("onboarding-location-access-required").assertDoesNotExist()
+        compose.onNodeWithTag("location-management").assertDoesNotExist()
+        if (section == OnboardingSection.Review) {
+            val recover = hasTestTag("member-fix-dating-location")
+            compose.waitUntil(5_000) { compose.onAllNodes(recover).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(recover).performScrollTo().performClick()
+            compose.onNodeWithTag("onboarding-location-acquisition").assertIsDisplayed()
+            compose.onNodeWithTag("location-management").assertDoesNotExist()
+        }
+    }
+
+    private fun showRestoredMember(
+        savedSection: OnboardingSection? = null,
+        readLocation: suspend () -> LocationResult = { LocationResult("ok") },
+    ) {
         val expires = Instant.now().plusSeconds(1_200).toString()
         val credentials = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expires, expires)
         val member = UUID.randomUUID().toString()
+        val sections =
+            savedSection?.let { section ->
+                OnboardingSectionStore(context.getSharedPreferences("test-onboarding-$member", Context.MODE_PRIVATE)).also {
+                    it.save(member, section)
+                }
+            }
         val storage =
             object : SessionStorage {
                 override fun read() = credentials
@@ -155,7 +223,27 @@ class LocationPermissionNativeTest {
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
                 override fun restore(access: String) =
-                    ActiveSession("active", member, credentials.sessionId, expires, AccountRouting.Dashboard)
+                    ActiveSession(
+                        "active",
+                        member,
+                        credentials.sessionId,
+                        expires,
+                        if (savedSection == null) AccountRouting.Dashboard else AccountRouting.Onboarding,
+                    )
+
+                override fun onboarding(access: String) =
+                    OnboardingDraft(
+                        1,
+                        1,
+                        listOf(OnboardingField("firstName", 80, true)),
+                        mapOf("firstName" to "Fixture name"),
+                        OnboardingProgress(1, 1, null, false),
+                    )
+
+                override fun profileReview(
+                    access: String,
+                    reviewToken: String?,
+                ) = ProfileReview(onboarding(access), emptyList(), 2, 2, null, null, false, false, false, "a".repeat(64))
 
                 override suspend fun location(
                     access: String,
@@ -165,7 +253,14 @@ class LocationPermissionNativeTest {
         val sessions = EntrySessions(api, storage)
         compose.setContent {
             IbeseechTheme {
-                LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = api, sessions = sessions)
+                LoginPreview(
+                    documentsAvailable = true,
+                    onPolicy = {},
+                    onOpenPreview = {},
+                    api = api,
+                    sessions = sessions,
+                    onboardingSections = sections,
+                )
             }
         }
     }

@@ -202,6 +202,7 @@ internal fun LoginPreview(
         }
     var showProfileMedia by remember(profileMedia) { mutableStateOf(false) }
     var showProfileReview by remember(onboarding) { mutableStateOf(false) }
+    var reviewLocationRevision by remember(onboarding) { mutableStateOf<Long?>(null) }
 
     val nextPreferences =
         onboarding?.draft != null && (onboarding.field == null || isOnboardingBiographyField(onboarding.field?.key)) &&
@@ -505,6 +506,16 @@ internal fun LoginPreview(
         sessionChecks.trySend(Unit)
         Unit
     }
+    if (step == LoginStep.Verified && location != null &&
+        (activeSection == OnboardingSection.Photos || activeSection == OnboardingSection.Review) &&
+        (!location.usable || location.waitingForDatingLocation || reviewLocationRevision != null)
+    ) {
+        OnboardingLocationStep(location, locationPermissions, replaceLocationRevision = reviewLocationRevision) {
+            reviewLocationRevision = null
+            if (activeSection == OnboardingSection.Review) memberPage = MemberPage.Dashboard
+        }
+        return
+    }
     if (step == LoginStep.Verified && onboarding != null && (
             dashboardReady ||
                 (
@@ -654,6 +665,9 @@ internal fun LoginPreview(
                     if (onboarding.field?.key == field) memberPage = MemberPage.ReviewField
                 },
                 onLocation = { memberPage = MemberPage.Location },
+                onRecoverLocation = {
+                    reviewLocationRevision = location?.snapshot?.revisions?.current ?: -1L
+                },
                 location = location,
                 onCompleted = {
                     showProfileReview = false
