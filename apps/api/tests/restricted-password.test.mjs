@@ -1226,6 +1226,7 @@ test(
     await t.test(
       'shared-budget hosted Development enforces admission and durable sessions with mocked Supabase',
       async (scope) => {
+        await fixture.applyCredentialLimits();
         const subject = randomUUID();
         const providerSession = randomUUID();
         const newSubject = randomUUID();

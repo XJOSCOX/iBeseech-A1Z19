@@ -38,6 +38,7 @@ import {
 } from './member-session-service.js';
 import { isRecord, uuidPattern } from './provider-contract.js';
 import { parseLocationCommand } from './location-command.js';
+import type { CredentialAttempts } from './credential-attempts.js';
 import {
   type AuthClientResolver,
   type AuthRequestLimits,
@@ -63,6 +64,7 @@ export interface AuthenticationOptions {
   readonly clientAddress?: AuthClientResolver;
   readonly sharedDevelopmentBudget?: true;
   readonly limits?: AuthRequestLimits;
+  readonly credentialAttempts?: CredentialAttempts;
   readonly onboarding?: OnboardingDrafts;
   readonly profileMedia?: ProfileMedia;
   readonly discovery?: DiscoveryService;
@@ -357,6 +359,7 @@ export class AuthController {
         'identity',
         input.email.toLowerCase(),
       );
+      await this.options.credentialAttempts?.consume('register', input.email);
       const start = performance.now();
       const { completion } = await service.start(input);
       // A committed reservation is the receipt boundary. Provider timing
@@ -375,7 +378,7 @@ export class AuthController {
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    return this.execute('password', request, reply, () => {
+    return this.execute('password', request, reply, async () => {
       const fields = exactBody(body, ['email', 'password']);
       const email = authEmail(fields.email);
       const password = fields.password;
@@ -387,6 +390,7 @@ export class AuthController {
       )
         throw new ApplicationError('AUTHENTICATION_REQUIRED');
       this.options.limits?.consume('password', 'identity', email.toLowerCase());
+      await this.options.credentialAttempts?.consume('password', email);
       return this.sessions().signIn(email, password);
     });
   }

@@ -148,7 +148,13 @@
         "Documentation link and authority checks",
         "do not edit runtime configuration"
       ],
-      "rollout": "Documentation only."
+      "rollout": "Documentation only.",
+      "correctionStatus": {
+        "group": "R1.3-D",
+        "localStatus": "Reconciled master, configuration, Founder and development documents with D293 and D326. Original historical decisions and Production gates are retained.",
+        "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
+        "evidence": "../../Tasks/In Progress/P8.2-R1.3-D.md"
+      }
     },
     {
       "id": "R11-006",
@@ -173,7 +179,13 @@
         "deadline hierarchy and queue saturation",
         "reservation and audit invariants"
       ],
-      "rollout": "P25 or approved stabilization follow-up. No current infrastructure change."
+      "rollout": "P25 or approved stabilization follow-up. No current infrastructure change.",
+      "correctionStatus": {
+        "group": "R1.3-D",
+        "localStatus": "Confirmed cross-process credential attempt bypass and added protected persistence with migration 59. Two backend processes and restart, separate DB roles and real pool saturation/recovery verified. The signed staff gateway overrides the shared pg default to four connections per gateway. Member Prisma uses two per process. P25 topology validation remains gated.",
+        "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
+        "evidence": "../../Tasks/In Progress/P8.2-R1.3-D.md"
+      }
     },
     {
       "id": "R11-007",
@@ -198,7 +210,13 @@
         "fresh and migrated installations",
         "application rollback without precision leak"
       ],
-      "rollout": "No deletion of historical migrations. Compatibility retirement requires separate approval."
+      "rollout": "No deletion of historical migrations. Compatibility retirement requires separate approval.",
+      "correctionStatus": {
+        "group": "R1.3-D",
+        "localStatus": "Reviewed effective SQL, authoritative policy, live compatibility paths and service outlines. Staff pool close now shares one shutdown result. No supported client path or historical migration removed.",
+        "hostedStatus": "Build 16 and all 56 applied migrations remain in place",
+        "evidence": "../../Tasks/In Progress/P8.2-R1.3-D.md"
+      }
     },
     {
       "id": "R11-008",

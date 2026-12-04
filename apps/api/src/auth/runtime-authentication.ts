@@ -15,6 +15,7 @@ import {
   AuthRequestLimits,
   authClientResolver,
 } from './auth-request-limits.js';
+import { CredentialAttempts } from './credential-attempts.js';
 import { HttpSupabaseTransport } from './http-supabase-transport.js';
 import { MemberSessionService } from './member-session-service.js';
 import { PostgresSessionStore } from './postgres-session-store.js';
@@ -149,6 +150,11 @@ export function createRuntimeAuthentication(
     return {
       policy,
       limits,
+      credentialAttempts: new CredentialAttempts(
+        database,
+        policy.environment,
+        keyBytes(active.digestKey),
+      ),
       onboarding: new OnboardingDrafts(database, config.locationCatalog),
       discovery: new DiscoveryService(database, keyBytes(active.digestKey)),
       ...(sharedDevelopmentBudget

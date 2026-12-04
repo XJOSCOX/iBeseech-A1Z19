@@ -1,6 +1,6 @@
 # Founder Center Specification
 
-D098 adds the authorized operational registration capacity section under P5. The environment maximum is read-only. The two-account Development restriction and D087/AUD-001 gates remain enforced. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
+D098 adds the authorized operational registration capacity section under P5. The environment maximum is read-only. D293 and D326 authorize ordinary hosted Development admission at a ceiling of 20. D087/AUD-001 remain in force. [Registration capacity specification](REGISTRATION_CAPACITY_SPECIFICATION.md).
 
 D041 approves the module inventory and governance of configurable rules. D025 and D035–D042 set authority boundaries. See the [permission catalog](PERMISSION_CATALOG.md) and [staff security](STAFF_SECURITY_SPECIFICATION.md).
 
@@ -149,7 +149,7 @@ Development defaults:
 - Phone sign-in disabled.
 - Email confirmation enabled.
 - Phone confirmation disabled or deferred for authorized test accounts.
-- Public registration disabled.
+- Public Production registration disabled. Hosted Development registration is authorized under D293 and D326.
 - Authorized test accounts enabled.
 - Staff MFA mandatory.
 

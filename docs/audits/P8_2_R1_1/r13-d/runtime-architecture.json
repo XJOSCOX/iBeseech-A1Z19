@@ -1,0 +1,59 @@
+{
+  "reviewed": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "reviewedRegistration": [
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "reviewedAfterRestart": "ok",
+  "password": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+  ],
+  "passwordFinalPair": [
+    "RATE_LIMIT_EXCEEDED",
+    "ok"
+  ],
+  "registrationFinalPair": [
+    "RATE_LIMIT_EXCEEDED",
+    "ok"
+  ],
+  "protected": {
+    "forcedRls": true,
+    "memberDirectDenied": true,
+    "staffDenied": true,
+    "rollback": true,
+    "expiryReset": true,
+    "boundedPrune": 16,
+    "isolation": true,
+    "restart": true
+  },
+  "signedStaff": {
+    "gatewayInstances": 2,
+    "budgetAttemptsAtCeiling": 7,
+    "restartPreservedBudget": true
+  },
+  "pools": {
+    "memberConnections": 4,
+    "memberInstances": 2,
+    "staffConnections": 4,
+    "statementMs": 4000,
+    "clientQueryMs": 4750,
+    "lockMs": 250,
+    "transactionIdleMs": 2000,
+    "memberQueueMs": 5003,
+    "staffQueueMs": 2006,
+    "connectionCeilingDenial": true,
+    "recovery": true
+  },
+  "migrationSha256": "4f891335f87978874616ba3b24ec0f76287b3102fb6a20855e788f13de95f6e9"
+}

@@ -85,6 +85,7 @@ export class StaffGateway {
   };
   private dummy?: Promise<string>;
   private passwordJobs = 0;
+  private closing?: Promise<void>;
 
   constructor(private readonly options: StaffOptions) {
     this.crypto = new StaffCrypto(options.key);
@@ -113,8 +114,8 @@ export class StaffGateway {
     this.pool.on('error', () => undefined);
   }
 
-  close() {
-    return this.pool.end();
+  close(): Promise<void> {
+    return (this.closing ??= this.pool.end());
   }
 
   async claimSignedRequest(claim: {

@@ -19,3 +19,7 @@ The local PostgreSQL 17 fixture exercised two simultaneous restricted pool conne
 The dedicated schema, exact search path, runtime identity, verified client-to-pooler TLS and migration credential exclusion remain controlling. No hosted `ALTER ROLE` or provider change is needed by this implementation. Verify effective session values through the approved runtime path during a separately authorized rollout. If the session pooler does not preserve the enforced values, stop rollout and seek separate authorization before proposing provider or role changes. Leave migration budgets for separately approved workloads.
 
 [PostgreSQL client connection defaults](https://www.postgresql.org/docs/current/runtime-config-client.html) · [Database security](DATABASE_SECURITY_SETUP.md) · [Task evidence](P3_FOUNDATION_SECURITY_HARDENING.md).
+
+## R1.3-D runtime topology
+
+The Build 17 candidate retains separate member and signed staff pools. One instance can request two member and four staff connections, subject to the PostgreSQL role ceilings. Local R1.3-D pressure tests saturated both pools, observed existing queue timeouts and role-cap rejection, and verified recovery. Process-level HTTP limits retain their existing scope. Cross-instance credential attempts use migration 59 before provider work. Representative deployment sizing and P25 remain separate. [Architecture and local evidence](Tasks/In%20Progress/P8.2-R1.3-D.md#connection-pools-deadlines-and-shutdown)

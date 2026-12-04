@@ -15,6 +15,9 @@ import { verifyDiscoveryRetention } from './verify-discovery-retention.mjs';
 
 const folder = resolve(process.argv[2] ?? '.tmp/p82-r11');
 mkdirSync(folder, { recursive: true });
+const runtimeArchitecture = process.argv[3] === '--runtime-architecture';
+const cleanArchitecture = process.argv[3] === '--clean-runtime-architecture';
+const architecture = runtimeArchitecture || cleanArchitecture;
 const retention = [
   '--compare-retention',
   '--retention-contention',
@@ -23,10 +26,12 @@ const retention = [
   '--clean-retention',
   '--verify-retention',
 ].includes(process.argv[3]);
-const baselineCount = retention ? 57 : 56;
-const baselineSha = retention
-  ? '75960753ea0024813f825b266a58a1abb8c7793e'
-  : '7f5c94f70c6d559332747775fe3d2bfadf4fdb0e';
+const baselineCount = architecture ? 58 : retention ? 57 : 56;
+const baselineSha = architecture
+  ? '96af90b3c2cd1ae60baea6a11730ac271675b0f6'
+  : retention
+    ? '75960753ea0024813f825b266a58a1abb8c7793e'
+    : '7f5c94f70c6d559332747775fe3d2bfadf4fdb0e';
 const migrations = readdirSync('database/migrations')
   .filter((name) => /^\d{14}_/.test(name))
   .sort()
@@ -63,8 +68,9 @@ const container = docker(
     '--pull',
     'never',
     '--rm',
-    '--network',
-    'none',
+    ...(runtimeArchitecture
+      ? ['-p', '127.0.0.1::5432']
+      : ['--network', 'none']),
     '--label',
     'ibeseech.task=P8.2-R1.1',
     '-e',
@@ -74,6 +80,7 @@ const container = docker(
     'postgres',
     '-c',
     'shared_preload_libraries=',
+    ...(runtimeArchitecture ? ['-c', 'listen_addresses=*'] : []),
   ],
   {
     env: { ...process.env, POSTGRES_PASSWORD: randomBytes(24).toString('hex') },
@@ -205,9 +212,9 @@ try {
     REVOKE ALL ON SCHEMA ibeseech FROM PUBLIC;
     GRANT USAGE ON SCHEMA ibeseech TO ibeseech_runtime,ibeseech_staff_runtime;`);
   const start = performance.now();
-  const cleanCandidate = ['--clean-candidate', '--clean-retention'].includes(
-    process.argv[3],
-  );
+  const cleanCandidate =
+    cleanArchitecture ||
+    ['--clean-candidate', '--clean-retention'].includes(process.argv[3]);
   if (cleanCandidate) {
     assert(
       process.argv[4],
@@ -320,7 +327,22 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (process.argv[3] === '--retention-contention') {
+    if (runtimeArchitecture) {
+      const port = docker(['port', container, '5432/tcp']).match(
+        /^127[.]0[.]0[.]1:([0-9]+)$/,
+      )?.[1];
+      assert(port, 'Expected a disposable loopback listener.');
+      const { verifyRuntimeArchitecture } =
+        await import('./verify-runtime-architecture.mjs');
+      await verifyRuntimeArchitecture({
+        folder,
+        port,
+        psql,
+        owner,
+        addMembers,
+        candidatePath: process.argv[4],
+      });
+    } else if (process.argv[3] === '--retention-contention') {
       await verifyRetentionContention({
         folder,
         container,

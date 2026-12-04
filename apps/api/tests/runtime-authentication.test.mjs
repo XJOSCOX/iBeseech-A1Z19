@@ -126,6 +126,8 @@ test(
     });
     const client = {
       async $queryRaw(sql, ...values) {
+        if (sql[0].includes('auth_claim_credential_attempt'))
+          return [{ retry: 0 }];
         if (sql[0].includes('reserve_registration'))
           return [{ outcome: 'reserved' }];
         assert.ok(sql[0].includes('finish_registration'));
@@ -919,4 +921,68 @@ test('transport bounds failures and never retries uncertain writes', async () =>
     ),
     { category: 'denied', grantMayExist: false },
   );
+});
+
+test('enabled HTTP authentication requires a protected credential claim before invoking a provider', async (t) => {
+  const network = t.mock.method(globalThis, 'fetch', noNetwork);
+  let claims = 0;
+  let deny = true;
+  const client = {
+    async $queryRaw(parts, environment, action, digest) {
+      assert.match(parts.join(''), /ibeseech[.]auth_claim_credential_attempt/);
+      assert.equal(environment, 'local');
+      assert.match(action, /^(register|password)$/);
+      assert.match(digest, /^[a-f0-9]{64}$/);
+      claims++;
+      if (!deny) throw new Error('synthetic private database failure');
+      return [{ retry: 21 }];
+    },
+  };
+  const app = await createApiApplication(
+    readApiConfiguration(local),
+    async () => ({ client, close: async () => {} }),
+    undefined,
+    undefined,
+    local,
+  );
+  t.after(() => app.close());
+  const http = app.getHttpAdapter().getInstance();
+  const credential = {
+    email: 'fixture@example.invalid',
+    password: 'Synthetic!123',
+  };
+  for (const [url, payload] of [
+    ['/auth/password', credential],
+    [
+      '/auth/register',
+      {
+        ...credential,
+        confirmation: credential.password,
+        operationId: randomUUID(),
+        language: 'en',
+        evidence: [
+          {
+            digest: 'a'.repeat(64),
+            referenceId: randomUUID(),
+            kind: 'ACCEPTANCE',
+          },
+        ],
+      },
+    ],
+  ]) {
+    const result = await http.inject({ url, method: 'POST', payload });
+    assert.equal(result.statusCode, 429);
+    assert.equal(result.json().code, 'RATE_LIMIT_EXCEEDED');
+    assert.equal(result.headers['retry-after'], '21');
+  }
+  deny = false;
+  const unavailable = await http.inject({
+    url: '/auth/password',
+    method: 'POST',
+    payload: credential,
+  });
+  assert.equal(unavailable.statusCode, 503);
+  assert.doesNotMatch(unavailable.body, /synthetic private/);
+  assert.equal(claims, 3);
+  assert.equal(network.mock.callCount(), 0);
 });

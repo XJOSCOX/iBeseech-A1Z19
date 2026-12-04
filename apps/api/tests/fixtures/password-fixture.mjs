@@ -341,6 +341,21 @@ export async function createPasswordFixture(t, isolated) {
     );
   };
   return {
+    applyCredentialLimits: async () => {
+      await admin.query(`DO $$ BEGIN
+      IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='ibeseech_staff_runtime')
+        THEN CREATE ROLE ibeseech_staff_runtime NOLOGIN NOINHERIT NOBYPASSRLS;
+      END IF;
+    END $$;`);
+      const credentialLimits = await readFile(
+        new URL(
+          '../../../../database/migrations/20261204000500_credential_attempt_budgets/migration.sql',
+          import.meta.url,
+        ),
+        'utf8',
+      );
+      await applyUpgrade(credentialLimits);
+    },
     admin,
     accounts,
     provider,
