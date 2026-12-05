@@ -166,6 +166,18 @@
       "detail_paths_authorized": 0,
       "reciprocal_visible_directions": 0
     },
-    "normalAndroidMemberSmoke": "pending owner device report"
+    "normalAndroidMemberSmoke": {
+      "reportedBy": "owner",
+      "confirmed": "Discover still displayed and location was visible after resuming exact Build 17.",
+      "scope": "Existing-session smoke in the normal Android Development app. No fresh sign-in, account changes, relocation or RT.4 timing inferred."
+    },
+    "followUpReadOnlyCompatibility": {
+      "eligible_existing_sessions": 1,
+      "discovery_scope_authorized": 1,
+      "location_scope_authorized": 1,
+      "detail_paths_exercised": 0,
+      "detail_paths_authorized": 0,
+      "reciprocal_visible_directions": 0
+    }
   }
 }
