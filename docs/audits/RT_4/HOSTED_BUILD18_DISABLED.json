@@ -1,0 +1,155 @@
+{
+  "decision": "D354",
+  "d092HostedMigrationAcceptanceRevision": "8e255b72b8f8bb49bf1ebf855c4718d6debcb974",
+  "candidate": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+  "baseline": {
+    "build": 17,
+    "gitRevision": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+    "bothReady": true,
+    "appliedMigrations": 62
+  },
+  "render": {
+    "service": "ibeseech-api-dev",
+    "tier": "Free",
+    "deploymentId": "dep-dca9aplg1s2s73avqkh0",
+    "manualExactCommit": true,
+    "autoDeploy": "Off",
+    "saveMode": "Save only",
+    "privateProfileSynchronized": true,
+    "realTimeEnabled": false,
+    "realTimeConnectionLimit": 24,
+    "instanceCountConfigured": 1,
+    "runningInstanceFromStartLog": "w4s9p",
+    "previousInstanceFromRequestLogs": "q2pfb",
+    "retirement": {
+      "previousWorkerLastObservedRequestAtUtc": "2026-12-05T22:52:51.116Z",
+      "newWorkerStartedAtUtc": "2026-12-05T22:52:49.711Z",
+      "newWorkerListenerStartedAtUtc": "2026-12-05T22:52:55.604Z",
+      "providerDeploySucceededAndLive": true,
+      "providerMaximumOverlapWindowSeconds": 360,
+      "maximumRetirementBoundary": "2026-12-05T22:58:55.604Z",
+      "observations": [
+        {
+          "origin": "https://api-dev.ibeseech.com",
+          "observedAt": "Sat, 05 Dec 2026 23:00:22 GMT",
+          "build": 18,
+          "exactApprovedRevision": true,
+          "ready": true
+        },
+        {
+          "origin": "https://ibeseech-api-dev.onrender.com",
+          "observedAt": "Sat, 05 Dec 2026 23:00:23 GMT",
+          "build": 18,
+          "exactApprovedRevision": true,
+          "ready": true
+        }
+      ],
+      "previousWorkerGracefulShutdownEvent": "not exposed in the available logs"
+    }
+  },
+  "prisma": {
+    "before": {
+      "applied": 62,
+      "pending": 0,
+      "failedOrRolledBack": 0
+    },
+    "after": {
+      "applied": 62,
+      "pending": 0,
+      "failedOrRolledBack": 0
+    },
+    "additionalMigrationExecuted": false
+  },
+  "publicOrigins": [
+    {
+      "origin": "https://api-dev.ibeseech.com",
+      "build": 18,
+      "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+      "ready": true,
+      "emailAndRegistration": true,
+      "anonymousSessionDenied": true,
+      "realtimeGetStatus": 404,
+      "realtimeUpgradeStatus": 404,
+      "publicDiscoveryCapabilitiesStatus": 401,
+      "anonymousDiscoveryQueryStatus": 401,
+      "anonymousProtectedMediaIssueStatus": 401
+    },
+    {
+      "origin": "https://ibeseech-api-dev.onrender.com",
+      "build": 18,
+      "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+      "ready": true,
+      "emailAndRegistration": true,
+      "anonymousSessionDenied": true,
+      "realtimeGetStatus": 404,
+      "realtimeUpgradeStatus": 404,
+      "publicDiscoveryCapabilitiesStatus": 401,
+      "anonymousDiscoveryQueryStatus": 401,
+      "anonymousProtectedMediaIssueStatus": 401
+    }
+  ],
+  "protectedData": {
+    "stableFingerprintsCompared": 42,
+    "changedCategories": [],
+    "aggregate": {
+      "stage": "after",
+      "durable_current": 4,
+      "coarse_only": true,
+      "active_realtime_leases": 0,
+      "markets": ["US"],
+      "capacity": 20,
+      "stored_sessions": 38,
+      "media_count": 24,
+      "member_limit": 4,
+      "staff_limit": 4,
+      "free": {
+        "manual": true,
+        "shared": true,
+        "automatic": true,
+        "unlimited": false,
+        "manualMinutes": 1,
+        "automaticMinutes": 1
+      },
+      "protectedFingerprints": 42
+    }
+  },
+  "existingSessionReadOnlyDatabaseProbe": {
+    "eligible_existing_sessions": 1,
+    "discovery_scope_authorized": 1,
+    "location_scope_authorized": 1,
+    "detail_paths_exercised": 0,
+    "detail_paths_authorized": 0,
+    "reciprocal_visible_directions": 0
+  },
+  "ownerAndroidSmoke": {
+    "normalDevelopmentApp": true,
+    "existingDesignatedSession": true,
+    "discover": true,
+    "search": true,
+    "protectedPhoto": true,
+    "savedLocation": true,
+    "freshPasswordSignIn": "not exercised"
+  },
+  "androidPreparation": {
+    "runtimeSourcesMatchApprovedCandidate": true,
+    "variant": "developmentDebug",
+    "assemble": true,
+    "lint": true,
+    "manifestPermissionValidation": true
+  },
+  "founder": {
+    "verification": "hosted signed read-only policy views through the existing Founder Center session",
+    "locationPublishedRevision": 2,
+    "freeRefresh": {
+      "automaticMinutes": 1,
+      "manualMinutes": 1,
+      "shared": true
+    },
+    "discoveryPublishedRevision": 1,
+    "unitedStatesListedActive": true,
+    "activeMarketCountFromIndependentDatabaseRead": 1,
+    "policyMutationsExecuted": false,
+    "localFoundationTestsPassed": 4
+  },
+  "realTimeActivationAuthorized": false
+}
