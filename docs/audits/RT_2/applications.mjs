@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import process from 'node:process';
 import { once } from 'node:events';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -107,6 +108,16 @@ export async function verifyApplications({ folder, psql, owner, port }) {
       };
       if (variant === 18) {
         await app.listen(0, '127.0.0.1');
+        if (process.env.IBESEECH_RT3_ANDROID_FIXTURE === 'true') {
+          const { verifyAndroid } = await import('../RT_3/fixture.mjs');
+          await verifyAndroid({
+            app,
+            folder,
+            owner,
+            sid,
+            access: credentials.token,
+          });
+        }
         const socket = new WebSocket(
           `ws://127.0.0.1:${app.getHttpServer().address().port}/auth/realtime`,
           'ibeseech.rt.v1',

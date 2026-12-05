@@ -283,6 +283,10 @@ internal fun LoginPreview(
             sessionChecks.trySend(Unit)
         }
     }
+    LaunchedEffect(sessions, expectedSessionId) {
+        val id = expectedSessionId ?: return@LaunchedEffect
+        sessions?.realtimeRejection?.collect { if (it == id) onSessionRejected() }
+    }
     LaunchedEffect(location?.issue) {
         if (location?.issue == LocationIssue.SessionEnded && step == LoginStep.Verified) onSessionRejected()
     }

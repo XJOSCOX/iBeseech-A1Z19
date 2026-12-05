@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
+import com.ibeseech.app.feature.entry.realtime.RealtimeCredential
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +12,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -124,12 +127,76 @@ internal class EntrySessions(
         val rotations = mutableMapOf<Any, Rotation>()
     }
 
+    private val socketCredential = MutableStateFlow<RealtimeCredential?>(null)
+    val realtimeAuthority: StateFlow<RealtimeCredential?> = socketCredential
+    private val rejectedSession = MutableStateFlow<String?>(null)
+    val realtimeRejection: StateFlow<String?> = rejectedSession
+
+    private fun publishRealtime(
+        credentials: SessionCredentials,
+        routing: AccountRouting,
+    ) {
+        if (routing != AccountRouting.Dashboard && routing != AccountRouting.Member) {
+            socketCredential.value = null
+            return
+        }
+        publishRealtime(credentials)
+    }
+
+    private fun publishRealtime(credentials: SessionCredentials) {
+        rejectedSession.value = null
+        val deadline = minOf(Instant.parse(credentials.accessExpiresAt), Instant.parse(credentials.sessionExpiresAt))
+        val current = socketCredential.value
+        if (current == null || current.sessionId != credentials.sessionId || current.access != credentials.accessToken ||
+            current.deadline != deadline
+        ) {
+            socketCredential.value = RealtimeCredential(credentials.sessionId, credentials.accessToken, deadline)
+        }
+    }
+
+    private fun clearRealtime(rejected: String? = null) {
+        if (rejected != null) rejectedSession.value = rejected
+        socketCredential.value = null
+    }
+
+    // A socket only uses custody already verified by REST. This read does not
+    // ask for refresh or touch the member's foreground/presence lease.
+    suspend fun verifyRealtime(reference: RealtimeCredential): Boolean =
+        try {
+            owned { owner ->
+                val credentials =
+                    custody {
+                        if (socketCredential.value !== reference || !reference.deadline.isAfter(Instant.now())) return@custody null
+                        checkedCredentials(reference.sessionId, owner).takeIf { it.accessToken == reference.access }
+                    } ?: return@owned false
+                try {
+                    val verified = verify(credentials)
+                    custody {
+                        owner.ensureActive()
+                        if (socketCredential.value !== reference || storage.read() != credentials) return@custody false
+                        publishRealtime(credentials, verified.routing)
+                        socketCredential.value === reference
+                    }
+                } catch (failure: AuthException) {
+                    if (failure.reason == AuthFailure.Denied) reject(credentials, owner)
+                    false
+                }
+            }
+        } catch (_: AuthException) {
+            false
+        }
+
     suspend fun restore(): ActiveSession? =
         owned { owner ->
-            val stored = custody { storage.read() } ?: return@owned null
+            val stored = custody { storage.read().also { if (it == null) clearRealtime() } } ?: return@owned null
             val credentials = current(stored.sessionId, owner)
             try {
-                verify(credentials).also { owner.ensureActive() }
+                verify(credentials).also { session ->
+                    custody {
+                        owner.ensureActive()
+                        if (storage.read() == credentials) publishRealtime(credentials, session.routing)
+                    }
+                }
             } catch (failure: AuthException) {
                 if (failure.reason == AuthFailure.Denied) reject(credentials, owner)
                 throw failure
@@ -153,6 +220,7 @@ internal class EntrySessions(
                 owner.ensureActive()
                 invalidate(except = owner)
                 replace(credentials)
+                publishRealtime(credentials, verified.routing)
             }
             verified
         }
@@ -163,6 +231,7 @@ internal class EntrySessions(
                 custody {
                     val stored = storage.read()
                     invalidate()
+                    clearRealtime()
                     storage.clear()
                     stored to rotations[storage.custodyKey]?.takeIf { it.sessionId == stored?.sessionId }
                 }
@@ -302,6 +371,7 @@ internal class EntrySessions(
             owner.ensureActive()
             // A concurrent valid rotation may have replaced the rejected access token.
             if (storage.read() != credentials) throw AuthException(AuthFailure.Unavailable)
+            clearRealtime(credentials.sessionId)
             storage.clear()
             invalidate(except = owner)
         }
@@ -312,8 +382,13 @@ internal class EntrySessions(
         expectedSessionId: String,
         owner: Job,
     ): SessionCredentials {
-        val stored = storage.read()?.takeIf { it.sessionId == expectedSessionId } ?: throw AuthException(AuthFailure.SessionEnded)
+        val stored = storage.read()?.takeIf { it.sessionId == expectedSessionId }
+        if (stored == null) {
+            if (socketCredential.value?.sessionId == expectedSessionId) clearRealtime(expectedSessionId)
+            throw AuthException(AuthFailure.SessionEnded)
+        }
         if (Instant.parse(stored.sessionExpiresAt) <= Instant.now()) {
+            clearRealtime(stored.sessionId)
             storage.clear()
             invalidate(except = owner)
             throw AuthException(AuthFailure.SessionEnded)
@@ -346,7 +421,14 @@ internal class EntrySessions(
                     val next = rotated(latest)
                     updated = next
                     custody {
-                        if (storage.read() == latest) replace(next)
+                        if (storage.read() == latest) {
+                            replace(next)
+                            if (socketCredential.value?.sessionId == latest.sessionId) {
+                                // The existing rotation owner atomically replaces the verified
+                                // token for the same session. The socket never initiates it.
+                                publishRealtime(next)
+                            }
+                        }
                     }
                     next
                 } catch (failure: AuthException) {
@@ -356,6 +438,7 @@ internal class EntrySessions(
                     }
                     custody {
                         if (storage.read() == latest) {
+                            clearRealtime(latest.sessionId)
                             storage.clear()
                             invalidate(except = owner)
                         }
@@ -426,6 +509,7 @@ internal class EntrySessions(
         try {
             storage.replace(credentials)
         } catch (_: Exception) {
+            clearRealtime()
             storage.clear()
             throw AuthException(AuthFailure.Unavailable)
         }

@@ -80,15 +80,13 @@ internal fun EntryNavigation(
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EntryBusyIndicator() }
         return
     }
-    val api = remember(configuration) { EntryAuthTestDependencies.transport ?: HttpEntryAuthApi.create(configuration) }
-    val sessions =
-        remember(api, context, configuration) {
-            if (EntryAuthTestDependencies.transport == null) {
-                EntrySessions(api, KeystoreSessionStorage(context, configuration.environment.name))
-            } else {
-                null
-            }
+    val fixture = EntryAuthTestDependencies.transport
+    val runtime =
+        remember(context, configuration, fixture) {
+            if (fixture == null) EntryApplicationRuntime.get(context, configuration) else null
         }
+    val api = fixture ?: checkNotNull(runtime).api
+    val sessions = runtime?.sessions
     val onboardingSections =
         remember(context, configuration.environment) {
             OnboardingSectionStore(

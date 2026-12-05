@@ -113,6 +113,7 @@ dependencies {
     implementation(libs.square.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+    add("developmentImplementation", libs.androidx.lifecycle.process)
     add("developmentImplementation", libs.androidx.lifecycle.viewmodel.compose)
     add("developmentImplementation", libs.androidx.navigation.compose)
     add("developmentImplementation", libs.androidx.credentials)
