@@ -5,6 +5,7 @@ import com.ibeseech.app.feature.entry.realtime.OkHttpRealtimeTransport
 import com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager
 import com.ibeseech.app.feature.entry.realtime.RealtimeCredential
 import com.ibeseech.app.feature.entry.realtime.RealtimeFeature
+import com.ibeseech.app.feature.entry.realtime.RealtimeFeatureWork
 import com.ibeseech.app.feature.entry.realtime.RealtimeMessage
 import com.ibeseech.app.feature.entry.realtime.RealtimeScope
 import com.ibeseech.app.feature.entry.realtime.RealtimeSocket
@@ -73,15 +74,14 @@ class RealtimeBackendFixtureTest {
                     mapOf(
                         RealtimeScope.Account to
                             object : RealtimeFeature {
-                                override suspend fun reconcile(sessionId: String) = rest.restore(secret).sessionId == sessionId
+                                override suspend fun reconcile(work: RealtimeFeatureWork) = rest.restore(secret).sessionId == work.sessionId
 
                                 override suspend fun durable(
-                                    sessionId: String,
+                                    work: RealtimeFeatureWork,
                                     event: RealtimeMessage.Durable,
                                 ): Boolean {
-                                    if (sessionId != expected) return false
-                                    delivered.complete(event.revision)
-                                    return true
+                                    if (work.sessionId != expected) return false
+                                    return work.commitIfCurrent { delivered.complete(event.revision) }
                                 }
                             },
                     ),

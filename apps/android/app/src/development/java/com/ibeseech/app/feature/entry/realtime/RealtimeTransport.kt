@@ -52,8 +52,15 @@ internal fun interface RealtimeTransport {
 
 internal class OkHttpRealtimeTransport private constructor(
     private val endpoint: HttpUrl,
-    private val client: OkHttpClient,
+    client: OkHttpClient,
 ) : RealtimeTransport {
+    private val client =
+        client
+            .newBuilder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .build()
+
     override fun open(credential: RealtimeCredential): RealtimeSocket {
         val inbox = Channel<SocketInput>(16)
         val request =
@@ -141,7 +148,7 @@ internal class OkHttpRealtimeTransport private constructor(
         return object : RealtimeSocket {
             override val input: ReceiveChannel<SocketInput> = inbox
 
-            override fun send(text: String): Boolean = socket.queueSize() < 32_768 && socket.send(text)
+            override fun send(text: String): Boolean = socket.queueSize() + text.toByteArray().size <= 32_768 && socket.send(text)
 
             override fun cancel() {
                 inbox.cancel()

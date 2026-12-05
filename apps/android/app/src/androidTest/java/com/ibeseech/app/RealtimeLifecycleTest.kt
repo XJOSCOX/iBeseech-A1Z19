@@ -10,6 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager
 import com.ibeseech.app.feature.entry.realtime.RealtimeCredential
 import com.ibeseech.app.feature.entry.realtime.RealtimeFeature
+import com.ibeseech.app.feature.entry.realtime.RealtimeFeatureWork
 import com.ibeseech.app.feature.entry.realtime.RealtimeScope
 import com.ibeseech.app.feature.entry.realtime.RealtimeSocket
 import com.ibeseech.app.feature.entry.realtime.RealtimeTransport
@@ -74,7 +75,7 @@ class RealtimeLifecycleTest {
                     mapOf(
                         RealtimeScope.Account to
                             object : RealtimeFeature {
-                                override suspend fun reconcile(sessionId: String) = true
+                                override suspend fun reconcile(work: RealtimeFeatureWork) = true
                             },
                     ),
                 )

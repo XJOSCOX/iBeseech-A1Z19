@@ -13,6 +13,7 @@ import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.feature.entry.realtime.OkHttpRealtimeTransport
 import com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager
 import com.ibeseech.app.feature.entry.realtime.RealtimeFeature
+import com.ibeseech.app.feature.entry.realtime.RealtimeFeatureWork
 import com.ibeseech.app.feature.entry.realtime.RealtimeScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,9 +44,9 @@ internal class EntryApplicationRuntime private constructor(
                 // refresh credentials or write GPS, presence or feature state.
                 RealtimeScope.Account to
                     object : RealtimeFeature {
-                        override suspend fun reconcile(sessionId: String): Boolean {
+                        override suspend fun reconcile(work: RealtimeFeatureWork): Boolean {
                             val current = sessions.realtimeAuthority.value ?: return false
-                            return current.sessionId == sessionId && sessions.verifyRealtime(current)
+                            return current.sessionId == work.sessionId && sessions.verifyRealtime(current)
                         }
                     },
             ),

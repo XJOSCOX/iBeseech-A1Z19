@@ -3,7 +3,9 @@ package com.ibeseech.app
 import com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager
 import com.ibeseech.app.feature.entry.realtime.RealtimeCredential
 import com.ibeseech.app.feature.entry.realtime.RealtimeFeature
+import com.ibeseech.app.feature.entry.realtime.RealtimeFeatureWork
 import com.ibeseech.app.feature.entry.realtime.RealtimeMessage
+import com.ibeseech.app.feature.entry.realtime.RealtimeRetry
 import com.ibeseech.app.feature.entry.realtime.RealtimeScope
 import com.ibeseech.app.feature.entry.realtime.RealtimeSocket
 import com.ibeseech.app.feature.entry.realtime.RealtimeStatus
@@ -303,8 +305,291 @@ class RealtimeConnectionTest {
             }
         }
 
+    @Test
+    fun prolongedOutageRecoversAutomaticallyWithLongerServerDeadline() =
+        runBlocking {
+            val clock = RetryClock()
+            val fixture = Fixture(this, clock)
+            try {
+                fixture.start()
+                val initial = listOf(500L, 1_000, 2_000, 4_000, 8_000, 16_000, 30_000)
+                for ((index, interval) in initial.withIndex()) {
+                    fixture.open(index + 1).offer(SocketInput.Failed(503, null))
+                    clock.advanceRetry(interval)
+                }
+                fixture.open(8).offer(SocketInput.Failed(503, null))
+                clock.advanceRetry(60_000)
+                fixture.open(9).offer(SocketInput.Failed(429, 120))
+                clock.advanceRetry(120_000)
+                val recovered = fixture.open(10)
+                recovered.welcome()
+                recovered.expect("subscribe", "account")
+                recovered.subscribed()
+                recovered.boundary(7)
+                recovered.expect("sync.complete", "7")
+                recovered.acknowledged(7)
+                recovered.durable(8)
+                recovered.expect("ack", "8")
+                assertEquals(listOf(8L), fixture.receipts)
+                assertEquals("wifi", fixture.network.value)
+            } finally {
+                fixture.manager.cancel()
+            }
+        }
+
+    @Test
+    fun canceledRecoveryDoesNotBypassTheNextLowFrequencySlot() {
+        val retry = RealtimeRetry { it }
+        var now = 0L
+        repeat(8) {
+            retry.failed(now, 0, false)
+            now += retry.remaining(now)
+        }
+        retry.started(now)
+        // Simulate another network handoff before the recovery request returns.
+        assertEquals(59_999L, retry.remaining(now + 1))
+        assertEquals(0L, retry.remaining(now + 60_000))
+    }
+
+    @Test
+    fun healthyRecoveryReleasesItsReservedSlotOnNetworkHandoff() =
+        runBlocking {
+            val clock = RetryClock()
+            val fixture = Fixture(this, clock)
+            try {
+                fixture.start()
+                for ((index, interval) in listOf(500L, 1_000, 2_000, 4_000, 8_000, 16_000, 30_000, 60_000).withIndex()) {
+                    fixture.open(index + 1).offer(SocketInput.Closed(1001))
+                    clock.advanceRetry(interval)
+                }
+                val recovered = fixture.open(9)
+                recovered.begin()
+                recovered.expect("sync.complete", "1")
+                recovered.acknowledged(1)
+                recovered.durable(2)
+                recovered.expect("ack", "2")
+                clock.now += 30_000
+                fixture.network.value = "mobile"
+                fixture.open(10)
+                assertTrue(recovered.cancelled)
+            } finally {
+                fixture.manager.cancel()
+            }
+        }
+
+    @Test
+    fun slowReconciliationFailuresEscalateUntilThirtyHealthySecondsAfterBoundary() =
+        runBlocking {
+            val clock = RetryClock()
+            val fixture = Fixture(this, clock)
+            try {
+                fixture.start()
+                for ((index, interval) in listOf(500L, 1_000, 2_000).withIndex()) {
+                    val reconcile = CompletableDeferred<Boolean>()
+                    fixture.result = { reconcile.await() }
+                    val socket = fixture.open(index + 1)
+                    socket.begin()
+                    eventually { fixture.reconciled == index + 1 }
+                    clock.now += 31_000
+                    reconcile.complete(false)
+                    clock.advanceRetry(interval)
+                }
+                fixture.result = { true }
+                val short = fixture.open(4)
+                short.begin()
+                short.expect("sync.complete", "1")
+                clock.now += 31_000
+                // Sending sync.complete without the server checkpoint isn't a healthy stream.
+                short.offer(SocketInput.Closed(1001))
+                clock.advanceRetry(4_000)
+                val healthy = fixture.open(5)
+                healthy.begin()
+                healthy.expect("sync.complete", "1")
+                healthy.acknowledged(1)
+                healthy.durable(2)
+                healthy.expect("ack", "2")
+                clock.now += 30_000
+                healthy.offer(SocketInput.Closed(1001))
+                clock.advanceRetry(500)
+                assertTrue(fixture.open(6) !== healthy)
+            } finally {
+                fixture.manager.cancel()
+            }
+        }
+
+    @Test
+    fun slowSyncDoesNotDelayAccountOrderingOrRevocation() =
+        runBlocking {
+            val fixture = Fixture(this)
+            val started = CompletableDeferred<Unit>()
+            val blocked = CompletableDeferred<Boolean>()
+            val sync =
+                fixture.manager.register(
+                    RealtimeScope.Sync,
+                    object : RealtimeFeature {
+                        override suspend fun reconcile(work: RealtimeFeatureWork): Boolean {
+                            started.complete(Unit)
+                            return blocked.await()
+                        }
+                    },
+                )
+            try {
+                val socket = fixture.start()
+                socket.begin()
+                socket.expect("subscribe", "sync")
+                socket.subscribed("sync", SYNC_STREAM)
+                withTimeout(4_000) { started.await() }
+                socket.expect("sync.complete", "1")
+                socket.acknowledged(1)
+                val deliveredAt = System.nanoTime()
+                socket.durable(2)
+                socket.durable(3)
+                socket.expect("ack", "3")
+                val elapsedMicros = (System.nanoTime() - deliveredAt) / 1_000
+                println("RT3 synthetic pair while sync blocked: $elapsedMicros us")
+                assertEquals(listOf(2L, 3L), fixture.receipts)
+                assertFalse(blocked.isCompleted)
+                socket.offer(SocketInput.Closed(4401))
+                eventually { fixture.verifications == 1 && socket.cancelled }
+            } finally {
+                sync.close()
+                fixture.manager.cancel()
+            }
+        }
+
+    @Test
+    fun replacedHandlerCannotDeliverQueuedOrLateResults() =
+        runBlocking {
+            val fixture = Fixture(this)
+            val started = CompletableDeferred<Unit>()
+            val late = CompletableDeferred<Unit>()
+            val result = CompletableDeferred<Boolean>()
+            var retiredCommits = 0
+            val retired =
+                fixture.manager.register(
+                    RealtimeScope.Account,
+                    object : RealtimeFeature {
+                        override suspend fun reconcile(work: RealtimeFeatureWork): Boolean {
+                            started.complete(Unit)
+                            return withContext(NonCancellable) {
+                                late.await()
+                                work.commitIfCurrent { retiredCommits++ }.also { result.complete(it) }
+                            }
+                        }
+                    },
+                )
+            try {
+                val socket = fixture.start()
+                socket.begin()
+                withTimeout(4_000) { started.await() }
+                socket.durable(2)
+                val next = fixture.manager.register(RealtimeScope.Account, fixture.feature)
+                try {
+                    retired.close()
+                    socket.expect("unsubscribe", STREAM)
+                    socket.subscribed("account", ALTERNATE_STREAM)
+                    socket.boundary(7, ALTERNATE_STREAM)
+                    socket.expect("sync.complete", ALTERNATE_STREAM)
+                    late.complete(Unit)
+                    assertFalse(withTimeout(4_000) { result.await() })
+                    assertEquals(0, retiredCommits)
+                    assertFalse(socket.sent.any { it.contains("sync.complete") && !it.contains(ALTERNATE_STREAM) })
+                    assertTrue(fixture.receipts.isEmpty())
+                    assertEquals(1, fixture.sockets.size)
+                } finally {
+                    next.close()
+                }
+            } finally {
+                late.complete(Unit)
+                retired.close()
+                fixture.manager.cancel()
+            }
+        }
+
+    @Test
+    fun laneOverflowRestartsFromAnAcknowledgedCheckpointOnly() =
+        runBlocking {
+            val fixture = Fixture(this)
+            val block = CompletableDeferred<Boolean>()
+            try {
+                fixture.result = { block.await() }
+                val first = fixture.start()
+                first.begin()
+                eventually { fixture.reconciled == 1 }
+                for (revision in 2..10) first.durable(revision)
+                val next = fixture.open(2)
+                assertTrue(first.cancelled)
+                assertTrue(fixture.receipts.isEmpty())
+                assertFalse(first.sent.any { it.contains("sync.complete") })
+                fixture.result = { true }
+                next.begin()
+                assertFalse(next.sent.any { it.contains("cursor") })
+                next.expect("sync.complete", "1")
+                first.durable(2)
+                assertTrue(fixture.receipts.isEmpty())
+            } finally {
+                fixture.manager.cancel()
+            }
+        }
+
+    @Test
+    fun credentialExpiryFencesStalledFeatureResultsAndStopsRecovery() =
+        runBlocking {
+            val fixture = Fixture(this)
+            val started = CompletableDeferred<Unit>()
+            val late = CompletableDeferred<Unit>()
+            val permitted = CompletableDeferred<Boolean>()
+            var committed = false
+            fixture.manager.register(
+                RealtimeScope.Account,
+                object : RealtimeFeature {
+                    override suspend fun reconcile(work: RealtimeFeatureWork): Boolean {
+                        started.complete(Unit)
+                        return withContext(NonCancellable) {
+                            late.await()
+                            work.commitIfCurrent { committed = true }.also { permitted.complete(it) }
+                        }
+                    }
+                },
+            )
+            try {
+                fixture.authority.value = RealtimeCredential("same-session", "fixture", Instant.now().plusMillis(700))
+                val socket = fixture.start()
+                socket.begin()
+                withTimeout(4_000) { started.await() }
+                eventually { socket.cancelled && fixture.manager.status.value == RealtimeStatus.Idle }
+                late.complete(Unit)
+                assertFalse(withTimeout(4_000) { permitted.await() })
+                assertFalse(committed)
+                assertFalse(socket.sent.any { it.contains("sync.complete") })
+                assertEquals(1, fixture.sockets.size)
+            } finally {
+                late.complete(Unit)
+                fixture.manager.cancel()
+            }
+        }
+
+    private class RetryClock {
+        var now = 1L
+        private val waits = Channel<Pair<Long, CompletableDeferred<Unit>>>(1)
+
+        suspend fun pause(millis: Long) {
+            val release = CompletableDeferred<Unit>()
+            waits.send(millis to release)
+            release.await()
+        }
+
+        suspend fun advanceRetry(expected: Long) {
+            val (millis, release) = withTimeout(4_000) { waits.receive() }
+            assertEquals(expected, millis)
+            now += millis
+            release.complete(Unit)
+        }
+    }
+
     private class Fixture(
         scope: CoroutineScope,
+        clock: RetryClock? = null,
     ) {
         fun credential(id: String) = RealtimeCredential(id, "fixture", Instant.now().plusSeconds(60))
 
@@ -318,18 +603,15 @@ class RealtimeConnectionTest {
         var result: suspend () -> Boolean = { true }
         val feature =
             object : RealtimeFeature {
-                override suspend fun reconcile(sessionId: String): Boolean {
+                override suspend fun reconcile(work: RealtimeFeatureWork): Boolean {
                     reconciled++
                     return result()
                 }
 
                 override suspend fun durable(
-                    sessionId: String,
+                    work: RealtimeFeatureWork,
                     event: RealtimeMessage.Durable,
-                ): Boolean {
-                    receipts.add(event.revision)
-                    return true
-                }
+                ): Boolean = work.commitIfCurrent { receipts.add(event.revision) }
             }
         val manager =
             RealtimeConnectionManager(
@@ -344,7 +626,9 @@ class RealtimeConnectionTest {
                     false
                 },
                 mapOf(RealtimeScope.Account to feature),
-                jitter = { 250 },
+                monotonic = { clock?.now ?: System.nanoTime() / 1_000_000 },
+                jitter = { if (clock == null) 250 else it },
+                pause = { if (clock == null) delay(it) else clock.pause(it) },
             )
 
         suspend fun start(): FakeSocket {
@@ -389,7 +673,17 @@ class RealtimeConnectionTest {
             stream: String = STREAM,
         ) = control(""" "type":"subscribed","scope":"$scope","stream":"$stream","epoch":"$EPOCH" """)
 
-        fun boundary(revision: Int) = control(""" "type":"resync.required","stream":"$STREAM","epoch":"$EPOCH","revision":"$revision" """)
+        suspend fun begin() {
+            welcome()
+            expect("subscribe", "account")
+            subscribed()
+            boundary(1)
+        }
+
+        fun boundary(
+            revision: Int,
+            stream: String = STREAM,
+        ) = control(""" "type":"resync.required","stream":"$stream","epoch":"$EPOCH","revision":"$revision" """)
 
         fun acknowledged(revision: Int) =
             control(""" "type":"ack","stream":"$STREAM","epoch":"$EPOCH","revision":"$revision","cursor":"$CURSOR" """)
@@ -412,6 +706,7 @@ class RealtimeConnectionTest {
 
     private companion object {
         const val STREAM = "00000000-0000-4000-8000-000000000101"
+        const val ALTERNATE_STREAM = "00000000-0000-4000-8000-000000000105"
         const val SYNC_STREAM = "00000000-0000-4000-8000-000000000102"
         const val EPOCH = "00000000-0000-4000-8000-000000000103"
         const val CURSOR = "00000000-0000-4000-8000-000000000104"
