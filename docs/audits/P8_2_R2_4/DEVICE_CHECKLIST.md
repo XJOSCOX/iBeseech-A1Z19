@@ -14,4 +14,20 @@ In Android Studio, open the candidate revision in the [report](REPORT.md), selec
 | 8. Light, dark and TalkBack | Traverse login, the permission blocker, settings, filters, photo views and sign-out in both themes. Scroll the bundled Terms on the compact device. Increase font/display scale and use actual TalkBack. | Layout remains usable and accessible labels, focus order and alternatives allow completion. Record the affected control or missing action. Keep professional linguistic review separate. |
 | 9. Sign-out and account isolation | Start an authorized photo read and sign out. Reopen. If another authorized fixture is available, sign in to that account. | Protected UI clears promptly. The old session cannot reopen it, and old account imagery and preferences are absent from the other account. Record each transition. |
 
-These are pending owner checks. Formal R2 closure also requires final independent review.
+## Owner-reported results
+
+On 2026-12-05 the owner reported completing all nine scenarios and passing each one against the accepted R2.4 candidate. The report supplies the scenario outcomes and one specific observation. Device models, OS versions, elapsed timings, screenshots and other measurements were not supplied.
+
+| Checklist scenario | Owner-reported outcome |
+| --- | --- |
+| 1. Exact Build 17 and fresh sign-in | Passed |
+| 2. Cold launch, warm return and session restoration | Passed |
+| 3. Native permission recovery | Passed |
+| 4. Location and allowance | Passed |
+| 5. Discover and Search | Passed |
+| 6. Photo source, preview, crop and upload | Passed |
+| 7. Protected photo expiry | Passed. The protected photograph disappeared after lease expiration while offline and returned after reconnecting and requesting it again. |
+| 8. Light, dark and TalkBack | Passed |
+| 9. Sign-out and account isolation | Passed |
+
+The results apply to the owner’s reported Development verification. Qualified translation review, compatibility outside the reported device scope and physical battery measurements remain separate. [D344 acceptance](../../Tasks/Completed/P8.2-R2.4.md#d344-final-d092-acceptance-and-d106-closure)

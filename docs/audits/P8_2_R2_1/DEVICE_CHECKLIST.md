@@ -11,3 +11,5 @@ Use the approved Development Android build and an authorized adult Development t
 | Assistive technology, viewport and device performance | With real TalkBack, large font/display scaling and the physical keyboard/system insets, traverse the required permission blocker, entry, editable fields, Discovery gesture alternatives and sign-out. Record unreadable or inaccessible controls where found. Use physical traces for CPU, thermal/battery, location acquisition and media/network delays if those are accepted under R2.4. |
 
 The previous P8.2 physical checks remain recorded. These rows cover physical conditions that the R2.1 scripted audits and emulators cannot certify. They do not by themselves open hosted or corrective implementation work.
+
+D344 records the later R2.4 final physical owner acceptance. The open items above describe the R2.1 handoff. [R2.4 owner-reported results and remaining scope](../P8_2_R2_4/DEVICE_CHECKLIST.md#owner-reported-results)

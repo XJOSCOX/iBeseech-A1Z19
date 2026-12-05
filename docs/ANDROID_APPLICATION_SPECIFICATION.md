@@ -117,3 +117,7 @@ Document screens covering:
 - Account deletion.
 
 Preserve approved membership, safety and privacy boundaries on every screen.
+
+## Accepted Development runtime baseline
+
+D344 closes R2 Android Audit and Stabilization and establishes 86fec691c38310a32da86ef6445a0cba02066fa2 as the accepted Android runtime revision against hosted Backend Version 1 Build 17 and 59 applied migrations. This acceptance is limited to the Development scope. R3 and P8.3 retain separate authorization. [R2 closure](Tasks/Completed/P8.2-R2.4.md#d344-final-d092-acceptance-and-d106-closure)

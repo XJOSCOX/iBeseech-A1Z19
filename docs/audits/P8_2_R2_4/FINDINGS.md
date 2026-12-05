@@ -15,4 +15,4 @@
 | R21-011 | Local acceptance under D341. Server-authoritative retry hints remain advisory, scoped and explicit. | [R2.3-C](../P8_2_R2_1/R2_3_C.md) |
 | R21-012 | Deferred under the original gates for events, likes, chat, verification providers, billing and Production release. | [Original findings](../P8_2_R2_1/findings.json) |
 
-The targeted local acceptances and prior limitations remain distinct from integrated independent review and actual owner device evidence.
+D344 accepts integrated Development evidence for R21-001 through R21-011 after final targeted D092 review and the nine owner-reported passes. The earlier corrective approvals, regression records, performance limits and assumption skips remain separate evidence. R21-012 retains its original gates. [D344 closure](../../Tasks/Completed/P8.2-R2.4.md#d344-final-d092-acceptance-and-d106-closure)
