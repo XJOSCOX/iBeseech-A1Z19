@@ -615,3 +615,5 @@ D350 accepts RT3-01–RT3-04 and closes RT.3 under D106. Zero tasks are active a
 RT-LOC is awaiting D092 source review under D350. The Build 18 coordinated local candidate retains coarse accepted Current in protected logged storage and preserves temporary proof deadlines. Migration 61 and the updated Android client retain Discovery and Search availability across inactivity. [Evidence](audits/RT_LOC/REPORT.md) · [Task](Tasks/Completed/RT-LOC.md)
 
 D351 accepts and closes RT-LOC under D106. Zero tasks are active at the closure checkpoint. RT.4 is separately authorized after closure. [Closure](Tasks/Completed/RT-LOC.md)
+
+RT.4 under D351 is the sole active task. The local Build 18 candidate covers committed Discovery invalidation and Android reconciliation. The evidence records split database, WebSocket/REST and native validation, plus outstanding integrated measurements and review. Hosted Build 17 and its 59 applied migrations were preserved. [RT.4 report](audits/RT_4/REPORT.md) · [Task](Tasks/In%20Progress/RT.4.md)

@@ -133,4 +133,4 @@ P8.2 establishes the Android permission baseline and merged-manifest validation.
 
 ## RT and P10 follow-ups
 
-D348 requires [persistent accepted member locations](Tasks/Backlog/RT-LOC.md) before RT.4 acceptance. D347 schedules the [messaging storage evaluation](Tasks/Backlog/P10-STORAGE.md) within P10 architecture and retains profile photographs and verification media in Supabase Storage.
+D351 closes [persistent accepted member locations](Tasks/Completed/RT-LOC.md) under D106 and authorizes [RT.4 Live Discovery](Tasks/In%20Progress/RT.4.md). RT.5 retains separate authorization and integrated acceptance. D347 schedules the [messaging storage evaluation](Tasks/Backlog/P10-STORAGE.md) within P10 architecture and retains profile photographs and verification media in Supabase Storage.
