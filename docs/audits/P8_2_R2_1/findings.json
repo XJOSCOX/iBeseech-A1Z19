@@ -8,7 +8,7 @@
       "severity": "Medium",
       "status": "Confirmed defect",
       "r23cDisposition": {
-        "status": "Local correction submitted for D092 review",
+        "status": "Local implementation accepted under targeted D092 and D341",
         "correction": "Normalized six mixed-encoding files and corrected preexisting mojibake in five profile overlays. Added strict UTF-8 source validation and verified the compiled APK across all eight languages.",
         "evidence": [
           "R2_3_C.md",
@@ -223,7 +223,7 @@
       "severity": "Low",
       "status": "Confirmed hardcoded labels; reachability policy-dependent",
       "r23cDisposition": {
-        "status": "Local correction submitted for D092 review",
+        "status": "Local implementation accepted under targeted D092 and D341",
         "correction": "Localized configurable member labels, quantity variants and regional birthday guidance. Verified locale-dependent parsing and unchanged Gregorian ISO submission, with compact layout and pseudolocale coverage.",
         "evidence": [
           "R2_3_C.md",
@@ -304,7 +304,7 @@
       "severity": "Low",
       "status": "Improvement opportunity",
       "r23cDisposition": {
-        "status": "Local correction submitted for D092 review",
+        "status": "Local implementation accepted under targeted D092 and D341",
         "correction": "Consumed bounded, validated Build 17 Retry-After metadata with localized wait and recovery guidance driven by elapsed time. Preserved explicit submission and server-authoritative limits.",
         "evidence": [
           "R2_3_C.md",
