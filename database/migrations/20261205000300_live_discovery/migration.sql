@@ -9,7 +9,9 @@ END
 $owner$;
 
 -- Store the opted-in socket fence, not a client-provided member or geographic scope.
-ALTER TABLE ibeseech.rt_connection ADD COLUMN discovery_generation uuid;
+ALTER TABLE ibeseech.rt_connection ADD COLUMN discovery_generation uuid,
+  ADD COLUMN discovery_slot integer CHECK (discovery_slot BETWEEN 1 AND 10),
+  ADD COLUMN discovery_scope_generation uuid;
 
 CREATE TABLE ibeseech.rt_discovery_change (
   environment text NOT NULL CHECK (environment IN ('local','development')),
@@ -19,7 +21,10 @@ CREATE TABLE ibeseech.rt_discovery_change (
   before_location bytea,
   location_only boolean NOT NULL,
   cross_viewer boolean NOT NULL,
-  PRIMARY KEY (environment,subject)
+  slot integer NOT NULL CHECK (slot BETWEEN 0 AND 128),
+  PRIMARY KEY (environment,subject),
+  UNIQUE (environment,slot),
+  CHECK ((slot=0)=(subject='00000000-0000-0000-0000-000000000000'::uuid))
 );
 CREATE INDEX rt_discovery_due ON ibeseech.rt_discovery_change(environment,due_at);
 CREATE INDEX rt_entitlement_deadline ON ibeseech.discovery_entitlement_evidence(environment,expires_at)
@@ -58,27 +63,41 @@ CREATE FUNCTION ibeseech.rt_discovery_note(
 DECLARE
   n timestamptz:=clock_timestamp();
   global_subject constant uuid:='00000000-0000-0000-0000-000000000000';
-  target uuid:=coalesce(aid,global_subject);
+  free_slot integer;
 BEGIN
   IF env NOT IN ('local','development') OR NOT EXISTS (
     SELECT FROM ibeseech.rt_connection c WHERE c.environment=env
       AND c.generation IS NOT NULL AND c.lease_until>n
   ) THEN RETURN; END IF;
-  -- Under pressure coalesce into one environment recovery marker. The normal
-  -- member path creates only its own private change record.
-  IF target<>global_subject AND NOT EXISTS (
-    SELECT FROM ibeseech.rt_discovery_change c WHERE c.environment=env AND c.subject=target
-  ) AND (SELECT count(*) FROM ibeseech.rt_discovery_change c WHERE c.environment=env)>=128 THEN
-    target:=global_subject;
-    related:=true;
-    only_location:=false;
+  IF aid IS NOT NULL AND aid<>global_subject THEN
+    FOR attempt IN 1..4 LOOP
+      UPDATE ibeseech.rt_discovery_change c
+        SET token=gen_random_uuid(),location_only=c.location_only AND only_location,
+          cross_viewer=c.cross_viewer OR related
+        WHERE c.environment=env AND c.subject=aid;
+      IF FOUND THEN RETURN; END IF;
+
+      -- The unique slot, rather than an unlocked count, enforces the cap
+      -- across concurrent writers. Spread simultaneous admissions across slots.
+      SELECT available INTO free_slot FROM generate_series(1,128) available
+      WHERE NOT EXISTS (SELECT FROM ibeseech.rt_discovery_change c
+        WHERE c.environment=env AND c.slot=available)
+      ORDER BY (available+get_byte(uuid_send(aid),0)+29*(attempt-1))%128 LIMIT 1;
+      IF free_slot IS NULL THEN EXIT; END IF;
+      IF NOT pg_try_advisory_xact_lock(CASE WHEN env='local' THEN 30600 ELSE 30601 END,free_slot)
+        THEN CONTINUE; END IF;
+
+      INSERT INTO ibeseech.rt_discovery_change
+        (environment,subject,token,due_at,before_location,location_only,cross_viewer,slot)
+      VALUES(env,aid,gen_random_uuid(),n+interval '250 milliseconds',former,only_location,related,free_slot)
+      ON CONFLICT DO NOTHING;
+      IF FOUND THEN RETURN; END IF;
+    END LOOP;
   END IF;
   INSERT INTO ibeseech.rt_discovery_change AS c
-  VALUES (env,target,gen_random_uuid(),n+interval '250 milliseconds',former,only_location,related)
-  ON CONFLICT (environment,subject) DO UPDATE SET
-    token=excluded.token,
-    location_only=c.location_only AND excluded.location_only,
-    cross_viewer=c.cross_viewer OR excluded.cross_viewer;
+    (environment,subject,token,due_at,before_location,location_only,cross_viewer,slot)
+  VALUES(env,global_subject,gen_random_uuid(),n+interval '250 milliseconds',NULL,false,true,0)
+  ON CONFLICT (environment,subject) DO UPDATE SET token=excluded.token;
 END
 $$;
 
@@ -169,8 +188,8 @@ CREATE TRIGGER rt_discovery_current BEFORE INSERT OR UPDATE OF coarse_cell,marke
 CREATE TRIGGER rt_discovery_dating BEFORE INSERT OR UPDATE OF home_point,home_market,dating_mode,remote_slot,
   remote_version,remote_city_id,trip_open,trip_choice,trip_detection_epoch OR DELETE ON ibeseech.member_location_state
   FOR EACH ROW EXECUTE FUNCTION ibeseech.rt_discovery_capture('location');
-CREATE TRIGGER rt_discovery_remote BEFORE INSERT OR UPDATE OR DELETE ON ibeseech.discovery_selected_locations
-  FOR EACH ROW EXECUTE FUNCTION ibeseech.rt_discovery_capture('location');
+CREATE TRIGGER rt_discovery_remote AFTER INSERT OR UPDATE OR DELETE ON ibeseech.discovery_selected_locations
+  FOR EACH ROW EXECUTE FUNCTION ibeseech.rt_discovery_capture('profile');
 CREATE TRIGGER rt_discovery_market AFTER INSERT OR UPDATE OR DELETE ON ibeseech.discovery_active_markets
   FOR EACH ROW EXECUTE FUNCTION ibeseech.rt_discovery_capture('policy');
 CREATE TRIGGER rt_discovery_policy AFTER UPDATE OF revision ON ibeseech.discovery_policy_head
@@ -186,38 +205,60 @@ CREATE TRIGGER rt_discovery_issuer AFTER INSERT OR UPDATE OF active OR DELETE ON
 
 -- This protected projection is intentionally a necessary base match only.
 -- Transient search filters remain private to the existing authorized REST read.
-CREATE FUNCTION ibeseech.rt_discovery_pair(env text, viewer uuid, subject uuid) RETURNS boolean
+CREATE FUNCTION ibeseech.rt_discovery_pairs(env text, scopes jsonb, subjects uuid[])
+RETURNS TABLE(subject uuid, viewer uuid)
 LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
-  SELECT EXISTS (
-    SELECT FROM ibeseech.member_profiles a JOIN ibeseech.member_profiles b ON b.account_id=subject
-    JOIN ibeseech.onboarding_drafts x ON x.profile_id=a.id
-    JOIN ibeseech.onboarding_drafts y ON y.profile_id=b.id
-    LEFT JOIN ibeseech.member_profile_privacy ap ON ap.profile_id=a.id
-    LEFT JOIN ibeseech.member_profile_privacy bp ON bp.profile_id=b.id
-    LEFT JOIN ibeseech.dating_preferences ax ON ax.profile_id=a.id
-    LEFT JOIN ibeseech.dating_preferences byp ON byp.profile_id=b.id
-    CROSS JOIN LATERAL ibeseech.discovery_proximity(a.id,b.id,env,NULL) geo
-    CROSS JOIN LATERAL (SELECT ibeseech.verification_genuine_level(env,viewer,statement_timestamp()) av,
-      ibeseech.verification_genuine_level(env,subject,statement_timestamp()) bv) assurance
-    CROSS JOIN LATERAL (SELECT assurance.av=0 AND ibeseech.verification_development_evidence(env,viewer) atest,
-      assurance.bv=0 AND ibeseech.verification_development_evidence(env,subject) btest) tests
-    WHERE a.account_id=viewer AND viewer<>subject AND geo.within_radius
-    AND ibeseech.discovery_effective_policy(ibeseech.discovery_policy_current())->>'status'='enabled'
-    AND (NOT geo.remote_origin OR (coalesce(ap.shown,ibeseech.discovery_default_shown()) @> ARRAY['city']
-       AND coalesce(bp.shown,ibeseech.discovery_default_shown()) @> ARRAY['city']))
-    AND ibeseech.discovery_member_eligible(viewer,env) AND ibeseech.discovery_member_eligible(subject,env)
-    AND NOT EXISTS (SELECT FROM ibeseech.discovery_blocks k WHERE
-      (k.blocker_id,k.blocked_id) IN ((viewer,subject),(subject,viewer)))
-    AND ibeseech.discovery_preference_accepts(x.answers->>'datingPreference',y.answers->>'sex')
-    AND ibeseech.discovery_preference_accepts(y.answers->>'datingPreference',x.answers->>'sex')
-    AND ((coalesce(ax.answers #>> '{modes,relationshipIntentions}','flexible')<>'required'
-      AND coalesce(byp.answers #>> '{modes,relationshipIntentions}','flexible')<>'required')
-      OR ibeseech.discovery_csv(x.answers->>'relationshipIntentions') && ibeseech.discovery_csv(y.answers->>'relationshipIntentions'))
-    AND tests.atest=tests.btest
-    AND (NOT coalesce(ap.results_identity_only,false) OR assurance.bv=2)
-    AND ibeseech.discovery_verification_pair(CASE WHEN tests.atest THEN 1 ELSE assurance.av END,
-      CASE WHEN tests.btest THEN 1 ELSE assurance.bv END,coalesce(bp.verified_only,false))
+  WITH viewing AS MATERIALIZED (
+    SELECT DISTINCT v.aid,v.slot FROM jsonb_to_recordset(scopes) v(aid uuid,slot integer)
+  ), policy AS MATERIALIZED (
+    SELECT ibeseech.discovery_effective_policy(ibeseech.discovery_policy_current())->>'status'='enabled' AS enabled
+  ), facts AS MATERIALIZED (
+    SELECT p.account_id AS aid,p.id AS profile,
+      d.answers->>'sex' AS sex,d.answers->>'datingPreference' AS preference,
+      CASE WHEN EXISTS (SELECT FROM viewing v WHERE v.aid=p.account_id)
+        THEN ibeseech.discovery_profile_answers(d.answers,
+          ibeseech.onboarding_configuration_fields(ibeseech.onboarding_configuration_effective(p.account_id))) END AS viewer_answers,
+      ibeseech.discovery_csv(d.answers->>'relationshipIntentions') AS intentions,
+      coalesce(pref.answers #>> '{modes,relationshipIntentions}','flexible')='required' AS required,
+      coalesce(priv.shown,ibeseech.discovery_default_shown()) @> ARRAY['city'] AS city_visible,
+      coalesce(priv.verified_only,false) AS verified_only,
+      coalesce(priv.results_identity_only,false) AS identity_only,
+      ibeseech.discovery_radius_miles(p.id) AS radius,
+      ibeseech.verification_genuine_level(env,p.account_id,statement_timestamp()) AS level
+    FROM ibeseech.member_profiles p
+    JOIN ibeseech.onboarding_drafts d ON d.profile_id=p.id
+    LEFT JOIN ibeseech.member_profile_privacy priv ON priv.profile_id=p.id
+    LEFT JOIN ibeseech.dating_preferences pref ON pref.profile_id=p.id
+    CROSS JOIN policy
+    WHERE policy.enabled AND cardinality(subjects)>0 AND (p.account_id=ANY(subjects) OR EXISTS (SELECT FROM viewing v WHERE v.aid=p.account_id))
+      AND ibeseech.discovery_member_eligible(p.account_id,env)
+  ), members AS MATERIALIZED (
+    SELECT f.*,f.level=0 AND ibeseech.verification_development_evidence(env,f.aid) AS test
+    FROM facts f
+  ), origin_keys AS (
+    SELECT v.aid,v.slot FROM viewing v
+    UNION SELECT unnest(subjects),NULL::integer
+  ), origins AS MATERIALIZED (
+    SELECT k.aid,k.slot,o.point,o.kind
+    FROM origin_keys k JOIN members m ON m.aid=k.aid
+    CROSS JOIN LATERAL ibeseech.location_origin(m.profile,env,k.slot) o
   )
+  SELECT DISTINCT b.aid,a.aid FROM viewing v
+  JOIN members a ON a.aid=v.aid
+  JOIN origins ao ON ao.aid=a.aid AND ao.slot IS NOT DISTINCT FROM v.slot
+  JOIN members b ON b.aid=ANY(subjects) AND b.aid<>a.aid
+  JOIN origins bo ON bo.aid=b.aid AND bo.slot IS NULL
+  WHERE a.radius IS NOT NULL AND b.radius IS NOT NULL
+    AND extensions.st_dwithin(ao.point,bo.point,least(a.radius,b.radius)*1609.344)
+    AND ((ao.kind<>'remote' AND bo.kind<>'remote') OR (a.city_visible AND b.city_visible))
+    AND NOT EXISTS (SELECT FROM ibeseech.discovery_blocks k
+      WHERE (k.blocker_id,k.blocked_id) IN ((a.aid,b.aid),(b.aid,a.aid)))
+    AND ibeseech.discovery_preference_accepts(a.viewer_answers->>'datingPreference',b.sex)
+    AND ibeseech.discovery_preference_accepts(b.preference,a.sex)
+    AND ((NOT a.required AND NOT b.required) OR ibeseech.discovery_csv(a.viewer_answers->>'relationshipIntentions') && b.intentions)
+    AND a.test=b.test AND (NOT a.identity_only OR b.level=2)
+    AND ibeseech.discovery_verification_pair(CASE WHEN a.test THEN 1 ELSE a.level END,
+      CASE WHEN b.test THEN 1 ELSE b.level END,b.verified_only)
 $$;
 
 CREATE FUNCTION ibeseech.rt_discovery_deadlines(env text, n timestamptz) RETURNS void
@@ -228,7 +269,12 @@ BEGIN
   IF since IS NOT NULL AND since>n-interval '1 second' THEN RETURN; END IF;
   INSERT INTO ibeseech.rt_discovery_clock VALUES(env,n)
     ON CONFLICT(environment) DO UPDATE SET scanned_at=excluded.scanned_at;
-  since:=greatest(coalesce(since,n-interval '2 seconds'),n-interval '60 seconds');
+  -- A long scan gap cannot prove that connected views saw scheduled changes.
+  IF since<n-interval '60 seconds' THEN
+    PERFORM ibeseech.rt_discovery_note(env,NULL,true);
+    RETURN;
+  END IF;
+  since:=coalesce(since,n-interval '2 seconds');
   SELECT (settings->>'recentEvidenceMinutes')::integer INTO recency FROM ibeseech.location_policy(env);
   SELECT array_agg(member_id) INTO work FROM (
     SELECT member_id FROM (
@@ -261,10 +307,11 @@ CREATE FUNCTION ibeseech.rt_discovery_dispatch(env text) RETURNS void
 LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $$
 DECLARE
   n timestamptz:=clock_timestamp();
-  viewers uuid[];
+  scopes jsonb;
+  audience_size integer;
   viewer uuid;
-  job ibeseech.rt_discovery_change;
-  profile uuid;
+  job record;
+  notified uuid[]:=ARRAY[]::uuid[];
   delivered boolean;
   global_subject constant uuid:='00000000-0000-0000-0000-000000000000';
 BEGIN
@@ -275,12 +322,16 @@ BEGIN
   IF NOT pg_try_advisory_xact_lock(30573,CASE WHEN env='local' THEN 1 ELSE 2 END) THEN RETURN; END IF;
   PERFORM ibeseech.rt_discovery_deadlines(env,n);
   IF NOT EXISTS (SELECT FROM ibeseech.rt_discovery_change c WHERE c.environment=env AND c.due_at<=n) THEN RETURN; END IF;
-  SELECT array_agg(a.account_id) INTO viewers FROM (
-    SELECT DISTINCT s.account_id FROM ibeseech.rt_connection c JOIN ibeseech.account_sessions s ON s.id=c.session_id
+  SELECT coalesce(jsonb_agg(jsonb_build_object('aid',a.account_id,'slot',a.discovery_slot)),'[]'),count(*)
+  INTO scopes,audience_size FROM (
+    SELECT DISTINCT s.account_id,
+      CASE WHEN c.discovery_scope_generation=c.generation THEN c.discovery_slot END AS discovery_slot
+    FROM ibeseech.rt_connection c
+    JOIN ibeseech.account_sessions s ON s.id=c.session_id
     WHERE c.environment=env AND c.discovery_generation=c.generation AND c.lease_until>n
       AND ibeseech.rt_actor(s.id,s.account_id,s.access_digest,env)>n LIMIT 25
   ) a;
-  IF cardinality(viewers)>24 THEN
+  IF audience_size>24 THEN
     -- Bounded authorized recovery for saturation only, with no subject payload.
     INSERT INTO ibeseech.rt_dirty_overflow VALUES(env,gen_random_uuid(),n+interval '60 seconds')
     ON CONFLICT(environment) DO UPDATE SET epoch=excluded.epoch,expires_at=excluded.expires_at
@@ -288,26 +339,38 @@ BEGIN
     IF NOT FOUND THEN RETURN; END IF;
     DELETE FROM ibeseech.rt_discovery_change c WHERE (c.environment,c.subject) IN (
       SELECT j.environment,j.subject FROM ibeseech.rt_discovery_change j
-      WHERE j.environment=env AND j.due_at<=n ORDER BY j.due_at LIMIT 4);
+      WHERE j.environment=env AND j.due_at<=n ORDER BY (j.slot=0) DESC,j.due_at,j.subject LIMIT 4);
     RETURN;
   END IF;
-  FOR job IN SELECT c.* FROM ibeseech.rt_discovery_change c
-    WHERE c.environment=env AND c.due_at<=n ORDER BY c.due_at LIMIT 4
+  FOR job IN
+    WITH due AS MATERIALIZED (
+      SELECT c.* FROM ibeseech.rt_discovery_change c
+      WHERE c.environment=env AND c.due_at<=n ORDER BY (c.slot=0) DESC,c.due_at,c.subject LIMIT 4
+    ), changed AS MATERIALIZED (
+      SELECT d.* FROM due d LEFT JOIN ibeseech.member_profiles p ON p.account_id=d.subject
+      WHERE NOT d.location_only
+        OR d.before_location IS DISTINCT FROM ibeseech.rt_discovery_location_key(p.id,env)
+    ), possible AS MATERIALIZED (
+      SELECT * FROM ibeseech.rt_discovery_pairs(env,scopes,
+        ARRAY(SELECT d.subject FROM changed d WHERE d.cross_viewer AND d.subject<>global_subject))
+    ), viewers AS (SELECT DISTINCT v.aid FROM jsonb_to_recordset(scopes) v(aid uuid))
+    SELECT d.*,ARRAY(
+      SELECT v.aid FROM viewers v JOIN changed j ON j.subject=d.subject
+      WHERE j.subject=global_subject OR v.aid=j.subject OR (j.cross_viewer AND (
+        EXISTS (SELECT FROM ibeseech.discovery_exposure e WHERE e.viewer_id=v.aid
+          AND e.subject_id=j.subject AND e.shown_at>n-interval '5 minutes')
+        OR EXISTS (SELECT FROM possible m WHERE m.subject=j.subject AND m.viewer=v.aid)))
+    ) AS recipients FROM due d
   LOOP
     delivered:=true;
-    IF job.location_only THEN
-      SELECT p.id INTO profile FROM ibeseech.member_profiles p WHERE p.account_id=job.subject;
-    END IF;
-    IF NOT job.location_only OR job.before_location IS DISTINCT FROM ibeseech.rt_discovery_location_key(profile,env) THEN
-      FOREACH viewer IN ARRAY coalesce(viewers,ARRAY[]::uuid[]) LOOP
-        IF job.subject=global_subject OR viewer=job.subject OR (job.cross_viewer AND (
-          EXISTS (SELECT FROM ibeseech.discovery_exposure e WHERE e.viewer_id=viewer
-            AND e.subject_id=job.subject AND e.shown_at>n-interval '5 minutes')
-          OR ibeseech.rt_discovery_pair(env,viewer,job.subject))) THEN
-          IF NOT ibeseech.rt_mark_dirty(env,viewer,'sync') THEN delivered:=false; END IF;
-        END IF;
-      END LOOP;
-    END IF;
+    FOREACH viewer IN ARRAY job.recipients LOOP
+      IF viewer=ANY(notified) THEN CONTINUE; END IF;
+      IF ibeseech.rt_mark_dirty(env,viewer,'sync') THEN
+        notified:=array_append(notified,viewer);
+      ELSE
+        delivered:=false;
+      END IF;
+    END LOOP;
     -- Preserve a concurrent newer write. Normal writes do not hold the worker lock.
     IF delivered THEN
       DELETE FROM ibeseech.rt_discovery_change c WHERE c.environment=env AND c.subject=job.subject AND c.token=job.token;
@@ -344,6 +407,7 @@ $$;
 -- entire audience has disconnected. New subscriptions establish a REST baseline.
 CREATE FUNCTION ibeseech.rt_sweep_live_discovery(env text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE started timestamptz:=clock_timestamp();
 BEGIN
   IF env NOT IN ('local','development') THEN RETURN; END IF;
   PERFORM ibeseech.rt_sweep(env);
@@ -351,15 +415,20 @@ BEGIN
     AND c.generation IS NOT NULL AND c.lease_until>clock_timestamp()) THEN RETURN; END IF;
   DELETE FROM ibeseech.rt_discovery_change c WHERE (c.environment,c.subject) IN (
     SELECT j.environment,j.subject FROM ibeseech.rt_discovery_change j
-    WHERE j.environment=env ORDER BY j.due_at LIMIT 32 FOR UPDATE SKIP LOCKED
+    WHERE j.environment=env AND j.due_at<=started AND NOT EXISTS (
+      SELECT FROM ibeseech.rt_connection live WHERE live.environment=env
+        AND live.generation IS NOT NULL AND live.lease_until>clock_timestamp()
+    ) ORDER BY j.due_at LIMIT 32 FOR UPDATE SKIP LOCKED
   );
-  DELETE FROM ibeseech.rt_discovery_clock c WHERE c.environment=env;
+  DELETE FROM ibeseech.rt_discovery_clock c WHERE c.environment=env AND c.scanned_at<=started
+    AND NOT EXISTS (SELECT FROM ibeseech.rt_connection live WHERE live.environment=env
+      AND live.generation IS NOT NULL AND live.lease_until>clock_timestamp());
 END
 $$;
 
 REVOKE ALL ON FUNCTION ibeseech.rt_discovery_location_key(uuid,text),
   ibeseech.rt_discovery_note(text,uuid,boolean,boolean,bytea),ibeseech.rt_discovery_capture(),
-  ibeseech.rt_discovery_pair(text,uuid,uuid),ibeseech.rt_discovery_deadlines(text,timestamptz),
+  ibeseech.rt_discovery_pairs(text,jsonb,uuid[]),ibeseech.rt_discovery_deadlines(text,timestamptz),
   ibeseech.rt_discovery_dispatch(text),ibeseech.rt_scan_live_discovery(text,jsonb),
   ibeseech.rt_sweep_live_discovery(text)
   FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime;
@@ -690,6 +759,13 @@ BEGIN
     END IF;
     delivered:=delivered+1;
   END LOOP;
+  IF snapshot_id IS NULL AND (detail_id IS NULL OR current_setting('ibeseech.discovery_live_read',true)='true') THEN
+    UPDATE ibeseech.rt_connection c
+    SET discovery_slot=selected_slot,discovery_scope_generation=c.generation
+    WHERE c.session_id=discovery_delivery.session_id AND c.environment=request_environment
+      AND c.generation IS NOT NULL AND c.lease_until>statement_timestamp()
+      AND (c.discovery_slot IS DISTINCT FROM selected_slot OR c.discovery_scope_generation IS DISTINCT FROM c.generation);
+  END IF;
   RETURN jsonb_build_object('outcome','ok','revision',policy_revision,'items',items,
     'hasMore',more,'snapshotId',CASE WHEN more THEN traversal END,
     'nextKey',CASE WHEN more THEN last_key END);

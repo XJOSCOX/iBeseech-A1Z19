@@ -455,6 +455,7 @@ try {
         addMembers,
         port,
         priorLocation,
+        container,
       });
     } else if (rtLocation) {
       const { verifyPersistentLocation } =

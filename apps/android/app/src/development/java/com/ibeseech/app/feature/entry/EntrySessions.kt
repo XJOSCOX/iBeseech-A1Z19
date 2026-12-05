@@ -325,7 +325,8 @@ internal class EntrySessions(
     suspend fun discoveryQuery(
         expectedSessionId: String,
         query: DiscoveryQuery,
-    ): DiscoveryPage = discoveryRead(expectedSessionId, query.live) { access -> api.discoveryQuery(access, query) }
+        observeOnly: Boolean = query.live,
+    ): DiscoveryPage = discoveryRead(expectedSessionId, observeOnly) { access -> api.discoveryQuery(access, query) }
 
     private suspend fun <T> discoveryRead(
         expectedSessionId: String,

@@ -25,6 +25,7 @@ export async function verifyApplications({
   port,
   expectedSavedLocation = false,
   liveDiscovery = false,
+  container,
 }) {
   const password = randomBytes(24).toString('hex');
   psql(`ALTER ROLE ibeseech_runtime LOGIN PASSWORD '${password}';`);
@@ -203,6 +204,19 @@ export async function verifyApplications({
             authorizedRevalidationRequests: 1,
           };
           owner('DELETE FROM ibeseech.discovery_blocks;');
+          const { profileSharedPool } =
+            await import('../RT_4/pool-profile.mjs');
+          const detailId = owner(`SELECT ${subject};`);
+          proof[variant].sharedPool = await profileSharedPool(
+            () =>
+              inject('POST', '/auth/discovery/query', {
+                pageSize: 1,
+                filters: {},
+                detailId,
+                live: true,
+              }),
+            container,
+          );
         } else {
           proof[variant].syntheticSignalRoundTripMs =
             performance.now() - started;

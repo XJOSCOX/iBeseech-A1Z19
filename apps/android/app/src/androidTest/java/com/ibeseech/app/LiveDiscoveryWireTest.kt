@@ -7,6 +7,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
 import com.ibeseech.app.feature.entry.AccountRouting
 import com.ibeseech.app.feature.entry.ActiveSession
+import com.ibeseech.app.feature.entry.AuthException
+import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.DatingPreferenceEditor
 import com.ibeseech.app.feature.entry.DiscoveryCapabilities
 import com.ibeseech.app.feature.entry.DiscoveryDistance
@@ -36,6 +38,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,10 +51,18 @@ class LiveDiscoveryWireTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun emptyDiscoveryReconcilesAndConfirmedRemovalClearsTheActiveCard() {
+    fun emptyDiscoveryReconcilesAndConfirmedRemovalClearsTheActiveCard() = exerciseDiscovery(searchMode = false)
+
+    @Test
+    fun visibleSearchRechecksAnExistingResultWithoutAnInvalidation() = exerciseDiscovery(searchMode = true)
+
+    private fun exerciseDiscovery(searchMode: Boolean) {
         val instrument = InstrumentationRegistry.getInstrumentation()
-        val eligible = AtomicBoolean()
+        val eligible = AtomicBoolean(searchMode)
         val liveReads = AtomicInteger()
+        val firstPages = AtomicInteger()
+        val failNextLivePage = AtomicBoolean()
+        val detailReads = AtomicInteger()
         val sid = UUID.randomUUID().toString()
         val accountId = UUID.randomUUID().toString()
         val expires = Instant.now().plusSeconds(300).toString()
@@ -90,6 +101,10 @@ class LiveDiscoveryWireTest {
                     query: DiscoveryQuery,
                 ): DiscoveryPage {
                     if (query.live) liveReads.incrementAndGet()
+                    if (query.live && query.detailId == null && failNextLivePage.compareAndSet(true, false)) {
+                        throw AuthException(AuthFailure.Unavailable)
+                    }
+                    if (query.detailId == null) firstPages.incrementAndGet() else detailReads.incrementAndGet()
                     return DiscoveryPage(
                         1,
                         if (eligible.get()) listOf(DiscoveryProfile("candidate", "Live fixture", 35, emptyList())) else emptyList(),
@@ -145,7 +160,7 @@ class LiveDiscoveryWireTest {
                     DiscoveryScreen(
                         sessions,
                         sid,
-                        false,
+                        searchMode,
                         0,
                         { error("Fixture session rejected") },
                         feed,
@@ -159,14 +174,17 @@ class LiveDiscoveryWireTest {
                         {},
                         {},
                         {},
-                        realtime = realtime,
+                        realtime = realtime.takeUnless { searchMode },
                     )
                 }
             }
             val emptyText = instrument.targetContext.getString(R.string.discovery_empty)
 
-            fun waitFor(text: String) {
-                compose.waitUntil(10_000) {
+            fun waitFor(
+                text: String,
+                timeoutMs: Long = 10_000,
+            ) {
+                compose.waitUntil(timeoutMs) {
                     compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
                 }
             }
@@ -181,12 +199,23 @@ class LiveDiscoveryWireTest {
                         ).isSuccess,
                 )
             }
+            if (searchMode) {
+                waitFor("Live fixture")
+                val impressions = firstPages.get()
+                eligible.set(false)
+                waitFor(emptyText, 40_000)
+                assertTrue(detailReads.get() > 0)
+                assertEquals(impressions, firstPages.get())
+                return
+            }
             waitFor(emptyText)
             compose.waitUntil(10_000) { feed.hasRealtimeScope }
             eligible.set(true)
+            failNextLivePage.set(true)
             val start = SystemClock.elapsedRealtime()
             invalidate()
             waitFor("Live fixture")
+            assertTrue(!failNextLivePage.get())
             val beforeRemoval = liveReads.get()
             eligible.set(false)
             invalidate()

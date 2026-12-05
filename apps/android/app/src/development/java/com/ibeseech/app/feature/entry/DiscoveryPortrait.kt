@@ -226,7 +226,11 @@ internal class DiscoveryPortraitPhotos(
                     .map { it.deadline - now }
                     .filter { it > 0 }
                     .minOrNull()
-            if (next == null) changes.receive() else withTimeoutOrNull(next) { changes.receive() }
+            if (next == null) {
+                changes.receive()
+            } else {
+                withContext(Dispatchers.Default) { withTimeoutOrNull(next) { changes.receive() } }
+            }
         }
     }
 }
@@ -240,25 +244,26 @@ internal fun discoveryLeaseDeadline(
 internal fun discoveryLeaseExpired(deadline: Long): Boolean {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var expired by remember(deadline) { mutableStateOf(deadline <= SystemClock.elapsedRealtime()) }
-    LaunchedEffect(deadline, lifecycle) {
-        val resumes = Channel<Unit>(Channel.CONFLATED)
+    val resumes = remember(deadline, lifecycle) { Channel<Unit>(Channel.CONFLATED) }
+    DisposableEffect(lifecycle, resumes) {
         val observer =
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) resumes.trySend(Unit)
             }
         lifecycle.addObserver(observer)
-        try {
-            while (true) {
-                val remaining = deadline - SystemClock.elapsedRealtime()
-                if (remaining <= 0) {
-                    expired = true
-                    break
-                }
-                withTimeoutOrNull(remaining) { resumes.receive() }
-            }
-        } finally {
+        onDispose {
             lifecycle.removeObserver(observer)
             resumes.cancel()
+        }
+    }
+    LaunchedEffect(deadline, resumes) {
+        while (true) {
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining <= 0) {
+                expired = true
+                break
+            }
+            withContext(Dispatchers.Default) { withTimeoutOrNull(remaining) { resumes.receive() } }
         }
     }
     return expired || deadline <= SystemClock.elapsedRealtime()

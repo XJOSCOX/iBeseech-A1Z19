@@ -383,7 +383,7 @@ internal fun DiscoveryScreen(
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (isActive) {
                 val dueIn = observedAt?.let { maxActivityAge - (SystemClock.elapsedRealtime() - it) } ?: 0
-                delay(dueIn.coerceAtLeast(0))
+                withContext(Dispatchers.Default) { delay(dueIn.coerceAtLeast(0)) }
                 currentActivity = null
                 try {
                     val response =
@@ -391,7 +391,14 @@ internal fun DiscoveryScreen(
                             withContext(Dispatchers.IO) {
                                 sessions.discoveryQuery(
                                     sessionId,
-                                    DiscoveryQuery(verificationFilter(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
+                                    DiscoveryQuery(
+                                        verificationFilter(),
+                                        pageSize = 1,
+                                        selectedSlot = selectedSlot,
+                                        detailId = selectedId,
+                                        live = feed.hasRealtimeScope,
+                                    ),
+                                    observeOnly = true,
                                 )
                             }
                         }
@@ -455,6 +462,16 @@ internal fun DiscoveryScreen(
         } catch (_: AuthException) {
             savedError = true
         }
+    }
+
+    fun deferLiveRead(error: AuthException) {
+        val waitMs =
+            when {
+                error.reason == AuthFailure.RateLimited -> (error.retryAfterSeconds ?: 60L).coerceAtMost(3_600L) * 1_000
+                error.reason.recoverableSessionCheck -> 1_500L
+                else -> return
+            }
+        feed.liveRetryAt = maxOf(feed.liveRetryAt, SystemClock.elapsedRealtime() + waitMs)
     }
 
     suspend fun load(
@@ -551,9 +568,7 @@ internal fun DiscoveryScreen(
         } catch (error: AuthException) {
             if (error.reason == AuthFailure.Denied || error.reason == AuthFailure.SessionEnded) onSessionRejected()
             if (live) {
-                if (error.reason == AuthFailure.RateLimited) {
-                    feed.liveRetryAt = SystemClock.elapsedRealtime() + (error.retryAfterSeconds ?: 60L).coerceAtMost(3_600L) * 1_000
-                }
+                deferLiveRead(error)
                 return
             }
             failure = error.reason
@@ -575,17 +590,33 @@ internal fun DiscoveryScreen(
         }
     }
 
-    suspend fun reconcileLive() {
+    var searchAuditOffset by remember(feed, sessionId) { mutableIntStateOf(0) }
+
+    suspend fun reconcileLive(periodicSearchCheck: Boolean = false) {
         if (feed.loading || openingDetail || location?.waitingForDatingLocation == true) return
         val startedAt = SystemClock.elapsedRealtime()
         val oldPage = page
         if (oldPage == null || oldPage.items.isEmpty()) {
-            load(refreshPolicy = true, live = true)
+            if (!periodicSearchCheck) load(refreshPolicy = true, live = true)
             return
         }
-        feed.refreshAtBoundary = true
+        if (!periodicSearchCheck) feed.refreshAtBoundary = true
         val focused = detail ?: if (!searchMode) oldPage.items.getOrNull(cardIndex) else null
-        val targets = if (focused != null) listOf(focused) else oldPage.items.take(20)
+        val targets =
+            when {
+                focused != null -> {
+                    listOf(focused)
+                }
+
+                periodicSearchCheck -> {
+                    val count = oldPage.items.size.coerceAtMost(20)
+                    List(minOf(4, count)) { oldPage.items[(searchAuditOffset + it) % count] }
+                }
+
+                else -> {
+                    oldPage.items.take(20)
+                }
+            }
         val activeFilters = filters.toMap() + verificationFilter()
         val detailFilters = if (searchMode) activeFilters else activeFilters.filterKeys { it !in discoveryFeedExcludedFilterIds }
         val originalSlot = selectedSlot
@@ -597,7 +628,8 @@ internal fun DiscoveryScreen(
                         withContext(Dispatchers.IO) {
                             sessions.discoveryQuery(
                                 sessionId,
-                                DiscoveryQuery(detailFilters, 1, originalSlot, detailId = target.id, live = true),
+                                DiscoveryQuery(detailFilters, 1, originalSlot, detailId = target.id, live = feed.hasRealtimeScope),
+                                observeOnly = true,
                             )
                         }
                     updated[target.id] = result.items.singleOrNull()?.takeIf { it.id == target.id }
@@ -609,10 +641,6 @@ internal fun DiscoveryScreen(
                         return
                     }
 
-                    AuthFailure.RateLimited -> {
-                        feed.liveRetryAt = SystemClock.elapsedRealtime() + (error.retryAfterSeconds ?: 60L).coerceAtMost(3_600L) * 1_000
-                    }
-
                     AuthFailure.Conflict -> {
                         // Whole-query authorization/policy loss is canonical. A
                         // transport failure or exhausted quota leaves usable state.
@@ -620,7 +648,7 @@ internal fun DiscoveryScreen(
                     }
 
                     else -> {
-                        Unit
+                        deferLiveRead(error)
                     }
                 }
             }
@@ -648,9 +676,28 @@ internal fun DiscoveryScreen(
             }
             val detailId = detail?.id
             if (detailId != null && detailId in updated) detail = updated[detailId]?.copy(activityObservedAt = startedAt)
-            feed.authorityReadAt = startedAt
+            if (periodicSearchCheck) {
+                val remainingChecked = targets.count { target -> updated[target.id] != null }
+                searchAuditOffset = (searchAuditOffset + remainingChecked) % remaining.size.coerceIn(1, 20)
+            } else if (updated.size == targets.size) {
+                feed.authorityReadAt = startedAt
+            }
         }
-        if (page?.items?.isEmpty() == true) load(refreshPolicy = true, live = true)
+        if (!periodicSearchCheck && page?.items?.isEmpty() == true) load(refreshPolicy = true, live = true)
+    }
+
+    // A Search list can remain visible after the server's short exposure window
+    // ends. Confirm small batches without recording a new impression.
+    LaunchedEffect(lifecycle, sessionId, feed, searchMode) {
+        if (!searchMode) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (isActive) {
+                withContext(Dispatchers.Default) { delay(maxActivityAge) }
+                if (detail == null && SystemClock.elapsedRealtime() >= feed.liveRetryAt) {
+                    reconcileLive(periodicSearchCheck = true)
+                }
+            }
+        }
     }
 
     LaunchedEffect(lifecycle, sessionId, feed, realtime) {
@@ -664,11 +711,13 @@ internal fun DiscoveryScreen(
                 snapshotFlow { !feed.loading && !openingDetail && !savingPreferences && !filterOpen }.first { it }
                 if (latest <= feed.authorityReadAt) continue
                 val retry = feed.liveRetryAt - SystemClock.elapsedRealtime()
-                if (retry > 0) delay(retry)
+                if (retry > 0) withContext(Dispatchers.Default) { delay(retry) }
                 val previous = feed.liveRetryAt
                 reconcileLive()
                 if (feed.liveRetryAt > previous) {
-                    delay((feed.liveRetryAt - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+                    withContext(Dispatchers.Default) {
+                        delay((feed.liveRetryAt - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+                    }
                     snapshotFlow { !feed.loading && !openingDetail && !savingPreferences && !filterOpen }.first { it }
                     reconcileLive()
                 }

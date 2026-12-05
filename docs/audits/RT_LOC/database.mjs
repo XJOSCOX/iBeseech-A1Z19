@@ -11,6 +11,7 @@ export async function verifyPersistentLocation({
   port,
   priorLocation,
   skipApplications = false,
+  verifyRealtimePairs = false,
 }) {
   if (priorLocation) {
     assert.equal(
@@ -146,6 +147,19 @@ export async function verifyPersistentLocation({
         run(`SELECT ${delivery(n, {}, `'${actors[1 - n].account}'`)};`),
       );
       assert.deepEqual(details.map(ids), [1, 1]);
+      if (verifyRealtimePairs) {
+        const audience = actors
+          .slice(0, 2)
+          .map((actor) => ({ aid: actor.account, slot: null }));
+        const subjects = actors
+          .slice(0, 2)
+          .map((actor) => "'" + actor.account + "'")
+          .join(',');
+        const distinctPairs =
+          run(`SELECT to_jsonb(count(*)) FROM ibeseech.rt_discovery_pairs(
+          'local','${JSON.stringify(audience)}',ARRAY[${subjects}]::uuid[]);`);
+        assert.equal(distinctPairs, 2);
+      }
       evidence.origins.push({ kinds, directions, details: [1, 1] });
     }
   }

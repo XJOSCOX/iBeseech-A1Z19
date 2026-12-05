@@ -294,12 +294,19 @@ internal fun LoginPreview(
     LaunchedEffect(lifecycle, verifiedUntil) {
         val deadline = verifiedUntil ?: return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            delay(
-                java.time.Duration
-                    .between(Instant.now(), deadline)
-                    .toMillis()
-                    .coerceAtLeast(0),
-            )
+            // The authorization deadline follows the wall clock independently of
+            // the Compose frame scheduler. Recheck it before rejecting a session.
+            withContext(Dispatchers.Default) {
+                while (Instant.now().isBefore(deadline)) {
+                    delay(
+                        java.time.Duration
+                            .between(Instant.now(), deadline)
+                            .toMillis()
+                            .coerceAtLeast(1),
+                    )
+                }
+            }
+            if (verifiedUntil != deadline) return@repeatOnLifecycle
             onSessionRejected()
         }
     }

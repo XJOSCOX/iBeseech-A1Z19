@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -7,7 +9,7 @@ import { verifyPersistentLocation } from '../RT_LOC/database.mjs';
 import { verifyApplications } from '../RT_2/applications.mjs';
 
 export async function verifyLiveDiscovery(fixture) {
-  const { owner, addMembers, folder, priorLocation } = fixture;
+  const { owner, addMembers, folder, priorLocation, container } = fixture;
   if (process.env.IBESEECH_RT4_FOCUSED === '1') {
     if (!priorLocation) owner(addMembers(1, 2));
     owner(
@@ -16,7 +18,11 @@ export async function verifyLiveDiscovery(fixture) {
         'DELETE FROM ibeseech.device_dating_location;',
     );
   } else {
-    await verifyPersistentLocation({ ...fixture, skipApplications: true });
+    await verifyPersistentLocation({
+      ...fixture,
+      skipApplications: true,
+      verifyRealtimePairs: true,
+    });
   }
   owner(addMembers(3, 3));
   const json = (sql) => JSON.parse(owner(sql));
@@ -120,6 +126,17 @@ export async function verifyLiveDiscovery(fixture) {
   owner(
     'DELETE FROM ibeseech.discovery_blocks; DELETE FROM ibeseech.discovery_query_budget;',
   );
+  await verifyScopedRecovery({
+    owner,
+    json,
+    viewer,
+    subject,
+    outsider,
+    scan,
+    count,
+    container,
+  });
+
   for (const a of [viewer, outsider]) {
     owner(`SELECT ibeseech.rt_disconnect('${a.id}','${a.generation}')`);
   }
@@ -134,6 +151,7 @@ export async function verifyLiveDiscovery(fixture) {
     rollbackLeavesNoSignal: true,
     changeBetweenAdmissionAndSubscriptionPreserved: true,
     blockChangesSignal: true,
+    explicitSelectedScopeAndRecovery: true,
     liveReadPreservesSessionActivity: true,
     reseedAvoidsDuplicateImpressions: true,
   };
@@ -150,6 +168,230 @@ export async function verifyLiveDiscovery(fixture) {
   });
 }
 
+async function verifyScopedRecovery({
+  owner,
+  json,
+  viewer,
+  subject,
+  outsider,
+  scan,
+  count,
+  container,
+}) {
+  const account = (actor) => "'" + actor.account_id + "'";
+  const profile = (actor) =>
+    '(SELECT id FROM ibeseech.member_profiles WHERE account_id=' +
+    account(actor) +
+    ')';
+  const scopeQuery = (slot, filters = {}) =>
+    json(
+      `SELECT ibeseech.discovery_query_live(${account(viewer)},'${viewer.id}','${viewer.digest}','local',
+      '${JSON.stringify(filters)}',${slot ?? 'NULL'},NULL,10,NULL,NULL,NULL,'[]')`,
+    );
+  const actorHint = (actor) =>
+    scan().find((row) => row.fence === actor.generation)?.hints;
+  const tick = async () => {
+    await delay(300);
+    scan();
+    await delay(320);
+    return scan();
+  };
+  owner(`DELETE FROM ibeseech.discovery_exposure; DELETE FROM ibeseech.rt_dirty; DELETE FROM ibeseech.rt_discovery_change;
+    UPDATE ibeseech.member_accepted_current
+      SET coarse_cell=extensions.st_geogfromtext('POINT(-96.1 31.8)') WHERE profile_id=${profile(viewer)};
+    INSERT INTO ibeseech.discovery_entitlement_evidence(account_id,environment,tier,issuer,expires_at)
+      VALUES (${account(viewer)},'local','gold','development_attestation',now()+interval '1 day');
+    UPDATE ibeseech.member_location_state
+      SET dating_mode='current',remote_slot=NULL,remote_version=NULL,remote_city_id=NULL
+      WHERE profile_id IN (${profile(viewer)},${profile(subject)});
+    INSERT INTO ibeseech.discovery_selected_locations(profile_id,slot,version,city_id)
+      VALUES (${profile(viewer)},1,'audit-fixture',1)
+      ON CONFLICT(profile_id,slot) DO UPDATE SET version=excluded.version,city_id=excluded.city_id;
+    INSERT INTO ibeseech.member_profile_privacy(profile_id,version,revision,mode,paused,verified_only,shown,last_operation)
+      VALUES (${profile(subject)},1,1,'standard',false,false,ARRAY['city'],gen_random_uuid())
+      ON CONFLICT(profile_id) DO UPDATE SET shown=ARRAY['city'],paused=false;
+    INSERT INTO ibeseech.member_profile_privacy(profile_id,version,revision,mode,paused,verified_only,shown,last_operation)
+      VALUES (${profile(viewer)},1,1,'standard',false,false,ARRAY['city'],gen_random_uuid())
+      ON CONFLICT(profile_id) DO UPDATE SET shown=ARRAY['city'],paused=false;
+    UPDATE ibeseech.accounts SET onboarding_completed_at=NULL WHERE id=${account(subject)};
+    DELETE FROM ibeseech.rt_discovery_change;`);
+  assert.equal(scopeQuery(1).outcome, 'ok');
+  assert.equal(
+    owner(
+      `SELECT discovery_slot FROM ibeseech.rt_connection WHERE session_id='${viewer.id}';`,
+    ),
+    '1',
+  );
+  assert.equal(scopeQuery(1).items.length, 0);
+  owner(
+    `UPDATE ibeseech.accounts SET onboarding_completed_at=now() WHERE id=${account(subject)};`,
+  );
+  const queued = owner(
+    "SELECT count(*) FROM ibeseech.rt_discovery_change WHERE environment='local';",
+  );
+  const scoped =
+    owner(`SELECT jsonb_build_array(discovery_slot,discovery_scope_generation=generation,
+      discovery_generation=generation) FROM ibeseech.rt_connection WHERE session_id='${viewer.id}';`);
+  let targeted = await tick();
+  for (let retry = 0; retry < 3 && count(targeted, viewer) === 0; retry++)
+    targeted = await tick();
+  const visible = scopeQuery(1);
+  if (!count(targeted, viewer) || visible.items?.length !== 1) {
+    console.log(
+      JSON.stringify({
+        explicitScopeDiagnostic: true,
+        activeSocketCount: targeted.length,
+        queued,
+        scoped,
+        eligible: visible.items?.length,
+        outcome: visible.outcome,
+        pairs: owner(`SELECT count(*) FROM ibeseech.rt_discovery_pairs('local',
+        jsonb_build_array(jsonb_build_object('aid',${account(viewer)},'slot',1)),ARRAY[${account(subject)}::uuid]);`),
+        pending: owner('SELECT count(*) FROM ibeseech.rt_discovery_change;'),
+        dirty: owner(
+          `SELECT count(*) FROM ibeseech.rt_dirty WHERE account_id=${account(viewer)};`,
+        ),
+      }),
+    );
+  }
+  assert.equal(count(targeted, viewer), 1);
+  assert.equal(count(targeted, outsider), 0);
+  assert.equal(visible.items.length, 1);
+  assert.equal(scopeQuery(null).items.length, 0);
+  // Authorized Search filters remain authoritative for a broader dirty scope.
+  assert.equal(scopeQuery(1, { age: [18, 20] }).items.length, 0);
+  owner(`UPDATE ibeseech.discovery_exposure SET shown_at=now()-interval '6 minutes';
+    DELETE FROM ibeseech.rt_dirty;
+    UPDATE ibeseech.member_profile_privacy SET paused=true WHERE profile_id=${profile(subject)};`);
+  assert.equal(count(await tick(), viewer), 0);
+  assert.equal(scopeQuery(1).items.length, 0);
+
+  // Charge to the configured boundary without creating extra feed snapshots or impressions.
+  owner(`WITH policy AS (
+    SELECT ibeseech.discovery_effective_policy(ibeseech.discovery_policy_current())->'queryBudget' AS value
+  ), settings AS (
+    SELECT (value->>'windowSeconds')::integer AS seconds,(value->>'maxRequests')::integer AS maximum
+    FROM policy
+  )
+  INSERT INTO ibeseech.discovery_query_budget(account_id,window_start,requests)
+  SELECT ${account(viewer)},to_timestamp(floor(extract(epoch FROM statement_timestamp())/seconds)*seconds),maximum
+  FROM settings ON CONFLICT(account_id,window_start) DO UPDATE SET requests=excluded.requests;`);
+  const limited = scopeQuery(1);
+  assert.equal(limited.outcome, 'rate_limited');
+  assert(
+    Number.isInteger(limited.retryAfterSeconds) &&
+      limited.retryAfterSeconds > 0 &&
+      limited.retryAfterSeconds <= 3600,
+  );
+  owner('DELETE FROM ibeseech.discovery_query_budget;');
+
+  const before = actorHint(viewer);
+  owner(
+    "UPDATE ibeseech.rt_discovery_clock SET scanned_at=now()-interval '75 seconds' WHERE environment='local';",
+  );
+  await tick();
+  await delay(320);
+  assert.notDeepEqual(actorHint(viewer), before);
+
+  // Leave a private job queued while a different database process owns dirty admission.
+  owner(`DELETE FROM ibeseech.rt_discovery_change; DELETE FROM ibeseech.rt_dirty;
+    SELECT ibeseech.rt_discovery_note('local',${account(viewer)},false);`);
+  const locked = separateWorker(
+    container,
+    `BEGIN;
+    SELECT pg_advisory_xact_lock(30573,1); SELECT 'admission held'; SELECT pg_sleep(2); COMMIT;`,
+    'admission held',
+  );
+  await locked.ready;
+  assert.equal(count(scan(), viewer), 0);
+  assert.equal(
+    owner('SELECT count(*) FROM ibeseech.rt_discovery_change;'),
+    '1',
+  );
+  await locked.done;
+  assert.equal(count(await tick(), viewer), 1);
+
+  // Fill private slots and verify one bounded recovery entry represents the rest.
+  owner(`DELETE FROM ibeseech.rt_discovery_change;
+    DO $fixture$ BEGIN FOR job IN 1..160 LOOP
+      PERFORM ibeseech.rt_discovery_note('local',gen_random_uuid(),true);
+    END LOOP; END $fixture$;`);
+  assert.equal(
+    owner(
+      "SELECT count(*) FROM ibeseech.rt_discovery_change WHERE environment='local';",
+    ),
+    '129',
+  );
+  assert.equal(
+    owner(
+      "SELECT count(*) FROM ibeseech.rt_discovery_change WHERE environment='local' AND slot=0;",
+    ),
+    '1',
+  );
+
+  owner('DELETE FROM ibeseech.rt_discovery_change;');
+  const insert = `DO $fixture$ BEGIN FOR job IN 1..80 LOOP
+    PERFORM ibeseech.rt_discovery_note('local',gen_random_uuid(),true);
+  END LOOP; END $fixture$;`;
+  await Promise.all([
+    separateWorker(container, insert).done,
+    separateWorker(container, insert).done,
+  ]);
+  assert.equal(
+    owner(
+      "SELECT count(*) FROM ibeseech.rt_discovery_change WHERE environment='local';",
+    ),
+    '129',
+  );
+
+  owner(`DELETE FROM ibeseech.rt_discovery_change; DELETE FROM ibeseech.rt_dirty;
+    UPDATE ibeseech.member_accepted_current SET coarse_cell=(SELECT center FROM ibeseech.location_city_reference
+      WHERE version='audit-fixture' AND geoname_id=1) WHERE profile_id=${profile(viewer)};
+    UPDATE ibeseech.member_profile_privacy SET paused=false,shown=ibeseech.discovery_default_shown()
+      WHERE profile_id IN (${profile(viewer)},${profile(subject)});
+    DELETE FROM ibeseech.discovery_selected_locations WHERE profile_id=${profile(viewer)};
+    DELETE FROM ibeseech.discovery_entitlement_evidence WHERE account_id=${account(viewer)};
+    DELETE FROM ibeseech.discovery_query_budget; DELETE FROM ibeseech.rt_discovery_change;`);
+}
+
+function separateWorker(container, sql, marker) {
+  assert.match(container, /^[a-f0-9]{12,64}$/);
+  const worker = spawn('docker', [
+    'exec',
+    '-i',
+    container,
+    'psql',
+    '-XqAt',
+    '-U',
+    'postgres',
+    '-d',
+    'audit_schema',
+    '-v',
+    'ON_ERROR_STOP=1',
+  ]);
+  const done = once(worker, 'exit').then(([status]) => assert.equal(status, 0));
+  let ready;
+  if (marker) {
+    ready = Promise.race([
+      new Promise((resolve) => {
+        let output = '';
+        worker.stdout.on('data', (data) => {
+          output += data;
+          if (output.includes(marker)) resolve();
+        });
+      }),
+      done.then(() => {
+        throw new Error('Fixture lock marker was not observed');
+      }),
+    ]);
+  } else {
+    worker.stdout.resume();
+  }
+  worker.stderr.resume();
+  worker.stdin.end('SET ROLE ibeseech_migrator;\n' + sql);
+  return { ready, done };
+}
+
 async function verifyBurst({ owner, addMembers, folder }) {
   owner(addMembers(4, 20));
   const run = (sql) => JSON.parse(owner(sql));
@@ -158,13 +400,18 @@ async function verifyBurst({ owner, addMembers, folder }) {
     'digest',s.access_digest,'generation',gen_random_uuid(),'discovery',true))
     FROM ibeseech.account_sessions s WHERE s.provider_session_id LIKE 'audit-%';`);
   assert.equal(viewers.length, 20);
-  for (const actor of viewers) {
-    assert(
-      run(
-        `SELECT ibeseech.rt_connect('${actor.sid}','${actor.aid}','${actor.digest}','local','${actor.generation}');`,
-      ).lease,
-    );
-  }
+  const admissions = owner(
+    viewers
+      .map(
+        (actor) =>
+          `SELECT ibeseech.rt_connect('${actor.sid}','${actor.aid}','${actor.digest}','local','${actor.generation}');`,
+      )
+      .join('\n'),
+  )
+    .split(/\r?\n/)
+    .map((row) => JSON.parse(row));
+  assert.equal(admissions.length, 20);
+  assert(admissions.every((row) => row.lease));
   const scan = `SELECT * FROM ibeseech.rt_scan_live_discovery('local','${JSON.stringify(viewers)}')`;
   assert.equal(owner(`SELECT count(*) FROM (${scan}) g;`), '20');
   owner(`UPDATE ibeseech.onboarding_drafts d SET answers=jsonb_set(d.answers,'{aboutMe}',to_jsonb('Burst revision'::text))
