@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -27,9 +34,12 @@ const retention = [
   '--clean-retention',
   '--verify-retention',
 ].includes(process.argv[3]);
-const rtLive = ['--rt-live-upgrade', '--rt-live-clean'].includes(
+const rtShared = ['--rt-shared-upgrade', '--rt-shared-clean'].includes(
   process.argv[3],
 );
+const rtLive =
+  rtShared ||
+  ['--rt-live-upgrade', '--rt-live-clean'].includes(process.argv[3]);
 const rtLocation =
   rtLive ||
   ['--rt-location-upgrade', '--rt-location-clean'].includes(process.argv[3]);
@@ -37,6 +47,7 @@ const rtUpgrade = [
   '--rt-upgrade',
   '--rt-location-upgrade',
   '--rt-live-upgrade',
+  '--rt-shared-upgrade',
 ].includes(process.argv[3]);
 const rtFoundation =
   rtLocation || ['--rt-upgrade', '--rt-clean'].includes(process.argv[3]);
@@ -249,6 +260,73 @@ try {
   }
   await delay(5000);
   psql('ALTER ROLE postgres SUPERUSER;', 'supabase_admin');
+  if (rtShared) {
+    const fixtureKey = resolve(folder, 'fixture-postgres.key');
+    const fixtureCert = resolve(folder, 'fixture-postgres.crt');
+    const openssl =
+      process.platform === 'win32'
+        ? resolve(
+            process.env.ProgramFiles ?? 'C:/Program Files',
+            'Git',
+            'usr',
+            'bin',
+            'openssl.exe',
+          )
+        : 'openssl';
+    try {
+      execFileSync(
+        openssl,
+        [
+          'req',
+          '-x509',
+          '-newkey',
+          'rsa:2048',
+          '-nodes',
+          '-days',
+          '1',
+          '-subj',
+          '/CN=127.0.0.1',
+          '-addext',
+          'subjectAltName=IP:127.0.0.1',
+          '-keyout',
+          fixtureKey,
+          '-out',
+          fixtureCert,
+        ],
+        { stdio: 'pipe', env: { ...process.env, MSYS2_ARG_CONV_EXCL: '*' } },
+      );
+      const data = docker(['exec', container, 'printenv', 'PGDATA']);
+      docker(['cp', fixtureCert, container + ':' + data + '/server.crt']);
+      docker(['cp', fixtureKey, container + ':' + data + '/server.key']);
+      docker([
+        'exec',
+        '-u',
+        'root',
+        container,
+        'chown',
+        'postgres:postgres',
+        data + '/server.crt',
+        data + '/server.key',
+      ]);
+      docker([
+        'exec',
+        '-u',
+        'root',
+        container,
+        'chmod',
+        '0600',
+        data + '/server.key',
+      ]);
+    } finally {
+      if (existsSync(fixtureKey)) unlinkSync(fixtureKey);
+    }
+    psql("ALTER SYSTEM SET ssl='on';");
+    psql('SELECT pg_reload_conf();');
+    for (let attempt = 0; psql('SHOW ssl') !== 'on'; attempt++) {
+      assert(attempt < 20, 'Expected isolated PostgreSQL TLS to start');
+      await delay(100);
+    }
+  }
   psql(`CREATE ROLE ibeseech_migrator NOLOGIN NOINHERIT NOBYPASSRLS;
     CREATE ROLE ibeseech_runtime NOLOGIN NOINHERIT NOBYPASSRLS;
     CREATE ROLE ibeseech_staff_runtime NOLOGIN NOINHERIT NOBYPASSRLS;
@@ -341,6 +419,36 @@ try {
       sha256: createHash('sha256').update(bytes).digest('hex'),
     });
     if (rtUpgrade) owner(bytes.toString());
+  }
+  if (rtShared) {
+    const path =
+      'database/migrations/20261205000400_realtime_shared_admission/migration.sql';
+    assert.equal(commands.length, 62);
+    for (const migration of commands) {
+      assert.deepEqual(
+        migration.bytes,
+        execFileSync('git', [
+          'cat-file',
+          'blob',
+          'f375648e64f203d14d1a59ebfa9265f56fe78fc1:' + migration.path,
+        ]),
+      );
+    }
+    const bytes = Buffer.from(
+      readFileSync(path, 'utf8').replaceAll(/\r\n/g, '\n'),
+    );
+    const before = rtUpgrade
+      ? owner(protectedLocationUpgradeFingerprint)
+      : null;
+    if (rtUpgrade) {
+      owner(bytes.toString());
+      assert.equal(owner(protectedLocationUpgradeFingerprint), before);
+    }
+    commands.push({
+      path,
+      bytes,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
   }
   if (!rtUpgrade)
     owner(commands.map(({ bytes }) => bytes.toString()).join('\n'));
@@ -442,7 +550,16 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (rtLive) {
+    if (rtShared) {
+      const port = docker(['port', container, '5432/tcp']).match(
+        /^127[.]0[.]0[.]1:([0-9]+)$/,
+      )?.[1];
+      assert(port);
+      if (!rtUpgrade) owner(addMembers(1, 2));
+      const { verifySharedAdmission } =
+        await import('../RT_4/shared-admission.mjs');
+      await verifySharedAdmission({ folder, psql, owner, port, schema });
+    } else if (rtLive) {
       const { verifyLiveDiscovery } = await import('../RT_4/database.mjs');
       const port = docker(['port', container, '5432/tcp']).match(
         /^127[.]0[.]0[.]1:([0-9]+)$/,

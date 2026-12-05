@@ -149,6 +149,11 @@ export function createRuntimeAuthentication(
     let registrations: RegistrationService | undefined;
     return {
       policy,
+      realtimeAdmissionMode: sharedDevelopmentBudget
+        ? 'development-shared'
+        : hosted
+          ? 'hosted-trusted'
+          : 'local-direct',
       limits,
       credentialAttempts: new CredentialAttempts(
         database,

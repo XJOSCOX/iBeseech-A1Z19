@@ -4,7 +4,7 @@ import type { FastifyRequest } from 'fastify';
 import { ApplicationError } from '../common/errors/application-error.js';
 
 export type AuthClientResolver = (
-  request: FastifyRequest,
+  request: Pick<FastifyRequest, 'raw' | 'headers'>,
 ) => string | undefined;
 
 type Ingress =
@@ -22,7 +22,7 @@ export function isRenderAuthHost(host: string | undefined): boolean {
 }
 
 export function headerFieldCount(
-  request: FastifyRequest,
+  request: Pick<FastifyRequest, 'raw' | 'headers'>,
   name: string,
 ): number {
   return request.raw.rawHeaders.filter(
@@ -69,7 +69,7 @@ function canonicalAddress(
   return { family, address };
 }
 
-function edgeAddress(request: FastifyRequest) {
+function edgeAddress(request: Pick<FastifyRequest, 'raw' | 'headers'>) {
   // Fastify proxy trust stays off. Reject duplicate or list-valued fields.
   const client = request.headers['cf-connecting-ip'];
   if (

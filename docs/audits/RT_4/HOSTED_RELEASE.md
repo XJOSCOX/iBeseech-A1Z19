@@ -17,6 +17,8 @@
 
 [All 62 migration checksums](MIGRATIONS_REVIEW.sha256) · [Render service and build command](../../RENDER_DEVELOPMENT_SETUP.md#dashboard-configuration-for-the-approved-deployment)
 
+D356 records D092 acceptance of the rollback and opens RT4-07. The Build 18 runbook records the executed release. Use the [Build 19 corrective release](HOSTED_ADMISSION.md) for the next independent review and any separately authorized deployment.
+
 ## Source and recovery evidence
 
 The targeted release review traced configuration gating, gateway session ownership and shutdown, SQL capture and selected-scope authorization, generation fencing, saturation and deadline recovery, Android REST reconciliation, foreground lifecycle and D342. The normal Development app resolves the canonical hosted origin with its existing credentials and trust configuration. The supported legacy client path keeps REST available with real-time disabled. The reviewed source contains neither the later disposable owner identity mode nor its Android instrumentation entry. The removal of that workflow leaves runtime and migration files identical to the proposed SHA. No new candidate migration or runtime correction was identified in this review. Existing R2, RT.2, RT.3, RT-LOC and RT.4 review limits carry forward. D092 conditionally accepts the hosted migration runbook and preflight at d16dba2e9786cfa46305a17d6708c78bcd44e1d0. D354 records D092 acceptance of the database execution evidence at 8e255b72b8f8bb49bf1ebf855c4718d6debcb974 and authorizes the disabled Build 18 deployment only. [RT.4 follow-up](REVIEW_FOLLOWUP.md) · [Accepted location compatibility and migration requirements](../RT_LOC/REPORT.md)

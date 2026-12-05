@@ -72,3 +72,7 @@ Repository lint passed using `npm run lint -- --ignore-pattern apps/founder/test
 ## Review and release boundary
 
 The coordinated candidate remains Backend Version 1, Build 18 with the revised unapplied migration 62. Both local clean installation and exact 59-to-62 upgrade passed, with unchanged protected baseline rows during migration. Exact Build 17 continued to serve readiness, authenticated session, saved Current location and Discovery against the upgraded schema. The 116 passing API tests and 177 passing Android JVM tests each retained one fixture-gated skip. Backend type checks and lint, Android formatting, merged-manifest validation, lint and Development Debug builds passed. Migrations 1–61 remain byte-for-byte identical. Migration 61 still requires the approved location-writer pause and drain before hosted execution. The hosted baseline remains Build 17 with 59 applied migrations, existing accounts, US-only activation, LIMIT_USER=20, existing location allowances and Supabase Storage. No deployment, hosted migration, infrastructure provisioning or subsequent phase is part of this follow-up.
+
+## RT4-07 Hosted WebSocket admission
+
+D356 records D092 confirmation of the Build 18 hosted failure and acceptance of its disabled-mode rollback. [Build 19 implementation, tests and rollout](HOSTED_ADMISSION.md)

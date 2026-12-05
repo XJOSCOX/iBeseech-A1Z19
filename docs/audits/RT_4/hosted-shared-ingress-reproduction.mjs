@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { createServer, request } from 'node:http';
-import { RealtimeGateway } from '../../../apps/api/dist/realtime/gateway.js';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const { RealtimeGateway } = await import(
+  pathToFileURL(resolve('.tmp/rt4-build18/apps/api/dist/realtime/gateway.js'))
+    .href
+);
 import { test } from 'node:test';
 
 const endpoints = ['api-dev.ibeseech.com', 'ibeseech-api-dev.onrender.com'];

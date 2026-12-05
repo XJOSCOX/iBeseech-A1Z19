@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { STATUS_CODES, type IncomingMessage, type Server } from 'node:http';
 import type { Duplex } from 'node:stream';
-import type { FastifyRequest } from 'fastify';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import type { AuthenticationOptions } from '../auth/auth-controller.js';
 import type { BackendLogger } from '../common/logging/backend-logger.js';
@@ -22,6 +21,28 @@ const protocol = 'ibeseech.rt.v1';
 const path = '/auth/realtime';
 const maxFrame = 16 * 1024;
 const maxBuffer = 64 * 1024;
+const handshakeDeadlineMs = 5_000;
+
+interface AdmissionBudget {
+  tokens: number;
+  at: number;
+}
+
+type Ingress = { shared: true } | { shared: false; address: string };
+
+function refill(
+  budget: AdmissionBudget,
+  now: number,
+  capacity: number,
+  interval: number,
+) {
+  budget.tokens = Math.min(
+    capacity,
+    budget.tokens + (now - budget.at) / interval,
+  );
+  budget.at = now;
+  return budget.tokens >= 1;
+}
 const allowed = new Set<Scope>(['account', 'sync']);
 const revision = /^(0|[1-9][0-9]{0,18})$/;
 
@@ -154,12 +175,13 @@ export class RealtimeGateway {
     maxBufferedChunks: 32,
     ...{ maxPendingAutoPongs: 4, closeTimeout: 1_000 },
     handleProtocols: (requested) =>
-      requested.has(protocol) ? protocol : false,
+      requested.size === 1 && requested.has(protocol) ? protocol : false,
   });
   private readonly peers = new Map<string, Peer>();
   private readonly upgrades = new Set<Duplex>();
   private readonly releases = new Map<string, Actor>();
-  private readonly ip = new Map<string, { tokens: number; at: number }>();
+  private readonly ip = new Map<string, AdmissionBudget>();
+  private readonly sharedIngressBudget = { tokens: 4, at: performance.now() };
   private readonly upgradeBudget = { tokens: 16, at: performance.now() };
   private readonly cursors = new Map<string, Cursor>();
   private readonly delivery: TransportDelivery = new SocketDelivery();
@@ -191,34 +213,59 @@ export class RealtimeGateway {
     this.scheduleCleanup();
   }
 
-  private address(request: IncomingMessage) {
-    if (!this.hosted) return request.socket.remoteAddress;
-    if (!isRenderAuthHost(request.headers.host)) return;
-    return this.auth.clientAddress?.({
+  private admission(request: IncomingMessage): Ingress | undefined {
+    const headers = request.headersDistinct;
+    if (
+      this.hosted &&
+      (headers.host?.length !== 1 ||
+        !isRenderAuthHost(request.headers.host) ||
+        headers['x-forwarded-proto']?.length !== 1 ||
+        request.headers['x-forwarded-proto'] !== 'https')
+    )
+      return;
+
+    const mode = this.auth.realtimeAdmissionMode;
+    if (mode === 'development-shared') {
+      if (
+        this.hosted &&
+        this.auth.sharedDevelopmentBudget &&
+        !this.auth.clientAddress
+      )
+        return { shared: true };
+      return;
+    }
+    if (
+      this.auth.sharedDevelopmentBudget ||
+      mode !== (this.hosted ? 'hosted-trusted' : 'local-direct')
+    )
+      return;
+    const address = this.auth.clientAddress?.({
       raw: request,
       headers: request.headers,
-    } as FastifyRequest);
+    });
+    if (address) return { shared: false, address };
   }
 
-  private allowAddress(address: string) {
-    const now = performance.now();
-    const budget = this.upgradeBudget;
-    budget.tokens = Math.min(16, budget.tokens + (now - budget.at) / 500);
-    budget.at = now;
-    if (budget.tokens < 1) return false;
+  private addressBudget(address: string, now: number) {
     if (this.ip.size >= 1_024) {
-      for (const [key, state] of this.ip) {
+      for (const [key, state] of this.ip)
         if (now - state.at >= 60_000) this.ip.delete(key);
-      }
-      if (this.ip.size >= 1_024 && !this.ip.has(address)) return false;
+      if (this.ip.size >= 1_024 && !this.ip.has(address)) return;
     }
     const state = this.ip.get(address) ?? { tokens: 4, at: now };
-    state.tokens = Math.min(4, state.tokens + (now - state.at) / 5_000);
-    state.at = now;
     this.ip.set(address, state);
-    if (state.tokens < 1) return false;
-    state.tokens--;
+    return state;
+  }
+
+  private allowUpgrade(ingress: Ingress) {
+    const now = performance.now();
+    if (!refill(this.upgradeBudget, now, 16, 500)) return false;
+    const budget = ingress.shared
+      ? this.sharedIngressBudget
+      : this.addressBudget(ingress.address, now);
+    if (!budget || !refill(budget, now, 4, 5_000)) return false;
     budget.tokens--;
+    this.upgradeBudget.tokens--;
     return true;
   }
 
@@ -255,27 +302,20 @@ export class RealtimeGateway {
       this.reject(socket, 400);
       return;
     }
-    const address = this.address(req);
-    const protocols = req.headers['sec-websocket-protocol']
-      ?.split(',')
-      .map((value) => value.trim());
+    const ingress = this.admission(req);
     const authorization = req.headers.authorization;
-    const authFields = req.rawHeaders.filter(
-      (item, index) =>
-        index % 2 === 0 && item.toLowerCase() === 'authorization',
-    );
     if (
-      !address ||
+      !ingress ||
       req.headers.origin !== undefined ||
-      !protocols?.includes(protocol) ||
-      (this.hosted && req.headers['x-forwarded-proto'] !== 'https')
+      req.headersDistinct['sec-websocket-protocol']?.length !== 1 ||
+      req.headers['sec-websocket-protocol'] !== protocol
     ) {
       this.reject(socket, 403);
       return;
     }
     if (
       typeof authorization !== 'string' ||
-      authFields.length !== 1 ||
+      req.headersDistinct.authorization?.length !== 1 ||
       !/^Bearer [A-Za-z0-9._~-]{1,512}$/.test(authorization) ||
       !this.auth.sessions
     ) {
@@ -285,19 +325,22 @@ export class RealtimeGateway {
     if (
       this.shuttingDown ||
       this.peers.size + this.upgrades.size >= this.limit ||
-      this.upgrades.size >= 16
+      this.upgrades.size >= (ingress.shared ? 4 : 16)
     ) {
       this.reject(socket, 503, 1);
       return;
     }
-    if (!this.allowAddress(address)) {
+    if (!this.allowUpgrade(ingress)) {
       this.reject(socket, 429, 5);
       return;
     }
     this.upgrades.add(socket);
     socket.pause();
-    const expires = performance.now() + 5_000;
-    const timeout = setTimeout(() => this.reject(socket, 503, 1), 5_000);
+    const expires = performance.now() + handshakeDeadlineMs;
+    const timeout = setTimeout(
+      () => this.reject(socket, 503, 1),
+      handshakeDeadlineMs,
+    );
     const live = () =>
       !this.shuttingDown &&
       !socket.destroyed &&
@@ -332,7 +375,7 @@ export class RealtimeGateway {
         digest: owner.accessDigest,
         generation: randomUUID(),
       };
-      const admission = await this.store.connect(actor);
+      const admission = await this.store.connect(actor, ingress.shared);
       const { until, lease } = admission ?? {};
       if (!until || !lease) {
         this.reject(socket, admission?.retry ? 429 : 401, admission?.retry);

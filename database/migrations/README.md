@@ -27,3 +27,5 @@ Apply `20261130000700_enforce_onboarding_mutations` immediately after the draft 
 `20261130001100_profile_privacy` adds forced-RLS member privacy settings, the owner preview, internal publication predicates and minimum audited local Founder Center onboarding status. No new staff grant, hosted access, real verification or discovery activation is included.
 
 Migration 50 adds signed country Market Management draft and publication history to the existing Discovery market registry. It preserves every environment's active set at installation and grants neither runtime direct access. Existing market authorization remains effective before the first publication. The candidate requires separate hosted execution authorization.
+
+Migration 63, `20261205000400_realtime_shared_admission`, adds one Development-only protected function for cross-worker WebSocket admission. It uses existing session and lease records and does not alter table definitions, stored data or the previous trusted/local entry point. Apply only after separate independent migration review and owner authorization. [Build 19 release handoff](../../docs/audits/RT_4/HOSTED_ADMISSION.md)

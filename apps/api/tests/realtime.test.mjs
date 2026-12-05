@@ -7,12 +7,23 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
 import { parseServerConfiguration } from '@ibeseech/configuration/server';
+import { authClientResolver } from '../dist/auth/auth-request-limits.js';
 import { RealtimeGateway } from '../dist/realtime/gateway.js';
 import { ApplicationError } from '../dist/common/errors/application-error.js';
 
 const { fetch } = globalThis;
 
-async function harness(context, { enabled = true, limit = 24 } = {}) {
+async function harness(
+  context,
+  {
+    enabled = true,
+    limit = 24,
+    hosted = false,
+    mode = 'local-direct',
+    resolver,
+    explicit = true,
+  } = {},
+) {
   const server = createServer((_request, response) => response.end('rest'));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -41,8 +52,9 @@ async function harness(context, { enabled = true, limit = 24 } = {}) {
     }
   }
   const store = {
-    connect: (actor) =>
+    connect: (actor, shared) =>
       work('connect', () => {
+        assert.equal(shared, mode === 'development-shared');
         if (state.admission) return state.admission;
         if (owners.has(actor.sid)) return { retry: 15 };
         owners.set(actor.sid, actor.generation);
@@ -91,9 +103,24 @@ async function harness(context, { enabled = true, limit = 24 } = {}) {
   };
   const transport =
     enabled &&
-    new RealtimeGateway(server, { sessions }, store, limit, false, {
-      wait: () => 30,
-    });
+    new RealtimeGateway(
+      server,
+      {
+        sessions,
+        realtimeAdmissionMode: explicit ? mode : undefined,
+        sharedDevelopmentBudget:
+          mode === 'development-shared' ? true : undefined,
+        clientAddress: hosted
+          ? resolver
+          : authClientResolver({ kind: 'local' }),
+      },
+      store,
+      limit,
+      hosted,
+      {
+        wait: () => 30,
+      },
+    );
   context.after(async () => {
     if (transport) await transport.close();
     await new Promise((resolve) => server.close(resolve));
@@ -104,7 +131,13 @@ async function harness(context, { enabled = true, limit = 24 } = {}) {
       options.protocol ?? 'ibeseech.rt.v1',
       {
         ...options,
-        headers: { Authorization: 'Bearer ' + (options.token ?? 'good') },
+        headers: {
+          ...(hosted
+            ? { Host: 'api-dev.ibeseech.com', 'X-Forwarded-Proto': 'https' }
+            : {}),
+          Authorization: 'Bearer ' + (options.token ?? 'good'),
+          ...options.headers,
+        },
       },
     );
     ws.on('error', () => undefined);
@@ -569,4 +602,147 @@ test('a valid acknowledged cursor replays retained tail in bounded batches', asy
     ['1', '2', '3', '4', '5', '6', '7'],
   );
   assert.ok(next.messages.every((m) => m.type !== 'resync.required'));
+});
+
+function response(client) {
+  return new Promise((resolve) => {
+    client.ws.once('open', () => resolve({ status: 101 }));
+    client.ws.once('unexpected-response', (request, res) => {
+      res.resume();
+      request.destroy();
+      resolve({ status: res.statusCode, retry: res.headers['retry-after'] });
+    });
+  });
+}
+
+test('approved shared ingress requires the exact native protocol, TLS and host', async (t) => {
+  const { connect, state } = await harness(t, {
+    hosted: true,
+    mode: 'development-shared',
+  });
+  for (const options of [
+    { headers: { Host: 'unapproved.example' } },
+    { headers: { 'X-Forwarded-Proto': 'http' } },
+    { headers: { 'X-Forwarded-Proto': ['https', 'http'] } },
+    { headers: { Origin: 'https://api-dev.ibeseech.com' } },
+    { protocol: 'ibeseech.rt.v2' },
+    { protocol: ['ibeseech.rt.v1', 'foreign.v1'] },
+  ])
+    assert.equal((await response(connect(options))).status, 403);
+  for (const Authorization of [
+    '',
+    'Basic fixture',
+    ['Bearer good', 'Bearer other'],
+  ])
+    assert.equal(
+      (await response(connect({ headers: { Authorization } }))).status,
+      401,
+    );
+  assert.equal(state.counts.get('auth'), undefined);
+
+  const valid = await Promise.all([
+    response(connect()),
+    response(
+      connect({
+        headers: { Host: 'ibeseech-api-dev.onrender.com' },
+        token: 'other',
+      }),
+    ),
+  ]);
+  assert.deepEqual(
+    valid.map(({ status }) => status),
+    [101, 101],
+  );
+  assert.equal((await response(connect({ token: 'expired' }))).status, 401);
+});
+
+test('shared ingress ignores spoofed client attribution and keeps REST available during a handshake flood', async (t) => {
+  const { origin, connect, state } = await harness(t, {
+    hosted: true,
+    mode: 'development-shared',
+  });
+  const auth = block(state, 'auth');
+  try {
+    const burst = Array.from({ length: 4 }, (_, index) =>
+      response(
+        connect({
+          token: 'revoked',
+          headers: {
+            'CF-Connecting-IP': '203.0.113.' + index,
+            'X-Forwarded-For': '198.51.100.' + index,
+          },
+        }),
+      ),
+    );
+    await auth.entered();
+    assert.deepEqual(
+      await response(
+        connect({ headers: { 'CF-Connecting-IP': '203.0.113.55' } }),
+      ),
+      { status: 503, retry: '1' },
+    );
+    assert.equal(await (await fetch(origin)).text(), 'rest');
+    assert.equal(state.counts.get('auth'), 1);
+    auth.release();
+    assert.deepEqual(
+      (await Promise.all(burst)).map(({ status }) => status),
+      [401, 401, 401, 401],
+    );
+    assert.deepEqual(await response(connect()), { status: 429, retry: '5' });
+    assert.equal(state.maxDb, 1);
+    assert.equal(state.counts.get('connect'), undefined);
+  } finally {
+    auth.release();
+  }
+});
+
+test('a missing resolver or an implicit mode cannot fall back to shared ingress', async (t) => {
+  for (const options of [
+    { hosted: true, mode: 'hosted-trusted' },
+    { hosted: true, mode: 'development-shared', explicit: false },
+    { hosted: true, mode: 'local-direct' },
+    { hosted: false, mode: 'development-shared' },
+  ]) {
+    const { connect, state } = await harness(t, options);
+    assert.equal(
+      (
+        await response(
+          connect({ headers: { 'CF-Connecting-IP': '203.0.113.3' } }),
+        )
+      ).status,
+      403,
+    );
+    assert.equal(state.counts.get('auth'), undefined);
+  }
+});
+
+test('trusted admission requires a resolver that authenticates the immediate peer', async (t) => {
+  const trusted = await harness(t, {
+    hosted: true,
+    mode: 'hosted-trusted',
+    resolver: authClientResolver({ kind: 'proxy', networks: ['127.0.0.1/32'] }),
+  });
+  const foreign = await harness(t, {
+    hosted: true,
+    mode: 'hosted-trusted',
+    resolver: authClientResolver({
+      kind: 'proxy',
+      networks: ['198.51.100.0/24'],
+    }),
+  });
+  for (const [fixture, headers] of [
+    [trusted, {}],
+    [trusted, { 'CF-Connecting-IP': ['203.0.113.2', '203.0.113.3'] }],
+    [foreign, { 'CF-Connecting-IP': '203.0.113.2' }],
+  ])
+    assert.equal((await response(fixture.connect({ headers }))).status, 403);
+  assert.equal(
+    (
+      await response(
+        trusted.connect({ headers: { 'CF-Connecting-IP': '203.0.113.2' } }),
+      )
+    ).status,
+    101,
+  );
+  assert.equal(foreign.state.counts.get('auth'), undefined);
 });

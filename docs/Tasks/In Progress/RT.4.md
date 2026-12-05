@@ -1,6 +1,6 @@
 # RT.4 Live Discovery Integration
 
-Status: **In Progress for independent release review and hosted acceptance** under D351–D355. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
+Status: **In Progress for independent release review and hosted acceptance** under D351–D356. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
 
 [Original implementation evidence](../../audits/RT_4/REPORT.md) · [D092 corrections and evidence](../../audits/RT_4/REVIEW_FOLLOWUP.md) · [Hosted release preflight](../../audits/RT_4/HOSTED_RELEASE.md) · [RT.1 architecture](../../RT_1_ARCHITECTURE.md) · [Release gates](../../RT_1_CAPACITY_AND_RELEASE.md#release-sequence-and-acceptance)
 
@@ -11,3 +11,7 @@ The report separates PostgreSQL, WebSocket/REST and Android rendering evidence. 
 Exact Build 18 is live on both origins with real-time disabled. The owner verified Discover, Search, protected media and saved location in the normal Android Development app. Signed Founder Location, Discovery and Market policy reads passed. [Disabled deployment](../../audits/RT_4/HOSTED_BUILD18_DISABLED.json)
 
 D355 activated the flag on exact Build 18 and then rolled back to disabled mode under the approved procedure. The current shared-authentication configuration does not supply the client-address resolver required by the gateway. The hosted real-time stimulus, recipient, session and latency cases remain open pending a reviewed correction and separate retry authority. [Activation and recovery](../../audits/RT_4/HOSTED_ACTIVATION.md)
+
+## RT4-07 Hosted WebSocket Admission Compatibility
+
+D356 records D092 confirmation of the hosted failure and accepts the Build 18 rollback evidence. The Build 19 candidate derives admission mode from the existing protected authentication configuration. An additive protected routine applies shared Development account bounds across workers. The first 62 migration artifacts are preserved. RT.4 remains In Progress pending independent source and migration review, separate hosted authorization and integrated Android acceptance. [Corrective evidence and next release runbook](../../audits/RT_4/HOSTED_ADMISSION.md)

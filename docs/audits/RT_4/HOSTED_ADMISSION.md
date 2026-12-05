@@ -1,0 +1,45 @@
+# RT4-07 Hosted WebSocket Admission Compatibility
+
+RT.4 remains In Progress. D356 records D092 acceptance of the disabled-mode rollback at `a9d614a047d8091243089164a0012436562e2b85` and authorizes a local Build 19 correction. Both hosted origins remain on Backend Version 1 Build 18 at `f375648e64f203d14d1a59ebfa9265f56fe78fc1` with real-time disabled and migrations 1–62 applied. [Hosted failure and rollback](HOSTED_ACTIVATION.md)
+
+## Cause and admission policy
+
+Build 18 always required a client address before session verification. The approved D192 configuration deliberately provides a common Development authentication budget with no client-address resolver. The gateway returned HTTP 403 for native upgrades on both hostnames before checking even a valid session. The candidate derives a separate, explicit real-time mode from the same validated authentication configuration. A missing mode or mismatched ingress fails closed.
+
+| Admission mode | Required configuration and transport |
+| --- | --- |
+| Local direct | Local listener and the existing direct peer resolver. Forwarded addresses grant no authority. |
+| Hosted shared Development | Approved Render service and D192 configuration, with both ingress selectors empty. A single approved Host and HTTPS ingress marker are required. Client-address headers have no bearing on admission or budgets. |
+| Hosted trusted | Existing approved trusted ingress and successful address resolution. Missing, untrusted, duplicate or malformed attribution fails closed where the existing resolver requires it. |
+
+All modes require the native Authorization header and exactly one `ibeseech.rt.v1` subprotocol. Browser Origin headers and unapproved hosted identities are rejected. Existing session proof, database ownership fencing, authorized subscriptions, per-message limits and the REST fallback remain in effect. The hosted checks rely on Render's approved HTTPS ingress boundary. The host header itself establishes neither identity nor trusted address attribution.
+
+## Bounds and abuse resistance
+
+| Scope | Enforcement |
+| --- | --- |
+| One shared-mode process | Four pending upgrades and a dedicated pre-authentication bucket with burst four and one token every five seconds. Both hostnames and all supplied address values share this bucket. It is layered with the existing 16-token process bucket. |
+| Database use | The existing fair gateway scheduler admits one database operation at a time per process from the existing two-connection member pool. REST authentication uses its own rate controls. Invalid, spoofed and rejected transport requests do not consume REST allowance. The existing five-second handshake deadline, connection cap of 24, and frame, queue and outbound-byte limits still apply. |
+| One session across processes | The existing database generation fence and maximum six successful admissions per session window continue to apply. Retired digests cannot authorize new generations or receive subsequent events. |
+| One shared-mode account across processes | A database account lock serializes admission with session mutation and existing lease admission. The wrapper allows at most four live generations and blocks admission once the sum of successful admissions in still-open session windows reaches 12. Windows reset independently after 60 seconds. Disconnect and ordinary revocation release authority while retaining admission history until expiry. Closing a socket does not reset quota. |
+| Overlapping workers | A second process gets its own pre-authentication budget, so the aggregate burst rises from four to eight and two processes can sustain at most 24 pre-authentication attempts per minute after their initial bursts. Each process retains one gateway database borrower and at most two member pool connections. Confirmed account and session limits remain common in PostgreSQL. |
+
+The shared pre-authentication allowance is a process-level infrastructure control. A distributed flood can temporarily consume socket admission capacity and cause bounded retry responses. REST uses independent allowances, although general database or ingress exhaustion can affect both transports. The socket budget provides no basis for weakening D192 Production ingress prerequisites. Reconnect surges beyond approved Development capacity and sustained hostile-load testing remain P25 and Production gates.
+
+The runtime role cannot read the forced-RLS lease table directly, and migration 60 exposes only session-scoped admission. A process-local account counter would reset on restart and multiply across workers. Migration 63 adds one Development-only protected wrapper over the existing records and indexes, with no new table, pool, schema data or change to the original function. It is owned by the dedicated migrator, uses a pinned search path and grants execution only to the member runtime among application roles. It requires separate independent SQL review and hosted execution authorization. [All 63 candidate checksums](MIGRATIONS_BUILD19.sha256)
+
+## Deployment and rollback
+
+1. After D092 source and migration review, get separate owner authorization for migration 63. Verify the exact disabled Build 18 baseline and 62-entry hosted ledger, backup and restore under the existing runbook, then apply only `20261205000400_realtime_shared_admission` using the dedicated migration identity. Compare checksum, protected fingerprints, forced RLS, function ACL and Build 18 REST compatibility. Migration SHA-256 is `e9a991d3077b7081d61ab30e75ce90d8b52733148d48ba18a42c2a809ae82a30`.
+2. After separate Build 19 deployment authorization, keep Render Auto-Deploy Off and use **Save only**. Pin `APPROVED_DEPLOY_SHA` to the exact reviewed Build 19 source revision recorded in the validation evidence. Set `REALTIME_ENABLED=false` and keep `REALTIME_CONNECTION_LIMIT=24`. Preserve the current D192 flag, empty trusted ingress selectors, database deadlines, member pool cap, US-only market, `LIMIT_USER=20` and location policies. Sync only the applicable private Render profile under D189 when the authorized change is staged. Manually deploy the exact commit and verify worker retirement, both origins, readiness and REST continuity.
+3. Obtain separate activation authorization. Change only `REALTIME_ENABLED=true` using **Save only**, then deploy the same Build 19 commit manually. On both origins verify authenticated native subscriptions, invalid and retired sessions, independent REST, account limits and recipient privacy. Use the normal Android Development build for authorized hosted acceptance. Measure hosted Discovery commit-to-render time with the designated accounts. [Android acceptance](HOSTED_ANDROID_CHECKLIST.md)
+4. If real-time fails with healthy REST, use **Save only** to restore `REALTIME_ENABLED=false` and redeploy the same exact Build 19. If the backend itself must be rolled back, manually redeploy Build 18 at `f375648e64f203d14d1a59ebfa9265f56fe78fc1` with real-time disabled. Migration 63 can remain safely installed because Build 18 does not reference the new routine. Leave existing member state and the previous migrations intact. [Hosted Release](HOSTED_RELEASE.md)
+
+## Validation evidence
+
+- The archived Build 18 regression returned HTTP 403 on both hostname fixtures before invoking session authorization. The direct hosted probes later returned exact disabled Build 18, HTTP 200 readiness and HTTP 404 on the upgrade path at both origins.
+- `npm test` passed 28 configuration, 17 database and 120 API tests, including 24 gateway tests. Five opt-in fixture cases were skipped. The enabled disposable PostgreSQL coverage included reciprocal Discovery, protected media, Location Management, role isolation and assurance.
+- Backend TypeScript checking and workspace lint passed. Android source is identical to the approved Build 18-era client. Android Development assemble, lint, formatting and merged-manifest checks passed. The forced JVM rerun reported 177 passed and one skipped out of 178 cases. No emulator or physical Android acceptance was run for this backend correction.
+- The loopback multi-process integration uses the real Development authentication configuration with synthetic identities and the dedicated database runtime role. Its PostgreSQL transport runs with certificate verification against the disposable fixture certificate. It supplies the approved Render Host and HTTPS marker at the isolated ingress boundary. It does not reproduce the provider proxy, network variability or member-to-member commit-to-render latency.
+
+The exact candidate source pin and PostgreSQL measurements are recorded in the release evidence after the candidate source commit. Real Render ingress and hosted Android integration remain separate acceptance checks.

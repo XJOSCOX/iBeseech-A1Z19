@@ -48,7 +48,7 @@ export interface RecipientProjection {
   ): Promise<Authorization[]>;
 }
 export interface ConnectionOwnership {
-  connect(actor: Actor): Promise<Admission | null>;
+  connect(actor: Actor, sharedDevelopment: boolean): Promise<Admission | null>;
   disconnect(actor: Actor): Promise<void>;
 }
 export interface Distribution {
@@ -113,13 +113,17 @@ export class RealtimeStore
     private readonly environment: string,
   ) {}
 
-  async connect(a: Actor) {
-    const [row] = await this.database.client.$queryRaw<
-      { result: Admission | null }[]
-    >`
-      SELECT ibeseech.rt_connect(${a.sid}::uuid,${a.aid}::uuid,${a.digest},${this.environment},${a.generation}::uuid) result
-    `;
-    return row?.result ?? null;
+  async connect(a: Actor, sharedDevelopment: boolean) {
+    if (sharedDevelopment && this.environment !== 'development') return null;
+    const client = this.database.client;
+    const rows = sharedDevelopment
+      ? await client.$queryRaw<{ result: Admission | null }[]>`
+          SELECT ibeseech.rt_connect_shared_development(${a.sid}::uuid,${a.aid}::uuid,${a.digest},${a.generation}::uuid) result
+        `
+      : await client.$queryRaw<{ result: Admission | null }[]>`
+          SELECT ibeseech.rt_connect(${a.sid}::uuid,${a.aid}::uuid,${a.digest},${this.environment},${a.generation}::uuid) result
+        `;
+    return rows[0]?.result ?? null;
   }
 
   async scan(

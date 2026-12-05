@@ -57,12 +57,16 @@ import {
 } from './onboarding-drafts.js';
 
 export const AUTHENTICATION = Symbol('AUTHENTICATION');
+export type RealtimeAdmissionMode =
+  'local-direct' | 'development-shared' | 'hosted-trusted';
+
 export interface AuthenticationOptions {
   readonly policy: AuthenticationConfiguration;
   readonly sessions?: MemberSessionService;
   readonly registration?: RegistrationService;
   readonly clientAddress?: AuthClientResolver;
   readonly sharedDevelopmentBudget?: true;
+  readonly realtimeAdmissionMode?: RealtimeAdmissionMode;
   readonly limits?: AuthRequestLimits;
   readonly credentialAttempts?: CredentialAttempts;
   readonly onboarding?: OnboardingDrafts;
