@@ -152,6 +152,13 @@ internal fun ProfileMediaScreen(
     DisposableEffect(editor) {
         onDispose {
             staged?.first?.file?.delete()
+            // A result can reach screen state before the corresponding dialog is composed.
+            cropRequest
+                ?.takeIf { it.deleteSourceOnClose }
+                ?.source
+                ?.file
+                ?.delete()
+            videoPreview?.delete()
             drafts.forEach { it.media.file.delete() }
             cameraCapture?.let {
                 it.revoke(context)
@@ -500,6 +507,7 @@ internal fun ProfileMediaScreen(
                             "review" -> {
                                 if (!video) {
                                     PhotoSheetAction(stringResource(R.string.profile_media_crop), {
+                                        if (preparing) return@PhotoSheetAction
                                         selectedPhoto = null
                                         preparing = true
                                         scope.launch {
@@ -526,6 +534,8 @@ internal fun ProfileMediaScreen(
                                 }
                                 if (video) {
                                     PhotoSheetAction(stringResource(R.string.profile_media_preview), {
+                                        if (preparing) return@PhotoSheetAction
+                                        preparing = true
                                         scope.launch {
                                             selectionError = false
                                             selectedPhoto = null
@@ -536,6 +546,8 @@ internal fun ProfileMediaScreen(
                                                 throw cancelled
                                             } catch (_: Exception) {
                                                 selectionError = true
+                                            } finally {
+                                                preparing = false
                                             }
                                         }
                                     }, enabled = enabled)

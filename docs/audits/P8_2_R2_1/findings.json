@@ -37,6 +37,7 @@
       "r23bDisposition": {
         "status": "Corrective implementation awaiting independent source review",
         "correction": "Cancellable HTTP through body consumption and owner-scoped Android custody. Verified prompt local sign-out, rotated-token revocation, denial, and rejection of obsolete protected results.",
+        "ownershipFollowUp": "Verified callback-owned response and file handoff, repeated sign-out and protected-operation drainage.",
         "evidence": "R2_3_B.md"
       },
       "title": "Canceled photo requests delay sign-out custody",
@@ -186,6 +187,7 @@
       "r23bDisposition": {
         "status": "Corrective implementation awaiting independent source review",
         "correction": "Bounded off-main preview decoding with selection cancellation and original-resolution crop output. Measured decode latency, frame callback delay and bitmap allocation.",
+        "ownershipFollowUp": "Verified bounded decoder slots, descriptor closure, repeated selection and dismissal, and preserved crop behavior.",
         "evidence": "R2_3_B.md"
       },
       "title": "Current photo preview decodes on the composition thread",

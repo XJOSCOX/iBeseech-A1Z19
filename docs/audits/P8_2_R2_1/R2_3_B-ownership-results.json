@@ -1,0 +1,298 @@
+{
+  "scope": "R2.3-B targeted cancellation resource ownership follow-up",
+  "reviewedSource": "ee68148f9d9536af3d43a9e6ba76ea4450272e43",
+  "baselineFixture": {
+    "method": "canceledDuringWriteDoesNotCloseOrUnlinkTheOutputUnderTheWriter",
+    "expectedClosesWhileWriterPaused": 0,
+    "actualClosesWhileWriterPaused": 1
+  },
+  "jvm": {
+    "tests": 148,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "targetedJvmCases": [
+    "uncertainRefreshDoesNotRetryAnAmbiguouslySpentCredential",
+    "signOutClearsDuringRotationAndRevokesWithItsResultWithoutRestoringCustody",
+    "repeatedSignOutAndAccountReplacementDrainEveryProtectedOperation",
+    "signOutCancelsAnActivePhotoBodyAndRevokesWhileItIsBlocked",
+    "canceledBeforeHeadersClosesLateResponseWithoutCreatingAFile",
+    "successfulTransferClosesBothStreamsAndHandsTheFileToTheCaller",
+    "canceledDuringWriteDoesNotCloseOrUnlinkTheOutputUnderTheWriter",
+    "canceledAfterCallbackCompletesDiscardsTheUndeliveredFile",
+    "canceledWhileStreamingLeavesOutputOpenUntilCallbackUnwinds"
+  ],
+  "androidApi36": {
+    "counts": {
+      "passed": 33,
+      "assumption": 2
+    },
+    "methods": [
+      {
+        "test": "com.ibeseech.app.AuthProcessRecoveryTest#persistsSyntheticSessionAcrossTheIsolatedProcessBoundary",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+        "status": "assumption"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#registrationRetriesTemporaryPolicyLoadingFailures",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#aVisibleSessionClosesAtItsLocalDeadline",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.EntryAuthUiTest#aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+        "status": "assumption"
+      },
+      {
+        "test": "com.ibeseech.app.LocationPermissionNativeTest#onboardingLocationAcquiresAfterNativePreciseGrant",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.LocationPermissionNativeTest#savedPhotosWaitForLocationPermissionThenResumePhotos",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWaitsForLocationProtocolThenOffersBothScopes",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.LocationPermissionNativeTest#onboardingLocationAcquiresAfterNativeApproximateGrant",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.LocationPermissionNativeTest#savedReviewWaitsForLocationPermissionThenResumesReview",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.LocationPermissionNativeTest#restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.PhotoPreviewPerformanceTest#canceledNativeDecodesRemainBoundedAndReleaseTheirPhotoSources",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.PhotoPreviewPerformanceTest#replacesPreviewStateWhenTheSelectionChangesAndCloses",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.PhotoPreviewPerformanceTest#comparesFullMainThreadDecodeWithBoundedPreview",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.ProfileMediaUiTest#cameraCancellationCleansOutputAndCapturedPhotoEntersDraft",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.ProfileMediaUiTest#carouselShowsOneItemWithSwipePositionAndKeepsPrimarySelection",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.ProfileMediaUiTest#cropSavesTheVisiblePortraitFramingAfterZoomAndPan",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.ProfileMediaUiTest#selectedMediaFailureClearsTemporaryCopiesAndRetainsNoUriPermission",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.ProfileMediaUiTest#acceptingReplacementCropUploadsWithoutAnotherPreview",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.ProfileMediaUiTest#documentAndCameraIntentsRequestOnlySelectedMedia",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.ProfileMediaUiTest#systemPickerContractsStayScopedWithAndWithoutPlatformSupport",
+        "status": "passed"
+      },
+      {
+        "test": "com.ibeseech.app.ProfileMediaUiTest#backgroundStopsStatusChecksAndReturningReconcilesAnExistingUpload",
+        "status": "passed"
+      }
+    ]
+  },
+  "processProbes": {
+    "custody": {
+      "seed": true,
+      "restore": true
+    },
+    "member-cold": {
+      "seed": true,
+      "restore": true
+    }
+  },
+  "previewMetrics": [
+    {
+      "sample": 0,
+      "full": true,
+      "wallNs": 74650400,
+      "mainNs": 72488000,
+      "frameNs": 72858500,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 0,
+      "full": false,
+      "wallNs": 73777600,
+      "mainNs": 0,
+      "frameNs": 6033700,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 1,
+      "full": false,
+      "wallNs": 65255000,
+      "mainNs": 0,
+      "frameNs": 13530600,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 1,
+      "full": true,
+      "wallNs": 68689600,
+      "mainNs": 68298000,
+      "frameNs": 68492800,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 2,
+      "full": true,
+      "wallNs": 70453800,
+      "mainNs": 69839000,
+      "frameNs": 70078000,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 2,
+      "full": false,
+      "wallNs": 65306900,
+      "mainNs": 0,
+      "frameNs": 4690300,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 3,
+      "full": false,
+      "wallNs": 64950200,
+      "mainNs": 0,
+      "frameNs": 5870600,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 3,
+      "full": true,
+      "wallNs": 70226600,
+      "mainNs": 69913100,
+      "frameNs": 70141700,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 4,
+      "full": true,
+      "wallNs": 70954900,
+      "mainNs": 70480000,
+      "frameNs": 70725900,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 4,
+      "full": false,
+      "wallNs": 65530300,
+      "mainNs": 0,
+      "frameNs": 10775700,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 5,
+      "full": false,
+      "wallNs": 64675600,
+      "mainNs": 0,
+      "frameNs": 11451300,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 5,
+      "full": true,
+      "wallNs": 70683900,
+      "mainNs": 70199900,
+      "frameNs": 70470000,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 6,
+      "full": true,
+      "wallNs": 69923600,
+      "mainNs": 69362200,
+      "frameNs": 69772500,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 6,
+      "full": false,
+      "wallNs": 63661300,
+      "mainNs": 0,
+      "frameNs": 18571700,
+      "bitmapBytes": 7550976
+    }
+  ]
+}

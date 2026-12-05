@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -20,6 +21,7 @@ import okio.BufferedSink
 import okio.source
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.min
@@ -91,27 +93,31 @@ internal suspend fun downloadProfilePreview(
     preview: MediaPreview,
     video: Boolean,
 ): File {
-    var pending: File? = null
-    try {
-        return withContext(Dispatchers.IO) {
-            val request = Request.Builder().url(trustedStorageUrl(preview.url)).build()
-            val file = File.createTempFile("preview-", if (video) ".mp4" else ".jpg", profileMediaCache(context))
-            pending = file
-            val owner = currentCoroutineContext()
-            file.outputStream().use { output ->
-                profileMediaClient.newCall(request).consumeCancellable { response ->
-                    if (!response.isSuccessful) throw AuthException(AuthFailure.Unavailable)
-                    val body = response.body ?: throw IOException()
-                    body.byteStream().use { input ->
-                        copyAtMost(input, output, if (video) 3_000_000 else 500_000) { owner.ensureActive() }
-                    }
-                }
+    val request = Request.Builder().url(trustedStorageUrl(preview.url)).build()
+    return profileMediaClient.newCall(request).downloadProfilePreviewFile({ profileMediaCache(context) }, video)
+}
+
+internal suspend fun Call.downloadProfilePreviewFile(
+    directory: () -> File,
+    video: Boolean,
+    openOutput: (File) -> OutputStream = { it.outputStream() },
+): File {
+    val owner = currentCoroutineContext()
+    return consumeCancellable(discard = { it.delete() }) { response ->
+        owner.ensureActive()
+        if (!response.isSuccessful) throw AuthException(AuthFailure.Unavailable)
+        val body = response.body ?: throw IOException()
+        val file = File.createTempFile("preview-", if (video) ".mp4" else ".jpg", directory())
+        try {
+            openOutput(file).use { output ->
+                copyAtMost(body.byteStream(), output, if (video) 3_000_000 else 500_000) { owner.ensureActive() }
             }
+            owner.ensureActive()
             file
+        } catch (failure: Exception) {
+            file.delete()
+            throw failure
         }
-    } catch (error: Exception) {
-        pending?.delete()
-        throw error
     }
 }
 
@@ -224,7 +230,7 @@ internal suspend fun prepareProfileMedia(
 
 private suspend fun copyAtMost(
     input: java.io.InputStream,
-    output: java.io.OutputStream,
+    output: OutputStream,
     maximum: Int,
 ) {
     val owner = currentCoroutineContext()
@@ -233,7 +239,7 @@ private suspend fun copyAtMost(
 
 private fun copyAtMost(
     input: java.io.InputStream,
-    output: java.io.OutputStream,
+    output: OutputStream,
     maximum: Int,
     checkActive: () -> Unit,
 ) {
@@ -245,6 +251,7 @@ private fun copyAtMost(
         if (count == -1) break
         total += count
         if (total > maximum) throw AuthException(AuthFailure.Invalid)
+        checkActive()
         output.write(buffer, 0, count)
     }
     if (total == 0) throw AuthException(AuthFailure.Invalid)

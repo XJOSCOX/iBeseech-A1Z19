@@ -1,8 +1,10 @@
 package com.ibeseech.app
 
+import android.content.res.AssetFileDescriptor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
@@ -16,7 +18,10 @@ import com.ibeseech.app.feature.entry.PHOTO_PREVIEW_MAX_SIDE
 import com.ibeseech.app.feature.entry.decodePhotoPreview
 import com.ibeseech.app.feature.entry.rememberPhotoPreview
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -25,6 +30,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.Callable
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 class PhotoPreviewPerformanceTest {
     @get:Rule
@@ -42,6 +53,12 @@ class PhotoPreviewPerformanceTest {
                     result.photo?.let { Text("preview-${it.originalSize.width}") }
                 }
             }
+            repeat(8) { index ->
+                compose.runOnIdle { selection.value = if (index % 2 == 0) second else first }
+                compose.runOnIdle { selection.value = null }
+                compose.onNodeWithText("preview-4000").assertDoesNotExist()
+                compose.onNodeWithText("preview-3600").assertDoesNotExist()
+            }
             compose.runOnIdle { selection.value = second }
             compose.waitUntil(5_000) { compose.onAllNodesWithText("preview-3600").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("preview-4000").assertDoesNotExist()
@@ -52,6 +69,64 @@ class PhotoPreviewPerformanceTest {
             second.delete()
         }
     }
+
+    @Test
+    fun canceledNativeDecodesRemainBoundedAndReleaseTheirPhotoSources() =
+        runBlocking<Unit> {
+            val photo = syntheticPhoto(4000, 3200)
+            try {
+                repeat(4) {
+                    val gate = CountDownLatch(1)
+                    val entered = Channel<Unit>(Channel.UNLIMITED)
+                    val descriptors = CopyOnWriteArrayList<ParcelFileDescriptor>()
+                    val work = AtomicInteger()
+                    val peak = AtomicInteger()
+                    val delivered = AtomicInteger()
+                    val source =
+                        ImageDecoder.createSource(
+                            Callable {
+                                val descriptor = ParcelFileDescriptor.open(photo, ParcelFileDescriptor.MODE_READ_ONLY)
+                                descriptors.add(descriptor)
+                                val count = work.incrementAndGet()
+                                peak.accumulateAndGet(count, ::maxOf)
+                                entered.trySend(Unit)
+                                try {
+                                    if (!gate.await(10, TimeUnit.SECONDS)) {
+                                        descriptor.close()
+                                        throw IOException("Fixture decoder gate did not open")
+                                    }
+                                    AssetFileDescriptor(descriptor, 0, photo.length())
+                                } finally {
+                                    work.decrementAndGet()
+                                }
+                            },
+                        )
+                    val jobs =
+                        List(8) {
+                            launch(start = CoroutineStart.UNDISPATCHED) {
+                                decodePhotoPreview(source, PHOTO_PREVIEW_MAX_SIDE)?.let { photo ->
+                                    delivered.incrementAndGet()
+                                    photo.bitmap.recycle()
+                                }
+                            }
+                        }
+                    try {
+                        withTimeout(5_000) { repeat(2) { entered.receive() } }
+                        jobs.forEach { it.cancel() }
+                        assertEquals(2, descriptors.size)
+                    } finally {
+                        gate.countDown()
+                    }
+                    withTimeout(5_000) { jobs.forEach { it.join() } }
+                    assertEquals(2, peak.get())
+                    assertEquals(2, descriptors.size)
+                    assertEquals(0, delivered.get())
+                    assertTrue(descriptors.none { it.fileDescriptor.valid() })
+                }
+            } finally {
+                photo.delete()
+            }
+        }
 
     @Test
     fun comparesFullMainThreadDecodeWithBoundedPreview() =

@@ -323,6 +323,7 @@ class EntryAuthTest {
                             while (storage.record != null) kotlinx.coroutines.yield()
                         }
                         assertFalse(it.isCompleted)
+                        assertFalse(withTimeout(2_000) { sessions.signOut(true) })
                     }
                 } finally {
                     release.complete(Unit)
@@ -363,6 +364,59 @@ class EntryAuthTest {
             withTimeout(2_000) { outstanding.join() }
             assertTrue(outstanding.isCancelled)
             assertNull(storage.record)
+        }
+
+    @Test
+    fun repeatedSignOutAndAccountReplacementDrainEveryProtectedOperation() =
+        runBlocking<Unit> {
+            val fixture = AuthFixture()
+            val storage = MemoryStorage(fixture.current)
+            val active =
+                java.util.concurrent.atomic
+                    .AtomicInteger()
+            val started = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+            val api =
+                object : EntryAuthApi by fixture {
+                    override suspend fun discoveryPhoto(
+                        access: String,
+                        memberId: String,
+                        mediaId: String,
+                        selectedSlot: Int?,
+                    ): ByteArray {
+                        active.incrementAndGet()
+                        try {
+                            started.send(Unit)
+                            kotlinx.coroutines.awaitCancellation()
+                        } finally {
+                            active.decrementAndGet()
+                        }
+                    }
+                }
+            val sessions = EntrySessions(api, storage)
+            repeat(12) { cycle ->
+                val id = checkNotNull(storage.record).sessionId
+                val pending = List(3) { async { sessions.discoveryPhoto(id, "member", "media", null) } }
+                withTimeout(5_000) { repeat(3) { started.receive() } }
+                assertEquals(3, active.get())
+                if (cycle % 2 == 0) {
+                    assertTrue(withTimeout(5_000) { sessions.signOut(false) })
+                    assertFalse(withTimeout(5_000) { sessions.signOut(false) })
+                    assertNull(storage.record)
+                }
+                val replacement =
+                    fixture.current.copy(
+                        sessionId = UUID.randomUUID().toString(),
+                        accessToken = "replacement-access-$cycle",
+                        refreshToken = "replacement-refresh-$cycle",
+                    )
+                fixture.current = replacement
+                withTimeout(5_000) { EntrySessions(api, storage).signIn("other@example.test", "Synthetic") }
+                withTimeout(5_000) { pending.forEach { it.join() } }
+                assertTrue(pending.all { it.isCancelled })
+                assertEquals(0, active.get())
+                assertEquals(replacement, storage.record)
+            }
+            assertEquals(6, fixture.signOuts.size)
         }
 
     private class AuthFixture : EntryAuthApi {

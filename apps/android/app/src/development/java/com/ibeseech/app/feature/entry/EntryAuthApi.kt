@@ -693,11 +693,15 @@ internal class HttpEntryAuthApi(
     }
 }
 
-// The response body is consumed inside the cancellable operation. Closing only an
-// awaiting coroutine would leave body reads and media downloads running.
-internal suspend fun <T> Call.consumeCancellable(read: (Response) -> T): T =
+// The callback owns the response and any value it creates until the continuation
+// receives it. Cancellation can resume the caller before the callback finishes.
+internal suspend fun <T> Call.consumeCancellable(
+    discard: (T) -> Unit = {},
+    read: (Response) -> T,
+): T =
     suspendCancellableCoroutine { continuation ->
         continuation.invokeOnCancellation { cancel() }
+        if (!continuation.isActive) return@suspendCancellableCoroutine
         enqueue(
             object : Callback {
                 override fun onFailure(
@@ -711,12 +715,19 @@ internal suspend fun <T> Call.consumeCancellable(read: (Response) -> T): T =
                     call: Call,
                     response: Response,
                 ) {
+                    var produced: Result<T>? = null
                     try {
                         response.use {
-                            if (continuation.isActive) continuation.resume(read(it))
+                            if (!continuation.isActive) return
+                            produced = Result.success(read(it))
                         }
                     } catch (failure: Exception) {
+                        produced?.onSuccess(discard)
                         if (continuation.isActive) continuation.resumeWithException(failure)
+                        return
+                    }
+                    continuation.resume(checkNotNull(produced).getOrThrow()) { _, undelivered, _ ->
+                        discard(undelivered)
                     }
                 }
             },
