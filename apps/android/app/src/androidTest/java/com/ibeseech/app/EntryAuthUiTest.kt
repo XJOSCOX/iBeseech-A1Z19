@@ -87,6 +87,7 @@ import com.ibeseech.app.feature.entry.DiscoveryLocationLimits
 import com.ibeseech.app.feature.entry.DiscoveryMedia
 import com.ibeseech.app.feature.entry.DiscoveryPage
 import com.ibeseech.app.feature.entry.DiscoveryPaging
+import com.ibeseech.app.feature.entry.DiscoveryPhotoDownload
 import com.ibeseech.app.feature.entry.DiscoveryPolicy
 import com.ibeseech.app.feature.entry.DiscoveryPreferenceDraft
 import com.ibeseech.app.feature.entry.DiscoveryProfile
@@ -391,7 +392,7 @@ class EntryAuthUiTest {
                     memberId: String,
                     mediaId: String,
                     selectedSlot: Int?,
-                ): ByteArray {
+                ): DiscoveryPhotoDownload {
                     check(candidates.single { it.id == memberId }.media.any { it.id == mediaId })
                     if (mediaId == "photo-a" && portraitFailuresRemaining.getAndUpdate { (it - 1).coerceAtLeast(0) } > 0) {
                         throw AuthException(AuthFailure.Timeout)
@@ -402,7 +403,7 @@ class EntryAuthUiTest {
                         bitmap.eraseColor(0xFF758C82.toInt())
                         return ByteArrayOutputStream().use { output ->
                             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
-                            output.toByteArray()
+                            DiscoveryPhotoDownload(output.toByteArray(), 60)
                         }
                     } finally {
                         bitmap.recycle()

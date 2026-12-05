@@ -242,14 +242,15 @@ internal class DiscoveryDownloadAuthorization(
     fun headers() = mapOf("Authorization" to "Bearer $access")
 }
 
-internal class DiscoveryFeedState {
+internal class DiscoveryFeedState(
+    val portraitPhotos: DiscoveryPortraitPhotos,
+) {
     var capabilities by mutableStateOf<DiscoveryCapabilities?>(null)
     var page by mutableStateOf<DiscoveryPage?>(null)
     var failure by mutableStateOf<AuthFailure?>(null)
     var loading by mutableStateOf(false)
     var cardIndex by mutableIntStateOf(0)
     val filters = mutableStateMapOf<String, JsonElement>()
-    val portraitPhotos = DiscoveryPortraitPhotos()
     var loadedAt: Long? = null
     var lastVisibleCardId: String? = null
     var verificationReadAt: Long? = null
@@ -353,6 +354,20 @@ internal fun DiscoveryScreen(
                             )
                         }
                     val refreshed = response.items.singleOrNull()?.takeIf { it.id == selectedId }
+                    val previous = currentProjection
+                    if (refreshed != null && previous != null && previous.media != refreshed.media) {
+                        feed.portraitPhotos.invalidateMember(selectedId, refreshed.media.mapTo(mutableSetOf()) { it.id })
+                        page =
+                            page?.let { results ->
+                                results.copy(
+                                    items =
+                                        results.items.map {
+                                            if (it.id == selectedId) it.copy(media = refreshed.media) else it
+                                        },
+                                )
+                            }
+                        if (detail?.id == selectedId) detail = detail?.copy(media = refreshed.media)
+                    }
                     currentProjection = refreshed
                     currentActivity = refreshed?.activityStatus
                 } catch (failure: AuthException) {
@@ -372,7 +387,7 @@ internal fun DiscoveryScreen(
                     }
                 }
                 if (currentProjection == null) {
-                    feed.portraitPhotos.clear()
+                    feed.portraitPhotos.invalidateMember(selectedId)
                     page = page?.let { it.copy(items = it.items.filterNot { profile -> profile.id == selectedId }) }
                     cardIndex = cardIndex.coerceAtMost((page?.items?.lastIndex ?: 0).coerceAtLeast(0))
                     if (detail?.id == selectedId) detail = null
@@ -411,7 +426,6 @@ internal fun DiscoveryScreen(
         val startedAt = SystemClock.elapsedRealtime()
         if (cursor == null) {
             page = null
-            feed.portraitPhotos.clear()
             feed.loadedAt = null
         }
         if (refreshPolicy) capabilities = null
@@ -449,7 +463,11 @@ internal fun DiscoveryScreen(
                     )
                 }
             val observedAt = SystemClock.elapsedRealtime()
-            val delivered = result.items.map { it.copy(activityObservedAt = observedAt) }
+            val delivered =
+                result.items.map {
+                    feed.portraitPhotos.retainAuthorizedMedia(it.id, it.media.mapTo(mutableSetOf()) { media -> media.id })
+                    it.copy(activityObservedAt = observedAt)
+                }
             page = result.copy(items = if (cursor == null) delivered else page.orEmpty() + delivered)
             if (cursor == null) {
                 cardIndex = 0
@@ -500,7 +518,13 @@ internal fun DiscoveryScreen(
                     )
                 }
             detail = result.items.singleOrNull()?.copy(activityObservedAt = SystemClock.elapsedRealtime())
-            if (detail == null) load()
+            val authorized = detail
+            if (authorized == null) {
+                feed.portraitPhotos.invalidateMember(person.id)
+                load()
+            } else {
+                feed.portraitPhotos.retainAuthorizedMedia(person.id, authorized.media.mapTo(mutableSetOf()) { it.id })
+            }
         } catch (error: AuthException) {
             failure = error.reason
             if (error.reason == AuthFailure.Denied || error.reason == AuthFailure.SessionEnded) onSessionRejected()
@@ -627,13 +651,13 @@ internal fun DiscoveryScreen(
                 previous.locationReady != refreshed.locationReady || previous.tier != refreshed.tier
             ) {
                 detail = null
+                feed.portraitPhotos.clear()
                 if (refreshed.locationReady && refreshed.policy.status == "enabled") {
                     load()
                 } else {
                     page = DiscoveryPage(refreshed.revision, emptyList(), null)
                     cardIndex = 0
                     feed.loadedAt = null
-                    feed.portraitPhotos.clear()
                 }
             }
         } catch (failure: AuthException) {
@@ -844,6 +868,7 @@ internal fun DiscoveryScreen(
                     selectedSlot,
                     kilometres,
                     imperialHeight,
+                    feed.portraitPhotos,
                 )
             } else {
                 val profileFields =
@@ -1215,6 +1240,7 @@ private fun DiscoveryProfileCard(
     selectedSlot: Int?,
     kilometres: Boolean,
     imperialHeight: Boolean,
+    photoCache: DiscoveryPortraitPhotos,
 ) {
     Surface(Modifier.fillMaxWidth(), tonalElevation = DiscoveryStyle.cardElevation) {
         Column(Modifier.padding(DesignTokens.gap), verticalArrangement = Arrangement.spacedBy(DiscoveryStyle.contentGap)) {
@@ -1246,7 +1272,7 @@ private fun DiscoveryProfileCard(
                     }
 
                     "media" -> {
-                        DiscoveryCardMedia(person, sessions, sessionId, selectedSlot)
+                        DiscoveryCardMedia(person, sessions, sessionId, selectedSlot, photoCache)
                     }
 
                     "verification" -> {
@@ -1273,13 +1299,19 @@ private fun DiscoveryCardMedia(
     sessions: EntrySessions,
     sessionId: String,
     selectedSlot: Int?,
+    photoCache: DiscoveryPortraitPhotos,
 ) {
     val photos = person.media.filter { it.kind == "photo" }
     var photoIndex by remember(person.id, photos) { mutableStateOf(0) }
     var openPhotoIndex by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf<Int?>(null) }
-    val photoCache = remember(person.id, photos, sessionId, selectedSlot) { DiscoveryPortraitPhotos() }
+    var photoRetry by remember(sessions, sessionId, person.id, photos) { mutableIntStateOf(0) }
     photos.getOrNull(photoIndex)?.let { photo ->
-        val bitmap = discoveryPhotoState(sessions, sessionId, person.id, photo.id, selectedSlot, portraitPhotos = photoCache).bitmap
+        val state = discoveryPhotoState(sessions, sessionId, person.id, photo.id, selectedSlot, photoRetry, photoCache)
+        val bitmap = state.bitmap
+        if (bitmap == null && !state.loading) {
+            Text(stringResource(R.string.discovery_photo_load_failed))
+            FoundationTextButton(stringResource(R.string.discovery_reload_photo), { photoRetry++ })
+        }
         bitmap?.let {
             val openLabel = stringResource(R.string.discovery_open_photo)
             Image(

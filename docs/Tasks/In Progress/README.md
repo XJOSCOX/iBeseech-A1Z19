@@ -15,3 +15,5 @@ D338 records the R2.1 closure and the verified zero-active checkpoint. [P8.2-R2.
 After the verified D339 closure, [P8.2-R2.3-B](../Completed/P8.2-R2.3-B.md) is Completed under D340. There are zero active tasks at closure.
 
 [P8.2-R2.3-C](../Completed/P8.2-R2.3-C.md) is Completed under D341. There are zero active tasks at closure. R2.3-D registration follows verification of this checkpoint.
+
+[P8.2-R2.3-D](P8.2-R2.3-D.md) is the sole active task and is Awaiting Review under D341–D342. R2.4 remains unregistered.

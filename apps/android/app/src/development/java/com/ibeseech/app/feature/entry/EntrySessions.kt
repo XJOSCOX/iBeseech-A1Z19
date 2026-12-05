@@ -261,7 +261,8 @@ internal class EntrySessions(
         memberId: String,
         mediaId: String,
         selectedSlot: Int?,
-    ): ByteArray? = onboardingAccess(expectedSessionId) { access -> api.discoveryPhoto(access, memberId, mediaId, selectedSlot) }
+    ): DiscoveryPhotoDownload? =
+        onboardingAccess(expectedSessionId) { access -> api.discoveryPhoto(access, memberId, mediaId, selectedSlot) }
 
     suspend fun discoveryMediaGrant(
         expectedSessionId: String,

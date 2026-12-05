@@ -97,14 +97,20 @@ internal class AndroidForegroundLocation(
     override fun permissionChanges() =
         callbackFlow {
             val listener = AppOpsManager.OnOpChangedListener { _, _ -> trySend(Unit) }
-            try {
-                appOps?.startWatchingMode(AppOpsManager.OPSTR_COARSE_LOCATION, context.packageName, listener)
-                appOps?.startWatchingMode(AppOpsManager.OPSTR_FINE_LOCATION, context.packageName, listener)
-                trySend(Unit)
-                awaitClose { appOps?.stopWatchingMode(listener) }
-            } catch (_: SecurityException) {
-                appOps?.stopWatchingMode(listener)
+            val appOps = appOps
+            if (appOps == null) {
                 close()
+                return@callbackFlow
+            }
+            try {
+                appOps.startWatchingMode(AppOpsManager.OPSTR_COARSE_LOCATION, context.packageName, listener)
+                appOps.startWatchingMode(AppOpsManager.OPSTR_FINE_LOCATION, context.packageName, listener)
+                trySend(Unit)
+                awaitClose()
+            } catch (_: SecurityException) {
+                close()
+            } finally {
+                appOps.stopWatchingMode(listener)
             }
         }
 

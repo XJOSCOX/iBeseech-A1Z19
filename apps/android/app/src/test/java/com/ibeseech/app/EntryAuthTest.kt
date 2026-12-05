@@ -5,6 +5,7 @@ import com.ibeseech.app.feature.entry.ActiveSession
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.Availability
+import com.ibeseech.app.feature.entry.DiscoveryPhotoDownload
 import com.ibeseech.app.feature.entry.EmailContinuation
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
@@ -261,11 +262,11 @@ class EntryAuthTest {
                         memberId: String,
                         mediaId: String,
                         selectedSlot: Int?,
-                    ): ByteArray =
+                    ): DiscoveryPhotoDownload =
                         withContext(NonCancellable) {
                             entered.complete(Unit)
                             release.await()
-                            byteArrayOf(1, 2, 3)
+                            DiscoveryPhotoDownload(byteArrayOf(1, 2, 3), 60)
                         }
                 }
             val sessions = EntrySessions(api, storage)
@@ -349,7 +350,7 @@ class EntryAuthTest {
                         memberId: String,
                         mediaId: String,
                         selectedSlot: Int?,
-                    ): ByteArray {
+                    ): DiscoveryPhotoDownload {
                         entered.complete(Unit)
                         kotlinx.coroutines.awaitCancellation()
                     }
@@ -382,7 +383,7 @@ class EntryAuthTest {
                         memberId: String,
                         mediaId: String,
                         selectedSlot: Int?,
-                    ): ByteArray {
+                    ): DiscoveryPhotoDownload {
                         active.incrementAndGet()
                         try {
                             started.send(Unit)

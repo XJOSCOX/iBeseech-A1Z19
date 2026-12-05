@@ -255,6 +255,14 @@
       "area": "Performance and lifecycle",
       "severity": "Low",
       "status": "Improvement opportunity",
+      "r23dDisposition": {
+        "status": "Local correction submitted for D092 review",
+        "correction": "Replaced stable foreground idle checks with native permission signals and evidence deadlines. Retains a permission watchdog only if the observer is unavailable. Paired fixture verified no change in API or location acquisition counts.",
+        "evidence": [
+          "R2_3_D.md",
+          "R2_3_D-results.json"
+        ]
+      },
       "title": "Location coordination wakes each foreground second",
       "locations": [
         "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/LocationManagement.kt:437",
@@ -278,6 +286,14 @@
       "area": "Security and privacy",
       "severity": "Medium",
       "status": "Suspected stale display; no server boundary breach established",
+      "r23dDisposition": {
+        "status": "Local correction submitted for D092 review",
+        "correction": "Applied the owner-approved decoded-photo lease deadline, scoped invalidation and authenticated session rejection. New deliveries still have backend authorization. Media cache reuse, expiry, confirmed loss and late result tests pass on the final APK.",
+        "evidence": [
+          "R2_3_D.md",
+          "R2_3_D-results.json"
+        ]
+      },
       "title": "Already-decoded Discovery pixels can outlive a media lease",
       "locations": [
         "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryPortrait.kt:94",

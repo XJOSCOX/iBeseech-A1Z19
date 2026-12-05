@@ -290,6 +290,7 @@ internal class LocationCoordinator(
     private var locationResolutionPending by mutableStateOf(true)
     private var permissionChecked = false
     private val permissionRechecks = Channel<Unit>(Channel.CONFLATED)
+    private val evidenceChanges = Channel<Unit>(Channel.CONFLATED)
     private var manualRefreshPending = false
     private var acceptedFix: ForegroundFix? = null
     private var readAt = 0L
@@ -434,13 +435,23 @@ internal class LocationCoordinator(
                         events.trySend(LocationWork.Refresh(LocationRefreshIntent.Manual, permissionOnly = true))
                     }
                 }
-                launch { device.permissionChanges().collect { permissionChanged() } }
-                launch { for (signal in permissionRechecks) permissionChanged() }
                 launch {
+                    device.permissionChanges().collect { permissionChanged() }
+                    // Keep the existing permission safety check if platform observation is unavailable.
                     while (true) {
                         delay(1_000)
                         permissionChanged()
-                        updateEvidenceQuality()
+                    }
+                }
+                launch { for (signal in permissionRechecks) permissionChanged() }
+                launch {
+                    while (true) {
+                        val wait = nextEvidenceUpdate()
+                        if (wait == null) {
+                            evidenceChanges.receive()
+                        } else if (withTimeoutOrNull(wait) { evidenceChanges.receive() } == null) {
+                            permissionChanged()
+                        }
                     }
                 }
                 for (action in events) {
@@ -490,7 +501,30 @@ internal class LocationCoordinator(
         if (permission == LocationPermission.None && updated != LocationPermission.None) locationResolutionPending = true
         permission = updated
         updateEvidenceQuality()
+        evidenceChanges.trySend(Unit)
     }
+
+    private fun nextEvidenceUpdate(): Long? {
+        val time = clock()
+        val elapsed = (time - readAt).coerceAtLeast(0)
+        val value = snapshot?.current
+        val age = value?.ageSeconds
+        val waits = mutableListOf<Long>()
+        if (value != null) {
+            if (value.precision == "precise" && coarseCurrent != null) waits.add(fineValidity - elapsed)
+            if (compatible(value)) {
+                waits.add(validity - elapsed)
+                if (quality == LocationQuality.Fresh) waits.add(recencyDeadline(value) - elapsed)
+            }
+            if (age != null) waits.add(60_000 - ((age % 60) * 1_000 + elapsed % 60_000) % 60_000)
+        }
+        if (nextManualRefresh != null) waits.add(manualBlockedUntil - time)
+        if (time < blockedUntil) waits.add(1 + (blockedUntil - time - 1) % 1_000)
+        return waits.filter { it > 0 }.minOrNull()
+    }
+
+    private fun recencyDeadline(value: CurrentLocation?) =
+        recentValidity ?: ((snapshot?.policy?.foregroundMinutes ?: 15) * 120_000L - (value?.ageSeconds ?: Long.MAX_VALUE / 1_000) * 1_000)
 
     private fun updateEvidenceQuality() {
         val elapsed = (clock() - readAt).coerceAtLeast(0)
@@ -501,12 +535,7 @@ internal class LocationCoordinator(
         }
         val value = snapshot?.current
         observationAgeMinutes = value?.ageSeconds?.let { (it + elapsed / 1_000) / 60 }
-        val isRecent =
-            recentValidity?.let { elapsed < it }
-                ?: (
-                    (value?.ageSeconds ?: Long.MAX_VALUE / 1_000) * 1_000 + elapsed <
-                        (state?.policy?.foregroundMinutes ?: 15) * 120_000L
-                )
+        val isRecent = elapsed < recencyDeadline(value)
         quality =
             when {
                 !compatible(value) || elapsed >= validity -> LocationQuality.Unavailable
@@ -736,6 +765,7 @@ internal class LocationCoordinator(
                     .coerceIn(0, 86_400) * 1_000
                 validity = durationAtRead(value.current.expiresAt, serverTime) ?: 0
                 updateEvidenceQuality()
+                evidenceChanges.trySend(Unit)
             }
             issue =
                 when (response.outcome) {
@@ -780,6 +810,7 @@ internal class LocationCoordinator(
         val delay = (seconds ?: 60).coerceIn(1, (Long.MAX_VALUE - elapsed) / 1_000L)
         blockedUntil = elapsed + delay * 1_000L
         updateEvidenceQuality()
+        evidenceChanges.trySend(Unit)
     }
 
     private fun command(

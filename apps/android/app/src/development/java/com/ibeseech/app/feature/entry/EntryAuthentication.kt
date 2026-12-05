@@ -184,8 +184,11 @@ internal fun LoginPreview(
     }
     val locationAccessMissing = location?.permission == LocationPermission.None
     val discoverFeed =
-        remember(sessions, expectedSessionId, accountId, locationAccessMissing, location?.discoveryOriginKey) { DiscoveryFeedState() }
-    val searchFeed = remember(discoverFeed) { DiscoveryFeedState() }
+        remember(sessions, expectedSessionId, accountId, locationAccessMissing, location?.discoveryOriginKey) {
+            DiscoveryFeedState(DiscoveryPortraitPhotos(onSessionRejected))
+        }
+    val searchFeed = remember(discoverFeed) { DiscoveryFeedState(discoverFeed.portraitPhotos) }
+    LaunchedEffect(discoverFeed) { discoverFeed.portraitPhotos.expire() }
     val discoveryScope = key(discoverFeed) { rememberCoroutineScope() }
     val memberScreenState = key(expectedSessionId, accountId) { rememberSaveableStateHolder() }
     var remoteSettingsOpen by remember(location) { mutableStateOf(false) }

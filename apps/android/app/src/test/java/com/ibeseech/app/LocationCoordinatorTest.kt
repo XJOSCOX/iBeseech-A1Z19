@@ -39,6 +39,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.lang.management.ManagementFactory
 import java.time.Instant
 
 class LocationCoordinatorTest {
@@ -63,6 +64,8 @@ class LocationCoordinatorTest {
     ) = LocationResult(outcome, state, challenge, retryAfterSeconds, observationProtocol = 3)
 
     private class Device : ForegroundLocationDevice {
+        var permissionReads = 0
+        var acquisitions = 0
         var lastTimeout: Long? = null
         var allowed = LocationPermission.Approximate
         var nextLongitude = -97.0
@@ -71,7 +74,10 @@ class LocationCoordinatorTest {
             DeviceObservation.Fix(ForegroundFix(30.0, nextLongitude, 70f, started))
         }
 
-        override fun permission() = allowed
+        override fun permission(): LocationPermission {
+            permissionReads++
+            return allowed
+        }
 
         override suspend fun acquire(
             startedAt: Long,
@@ -79,6 +85,7 @@ class LocationCoordinatorTest {
             cacheAllowed: Boolean,
             preciseAllowed: Boolean,
         ): DeviceObservation {
+            acquisitions++
             lastTimeout = timeoutMillis
             return fix(startedAt)
         }
@@ -89,6 +96,38 @@ class LocationCoordinatorTest {
     private suspend fun waitFor(predicate: () -> Boolean) {
         withTimeout(4_000) { while (!predicate()) delay(5) }
     }
+
+    @Test
+    fun idleForegroundAndStoppedLocationWork() =
+        runBlocking {
+            val device = Device()
+            var requests = 0
+            val state = fresh.copy(policy = fresh.policy.copy(coldLaunch = false))
+            val coordinator =
+                LocationCoordinator(device, {
+                    requests++
+                    modern("ok", state)
+                }, clock = { System.nanoTime() / 1_000_000 }, now = { now })
+            val active = launch { coordinator.runForeground() }
+            waitFor { coordinator.hasCheckedServer && !coordinator.busy }
+            val thread = ManagementFactory.getThreadMXBean()
+            val permissionReads = device.permissionReads
+            val cpu = thread.currentThreadCpuTime
+            delay(6_250)
+            val readsWhileForeground = device.permissionReads - permissionReads
+            val foregroundCpu = thread.currentThreadCpuTime - cpu
+            active.cancelAndJoin()
+            val readsAfterStop = device.permissionReads
+            delay(2_100)
+            println(
+                ("R23D idle: foregroundReads=%d foregroundThreadCpuNs=%d backgroundReads=%d acquisitions=%d locationRequests=%d")
+                    .format(readsWhileForeground, foregroundCpu, device.permissionReads - readsAfterStop, device.acquisitions, requests),
+            )
+            assertEquals(0, readsWhileForeground)
+            assertEquals(readsAfterStop, device.permissionReads)
+            assertEquals(0, device.acquisitions)
+            assertEquals(1, requests)
+        }
 
     @Test
     fun devicePermissionIsKnownBeforeStartingTheForegroundCoordinator() {
@@ -392,7 +431,9 @@ class LocationCoordinatorTest {
             coordinator.refresh()
             delay(50)
             assertEquals(listOf(null), commands)
+            // A synthetic jump does not advance the event loop's scheduled timer.
             elapsed += 60_001
+            coordinator.recheckPermission()
             waitFor { coordinator.manualRefreshEnabled }
             coordinator.refresh()
             waitFor { commands.any { it?.action == "submitObservation" } && !coordinator.busy }
@@ -594,14 +635,13 @@ class LocationCoordinatorTest {
     @Test
     fun savedEvidenceSurvivesAFailedRefreshAndNeverStaysCurrentPastFreshness() =
         runBlocking {
-            var elapsed = 2_000L
             val receipt = now.minusSeconds(2)
             val prior =
                 fresh.copy(
                     current =
                         fresh.current.copy(
                             ageSeconds = 1_799,
-                            expiresAt = now.plusSeconds(10).toString(),
+                            expiresAt = now.plusSeconds(2).toString(),
                             recentUntil = now.plusSeconds(1).toString(),
                         ),
                     lastSuccessfulAt = receipt.toString(),
@@ -610,19 +650,17 @@ class LocationCoordinatorTest {
             val coordinator =
                 LocationCoordinator(device, {
                     if (it == null) modern("ok", prior) else throw AuthException(AuthFailure.Network)
-                }, clock = { elapsed }, now = { now }, retryWait = { 0 })
+                }, clock = { System.nanoTime() / 1_000_000 }, now = { now }, retryWait = { 0 })
             val active = launch { coordinator.runForeground() }
             waitFor { coordinator.issue == LocationIssue.Network && !coordinator.busy }
             assertTrue(coordinator.usable)
             assertEquals(LocationQuality.Fresh, coordinator.quality)
             assertEquals(receipt, coordinator.lastSuccessfulAt)
             assertEquals(29L, coordinator.observationAgeMinutes)
-            elapsed += 1_100
             waitFor { coordinator.quality == LocationQuality.Saved }
             assertTrue(coordinator.usable)
             assertEquals(30L, coordinator.observationAgeMinutes)
             assertEquals(receipt, coordinator.lastSuccessfulAt)
-            elapsed += 10_000
             waitFor { coordinator.quality == LocationQuality.Unavailable }
             assertFalse(coordinator.usable)
             active.cancelAndJoin()

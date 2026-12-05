@@ -234,7 +234,7 @@ internal interface EntryAuthApi {
         memberId: String,
         mediaId: String,
         selectedSlot: Int?,
-    ): ByteArray? = throw AuthException(AuthFailure.Unavailable)
+    ): DiscoveryPhotoDownload? = throw AuthException(AuthFailure.Unavailable)
 
     suspend fun discoveryMediaGrant(
         access: String,
@@ -472,7 +472,7 @@ internal class HttpEntryAuthApi(
         memberId: String,
         mediaId: String,
         selectedSlot: Int?,
-    ): ByteArray? {
+    ): DiscoveryPhotoDownload? {
         val grant = discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
         val url = discoveryDownloadUrl(grant.url)
         return try {
@@ -486,6 +486,9 @@ internal class HttpEntryAuthApi(
                             grant.downloadAuthorization?.headers()?.forEach { (key, value) -> header(key, value) }
                         }.build(),
                 ).consumeCancellable { response ->
+                    if (response.code == 401 && grant.downloadAuthorization != null) {
+                        throw classifyResponse("discovery/content", 401, response.peekBody(16_384).string(), null)
+                    }
                     when (response.code) {
                         408, 504 -> throw AuthException(AuthFailure.Timeout)
                         500, 502, 503 -> throw AuthException(AuthFailure.Unavailable)
@@ -495,7 +498,7 @@ internal class HttpEntryAuthApi(
                     val maxBytes = 8_388_608L
                     if (payload.contentLength() > maxBytes) return@consumeCancellable null
                     val source = payload.source()
-                    if (source.request(maxBytes + 1)) null else source.readByteArray()
+                    if (source.request(maxBytes + 1)) null else DiscoveryPhotoDownload(source.readByteArray(), grant.expiresInSeconds)
                 }
         } catch (failure: AuthException) {
             throw failure

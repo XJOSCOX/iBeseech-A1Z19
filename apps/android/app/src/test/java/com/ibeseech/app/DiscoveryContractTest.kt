@@ -199,12 +199,18 @@ class DiscoveryContractTest {
                             .protocol(Protocol.HTTP_1_1)
                             .code(downloadStatus)
                             .message("OK")
-                            .body(bytes.toResponseBody("image/jpeg".toMediaType()))
-                            .build()
+                            .body(
+                                if (downloadStatus == 401) {
+                                    """{"statusCode":401,"code":"AUTHENTICATION_REQUIRED","messageKey":"error.authentication_required"}"""
+                                        .toResponseBody("application/json".toMediaType())
+                                } else {
+                                    bytes.toResponseBody("image/jpeg".toMediaType())
+                                },
+                            ).build()
                     }.build()
             val api = HttpEntryAuthApi(origin, apiClient, mediaClient)
 
-            assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null))
+            assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null)?.bytes)
             storageUrl = "https://unapproved.example.test/photo.jpg"
             val denied =
                 expectAuthFailure {
@@ -214,7 +220,7 @@ class DiscoveryContractTest {
             assertEquals(1, storageRequests)
             apiGrant = true
             storageUrl = "/auth/discovery/content/11111111-1111-1111-1111-111111111111"
-            assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null))
+            assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null)?.bytes)
             assertEquals(2, storageRequests)
             storageUrl = "https://unapproved.example.test/auth/discovery/content/11111111-1111-1111-1111-111111111111"
             expectAuthFailure { api.discoveryPhoto("synthetic-access", "member", "media", null) }
@@ -229,7 +235,16 @@ class DiscoveryContractTest {
             assertEquals(AuthFailure.Unavailable, unavailable.reason)
             downloadStatus = 403
             assertNull(api.discoveryPhoto("synthetic-access", "member", "media", null))
-            assertEquals(4, storageRequests)
+            downloadStatus = 401
+            val sessionRejected =
+                expectAuthFailure {
+                    api.discoveryPhoto("synthetic-access", "member", "media", null)
+                }
+            assertEquals(AuthFailure.Denied, sessionRejected.reason)
+            storageUrl = "https://fixture.storage.supabase.co/storage/v1/s3/test/photo.jpg"
+            apiGrant = false
+            assertNull(api.discoveryPhoto("synthetic-access", "member", "media", null))
+            assertEquals(6, storageRequests)
         }
 
     @Test
