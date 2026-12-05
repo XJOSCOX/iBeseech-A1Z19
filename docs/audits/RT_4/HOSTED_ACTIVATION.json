@@ -1,0 +1,257 @@
+{
+  "decision": "D355",
+  "d092DisabledDeploymentAcceptanceRevision": "a326faae74cd3ab21659c06be1673cc4a6cb5718",
+  "candidate": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+  "appliedMigrations": {
+    "before": 62,
+    "after": 62,
+    "pending": 0,
+    "failedOrRolledBack": 0,
+    "additionalMigrationsExecuted": false
+  },
+  "baseline": {
+    "historicalDifferenceReconciliation": {
+      "differences": [
+        {
+          "protectedTable": "staff_credentials",
+          "changedColumns": ["last_step"],
+          "matchedExpectedFieldBoundaries": true
+        },
+        {
+          "protectedTable": "member_location_state",
+          "changedColumns": [
+            "choice_revision",
+            "current_revision",
+            "dating_mode",
+            "last_automatic_refresh_at"
+          ],
+          "matchedExpectedFieldBoundaries": true
+        }
+      ],
+      "choiceCheck": {
+        "changedProfiles": 1,
+        "eachSuccessorExactlyOne": true,
+        "protectedDirectWritesDenied": true,
+        "actorNotEstablished": true
+      },
+      "reconciled": true
+    },
+    "freshAggregate": {
+      "stage": "before",
+      "durable_current": 4,
+      "coarse_only": true,
+      "active_realtime_leases": 0,
+      "markets": ["US"],
+      "capacity": 20,
+      "stored_sessions": 38,
+      "media_count": 24,
+      "member_limit": 4,
+      "staff_limit": 4,
+      "free": {
+        "manual": true,
+        "shared": true,
+        "automatic": true,
+        "unlimited": false,
+        "manualMinutes": 1,
+        "automaticMinutes": 1
+      },
+      "protectedFingerprints": 42
+    }
+  },
+  "activation": {
+    "deploymentId": "dep-dca9ja59el5s738lf190",
+    "manualExactCommit": true,
+    "autoDeploy": "Off",
+    "connectionLimit": 24,
+    "realTimeEnabledDuringAttempt": true,
+    "protectedIngress": {
+      "developmentSharedAuthBudget": true,
+      "trustedIngressSelected": false,
+      "trustedProxyCidrsSelected": false
+    },
+    "originProbes": [
+      {
+        "origin": "https://api-dev.ibeseech.com",
+        "build": 18,
+        "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+        "ready": true,
+        "authAndRegistrationAvailable": true,
+        "noBearerUpgrade": 403,
+        "invalidBearerUpgrade": 403,
+        "anonymousSession": 401,
+        "anonymousDiscovery": 401,
+        "anonymousProtectedMediaIssue": 401,
+        "observedAt": "Sat, 05 Dec 2026 23:12:41 GMT"
+      },
+      {
+        "origin": "https://ibeseech-api-dev.onrender.com",
+        "build": 18,
+        "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+        "ready": true,
+        "authAndRegistrationAvailable": true,
+        "noBearerUpgrade": 403,
+        "invalidBearerUpgrade": 403,
+        "anonymousSession": 401,
+        "anonymousDiscovery": 401,
+        "anonymousProtectedMediaIssue": 401,
+        "observedAt": "Sat, 05 Dec 2026 23:12:41 GMT"
+      }
+    ],
+    "operationalSample": {
+      "sampled_at": "2026-12-05T23:14:19.830Z",
+      "active_leases": 0,
+      "authorized_discovery_subscriptions": 0,
+      "revoked_or_missing": 0,
+      "ineligible_live_leases": 0,
+      "distinct_active_sessions": 0,
+      "changes_queued": 0,
+      "overflow_markers": 0,
+      "dirty_rows": 0,
+      "claimed_unpublished": 0
+    },
+    "failure": "Hosted WebSocket requires a client resolver that approved shared-budget authentication does not install."
+  },
+  "rollback": {
+    "deploymentId": "dep-dca9l78u01pc73ccsaug",
+    "manualExactCommit": true,
+    "realTimeEnabled": false,
+    "autoDeploy": "Off",
+    "connectionLimit": 24,
+    "privateRenderProfileSynchronized": true,
+    "originProbes": [
+      {
+        "origin": "https://api-dev.ibeseech.com",
+        "build": 18,
+        "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+        "ready": true,
+        "authAndRegistrationAvailable": true,
+        "disabledUpgrade": 404,
+        "anonymousSession": 401,
+        "anonymousDiscovery": 401,
+        "anonymousProtectedMediaIssue": 401,
+        "observedAt": "Sat, 05 Dec 2026 23:15:21 GMT"
+      },
+      {
+        "origin": "https://ibeseech-api-dev.onrender.com",
+        "build": 18,
+        "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+        "ready": true,
+        "authAndRegistrationAvailable": true,
+        "disabledUpgrade": 404,
+        "anonymousSession": 401,
+        "anonymousDiscovery": 401,
+        "anonymousProtectedMediaIssue": 401,
+        "observedAt": "Sat, 05 Dec 2026 23:15:21 GMT"
+      }
+    ],
+    "operationalSample": {
+      "sampled_at": "2026-12-05T23:16:50.791Z",
+      "active_leases": 0,
+      "authorized_discovery_subscriptions": 0,
+      "revoked_or_missing": 0,
+      "ineligible_live_leases": 0,
+      "distinct_active_sessions": 0,
+      "changes_queued": 0,
+      "overflow_markers": 0,
+      "dirty_rows": 0,
+      "claimed_unpublished": 0
+    },
+    "protectedData": {
+      "comparedFingerprints": 42,
+      "changedCategories": [],
+      "aggregate": {
+        "stage": "after",
+        "durable_current": 4,
+        "coarse_only": true,
+        "active_realtime_leases": 0,
+        "markets": ["US"],
+        "capacity": 20,
+        "stored_sessions": 38,
+        "media_count": 24,
+        "member_limit": 4,
+        "staff_limit": 4,
+        "free": {
+          "manual": true,
+          "shared": true,
+          "automatic": true,
+          "unlimited": false,
+          "manualMinutes": 1,
+          "automaticMinutes": 1
+        },
+        "protectedFingerprints": 42
+      }
+    },
+    "existingSessionReadOnlyProbe": {
+      "eligible_existing_sessions": 1,
+      "discovery_scope_authorized": 1,
+      "location_scope_authorized": 1
+    },
+    "retirement": {
+      "activationWorker": "chjgb",
+      "replacementWorker": "2qg8h",
+      "previousWorkerLastObservedRequestAtUtc": "2026-12-05T23:15:08.385Z",
+      "replacementListenerStartedAtUtc": "2026-12-05T23:15:08.490Z",
+      "providerLiveAtUtc": "2026-12-05T23:15:12Z",
+      "providerMaximumOverlapWindowSeconds": 360,
+      "gracefulShutdownEventForPreviousWorker": "not observed",
+      "afterMaximumProviderOverlap": {
+        "maximumRetirementBoundary": "2026-12-05T23:21:12.000Z",
+        "observations": [
+          {
+            "origin": "https://api-dev.ibeseech.com",
+            "observedAt": "Sat, 05 Dec 2026 23:21:15 GMT",
+            "build": 18,
+            "exactApprovedRevision": true,
+            "ready": true
+          },
+          {
+            "origin": "https://ibeseech-api-dev.onrender.com",
+            "observedAt": "Sat, 05 Dec 2026 23:21:15 GMT",
+            "build": 18,
+            "exactApprovedRevision": true,
+            "ready": true
+          }
+        ]
+      },
+      "postWindowDisabledModeProbes": [
+        {
+          "origin": "https://api-dev.ibeseech.com",
+          "build": 18,
+          "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+          "ready": true,
+          "authAndRegistrationAvailable": true,
+          "disabledUpgrade": 404,
+          "anonymousSession": 401,
+          "anonymousDiscovery": 401,
+          "anonymousProtectedMediaIssue": 401,
+          "observedAt": "Sat, 05 Dec 2026 23:21:46 GMT"
+        },
+        {
+          "origin": "https://ibeseech-api-dev.onrender.com",
+          "build": 18,
+          "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+          "ready": true,
+          "authAndRegistrationAvailable": true,
+          "disabledUpgrade": 404,
+          "anonymousSession": 401,
+          "anonymousDiscovery": 401,
+          "anonymousProtectedMediaIssue": 401,
+          "observedAt": "Sat, 05 Dec 2026 23:21:45 GMT"
+        }
+      ]
+    }
+  },
+  "localRegression": {
+    "gatewayTestsPassed": 20,
+    "configurationParityReproductionPassed": true,
+    "localFixtureAuthenticationCallbacks": 0,
+    "localFixtureConnectionClaims": 0
+  },
+  "hostedAcceptance": {
+    "authenticatedWebSocketEstablished": false,
+    "activeGatewayEventPayloadsSampled": 0,
+    "commitToRenderSamples": 0,
+    "targetHealthySeconds": [1, 3],
+    "endToEndStatus": "not exercised due to ingress incompatibility"
+  }
+}

@@ -1,6 +1,6 @@
 # RT.4 Live Discovery Integration
 
-Status: **In Progress for independent release review and hosted acceptance** under D351–D354. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
+Status: **In Progress for independent release review and hosted acceptance** under D351–D355. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
 
 [Original implementation evidence](../../audits/RT_4/REPORT.md) · [D092 corrections and evidence](../../audits/RT_4/REVIEW_FOLLOWUP.md) · [Hosted release preflight](../../audits/RT_4/HOSTED_RELEASE.md) · [RT.1 architecture](../../RT_1_ARCHITECTURE.md) · [Release gates](../../RT_1_CAPACITY_AND_RELEASE.md#release-sequence-and-acceptance)
 
@@ -9,3 +9,5 @@ The local Build 18 candidate connects committed eligible changes to generic Disc
 The report separates PostgreSQL, WebSocket/REST and Android rendering evidence. The targeted two-process gateway, concurrent policy, recipient and selected-slot deadline checks passed locally. D352 retires the isolated owner workflow. Continuous commit-to-render measurement moves to the normal Android Development client on the hosted service after authorized deployment and activation. D353 records conditional D092 database-release readiness acceptance and authorizes migrations 60–62 subject to verified drain, restore and integrity checks. D354 records D092 acceptance of the database execution evidence and authorizes the disabled Build 18 deployment. Real-time activation, integrated results and final owner acceptance remain open. D353 applied and verified all 62 migrations, then resumed exact Build 17 on both origins. The owner confirmed Discover and location still worked in the normal app after the Build 17 resume. [Execution evidence](../../audits/RT_4/HOSTED_EXECUTION.json) RT.5, R3 and P8.3 require separate authorization.
 
 Exact Build 18 is live on both origins with real-time disabled. The owner verified Discover, Search, protected media and saved location in the normal Android Development app. Signed Founder Location, Discovery and Market policy reads passed. [Disabled deployment](../../audits/RT_4/HOSTED_BUILD18_DISABLED.json)
+
+D355 activated the flag on exact Build 18 and then rolled back to disabled mode under the approved procedure. The current shared-authentication configuration does not supply the client-address resolver required by the gateway. The hosted real-time stimulus, recipient, session and latency cases remain open pending a reviewed correction and separate retry authority. [Activation and recovery](../../audits/RT_4/HOSTED_ACTIVATION.md)

@@ -1,6 +1,6 @@
 # RT.4 Build 18 hosted Development release readiness
 
-**D354 deployed exact Build 18 with real-time disabled. Real-time activation awaits separate authorization.** D352 moves final integrated acceptance to hosted Development with the normal Android Development application. RT.4 remains In Progress. The isolated owner authentication flow is retired. Its local checks remain historical evidence. [Decision register](../../DECISION_REGISTER.md) · [Local review and regression evidence](REVIEW_FOLLOWUP.md)
+**Exact Build 18 serves hosted Development with real-time disabled after the D355 activation attempt.** D352 moves final integrated acceptance to hosted Development with the normal Android Development application. RT.4 remains In Progress. The isolated owner authentication flow is retired. Its local checks remain historical evidence. [Decision register](../../DECISION_REGISTER.md) · [Local review and regression evidence](REVIEW_FOLLOWUP.md)
 
 | Item | Exact release value |
 | --- | --- |
@@ -52,6 +52,10 @@ Both API origins reported Version 1 Build 18 and readiness. Normal authenticatio
 The existing signed Founder Center session loaded published Location revision 2, published Discovery revision 1 and Market Management with the United States active. The location view showed the shared one-minute Free allowance. Four local Founder foundation tests passed. The hosted check only read published policy. The pre/post custody check matched all 42 stable protected fingerprints. Four logged coarse Current records remained present. The US-only market, effective `LIMIT_USER=20`, shared one-minute Free refresh and both database role connection limits matched. No schema migration ran. [Sanitized deployment evidence](HOSTED_BUILD18_DISABLED.json)
 
 For owner testing, open the standard Android project in Android Studio, choose `developmentDebug` and run the usual app against the existing hosted Development API. The approved runtime source matches the normal Android source on `main`. The Development build, lint and merged manifest permission verification passed. Real-time acceptance measurements remain deferred until explicitly authorized activation.
+
+### D355 activation outcome
+
+The authorized activation exposed a fixed incompatibility in the exact candidate. The existing D192 shared authentication budget provides no client-address resolver. The hosted WebSocket admission path requires one, so both origins rejected upgrades before session authentication while REST remained healthy. The authorized disabled-mode rollback used the same Build 18 commit. A reviewed correction and separate retry authorization are required before another activation. [Activation and recovery evidence](HOSTED_ACTIVATION.md) · [Hosted Android checklist](HOSTED_ANDROID_CHECKLIST.md)
 
 ## Authorized sequence
 
