@@ -600,6 +600,8 @@ RT.1 is the sole active task and awaits D092 independent architecture review and
 
 D346 accepts RT.1 and closes it under D106. The controlled investigation does not establish the historical incident cause. RT.2 is authorized after closure. [Acceptance](Tasks/Completed/RT.1.md)
 
-RT.2 is awaiting independent source review. Build 18 and additive migration 60 passed the isolated upgrade and clean install checks. Exact Build 17 and Build 18 served protected REST against the upgraded local schema, and Build 18 passed the synthetic socket and revocation check. D347 records P10 messaging storage planning. D348 registers persistent member locations as an RT.4 acceptance prerequisite. [RT.2 evidence](audits/RT_2/REPORT.md) · [Task](Tasks/In%20Progress/RT.2.md)
+RT.2 is awaiting independent source review. Build 18 and additive migration 60 passed the isolated upgrade and clean install checks. Exact Build 17 and Build 18 served protected REST against the upgraded local schema, and Build 18 passed the synthetic socket and revocation check. D347 records P10 messaging storage planning. D348 registers persistent member locations as an RT.4 acceptance prerequisite. [RT.2 evidence](audits/RT_2/REPORT.md) · [Task](Tasks/Completed/RT.2.md)
 
 The RT.2 candidate has been revised for the D092 RT2-01 through RT2-05 findings. RT.2 remains Awaiting Review. [Follow-up disposition and results](audits/RT_2/REVIEW_FOLLOWUP.md)
+
+D349 accepts and closes RT.2 under D106. The revised Build 18 and migration 60 are accepted local prerequisites for RT.3. Hosted and production verification retain their separate gates. [Closure](Tasks/Completed/RT.2.md)
