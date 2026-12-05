@@ -3,6 +3,7 @@ import { URL } from 'node:url';
 import { parseEnv } from 'node:util';
 import {
   httpResourceVariables,
+  realtimeVariables,
   authenticationVariables,
   authDeadlineVariables,
   developmentDatabaseStatementTimeoutVariable,
@@ -48,6 +49,7 @@ function applicationFields(input: EnvironmentInput) {
 
 const processOnlyInputs = [
   ...authenticationVariables,
+  ...realtimeVariables,
   ...authDeadlineVariables,
   developmentDatabaseStatementTimeoutVariable,
   ...runtimeAuthenticationVariables,

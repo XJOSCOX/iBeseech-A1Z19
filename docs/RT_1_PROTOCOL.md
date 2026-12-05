@@ -1,6 +1,6 @@
 # RT.1 Protocol and Protection Contract
 
-Proposed for D092 and owner acceptance. This is a member protocol. Retain the framework, origin allowlist, error taxonomy and authentication behavior already approved for REST. Follow [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455.html) over WSS.
+Accepted for architecture under D346. The [RT.2 wire contract](audits/RT_2/PROTOCOL.md) records the local candidate behavior. This is a member protocol. Retain the framework, origin allowlist, error taxonomy and authentication behavior already approved for REST. Follow [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455.html) over WSS.
 
 ## Wire contract
 

@@ -4,7 +4,13 @@ import {
 } from '@ibeseech/configuration/server';
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import type { IsolatedAuthenticationOptions } from './auth/auth-controller.js';
+import {
+  AUTHENTICATION,
+  type AuthenticationOptions,
+  type IsolatedAuthenticationOptions,
+} from './auth/auth-controller.js';
+import { RealtimeGateway } from './realtime/gateway.js';
+import { RealtimeStore } from './realtime/store.js';
 import {
   DEVICE_LOCATION_RETENTION,
   type DeviceLocationRetention,
@@ -28,11 +34,14 @@ import {
 } from './common/operational-retention.js';
 import { PROFILE_MEDIA, type ProfileMedia } from './media/profile-media.js';
 
+const realtime = new WeakMap<NestFastifyApplication, RealtimeGateway>();
+
 export async function closeApiApplication(app: NestFastifyApplication) {
   const location = app.get<DeviceLocationRetention>(DEVICE_LOCATION_RETENTION);
   const retention = app.get<OperationalRetention>(OPERATIONAL_RETENTION);
   const media = app.get<ProfileMedia | null>(PROFILE_MEDIA);
   try {
+    await realtime.get(app)?.close();
     await app.close();
   } finally {
     // Nest disposes modules sequentially. Waiting in a worker's final hook
@@ -79,6 +88,26 @@ export async function createApiApplication(
     );
     app.useGlobalFilters(new HttpErrorFilter());
     await app.init();
+    if (parsed?.status === 'ready' && parsed.realtime.enabled) {
+      const auth = app.get<AuthenticationOptions>(AUTHENTICATION);
+      if (auth.sessions) {
+        realtime.set(
+          app,
+          new RealtimeGateway(
+            app.getHttpServer(),
+            auth,
+            new RealtimeStore(
+              app.get(DatabaseService),
+              configuration.environment,
+            ),
+            parsed.realtime.limit,
+            configuration.listenerHost === '0.0.0.0',
+            undefined,
+            logger,
+          ),
+        );
+      }
+    }
     return app;
   } catch (error) {
     if (app) {

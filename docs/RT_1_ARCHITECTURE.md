@@ -1,6 +1,6 @@
 # RT.1 Real-Time Communication Foundation
 
-**D345 authorizes architecture and isolated investigation.** This RT.1 proposal awaits D092 independent architectural review and explicit owner acceptance. Build 17 at 7c85330423a29f6213ffb4c05f755a1eda1cb1e9, 59 migrations, and Android runtime 86fec691c38310a32da86ef6445a0cba02066fa2 are the accepted Development baselines. D082, D089, D186, D189, D221, D261, D269, D317, D323 and D342 continue to govern. Phase order is R1 → R2 → RT.1–RT.5 → R3 → P8.3, each separately authorized. Existing P8.3 interaction policy gates still apply.
+**D345 authorizes architecture and isolated investigation.** D346 records D092 independent architectural review and owner acceptance. The [RT.2 candidate handoff](audits/RT_2/PROTOCOL.md) records the implementation contract for future RT.3 work. Build 17 at 7c85330423a29f6213ffb4c05f755a1eda1cb1e9, 59 migrations, and Android runtime 86fec691c38310a32da86ef6445a0cba02066fa2 are the accepted Development baselines. D082, D089, D186, D189, D221, D261, D269, D317, D323 and D342 continue to govern. Phase order is R1 → R2 → RT.1–RT.5 → R3 → P8.3, each separately authorized. Existing P8.3 interaction policy gates still apply.
 
 [Incident and source evidence](audits/RT_1/DISCOVERY.md) · [Protocol and protection](RT_1_PROTOCOL.md) · [Capacity and release plan](RT_1_CAPACITY_AND_RELEASE.md)
 
@@ -85,3 +85,9 @@ P8.3 Likes, Super Likes, First Impressions, Matches and related counters use ide
 | [Messaging](MESSAGING_SPECIFICATION.md) | Preserve the existing approved product limits, including max 5,000 characters, 15-minute edits and 24-hour delete-for-everyone. The RT projection never carries content, and its frame caps do not become REST content limits. Match/unmatch, block and participant state fence send, read, replay and recovery. Temporary program conversations keep distinct rights and media rules. |
 | [Notifications](NOTIFICATION_SPECIFICATION.md) | Per-category preferences and consent, muted conversations, quiet hours and protected device ownership. Push tokens are bound to sessions/devices and revoked appropriately. A notification is an authorized hint and opening it resolves current visibility. |
 | [Events](EVENTS_SECTION_SPECIFICATION.md) and [Hot Match](HOT_MATCH_TECHNICAL_SPECIFICATION.md) | Commit program registration and state with authoritative deadlines and current eligibility. Rapid countdown changes are locally derived from a server timestamp. Preserve no-paid-priority, geographies, consent, temporary conversation access and later reviewed cleanup/reporting rights. |
+
+## Subsequent owner directions
+
+D348 makes [persistent accepted member locations](Tasks/Backlog/RT-LOC.md) an RT.4 acceptance prerequisite. A successful change in effective Dating location can be coupled to an authorized dirty scope within the transaction. RT.2 preserves the current runtime location policies pending that separate task.
+
+D347 preserves Supabase Storage for profile and verification objects. [P10 storage planning](Tasks/Backlog/P10-STORAGE.md) will evaluate R2 for Messaging and encrypted archives/backups with PostgreSQL authoritative for structured data.

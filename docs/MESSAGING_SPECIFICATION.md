@@ -17,3 +17,7 @@ Maximum message length 5,000 characters; edit within 15 minutes; delete for ever
 ## D276 ordinary verification changes
 
 P10 preserves authorized conversations and their history after ordinary expiration, revocation, renewal or reinstatement. Continue to check blocks, unmatch, restrictions, consent and separately applied communication preferences. Existing conversations grant no bypass to start a new interaction or obtain fresh Discovery access. Preserve authorized reporting and safety evidence. [P8.1-T001 contract](P8_1_VERIFICATION_PRIVACY_CONTRACT.md)
+
+## D347 P10 storage evaluation
+
+Evaluate a provider-independent hot/cold boundary with durable active messages and encrypted, indexed Cloudflare R2 segments, plus authorized messaging media and backup storage. PostgreSQL remains authoritative for structured data. Existing profile and verification media remain in Supabase Storage. [P10 storage architecture task](Tasks/Backlog/P10-STORAGE.md)

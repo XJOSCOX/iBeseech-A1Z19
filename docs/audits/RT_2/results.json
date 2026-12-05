@@ -1,0 +1,148 @@
+{
+  "migration": {
+    "path": "database/migrations/20261205000100_realtime_foundation/migration.sql",
+    "sha256": "2b5b960032413fd5c40633cd2ef1fe3b576ce7f4eb3c15e500f56f0e33bcb325"
+  },
+  "baselineMigrationCountCompared": 59,
+  "installations": {
+    "clean": {
+      "installation": "clean",
+      "measurements": {
+        "connectionRoundTripMs": 516.11,
+        "authorizationRoundTripMs": 391.75,
+        "claimRoundTripMs": 1081.56,
+        "publicationRoundTripMs": 506.86,
+        "build17DiscoveryRoundTripMs": 616.09
+      },
+      "timingScope": "Single local Docker exec and psql round trip per sample, includes process launch"
+    },
+    "upgrade": {
+      "installation": "59-to-60",
+      "measurements": {
+        "connectionRoundTripMs": 486.42,
+        "authorizationRoundTripMs": 849.43,
+        "claimRoundTripMs": 584.82,
+        "publicationRoundTripMs": 404.71,
+        "build17DiscoveryRoundTripMs": 533.47
+      },
+      "timingScope": "Single local Docker exec and psql round trip per sample, includes process launch"
+    }
+  },
+  "resourceFixture": {
+    "scenario": "Two-member local SQL fixture, pg pool max=2, one serial RT borrower. REST is the real Build 17 Discovery function.",
+    "baseline": [
+      78.20640000001004,
+      33.79649999999674,
+      32.32289999999921,
+      33.125700000004144,
+      33.39329999999609,
+      36.38409999999567,
+      32.30109999999695,
+      29.60429999999178
+    ],
+    "concurrent": [
+      31.554699999993318,
+      34.57719999999972,
+      33.53630000000703,
+      35.44570000001113,
+      33.87699999999313,
+      36.63509999999951,
+      30.98609999999462,
+      33.319900000002235
+    ],
+    "acquire": [
+      0.240300000004936,
+      0.0731999999989057,
+      0.05019999999785796,
+      0.046300000001792796,
+      0.026100000002770685,
+      0.035499999998137355,
+      0.03299999999580905,
+      0.04839999999967404,
+      1.0583999999944353,
+      7.189100000003236,
+      0.04099999999743886,
+      0.03230000000621658,
+      0.02489999998942949,
+      0.02019999999902211,
+      0.04640000000654254,
+      0.02479999999923166,
+      0.02860000000509899,
+      0.04559999999764841,
+      0.027600000001257285,
+      0.02869999999529682,
+      0.030499999993480742,
+      0.02569999999832362,
+      0.027900000000954606,
+      0.03770000000076834,
+      0.023700000005192123,
+      0.023199999995995313,
+      0.04739999999583233,
+      0.021699999997508712,
+      0.01999999998952262,
+      0.027600000001257285,
+      0.029399999999441206,
+      0.03269999999611173
+    ],
+    "scanTimes": [
+      14.927500000005239,
+      4.963400000007823,
+      4.7326000000030035,
+      5.430099999997765,
+      4.728600000002189,
+      5.028200000000652,
+      4.925199999997858,
+      4.787899999995716,
+      4.334499999997206,
+      4.66809999999532,
+      4.610499999995227,
+      4.645499999998719
+    ],
+    "claimTimes": [
+      20.4771999999939,
+      18.992199999993318,
+      18.706999999994878
+    ],
+    "finishTimes": [
+      3.725299999990966
+    ],
+    "occupancy": 2,
+    "independentProcesses": 2,
+    "controlledAdvisoryContentionMs": 256.25539999999455
+  },
+  "applications": {
+    "17": {
+      "version": 17,
+      "readiness": 200,
+      "session": 200,
+      "location": 200,
+      "capabilities": 200,
+      "discoveryProfiles": 1
+    },
+    "18": {
+      "version": 18,
+      "readiness": 200,
+      "session": 200,
+      "location": 200,
+      "capabilities": 200,
+      "discoveryProfiles": 1,
+      "syntheticSignalRoundTripMs": 1008.1520000000019,
+      "revokedSocketClosed": true
+    }
+  },
+  "suite": {
+    "configuration": {
+      "passed": 28,
+      "skipped": 0
+    },
+    "database": {
+      "passed": 17,
+      "skipped": 4
+    },
+    "api": {
+      "passed": 106,
+      "skipped": 1
+    },
+    "focusedRealtimeIncludedInApi": 10
+  }
+}

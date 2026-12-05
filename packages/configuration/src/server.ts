@@ -18,6 +18,8 @@ export {
   staffApiPath,
   staffGatewayVariables,
 } from './administration.js';
+import { readRealtime } from './realtime.js';
+export { realtimeVariables } from './realtime.js';
 import { readApplication } from './application.js';
 import { readAuthentication } from './authentication.js';
 import { readRuntimeAuthentication } from './auth-runtime.js';
@@ -112,6 +114,7 @@ export function parseServerConfiguration(
       input.RENDER_SERVICE_TYPE === 'web' &&
       input.RENDER_EXTERNAL_HOSTNAME === 'ibeseech-api-dev.onrender.com',
   );
+  const realtime = readRealtime({ ...input, APP_ENV: environment });
   const runtimeAuthentication = readRuntimeAuthentication(reader);
   const authDeadlines = readAuthDeadlines(reader);
   const profileMedia = readProfileMedia(reader, environment);
@@ -139,7 +142,11 @@ export function parseServerConfiguration(
     registration,
     administration: administration.availability,
     availability,
-    issues: reader.issues,
+    issues: [...reader.issues, ...realtime.issues],
+    realtime: {
+      enabled: realtime.enabled && !realtime.issues.length,
+      limit: realtime.limit,
+    },
     ...runtimeAuthentication,
     readIngressDiagnostics: ingressDiagnostics,
     readProfileMedia: profileMedia,

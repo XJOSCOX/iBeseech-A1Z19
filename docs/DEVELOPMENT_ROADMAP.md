@@ -130,3 +130,7 @@ D140–D141 keep the Founder Center local and authorize P3-T022 followed by P3-T
 ## D308 Android and Google Play release compliance
 
 P8.2 establishes the Android permission baseline and merged-manifest validation. Every Android feature and dependency change keeps the inventory current. P11 owns notification permission and SDK evidence, P12 owns permission minimization for verification, and P13–P15 own child safety, reporting, privacy rights and data handling. P25 independently validates permission, SDK and sensitive data flows. P28 requires completion of the Google Play release checks for the signed Android artifact and applicable markets. [Permission inventory](ANDROID_PERMISSION_INVENTORY.md) · [Play compliance register](GOOGLE_PLAY_COMPLIANCE_REGISTER.md)
+
+## RT and P10 follow-ups
+
+D348 requires [persistent accepted member locations](Tasks/Backlog/RT-LOC.md) before RT.4 acceptance. D347 schedules the [messaging storage evaluation](Tasks/Backlog/P10-STORAGE.md) within P10 architecture and retains profile photographs and verification media in Supabase Storage.

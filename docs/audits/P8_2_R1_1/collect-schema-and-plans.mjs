@@ -27,7 +27,8 @@ const retention = [
   '--clean-retention',
   '--verify-retention',
 ].includes(process.argv[3]);
-const rtDiscovery = process.argv[3] === '--rt-discovery';
+const rtFoundation = ['--rt-upgrade', '--rt-clean'].includes(process.argv[3]);
+const rtDiscovery = rtFoundation || process.argv[3] === '--rt-discovery';
 const baselineCount = rtDiscovery
   ? 59
   : architecture
@@ -72,15 +73,15 @@ const docker = (args, options = {}) =>
     maxBuffer: 48 * 1024 * 1024,
     ...options,
   }).trim();
+const fixturePassword = randomBytes(24).toString('hex');
+const loopback = runtimeArchitecture || integratedRehearsal || rtFoundation;
 const container = docker(
   [
     'run',
     '--pull',
     'never',
     '--rm',
-    ...(runtimeArchitecture || integratedRehearsal
-      ? ['-p', '127.0.0.1::5432']
-      : ['--network', 'none']),
+    ...(loopback ? ['-p', '127.0.0.1::5432'] : ['--network', 'none']),
     '--label',
     'ibeseech.task=P8.2-R1.1',
     '-e',
@@ -90,12 +91,10 @@ const container = docker(
     'postgres',
     '-c',
     'shared_preload_libraries=',
-    ...(runtimeArchitecture || integratedRehearsal
-      ? ['-c', 'listen_addresses=*']
-      : []),
+    ...(loopback ? ['-c', 'listen_addresses=*'] : []),
   ],
   {
-    env: { ...process.env, POSTGRES_PASSWORD: randomBytes(24).toString('hex') },
+    env: { ...process.env, POSTGRES_PASSWORD: fixturePassword },
   },
 );
 const psql = (sql, user = 'postgres', db = 'postgres') =>
@@ -176,7 +175,7 @@ INSERT INTO ibeseech.registration_attempts(id,binding,environment,state,reserved
  SELECT operation,'v1.'||repeat('a',64),'local','complete',now()+interval '1 hour',now() FROM audit_actors;
 INSERT INTO ibeseech.admission_operations(id,account_id,provisioning) SELECT operation,id,operation FROM audit_actors;
 INSERT INTO ibeseech.provider_identities(id,account_id,issuer,subject,verified_method)
- SELECT ident,id,'https://fixture.invalid','audit-'||n,'PASSWORD' FROM audit_actors;
+ SELECT ident,id,'${rtFoundation ? 'https://fixture.supabase.co/auth/v1' : 'https://fixture.invalid'}','audit-'||n,'PASSWORD' FROM audit_actors;
 INSERT INTO ibeseech.legal_receipts(account_id,reference_id)
  SELECT a.id,r.id FROM audit_actors a CROSS JOIN ibeseech.legal_policy_references r WHERE r.policy_key='terms';
 INSERT INTO ibeseech.member_profiles(account_id) SELECT id FROM audit_actors;
@@ -241,7 +240,24 @@ try {
       });
     }
   }
-  owner(commands.map(({ bytes }) => bytes.toString()).join('\n'));
+  if (rtFoundation) {
+    const path =
+      'database/migrations/20261205000100_realtime_foundation/migration.sql';
+    const bytes = readFileSync(path);
+    if (process.argv[3] === '--rt-upgrade') {
+      owner(commands.map((migration) => migration.bytes.toString()).join('\n'));
+      owner(seeds);
+      owner(addMembers(1, 2));
+      owner(bytes.toString());
+    }
+    commands.push({
+      path,
+      bytes,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+  }
+  if (process.argv[3] !== '--rt-upgrade')
+    owner(commands.map(({ bytes }) => bytes.toString()).join('\n'));
   const schema = JSON.parse(local(pg));
   const migrationMs = Math.round(performance.now() - start);
   writeFileSync(
@@ -308,7 +324,7 @@ try {
     JSON.stringify(policyInventory, null, 2) + '\n',
   );
   if (!cleanCandidate) {
-    owner(seeds);
+    if (process.argv[3] !== '--rt-upgrade') owner(seeds);
     const auth = `(SELECT s.account_id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
     (SELECT s.id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
     'v1.'||lpad('1',64,'0'),'local'`;
@@ -340,7 +356,22 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (rtDiscovery) {
+    if (rtFoundation) {
+      const { verifyRealtime } = await import('../RT_2/database.mjs');
+      const port = docker(['port', container, '5432/tcp']).match(
+        /^127[.]0[.]0[.]1:([0-9]+)$/,
+      )?.[1];
+      assert(port, 'Expected a disposable loopback listener.');
+      await verifyRealtime({
+        folder,
+        psql,
+        owner,
+        addMembers,
+        port,
+        fixturePassword,
+        seeded: process.argv[3] === '--rt-upgrade',
+      });
+    } else if (rtDiscovery) {
       const { verifyDiscoveryIsolation } =
         await import('../RT_1/discovery-isolation.mjs');
       verifyDiscoveryIsolation({ folder, psql, owner, addMembers });
