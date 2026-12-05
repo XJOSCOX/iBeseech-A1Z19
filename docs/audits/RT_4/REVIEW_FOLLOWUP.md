@@ -50,7 +50,24 @@ A freshly authorized REST scope records its selected location slot on the curren
 
 The former unlocked count did not enforce a hard admission bound during concurrent inserts. The replacement uses 128 unique private slots per environment, nonblocking slot claims, and a single generic recovery marker. Worker token checks keep a later committed write pending. A separate database process holding dirty admission must leave the pending job intact, and another scan can deliver it afterward. A long interruption in deadline scanning now produces an authorized generic recovery marker instead of silently dropping earlier transitions. Idle cleanup rechecks active leases before deleting work.
 
-The Android live path retries one transient REST failure per processed signal, while retaining the server retry deadline for an exhausted query budget. The existing gateway and Android suites exercise duplicate and missing events, reconnect, cursor fallback and revocation. Separate database processes test worker-lock contention and admission. This evidence does not establish full multi-gateway failover, all policy/entitlement races or the continuous commit-to-render target.
+The Android live path retries one transient REST failure per processed signal, while retaining the server retry deadline for an exhausted query budget. The existing gateway and Android suites exercise duplicate and missing events, reconnect, cursor fallback and revocation. Separate database processes test worker-lock contention and admission. That first run covered separate database workers. The additional isolated gateway-process results are recorded below.
+
+## Owner authentication checkpoint and independent gateway verification
+
+The isolated owner fixture uses the pinned GoTrue image, normal Build 18 password sign-in, signed environment claims, existing database role boundaries, real application sessions and an instrumented Android entry with certificate-scoped loopback HTTPS and WSS. The fixture runs in local Docker with disposable synthetic identities. The owner enters the chosen disposable password in the real login form. [Owner authentication runbook](OWNER_AUTHENTICATION.md)
+
+The clean-install command `node docs/audits/P8_2_R1_1/collect-schema-and-plans.mjs .tmp/rt4-owner-check7 --rt-owner-auth-check` passed on PostgreSQL 17.12 and PostGIS 3.3. Build 18 reported readiness. The check signed into the pinned GoTrue provider through the existing Build 18 password endpoint, loaded the authenticated session, and queried Discovery over loopback TLS. The second node ran the same backend in a separate process.
+
+| RT4-06 targeted fixture | Observed result |
+| --- | --- |
+| Independent WSS subscribers and ordinary arrival | Both process-owned subscriptions became live. Committed onboarding completion emitted a generic hint to the eligible viewer. The paused comparison subscriber received no arrival hint. Authoritative REST returned the newly eligible profile. The hint contained only the protocol version, kind, type, stream and epoch. |
+| Concurrent policy writes and worker loss | Separate PostgreSQL sessions committed Discovery and Location Management policy changes while the scan lock was held. Both writes converged on one pending generic marker. The forced exit of the second process closed its socket. The surviving process delivered the pending marker after the lock cleared, and REST still returned the eligible result. |
+| Lease expiry and reconnect | The stopped process's lease expired. The comparison session subscribed through the surviving process. Its authoritative Discovery query remained ineligible. |
+| Selected-slot entitlement deadline | The Gold viewer's explicit nearby slot showed the member before expiry while the default origin was out of range. After entitlement expiry and without a new write, the subscriber received a recovery hint. REST rejected the explicit slot and the default query returned no profiles. |
+
+The earlier saturation and interrupted-scan regressions establish the bounded queue and missed-deadline recovery separately. This run used three synthetic accounts and two gateway processes on one local host. Policy race writes used isolated PostgreSQL sessions, so this case does not retest the signed Founder publication UI. It exercises pending work across the exit of a gateway with a live socket. It does not simulate a host or database outage. The Android owner fixture compiled. No owner session or continuous commit-to-Compose sample has been recorded, and the 1–3 second target remains unverified.
+
+Repository lint passed using `npm run lint -- --ignore-pattern apps/founder/test/.p61-migration32-verify.local.mjs`, excluding the owner's existing untracked Founder fixture. Android `ktlintCheck`, `lintDevelopmentDebug`, manifest permission validation and the Development Debug app and instrumentation assemblies passed. A Git comparison to the pinned runtime found no differences in any migration artifact, and migration 62's on-disk SHA-256 matched the recorded value.
 
 ## Review and release boundary
 
