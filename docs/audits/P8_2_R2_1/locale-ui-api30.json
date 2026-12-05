@@ -1,0 +1,118 @@
+{
+  "profile": "fresh offline API 30 compact Welcome",
+  "locales": [
+    {
+      "locale": "en",
+      "visibleText": [
+        "EN",
+        "Welcome to iBeseech",
+        "Before you continue, review the policies that explain how iBeseech works and how your information is handled.",
+        "For adults 18 and older.",
+        "Terms of Service",
+        "Privacy Policy",
+        "Cookie Policy",
+        "I agree to the Terms of Service.",
+        "I acknowledge the Privacy Policy.",
+        "iBeseech version 1 build 1"
+      ]
+    },
+    {
+      "locale": "fr",
+      "visibleText": [
+        "FR",
+        "Bienvenue sur iBeseech",
+        "Avant de continuer, consultez les politiques qui expliquent le fonctionnement d’iBeseech et le traitement de vos informations.",
+        "Réservé aux personnes de 18 ans et plus.",
+        "Conditions d’utilisation",
+        "Politique de confidentialité",
+        "Politique relative aux cookies",
+        "J’accepte les Conditions d’utilisation.",
+        "iBeseech version 1, compilation 1"
+      ]
+    },
+    {
+      "locale": "ht",
+      "visibleText": [
+        "HT",
+        "Byenveni sou iBeseech",
+        "Anvan w kontinye, li règleman ki esplike kijan iBeseech fonksyone ak kijan nou trete enfòmasyon w yo.",
+        "Pou granmoun ki gen 18 an oswa plis.",
+        "Kondisyon itilizasyon",
+        "Règleman sou vi prive",
+        "Règleman sou bonbon",
+        "Mwen dakò ak Kondisyon itilizasyon yo.",
+        "iBeseech vèsyon 1, konpilasyon 1"
+      ]
+    },
+    {
+      "locale": "es",
+      "visibleText": [
+        "ES",
+        "Te damos la bienvenida a iBeseech",
+        "Antes de continuar, revisa las políticas que explican cómo funciona iBeseech y cómo se trata tu información.",
+        "Solo para mayores de 18 años.",
+        "Condiciones de servicio",
+        "Política de privacidad",
+        "Política de cookies",
+        "Acepto las Condiciones de servicio.",
+        "iBeseech versión 1, compilación 1"
+      ]
+    },
+    {
+      "locale": "pt",
+      "visibleText": [
+        "PT",
+        "Damos-lhe as boas-vindas ao iBeseech",
+        "Antes de continuar, consulte as políticas que explicam como funciona o iBeseech e como tratamos as suas informações.",
+        "Para pessoas com 18 anos ou mais.",
+        "Termos de Serviço",
+        "Política de Privacidade",
+        "Política de Cookies",
+        "iBeseech versão 1, compilação 1"
+      ]
+    },
+    {
+      "locale": "de",
+      "visibleText": [
+        "DE",
+        "Willkommen bei iBeseech",
+        "Lies vor dem Fortfahren die Richtlinien zur Funktionsweise von iBeseech und zum Umgang mit deinen Daten.",
+        "Für Erwachsene ab 18 Jahren.",
+        "Nutzungsbedingungen",
+        "Datenschutzerklärung",
+        "Cookie-Richtlinie",
+        "Ich stimme den Nutzungsbedingungen zu.",
+        "iBeseech Version 1 Build 1"
+      ]
+    },
+    {
+      "locale": "it",
+      "visibleText": [
+        "IT",
+        "Ti diamo il benvenuto su iBeseech",
+        "Prima di continuare, consulta le informative su come funziona iBeseech e su come trattiamo i tuoi dati.",
+        "Per persone di almeno 18 anni.",
+        "Termini di servizio",
+        "Informativa sulla privacy",
+        "Informativa sui cookie",
+        "Accetto i Termini di servizio.",
+        "iBeseech versione 1, build 1"
+      ]
+    },
+    {
+      "locale": "nl",
+      "visibleText": [
+        "NL",
+        "Welkom bij iBeseech",
+        "Lees voordat je doorgaat hoe iBeseech werkt en hoe we met je informatie omgaan.",
+        "Voor volwassenen van 18 jaar en ouder.",
+        "Gebruiksvoorwaarden",
+        "Privacybeleid",
+        "Cookiebeleid",
+        "Ik ga akkoord met de Gebruiksvoorwaarden.",
+        "Ik heb kennisgenomen van het Privacybeleid.",
+        "iBeseech versie 1, build 1"
+      ]
+    }
+  ]
+}

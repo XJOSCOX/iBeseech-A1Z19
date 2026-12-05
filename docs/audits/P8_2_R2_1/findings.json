@@ -1,0 +1,303 @@
+{
+  "audit": "R2.1",
+  "status": "Submitted for independent R2.2 review",
+  "findings": [
+    {
+      "id": "R21-001",
+      "area": "Localization",
+      "severity": "Medium",
+      "status": "Confirmed defect",
+      "title": "Corrupted Discovery translations in the built APK",
+      "locations": [
+        "apps/android/app/src/development/res/values-de/discovery.xml:20",
+        "apps/android/app/src/development/res/values-es/discovery.xml:20",
+        "apps/android/app/src/development/res/values-fr/discovery.xml:18",
+        "apps/android/app/src/development/res/values-ht/discovery.xml:20",
+        "apps/android/app/src/development/res/values-it/discovery.xml:20",
+        "apps/android/app/src/development/res/values-pt/discovery.xml:20"
+      ],
+      "requirement": "Localization Specification and Design System",
+      "rootCause": "Six XML files contain Windows-1252-compatible bytes without an encoding declaration and are consumed as UTF-8.",
+      "evidence": [
+        "localization.json",
+        "compiled-localization.json"
+      ],
+      "reproduction": "Decode each source as strict UTF-8 and dump APK resources using AAPT2. Inspect discovery_unavailable and discovery_verified.",
+      "expected": "Correct localized accents and readable verification and outage text.",
+      "actual": "27 source lines fail strict UTF-8. The compiled sample contains 10 U+FFFD glyphs in two keys.",
+      "impact": "Status and error messages are visibly damaged in six languages.",
+      "proposedCorrection": "Normalize the affected resources to UTF-8 and verify translations before changing anything else.",
+      "requiredRegression": "Add strict UTF-8 validation for resources and assert representative compiled strings are glyph-exact, including accented verification and outage states."
+    },
+    {
+      "id": "R21-002",
+      "area": "Lifecycle and networking",
+      "severity": "Medium",
+      "status": "Confirmed defect",
+      "title": "Canceled photo requests delay sign-out custody",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntrySessions.kt:239",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntrySessions.kt:262",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntrySessions.kt:333",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthApi.kt:469"
+      ],
+      "requirement": "D323 continuity and immediate security enforcement; Authentication Architecture",
+      "rootCause": "Protected reads execute synchronous HTTP under the same non-cancellable global custody mutex used by sign-out.",
+      "evidence": [
+        "R21EntryCancellationProbe.kt",
+        "test-results.json"
+      ],
+      "reproduction": "Run the synthetic JVM probe. Block a photo read on a test-controlled latch, cancel its caller, then start sign-out.",
+      "expected": "A canceled read releases I/O promptly and does not prevent clearing local credentials. Preserve atomic credential rotation.",
+      "actual": "Sign-out remains pending and storage remains uncleared until the photo read unblocks.",
+      "impact": "Slow reads can delay sign-out, revocation handling, and unrelated calls. The isolated fixture proves ordering, not elapsed time on the live service.",
+      "proposedCorrection": "Keep credential mutations serialized. Separate bounded, cancellable protected I/O from the custody lock with a session generation guard.",
+      "requiredRegression": "Block and cancel a mocked photo call before sign-out, then assert prompt local clearance, no stale repaint and one refresh under concurrency."
+    },
+    {
+      "id": "R21-003",
+      "area": "Testing",
+      "severity": "Medium",
+      "status": "Confirmed test isolation defect",
+      "title": "Permission grants leak across instrumentation methods",
+      "locations": [
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/EntryAuthUiTest.kt:629",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/EntryAuthUiTest.kt:1370",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/EntryAuthUiTest.kt:1480",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/LocationPermissionNativeTest.kt:80",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/LocationPermissionNativeTest.kt:165"
+      ],
+      "requirement": "D317/D321–D323 and Engineering Standards",
+      "rootCause": "Earlier tests grant location in the shared package. Native tests assert clean denial without per-case permission and history isolation.",
+      "evidence": [
+        "test-results.json"
+      ],
+      "reproduction": "Run the whole synthetic suite, then rerun native tests one method at a time with pm clear on a disposable emulator.",
+      "expected": "Native tests start from a known OS grant and prompt history, independent of execution order.",
+      "actual": "Grouped runs fail on initial no-grant assertions. Most affected native cases pass individually after clearing app state.",
+      "impact": "Full-suite results conflate product behavior with test pollution and cannot serve as a clean permission acceptance gate.",
+      "proposedCorrection": "Introduce per-scenario test isolation for OS grants, local prompt history and synthetic session state while retaining exact lifecycle checks.",
+      "requiredRegression": "Vary method order, then run clean API 29/30/36 permission denial, approximate, precise, returning and saved-section tests."
+    },
+    {
+      "id": "R21-004",
+      "area": "Functional and accessibility",
+      "severity": "Medium",
+      "status": "Suspected app issue with confirmed regression failure",
+      "title": "Repeated explicit location denial does not reliably surface settings recovery in stock emulator checks",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/LocationPermissions.kt:77",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/LocationPermissions.kt:83",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/LocationPermissions.kt:173",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/LocationPermissionScreen.kt:217",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/LocationPermissionNativeTest.kt:103"
+      ],
+      "requirement": "D317 and D322 core access recovery with either foreground accuracy scope",
+      "rootCause": "The app derives request history and settings affordance from the callback result, prior rationale and current platform rationale. The failed UI assertion alone does not prove whether platform denial, dismissal or pending recomposition caused the missing control.",
+      "evidence": [
+        "test-results.json"
+      ],
+      "reproduction": "Fresh API 30 and API 36 install state. Restore a completed synthetic member, explicitly deny foreground permission twice via native UI and inspect recovery.",
+      "expected": "After an unrecoverable native denial, an accessible route to app settings is present. Ordinary dismissal continues to allow a valid request.",
+      "actual": "API 36 fresh run could not find the settings tag after the second denial. API 30 fresh run could not find the second native deny control. The API 29 clean equivalent passed.",
+      "impact": "A returning member may remain blocked if the recovery affordance is absent. Physical OEM behavior and settled state still need verification.",
+      "proposedCorrection": "Trace OS user-set/user-fixed and rationale transitions in a diagnostic, then fix only the proven state or test expectation.",
+      "requiredRegression": "Exercise cancel, first and second denial, permanent denial, settings grant, one-time expiration, revoke and resume on stock and OEM devices."
+    },
+    {
+      "id": "R21-005",
+      "area": "UI and accessibility",
+      "severity": "Medium",
+      "status": "Confirmed regression failure; specific visual deviation under review",
+      "title": "Discover drag feedback is viewport-sensitive on compact Android",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryPortrait.kt:225",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryPortrait.kt:312",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/EntryAuthUiTest.kt:914",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/EntryAuthUiTest.kt:932"
+      ],
+      "requirement": "Design System and Discovery gesture continuity",
+      "rootCause": "Drag feedback anchors against clipped visible coordinates while the regression compares to portrait bounds in root coordinates. Geometry basis differs on compact viewports.",
+      "evidence": [
+        "test-results.json"
+      ],
+      "reproduction": "Run discoverySearchAndProfileInLightTheme or restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck on the compact API 30 fixture.",
+      "expected": "Consistent portrait gesture feedback and hit areas on large and compact viewports.",
+      "actual": "Compact API 30 reproduced center Y 671.4839 px versus expected 628.0 px in the test. API 36 completed those cases in the initial suite. The API 29 compact grouped run had the same coordinate assertion.",
+      "impact": "Feedback may appear off-center or clipped in some layouts. Semantics coordinates alone do not prove exact visual impact.",
+      "proposedCorrection": "Reconcile approved feedback alignment with clipping and system insets, then fix either coordinate mapping or the stale assertion.",
+      "requiredRegression": "Repeat scroll-offset, clipped portrait, horizontal/vertical gestures, large font, insets and TalkBack action tests across viewport sizes."
+    },
+    {
+      "id": "R21-006",
+      "area": "Lifecycle and onboarding",
+      "severity": "Medium",
+      "status": "Suspected app issue with confirmed regression failure",
+      "title": "Saved onboarding section handoff times out on compact API 30",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthentication.kt:227",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthentication.kt:430",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/OnboardingSectionStore.kt:1",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/EntryAuthUiTest.kt:1682",
+        "apps/android/app/src/androidTest/java/com/ibeseech/app/EntryAuthUiTest.kt:1705"
+      ],
+      "requirement": "D323 and versioned onboarding state continuity",
+      "rootCause": "Unresolved checkpoint read or UI heading mismatch. The current fixture asserts a language-dependent heading without exposing the failed section or normalized routing state.",
+      "evidence": [
+        "test-results.json"
+      ],
+      "reproduction": "Run handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount on the clean API 30 audit emulator.",
+      "expected": "Resume each authorized saved section for the same owner and reset safely on account change.",
+      "actual": "The expected heading fails to appear in 10 seconds on API 30 after clean rerun. The initial API 36 suite did not report this method as failed. The compact API 29 grouped suite reported the same wait failure.",
+      "impact": "A missed section or stale view can interrupt onboarding. The failing assertion does not establish which screen was visible.",
+      "proposedCorrection": "Add named checkpoints with stable route tags and compare the state holder and evidence gate before changing behavior.",
+      "requiredRegression": "Recreate owner-scoped onboarding for every section, with both grants and both modal states, then switch account and check unsaved state."
+    },
+    {
+      "id": "R21-007",
+      "area": "Performance",
+      "severity": "Medium",
+      "status": "Confirmed synchronous work; frame impact not measured",
+      "title": "Current photo preview decodes on the composition thread",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/ProfileMediaScreen.kt:699",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/ProfileMediaScreen.kt:702",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/ProfileMediaScreen.kt:873",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/ProfileMediaFiles.kt:218"
+      ],
+      "requirement": "Engineering Standards and media performance",
+      "rootCause": "The selected-photo preview performs BitmapFactory.decodeFile inside a Compose remember initializer instead of using the existing bounded IO thumbnail path.",
+      "evidence": [
+        "Source review of the synchronous remember initializer and neighboring IO sampling"
+      ],
+      "reproduction": "Open the selected-photo staging preview after choosing a supported large photo. Inspect the decode call in the main-thread trace.",
+      "expected": "Keep decode and bounded thumbnail work away from the UI thread.",
+      "actual": "Source guarantees the initial file decode runs in composition. This audit did not measure its frame delay or heap peak.",
+      "impact": "The selection-to-preview transition can stall on slower devices while decoding a large file.",
+      "proposedCorrection": "Reuse bounded thumbnail decode through a cancellable IO loader and keep the full-image crop path separate.",
+      "requiredRegression": "Trace selection, crop and replace on large synthetic photos. Assert the UI remains responsive and resources drain after navigating away."
+    },
+    {
+      "id": "R21-008",
+      "area": "Localization",
+      "severity": "Low",
+      "status": "Confirmed hardcoded labels; reachability policy-dependent",
+      "title": "English labels and date hint bypass localization",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryScreen.kt:1145",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryScreen.kt:1159",
+        "apps/android/app/src/development/res/values/onboarding.xml",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/BirthdayInput.kt:8"
+      ],
+      "requirement": "Localization Specification, including all eight language options",
+      "rootCause": "Two filter branches contain literal labels. The date hint is deliberately non-translatable and BirthdayInput keeps a fixed month-day-year parser.",
+      "evidence": [
+        "inventory.json",
+        "localization.json"
+      ],
+      "reproduction": "Select a non-English locale and exercise the supported filter variants. Compare date hint fallback to the selected language.",
+      "expected": "Reachable filter and date input hints use locale-appropriate resources.",
+      "actual": "Photos and Yes are hardcoded. The date hint uses a deliberate default in all seven non-English overlays and warrants reconciliation with regional date formatting. Minimum-photo is not an active default control in the approved current filter configuration.",
+      "impact": "A policy exposing applicable branches can show English text in a non-English flow.",
+      "proposedCorrection": "Localize reachable labels and align the date hint with the accepted input format. Remove unreachable fallback only with contract evidence.",
+      "requiredRegression": "Cover accepted filter variants and locale date input in a pseudolocale and all eight languages."
+    },
+    {
+      "id": "R21-009",
+      "area": "Performance and lifecycle",
+      "severity": "Low",
+      "status": "Improvement opportunity",
+      "title": "Location coordination wakes each foreground second",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/LocationManagement.kt:437",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/LocationManagement.kt:441",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/MemberPresence.kt:34"
+      ],
+      "requirement": "D317 and D323 foreground location and continuity",
+      "rootCause": "Foreground permission/evidence wall-clock freshness uses a one-second poll alongside permission change signals. Presence is a separate resumed heartbeat.",
+      "evidence": [
+        "Source scan; verify existing Start/Stop ordering in DevelopmentLifecycleTest.kt"
+      ],
+      "reproduction": "Hold the member foreground screen for one minute with unchanged location state, then background it while recording coroutine activity.",
+      "expected": "Foreground evidence and revocation remain current with bounded wakeups, and loops stop outside their lifecycle.",
+      "actual": "The coordinator includes a one-second local timer. A device wattage, CPU or repeated network-call result was not measured.",
+      "impact": "Possible unnecessary foreground scheduling overhead. Removing the check without proof could regress revocation behavior.",
+      "proposedCorrection": "Measure wakeups and retain the shortest safe timer only where necessary, reusing existing signals and deadline-specific observation.",
+      "requiredRegression": "Measure unchanged foreground and background, expiry, revocation mid-acquisition, permission changes and actual network activity."
+    },
+    {
+      "id": "R21-010",
+      "area": "Security and privacy",
+      "severity": "Medium",
+      "status": "Suspected stale display; no server boundary breach established",
+      "title": "Already-decoded Discovery pixels can outlive a media lease",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryPortrait.kt:94",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryPortrait.kt:127",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryScreen.kt:374",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryScreen.kt:475",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryScreen.kt:1262"
+      ],
+      "requirement": "Privacy Architecture, authenticated media and D323 continuity",
+      "rootCause": "The decoded LRU is session/feed scoped, keyed by member/media/slot without the grant expiry. Some current policy and feed invalidations clear it, and protected server checks still apply to new deliveries.",
+      "evidence": [
+        "Source review; current delivery route matched Build 17 authenticated content path"
+      ],
+      "reproduction": "Open synthetic Discover and details, warm-resume offline after simulated policy/relationship change, and inspect the cached visual before and after an eligibility response.",
+      "expected": "Usable member state remains consistent with approved cache and visibility rules, and new media delivery always remains authorized.",
+      "actual": "Cached pixels can be reused without obtaining a new grant. The audit did not show unauthorized server retrieval or prove a policy-violating stale render.",
+      "impact": "Possible old-view display when eligibility changes between validations.",
+      "proposedCorrection": "Define permitted offline display and invalidation behavior with owner contract review before changing the scoped cache.",
+      "requiredRegression": "Cover revocation, block, access expiry, successful revalidation, offline resume, session switch and zero cross-session visual reuse."
+    },
+    {
+      "id": "R21-011",
+      "area": "Networking",
+      "severity": "Low",
+      "status": "Improvement opportunity",
+      "title": "Build 17 password cooldown data is reduced to a generic UI message",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthApi.kt:677",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthApi.kt:684",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthentication.kt:1156",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthentication.kt:1171"
+      ],
+      "requirement": "Authentication Architecture and Build 17 durable credential attempts",
+      "rootCause": "Transport parses Retry-After, and the authentication form stores the error reason for display. The generic emission loses the supported wait detail at this boundary.",
+      "evidence": [
+        "EntryAuthTransportTest.kt; R1.4 hosted durable claim evidence"
+      ],
+      "reproduction": "Return a synthetic Build 17-compatible 429 with Retry-After and inspect the associated password feedback.",
+      "expected": "Concise translated throttle feedback accurately explains when another attempt may succeed without resending credentials automatically.",
+      "actual": "The mapping to RateLimited is present. The form text is generic and does not surface the measured retry window.",
+      "impact": "Repeated manual attempts can confuse the member or unnecessarily hit an active limit.",
+      "proposedCorrection": "Bind localized recovery guidance to the validated server wait when present without making the client a security authority.",
+      "requiredRegression": "Exercise valid, missing and malformed Retry-After, app background/reopen, and no automatic password replay."
+    },
+    {
+      "id": "R21-012",
+      "area": "Release and product scope",
+      "severity": "Informational",
+      "status": "Intentionally deferred",
+      "title": "Deferred tabs, providers and Google Play gates",
+      "locations": [
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/MemberNavigation.kt:57",
+        "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthentication.kt:535",
+        "docs/GOOGLE_PLAY_COMPLIANCE_REGISTER.md",
+        "apps/android/app/build.gradle.kts:79"
+      ],
+      "requirement": "P8.3/P9/P10/P12/P17/P18/P28 and D317",
+      "rootCause": "Only approved Development journeys and preview UI ship through P8.2. Build configuration enables one Development variant.",
+      "evidence": [
+        "inventory.json",
+        "merged-manifest.json"
+      ],
+      "reproduction": "Walk all member and preview navigation, compare every placeholder and availability gate to approved phase scope.",
+      "expected": "Preview cues stay honest, implemented routes work, and real feature authority remains server-owned.",
+      "actual": "Events, Likes, Chat and full verification/billing are gated or previews. Android precise scope is a Development approval with distinct Play requirements.",
+      "impact": "Mistaking deferred surfaces for completed functionality would misrepresent readiness.",
+      "proposedCorrection": "Keep current gates and implement later work only under its existing phase authorization.",
+      "requiredRegression": "Future end-to-end implementation, privacy and store checks under the corresponding owner approvals."
+    }
+  ]
+}

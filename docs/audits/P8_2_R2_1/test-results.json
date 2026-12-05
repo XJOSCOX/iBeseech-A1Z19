@@ -1,0 +1,2094 @@
+{
+  "baselineJVM": {
+    "passed": 137,
+    "failed": 0,
+    "skipped": 0,
+    "subsequentFilteredProbeDoesNotReplaceThisRun": true
+  },
+  "gradleAssembly": {
+    "success": true,
+    "lintErrors": 0,
+    "lintWarnings": 68,
+    "lintHints": 8,
+    "ktlint": "passed",
+    "mergedPermissionGate": "passed"
+  },
+  "artifactSHA256": {
+    "app-development-debug-androidTest.apk": "1116c17aecb571676b2bb905ba671680cc6e83cff3e4f306e8083dccd1e785da",
+    "app-development-debug.apk": "f9a047583d1fbad2f1afcf6847de7e56426cfdab918ac63fdf8cf1ad9ff1eb9c"
+  },
+  "instrumentation": {
+    "29": {
+      "run": "instrumentation-5584",
+      "counts": {
+        "passed": 58,
+        "assumption_skip": 4,
+        "failed": 9
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.ApprovedRegistrationUiTest",
+          "test": "syntheticApprovedDocumentsEnableNeutralReceiptAndReuseTheOperationAfterTimeout",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.AuthProcessRecoveryTest",
+          "test": "persistsSyntheticSessionAcrossTheIsolatedProcessBoundary",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DatingPreferencesUiTest",
+          "test": "onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DatingPreferencesUiTest",
+          "test": "onboardingLeavesTheDefaultUnsetAndSavesAnExplicitSliderChoice",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DesignSystemTest",
+          "test": "passwordVisibilityUsesAnActionDescription",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DesignSystemTest",
+          "test": "loadingButtonCannotBeActivated",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DevelopmentLifecycleTest",
+          "test": "backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DynamicOnboardingDeviceTest",
+          "test": "installedApplicationReadsThePublishedOrRestoredPolicyFromTheLocalBackend",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+          "result": "failed",
+          "exception": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+          "result": "failed",
+          "exception": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "discoverySearchAndProfileInLightTheme",
+          "result": "failed",
+          "exception": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "registrationRetriesTemporaryPolicyLoadingFailures",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aVisibleSessionClosesAtItsLocalDeadline",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "syntheticEmailOpensPasswordWithClosedRegistration",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "loginOffersReadOnlyPoliciesAndDisabledAuthentication",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "welcomeRequiresBothControlsAndRestoresSelectionAfterReading",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "explicitPreviewReturnsToLoginAndResetPreservesDisplayPreferences",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryResponsiveTest",
+          "test": "shortViewportAndLargeTextCanScrollToHelpWhileToolbarStaysPinned",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryToolbarTest",
+          "test": "loginToolbarOffersLanguageAndAppearanceIndependently",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ErrorPresentationTest",
+          "test": "darkThemeRendersOneLocalizedOfflineMessage",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "launchThemeUsesEntryColorsAndTransparentLogoInBothSystemModes",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "launchShowsVersionOnTheEntryScreen",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "installedAppUsesTheBrandKitAdaptiveIcon",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LegalPresentationTest",
+          "test": "missingDocumentsPreventContinuationDespiteBothSelections",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LegalPresentationTest",
+          "test": "darkLargeTextViewerMarksEnglishFallbackAndRendersTheCookieTable",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocalizationUiTest",
+          "test": "readsLocalizedResourcesOnRecomposition",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "travelPromptRecordsTheChosenOriginOnTheAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "permanentMovePreviewsCityAndSavesTheConfirmedPrivateLabel",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "discoveryShowsOnlyThePublishedDistanceBandBelowTheCity",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "savedLocationContinuesToReviewAndLocationEditsReturnToCompletion",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativePreciseGrant",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedPhotosWaitForLocationPermissionThenResumePhotos",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWaitsForLocationProtocolThenOffersBothScopes",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativeApproximateGrant",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedReviewWaitsForLocationPermissionThenResumesReview",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "recreationRestoresToolsAndReturningRevealsTheSameTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "discoverStartsSelectedAndEachTabCanBeSelectedRepeatedly",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "returningFromATabRootGoesToDiscoverInOneBackAction",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "memberNavUsesThemeIconColorsAndRespondsToTouch",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "savedStateRestoresSelectedTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "legacySexAnswerRequiresSelectingOneOfTwoChoices",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "religionLastChoiceRemainsAccessibleAndSavesWithOneTap",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "degreeSelectionShowsSchoolUnderTheEducationHeading",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "languagePickerKeepsBothChoicesUntilNext",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "cameraCancellationCleansOutputAndCapturedPhotoEntersDraft",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "carouselShowsOneItemWithSwipePositionAndKeepsPrimarySelection",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "cropSavesTheVisiblePortraitFramingAfterZoomAndPan",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "selectedMediaFailureClearsTemporaryCopiesAndRetainsNoUriPermission",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "acceptingReplacementCropUploadsWithoutAnotherPreview",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "documentAndCameraIntentsRequestOnlySelectedMedia",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "systemPickerContractsStayScopedWithAndWithoutPlatformSupport",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "backgroundStopsStatusChecksAndReturningReconcilesAnExistingUpload",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfilePrivacyUiTest",
+          "test": "pauseAndOptionalFieldsAreReflectedInPrivatePreview",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfilePrivacyUiTest",
+          "test": "verificationLossKeepsStrictVisibilityUntilTheMemberTurnsItOff",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.SessionStorageTest",
+          "test": "restoresAcrossNewStoreInstancesAndFailsClosedAfterCorruptionOrKeyLoss",
+          "result": "passed"
+        }
+      ],
+      "failures": [
+        {
+          "case": "handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount$continueFromHandoff(EntryAuthUiTest.kt:1685)",
+            "at com.ibeseech.app.EntryAuthUiTest.handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount(EntryAuthUiTest.kt:1705)"
+          ]
+        },
+        {
+          "case": "restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile$dragPortrait(EntryAuthUiTest.kt:932)",
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile(EntryAuthUiTest.kt:1109)",
+            "at com.ibeseech.app.EntryAuthUiTest.restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck(EntryAuthUiTest.kt:158)"
+          ]
+        },
+        {
+          "case": "discoverySearchAndProfileInLightTheme(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile$dragPortrait(EntryAuthUiTest.kt:932)",
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile(EntryAuthUiTest.kt:1109)",
+            "at com.ibeseech.app.EntryAuthUiTest.discoverySearchAndProfileInLightTheme(EntryAuthUiTest.kt:161)"
+          ]
+        },
+        {
+          "case": "onboardingLocationAcquiresAfterNativePreciseGrant(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyModernOnboarding(LocationPermissionNativeTest.kt:283)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.onboardingLocationAcquiresAfterNativePreciseGrant(LocationPermissionNativeTest.kt:279)"
+          ]
+        },
+        {
+          "case": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate(LocationPermissionNativeTest.kt:116)"
+          ]
+        },
+        {
+          "case": "savedPhotosWaitForLocationPermissionThenResumePhotos(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyResumedOnboardingLocation(LocationPermissionNativeTest.kt:165)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.savedPhotosWaitForLocationPermissionThenResumePhotos(LocationPermissionNativeTest.kt:155)"
+          ]
+        },
+        {
+          "case": "onboardingLocationAcquiresAfterNativeApproximateGrant(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyModernOnboarding(LocationPermissionNativeTest.kt:283)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.onboardingLocationAcquiresAfterNativeApproximateGrant(LocationPermissionNativeTest.kt:274)"
+          ]
+        },
+        {
+          "case": "savedReviewWaitsForLocationPermissionThenResumesReview(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyResumedOnboardingLocation(LocationPermissionNativeTest.kt:165)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.savedReviewWaitsForLocationPermissionThenResumesReview(LocationPermissionNativeTest.kt:159)"
+          ]
+        },
+        {
+          "case": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(LocationPermissionNativeTest.kt:80)"
+          ]
+        }
+      ]
+    },
+    "30": {
+      "run": "instrumentation-5580",
+      "counts": {
+        "passed": 58,
+        "assumption_skip": 4,
+        "failed": 9
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.ApprovedRegistrationUiTest",
+          "test": "syntheticApprovedDocumentsEnableNeutralReceiptAndReuseTheOperationAfterTimeout",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.AuthProcessRecoveryTest",
+          "test": "persistsSyntheticSessionAcrossTheIsolatedProcessBoundary",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DatingPreferencesUiTest",
+          "test": "onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DatingPreferencesUiTest",
+          "test": "onboardingLeavesTheDefaultUnsetAndSavesAnExplicitSliderChoice",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DesignSystemTest",
+          "test": "passwordVisibilityUsesAnActionDescription",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DesignSystemTest",
+          "test": "loadingButtonCannotBeActivated",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DevelopmentLifecycleTest",
+          "test": "backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DynamicOnboardingDeviceTest",
+          "test": "installedApplicationReadsThePublishedOrRestoredPolicyFromTheLocalBackend",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+          "result": "failed",
+          "exception": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+          "result": "failed",
+          "exception": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "discoverySearchAndProfileInLightTheme",
+          "result": "failed",
+          "exception": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "registrationRetriesTemporaryPolicyLoadingFailures",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aVisibleSessionClosesAtItsLocalDeadline",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "syntheticEmailOpensPasswordWithClosedRegistration",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "loginOffersReadOnlyPoliciesAndDisabledAuthentication",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "welcomeRequiresBothControlsAndRestoresSelectionAfterReading",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "explicitPreviewReturnsToLoginAndResetPreservesDisplayPreferences",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryResponsiveTest",
+          "test": "shortViewportAndLargeTextCanScrollToHelpWhileToolbarStaysPinned",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryToolbarTest",
+          "test": "loginToolbarOffersLanguageAndAppearanceIndependently",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ErrorPresentationTest",
+          "test": "darkThemeRendersOneLocalizedOfflineMessage",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "launchThemeUsesEntryColorsAndTransparentLogoInBothSystemModes",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "launchShowsVersionOnTheEntryScreen",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "installedAppUsesTheBrandKitAdaptiveIcon",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LegalPresentationTest",
+          "test": "missingDocumentsPreventContinuationDespiteBothSelections",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LegalPresentationTest",
+          "test": "darkLargeTextViewerMarksEnglishFallbackAndRendersTheCookieTable",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocalizationUiTest",
+          "test": "readsLocalizedResourcesOnRecomposition",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "travelPromptRecordsTheChosenOriginOnTheAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "permanentMovePreviewsCityAndSavesTheConfirmedPrivateLabel",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "discoveryShowsOnlyThePublishedDistanceBandBelowTheCity",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "savedLocationContinuesToReviewAndLocationEditsReturnToCompletion",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativePreciseGrant",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedPhotosWaitForLocationPermissionThenResumePhotos",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWaitsForLocationProtocolThenOffersBothScopes",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativeApproximateGrant",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedReviewWaitsForLocationPermissionThenResumesReview",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "recreationRestoresToolsAndReturningRevealsTheSameTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "discoverStartsSelectedAndEachTabCanBeSelectedRepeatedly",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "returningFromATabRootGoesToDiscoverInOneBackAction",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "memberNavUsesThemeIconColorsAndRespondsToTouch",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "savedStateRestoresSelectedTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "legacySexAnswerRequiresSelectingOneOfTwoChoices",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "religionLastChoiceRemainsAccessibleAndSavesWithOneTap",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "degreeSelectionShowsSchoolUnderTheEducationHeading",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "languagePickerKeepsBothChoicesUntilNext",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "cameraCancellationCleansOutputAndCapturedPhotoEntersDraft",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "carouselShowsOneItemWithSwipePositionAndKeepsPrimarySelection",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "cropSavesTheVisiblePortraitFramingAfterZoomAndPan",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "selectedMediaFailureClearsTemporaryCopiesAndRetainsNoUriPermission",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "acceptingReplacementCropUploadsWithoutAnotherPreview",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "documentAndCameraIntentsRequestOnlySelectedMedia",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "systemPickerContractsStayScopedWithAndWithoutPlatformSupport",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "backgroundStopsStatusChecksAndReturningReconcilesAnExistingUpload",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfilePrivacyUiTest",
+          "test": "pauseAndOptionalFieldsAreReflectedInPrivatePreview",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfilePrivacyUiTest",
+          "test": "verificationLossKeepsStrictVisibilityUntilTheMemberTurnsItOff",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.SessionStorageTest",
+          "test": "restoresAcrossNewStoreInstancesAndFailsClosedAfterCorruptionOrKeyLoss",
+          "result": "passed"
+        }
+      ],
+      "failures": [
+        {
+          "case": "handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount$continueFromHandoff(EntryAuthUiTest.kt:1685)",
+            "at com.ibeseech.app.EntryAuthUiTest.handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount(EntryAuthUiTest.kt:1705)"
+          ]
+        },
+        {
+          "case": "restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile$dragPortrait(EntryAuthUiTest.kt:932)",
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile(EntryAuthUiTest.kt:1109)",
+            "at com.ibeseech.app.EntryAuthUiTest.restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck(EntryAuthUiTest.kt:158)"
+          ]
+        },
+        {
+          "case": "discoverySearchAndProfileInLightTheme(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile$dragPortrait(EntryAuthUiTest.kt:932)",
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile(EntryAuthUiTest.kt:1109)",
+            "at com.ibeseech.app.EntryAuthUiTest.discoverySearchAndProfileInLightTheme(EntryAuthUiTest.kt:161)"
+          ]
+        },
+        {
+          "case": "onboardingLocationAcquiresAfterNativePreciseGrant(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyModernOnboarding(LocationPermissionNativeTest.kt:283)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.onboardingLocationAcquiresAfterNativePreciseGrant(LocationPermissionNativeTest.kt:279)"
+          ]
+        },
+        {
+          "case": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate(LocationPermissionNativeTest.kt:116)"
+          ]
+        },
+        {
+          "case": "savedPhotosWaitForLocationPermissionThenResumePhotos(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyResumedOnboardingLocation(LocationPermissionNativeTest.kt:165)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.savedPhotosWaitForLocationPermissionThenResumePhotos(LocationPermissionNativeTest.kt:155)"
+          ]
+        },
+        {
+          "case": "onboardingLocationAcquiresAfterNativeApproximateGrant(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyModernOnboarding(LocationPermissionNativeTest.kt:283)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.onboardingLocationAcquiresAfterNativeApproximateGrant(LocationPermissionNativeTest.kt:274)"
+          ]
+        },
+        {
+          "case": "savedReviewWaitsForLocationPermissionThenResumesReview(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyResumedOnboardingLocation(LocationPermissionNativeTest.kt:165)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.savedReviewWaitsForLocationPermissionThenResumesReview(LocationPermissionNativeTest.kt:159)"
+          ]
+        },
+        {
+          "case": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(LocationPermissionNativeTest.kt:80)"
+          ]
+        }
+      ]
+    },
+    "36": {
+      "run": "instrumentation-5582",
+      "counts": {
+        "passed": 61,
+        "assumption_skip": 3,
+        "failed": 7
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.ApprovedRegistrationUiTest",
+          "test": "syntheticApprovedDocumentsEnableNeutralReceiptAndReuseTheOperationAfterTimeout",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.AuthProcessRecoveryTest",
+          "test": "persistsSyntheticSessionAcrossTheIsolatedProcessBoundary",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DatingPreferencesUiTest",
+          "test": "onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DatingPreferencesUiTest",
+          "test": "onboardingLeavesTheDefaultUnsetAndSavesAnExplicitSliderChoice",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DesignSystemTest",
+          "test": "passwordVisibilityUsesAnActionDescription",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DesignSystemTest",
+          "test": "loadingButtonCannotBeActivated",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DevelopmentLifecycleTest",
+          "test": "backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DynamicOnboardingDeviceTest",
+          "test": "installedApplicationReadsThePublishedOrRestoredPolicyFromTheLocalBackend",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "discoverySearchAndProfileInLightTheme",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "registrationRetriesTemporaryPolicyLoadingFailures",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aVisibleSessionClosesAtItsLocalDeadline",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "syntheticEmailOpensPasswordWithClosedRegistration",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "loginOffersReadOnlyPoliciesAndDisabledAuthentication",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "welcomeRequiresBothControlsAndRestoresSelectionAfterReading",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "explicitPreviewReturnsToLoginAndResetPreservesDisplayPreferences",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryResponsiveTest",
+          "test": "shortViewportAndLargeTextCanScrollToHelpWhileToolbarStaysPinned",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryToolbarTest",
+          "test": "loginToolbarOffersLanguageAndAppearanceIndependently",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ErrorPresentationTest",
+          "test": "darkThemeRendersOneLocalizedOfflineMessage",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "launchThemeUsesEntryColorsAndTransparentLogoInBothSystemModes",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "launchShowsVersionOnTheEntryScreen",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "installedAppUsesTheBrandKitAdaptiveIcon",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LegalPresentationTest",
+          "test": "missingDocumentsPreventContinuationDespiteBothSelections",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LegalPresentationTest",
+          "test": "darkLargeTextViewerMarksEnglishFallbackAndRendersTheCookieTable",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocalizationUiTest",
+          "test": "readsLocalizedResourcesOnRecomposition",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "travelPromptRecordsTheChosenOriginOnTheAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "permanentMovePreviewsCityAndSavesTheConfirmedPrivateLabel",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "discoveryShowsOnlyThePublishedDistanceBandBelowTheCity",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "savedLocationContinuesToReviewAndLocationEditsReturnToCompletion",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativePreciseGrant",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedPhotosWaitForLocationPermissionThenResumePhotos",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWaitsForLocationProtocolThenOffersBothScopes",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativeApproximateGrant",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedReviewWaitsForLocationPermissionThenResumesReview",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "recreationRestoresToolsAndReturningRevealsTheSameTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "discoverStartsSelectedAndEachTabCanBeSelectedRepeatedly",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "returningFromATabRootGoesToDiscoverInOneBackAction",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "memberNavUsesThemeIconColorsAndRespondsToTouch",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "savedStateRestoresSelectedTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "legacySexAnswerRequiresSelectingOneOfTwoChoices",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "religionLastChoiceRemainsAccessibleAndSavesWithOneTap",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "degreeSelectionShowsSchoolUnderTheEducationHeading",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "languagePickerKeepsBothChoicesUntilNext",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "cameraCancellationCleansOutputAndCapturedPhotoEntersDraft",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "carouselShowsOneItemWithSwipePositionAndKeepsPrimarySelection",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "cropSavesTheVisiblePortraitFramingAfterZoomAndPan",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "selectedMediaFailureClearsTemporaryCopiesAndRetainsNoUriPermission",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "acceptingReplacementCropUploadsWithoutAnotherPreview",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "documentAndCameraIntentsRequestOnlySelectedMedia",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "systemPickerContractsStayScopedWithAndWithoutPlatformSupport",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "backgroundStopsStatusChecksAndReturningReconcilesAnExistingUpload",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfilePrivacyUiTest",
+          "test": "pauseAndOptionalFieldsAreReflectedInPrivatePreview",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfilePrivacyUiTest",
+          "test": "verificationLossKeepsStrictVisibilityUntilTheMemberTurnsItOff",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.SessionStorageTest",
+          "test": "restoresAcrossNewStoreInstancesAndFailsClosedAfterCorruptionOrKeyLoss",
+          "result": "passed"
+        }
+      ],
+      "failures": [
+        {
+          "case": "onboardingLocationAcquiresAfterNativePreciseGrant(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyModernOnboarding(LocationPermissionNativeTest.kt:283)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.onboardingLocationAcquiresAfterNativePreciseGrant(LocationPermissionNativeTest.kt:279)"
+          ]
+        },
+        {
+          "case": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate(LocationPermissionNativeTest.kt:116)"
+          ]
+        },
+        {
+          "case": "savedPhotosWaitForLocationPermissionThenResumePhotos(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyResumedOnboardingLocation(LocationPermissionNativeTest.kt:165)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.savedPhotosWaitForLocationPermissionThenResumePhotos(LocationPermissionNativeTest.kt:155)"
+          ]
+        },
+        {
+          "case": "returningMemberWaitsForLocationProtocolThenOffersBothScopes(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.returningMemberWaitsForLocationProtocolThenOffersBothScopes(LocationPermissionNativeTest.kt:134)"
+          ]
+        },
+        {
+          "case": "onboardingLocationAcquiresAfterNativeApproximateGrant(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyModernOnboarding(LocationPermissionNativeTest.kt:283)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.onboardingLocationAcquiresAfterNativeApproximateGrant(LocationPermissionNativeTest.kt:274)"
+          ]
+        },
+        {
+          "case": "savedReviewWaitsForLocationPermissionThenResumesReview(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyResumedOnboardingLocation(LocationPermissionNativeTest.kt:165)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.savedReviewWaitsForLocationPermissionThenResumesReview(LocationPermissionNativeTest.kt:159)"
+          ]
+        },
+        {
+          "case": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(LocationPermissionNativeTest.kt:80)"
+          ]
+        }
+      ]
+    },
+    "36-airplane-rerun": {
+      "run": "instrumentation-5582-offline",
+      "counts": {
+        "passed": 61,
+        "assumption_skip": 3,
+        "failed": 7
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.ApprovedRegistrationUiTest",
+          "test": "syntheticApprovedDocumentsEnableNeutralReceiptAndReuseTheOperationAfterTimeout",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.AuthProcessRecoveryTest",
+          "test": "persistsSyntheticSessionAcrossTheIsolatedProcessBoundary",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DatingPreferencesUiTest",
+          "test": "onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DatingPreferencesUiTest",
+          "test": "onboardingLeavesTheDefaultUnsetAndSavesAnExplicitSliderChoice",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DesignSystemTest",
+          "test": "passwordVisibilityUsesAnActionDescription",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DesignSystemTest",
+          "test": "loadingButtonCannotBeActivated",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DevelopmentLifecycleTest",
+          "test": "backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.DynamicOnboardingDeviceTest",
+          "test": "installedApplicationReadsThePublishedOrRestoredPolicyFromTheLocalBackend",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "discoverySearchAndProfileInLightTheme",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "registrationRetriesTemporaryPolicyLoadingFailures",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aVisibleSessionClosesAtItsLocalDeadline",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+          "result": "assumption_skip",
+          "exception": "org.junit.AssumptionViolatedException: got: <false>, expected: is <true>"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "syntheticEmailOpensPasswordWithClosedRegistration",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "loginOffersReadOnlyPoliciesAndDisabledAuthentication",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "welcomeRequiresBothControlsAndRestoresSelectionAfterReading",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryExperienceTest",
+          "test": "explicitPreviewReturnsToLoginAndResetPreservesDisplayPreferences",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryResponsiveTest",
+          "test": "shortViewportAndLargeTextCanScrollToHelpWhileToolbarStaysPinned",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.EntryToolbarTest",
+          "test": "loginToolbarOffersLanguageAndAppearanceIndependently",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ErrorPresentationTest",
+          "test": "darkThemeRendersOneLocalizedOfflineMessage",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "launchThemeUsesEntryColorsAndTransparentLogoInBothSystemModes",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "launchShowsVersionOnTheEntryScreen",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.FoundationLaunchTest",
+          "test": "installedAppUsesTheBrandKitAdaptiveIcon",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LegalPresentationTest",
+          "test": "missingDocumentsPreventContinuationDespiteBothSelections",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LegalPresentationTest",
+          "test": "darkLargeTextViewerMarksEnglishFallbackAndRendersTheCookieTable",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocalizationUiTest",
+          "test": "readsLocalizedResourcesOnRecomposition",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "travelPromptRecordsTheChosenOriginOnTheAccount",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "permanentMovePreviewsCityAndSavesTheConfirmedPrivateLabel",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "discoveryShowsOnlyThePublishedDistanceBandBelowTheCity",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationManagementUiTest",
+          "test": "savedLocationContinuesToReviewAndLocationEditsReturnToCompletion",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativePreciseGrant",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedPhotosWaitForLocationPermissionThenResumePhotos",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWaitsForLocationProtocolThenOffersBothScopes",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativeApproximateGrant",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedReviewWaitsForLocationPermissionThenResumesReview",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+          "result": "failed",
+          "exception": "java.lang.AssertionError"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "recreationRestoresToolsAndReturningRevealsTheSameTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "discoverStartsSelectedAndEachTabCanBeSelectedRepeatedly",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationActivityTest",
+          "test": "returningFromATabRootGoesToDiscoverInOneBackAction",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "memberNavUsesThemeIconColorsAndRespondsToTouch",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.NavigationStateTest",
+          "test": "savedStateRestoresSelectedTab",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "legacySexAnswerRequiresSelectingOneOfTwoChoices",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "religionLastChoiceRemainsAccessibleAndSavesWithOneTap",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "degreeSelectionShowsSchoolUnderTheEducationHeading",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.OnboardingUiTest",
+          "test": "languagePickerKeepsBothChoicesUntilNext",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "cameraCancellationCleansOutputAndCapturedPhotoEntersDraft",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "carouselShowsOneItemWithSwipePositionAndKeepsPrimarySelection",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "cropSavesTheVisiblePortraitFramingAfterZoomAndPan",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "selectedMediaFailureClearsTemporaryCopiesAndRetainsNoUriPermission",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "acceptingReplacementCropUploadsWithoutAnotherPreview",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "documentAndCameraIntentsRequestOnlySelectedMedia",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "systemPickerContractsStayScopedWithAndWithoutPlatformSupport",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfileMediaUiTest",
+          "test": "backgroundStopsStatusChecksAndReturningReconcilesAnExistingUpload",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfilePrivacyUiTest",
+          "test": "pauseAndOptionalFieldsAreReflectedInPrivatePreview",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.ProfilePrivacyUiTest",
+          "test": "verificationLossKeepsStrictVisibilityUntilTheMemberTurnsItOff",
+          "result": "passed"
+        },
+        {
+          "class": "com.ibeseech.app.SessionStorageTest",
+          "test": "restoresAcrossNewStoreInstancesAndFailsClosedAfterCorruptionOrKeyLoss",
+          "result": "passed"
+        }
+      ],
+      "failures": [
+        {
+          "case": "onboardingLocationAcquiresAfterNativePreciseGrant(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyModernOnboarding(LocationPermissionNativeTest.kt:283)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.onboardingLocationAcquiresAfterNativePreciseGrant(LocationPermissionNativeTest.kt:279)"
+          ]
+        },
+        {
+          "case": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate(LocationPermissionNativeTest.kt:116)"
+          ]
+        },
+        {
+          "case": "savedPhotosWaitForLocationPermissionThenResumePhotos(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyResumedOnboardingLocation(LocationPermissionNativeTest.kt:165)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.savedPhotosWaitForLocationPermissionThenResumePhotos(LocationPermissionNativeTest.kt:155)"
+          ]
+        },
+        {
+          "case": "returningMemberWaitsForLocationProtocolThenOffersBothScopes(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.returningMemberWaitsForLocationProtocolThenOffersBothScopes(LocationPermissionNativeTest.kt:134)"
+          ]
+        },
+        {
+          "case": "onboardingLocationAcquiresAfterNativeApproximateGrant(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyModernOnboarding(LocationPermissionNativeTest.kt:283)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.onboardingLocationAcquiresAfterNativeApproximateGrant(LocationPermissionNativeTest.kt:274)"
+          ]
+        },
+        {
+          "case": "savedReviewWaitsForLocationPermissionThenResumesReview(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.verifyResumedOnboardingLocation(LocationPermissionNativeTest.kt:165)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.savedReviewWaitsForLocationPermissionThenResumesReview(LocationPermissionNativeTest.kt:159)"
+          ]
+        },
+        {
+          "case": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(LocationPermissionNativeTest.kt:80)"
+          ]
+        }
+      ]
+    }
+  },
+  "cleanEachCaseReruns": [
+    {
+      "run": "fresh-29-restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-29-returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-29-savedPhotosWaitForLocationPermissionThenResumePhotos",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedPhotosWaitForLocationPermissionThenResumePhotos",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-29-savedReviewWaitsForLocationPermissionThenResumesReview",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedReviewWaitsForLocationPermissionThenResumesReview",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-30-EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+      "counts": {
+        "failed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "discoverySearchAndProfileInLightTheme",
+          "result": "failed",
+          "exception": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>"
+        }
+      ],
+      "failures": [
+        {
+          "case": "discoverySearchAndProfileInLightTheme(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile$dragPortrait(EntryAuthUiTest.kt:932)",
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile(EntryAuthUiTest.kt:1109)",
+            "at com.ibeseech.app.EntryAuthUiTest.discoverySearchAndProfileInLightTheme(EntryAuthUiTest.kt:161)"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "fresh-30-EntryAuthUiTest#handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+      "counts": {
+        "failed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+          "result": "failed",
+          "exception": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms"
+        }
+      ],
+      "failures": [
+        {
+          "case": "handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount$continueFromHandoff(EntryAuthUiTest.kt:1685)",
+            "at com.ibeseech.app.EntryAuthUiTest.handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount(EntryAuthUiTest.kt:1705)"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "fresh-30-EntryAuthUiTest#restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+      "counts": {
+        "failed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.EntryAuthUiTest",
+          "test": "restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+          "result": "failed",
+          "exception": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>"
+        }
+      ],
+      "failures": [
+        {
+          "case": "restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck(com.ibeseech.app.EntryAuthUiTest)",
+          "error": "java.lang.AssertionError: expected:<628.0> but was:<671.4839>",
+          "appFrames": [
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile$dragPortrait(EntryAuthUiTest.kt:932)",
+            "at com.ibeseech.app.EntryAuthUiTest.exerciseDiscoveryAndProfile(EntryAuthUiTest.kt:1109)",
+            "at com.ibeseech.app.EntryAuthUiTest.restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck(EntryAuthUiTest.kt:158)"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "fresh-30-LocationPermissionNativeTest#restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+      "counts": {
+        "failed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+          "result": "failed",
+          "exception": "java.lang.AssertionError: Expected native Android permission control permission_deny_button"
+        }
+      ],
+      "failures": [
+        {
+          "case": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError: Expected native Android permission control permission_deny_button",
+          "appFrames": [
+            "at com.ibeseech.app.LocationPermissionNativeTest.tapNative(LocationPermissionNativeTest.kt:452)",
+            "at com.ibeseech.app.LocationPermissionNativeTest.restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(LocationPermissionNativeTest.kt:106)"
+          ]
+        }
+      ]
+    },
+    {
+      "run": "fresh-30-LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-30-LocationPermissionNativeTest#savedPhotosWaitForLocationPermissionThenResumePhotos",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedPhotosWaitForLocationPermissionThenResumePhotos",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-30-LocationPermissionNativeTest#savedReviewWaitsForLocationPermissionThenResumesReview",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedReviewWaitsForLocationPermissionThenResumesReview",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-36-onboardingLocationAcquiresAfterNativeApproximateGrant",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativeApproximateGrant",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-36-onboardingLocationAcquiresAfterNativePreciseGrant",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "onboardingLocationAcquiresAfterNativePreciseGrant",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-36-restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+      "counts": {
+        "failed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+          "result": "failed",
+          "exception": "java.lang.AssertionError: Failed: assertExists."
+        }
+      ],
+      "failures": [
+        {
+          "case": "restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker(com.ibeseech.app.LocationPermissionNativeTest)",
+          "error": "java.lang.AssertionError: Failed: assertExists.",
+          "appFrames": []
+        }
+      ]
+    },
+    {
+      "run": "fresh-36-returningMemberWaitsForLocationProtocolThenOffersBothScopes",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWaitsForLocationProtocolThenOffersBothScopes",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-36-returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-36-savedPhotosWaitForLocationPermissionThenResumePhotos",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedPhotosWaitForLocationPermissionThenResumePhotos",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "run": "fresh-36-savedReviewWaitsForLocationPermissionThenResumesReview",
+      "counts": {
+        "passed": 1
+      },
+      "cases": [
+        {
+          "class": "com.ibeseech.app.LocationPermissionNativeTest",
+          "test": "savedReviewWaitsForLocationPermissionThenResumesReview",
+          "result": "passed"
+        }
+      ],
+      "failures": []
+    }
+  ],
+  "cancellationReproduction": {
+    "fixture": "R21EntryCancellationProbe.kt",
+    "assertionsPassed": 1,
+    "interpretation": "Passing confirms the current defect ordering."
+  }
+}

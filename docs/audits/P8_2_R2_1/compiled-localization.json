@@ -1,0 +1,73 @@
+{
+  "command": "aapt2 dump resources (developmentDebug)",
+  "resourceEvidence": {
+    "discovery_unavailable": [
+      {
+        "text": "() \"Discovery is temporarily unavailable.\"",
+        "replacementCount": 0
+      },
+      {
+        "text": "(de) \"Entdecken ist vor\ufffdbergehend nicht verf\ufffdgbar.\"",
+        "replacementCount": 2
+      },
+      {
+        "text": "(nl) \"Ontdekken is tijdelijk niet beschikbaar.\"",
+        "replacementCount": 0
+      },
+      {
+        "text": "(fr) \"D\ufffdcouverte temporairement indisponible.\"",
+        "replacementCount": 1
+      },
+      {
+        "text": "(es) \"Descubrir no est\ufffd disponible temporalmente.\"",
+        "replacementCount": 1
+      },
+      {
+        "text": "(ht) \"Dekouv\ufffdt pa disponib pou kounye a.\"",
+        "replacementCount": 1
+      },
+      {
+        "text": "(it) \"Scopri \ufffd temporaneamente non disponibile.\"",
+        "replacementCount": 1
+      },
+      {
+        "text": "(pt) \"A descoberta est\ufffd temporariamente indispon\ufffdvel.\"",
+        "replacementCount": 2
+      }
+    ],
+    "discovery_verified": [
+      {
+        "text": "() \"Verified\"",
+        "replacementCount": 0
+      },
+      {
+        "text": "(de) \"Verifiziert\"",
+        "replacementCount": 0
+      },
+      {
+        "text": "(nl) \"Geverifieerd\"",
+        "replacementCount": 0
+      },
+      {
+        "text": "(fr) \"V\ufffdrifi\ufffd\"",
+        "replacementCount": 2
+      },
+      {
+        "text": "(es) \"Verificado\"",
+        "replacementCount": 0
+      },
+      {
+        "text": "(ht) \"Verifye\"",
+        "replacementCount": 0
+      },
+      {
+        "text": "(it) \"Verificato\"",
+        "replacementCount": 0
+      },
+      {
+        "text": "(pt) \"Verificado\"",
+        "replacementCount": 0
+      }
+    ]
+  }
+}

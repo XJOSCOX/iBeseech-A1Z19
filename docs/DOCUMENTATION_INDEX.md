@@ -306,3 +306,7 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [Audit reports and corrective plan](audits/P8_2_R1_1/REPORT.md) · [Backend inventory](audits/P8_2_R1_1/inventory.json) · [Findings register](audits/P8_2_R1_1/findings.json) · [Task](Tasks/Completed/P8.2-R1.1.md).
 
 - [R1.4 completed task and D336 closure](Tasks/Completed/P8.2-R1.4.md) · [Final findings](audits/P8_2_R1_1/r14/FINDINGS.md) · [Hosted activation evidence](audits/P8_2_R1_1/r14/hosted-activation-17.json). R1 is complete for Development. Later stabilization and Production evidence retain their existing gates.
+
+## P8.2-R2.1 Android and member experience audit
+
+- [Android audit report](audits/P8_2_R2_1/REPORT.md) · [Source inventory](audits/P8_2_R2_1/inventory.json) · [Findings](audits/P8_2_R2_1/findings.json) · [Corrective proposal](audits/P8_2_R2_1/PLAN.md) · [Owner physical checks](audits/P8_2_R2_1/DEVICE_CHECKLIST.md).

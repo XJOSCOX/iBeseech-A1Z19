@@ -1,0 +1,120 @@
+{
+  "variant": "developmentDebug",
+  "source": "apps/android/app/build/intermediates/merged_manifest/developmentDebug/processDevelopmentDebugMainManifest/AndroidManifest.xml",
+  "permissions": [
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.INTERNET",
+    "com.ibeseech.app.dev.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "allowBackup": "false",
+  "extractionRules": "@xml/data_extraction_rules",
+  "usesCleartextTraffic": "false",
+  "debuggable": "true",
+  "components": [
+    {
+      "type": "provider",
+      "name": "androidx.core.content.FileProvider",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": "true",
+      "intentActions": []
+    },
+    {
+      "type": "activity",
+      "name": "androidx.compose.ui.tooling.PreviewActivity",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "activity",
+      "name": "androidx.activity.ComponentActivity",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "activity",
+      "name": "com.ibeseech.app.MainActivity",
+      "exported": "true",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": [
+        "android.intent.action.MAIN"
+      ]
+    },
+    {
+      "type": "service",
+      "name": "androidx.credentials.playservices.CredentialProviderMetadataHolder",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "activity",
+      "name": "androidx.credentials.playservices.controllers.identityauth.HiddenActivity",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "activity",
+      "name": "androidx.credentials.playservices.controllers.identitycredentials.IdentityCredentialApiHiddenActivity",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "activity",
+      "name": "com.google.android.gms.auth.api.signin.internal.SignInHubActivity",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "service",
+      "name": "com.google.android.gms.auth.api.signin.RevocationBoundService",
+      "exported": "true",
+      "permission": "com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION",
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "activity",
+      "name": "com.google.android.gms.common.api.GoogleApiActivity",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "provider",
+      "name": "androidx.startup.InitializationProvider",
+      "exported": "false",
+      "permission": null,
+      "uriGrants": null,
+      "intentActions": []
+    },
+    {
+      "type": "receiver",
+      "name": "androidx.profileinstaller.ProfileInstallReceiver",
+      "exported": "true",
+      "permission": "android.permission.DUMP",
+      "uriGrants": null,
+      "intentActions": [
+        "androidx.profileinstaller.action.INSTALL_PROFILE",
+        "androidx.profileinstaller.action.SKIP_FILE",
+        "androidx.profileinstaller.action.SAVE_PROFILE",
+        "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+      ]
+    }
+  ]
+}

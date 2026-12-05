@@ -1,0 +1,278 @@
+{
+  "languages": {
+    "en": {
+      "definitions": 542,
+      "defaultFallbackKeys": [],
+      "localeOnlyKeys": [],
+      "formatDifferences": [],
+      "sameLongTextAsEnglishCandidates": []
+    },
+    "fr": {
+      "definitions": 539,
+      "defaultFallbackKeys": [
+        "string/app_name",
+        "string/discovery_brand_name",
+        "string/onboarding_date_format"
+      ],
+      "localeOnlyKeys": [],
+      "formatDifferences": [],
+      "sameLongTextAsEnglishCandidates": [
+        "string/app_build_version",
+        "string/auth_policy_version",
+        "string/connection_general",
+        "string/connection_live_endpoint",
+        "string/connection_ready_endpoint",
+        "string/connection_request",
+        "string/language_ht",
+        "string/showcase_info"
+      ]
+    },
+    "ht": {
+      "definitions": 539,
+      "defaultFallbackKeys": [
+        "string/app_name",
+        "string/discovery_brand_name",
+        "string/onboarding_date_format"
+      ],
+      "localeOnlyKeys": [],
+      "formatDifferences": [],
+      "sameLongTextAsEnglishCandidates": [
+        "string/connection_general",
+        "string/connection_live_endpoint",
+        "string/connection_ready_endpoint",
+        "string/connection_request",
+        "string/language_ht"
+      ]
+    },
+    "es": {
+      "definitions": 539,
+      "defaultFallbackKeys": [
+        "string/app_name",
+        "string/discovery_brand_name",
+        "string/onboarding_date_format"
+      ],
+      "localeOnlyKeys": [],
+      "formatDifferences": [],
+      "sameLongTextAsEnglishCandidates": [
+        "string/connection_general",
+        "string/connection_live_endpoint",
+        "string/connection_ready_endpoint",
+        "string/connection_request",
+        "string/language_ht"
+      ]
+    },
+    "pt": {
+      "definitions": 539,
+      "defaultFallbackKeys": [
+        "string/app_name",
+        "string/discovery_brand_name",
+        "string/onboarding_date_format"
+      ],
+      "localeOnlyKeys": [],
+      "formatDifferences": [],
+      "sameLongTextAsEnglishCandidates": [
+        "string/connection_general",
+        "string/connection_live_endpoint",
+        "string/connection_ready_endpoint",
+        "string/connection_request",
+        "string/language_ht"
+      ]
+    },
+    "de": {
+      "definitions": 539,
+      "defaultFallbackKeys": [
+        "string/app_name",
+        "string/discovery_brand_name",
+        "string/onboarding_date_format"
+      ],
+      "localeOnlyKeys": [],
+      "formatDifferences": [],
+      "sameLongTextAsEnglishCandidates": [
+        "string/app_build_version",
+        "string/auth_policy_version",
+        "string/connection_general",
+        "string/connection_live_endpoint",
+        "string/connection_ready_endpoint",
+        "string/connection_request",
+        "string/language_ht",
+        "string/showcase_info"
+      ]
+    },
+    "it": {
+      "definitions": 539,
+      "defaultFallbackKeys": [
+        "string/app_name",
+        "string/discovery_brand_name",
+        "string/onboarding_date_format"
+      ],
+      "localeOnlyKeys": [],
+      "formatDifferences": [],
+      "sameLongTextAsEnglishCandidates": [
+        "string/connection_general",
+        "string/connection_live_endpoint",
+        "string/connection_ready_endpoint",
+        "string/connection_request",
+        "string/language_ht"
+      ]
+    },
+    "nl": {
+      "definitions": 539,
+      "defaultFallbackKeys": [
+        "string/app_name",
+        "string/discovery_brand_name",
+        "string/onboarding_date_format"
+      ],
+      "localeOnlyKeys": [],
+      "formatDifferences": [],
+      "sameLongTextAsEnglishCandidates": [
+        "string/connection_general",
+        "string/connection_live_endpoint",
+        "string/connection_ready_endpoint",
+        "string/connection_request",
+        "string/language_ht",
+        "string/onboarding_choice_associate",
+        "string/onboarding_height_metric"
+      ]
+    }
+  },
+  "invalidUtf8": [
+    {
+      "source": "apps/android/app/src/development/res/values-de/discovery.xml",
+      "affectedLines": [
+        {
+          "line": 20,
+          "resource": "discovery_unavailable"
+        },
+        {
+          "line": 22,
+          "resource": "discovery_places_help"
+        },
+        {
+          "line": 23,
+          "resource": "discovery_city_search"
+        },
+        {
+          "line": 25,
+          "resource": "discovery_nearby"
+        },
+        {
+          "line": 27,
+          "resource": "discovery_photo_next"
+        },
+        {
+          "line": 32,
+          "resource": "discovery_delete_filter"
+        }
+      ]
+    },
+    {
+      "source": "apps/android/app/src/development/res/values-es/discovery.xml",
+      "affectedLines": [
+        {
+          "line": 20,
+          "resource": "discovery_unavailable"
+        },
+        {
+          "line": 22,
+          "resource": "discovery_places_help"
+        },
+        {
+          "line": 24,
+          "resource": "discovery_city_error"
+        }
+      ]
+    },
+    {
+      "source": "apps/android/app/src/development/res/values-fr/discovery.xml",
+      "affectedLines": [
+        {
+          "line": 18,
+          "resource": "discovery_verified"
+        },
+        {
+          "line": 20,
+          "resource": "discovery_unavailable"
+        },
+        {
+          "line": 22,
+          "resource": "discovery_places_help"
+        },
+        {
+          "line": 24,
+          "resource": "discovery_city_error"
+        },
+        {
+          "line": 25,
+          "resource": "discovery_nearby"
+        },
+        {
+          "line": 28,
+          "resource": "discovery_saved"
+        },
+        {
+          "line": 31,
+          "resource": "discovery_saved_error"
+        },
+        {
+          "line": 33,
+          "resource": "discovery_done"
+        }
+      ]
+    },
+    {
+      "source": "apps/android/app/src/development/res/values-ht/discovery.xml",
+      "affectedLines": [
+        {
+          "line": 20,
+          "resource": "discovery_unavailable"
+        },
+        {
+          "line": 22,
+          "resource": "discovery_places_help"
+        },
+        {
+          "line": 23,
+          "resource": "discovery_city_search"
+        },
+        {
+          "line": 24,
+          "resource": "discovery_city_error"
+        }
+      ]
+    },
+    {
+      "source": "apps/android/app/src/development/res/values-it/discovery.xml",
+      "affectedLines": [
+        {
+          "line": 20,
+          "resource": "discovery_unavailable"
+        },
+        {
+          "line": 22,
+          "resource": "discovery_places_help"
+        },
+        {
+          "line": 23,
+          "resource": "discovery_city_search"
+        }
+      ]
+    },
+    {
+      "source": "apps/android/app/src/development/res/values-pt/discovery.xml",
+      "affectedLines": [
+        {
+          "line": 20,
+          "resource": "discovery_unavailable"
+        },
+        {
+          "line": 22,
+          "resource": "discovery_places_help"
+        },
+        {
+          "line": 27,
+          "resource": "discovery_photo_next"
+        }
+      ]
+    }
+  ]
+}
