@@ -1,0 +1,23 @@
+<resources>
+    <string name="discovery_profile_name_age">%1$s, %2$d</string>
+    <string name="discovery_filter_photo_count">Fotos</string>
+    <string name="discovery_filter_yes">Sim</string>
+    <string name="discovery_filter_from">De</string>
+    <string name="discovery_filter_to">Até</string>
+    <string name="discovery_filter_from_cm">De (cm)</string>
+    <string name="discovery_filter_to_cm">Até (cm)</string>
+    <string name="onboarding_date_day_token">DD</string>
+    <string name="onboarding_date_month_token">MM</string>
+    <string name="onboarding_date_year_token">AAAA</string>
+    <plurals name="auth_password_retry_seconds">
+        <item quantity="one">Demasiadas tentativas. Tente novamente em %1$s segundo.</item>
+        <item quantity="many">Demasiadas tentativas. Tente novamente em %1$s segundos.</item>
+        <item quantity="other">Demasiadas tentativas. Tente novamente em %1$s segundos.</item>
+    </plurals>
+    <plurals name="auth_password_retry_minutes">
+        <item quantity="one">Demasiadas tentativas. Tente novamente em cerca de %1$s minuto.</item>
+        <item quantity="many">Demasiadas tentativas. Tente novamente em cerca de %1$s minutos.</item>
+        <item quantity="other">Demasiadas tentativas. Tente novamente em cerca de %1$s minutos.</item>
+    </plurals>
+    <string name="auth_password_retry_ready">Já pode tentar iniciar sessão novamente.</string>
+</resources>

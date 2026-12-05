@@ -13,7 +13,10 @@
     <string name="discovery_location_needed">Vernieuw je apparaatlocatie om leden te ontdekken.</string>
     <string name="discovery_about">Over mij</string>
     <string name="discovery_looking">Ik zoek</string>
-    <string name="discovery_within">Binnen %1$d mijl</string>
+    <plurals name="discovery_within_miles">
+        <item quantity="one">Binnen %1$d mijl</item>
+        <item quantity="other">Binnen %1$d mijl</item>
+    </plurals>
     <string name="discovery_within_km">Binnen %1$d km</string>
     <string name="discovery_verified">Geverifieerd</string>
     <string name="discovery_common_ground">Wat jullie gemeen hebben</string>

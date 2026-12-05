@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -875,7 +876,10 @@ internal fun DiscoveryScreen(
                     tonalElevation = DiscoveryStyle.cardElevation,
                 ) {
                     Column(Modifier.padding(DesignTokens.gap)) {
-                        Text("${person.firstName}, ${person.age}", style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            stringResource(R.string.discovery_profile_name_age, person.firstName, person.age),
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                         person.location?.let { Text(discoveryCityLabel(it)) }
                         person.distanceWithinMiles?.takeIf { showDistance }?.let {
                             Text(discoveryDistanceLabel(it, capabilities?.distanceUnit == "km"))
@@ -1059,7 +1063,7 @@ internal fun discoveryDistanceLabel(
     if (kilometres) {
         stringResource(R.string.discovery_within_km, (miles * 1.609344).roundToInt())
     } else {
-        stringResource(R.string.discovery_within, miles)
+        pluralStringResource(R.plurals.discovery_within_miles, miles, miles)
     }
 
 @Composable
@@ -1106,7 +1110,9 @@ internal fun DiscoveryFilterEditor(
                         },
                     )
                 }
-            }, label = { Text(if (heightFilter) "From (cm)" else "From") }, modifier = Modifier.weight(1f))
+            }, label = {
+                Text(stringResource(if (heightFilter) R.string.discovery_filter_from_cm else R.string.discovery_filter_from))
+            }, modifier = Modifier.weight(1f))
             OutlinedTextField(high, { input ->
                 val next = input.toIntOrNull()
                 if (next ==
@@ -1121,7 +1127,9 @@ internal fun DiscoveryFilterEditor(
                         },
                     )
                 }
-            }, label = { Text(if (heightFilter) "To (cm)" else "To") }, modifier = Modifier.weight(1f))
+            }, label = {
+                Text(stringResource(if (heightFilter) R.string.discovery_filter_to_cm else R.string.discovery_filter_to))
+            }, modifier = Modifier.weight(1f))
         }
     } else if (spec.filterId == "distance") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
@@ -1142,7 +1150,7 @@ internal fun DiscoveryFilterEditor(
                 ?.toString()
                 .orEmpty(),
             { input -> onChange(input.toIntOrNull()?.let(::JsonPrimitive)) },
-            label = { Text("Photos") },
+            label = { Text(stringResource(R.string.discovery_filter_photo_count)) },
         )
     } else if (spec.filterId == IDENTITY_VERIFICATION_FILTER) {
         val checked = current == JsonPrimitive(true)
@@ -1156,7 +1164,17 @@ internal fun DiscoveryFilterEditor(
             Text(stringResource(R.string.verification_clear_results), style = MaterialTheme.typography.bodySmall)
         }
     } else if (spec.allowedValues.isEmpty()) {
-        FilterChip(current != null, onClick = { onChange(if (current == null) JsonPrimitive(true) else null) }, label = { Text("Yes") })
+        FilterChip(current != null, onClick = {
+            onChange(
+                if (current ==
+                    null
+                ) {
+                    JsonPrimitive(true)
+                } else {
+                    null
+                },
+            )
+        }, label = { Text(stringResource(R.string.discovery_filter_yes)) })
     } else {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.compact)) {
             spec.allowedValues.forEach { option ->
@@ -1221,7 +1239,7 @@ private fun DiscoveryProfileCard(
                                 DiscoveryActivityBadge(label, onPortrait = false)
                             }
                             Text(
-                                "${person.firstName}, ${person.age}",
+                                stringResource(R.string.discovery_profile_name_age, person.firstName, person.age),
                                 style = MaterialTheme.typography.headlineMedium,
                             )
                         }

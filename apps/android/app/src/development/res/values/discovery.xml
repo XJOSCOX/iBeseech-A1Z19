@@ -13,7 +13,10 @@
     <string name="discovery_location_needed">Refresh your device location to discover members.</string>
     <string name="discovery_about">About me</string>
     <string name="discovery_looking">Looking for</string>
-    <string name="discovery_within">Within %1$d miles</string>
+    <plurals name="discovery_within_miles">
+        <item quantity="one">Within %1$d mile</item>
+        <item quantity="other">Within %1$d miles</item>
+    </plurals>
     <string name="discovery_within_km">Within %1$d km</string>
     <string name="discovery_verified">Verified</string>
     <string name="discovery_common_ground">Things you have in common</string>

@@ -604,7 +604,7 @@ private fun DiscoveryPortraitSummary(
             DiscoveryActivityBadge(label, onPortrait = true)
         }
         Text(
-            "${person.firstName}, ${person.age}",
+            stringResource(R.string.discovery_profile_name_age, person.firstName, person.age),
             style = MaterialTheme.typography.headlineLarge,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

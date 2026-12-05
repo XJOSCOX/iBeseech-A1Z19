@@ -1,14 +1,18 @@
 # Android Localization
 
-The foundation supports English (`en`), French (`fr`), Haitian Creole (`ht`), Spanish (`es`), Portuguese (`pt`), German (`de`), Italian (`it`) and Dutch (`nl`). Development offers Follow device language and eight explicit selections labeled with native language names. The first supported device locale is selected in device mode and retains its region. English is the fallback when no device language is supported. Explicit choices use language-only tags. Qualified linguistic review is pending for all translations.
+The foundation supports English (`en`), French (`fr`), Haitian Creole (`ht`), Spanish (`es`), Portuguese (`pt`), German (`de`), Italian (`it`) and Dutch (`nl`). Development offers Follow device language and eight explicit selections labeled with native language names. The first supported device locale is selected in device mode and retains its region. English is the fallback when no device language is supported. Explicit choices keep a matching device regional locale when available and fall back to the chosen language tag otherwise. Qualified linguistic review is pending for all translations.
 
-All currently implemented app copy and accessibility descriptions use Android resources. The default `values` directory is English. Seven `values-<language>` directories mirror the same keys and formatting placeholders. Six shared strings live in `src/main/res` and 33 showcase strings live in `src/development/res`. The app name and variant labels are invariant. The version line retains the positional string and integer arguments. The foundation has no quantity strings. Future quantity copy uses Android plurals.
+All currently implemented app copy and accessibility descriptions use Android resources. The default `values` directory is English. Seven `values-<language>` directories mirror the same keys and formatting placeholders. Six shared strings live in `src/main/res` and 33 showcase strings live in `src/development/res`. The app name and variant labels are invariant. The version line retains the positional string and integer arguments. Use Android plurals for quantity copy. Development uses these resources for member distances and credential retry guidance.
 
 `core/localization` resolves the effective locale and provides a localized Android resources and configuration scope to Compose. Switching language updates visible text without recreating the Activity or resetting Compose state. The app-private `foundation_display` DataStore stores the `language` and `appearance` keys independently. The application supports this path from API 29. No platform-level locale preference is written. Language splitting is disabled in the Android bundle configuration so variants with language selection can always resolve their packaged resources. Only debug APKs are enabled. [Appearance persistence](ANDROID_THEME_MANAGEMENT.md).
 
 ## Backend errors
 
 P3-T019 consumes the existing backend `code` and `messageKey` contract. Select a localized Android resource with an explicit mapping from known stable codes and verify the expected message key. Use locally approved typed formatting arguments where the contract allows them. Use a generic resource for absent or unknown combinations. Raw server messages and untranslated keys are unsuitable for display. Preserve safe request correlation identifiers for diagnostics. [Backend error envelope](BACKEND_ERROR_HANDLING.md) · [Implemented Android error handling](ANDROID_ERROR_HANDLING.md).
+
+## Resource validation
+
+Android builds validate all source value XML with a strict UTF-8 decoder and reject replacement characters, C1 controls and known mojibake. Development debug supports en-XA and ar-XB for expansion and RTL testing. The localization regression compares packaged Discovery strings, and the R2.3-C resource audit records the AAPT2 comparison across all eight languages. [Localization acceptance evidence](audits/P8_2_R2_1/R2_3_C.md)
 
 ## Local evidence on 2026-11-29
 

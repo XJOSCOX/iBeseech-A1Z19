@@ -681,7 +681,7 @@ internal class HttpEntryAuthApi(
         return AuthException(
             reason,
             safeToRetryRefresh = rateLimited,
-            retryAfterSeconds = retryAfter?.toLongOrNull()?.takeIf { rateLimited && it > 0 },
+            retryAfterSeconds = retryAfter?.takeIf { rateLimited }?.let(::parseRetryAfterSeconds),
         )
     }
 

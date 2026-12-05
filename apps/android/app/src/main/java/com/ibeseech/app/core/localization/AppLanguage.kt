@@ -17,7 +17,10 @@ internal enum class AppLanguage(
     ;
 
     fun resolve(deviceLocales: List<Locale>): Locale {
-        if (this != SYSTEM) return Locale.forLanguageTag(preferenceValue)
+        if (this != SYSTEM) {
+            return deviceLocales.firstOrNull { it.language == preferenceValue && it.country !in setOf("XA", "XB") }
+                ?: Locale.forLanguageTag(preferenceValue)
+        }
         return deviceLocales.firstOrNull { locale -> supported.any { it.preferenceValue == locale.language } }
             ?: Locale.ENGLISH
     }

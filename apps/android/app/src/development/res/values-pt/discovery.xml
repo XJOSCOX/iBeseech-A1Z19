@@ -13,18 +13,22 @@
     <string name="discovery_location_needed">Atualize a localização do dispositivo para descobrir membros.</string>
     <string name="discovery_about">Sobre mim</string>
     <string name="discovery_looking">À procura de</string>
-    <string name="discovery_within">A até %1$d milhas</string>
+    <plurals name="discovery_within_miles">
+        <item quantity="one">A até %1$d milha</item>
+        <item quantity="many">A até %1$d milhas</item>
+        <item quantity="other">A até %1$d milhas</item>
+    </plurals>
     <string name="discovery_within_km">A até %1$d km</string>
     <string name="discovery_verified">Verificado</string>
     <string name="discovery_common_ground">O que vocês têm em comum</string>
-    <string name="discovery_unavailable">A descoberta est� temporariamente indispon�vel.</string>
+    <string name="discovery_unavailable">A descoberta está temporariamente indisponível.</string>
     <string name="discovery_places">Locais</string>
-    <string name="discovery_places_help">Procure uma cidade para descobrir. Sua localiza��o n�o muda.</string>
+    <string name="discovery_places_help">Procure uma cidade para descobrir. Sua localização não muda.</string>
     <string name="discovery_city_search">Buscar cidades</string>
     <string name="discovery_city_error">Falha na busca. Tente novamente.</string>
     <string name="discovery_nearby">Perto</string>
     <string name="discovery_cancel">Cancelar</string>
-    <string name="discovery_photo_next">Pr�xima foto</string>
+    <string name="discovery_photo_next">Próxima foto</string>
     <string name="discovery_saved">Filtros salvos</string>
     <string name="discovery_filter_name">Nome do filtro</string>
     <string name="discovery_save_filter">Salvar filtros atuais</string>

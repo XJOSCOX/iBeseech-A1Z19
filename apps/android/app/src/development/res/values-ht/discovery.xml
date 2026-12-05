@@ -13,15 +13,18 @@
     <string name="discovery_location_needed">Mete lokalizasyon apar√®y ou ajou pou dekouvri manm yo.</string>
     <string name="discovery_about">Kons√®nan mwen</string>
     <string name="discovery_looking">M ap ch√®che</string>
-    <string name="discovery_within">Nan yon distans %1$d mil</string>
+    <plurals name="discovery_within_miles">
+        <item quantity="one">Nan yon distans %1$d mil</item>
+        <item quantity="other">Nan yon distans %1$d mil</item>
+    </plurals>
     <string name="discovery_within_km">Nan yon distans %1$d km</string>
     <string name="discovery_verified">Verifye</string>
     <string name="discovery_common_ground">Sa nou genyen an komen</string>
-    <string name="discovery_unavailable">DekouvËt pa disponib pou kounye a.</string>
+    <string name="discovery_unavailable">Dekouv√®t pa disponib pou kounye a.</string>
     <string name="discovery_places">Kote</string>
-    <string name="discovery_places_help">ChËche yon vil pou dekouvri. Kote aparËy ou pa chanje.</string>
-    <string name="discovery_city_search">ChËche vil</string>
-    <string name="discovery_city_error">RechËch la echwe. Eseye ankÚ.</string>
+    <string name="discovery_places_help">Ch√®che yon vil pou dekouvri. Kote apar√®y ou pa chanje.</string>
+    <string name="discovery_city_search">Ch√®che vil</string>
+    <string name="discovery_city_error">Rech√®ch la echwe. Eseye ank√≤.</string>
     <string name="discovery_nearby">Toupre</string>
     <string name="discovery_cancel">Anile</string>
     <string name="discovery_photo_next">Pwochen foto</string>

@@ -13,14 +13,18 @@
     <string name="discovery_location_needed">Aggiorna la posizione del dispositivo per scoprire persone.</string>
     <string name="discovery_about">Su di me</string>
     <string name="discovery_looking">Cerco</string>
-    <string name="discovery_within">Entro %1$d miglia</string>
+    <plurals name="discovery_within_miles">
+        <item quantity="one">Entro %1$d miglio</item>
+        <item quantity="many">Entro %1$d miglia</item>
+        <item quantity="other">Entro %1$d miglia</item>
+    </plurals>
     <string name="discovery_within_km">Entro %1$d km</string>
     <string name="discovery_verified">Verificato</string>
     <string name="discovery_common_ground">Cosa avete in comune</string>
-    <string name="discovery_unavailable">Scopri Ë temporaneamente non disponibile.</string>
+    <string name="discovery_unavailable">Scopri √® temporaneamente non disponibile.</string>
     <string name="discovery_places">Luoghi</string>
-    <string name="discovery_places_help">Cerca una citt‡ per la scoperta. La tua posizione non cambia.</string>
-    <string name="discovery_city_search">Cerca citt‡</string>
+    <string name="discovery_places_help">Cerca una citt√† per la scoperta. La tua posizione non cambia.</string>
+    <string name="discovery_city_search">Cerca citt√†</string>
     <string name="discovery_city_error">Ricerca non riuscita. Riprova.</string>
     <string name="discovery_nearby">Vicino</string>
     <string name="discovery_cancel">Annulla</string>

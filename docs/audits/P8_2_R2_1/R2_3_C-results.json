@@ -1,0 +1,746 @@
+{
+  "jvm": {
+    "tests": 151,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "instrumentation": [
+    {
+      "label": "api29",
+      "api": "29",
+      "scope": "Targeted lifecycle, authentication, onboarding, preferences and localization",
+      "counts": {
+        "passed": 28,
+        "assumption": 2
+      },
+      "methods": [
+        {
+          "test": "com.ibeseech.app.DatingPreferencesUiTest#onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DatingPreferencesUiTest#onboardingLeavesTheDefaultUnsetAndSavesAnExplicitSliderChoice",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#passwordRetryFeedbackTracksNavigationAndExpiryWithoutResendingCredentials",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+          "status": "assumption"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#registrationRetriesTemporaryPolicyLoadingFailures",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aVisibleSessionClosesAtItsLocalDeadline",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+          "status": "assumption"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#readsLocalizedResourcesOnRecomposition",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compiledDiscoveryStringsMatchApprovedTextInAllEightLanguages",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compactLargeTextFiltersRenderExpandedAndRtlPseudolocales",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#retryAdviceRecomputesElapsedTimeWhenTheScreenResumes",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#legacySexAnswerRequiresSelectingOneOfTwoChoices",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#religionLastChoiceRemainsAccessibleAndSavesWithOneTap",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#degreeSelectionShowsSchoolUnderTheEducationHeading",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#languagePickerKeepsBothChoicesUntilNext",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#localizedBirthdayEntrySavesTheIntendedGregorianDay",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "api30",
+      "api": "30",
+      "scope": "Targeted lifecycle, authentication, onboarding, preferences and localization",
+      "counts": {
+        "passed": 28,
+        "assumption": 2
+      },
+      "methods": [
+        {
+          "test": "com.ibeseech.app.DatingPreferencesUiTest#onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DatingPreferencesUiTest#onboardingLeavesTheDefaultUnsetAndSavesAnExplicitSliderChoice",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#passwordRetryFeedbackTracksNavigationAndExpiryWithoutResendingCredentials",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+          "status": "assumption"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#registrationRetriesTemporaryPolicyLoadingFailures",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aVisibleSessionClosesAtItsLocalDeadline",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+          "status": "assumption"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#readsLocalizedResourcesOnRecomposition",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compiledDiscoveryStringsMatchApprovedTextInAllEightLanguages",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compactLargeTextFiltersRenderExpandedAndRtlPseudolocales",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#retryAdviceRecomputesElapsedTimeWhenTheScreenResumes",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#legacySexAnswerRequiresSelectingOneOfTwoChoices",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#religionLastChoiceRemainsAccessibleAndSavesWithOneTap",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#degreeSelectionShowsSchoolUnderTheEducationHeading",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#languagePickerKeepsBothChoicesUntilNext",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#localizedBirthdayEntrySavesTheIntendedGregorianDay",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "api36",
+      "api": "36.1",
+      "scope": "Complete Android instrumentation inventory",
+      "counts": {
+        "passed": 76,
+        "assumption": 3
+      },
+      "methods": [
+        {
+          "test": "com.ibeseech.app.ApprovedRegistrationUiTest#syntheticApprovedDocumentsEnableNeutralReceiptAndReuseTheOperationAfterTimeout",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.AuthProcessRecoveryTest#persistsSyntheticSessionAcrossTheIsolatedProcessBoundary",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DatingPreferencesUiTest#onlyAgeAndDistanceAppearInOrderAndChangingUnitPreservesTheRadius",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DatingPreferencesUiTest#onboardingLeavesTheDefaultUnsetAndSavesAnExplicitSliderChoice",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DesignSystemTest#passwordVisibilityUsesAnActionDescription",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DesignSystemTest#loadingButtonCannotBeActivated",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DynamicOnboardingDeviceTest#installedApplicationReadsThePublishedOrRestoredPolicyFromTheLocalBackend",
+          "status": "assumption"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#handoffResumesTheStartOfEachQuestionSectionForTheVerifiedAccount",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#passwordRetryFeedbackTracksNavigationAndExpiryWithoutResendingCredentials",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#failedAvailabilityHidesEveryMethodAndRetryExposesOnlyImplementedEmail",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#restoredOnboardingKeepsGalleryPhotoThroughSessionRecheck",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#temporaryRestoreFailuresKeepTheSessionUntilTheServerResponds",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+          "status": "assumption"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#restoredIncompleteAccountWaitsAtTheHandoffUntilTheArrowIsTapped",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#signupNoticeKeepsFormAndSubmitsVerifiedLegalEvidenceOnlyOnCreateAccount",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#registrationRetriesTemporaryPolicyLoadingFailures",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aVisibleSessionClosesAtItsLocalDeadline",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#recentlyActiveFilterIsDiscoverableWithoutGrantingFreeAccess",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+          "status": "assumption"
+        },
+        {
+          "test": "com.ibeseech.app.EntryExperienceTest#syntheticEmailOpensPasswordWithClosedRegistration",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryExperienceTest#loginOffersReadOnlyPoliciesAndDisabledAuthentication",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryExperienceTest#welcomeRequiresBothControlsAndRestoresSelectionAfterReading",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryExperienceTest#explicitPreviewReturnsToLoginAndResetPreservesDisplayPreferences",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryResponsiveTest#shortViewportAndLargeTextCanScrollToHelpWhileToolbarStaysPinned",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryToolbarTest#loginToolbarOffersLanguageAndAppearanceIndependently",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ErrorPresentationTest#darkThemeRendersOneLocalizedOfflineMessage",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.FoundationLaunchTest#launchThemeUsesEntryColorsAndTransparentLogoInBothSystemModes",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.FoundationLaunchTest#launchShowsVersionOnTheEntryScreen",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.FoundationLaunchTest#installedAppUsesTheBrandKitAdaptiveIcon",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LegalPresentationTest#missingDocumentsPreventContinuationDespiteBothSelections",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LegalPresentationTest#darkLargeTextViewerMarksEnglishFallbackAndRendersTheCookieTable",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#readsLocalizedResourcesOnRecomposition",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compiledDiscoveryStringsMatchApprovedTextInAllEightLanguages",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compactLargeTextFiltersRenderExpandedAndRtlPseudolocales",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#retryAdviceRecomputesElapsedTimeWhenTheScreenResumes",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationManagementUiTest#travelPromptRecordsTheChosenOriginOnTheAccount",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationManagementUiTest#permanentMovePreviewsCityAndSavesTheConfirmedPrivateLabel",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationManagementUiTest#discoveryShowsOnlyThePublishedDistanceBandBelowTheCity",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationManagementUiTest#savedLocationContinuesToReviewAndLocationEditsReturnToCompletion",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#onboardingLocationAcquiresAfterNativePreciseGrant",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#savedPhotosWaitForLocationPermissionThenResumePhotos",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWaitsForLocationProtocolThenOffersBothScopes",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#onboardingLocationAcquiresAfterNativeApproximateGrant",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#savedReviewWaitsForLocationPermissionThenResumesReview",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#restoredMemberOnACleanInstallRequestsNativePermissionFromTheBlocker",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.NavigationActivityTest#recreationRestoresToolsAndReturningRevealsTheSameTab",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.NavigationActivityTest#discoverStartsSelectedAndEachTabCanBeSelectedRepeatedly",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.NavigationActivityTest#returningFromATabRootGoesToDiscoverInOneBackAction",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.NavigationStateTest#memberNavUsesThemeIconColorsAndRespondsToTouch",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.NavigationStateTest#tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.NavigationStateTest#isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.NavigationStateTest#savedStateRestoresSelectedTab",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#legacySexAnswerRequiresSelectingOneOfTwoChoices",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#religionLastChoiceRemainsAccessibleAndSavesWithOneTap",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#degreeSelectionShowsSchoolUnderTheEducationHeading",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#requiredFieldSavesOnKeyboardNextAndOptionalFieldCanBeSkipped",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#languagePickerKeepsBothChoicesUntilNext",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#localizedBirthdayEntrySavesTheIntendedGregorianDay",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.PhotoPreviewPerformanceTest#canceledNativeDecodesRemainBoundedAndReleaseTheirPhotoSources",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.PhotoPreviewPerformanceTest#replacesPreviewStateWhenTheSelectionChangesAndCloses",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.PhotoPreviewPerformanceTest#comparesFullMainThreadDecodeWithBoundedPreview",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfileMediaUiTest#cameraCancellationCleansOutputAndCapturedPhotoEntersDraft",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfileMediaUiTest#carouselShowsOneItemWithSwipePositionAndKeepsPrimarySelection",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfileMediaUiTest#cropSavesTheVisiblePortraitFramingAfterZoomAndPan",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfileMediaUiTest#selectedMediaFailureClearsTemporaryCopiesAndRetainsNoUriPermission",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfileMediaUiTest#acceptingReplacementCropUploadsWithoutAnotherPreview",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfileMediaUiTest#documentAndCameraIntentsRequestOnlySelectedMedia",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfileMediaUiTest#systemPickerContractsStayScopedWithAndWithoutPlatformSupport",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfileMediaUiTest#backgroundStopsStatusChecksAndReturningReconcilesAnExistingUpload",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfilePrivacyUiTest#pauseAndOptionalFieldsAreReflectedInPrivatePreview",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.ProfilePrivacyUiTest#verificationLossKeepsStrictVisibilityUntilTheMemberTurnsItOff",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.SessionStorageTest#restoresAcrossNewStoreInstancesAndFailsClosedAfterCorruptionOrKeyLoss",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "submission29",
+      "api": "29",
+      "scope": "Final APK targeted localization, birthday and cooldown",
+      "counts": {
+        "passed": 6
+      },
+      "methods": [
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#passwordRetryFeedbackTracksNavigationAndExpiryWithoutResendingCredentials",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#readsLocalizedResourcesOnRecomposition",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compiledDiscoveryStringsMatchApprovedTextInAllEightLanguages",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compactLargeTextFiltersRenderExpandedAndRtlPseudolocales",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#retryAdviceRecomputesElapsedTimeWhenTheScreenResumes",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#localizedBirthdayEntrySavesTheIntendedGregorianDay",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "submission30",
+      "api": "30",
+      "scope": "Final APK targeted localization, birthday and cooldown",
+      "counts": {
+        "passed": 6
+      },
+      "methods": [
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#passwordRetryFeedbackTracksNavigationAndExpiryWithoutResendingCredentials",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#readsLocalizedResourcesOnRecomposition",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compiledDiscoveryStringsMatchApprovedTextInAllEightLanguages",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compactLargeTextFiltersRenderExpandedAndRtlPseudolocales",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#retryAdviceRecomputesElapsedTimeWhenTheScreenResumes",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#localizedBirthdayEntrySavesTheIntendedGregorianDay",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "label": "submission36",
+      "api": "36.1",
+      "scope": "Final APK targeted localization, birthday and cooldown",
+      "counts": {
+        "passed": 6
+      },
+      "methods": [
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#passwordRetryFeedbackTracksNavigationAndExpiryWithoutResendingCredentials",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#readsLocalizedResourcesOnRecomposition",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compiledDiscoveryStringsMatchApprovedTextInAllEightLanguages",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#compactLargeTextFiltersRenderExpandedAndRtlPseudolocales",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocalizationUiTest#retryAdviceRecomputesElapsedTimeWhenTheScreenResumes",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.OnboardingUiTest#localizedBirthdayEntrySavesTheIntendedGregorianDay",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "api36_1Supplemental": {
+    "custody-seed": "passed",
+    "custody-restore": "passed",
+    "member-cold-seed": "passed",
+    "member-cold-restore": "passed",
+    "screenshot-test": "passed"
+  },
+  "sourceValuesXml": 164,
+  "translatableDefinitionsPerLocale": 552,
+  "placeholderMismatches": 0,
+  "encodingGuardNegativeProbes": {
+    "invalidUtf8": "rejected",
+    "replacementCharacter": "rejected"
+  },
+  "compiledResources": {
+    "apk": "developmentDebug",
+    "command": "aapt2 dump resources",
+    "dumpLines": 24176,
+    "replacementGlyphs": 0,
+    "mojibakeMatches": 0,
+    "exactCompiledValuesByLanguage": {
+      "en": 59,
+      "de": 59,
+      "es": 62,
+      "fr": 62,
+      "ht": 59,
+      "it": 62,
+      "nl": 59,
+      "pt": 62
+    },
+    "pseudolocales": [
+      "en-XA",
+      "ar-XB"
+    ]
+  },
+  "artifacts": {
+    "developmentDebugSha256": "c8e30e684110a565a4885ce043f301de46ea4ebde5655abb1cac9f46b2b6b8c8",
+    "developmentDebugAndroidTestSha256": "38031b85b650437a9bd61c495cacd1492e1cb66f3f4cf7f174bd35bbd02c2a6a"
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 65,
+    "hints": 8
+  },
+  "review": "Independent D092 and owner acceptance pending. Qualified linguistic review and physical accessibility remain open."
+}

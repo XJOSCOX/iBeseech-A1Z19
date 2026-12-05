@@ -13,15 +13,19 @@
     <string name="discovery_location_needed">Actualiza la ubicaci√≥n de tu dispositivo para descubrir miembros.</string>
     <string name="discovery_about">Sobre m√≠</string>
     <string name="discovery_looking">Busco</string>
-    <string name="discovery_within">A menos de %1$d millas</string>
+    <plurals name="discovery_within_miles">
+        <item quantity="one">A menos de %1$d milla</item>
+        <item quantity="many">A menos de %1$d millas</item>
+        <item quantity="other">A menos de %1$d millas</item>
+    </plurals>
     <string name="discovery_within_km">A menos de %1$d km</string>
     <string name="discovery_verified">Verificado</string>
     <string name="discovery_common_ground">Lo que tienen en com√∫n</string>
-    <string name="discovery_unavailable">Descubrir no est· disponible temporalmente.</string>
+    <string name="discovery_unavailable">Descubrir no est√° disponible temporalmente.</string>
     <string name="discovery_places">Lugares</string>
-    <string name="discovery_places_help">Busca una ciudad para descubrir. Tu ubicaciÛn no cambia.</string>
+    <string name="discovery_places_help">Busca una ciudad para descubrir. Tu ubicaci√≥n no cambia.</string>
     <string name="discovery_city_search">Buscar ciudades</string>
-    <string name="discovery_city_error">La b˙squeda fallÛ. IntÈntalo de nuevo.</string>
+    <string name="discovery_city_error">La b√∫squeda fall√≥. Int√©ntalo de nuevo.</string>
     <string name="discovery_nearby">Cerca</string>
     <string name="discovery_cancel">Cancelar</string>
     <string name="discovery_photo_next">Foto siguiente</string>

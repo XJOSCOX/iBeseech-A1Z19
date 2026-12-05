@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
-import java.time.LocalDate
 import java.util.UUID
 
 @Serializable
@@ -284,12 +283,7 @@ internal class OnboardingEditor(
             return answer.isNotEmpty() && answer.codePointCount(0, answer.length) <= current.max &&
                 current.acceptsChoice(answer) &&
                 (current.key != "height" || heightCentimeters(answer) != null) &&
-                (
-                    current.key != "birthDate" || (
-                        answer.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) &&
-                            runCatching { LocalDate.parse(answer) }.isSuccess
-                    )
-                ) &&
+                (current.key != "birthDate" || validBirthdayAnswer(answer)) &&
                 (current.key != "preferredAgeRange" || answer.matches(Regex("\\d{2,4}\\s*-\\s*\\d{2,4}")))
         }
 

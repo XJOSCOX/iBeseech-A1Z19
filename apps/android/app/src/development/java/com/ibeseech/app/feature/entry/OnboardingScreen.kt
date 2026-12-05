@@ -606,17 +606,18 @@ private fun OnboardingTextAnswer(
     onNext: () -> Unit,
 ) {
     val birthday = field.key == "birthDate"
+    val birthdayFormat = if (birthday) BirthdayInputFormat.forAnswer(LocalConfiguration.current.locales[0], text) else null
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DesignTokens.compact),
     ) {
         FoundationTextField(
-            if (birthday) birthdayInputDigits(text) else text,
-            { onEdit(if (birthday) birthdayEditorAnswer(it) else it) },
-            if (birthday) stringResource(R.string.onboarding_date_format) else label,
+            birthdayFormat?.digits(text) ?: text,
+            { onEdit(birthdayFormat?.edit(it) ?: it) },
+            birthdayFormat?.hint() ?: label,
             enabled = enabled,
-            error = if (text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
+            error = if (!birthday && text.codePointCount(0, text.length) > field.max) stringResource(R.string.onboarding_invalid) else null,
             shape = entryControlShape,
             keyboardOptions =
                 KeyboardOptions(
@@ -625,7 +626,8 @@ private fun OnboardingTextAnswer(
                 ),
             keyboardActions = KeyboardActions(onNext = { onNext() }, onDone = { onNext() }),
             multiline = multiline,
-            visualTransformation = if (birthday) birthdayDateFormat else VisualTransformation.None,
+            modifier = if (birthday) Modifier.testTag("onboarding-birthday-input") else Modifier,
+            visualTransformation = birthdayFormat?.visualTransformation() ?: VisualTransformation.None,
         )
         OnboardingNext(canAdvance, onNext)
     }

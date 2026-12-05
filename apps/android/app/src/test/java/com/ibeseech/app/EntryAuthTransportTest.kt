@@ -335,9 +335,23 @@ class EntryAuthTransportTest {
             }
         }
 
+    @Test
+    fun passwordRetryAfterRequiresStructuredThrottleAndSupportedDelaySeconds() =
+        runBlocking<Unit> {
+            for ((header, expected) in listOf("60" to 60L, null to null, "bad" to null, "+20" to null, "0" to null, "86401" to null)) {
+                val api = transport(envelope(429, "RATE_LIMIT_EXCEEDED"), 429, retryAfter = header)
+                val failure = expectAuthFailure { api.signIn("fixture@example.test", "password") }
+                assertEquals(AuthFailure.RateLimited, failure.reason)
+                assertEquals(expected, failure.retryAfterSeconds)
+            }
+            val unverified = transport("Too many requests", 429, retryAfter = "60")
+            assertEquals(null, expectAuthFailure { unverified.signIn("fixture@example.test", "password") }.retryAfterSeconds)
+        }
+
     private fun transport(
         payload: String,
         status: Int = 200,
+        retryAfter: String? = null,
         inspect: (Request) -> Unit = {},
     ): HttpEntryAuthApi =
         HttpEntryAuthApi(
@@ -352,6 +366,7 @@ class EntryAuthTransportTest {
                         .protocol(Protocol.HTTP_1_1)
                         .code(status)
                         .message("Synthetic")
+                        .apply { if (retryAfter != null) header("Retry-After", retryAfter) }
                         .body(payload.toResponseBody("application/json".toMediaType()))
                         .build()
                 }.build(),

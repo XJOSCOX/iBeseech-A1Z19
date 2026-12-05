@@ -1,0 +1,21 @@
+<resources>
+    <string name="discovery_profile_name_age">%1$s, %2$d</string>
+    <string name="discovery_filter_photo_count">Foto’s</string>
+    <string name="discovery_filter_yes">Ja</string>
+    <string name="discovery_filter_from">Van</string>
+    <string name="discovery_filter_to">Tot</string>
+    <string name="discovery_filter_from_cm">Van (cm)</string>
+    <string name="discovery_filter_to_cm">Tot (cm)</string>
+    <string name="onboarding_date_day_token">DD</string>
+    <string name="onboarding_date_month_token">MM</string>
+    <string name="onboarding_date_year_token">JJJJ</string>
+    <plurals name="auth_password_retry_seconds">
+        <item quantity="one">Te veel pogingen. Probeer het over %1$s seconde opnieuw.</item>
+        <item quantity="other">Te veel pogingen. Probeer het over %1$s seconden opnieuw.</item>
+    </plurals>
+    <plurals name="auth_password_retry_minutes">
+        <item quantity="one">Te veel pogingen. Probeer het over ongeveer %1$s minuut opnieuw.</item>
+        <item quantity="other">Te veel pogingen. Probeer het over ongeveer %1$s minuten opnieuw.</item>
+    </plurals>
+    <string name="auth_password_retry_ready">Je kunt opnieuw proberen in te loggen.</string>
+</resources>

@@ -471,6 +471,7 @@ internal fun discoveryFilterLabel(id: String): String {
             "identityVerified" -> R.string.discovery_filter_verification
             "recentlyActive" -> R.string.discovery_profile_recently_active
             "hasBiography" -> R.string.onboarding_biography
+            "minimumPhotos" -> R.string.discovery_filter_photo_count
             "education" -> R.string.onboarding_education
             "occupation" -> R.string.discovery_profile_occupation_category
             else -> onboardingFieldLabels[id]

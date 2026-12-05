@@ -1,0 +1,21 @@
+<resources>
+    <string name="discovery_profile_name_age">%1$s, %2$d</string>
+    <string name="discovery_filter_photo_count">Foto</string>
+    <string name="discovery_filter_yes">Wi</string>
+    <string name="discovery_filter_from">Soti nan</string>
+    <string name="discovery_filter_to">Jiska</string>
+    <string name="discovery_filter_from_cm">Soti nan (cm)</string>
+    <string name="discovery_filter_to_cm">Jiska (cm)</string>
+    <string name="onboarding_date_day_token">JJ</string>
+    <string name="onboarding_date_month_token">MM</string>
+    <string name="onboarding_date_year_token">AAAA</string>
+    <plurals name="auth_password_retry_seconds">
+        <item quantity="one">Twòp tantativ. Eseye ankò nan %1$s segonn.</item>
+        <item quantity="other">Twòp tantativ. Eseye ankò nan %1$s segonn.</item>
+    </plurals>
+    <plurals name="auth_password_retry_minutes">
+        <item quantity="one">Twòp tantativ. Eseye ankò nan anviwon %1$s minit.</item>
+        <item quantity="other">Twòp tantativ. Eseye ankò nan anviwon %1$s minit.</item>
+    </plurals>
+    <string name="auth_password_retry_ready">Ou ka eseye konekte ankò.</string>
+</resources>

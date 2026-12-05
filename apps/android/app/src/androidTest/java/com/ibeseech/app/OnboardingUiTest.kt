@@ -36,6 +36,40 @@ class OnboardingUiTest {
     val compose = createComposeRule()
 
     @Test
+    fun localizedBirthdayEntrySavesTheIntendedGregorianDay() {
+        val written =
+            java.util.concurrent.atomic
+                .AtomicReference<String>()
+        val field = OnboardingField("birthDate", 10, true)
+        val editor =
+            OnboardingEditor { mutation ->
+                if (mutation != null) written.set(mutation.value)
+                val answers = if (mutation == null) emptyMap() else mapOf("birthDate" to checkNotNull(mutation.value))
+                OnboardingDraft(
+                    1,
+                    answers.size,
+                    listOf(field),
+                    answers,
+                    OnboardingProgress(answers.size, 1, if (answers.isEmpty()) "birthDate" else null, false),
+                )
+            }
+        compose.setContent {
+            FoundationLocale(AppLanguage.FRENCH) {
+                IbeseechTheme { OnboardingScreen(editor, onExit = {}, onRecheck = {}) }
+            }
+        }
+        val birthday = compose.onNodeWithTag("onboarding-birthday-input")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("onboarding-birthday-input")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("JJ / MM / AAAA").assertExists()
+        birthday.performTextReplacement("29021900")
+        compose.onNodeWithTag("onboarding-next").assertIsNotEnabled()
+        birthday.performTextReplacement("05042000")
+        compose.onNodeWithTag("onboarding-next").performClick()
+        compose.waitUntil(10_000) { written.get() != null }
+        assertEquals("2000-04-05", written.get())
+    }
+
+    @Test
     fun briefLoadingStaysInvisibleAndLongerProgressDoesNotMovePageContent() {
         val loading = mutableStateOf(false)
         compose.mainClock.autoAdvance = false

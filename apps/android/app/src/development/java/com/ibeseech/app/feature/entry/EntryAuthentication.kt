@@ -1,5 +1,6 @@
 package com.ibeseech.app.feature.entry
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
@@ -78,6 +79,11 @@ import java.time.Instant
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
+private data class PasswordRetry(
+    val address: String,
+    val deadlineMillis: Long,
+)
+
 private enum class LoginStep { Methods, Email, Choices, Password, Create, Receipt, Verified }
 
 @Composable
@@ -107,6 +113,7 @@ internal fun LoginPreview(
     var registration by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
+    var passwordRetry by remember { mutableStateOf<PasswordRetry?>(null) }
     var logoutError by remember { mutableStateOf(false) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
     var confirmAll by remember { mutableStateOf(false) }
@@ -448,6 +455,7 @@ internal fun LoginPreview(
             requiresAuthorizationCheck = false
             routing = null
             logoutError = false
+            passwordRetry = null
             restoreFailure = null
             clearInput()
             email = ""
@@ -827,6 +835,14 @@ internal fun LoginPreview(
                     val signInPassword = password
                     try {
                         verified(requireNotNull(sessions).signIn(signInEmail, signInPassword))
+                        passwordRetry = null
+                    } catch (failure: AuthException) {
+                        passwordRetry =
+                            failure.retryAfterSeconds
+                                ?.takeIf { failure.reason == AuthFailure.RateLimited }
+                                ?.let { passwordRetryDeadline(SystemClock.elapsedRealtime(), it) }
+                                ?.let { PasswordRetry(signInEmail, it) }
+                        throw failure
                     } finally {
                         clearInput()
                     }
@@ -860,7 +876,8 @@ internal fun LoginPreview(
                     shape = entryControlShape,
                     onDone = ::signIn,
                 )
-                error?.let { AuthMessage(it) }
+                val retry = passwordRetry?.takeIf { it.address == email.trim() }
+                if (retry != null) PasswordRetryFeedback(retry.deadlineMillis) else error?.let { AuthMessage(it) }
             }
         }
 

@@ -1870,6 +1870,64 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("entry-login-next").assertIsNotEnabled()
     }
 
+    @Test
+    fun passwordRetryFeedbackTracksNavigationAndExpiryWithoutResendingCredentials() {
+        val attempts = AtomicInteger()
+        val retry = AtomicReference<Long?>(90L)
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override suspend fun signIn(
+                    address: String,
+                    password: String,
+                ): SessionCredentials {
+                    attempts.incrementAndGet()
+                    throw AuthException(AuthFailure.RateLimited, retryAfterSeconds = retry.get())
+                }
+            }
+        val storage =
+            object : SessionStorage {
+                override fun read(): SessionCredentials? = null
+
+                override fun replace(credentials: SessionCredentials) = error("Unexpected sign-in")
+
+                override fun clear() = Unit
+            }
+        launch(api, sessions = EntrySessions(api, storage))
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-login-email") }
+        compose.onNodeWithTag("entry-login-email").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("Email address")).performTextReplacement("fixture@example.test")
+        val next = compose.onNodeWithTag("entry-login-next")
+        next.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+
+        fun sendPassword() {
+            compose.waitUntil(10_000) { compose.hasEntryNode("entry-password-page") }
+            compose.onNode(hasSetTextAction() and hasText("Password")).performTextReplacement("synthetic-password")
+            next.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        }
+        sendPassword()
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-password-retry") }
+        compose.onNodeWithText("Try again in about 2 minutes.", substring = true).assertExists()
+        compose.onNodeWithTag("entry-login-back").performClick()
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-email-page") }
+        next.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-password-retry") }
+        assertEquals(1, attempts.get())
+        retry.set(null)
+        sendPassword()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("Too many attempts. Please wait and try again.").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("entry-password-retry").assertDoesNotExist()
+        retry.set(2L)
+        sendPassword()
+        compose.waitUntil(10_000) { compose.hasEntryNode("entry-password-retry") }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("You can try signing in again.").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(3, attempts.get())
+        next.assertIsNotEnabled()
+    }
+
     private fun openCreateAccount() {
         compose.waitUntil(10_000) { compose.hasEntryNode("entry-login-email") }
         compose.onNodeWithTag("entry-login-email").performScrollTo().performClick()

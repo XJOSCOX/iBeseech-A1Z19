@@ -13,22 +13,26 @@
     <string name="discovery_location_needed">Actualisez la position de votre appareil pour d√©couvrir des membres.</string>
     <string name="discovery_about">√Ä propos de moi</string>
     <string name="discovery_looking">Je recherche</string>
-    <string name="discovery_within">√Ä moins de %1$d miles</string>
+    <plurals name="discovery_within_miles">
+        <item quantity="one">√Ä moins de %1$d mile</item>
+        <item quantity="many">√Ä moins de %1$d de miles</item>
+        <item quantity="other">√Ä moins de %1$d miles</item>
+    </plurals>
     <string name="discovery_within_km">√Ä moins de %1$d km</string>
-    <string name="discovery_verified">VÈrifiÈ</string>
+    <string name="discovery_verified">V√©rifi√©</string>
     <string name="discovery_common_ground">Ce que vous avez en commun</string>
-    <string name="discovery_unavailable">DÈcouverte temporairement indisponible.</string>
+    <string name="discovery_unavailable">D√©couverte temporairement indisponible.</string>
     <string name="discovery_places">Lieux</string>
-    <string name="discovery_places_help">Recherchez une ville pour la dÈcouverte. Votre position reste inchangÈe.</string>
+    <string name="discovery_places_help">Recherchez une ville pour la d√©couverte. Votre position reste inchang√©e.</string>
     <string name="discovery_city_search">Rechercher une ville</string>
-    <string name="discovery_city_error">Recherche impossible. RÈessayez.</string>
-    <string name="discovery_nearby">¿ proximitÈ</string>
+    <string name="discovery_city_error">Recherche impossible. R√©essayez.</string>
+    <string name="discovery_nearby">√Ä proximit√©</string>
     <string name="discovery_cancel">Annuler</string>
     <string name="discovery_photo_next">Photo suivante</string>
-    <string name="discovery_saved">Filtres enregistrÈs</string>
+    <string name="discovery_saved">Filtres enregistr√©s</string>
     <string name="discovery_filter_name">Nom du filtre</string>
     <string name="discovery_save_filter">Enregistrer les filtres actuels</string>
-    <string name="discovery_saved_error">Impossible de mettre ‡ jour les filtres enregistrÈs.</string>
+    <string name="discovery_saved_error">Impossible de mettre √† jour les filtres enregistr√©s.</string>
     <string name="discovery_delete_filter">Supprimer</string>
-    <string name="discovery_done">TerminÈ</string>
+    <string name="discovery_done">Termin√©</string>
 </resources>

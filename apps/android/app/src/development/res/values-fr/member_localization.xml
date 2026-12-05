@@ -1,0 +1,23 @@
+<resources>
+    <string name="discovery_profile_name_age">%1$s, %2$d</string>
+    <string name="discovery_filter_photo_count">Photos</string>
+    <string name="discovery_filter_yes">Oui</string>
+    <string name="discovery_filter_from">De</string>
+    <string name="discovery_filter_to">À</string>
+    <string name="discovery_filter_from_cm">De (cm)</string>
+    <string name="discovery_filter_to_cm">À (cm)</string>
+    <string name="onboarding_date_day_token">JJ</string>
+    <string name="onboarding_date_month_token">MM</string>
+    <string name="onboarding_date_year_token">AAAA</string>
+    <plurals name="auth_password_retry_seconds">
+        <item quantity="one">Trop de tentatives. Réessaie dans %1$s seconde.</item>
+        <item quantity="many">Trop de tentatives. Réessaie dans %1$s de secondes.</item>
+        <item quantity="other">Trop de tentatives. Réessaie dans %1$s secondes.</item>
+    </plurals>
+    <plurals name="auth_password_retry_minutes">
+        <item quantity="one">Trop de tentatives. Réessaie dans environ %1$s minute.</item>
+        <item quantity="many">Trop de tentatives. Réessaie dans environ %1$s de minutes.</item>
+        <item quantity="other">Trop de tentatives. Réessaie dans environ %1$s minutes.</item>
+    </plurals>
+    <string name="auth_password_retry_ready">Tu peux réessayer de te connecter.</string>
+</resources>

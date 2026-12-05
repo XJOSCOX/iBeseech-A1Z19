@@ -33,6 +33,11 @@ Android requests ACCESS_NETWORK_STATE to distinguish the absence of an active ne
 
 For HTTP 429 or 503, accept Retry-After as nonnegative delta seconds or an HTTP date. Use a body `retryAfterSeconds` only for a validated envelope and accept it only as a nonnegative integer. Use the longer valid hint when both are provided and cap the delay at 300 seconds. Ignore malformed hints. A valid transport-level header can still govern a malformed body. The cooldown uses monotonic time. It only controls the user's Retry action. Approved transient and recoverable failures can be retried by the user for these idempotent GETs. Active checks reject further submissions. No future non-idempotent retry policy is authorized.
 
+### Password sign-in
+
+A structured Build 17 credential-limit HTTP 429 can carry Retry-After as a positive integral delay in seconds, with a server maximum of 86,400 seconds. Password sign-in uses localized wait text for this validated response and generic rate-limit feedback for absent or invalid metadata. The advisory deadline tracks monotonic elapsed time and survives navigation within the current in-memory sign-in flow for the same address. Resume recomputes the remaining time. Another attempt always requires explicit submission and is subject to the server-side limit. [R2.3-C evidence](audits/P8_2_R2_1/R2_3_C.md#r21-011--credential-cooldown-advice)
+
+
 The Development showcase presents one localized status or error announcement inline with separate reachability, liveness and readiness results. All 88 text keys, including 24 error strings and 25 connectivity strings, have key and formatting-placeholder parity across English, French, Haitian Creole, Spanish, Portuguese, German, Italian and Dutch. Qualified linguistic review is pending.
 
 ## Validation on 2026-11-29

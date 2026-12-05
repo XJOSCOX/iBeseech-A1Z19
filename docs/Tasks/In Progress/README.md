@@ -13,3 +13,5 @@ D326 closes the accepted P8.2 Development scope. T001, T006 and T007 are in Comp
 D338 records the R2.1 closure and the verified zero-active checkpoint. [P8.2-R2.3-A](../Completed/P8.2-R2.3-A.md) is Completed under D339. There are zero active tasks at closure. The other Android corrective groups and integrated acceptance retain separate authorization.
 
 After the verified D339 closure, [P8.2-R2.3-B](../Completed/P8.2-R2.3-B.md) is Completed under D340. There are zero active tasks at closure.
+
+[P8.2-R2.3-C](P8.2-R2.3-C.md) is the sole active task and is Awaiting Review. D340 authorized the localization and retry guidance correction after the verified R2.3-B closure. R2.3-D remains unregistered.

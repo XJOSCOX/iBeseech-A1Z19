@@ -1,0 +1,21 @@
+<resources>
+    <string name="discovery_profile_name_age">%1$s, %2$d</string>
+    <string name="discovery_filter_photo_count">Photos</string>
+    <string name="discovery_filter_yes">Yes</string>
+    <string name="discovery_filter_from">From</string>
+    <string name="discovery_filter_to">To</string>
+    <string name="discovery_filter_from_cm">From (cm)</string>
+    <string name="discovery_filter_to_cm">To (cm)</string>
+    <string name="onboarding_date_day_token">DD</string>
+    <string name="onboarding_date_month_token">MM</string>
+    <string name="onboarding_date_year_token">YYYY</string>
+    <plurals name="auth_password_retry_seconds">
+        <item quantity="one">Too many attempts. Try again in %1$s second.</item>
+        <item quantity="other">Too many attempts. Try again in %1$s seconds.</item>
+    </plurals>
+    <plurals name="auth_password_retry_minutes">
+        <item quantity="one">Too many attempts. Try again in about %1$s minute.</item>
+        <item quantity="other">Too many attempts. Try again in about %1$s minutes.</item>
+    </plurals>
+    <string name="auth_password_retry_ready">You can try signing in again.</string>
+</resources>

@@ -1,5 +1,6 @@
 import com.android.build.api.artifact.SingleArtifact
 import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
 import java.security.MessageDigest
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -35,6 +36,10 @@ android {
         }
     }
 
+    buildTypes.getByName("debug") {
+        isPseudoLocalesEnabled = true
+    }
+
     bundle {
         language {
             enableSplit = false
@@ -50,6 +55,18 @@ android {
         buildConfig = true
     }
 }
+
+val verifyAndroidResourceEncoding =
+    tasks.register<VerifyAndroidResourceEncoding>("verifyAndroidResourceEncoding") {
+        resourceFiles.from(fileTree("src") { include("*/res/values*/**/*.xml") })
+    }
+
+tasks
+    .matching {
+        it.name == "check" || (it.name.startsWith("merge") && it.name.endsWith("Resources"))
+    }.configureEach {
+        dependsOn(verifyAndroidResourceEncoding)
+    }
 
 androidComponents {
     onVariants { variant ->
@@ -108,6 +125,38 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+abstract class VerifyAndroidResourceEncoding : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val resourceFiles: ConfigurableFileCollection
+
+    @TaskAction
+    fun verify() {
+        val mojibake =
+            Regex(
+                "[\\u0080-\\u009f\\ufffd]|[\\u00c2\\u00c3][\\u0080-\\u00bf\\u0152\\u0153\\u0160\\u0161\\u0178\\u017d\\u017e\\u0192\\u02c6\\u02dc\\u2013\\u2014\\u2018-\\u201a\\u201c-\\u201e\\u2020-\\u2022\\u2026\\u2030\\u2039\\u203a\\u20ac\\u2122]|\\u00e2[\\u20ac\\u0080]",
+            )
+        val findings =
+            resourceFiles.files.sorted().flatMap { file ->
+                try {
+                    val source =
+                        Charsets.UTF_8
+                            .newDecoder()
+                            .decode(ByteBuffer.wrap(file.readBytes()))
+                            .toString()
+                    source
+                        .lineSequence()
+                        .mapIndexedNotNull { index, line ->
+                            if (mojibake.containsMatchIn(line)) "$file:${index + 1} contains a replacement or mojibake sequence" else null
+                        }.toList()
+                } catch (_: CharacterCodingException) {
+                    listOf("$file is not valid UTF-8")
+                }
+            }
+        check(findings.isEmpty()) { findings.joinToString("\n") }
+    }
 }
 
 @CacheableTask

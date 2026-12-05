@@ -1,13 +1,13 @@
 <resources>
     <string name="discovery_profile_cannabis">Kanabis</string>
-    <string name="discovery_profile_pets">BÃ¨t kay</string>
-    <string name="discovery_profile_fitness">EgzÃ¨sis</string>
-    <string name="discovery_profile_diet">Rejim alimantÃ¨</string>
+    <string name="discovery_profile_pets">Bèt kay</string>
+    <string name="discovery_profile_fitness">Egzèsis</string>
+    <string name="discovery_profile_diet">Rejim alimantè</string>
     <string name="discovery_profile_zodiac">Siy zodiac</string>
     <string name="discovery_profile_love_language">Langaj lanmou</string>
     <string name="discovery_profile_communication_style">Fason pou kominike</string>
-    <string name="discovery_profile_personality_type">Kalite pÃ¨sonalite</string>
+    <string name="discovery_profile_personality_type">Kalite pèsonalite</string>
     <string name="discovery_profile_occupation_category">Domèn travay</string>
-    <string name="discovery_profile_recently_active">Aktif dÃ¨nyÃ¨man</string>
+    <string name="discovery_profile_recently_active">Aktif dènyèman</string>
     <string name="discovery_profile_online">Sou entènèt</string>
 </resources>
