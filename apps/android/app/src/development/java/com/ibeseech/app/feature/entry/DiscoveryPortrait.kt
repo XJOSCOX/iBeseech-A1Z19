@@ -113,6 +113,14 @@ internal data class DiscoveryPhotoRevision(
     val photo: Int,
 )
 
+private sealed interface DiscoveryPhotoVisibility {
+    data object ProfileUnavailable : DiscoveryPhotoVisibility
+
+    data class ProfileAvailable(
+        val mediaIds: Set<String>,
+    ) : DiscoveryPhotoVisibility
+}
+
 internal class DiscoveryPortraitPhotos(
     private val onSessionRejected: () -> Unit = {},
 ) {
@@ -181,21 +189,23 @@ internal class DiscoveryPortraitPhotos(
         onSessionRejected()
     }
 
-    fun invalidateMedia(
-        key: DiscoveryPhotoKey,
-        expectedRevision: DiscoveryPhotoRevision,
+    fun invalidateProfile(
+        memberId: String,
+        slot: Int?,
     ) {
-        if (expectedRevision == revision(key)) {
-            removePhoto(key)
-            changes.trySend(Unit)
-        }
+        invalidatePhotos { it.memberId == memberId && it.slot == slot }
     }
 
-    fun invalidateMember(
+    fun retainProfileMedia(
         memberId: String,
-        retainedMedia: Set<String> = emptySet(),
+        mediaIds: Set<String>,
     ) {
-        val removed = (photos.snapshot().keys + users.keys).filter { it.memberId == memberId && it.mediaId !in retainedMedia }
+        // Build 17 projects all reviewed media for a visible member independently of slot.
+        invalidatePhotos { it.memberId == memberId && it.mediaId !in mediaIds }
+    }
+
+    private fun invalidatePhotos(matches: (DiscoveryPhotoKey) -> Boolean) {
+        val removed = (photos.snapshot().keys + users.keys).filter(matches)
         if (removed.isEmpty()) return
         removed.forEach(::removePhoto)
         changes.trySend(Unit)
@@ -306,10 +316,23 @@ private fun leasedDiscoveryPhotoState(
                     }
 
                     AuthFailure.DiscoveryMediaUnavailable -> {
-                        if (revision == portraitPhotos.revision(photoKey) &&
-                            confirmsDiscoveryPhotoLoss(sessions, sessionId, photoKey)
-                        ) {
-                            portraitPhotos.invalidateMedia(photoKey, revision)
+                        if (revision == portraitPhotos.revision(photoKey)) {
+                            val visibility = revalidateDiscoveryPhotoVisibility(sessions, sessionId, photoKey)
+                            if (revision == portraitPhotos.revision(photoKey)) {
+                                when (visibility) {
+                                    DiscoveryPhotoVisibility.ProfileUnavailable -> {
+                                        portraitPhotos.invalidateProfile(photoKey.memberId, photoKey.slot)
+                                    }
+
+                                    is DiscoveryPhotoVisibility.ProfileAvailable -> {
+                                        portraitPhotos.retainProfileMedia(photoKey.memberId, visibility.mediaIds)
+                                    }
+
+                                    null -> {
+                                        Unit
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -360,11 +383,11 @@ private suspend fun downloadLeasedDiscoveryPhoto(
         }
     }
 
-private suspend fun confirmsDiscoveryPhotoLoss(
+private suspend fun revalidateDiscoveryPhotoVisibility(
     sessions: EntrySessions,
     sessionId: String,
     key: DiscoveryPhotoKey,
-): Boolean {
+): DiscoveryPhotoVisibility? {
     // Build 17 masks expired leases, quota failures and authorization loss
     // with the same media 404. The live unfiltered detail confirms visibility.
     val items =
@@ -375,9 +398,9 @@ private suspend fun confirmsDiscoveryPhotoLoss(
                     DiscoveryQuery(emptyMap(), pageSize = 1, selectedSlot = key.slot, detailId = key.memberId),
                 ).items
         }
-    if (items.isEmpty()) return true
-    val profile = items.singleOrNull()?.takeIf { it.id == key.memberId } ?: return false
-    return profile.media.none { it.id == key.mediaId && it.kind == "photo" }
+    if (items.isEmpty()) return DiscoveryPhotoVisibility.ProfileUnavailable
+    val profile = items.singleOrNull()?.takeIf { it.id == key.memberId } ?: return null
+    return DiscoveryPhotoVisibility.ProfileAvailable(profile.media.mapTo(mutableSetOf()) { it.id })
 }
 
 @Composable

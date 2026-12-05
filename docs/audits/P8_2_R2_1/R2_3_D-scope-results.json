@@ -1,0 +1,141 @@
+{
+  "baselineReview": "2d4ac9181dde48447d17e400b22558a5e970d405",
+  "hostedBackend": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+  "jvm": {
+    "tests": 153,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "instrumentation": [
+    {
+      "api": "29",
+      "passes": 8,
+      "failures": 0,
+      "assumptionSkips": 0,
+      "methods": [
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedMediaLossHidesConcurrentViewsAcrossSlotsAndPreservesOtherPhotos",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedProfileLossHidesAllPhotosInTheCheckedSlotOnly",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "api": "30",
+      "passes": 8,
+      "failures": 0,
+      "assumptionSkips": 0,
+      "methods": [
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedMediaLossHidesConcurrentViewsAcrossSlotsAndPreservesOtherPhotos",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedProfileLossHidesAllPhotosInTheCheckedSlotOnly",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "api": "36.1",
+      "passes": 8,
+      "failures": 0,
+      "assumptionSkips": 0,
+      "methods": [
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedMediaLossHidesConcurrentViewsAcrossSlotsAndPreservesOtherPhotos",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedProfileLossHidesAllPhotosInTheCheckedSlotOnly",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "lint": {
+    "errors": 0,
+    "warnings": 65,
+    "hints": 8
+  },
+  "apkSha256": {
+    "developmentDebug": "5d518f6892eb663d6c6ae91aaa79f8d4191ab1d90a86947c2a033fa65529ed5e",
+    "developmentDebugAndroidTest": "9ce5c0749b021fc580423dd36e5d811758436642f7c00836b882ab0bc3ff39f7"
+  }
+}

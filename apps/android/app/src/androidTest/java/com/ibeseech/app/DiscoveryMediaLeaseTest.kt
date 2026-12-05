@@ -128,21 +128,32 @@ class DiscoveryMediaLeaseTest {
     fun confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease() {
         val cache = DiscoveryPortraitPhotos()
         val oldPhoto = DiscoveryPhotoKey("first", "removed", null)
+        val anotherSlot = oldPhoto.copy(slot = 2)
+        val pendingSlot = oldPhoto.copy(slot = 3)
         val replacement = DiscoveryPhotoKey("first", "replacement", null)
+        val remoteReplacement = replacement.copy(slot = 2)
         val other = DiscoveryPhotoKey("second", "other", null)
         val photo = LeasedDiscoveryPhoto(Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), SystemClock.elapsedRealtime() + 60_000)
         val revision = cache.revision(oldPhoto)
         val otherRevision = cache.revision(other)
         cache.begin(oldPhoto)
+        cache.begin(pendingSlot)
+        val pendingRevision = cache.revision(pendingSlot)
+        assertTrue(cache.store(anotherSlot, photo, cache.revision(anotherSlot)))
         assertTrue(cache.store(other, photo, otherRevision))
-        cache.invalidateMember("first", setOf("replacement"))
+        assertTrue(cache.store(remoteReplacement, photo, cache.revision(remoteReplacement)))
+        cache.retainProfileMedia("first", setOf("replacement"))
+        assertNull(cache[anotherSlot])
         assertFalse(cache.store(oldPhoto, photo, revision))
+        assertFalse(cache.store(pendingSlot, photo, pendingRevision))
         cache.finish(oldPhoto)
+        cache.finish(pendingSlot)
         assertTrue(cache.store(replacement, photo, cache.revision(replacement)))
         assertNotNull(cache[other])
         assertEquals(otherRevision, cache.revision(other))
-        cache.invalidateMember("first")
+        cache.invalidateProfile("first", null)
         assertNull(cache[replacement])
+        assertNotNull(cache[remoteReplacement])
         assertNotNull(cache[other])
         cache.clear()
         assertNull(cache[other])
@@ -150,7 +161,12 @@ class DiscoveryMediaLeaseTest {
     }
 
     @Test
-    fun confirmedMediaLossHidesConcurrentViewsWithoutInvalidatingAnotherPhoto() {
+    fun confirmedMediaLossHidesConcurrentViewsAcrossSlotsAndPreservesOtherPhotos() = verifyScopedLoss(profileUnavailable = false)
+
+    @Test
+    fun confirmedProfileLossHidesAllPhotosInTheCheckedSlotOnly() = verifyScopedLoss(profileUnavailable = true)
+
+    private fun verifyScopedLoss(profileUnavailable: Boolean) {
         val storage = MediaSessionStorage()
         val sessionId = checkNotNull(storage.read()).sessionId
         val bytes = fixturePhoto()
@@ -166,7 +182,7 @@ class DiscoveryMediaLeaseTest {
                     mediaId: String,
                     selectedSlot: Int?,
                 ): DiscoveryPhotoDownload {
-                    if (mediaId == "other") return DiscoveryPhotoDownload(bytes, 60)
+                    if (mediaId == "other" || selectedSlot == 4) return DiscoveryPhotoDownload(bytes, 60)
                     val attempt = reads.getAndIncrement()
                     when (attempt) {
                         0 -> {
@@ -197,9 +213,10 @@ class DiscoveryMediaLeaseTest {
                         when (checks.incrementAndGet()) {
                             1 -> listOf(DiscoveryMedia("photo", "photo"), DiscoveryMedia("other", "photo"))
                             2 -> throw AuthException(AuthFailure.RateLimited)
-                            else -> listOf(DiscoveryMedia("other", "photo"))
+                            else -> if (profileUnavailable) null else listOf(DiscoveryMedia("other", "photo"))
                         }
-                    return DiscoveryPage(1, listOf(DiscoveryProfile("member", "Fixture", 30, media)), null)
+                    val profile = media?.let { DiscoveryProfile("member", "Fixture", 30, it) }
+                    return DiscoveryPage(1, listOfNotNull(profile), null)
                 }
             }
         val cache = DiscoveryPortraitPhotos()
@@ -223,6 +240,10 @@ class DiscoveryMediaLeaseTest {
             }
             val sibling = discoveryPhotoState(sessions, sessionId, "member", "other", 3, portraitPhotos = cache)
             if (sibling.bitmap != null) Text("Other photo")
+            val remotePhoto = discoveryPhotoState(sessions, sessionId, "member", "photo", 4, portraitPhotos = cache)
+            if (remotePhoto.bitmap != null) Text("Remote shared photo")
+            val remoteSibling = discoveryPhotoState(sessions, sessionId, "member", "other", 4, portraitPhotos = cache)
+            if (remoteSibling.bitmap != null) Text("Remote other photo")
         }
 
         fun awaitCount(
@@ -238,6 +259,9 @@ class DiscoveryMediaLeaseTest {
             awaitCount("Shared photo", 1)
             compose.runOnIdle { viewCount.intValue = 6 }
             awaitCount("Shared photo", 2)
+            awaitCount("Other photo", 1)
+            awaitCount("Remote shared photo", 1)
+            awaitCount("Remote other photo", 1)
             assertEquals(5, reads.get())
 
             gates[1].complete(Unit)
@@ -252,11 +276,15 @@ class DiscoveryMediaLeaseTest {
 
             gates[3].complete(Unit)
             awaitCount("Hidden photo", 6)
-            compose.onNodeWithText("Other photo").assertExists()
+            awaitCount("Other photo", if (profileUnavailable) 0 else 1)
+            awaitCount("Remote shared photo", if (profileUnavailable) 1 else 0)
+            awaitCount("Remote other photo", 1)
             assertEquals(3, checks.get())
             compose.runOnIdle {
                 assertNull(cache[DiscoveryPhotoKey("member", "photo", 3)])
-                assertNotNull(cache[DiscoveryPhotoKey("member", "other", 3)])
+                assertEquals(!profileUnavailable, cache[DiscoveryPhotoKey("member", "other", 3)] != null)
+                assertEquals(profileUnavailable, cache[DiscoveryPhotoKey("member", "photo", 4)] != null)
+                assertNotNull(cache[DiscoveryPhotoKey("member", "other", 4)])
                 assertNotNull(storage.read())
             }
 

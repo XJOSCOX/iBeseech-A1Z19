@@ -356,7 +356,7 @@ internal fun DiscoveryScreen(
                     val refreshed = response.items.singleOrNull()?.takeIf { it.id == selectedId }
                     val previous = currentProjection
                     if (refreshed != null && previous != null && previous.media != refreshed.media) {
-                        feed.portraitPhotos.invalidateMember(selectedId, refreshed.media.mapTo(mutableSetOf()) { it.id })
+                        feed.portraitPhotos.retainProfileMedia(selectedId, refreshed.media.mapTo(mutableSetOf()) { it.id })
                         page =
                             page?.let { results ->
                                 results.copy(
@@ -387,7 +387,7 @@ internal fun DiscoveryScreen(
                     }
                 }
                 if (currentProjection == null) {
-                    feed.portraitPhotos.invalidateMember(selectedId)
+                    feed.portraitPhotos.invalidateProfile(selectedId, selectedSlot)
                     page = page?.let { it.copy(items = it.items.filterNot { profile -> profile.id == selectedId }) }
                     cardIndex = cardIndex.coerceAtMost((page?.items?.lastIndex ?: 0).coerceAtLeast(0))
                     if (detail?.id == selectedId) detail = null
@@ -465,7 +465,7 @@ internal fun DiscoveryScreen(
             val observedAt = SystemClock.elapsedRealtime()
             val delivered =
                 result.items.map {
-                    feed.portraitPhotos.invalidateMember(it.id, it.media.mapTo(mutableSetOf()) { media -> media.id })
+                    feed.portraitPhotos.retainProfileMedia(it.id, it.media.mapTo(mutableSetOf()) { media -> media.id })
                     it.copy(activityObservedAt = observedAt)
                 }
             page = result.copy(items = if (cursor == null) delivered else page.orEmpty() + delivered)
@@ -520,10 +520,10 @@ internal fun DiscoveryScreen(
             detail = result.items.singleOrNull()?.copy(activityObservedAt = SystemClock.elapsedRealtime())
             val authorized = detail
             if (authorized == null) {
-                feed.portraitPhotos.invalidateMember(person.id)
+                feed.portraitPhotos.invalidateProfile(person.id, selectedSlot)
                 load()
             } else {
-                feed.portraitPhotos.invalidateMember(person.id, authorized.media.mapTo(mutableSetOf()) { it.id })
+                feed.portraitPhotos.retainProfileMedia(person.id, authorized.media.mapTo(mutableSetOf()) { it.id })
             }
         } catch (error: AuthException) {
             failure = error.reason

@@ -290,10 +290,12 @@
         "status": "Local correction submitted for D092 review",
         "correction": "Applied the owner-approved decoded-photo lease deadline, scoped invalidation and authenticated session rejection. New deliveries still have backend authorization. Media cache reuse, expiry, confirmed loss and late result tests pass on the final APK.",
         "followUp": "Keeps authorized redelivery after expiry because Build 17 does not expose a byte-identity validator. Scoped media denial invalidates active and cached photos only after a confirming live projection.",
+        "scopeFollowUp": "Profile loss invalidates all member photos in the checked slot. A confirmed missing media ID is invalidated across that member’s slots using the complete reviewed projection.",
         "evidence": [
           "R2_3_D.md",
           "R2_3_D-results.json",
-          "R2_3_D-followup-results.json"
+          "R2_3_D-followup-results.json",
+          "R2_3_D-scope-results.json"
         ]
       },
       "title": "Already-decoded Discovery pixels can outlive a media lease",
