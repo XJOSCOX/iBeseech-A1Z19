@@ -1,6 +1,6 @@
 {
   "audit": "R2.1",
-  "status": "Submitted for independent R2.2 review",
+  "status": "Accepted under targeted R2.2 review at d41b9efa0586a9d40693fee7e0f774a10a0000ff. R2.3-A only is authorized under D338.",
   "findings": [
     {
       "id": "R21-001",
