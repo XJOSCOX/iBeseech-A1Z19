@@ -1,0 +1,171 @@
+{
+  "decision": "D353",
+  "conditionalD092EvidenceRevision": "d16dba2e9786cfa46305a17d6708c78bcd44e1d0",
+  "sourceCandidate": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+  "initialOrigins": {
+    "verified": 2,
+    "build": 17,
+    "gitRevision": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+    "ready": true,
+    "emailAndRegistration": true,
+    "applied": 59,
+    "candidateChecksums": 62
+  },
+  "render": {
+    "service": "ibeseech-api-dev",
+    "tier": "Free",
+    "autoDeploy": "Off",
+    "suspensionEventObserved": true,
+    "ownerConfirmedWorkerRetirement": true,
+    "resumeEventObserved": true,
+    "build18Deployed": false,
+    "realtimeActivated": false
+  },
+  "drain": {
+    "originStatuses": [503, 503],
+    "finalReadingsAtUtc": [
+      "2026-12-05T22:37:15.392Z",
+      "2026-12-05T22:37:22.402Z"
+    ],
+    "openMemberOrStaffTransactions": 0,
+    "protectedRelationLocksOrWaiters": 0,
+    "preparedWriters": 0,
+    "competingMigrators": 0
+  },
+  "backupCheckpoint": {
+    "candidate": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+    "deployed": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+    "cutoff": "2026-12-05T22:35:59.681Z",
+    "origins": 2,
+    "suspended": true,
+    "backfillCandidatesAtSnapshot": 4,
+    "appliedChecksums": 59,
+    "verifiedCandidateChecksums": 62,
+    "state": {
+      "accounts": 7,
+      "onboarded": 6,
+      "profiles": 7,
+      "member_sessions": 38,
+      "media": 24,
+      "markets": ["US"],
+      "capacity": 20
+    },
+    "free": {
+      "automatic": "1",
+      "manual": "1",
+      "shared": "true"
+    },
+    "bindingRoot": {
+      "localProfile": true,
+      "renderProfile": true,
+      "same": true
+    },
+    "privateProfileDeadlineMs": {
+      "statement": 4000,
+      "client": 4750,
+      "lock": 250,
+      "idle": 2000
+    },
+    "backup": {
+      "sha": "ef1902c3cab3fb08d059fe7096e934800df73f9a07498c810f3c87be6fd771c1",
+      "bytes": 13310310,
+      "archiveEntries": 1055,
+      "encryptedRoundTrip": true,
+      "restored": true
+    },
+    "rehearsal": {
+      "migrations": [
+        "20261205000100_realtime_foundation",
+        "20261205000200_persistent_accepted_locations",
+        "20261205000300_live_discovery"
+      ],
+      "protectedFingerprints": 43,
+      "locationDelta": {
+        "responseHashMatched": true,
+        "profileCountMatched": true
+      },
+      "existingPoliciesPreserved": true,
+      "security": {
+        "rootDirect": false,
+        "staffClaim": false,
+        "memberClaim": true,
+        "attemptDirect": false,
+        "staffStaffCommand": true,
+        "memberStaffCommand": false,
+        "credentialForcedRls": true
+      },
+      "rtState": {
+        "allNewTablesForcedRls": true,
+        "loggedAcceptedCurrent": true,
+        "protectedRealtimeTables": true,
+        "protectedAcceptedCurrent": true
+      },
+      "archiveNetworkIsolated": true
+    }
+  },
+  "execution": {
+    "dedicatedMigrationIdentity": "ibeseech_migrator",
+    "prismaApplied": [
+      "20261205000100_realtime_foundation",
+      "20261205000200_persistent_accepted_locations",
+      "20261205000300_live_discovery"
+    ],
+    "prismaStatus": {
+      "applied": 62,
+      "pending": 0,
+      "failed": 0,
+      "rolledBack": 0
+    },
+    "immutableSnapshotVerification": {
+      "candidate": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+      "backupSha256": "ef1902c3cab3fb08d059fe7096e934800df73f9a07498c810f3c87be6fd771c1",
+      "originsStillSuspended": 2,
+      "applied": 62,
+      "failedOrRolledBack": 0,
+      "protectedFingerprints": 61,
+      "acceptedCurrentProjectedRows": 4,
+      "projectionMatched": true,
+      "policiesMatched": true,
+      "security": {
+        "isolated_tables": true,
+        "durable_current": true,
+        "coarse_only": true,
+        "protected_triggers": true,
+        "valid_indexes": true,
+        "valid_constraints": true,
+        "no_public_definers": true,
+        "migration_role": true
+      },
+      "roleLimitsPreserved": true
+    }
+  },
+  "resume": {
+    "origins": [
+      {
+        "origin": "https://api-dev.ibeseech.com",
+        "build": 17,
+        "gitRevision": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+        "ready": true,
+        "emailAndRegistration": true,
+        "anonymousSessionDenied": true
+      },
+      {
+        "origin": "https://ibeseech-api-dev.onrender.com",
+        "build": 17,
+        "gitRevision": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+        "ready": true,
+        "emailAndRegistration": true,
+        "anonymousSessionDenied": true
+      }
+    ],
+    "readOnlyDatabaseCompatibility": {
+      "eligible_existing_sessions": 0,
+      "discovery_scope_authorized": 0,
+      "location_scope_authorized": 0,
+      "detail_paths_exercised": 0,
+      "detail_paths_authorized": 0,
+      "reciprocal_visible_directions": 0
+    },
+    "normalAndroidMemberSmoke": "pending owner device report"
+  }
+}

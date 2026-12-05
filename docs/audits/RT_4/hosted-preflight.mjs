@@ -17,8 +17,14 @@ import {
 
 const candidate = 'f375648e64f203d14d1a59ebfa9265f56fe78fc1';
 const deployed = '7c85330423a29f6213ffb4c05f755a1eda1cb1e9';
-const suspended = process.argv[2] === '--suspended-window';
-assert(process.argv.length === 2 || (process.argv.length === 3 && suspended));
+const verify = process.argv[2] === '--verify-execution';
+const suspended = process.argv[2] === '--suspended-window' || verify;
+assert(
+  process.argv.length === 2 ||
+    (process.argv.length === 3 && suspended && !verify) ||
+    (process.argv.length === 4 && verify),
+);
+if (verify) assert.match(process.argv[3], /^\.tmp\/rt4-hosted-\d{17}$/);
 const dir = resolve(
   '.tmp/rt4-hosted-' + new Date().toISOString().replaceAll(/[^0-9]/g, ''),
 );
@@ -127,6 +133,51 @@ const policySql =
   "SELECT revision,settings#>>'{membershipRefresh,free,automaticMinutes}' AS automatic,settings#>>'{membershipRefresh,free,manualMinutes}' AS manual,settings#>>'{membershipRefresh,free,shared}' AS shared,settings FROM ibeseech.location_policy('development')";
 const privilegeSql =
   "SELECT NOT has_function_privilege('ibeseech_runtime','ibeseech.location_policy_valid(jsonb)','EXECUTE') AND NOT has_function_privilege('ibeseech_staff_runtime','ibeseech.location_policy_valid(jsonb)','EXECUTE') AND has_function_privilege('ibeseech_staff_runtime','ibeseech.staff_database_command(text,text)','EXECUTE') AND NOT has_function_privilege('ibeseech_runtime','ibeseech.staff_database_command(text,text)','EXECUTE') AS protected";
+const projection = migrationSql[60]
+  .toString()
+  .match(
+    /CREATE FUNCTION ibeseech\.location_accepted_projection\(evidence ibeseech\.device_dating_location\)[\s\S]*? AS \$\$\n([\s\S]*?)\n\$\$;/,
+  )?.[1];
+assert(projection);
+const projectionSql =
+  `
+  SELECT projected.*
+  FROM ibeseech.device_dating_location e
+  CROSS JOIN LATERAL (` +
+  projection.replaceAll('evidence.', 'e.') +
+  `) projected
+`;
+const coarseFingerprint = (source) =>
+  `
+  SELECT count(*)::int AS records,
+     encode(sha256(convert_to(coalesce(string_agg(row_value,chr(10) ORDER BY row_value),''),'UTF8')),'hex') AS fingerprint
+  FROM (SELECT to_jsonb(projected)::text AS row_value FROM (` +
+  source +
+  `) projected (
+    profile_id,version,city_id,market,coarse_cell,coarse_accuracy,observed_at,accepted_at,
+    evidence_expires_at,source_session,proof_version
+  )) serialized
+`;
+const addedCustodyTables = [
+  'auth_credential_attempt_windows',
+  'auth_credential_attempt_roots',
+  'account_restrictions',
+  'market_publications',
+  'market_drafts',
+  'dating_preference_writes',
+  'discovery_location_writes',
+  'location_choice_operations',
+  'device_dating_location',
+  'device_location_challenge',
+  'location_challenges',
+  'location_request_budget',
+  'discovery_exposure',
+  'discovery_query_budget',
+  'discovery_location_change_budget',
+  'discovery_distance_disclosures',
+  'discovery_page_snapshots',
+  'discovery_media_leases',
+];
 const input = developmentProfile();
 const target = sessionUrl(input, 'migration', 'ibeseech_migrator');
 const backupFile = dir + '/development-59-preflight.dump.dpapi';
@@ -257,6 +308,108 @@ function ensurePolicy(state) {
   assert.equal(state.policy.shared, 'true');
   assert(state.privileges.protected);
 }
+async function verifyExecution() {
+  const execution = resolve(process.argv[3]);
+  const summary = JSON.parse(
+    readFileSync(resolve(execution, 'preflight.json'), 'utf8'),
+  );
+  assert(
+    summary.candidate === candidate &&
+      summary.suspended &&
+      summary.backup.restored,
+  );
+  const backup = readFileSync(
+    resolve(execution, 'development-59-preflight.dump.dpapi'),
+  );
+  assert.equal(hash(backup), summary.backup.sha);
+  const decoded = protect(
+    'Unprotect',
+    readFileSync(resolve(execution, 'protected-fingerprints.dpapi')),
+  );
+  const expected = JSON.parse(decoded.toString());
+  decoded.fill(0);
+  const origins = await http();
+  const evidence = await withClient(client(), async (connection) => {
+    await connection.query(
+      "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL TIME ZONE 'UTC'; SET LOCAL statement_timeout='20000ms'",
+    );
+    try {
+      const rows = async (sql) => (await connection.query(sql)).rows;
+      const one = async (sql) => (await rows(sql))[0];
+      const actualLedger = await rows(ledgerSql);
+      assert.equal(actualLedger.length, records.length);
+      for (const [index, row] of actualLedger.entries()) {
+        assert.equal(row.migration_name, records[index].path.split('/')[2]);
+        assert.equal(row.checksum, records[index].sha256);
+        assert(
+          row.finished && !row.rolled_back && row.applied_steps_count === 1,
+        );
+      }
+      assert.deepEqual(
+        await one(fingerprint(protectedTables)),
+        expected.snapshot,
+      );
+      assert.deepEqual(
+        await one(fingerprint(addedCustodyTables)),
+        expected.additionalCustody,
+      );
+      assert.deepEqual(await one(policySql), expected.policy);
+      assert.deepEqual(await one(countsSql), summary.state);
+      assert((await one(privilegeSql)).protected);
+      const accepted = await one(
+        coarseFingerprint('SELECT * FROM ibeseech.member_accepted_current'),
+      );
+      assert.deepEqual(accepted, expected.expectedCurrent);
+      const security = await one(`
+        SELECT
+          (SELECT count(*)=8 AND bool_and(relrowsecurity AND relforcerowsecurity AND
+             relowner='ibeseech_migrator'::regrole AND NOT has_table_privilege('ibeseech_runtime',oid,'SELECT,INSERT,UPDATE,DELETE')
+             AND NOT has_table_privilege('ibeseech_staff_runtime',oid,'SELECT,INSERT,UPDATE,DELETE'))
+             FROM pg_class WHERE relnamespace='ibeseech'::regnamespace AND relkind IN ('r','p')
+               AND (left(relname,3)='rt_' OR relname='member_accepted_current')) AS isolated_tables,
+          (SELECT relpersistence='p' FROM pg_class WHERE oid='ibeseech.member_accepted_current'::regclass) AS durable_current,
+          (SELECT NOT EXISTS(SELECT FROM ibeseech.member_accepted_current WHERE coarse_accuracy<3200)) AS coarse_only,
+          (SELECT count(*)=24 AND bool_and(tgenabled='O') FROM pg_trigger
+             WHERE NOT tgisinternal AND (left(tgname,13)='rt_discovery_' OR tgname='remember_member_accepted_current')) AS protected_triggers,
+          (SELECT NOT EXISTS(SELECT FROM pg_index x JOIN pg_class t ON t.oid=x.indrelid
+             WHERE t.relnamespace='ibeseech'::regnamespace AND NOT (x.indisvalid AND x.indisready))) AS valid_indexes,
+          (SELECT NOT EXISTS(SELECT FROM pg_constraint WHERE connamespace='ibeseech'::regnamespace AND NOT convalidated)) AS valid_constraints,
+          (SELECT NOT EXISTS(SELECT FROM pg_proc p, LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+             WHERE p.pronamespace='ibeseech'::regnamespace AND p.prosecdef AND a.grantee=0 AND a.privilege_type='EXECUTE')) AS no_public_definers,
+          current_user='ibeseech_migrator' AND session_user=current_user AND
+            NOT (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname=current_user) AS migration_role
+      `);
+      assert(Object.values(security).every(Boolean));
+      const roles =
+        await rows(`SELECT rolname AS role, rolconnlimit AS limit FROM pg_roles
+        WHERE rolname IN ('ibeseech_runtime','ibeseech_staff_runtime','ibeseech_migrator') ORDER BY rolname`);
+      assert.deepEqual(roles, expected.roles);
+      return {
+        candidate,
+        backupSha256: summary.backup.sha,
+        originsStillSuspended: origins,
+        applied: actualLedger.length,
+        failedOrRolledBack: 0,
+        protectedFingerprints:
+          protectedTables.length + addedCustodyTables.length,
+        acceptedCurrentProjectedRows: accepted.records,
+        projectionMatched: true,
+        policiesMatched: true,
+        security,
+        roleLimitsPreserved: true,
+      };
+    } finally {
+      await connection.query('ROLLBACK');
+    }
+  });
+  writeFileSync(
+    resolve(execution, 'post-migration.json'),
+    JSON.stringify(evidence, null, 2) + '\n',
+    { flag: 'wx' },
+  );
+  console.log(JSON.stringify(evidence));
+}
+
 const dumpShell =
   'set -eu\nread -r PGHOST; read -r PGPORT; read -r PGUSER; read -r PGPASSWORD; read -r SNAPSHOT; read -r CRT\n' +
   'd=$(mktemp -d); trap \'rm -f "$d/ca.pem"; rmdir "$d"\' EXIT\n' +
@@ -264,6 +417,11 @@ const dumpShell =
   'export PGHOST PGPORT PGUSER PGPASSWORD PGSSLROOTCERT PGSSLMODE PGCONNECT_TIMEOUT PGDATABASE\n' +
   'PGOPTIONS=\'-c default_transaction_read_only=on\' pg_dump --snapshot="$SNAPSHOT" --schema=ibeseech --strict-names --format=custom --enable-row-security --no-unlogged-table-data';
 try {
+  if (verify) {
+    stage = 'verify hosted execution against encrypted snapshot';
+    await verifyExecution();
+    process.exit(0);
+  }
   stage = 'verify private Development deployment profile';
   const render = parseEnv(readFileSync('.env.render', 'utf8'));
   assert.equal(render.APP_ENV, 'development');
@@ -310,15 +468,18 @@ try {
       report.cutoff = cut.cutoff.toISOString();
       assert(/^[0-9a-fA-F-]+$/.test(cut.snapshot));
       report.baseline = await readState(c);
-      const {
-        rows: [evidence],
-      } = await c.query(`SELECT count(*)::int AS eligible
-      FROM ibeseech.device_dating_location e JOIN ibeseech.location_market_reference m ON m.version=e.version
-      LEFT JOIN ibeseech.location_city_reference city ON city.version=e.version AND city.geoname_id=e.city_id
-      WHERE m.market_code=coalesce(city.market_code,e.region_code) AND e.proof_version IN (1,2)
-        AND e.accepted_at IS NOT NULL AND coalesce(e.approximate_cell_point,e.coarse_point) IS NOT NULL
-        AND e.observed_at<=statement_timestamp()`);
-      report.backfillCandidatesAtSnapshot = evidence.eligible;
+      report.expectedCurrent = (
+        await c.query(coarseFingerprint(projectionSql))
+      ).rows[0];
+      report.backfillCandidatesAtSnapshot = report.expectedCurrent.records;
+      report.roles = (
+        await c.query(
+          "SELECT rolname AS role, rolconnlimit AS limit FROM pg_roles WHERE rolname IN ('ibeseech_runtime','ibeseech_staff_runtime','ibeseech_migrator') ORDER BY rolname",
+        )
+      ).rows;
+      report.additionalCustody = (
+        await c.query(fingerprint(addedCustodyTables))
+      ).rows[0];
       ensurePolicy(report.baseline);
       report.backupCustody = (
         await c.query(fingerprint(protectedTables))
@@ -555,6 +716,9 @@ try {
           snapshot: report.backupCustody,
           live: report.baseline.custody,
           policy: report.baseline.policy,
+          expectedCurrent: report.expectedCurrent,
+          additionalCustody: report.additionalCustody,
+          roles: report.roles,
         }),
       ),
     ),
