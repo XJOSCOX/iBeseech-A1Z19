@@ -6,7 +6,7 @@ Status: **Completed** under D350. D106 closed RT.2 at 7b4be34ce462fc60e522407898
 
 D092 targeted independent source review and explicit owner acceptance close the Development foundation scope. Applicable hosting, infrastructure and physical testing require their own prerequisites and approvals.
 
-The Development Android candidate at d0b378801a109e3f071be218e321a98f8844d5d5 implements one application-scoped v1 connection using the existing verified session, REST authority and lifecycle controls. The integrated localhost fixture uses exact accepted Build 18 and migration 60. Hosted activation and device acceptance remain separately gated. RT.4 remains separately authorized.
+The Development Android candidate at d0b378801a109e3f071be218e321a98f8844d5d5 implements one application-scoped v1 connection using the existing verified session, REST authority and lifecycle controls. The integrated localhost fixture uses exact accepted Build 18 and migration 60. Hosted activation and device acceptance remain separately gated. RT.4 requires separate authorization.
 
 [Implementation, measurements and validation](../../audits/RT_3/REPORT.md) · [Isolated wire evidence](../../audits/RT_3/android-integration.json)
 

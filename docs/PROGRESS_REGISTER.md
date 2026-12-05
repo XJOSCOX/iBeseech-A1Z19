@@ -611,3 +611,5 @@ RT.3 is awaiting D092 independent source review under D349. The Android client o
 The D092 RT3-01–RT3-04 corrections are ready for independent source review at d0b378801a109e3f071be218e321a98f8844d5d5. RT.3 remains Awaiting Review. The candidate adds a 60-second recovery cadence, per-scope ordered queues with bounded workers, and a healthy retry reset based on successful synchronization. [Corrective report](audits/RT_3/REVIEW_FOLLOWUP.md)
 
 D350 accepts RT3-01–RT3-04 and closes RT.3 under D106. Zero tasks are active at the closure checkpoint. D350 separately authorizes RT-LOC under D348. [Closure](Tasks/Completed/RT.3.md)
+
+RT-LOC is awaiting D092 source review under D350. The Build 18 coordinated local candidate retains coarse accepted Current in protected logged storage and preserves temporary proof deadlines. Migration 61 and the updated Android client retain Discovery and Search availability across inactivity. [Evidence](audits/RT_LOC/REPORT.md) · [Task](Tasks/In%20Progress/RT-LOC.md)

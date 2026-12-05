@@ -1,6 +1,6 @@
 # RT-LOC Persistent Accepted Member Locations
 
-Status: Planned under D348, separately authorized work and an RT.4 acceptance prerequisite. This record does not change the active Build 17 or RT.2 candidate location behavior.
+Status: **Awaiting Review** under D348 and D350 after the D106 closure of RT.3. The Build 18 coordinated local candidate is 9bca0e192219e3a3ca9f4b1f5df72bb37e636240. Hosted Build 17 has separate activation authority.
 
 Accepted Home, last known Current and selected/effective Dating state must not expire due solely to age or inactivity. Store accepted coarse state independently of temporary acquisition evidence. Distinguish last known location, observed time, refresh availability and optional freshly validated precision. Never present stored last known location as a live fix. Preserve explicit clear, permission handling, account lifecycle, reciprocal eligibility, market restrictions, privacy and current acquisition security. Keep existing travel rules under review where they depend on fresh evidence.
 
@@ -14,4 +14,4 @@ Accepted Home, last known Current and selected/effective Dating state must not e
 | Location API and Android LocationManagement.kt, coordinator, cold launch, permission gate and Discovery capabilities | Split evidence expiresAt/recentUntil presentation and app-side timers from durable accepted status. Keep valid grant checks and truthful accuracy/last observation labels, foreground-only acquisition and explicit removal. Preserve profile/session lifecycle and D342. |
 | Tests | Two accounts, both directions, accepted coarse location after evidence expiry and prolonged inactivity; explicit clear/deletion; revoked precision; failed acquisition; expiry still enforced on challenges/proofs/presence and Recently Active; boundary markets, invalid/unset location, travel behavior and stale snapshots; upgrade/rollback including absent legacy evidence. |
 
-Any effective Dating location change should write an authorized scoped invalidation alongside the successful durable state update, using RT.2's protected dirty signal seam. Review coalescing/fallback and aggregate ordering with RT.4. This is a new product requirement. It does not resolve the historical two-account incident.
+RT-LOC provides a protected origin comparison key for RT.4. Live invalidation and the historical incident remain outside this task. [Implementation, compatibility and test evidence](../../audits/RT_LOC/REPORT.md)

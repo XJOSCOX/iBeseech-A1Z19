@@ -88,6 +88,6 @@ P8.3 Likes, Super Likes, First Impressions, Matches and related counters use ide
 
 ## Subsequent owner directions
 
-D348 makes [persistent accepted member locations](Tasks/Backlog/RT-LOC.md) an RT.4 acceptance prerequisite. A successful change in effective Dating location can be coupled to an authorized dirty scope within the transaction. RT.2 preserves the current runtime location policies pending that separate task.
+D348 makes [persistent accepted member locations](Tasks/In%20Progress/RT-LOC.md) an RT.4 acceptance prerequisite. A successful change in effective Dating location can be coupled to an authorized dirty scope within the transaction. RT.2 preserves the current runtime location policies pending that separate task.
 
 D347 preserves Supabase Storage for profile and verification objects. [P10 storage planning](Tasks/Backlog/P10-STORAGE.md) will evaluate R2 for Messaging and encrypted archives/backups with PostgreSQL authoritative for structured data.

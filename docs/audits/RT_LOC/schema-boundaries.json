@@ -1,0 +1,80 @@
+{
+  "clean": {
+    "database": "17.12|3.3 USE_GEOS=1 USE_PROJ=1 USE_STATS=1",
+    "missingPins": [],
+    "publicDefiners": [],
+    "invalidIndexes": [],
+    "unvalidatedConstraints": [],
+    "locations": {
+      "device_dating_location": {
+        "acl": ["ibeseech_migrator=arwdDxtm/ibeseech_migrator"],
+        "rls": true,
+        "kind": "r",
+        "name": "device_dating_location",
+        "view": null,
+        "owner": "ibeseech_migrator",
+        "forced": true,
+        "persistence": "u"
+      },
+      "location_resolution_input": {
+        "acl": ["ibeseech_migrator=arwdDxtm/ibeseech_migrator"],
+        "rls": false,
+        "kind": "v",
+        "name": "location_resolution_input",
+        "view": " SELECT l.profile_id,\n    l.version,\n    l.city_id,\n    l.region_code,\n    l.precise_point,\n    l.coarse_point,\n    l.approximate_cell_point,\n    l.accuracy_metres,\n    l.proof_version,\n    l.observed_at,\n    l.expires_at,\n    l.evidence_session,\n    a.profile_id IS NOT NULL AS accepted_location\n   FROM ibeseech.device_dating_location l\n     LEFT JOIN ibeseech.member_accepted_current a ON a.profile_id = l.profile_id\n  WHERE l.expires_at > statement_timestamp()\nUNION ALL\n SELECT a.profile_id,\n    a.version,\n    a.city_id,\n    a.market AS region_code,\n    NULL::geography AS precise_point,\n    a.coarse_cell AS coarse_point,\n    a.coarse_cell AS approximate_cell_point,\n    a.coarse_accuracy AS accuracy_metres,\n    NULL::smallint AS proof_version,\n    a.observed_at,\n    a.evidence_expires_at AS expires_at,\n    a.source_session AS evidence_session,\n    true AS accepted_location\n   FROM ibeseech.member_accepted_current a\n  WHERE NOT (EXISTS ( SELECT\n           FROM ibeseech.device_dating_location l\n          WHERE l.profile_id = a.profile_id AND l.expires_at > statement_timestamp()));",
+        "owner": "ibeseech_migrator",
+        "forced": false,
+        "persistence": "p"
+      },
+      "member_accepted_current": {
+        "acl": ["ibeseech_migrator=arwdDxtm/ibeseech_migrator"],
+        "rls": true,
+        "kind": "r",
+        "name": "member_accepted_current",
+        "view": null,
+        "owner": "ibeseech_migrator",
+        "forced": true,
+        "persistence": "p"
+      }
+    }
+  },
+  "upgrade": {
+    "database": "17.12|3.3 USE_GEOS=1 USE_PROJ=1 USE_STATS=1",
+    "missingPins": [],
+    "publicDefiners": [],
+    "invalidIndexes": [],
+    "unvalidatedConstraints": [],
+    "locations": {
+      "device_dating_location": {
+        "acl": ["ibeseech_migrator=arwdDxtm/ibeseech_migrator"],
+        "rls": true,
+        "kind": "r",
+        "name": "device_dating_location",
+        "view": null,
+        "owner": "ibeseech_migrator",
+        "forced": true,
+        "persistence": "u"
+      },
+      "location_resolution_input": {
+        "acl": ["ibeseech_migrator=arwdDxtm/ibeseech_migrator"],
+        "rls": false,
+        "kind": "v",
+        "name": "location_resolution_input",
+        "view": " SELECT l.profile_id,\n    l.version,\n    l.city_id,\n    l.region_code,\n    l.precise_point,\n    l.coarse_point,\n    l.approximate_cell_point,\n    l.accuracy_metres,\n    l.proof_version,\n    l.observed_at,\n    l.expires_at,\n    l.evidence_session,\n    a.profile_id IS NOT NULL AS accepted_location\n   FROM ibeseech.device_dating_location l\n     LEFT JOIN ibeseech.member_accepted_current a ON a.profile_id = l.profile_id\n  WHERE l.expires_at > statement_timestamp()\nUNION ALL\n SELECT a.profile_id,\n    a.version,\n    a.city_id,\n    a.market AS region_code,\n    NULL::geography AS precise_point,\n    a.coarse_cell AS coarse_point,\n    a.coarse_cell AS approximate_cell_point,\n    a.coarse_accuracy AS accuracy_metres,\n    NULL::smallint AS proof_version,\n    a.observed_at,\n    a.evidence_expires_at AS expires_at,\n    a.source_session AS evidence_session,\n    true AS accepted_location\n   FROM ibeseech.member_accepted_current a\n  WHERE NOT (EXISTS ( SELECT\n           FROM ibeseech.device_dating_location l\n          WHERE l.profile_id = a.profile_id AND l.expires_at > statement_timestamp()));",
+        "owner": "ibeseech_migrator",
+        "forced": false,
+        "persistence": "p"
+      },
+      "member_accepted_current": {
+        "acl": ["ibeseech_migrator=arwdDxtm/ibeseech_migrator"],
+        "rls": true,
+        "kind": "r",
+        "name": "member_accepted_current",
+        "view": null,
+        "owner": "ibeseech_migrator",
+        "forced": true,
+        "persistence": "p"
+      }
+    }
+  }
+}

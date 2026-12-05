@@ -1,5 +1,8 @@
 # Discovery Specification
 
+D348 makes historically accepted coarse Current, confirmed Home and authorized Dating origins usable across inactivity. The recent-observation and precision clocks still control physical distance disclosure and proof-derived actions. [Location contract and transition details](P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md#current-authority-for-accepted-location-under-d348-and-d350)
+
+
 D090 defines [P7 architecture independent of P16](MATCHMAKING_ARCHITECTURE.md). D262 approves an initial P7 ranking of distance 40%, relationship intentions 25%, common interests 20%, lifestyle compatibility 10% and fair exposure 5%, after protected reciprocal requirements and eligibility. [P7-T001 contract](P7_T001_DISCOVERY_CONTRACT.md) specifies normalization and missing data. D263 retains Man/Woman dating filters, permits active-country selected discovery for entitled tiers, approves within-5/10/25/50/100/200-mile approximate bands and defers compatibility thresholds to P16. P16 advanced scoring and separate real-world acceptance evidence remain pending.
 
 D243 requires foreground device evidence using authorized precise or approximate fixes. D297 adds confirmed device-derived Home and independent policy-resolved Dating location. Any tier may use Home or Current. Arbitrary remote slots remain Free 0, Gold 1 and Platinum up to 10, subject to membership and active-market authorization. Preserve separate event location. Selected origins cannot establish Home or replace device evidence. [P8.2 Location Management plan](P8_2_LOCATION_MANAGEMENT_PLAN.md). Apply the symmetric mixed-origin resolver, reciprocal radius, ranking and disclosure rules in the [P8.2-T002 Location Management contract](P8_2_T002_LOCATION_MANAGEMENT_CONTRACT.md).

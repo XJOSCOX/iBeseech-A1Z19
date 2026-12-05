@@ -1,0 +1,94 @@
+{
+  "installation": "clean 61",
+  "originalLocationRowsPreserved": null,
+  "protectedRelatedRowsPreserved": null,
+  "ages": {
+    "1": {
+      "discover": [1, 1],
+      "search": [1, 1]
+    },
+    "7": {
+      "discover": [1, 1],
+      "search": [1, 1]
+    },
+    "30": {
+      "discover": [1, 1],
+      "search": [1, 1]
+    },
+    "90": {
+      "discover": [1, 1],
+      "search": [1, 1]
+    },
+    "365": {
+      "discover": [1, 1],
+      "search": [1, 1]
+    },
+    "36500": {
+      "discover": [1, 1],
+      "search": [1, 1]
+    }
+  },
+  "origins": [
+    {
+      "kinds": ["home", "home"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    },
+    {
+      "kinds": ["home", "current"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    },
+    {
+      "kinds": ["home", "remote"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    },
+    {
+      "kinds": ["current", "home"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    },
+    {
+      "kinds": ["current", "current"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    },
+    {
+      "kinds": ["current", "remote"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    },
+    {
+      "kinds": ["remote", "home"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    },
+    {
+      "kinds": ["remote", "current"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    },
+    {
+      "kinds": ["remote", "remote"],
+      "directions": [1, 1],
+      "details": [1, 1]
+    }
+  ],
+  "gates": {
+    "restrictiveSearch": [0, 0],
+    "returnToRange": [1, 1],
+    "inactiveMarket": ["unavailable", "unavailable"],
+    "block": [0, 0],
+    "restrictedAccount": [0, "unavailable"],
+    "mediaLease": "expired lease denied",
+    "sharedFree": "manual limited by one-minute window after automatic",
+    "explicitClear": ["unavailable", 0],
+    "proof": "expired denied, live replay idempotent, stale replay denied",
+    "temporaryEvidenceLoss": "logged coarse retained without a fresh claim",
+    "permission": "local evidence cleared for the originating session",
+    "ambiguousBoundary": "original authorized market retained; new coarse market unresolved",
+    "precision": "fine state stayed temporary; downgrade preserved logged coarse and acceptance time",
+    "accountPurge": "durable coarse removed"
+  }
+}

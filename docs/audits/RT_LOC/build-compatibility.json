@@ -1,0 +1,22 @@
+{
+  "17": {
+    "version": 17,
+    "readiness": 200,
+    "session": 200,
+    "location": 200,
+    "capabilities": 200,
+    "discoveryProfiles": 1,
+    "acceptedCurrent": "saved"
+  },
+  "18": {
+    "version": 18,
+    "readiness": 200,
+    "session": 200,
+    "location": 200,
+    "capabilities": 200,
+    "discoveryProfiles": 1,
+    "acceptedCurrent": "saved",
+    "syntheticSignalRoundTripMs": 1018.0148000000045,
+    "revokedSocketClosed": true
+  }
+}

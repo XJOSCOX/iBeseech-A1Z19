@@ -8,12 +8,12 @@ D345 registers RT.1–RT.5. D346 closes RT.1. RT.2 registration follows the D106
 
 | Metric | Actual count |
 |---|---:|
-| Planned tasks | 4 |
+| Planned tasks | 3 |
 | Approved tasks | 0 |
-| Active tasks | 0 |
+| Active tasks | 1 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 97 |
 
@@ -129,7 +129,7 @@ Overall task completion is **97 of 101 registered tasks**. D274 closes P7-T002�
 | RT | Real-Time Communication Foundation | RT.3 | Android shared real-time connection manager | 3 | RT.2 accepted | Completed | [Android shared real-time connection manager](Completed/RT.3.md) | D349, 2026-12-05 | d0b378801a109e3f071be218e321a98f8844d5d5 | [Targeted follow-up validation and limitations](../audits/RT_3/REVIEW_FOLLOWUP.md) | Accepted D092 under D350 | Explicit, D350 | 2026-12-05 | Physical acceptance remains separately gated |
 | RT | Real-Time Communication Foundation | RT.4 | Real-time Discovery integration | 4 | RT.3 accepted and RT-LOC required before acceptance | Planned | [Real-time Discovery integration](Backlog/RT.4.md) | Separate authority pending | — | Planned | Pending | Pending | — | RT.3 accepted |
 | RT | Real-Time Communication Foundation | RT.5 | Integrated security, performance and physical-device acceptance | 5 | RT.4 accepted | Planned | [Integrated security, performance and physical-device acceptance](Backlog/RT.5.md) | Separate authority pending | — | Planned | Pending | Pending | — | RT.4 accepted |
-| RT | Location continuity | RT-LOC | Persistent accepted member locations | Before RT.4 acceptance | D348 and separate authorization | Planned | [Task](Backlog/RT-LOC.md) | Separate authority pending | — | Planned | Pending | Pending | — | RT.4 acceptance prerequisite |
+| RT | Location continuity | RT-LOC | Persistent accepted member locations | Before RT.4 acceptance | D348 and D350 | Awaiting Review | [Task](In%20Progress/RT-LOC.md) | D350, 2026-12-05 | 9bca0e192219e3a3ca9f4b1f5df72bb37e636240 | [Validation](../audits/RT_LOC/REPORT.md) | Pending D092 | Pending | — | RT.4 acceptance prerequisite |
 | P10 | Messaging | P10-STORAGE | Provider-independent messaging storage architecture | P10 planning | D347 and separate authorization | Planned | [Task](Backlog/P10-STORAGE.md) | Separate authority pending | — | Planned | Pending | Pending | — | Planning only |
 
 D118 permits one explicitly authorized group with separate task rows and evidence. The D119 group ran P3-T008 before P3-T009 and closed under D120.
