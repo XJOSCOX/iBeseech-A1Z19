@@ -1,0 +1,203 @@
+package com.ibeseech.app
+
+import android.os.SystemClock
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.test.platform.app.InstrumentationRegistry
+import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
+import com.ibeseech.app.feature.entry.AccountRouting
+import com.ibeseech.app.feature.entry.ActiveSession
+import com.ibeseech.app.feature.entry.DatingPreferenceEditor
+import com.ibeseech.app.feature.entry.DiscoveryCapabilities
+import com.ibeseech.app.feature.entry.DiscoveryDistance
+import com.ibeseech.app.feature.entry.DiscoveryFeedState
+import com.ibeseech.app.feature.entry.DiscoveryLocationLimits
+import com.ibeseech.app.feature.entry.DiscoveryPage
+import com.ibeseech.app.feature.entry.DiscoveryPaging
+import com.ibeseech.app.feature.entry.DiscoveryPolicy
+import com.ibeseech.app.feature.entry.DiscoveryPortraitPhotos
+import com.ibeseech.app.feature.entry.DiscoveryProfile
+import com.ibeseech.app.feature.entry.DiscoveryProfileOrder
+import com.ibeseech.app.feature.entry.DiscoveryQuery
+import com.ibeseech.app.feature.entry.DiscoveryScreen
+import com.ibeseech.app.feature.entry.EntryAuthApi
+import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.OnboardingEditor
+import com.ibeseech.app.feature.entry.SessionCredentials
+import com.ibeseech.app.feature.entry.SessionStorage
+import com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager
+import com.ibeseech.app.feature.entry.realtime.RealtimeSocket
+import com.ibeseech.app.feature.entry.realtime.RealtimeTransport
+import com.ibeseech.app.feature.entry.realtime.SocketInput
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.time.Instant
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+
+class LiveDiscoveryWireTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun emptyDiscoveryReconcilesAndConfirmedRemovalClearsTheActiveCard() {
+        val instrument = InstrumentationRegistry.getInstrumentation()
+        val eligible = AtomicBoolean()
+        val liveReads = AtomicInteger()
+        val sid = UUID.randomUUID().toString()
+        val accountId = UUID.randomUUID().toString()
+        val expires = Instant.now().plusSeconds(300).toString()
+        val storage =
+            object : SessionStorage {
+                override fun read() = SessionCredentials("synthetic-access", "synthetic-refresh", sid, expires, expires)
+
+                override fun replace(credentials: SessionCredentials) = error("Unexpected rotation")
+
+                override fun clear() = error("Unexpected sign-out")
+            }
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override suspend fun restore(access: String) = ActiveSession("active", accountId, sid, expires, AccountRouting.Dashboard)
+
+                override suspend fun discoveryCapabilities(access: String) =
+                    DiscoveryCapabilities(
+                        revision = 1,
+                        policy =
+                            DiscoveryPolicy(
+                                "enabled",
+                                emptyList(),
+                                DiscoveryPaging(10, 20),
+                                DiscoveryProfileOrder(emptyList()),
+                                DiscoveryLocationLimits(emptyMap()),
+                                emptyMap(),
+                                DiscoveryDistance(listOf(5, 25)),
+                            ),
+                        tier = "free",
+                        selectedLocations = emptyList(),
+                        locationReady = true,
+                    )
+
+                override suspend fun discoveryQuery(
+                    access: String,
+                    query: DiscoveryQuery,
+                ): DiscoveryPage {
+                    if (query.live) liveReads.incrementAndGet()
+                    return DiscoveryPage(
+                        1,
+                        if (eligible.get()) listOf(DiscoveryProfile("candidate", "Live fixture", 35, emptyList())) else emptyList(),
+                        null,
+                    )
+                }
+            }
+        val sessions = EntrySessions(api, storage)
+        runBlocking { assertTrue(sessions.restore()?.sessionId == sid) }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val stream = UUID.randomUUID().toString()
+        val epoch = UUID.randomUUID().toString()
+        val socket =
+            object : RealtimeSocket {
+                override val input = Channel<SocketInput>(8)
+
+                override fun send(text: String): Boolean {
+                    if (text.contains("subscribe") && !text.contains("unsubscribe")) {
+                        input.trySend(
+                            SocketInput.Text(
+                                """{"v":1,"kind":"control","type":"subscribed","scope":"sync","stream":"$stream","epoch":"$epoch"}""",
+                            ),
+                        )
+                    }
+                    return true
+                }
+
+                override fun cancel() {
+                    input.cancel()
+                }
+            }
+        var realtime: RealtimeConnectionManager? = null
+        val feed = DiscoveryFeedState(DiscoveryPortraitPhotos())
+        try {
+            instrument.runOnMainSync {
+                realtime =
+                    RealtimeConnectionManager(
+                        scope,
+                        sessions.realtimeAuthority,
+                        MutableStateFlow(true),
+                        MutableStateFlow("fixture"),
+                        RealtimeTransport {
+                            socket.input.trySend(
+                                SocketInput.Text("""{"v":1,"kind":"control","type":"welcome","at":"2026-12-05T00:00:00Z"}"""),
+                            )
+                            socket
+                        },
+                        { false },
+                    )
+            }
+            compose.setContent {
+                IbeseechTheme {
+                    DiscoveryScreen(
+                        sessions,
+                        sid,
+                        false,
+                        0,
+                        { error("Fixture session rejected") },
+                        feed,
+                        scope,
+                        OnboardingEditor { error("Discovery may not mutate onboarding") },
+                        DatingPreferenceEditor { error("Discovery may not mutate preferences") },
+                        {},
+                        null,
+                        {},
+                        false,
+                        {},
+                        {},
+                        {},
+                        realtime = realtime,
+                    )
+                }
+            }
+            val emptyText = instrument.targetContext.getString(R.string.discovery_empty)
+
+            fun waitFor(text: String) {
+                compose.waitUntil(10_000) {
+                    compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+
+            fun invalidate() {
+                assertTrue(
+                    socket.input
+                        .trySend(
+                            SocketInput.Text(
+                                """{"v":1,"kind":"control","type":"resync.required","stream":"$stream","epoch":"$epoch"}""",
+                            ),
+                        ).isSuccess,
+                )
+            }
+            waitFor(emptyText)
+            compose.waitUntil(10_000) { feed.hasRealtimeScope }
+            eligible.set(true)
+            val start = SystemClock.elapsedRealtime()
+            invalidate()
+            waitFor("Live fixture")
+            val beforeRemoval = liveReads.get()
+            eligible.set(false)
+            invalidate()
+            waitFor(emptyText)
+            assertTrue(liveReads.get() > beforeRemoval)
+            android.util.Log.i("DiscoveryFixture", "Synthetic UI appearance and removal ms=" + (SystemClock.elapsedRealtime() - start))
+        } finally {
+            instrument.runOnMainSync {
+                realtime?.cancel()
+                scope.cancel()
+            }
+        }
+    }
+}

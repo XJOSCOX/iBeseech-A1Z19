@@ -95,6 +95,7 @@ internal fun LoginPreview(
     sessions: EntrySessions? = null,
     library: PolicyLibrary? = null,
     onboardingSections: OnboardingSectionStore? = null,
+    realtime: com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager? = null,
 ) {
     var step by remember { mutableStateOf(LoginStep.Methods) }
     var availability by remember { mutableStateOf<Availability?>(null) }
@@ -599,6 +600,7 @@ internal fun LoginPreview(
                                             onSearch = { selectPage(MemberPage.Search) },
                                             onBack = discover,
                                             location = location,
+                                            realtime = realtime,
                                             onLocation = {
                                                 locationReturn = memberPage
                                                 memberPage = MemberPage.Location

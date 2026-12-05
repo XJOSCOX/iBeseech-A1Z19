@@ -41,7 +41,10 @@ export interface DurableEvents {
 }
 export interface RecipientProjection {
   scan(
-    actors: readonly (Actor & { after_revision?: string })[],
+    actors: readonly (Actor & {
+      after_revision?: string;
+      discovery?: boolean;
+    })[],
   ): Promise<Authorization[]>;
 }
 export interface ConnectionOwnership {
@@ -119,10 +122,15 @@ export class RealtimeStore
     return row?.result ?? null;
   }
 
-  async scan(actors: readonly (Actor & { after_revision?: string })[]) {
+  async scan(
+    actors: readonly (Actor & {
+      after_revision?: string;
+      discovery?: boolean;
+    })[],
+  ) {
     if (!actors.length) return [];
     return this.database.client.$queryRaw<Authorization[]>`
-      SELECT * FROM ibeseech.rt_scan(${this.environment},${JSON.stringify(actors)}::jsonb)
+      SELECT * FROM ibeseech.rt_scan_live_discovery(${this.environment},${JSON.stringify(actors)}::jsonb)
     `;
   }
 
@@ -156,7 +164,7 @@ export class RealtimeStore
 
   async sweep() {
     await this.database.client
-      .$queryRaw`SELECT ibeseech.rt_sweep(${this.environment})::text`;
+      .$queryRaw`SELECT ibeseech.rt_sweep_live_discovery(${this.environment})::text`;
   }
 }
 

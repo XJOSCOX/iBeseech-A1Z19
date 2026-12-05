@@ -93,7 +93,7 @@ internal fun EntryNavigation(
                 context.getSharedPreferences("onboarding.sections.v1." + configuration.environment.name, Context.MODE_PRIVATE),
             )
         }
-    EntryGraph(modifier, configuration, preference, library, saved, api, sessions, onboardingSections)
+    EntryGraph(modifier, configuration, preference, library, saved, api, sessions, onboardingSections, runtime?.realtime)
 }
 
 @Composable
@@ -106,6 +106,7 @@ private fun EntryGraph(
     api: EntryAuthApi,
     sessions: EntrySessions?,
     onboardingSections: OnboardingSectionStore,
+    realtime: com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager?,
 ) {
     val controller = rememberNavController()
     val current by controller.currentBackStackEntryAsState()
@@ -166,7 +167,7 @@ private fun EntryGraph(
                         if (controller.currentDestination?.hasRoute<Login>() == true) {
                             controller.navigate(DashboardPreview) { launchSingleTop = true }
                         }
-                    }, api, sessions, library, onboardingSections)
+                    }, api, sessions, library, onboardingSections, realtime)
                 }
             }
             composable<ReadPolicy> { entry ->

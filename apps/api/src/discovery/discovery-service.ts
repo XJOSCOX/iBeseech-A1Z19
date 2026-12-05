@@ -24,6 +24,8 @@ interface QueryInput {
   selectedSlot: number | null;
   detailId: string | null;
   cursor: string | null;
+  live?: boolean;
+  omit?: string[];
 }
 interface Cursor {
   owner: string;
@@ -45,6 +47,7 @@ interface QueryResult {
   hasMore?: boolean;
   snapshotId?: string | null;
   nextKey?: number | null;
+  retryAfterSeconds?: number;
 }
 
 const invalid = () =>
@@ -63,7 +66,10 @@ export function parseDiscoveryQuery(body: unknown): QueryInput {
       'selectedSlot',
       'detailId',
       'cursor',
+      'live',
+      'omit',
     ]) ||
+    (body.live !== undefined && typeof body.live !== 'boolean') ||
     !isRecord(body.filters) ||
     JSON.stringify(body.filters).length > 4096
   )
@@ -72,7 +78,14 @@ export function parseDiscoveryQuery(body: unknown): QueryInput {
   const selectedSlot = body.selectedSlot ?? null;
   const detailId = body.detailId ?? null;
   const cursor = body.cursor ?? null;
+  const omit = body.omit;
   if (
+    (omit !== undefined &&
+      (body.live !== true ||
+        detailId !== null ||
+        !Array.isArray(omit) ||
+        omit.length > 64 ||
+        !omit.every((id) => typeof id === 'string' && uuidPattern.test(id)))) ||
     !Number.isInteger(pageSize) ||
     Number(pageSize) < 1 ||
     Number(pageSize) > 20 ||
@@ -92,6 +105,10 @@ export function parseDiscoveryQuery(body: unknown): QueryInput {
     selectedSlot: selectedSlot as number | null,
     detailId: detailId as string | null,
     cursor: cursor as string | null,
+    ...(body.live === true ? { live: true } : {}),
+    ...(Array.isArray(omit) && omit.length
+      ? { omit: [...new Set(omit as string[])].sort() }
+      : {}),
   };
 }
 
@@ -341,9 +358,9 @@ export class DiscoveryService {
   }
 
   async query(owner: Owner, input: QueryInput) {
-    const filterHash = createHash('sha256')
-      .update(canonicalFilters(input.filters))
-      .digest('hex');
+    const hash = createHash('sha256').update(canonicalFilters(input.filters));
+    if (input.omit?.length) hash.update(JSON.stringify(input.omit));
+    const filterHash = hash.digest('hex');
     const cursor = input.cursor ? this.open(input.cursor) : null;
     if (
       cursor &&
@@ -357,7 +374,15 @@ export class DiscoveryService {
         cursor.expiresAt <= Date.now())
     )
       throw invalid();
-    const [row] = await this.client().$queryRaw<{ result: QueryResult }[]>`
+    const [row] = input.live
+      ? await this.client().$queryRaw<{ result: QueryResult }[]>`
+      SELECT ibeseech.discovery_query_live(${owner.accountId}::uuid,${owner.id}::uuid,
+        ${owner.accessDigest}::text,${owner.environment}::text,
+        ${canonicalFilters(input.filters)}::jsonb,${input.selectedSlot}::integer,
+        ${input.detailId}::uuid,${input.pageSize}::integer,${cursor?.snapshotId ?? null}::uuid,
+        ${cursor?.key ?? null}::bigint,
+        ${cursor?.revision ?? null}::integer,${JSON.stringify(input.omit ?? [])}::jsonb) AS result`
+      : await this.client().$queryRaw<{ result: QueryResult }[]>`
       SELECT ibeseech.discovery_query(${owner.accountId}::uuid,${owner.id}::uuid,
         ${owner.accessDigest}::text,${owner.environment}::text,
         ${canonicalFilters(input.filters)}::jsonb,${input.selectedSlot}::integer,
@@ -365,10 +390,23 @@ export class DiscoveryService {
         ${cursor?.key ?? null}::bigint,
         ${cursor?.revision ?? null}::integer) AS result`;
     const result = row?.result;
+    if (input.live && result?.outcome === 'retryable')
+      throw new ApplicationError('SERVICE_UNAVAILABLE');
     if (result?.outcome === 'invalid') throw invalid();
     if (result?.outcome === 'conflict') throw new ApplicationError('CONFLICT');
-    if (result?.outcome === 'rate_limited')
-      throw new ApplicationError('RATE_LIMIT_EXCEEDED');
+    if (result?.outcome === 'rate_limited') {
+      const retry = result.retryAfterSeconds;
+      throw new ApplicationError(
+        'RATE_LIMIT_EXCEEDED',
+        input.live &&
+          typeof retry === 'number' &&
+          Number.isInteger(retry) &&
+          retry > 0 &&
+          retry <= 3600
+          ? { retryAfterSeconds: retry }
+          : undefined,
+      );
+    }
     if (
       result?.outcome !== 'ok' ||
       typeof result.revision !== 'number' ||

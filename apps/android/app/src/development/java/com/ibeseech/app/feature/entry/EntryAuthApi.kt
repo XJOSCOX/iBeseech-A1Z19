@@ -10,6 +10,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.EventListener
@@ -466,7 +467,22 @@ internal class HttpEntryAuthApi(
     override suspend fun discoveryQuery(
         access: String,
         query: DiscoveryQuery,
-    ): DiscoveryPage = decode(request("discovery/query", body = json.encodeToString(query), access = access))
+    ): DiscoveryPage {
+        val body =
+            if (query.live) {
+                val payload = json.parseToJsonElement(json.encodeToString(query)).jsonObject
+                JsonObject(
+                    buildMap {
+                        putAll(payload)
+                        put("live", JsonPrimitive(true))
+                        if (query.omit.isNotEmpty()) put("omit", kotlinx.serialization.json.JsonArray(query.omit.map(::JsonPrimitive)))
+                    },
+                ).toString()
+            } else {
+                json.encodeToString(query)
+            }
+        return decode(request("discovery/query", body = body, access = access))
+    }
 
     override suspend fun discoveryPhoto(
         access: String,

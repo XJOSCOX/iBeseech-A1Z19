@@ -10,6 +10,7 @@ export async function verifyPersistentLocation({
   addMembers,
   port,
   priorLocation,
+  skipApplications = false,
 }) {
   if (priorLocation) {
     assert.equal(
@@ -362,7 +363,7 @@ export async function verifyPersistentLocation({
   evidence.gates.precision =
     'fine state stayed temporary; downgrade preserved logged coarse and acceptance time';
 
-  if (priorLocation)
+  if (priorLocation && !skipApplications)
     await verifyApplications({
       folder,
       psql,

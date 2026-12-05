@@ -649,6 +649,9 @@ export class RealtimeGateway {
     const states = await this.store.scan(
       selected.map(({ peer, account }) => ({
         ...peer.actor,
+        discovery: [...peer.subscriptions.values()].some(
+          ({ scope }) => scope === 'sync',
+        ),
         after_revision:
           account &&
           !account.needsBoundary &&
@@ -684,8 +687,13 @@ export class RealtimeGateway {
       for (const sub of peer.subscriptions.values()) {
         const hint = state.hints.find((item) => item.scope === sub.scope);
         const mark = hint ? hint.epoch + ':' + hint.revision : undefined;
-        if (mark && mark !== sub.hint) this.resync(peer, sub);
-        if (state.overflow && !peer.overflow) this.resync(peer, sub);
+        if (
+          (mark && mark !== sub.hint) ||
+          (sub.scope === 'sync' &&
+            state.overflow &&
+            state.overflow !== peer.overflow)
+        )
+          this.resync(peer, sub);
         sub.hint = mark;
         const temporary = this.temporary.read(peer.actor.aid, sub.scope);
         if (temporary && temporary.id !== sub.temporary) {

@@ -302,8 +302,10 @@ internal class EntrySessions(
         foreground: Boolean,
     ): PresenceSettings = onboardingAccess(expectedSessionId) { access -> api.updatePresence(access, foreground) }
 
-    suspend fun discoveryCapabilities(expectedSessionId: String): DiscoveryCapabilities =
-        onboardingAccess(expectedSessionId) { access -> api.discoveryCapabilities(access) }
+    suspend fun discoveryCapabilities(
+        expectedSessionId: String,
+        observeOnly: Boolean = false,
+    ): DiscoveryCapabilities = discoveryRead(expectedSessionId, observeOnly, api::discoveryCapabilities)
 
     suspend fun discoveryCities(
         expectedSessionId: String,
@@ -323,7 +325,13 @@ internal class EntrySessions(
     suspend fun discoveryQuery(
         expectedSessionId: String,
         query: DiscoveryQuery,
-    ): DiscoveryPage = onboardingAccess(expectedSessionId) { access -> api.discoveryQuery(access, query) }
+    ): DiscoveryPage = discoveryRead(expectedSessionId, query.live) { access -> api.discoveryQuery(access, query) }
+
+    private suspend fun <T> discoveryRead(
+        expectedSessionId: String,
+        observeOnly: Boolean,
+        action: suspend (String) -> T,
+    ): T = onboardingAccess(expectedSessionId, renew = !observeOnly, action)
 
     suspend fun discoveryPhoto(
         expectedSessionId: String,
@@ -350,10 +358,20 @@ internal class EntrySessions(
 
     private suspend fun <T> onboardingAccess(
         expectedSessionId: String,
+        renew: Boolean = true,
         action: suspend (String) -> T,
     ): T =
         owned { owner ->
-            val credentials = current(expectedSessionId, owner)
+            val credentials =
+                if (renew) {
+                    current(expectedSessionId, owner)
+                } else {
+                    custody {
+                        checkedCredentials(expectedSessionId, owner).also {
+                            if (Instant.parse(it.accessExpiresAt) <= Instant.now()) throw AuthException(AuthFailure.Unavailable)
+                        }
+                    }
+                }
             owner.ensureActive()
             try {
                 action(credentials.accessToken).also { owner.ensureActive() }

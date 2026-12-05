@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -36,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,11 +61,19 @@ import com.ibeseech.app.core.designsystem.components.FoundationTextButton
 import com.ibeseech.app.core.designsystem.components.PrimaryButton
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import com.ibeseech.app.core.preferences.HeightDisplayUnit
+import com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager
+import com.ibeseech.app.feature.entry.realtime.RealtimeFeature
+import com.ibeseech.app.feature.entry.realtime.RealtimeFeatureWork
+import com.ibeseech.app.feature.entry.realtime.RealtimeScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -188,6 +198,8 @@ internal data class DiscoveryQuery(
     val selectedSlot: Int? = null,
     val detailId: String? = null,
     val cursor: String? = null,
+    @Transient val live: Boolean = false,
+    @Transient val omit: List<String> = emptyList(),
 )
 
 @Serializable
@@ -254,6 +266,14 @@ internal class DiscoveryFeedState(
     var loadedAt: Long? = null
     var lastVisibleCardId: String? = null
     var verificationReadAt: Long? = null
+    var authorityReadAt = Long.MIN_VALUE
+    val liveSignals = Channel<Long>(Channel.CONFLATED)
+    var hasRealtimeScope = false
+    var liveRetryAt = 0L
+    var refreshAtBoundary by mutableStateOf(false)
+    var exclusions = emptyList<String>()
+    val delivered = linkedSetOf<String>()
+    val canReseed get() = refreshAtBoundary && delivered.size < 64
 
     fun expireTraversal(force: Boolean = false) {
         val issuedAt = loadedAt ?: return
@@ -264,6 +284,9 @@ internal class DiscoveryFeedState(
         failure = null
         cardIndex = 0
         loadedAt = null
+        refreshAtBoundary = false
+        exclusions = emptyList()
+        delivered.clear()
         portraitPhotos.clear()
     }
 }
@@ -288,6 +311,7 @@ internal fun DiscoveryScreen(
     onBack: () -> Unit,
     location: LocationCoordinator? = null,
     onLocation: (() -> Unit)? = null,
+    realtime: RealtimeConnectionManager? = null,
 ) {
     val scope = rememberCoroutineScope()
     var capabilities by feed::capabilities
@@ -338,6 +362,22 @@ internal fun DiscoveryScreen(
         mutableStateOf(selectedProfile?.activityStatus.takeIf { fresh })
     }
     var currentProjection by remember(selectedProfile) { mutableStateOf(selectedProfile) }
+    val detailRead = remember(feed, sessionId) { Mutex() }
+    val liveFeature =
+        remember(feed, sessionId) {
+            object : RealtimeFeature {
+                override suspend fun reconcile(work: RealtimeFeatureWork): Boolean =
+                    work.sessionId == sessionId &&
+                        work.commitIfCurrent {
+                            feed.hasRealtimeScope = true
+                            feed.liveSignals.trySend(SystemClock.elapsedRealtime())
+                        }
+            }
+        }
+    DisposableEffect(realtime, liveFeature) {
+        val handle = realtime?.register(RealtimeScope.Sync, liveFeature)
+        onDispose { handle?.close() }
+    }
     LaunchedEffect(lifecycle, sessions, sessionId, selectedProfile, selectedSlot, identityOnly) {
         if (selectedId == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -347,11 +387,13 @@ internal fun DiscoveryScreen(
                 currentActivity = null
                 try {
                     val response =
-                        withContext(Dispatchers.IO) {
-                            sessions.discoveryQuery(
-                                sessionId,
-                                DiscoveryQuery(verificationFilter(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
-                            )
+                        detailRead.withLock {
+                            withContext(Dispatchers.IO) {
+                                sessions.discoveryQuery(
+                                    sessionId,
+                                    DiscoveryQuery(verificationFilter(), pageSize = 1, selectedSlot = selectedSlot, detailId = selectedId),
+                                )
+                            }
                         }
                     val refreshed = response.items.singleOrNull()?.takeIf { it.id == selectedId }
                     val previous = currentProjection
@@ -419,20 +461,30 @@ internal fun DiscoveryScreen(
         cursor: String? = null,
         refreshPolicy: Boolean = false,
         retryTransient: Boolean = false,
+        live: Boolean = false,
+        reseed: Boolean = false,
     ) {
         if (feed.loading || location?.waitingForDatingLocation == true) return
+        val exclusions =
+            when {
+                cursor != null -> feed.exclusions
+                reseed -> feed.delivered.toList()
+                else -> emptyList()
+            }
+        val observe = live || exclusions.isNotEmpty()
         feed.loading = true
-        failure = null
+        if (!live) failure = null
         val startedAt = SystemClock.elapsedRealtime()
-        if (cursor == null) {
+        if (cursor == null && !live && !reseed) {
             page = null
             feed.loadedAt = null
         }
-        if (refreshPolicy) capabilities = null
+        if (refreshPolicy && !live && !reseed) capabilities = null
 
         suspend fun loadPage() {
+            val existing = capabilities.takeUnless { refreshPolicy }
             val current =
-                capabilities ?: withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId) }.also {
+                existing ?: withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId, observeOnly = observe) }.also {
                     capabilities = it
                     feed.verificationReadAt = SystemClock.elapsedRealtime()
                 }
@@ -459,6 +511,8 @@ internal fun DiscoveryScreen(
                                 .coerceIn(1, current.policy.paging.maxSize),
                             selectedSlot,
                             cursor = cursor,
+                            live = observe,
+                            omit = exclusions,
                         ),
                     )
                 }
@@ -468,10 +522,20 @@ internal fun DiscoveryScreen(
                     feed.portraitPhotos.retainProfileMedia(it.id, it.media.mapTo(mutableSetOf()) { media -> media.id })
                     it.copy(activityObservedAt = observedAt)
                 }
-            page = result.copy(items = if (cursor == null) delivered else page.orEmpty() + delivered)
+            if (reseed && delivered.isEmpty()) {
+                feed.refreshAtBoundary = false
+                return
+            }
+            if (cursor == null && !reseed) feed.delivered.clear()
+            feed.exclusions = exclusions
+            delivered.forEach { if (feed.delivered.size < 64) feed.delivered.add(it.id) }
+            page = result.copy(items = if (cursor == null) delivered else (page.orEmpty() + delivered).distinctBy { it.id })
+            feed.authorityReadAt = startedAt
+            if (live) failure = null
             if (cursor == null) {
                 cardIndex = 0
                 feed.loadedAt = startedAt
+                feed.refreshAtBoundary = false
             }
         }
 
@@ -485,8 +549,14 @@ internal fun DiscoveryScreen(
                 loadPage()
             }
         } catch (error: AuthException) {
-            failure = error.reason
             if (error.reason == AuthFailure.Denied || error.reason == AuthFailure.SessionEnded) onSessionRejected()
+            if (live) {
+                if (error.reason == AuthFailure.RateLimited) {
+                    feed.liveRetryAt = SystemClock.elapsedRealtime() + (error.retryAfterSeconds ?: 60L).coerceAtMost(3_600L) * 1_000
+                }
+                return
+            }
+            failure = error.reason
             if (error.reason == AuthFailure.Conflict) {
                 capabilities = null
                 page = null
@@ -502,6 +572,107 @@ internal fun DiscoveryScreen(
             }
         } finally {
             feed.loading = false
+        }
+    }
+
+    suspend fun reconcileLive() {
+        if (feed.loading || openingDetail || location?.waitingForDatingLocation == true) return
+        val startedAt = SystemClock.elapsedRealtime()
+        val oldPage = page
+        if (oldPage == null || oldPage.items.isEmpty()) {
+            load(refreshPolicy = true, live = true)
+            return
+        }
+        feed.refreshAtBoundary = true
+        val focused = detail ?: if (!searchMode) oldPage.items.getOrNull(cardIndex) else null
+        val targets = if (focused != null) listOf(focused) else oldPage.items.take(20)
+        val activeFilters = filters.toMap() + verificationFilter()
+        val detailFilters = if (searchMode) activeFilters else activeFilters.filterKeys { it !in discoveryFeedExcludedFilterIds }
+        val originalSlot = selectedSlot
+        detailRead.withLock {
+            val updated = mutableMapOf<String, DiscoveryProfile?>()
+            try {
+                for (target in targets) {
+                    val result =
+                        withContext(Dispatchers.IO) {
+                            sessions.discoveryQuery(
+                                sessionId,
+                                DiscoveryQuery(detailFilters, 1, originalSlot, detailId = target.id, live = true),
+                            )
+                        }
+                    updated[target.id] = result.items.singleOrNull()?.takeIf { it.id == target.id }
+                }
+            } catch (error: AuthException) {
+                when (error.reason) {
+                    AuthFailure.Denied, AuthFailure.SessionEnded -> {
+                        onSessionRejected()
+                        return
+                    }
+
+                    AuthFailure.RateLimited -> {
+                        feed.liveRetryAt = SystemClock.elapsedRealtime() + (error.retryAfterSeconds ?: 60L).coerceAtMost(3_600L) * 1_000
+                    }
+
+                    AuthFailure.Conflict -> {
+                        // Whole-query authorization/policy loss is canonical. A
+                        // transport failure or exhausted quota leaves usable state.
+                        targets.forEach { updated[it.id] = null }
+                    }
+
+                    else -> {
+                        Unit
+                    }
+                }
+            }
+            if (!kotlinx.coroutines.currentCoroutineContext().isActive ||
+                page !== oldPage || filters.toMap() + verificationFilter() != activeFilters
+            ) {
+                return
+            }
+            val browsingId = if (searchMode) null else oldPage.items.getOrNull(cardIndex)?.id
+            for ((id, result) in updated) {
+                if (result == null) {
+                    feed.portraitPhotos.invalidateProfile(id, originalSlot)
+                } else {
+                    feed.portraitPhotos.retainProfileMedia(id, result.media.mapTo(mutableSetOf()) { it.id })
+                }
+            }
+            val remaining =
+                oldPage.items.mapNotNull { prior ->
+                    if (prior.id in updated) updated[prior.id]?.copy(activityObservedAt = startedAt) else prior
+                }
+            page = oldPage.copy(items = remaining)
+            if (browsingId != null) {
+                val index = remaining.indexOfFirst { it.id == browsingId }
+                cardIndex = if (index >= 0) index else cardIndex.coerceAtMost(remaining.lastIndex.coerceAtLeast(0))
+            }
+            val detailId = detail?.id
+            if (detailId != null && detailId in updated) detail = updated[detailId]?.copy(activityObservedAt = startedAt)
+            feed.authorityReadAt = startedAt
+        }
+        if (page?.items?.isEmpty() == true) load(refreshPolicy = true, live = true)
+    }
+
+    LaunchedEffect(lifecycle, sessionId, feed, realtime) {
+        if (realtime == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (feed.hasRealtimeScope) feed.liveSignals.trySend(SystemClock.elapsedRealtime())
+            for (signal in feed.liveSignals) {
+                delay(250)
+                var latest = signal
+                while (true) latest = feed.liveSignals.tryReceive().getOrNull() ?: break
+                snapshotFlow { !feed.loading && !openingDetail && !savingPreferences && !filterOpen }.first { it }
+                if (latest <= feed.authorityReadAt) continue
+                val retry = feed.liveRetryAt - SystemClock.elapsedRealtime()
+                if (retry > 0) delay(retry)
+                val previous = feed.liveRetryAt
+                reconcileLive()
+                if (feed.liveRetryAt > previous) {
+                    delay((feed.liveRetryAt - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+                    snapshotFlow { !feed.loading && !openingDetail && !savingPreferences && !filterOpen }.first { it }
+                    reconcileLive()
+                }
+            }
         }
     }
 
@@ -536,7 +707,13 @@ internal fun DiscoveryScreen(
     suspend fun advance() {
         val current = page ?: return
         if (busy) return
-        if (cardIndex + 1 >= current.items.size) current.nextCursor?.let { load(it) }
+        if (cardIndex + 1 >= current.items.size) {
+            if (feed.canReseed) {
+                load(refreshPolicy = true, live = true, reseed = true)
+                return
+            }
+            current.nextCursor?.let { load(it) }
+        }
         if (cardIndex + 1 < (page?.items?.size ?: 0)) {
             cardIndex++
         }
@@ -884,7 +1061,7 @@ internal fun DiscoveryScreen(
                     selectedSlot,
                     feed.portraitPhotos,
                     next = page?.items?.getOrNull(cardIndex + 1)?.copy(activityStatus = null),
-                    canAdvance = page?.let { cardIndex + 1 < it.items.size || it.nextCursor != null } == true,
+                    canAdvance = page?.let { cardIndex + 1 < it.items.size || it.nextCursor != null || feed.canReseed } == true,
                     reactionsEnabled = !busy && !settingsOpen,
                     onReaction = ::advance,
                     onLike = { if (!filterOpen) likeBurst = Any() },
@@ -912,12 +1089,18 @@ internal fun DiscoveryScreen(
                     }
                 }
             }
-            if (page?.nextCursor !=
-                null
-            ) {
+            if (page?.nextCursor != null || feed.canReseed) {
                 FoundationTextButton(
                     stringResource(R.string.discovery_more),
-                    { feedScope.launch { load(page?.nextCursor) } },
+                    {
+                        feedScope.launch {
+                            if (feed.canReseed) {
+                                load(refreshPolicy = true, live = true, reseed = true)
+                            } else {
+                                page?.nextCursor?.let { load(it) }
+                            }
+                        }
+                    },
                     enabled = !busy,
                 )
             }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import process from 'node:process';
 import { once } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -23,6 +24,7 @@ export async function verifyApplications({
   owner,
   port,
   expectedSavedLocation = false,
+  liveDiscovery = false,
 }) {
   const password = randomBytes(24).toString('hex');
   psql(`ALTER ROLE ibeseech_runtime LOGIN PASSWORD '${password}';`);
@@ -150,15 +152,61 @@ export async function verifyApplications({
           }),
         );
         assert.equal(JSON.parse((await subscribed)[0]).type, 'subscribed');
+        const subject =
+          "(SELECT account_id FROM ibeseech.provider_identities WHERE subject='audit-2')";
+        const viewer =
+          "(SELECT account_id FROM ibeseech.provider_identities WHERE subject='audit-1')";
+        if (liveDiscovery) {
+          const registered = () =>
+            owner(
+              `SELECT count(*) FROM ibeseech.rt_connection WHERE session_id='${sid}' AND generation=discovery_generation;`,
+            );
+          for (let attempt = 0; attempt < 20 && registered() !== '1'; attempt++)
+            await delay(100);
+          assert.equal(registered(), '1');
+        }
         const observed = once(socket, 'message', {
-          signal: AbortSignal.timeout(4_000),
+          signal: AbortSignal.timeout(5_000),
         });
-        const start = performance.now();
+        const started = performance.now();
         owner(
-          `SELECT ibeseech.rt_mark_dirty('local',(SELECT account_id FROM ibeseech.account_sessions WHERE id='${sid}'),'sync');`,
+          liveDiscovery
+            ? `INSERT INTO ibeseech.discovery_blocks(blocker_id,blocked_id) VALUES (${viewer},${subject});`
+            : `SELECT ibeseech.rt_mark_dirty('local',(SELECT account_id FROM ibeseech.account_sessions WHERE id='${sid}'),'sync');`,
         );
-        assert.equal(JSON.parse((await observed)[0]).type, 'resync.required');
-        proof[variant].syntheticSignalRoundTripMs = performance.now() - start;
+        const committed = performance.now();
+        const raw = (await observed)[0];
+        const signal = JSON.parse(raw);
+        assert.equal(signal.type, 'resync.required');
+        if (liveDiscovery) {
+          assert.deepEqual(Object.keys(signal).sort(), [
+            'epoch',
+            'kind',
+            'stream',
+            'type',
+            'v',
+          ]);
+          const received = performance.now();
+          const result = await inject('POST', '/auth/discovery/query', {
+            pageSize: 1,
+            filters: {},
+            detailId: owner(`SELECT ${subject};`),
+            live: true,
+          });
+          assert.equal(result.statusCode, 200);
+          assert.deepEqual(result.json().items, []);
+          proof[variant].liveDiscovery = {
+            postCommitToWebSocketMs: received - committed,
+            mutationCallToWebSocketMs: received - started,
+            postCommitThroughRestMs: performance.now() - committed,
+            signalBytes: raw.length,
+            authorizedRevalidationRequests: 1,
+          };
+          owner('DELETE FROM ibeseech.discovery_blocks;');
+        } else {
+          proof[variant].syntheticSignalRoundTripMs =
+            performance.now() - started;
+        }
         const closed = once(socket, 'close', {
           signal: AbortSignal.timeout(4_000),
         });

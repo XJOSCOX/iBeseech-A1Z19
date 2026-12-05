@@ -27,12 +27,17 @@ const retention = [
   '--clean-retention',
   '--verify-retention',
 ].includes(process.argv[3]);
-const rtLocation = ['--rt-location-upgrade', '--rt-location-clean'].includes(
+const rtLive = ['--rt-live-upgrade', '--rt-live-clean'].includes(
   process.argv[3],
 );
-const rtUpgrade = ['--rt-upgrade', '--rt-location-upgrade'].includes(
-  process.argv[3],
-);
+const rtLocation =
+  rtLive ||
+  ['--rt-location-upgrade', '--rt-location-clean'].includes(process.argv[3]);
+const rtUpgrade = [
+  '--rt-upgrade',
+  '--rt-location-upgrade',
+  '--rt-live-upgrade',
+].includes(process.argv[3]);
 const rtFoundation =
   rtLocation || ['--rt-upgrade', '--rt-clean'].includes(process.argv[3]);
 const rtDiscovery = rtFoundation || process.argv[3] === '--rt-discovery';
@@ -320,6 +325,23 @@ try {
       );
     }
   }
+  if (rtLive) {
+    const path =
+      'database/migrations/20261205000300_live_discovery/migration.sql';
+    const bytes = Buffer.from(
+      readFileSync(path, 'utf8').replaceAll('\r\n', '\n'),
+    );
+    assert.equal(
+      commands.at(-1).sha256,
+      '5b9bfa8b67098299469a294dee8a1584d171e956d84c60a4f5e18e6509e763b7',
+    );
+    commands.push({
+      path,
+      bytes,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+    if (rtUpgrade) owner(bytes.toString());
+  }
   if (!rtUpgrade)
     owner(commands.map(({ bytes }) => bytes.toString()).join('\n'));
   const schema = JSON.parse(local(pg));
@@ -420,7 +442,21 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (rtLocation) {
+    if (rtLive) {
+      const { verifyLiveDiscovery } = await import('../RT_4/database.mjs');
+      const port = docker(['port', container, '5432/tcp']).match(
+        /^127[.]0[.]0[.]1:([0-9]+)$/,
+      )?.[1];
+      assert(port);
+      await verifyLiveDiscovery({
+        folder,
+        psql,
+        owner,
+        addMembers,
+        port,
+        priorLocation,
+      });
+    } else if (rtLocation) {
       const { verifyPersistentLocation } =
         await import('../RT_LOC/database.mjs');
       const port = docker(['port', container, '5432/tcp']).match(
