@@ -612,4 +612,6 @@ The D092 RT3-01–RT3-04 corrections are ready for independent source review at 
 
 D350 accepts RT3-01–RT3-04 and closes RT.3 under D106. Zero tasks are active at the closure checkpoint. D350 separately authorizes RT-LOC under D348. [Closure](Tasks/Completed/RT.3.md)
 
-RT-LOC is awaiting D092 source review under D350. The Build 18 coordinated local candidate retains coarse accepted Current in protected logged storage and preserves temporary proof deadlines. Migration 61 and the updated Android client retain Discovery and Search availability across inactivity. [Evidence](audits/RT_LOC/REPORT.md) · [Task](Tasks/In%20Progress/RT-LOC.md)
+RT-LOC is awaiting D092 source review under D350. The Build 18 coordinated local candidate retains coarse accepted Current in protected logged storage and preserves temporary proof deadlines. Migration 61 and the updated Android client retain Discovery and Search availability across inactivity. [Evidence](audits/RT_LOC/REPORT.md) · [Task](Tasks/Completed/RT-LOC.md)
+
+D351 accepts and closes RT-LOC under D106. Zero tasks are active at the closure checkpoint. RT.4 is separately authorized after closure. [Closure](Tasks/Completed/RT-LOC.md)
