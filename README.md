@@ -1,6 +1,6 @@
 # iBeseech
 
-D345 establishes RT Real-Time Communication Foundation after R2 and before R3 and P8.3. [RT.1](docs/Tasks/In%20Progress/RT.1.md) awaits D092 independent architecture review and owner acceptance. RT.2–RT.5 are planned and separately gated.
+D345 establishes RT Real-Time Communication Foundation after R2 and before R3 and P8.3. [RT.1](docs/Tasks/Completed/RT.1.md) is accepted and closed under D346. RT.2–RT.5 are planned and separately gated.
 
 D336 closes R1 Backend Audit and Stabilization for Development. Exact Build 17 with all 59 applied migrations is the accepted backend baseline. D338 closes the R2.1 audit and authorizes only R2.3-A after the D106 checkpoint. D339 closes R2.3-A and authorizes R2.3-B after the D106 checkpoint. D340 closes R2.3-B and authorizes R2.3-C after the D106 checkpoint. D341 closes R2.3-C and authorizes R2.3-D after D106. D343 closes R2.3-D and authorizes R2.4 after D106. D344 closes R2.4 and R2 for Development after final targeted D092 review and nine owner-reported physical passes. [R2 closure](docs/Tasks/Completed/P8.2-R2.4.md#d344-final-d092-acceptance-and-d106-closure) R3 and P8.3 await separate owner authorization. [R2.1 audit](docs/audits/P8_2_R2_1/REPORT.md) · [R1 closure](docs/Tasks/Completed/P8.2-R1.4.md#d336-final-d092-acceptance-and-r1-closure)
 

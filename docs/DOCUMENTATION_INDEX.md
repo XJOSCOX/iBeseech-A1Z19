@@ -1,6 +1,6 @@
 # Documentation Index
 
-[D345 RT.1 architecture](RT_1_ARCHITECTURE.md), [protocol and threat model](RT_1_PROTOCOL.md), [capacity and release plan](RT_1_CAPACITY_AND_RELEASE.md) and [Discovery investigation](audits/RT_1/DISCOVERY.md) await D092 and owner acceptance. [Active task](Tasks/In%20Progress/RT.1.md).
+[D345 RT.1 architecture](RT_1_ARCHITECTURE.md), [protocol and threat model](RT_1_PROTOCOL.md), [capacity and release plan](RT_1_CAPACITY_AND_RELEASE.md) and [Discovery investigation](audits/RT_1/DISCOVERY.md) were accepted under D346. [Active task](Tasks/Completed/RT.1.md).
 
 P0.9 covered 88 Markdown documents after consolidation. This index covers **148 Markdown documents**, including eleven P1 additions, 23 initial P2 additions, ten P2.19 additions and the final P2 approval record. Authority applies to individual claims. A proposal in a detailed specification stays proposed, and current approvals supersede earlier contradictory statements. Implementation and activation statuses remain separate. [Authority policy](DOCUMENTATION_AUTHORITY_POLICY.md).
 
