@@ -2,7 +2,7 @@
 
 Status: **In Progress for independent source review** under D351. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
 
-[Implementation and validation](../../audits/RT_4/REPORT.md) · [RT.1 architecture](../../RT_1_ARCHITECTURE.md) · [Release gates](../../RT_1_CAPACITY_AND_RELEASE.md#release-sequence-and-acceptance)
+[Original implementation evidence](../../audits/RT_4/REPORT.md) · [D092 corrections and evidence](../../audits/RT_4/REVIEW_FOLLOWUP.md) · [RT.1 architecture](../../RT_1_ARCHITECTURE.md) · [Release gates](../../RT_1_CAPACITY_AND_RELEASE.md#release-sequence-and-acceptance)
 
 The local Build 18 candidate connects committed eligible changes to generic Discovery scope invalidation. Android rechecks authoritative REST results on the existing connection without requesting location or resetting eligible traversal.
 
