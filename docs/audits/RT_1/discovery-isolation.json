@@ -1,0 +1,65 @@
+{
+  "scope": "Two isolated synthetic members. Results are ordered A to B, B to A.",
+  "results": {
+    "expired_with_narrow_filter": [
+      {
+        "outcome": "unavailable",
+        "profiles": null
+      },
+      {
+        "outcome": "unavailable",
+        "profiles": null
+      }
+    ],
+    "expired_after_clearing_filter": [
+      {
+        "outcome": "unavailable",
+        "profiles": null
+      },
+      {
+        "outcome": "unavailable",
+        "profiles": null
+      }
+    ],
+    "refreshed_with_narrow_filter": [
+      {
+        "outcome": "ok",
+        "profiles": 0
+      },
+      {
+        "outcome": "ok",
+        "profiles": 0
+      }
+    ],
+    "valid_after_clearing_filter": [
+      {
+        "outcome": "ok",
+        "profiles": 1
+      },
+      {
+        "outcome": "ok",
+        "profiles": 1
+      }
+    ],
+    "valid_but_far": [
+      {
+        "outcome": "ok",
+        "profiles": 0
+      },
+      {
+        "outcome": "ok",
+        "profiles": 0
+      }
+    ],
+    "valid_and_near_again": [
+      {
+        "outcome": "ok",
+        "profiles": 1
+      },
+      {
+        "outcome": "ok",
+        "profiles": 1
+      }
+    ]
+  }
+}

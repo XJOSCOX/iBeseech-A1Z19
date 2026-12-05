@@ -27,12 +27,21 @@ const retention = [
   '--clean-retention',
   '--verify-retention',
 ].includes(process.argv[3]);
-const baselineCount = architecture ? 58 : retention ? 57 : 56;
-const baselineSha = architecture
-  ? '96af90b3c2cd1ae60baea6a11730ac271675b0f6'
-  : retention
-    ? '75960753ea0024813f825b266a58a1abb8c7793e'
-    : '7f5c94f70c6d559332747775fe3d2bfadf4fdb0e';
+const rtDiscovery = process.argv[3] === '--rt-discovery';
+const baselineCount = rtDiscovery
+  ? 59
+  : architecture
+    ? 58
+    : retention
+      ? 57
+      : 56;
+const baselineSha = rtDiscovery
+  ? '7c85330423a29f6213ffb4c05f755a1eda1cb1e9'
+  : architecture
+    ? '96af90b3c2cd1ae60baea6a11730ac271675b0f6'
+    : retention
+      ? '75960753ea0024813f825b266a58a1abb8c7793e'
+      : '7f5c94f70c6d559332747775fe3d2bfadf4fdb0e';
 const migrations = readdirSync('database/migrations')
   .filter((name) => /^\d{14}_/.test(name))
   .sort()
@@ -331,7 +340,11 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (integratedRehearsal || runtimeArchitecture) {
+    if (rtDiscovery) {
+      const { verifyDiscoveryIsolation } =
+        await import('../RT_1/discovery-isolation.mjs');
+      verifyDiscoveryIsolation({ folder, psql, owner, addMembers });
+    } else if (integratedRehearsal || runtimeArchitecture) {
       const port = docker(['port', container, '5432/tcp']).match(
         /^127[.]0[.]0[.]1:([0-9]+)$/,
       )?.[1];
