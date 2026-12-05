@@ -1,0 +1,145 @@
+{
+  "candidate": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+  "deployed": "1f984298b232f8bc892170fc8a02ea49e1ac0b3c",
+  "backup": {
+    "sha": "b3bd54f6d2ecfcb07f7bcb2c8ba6fcf0be553aaadc9b8d6a4bcb6a0753c6e91b",
+    "bytes": 13282022,
+    "archiveEntries": 1024,
+    "encryptedRoundTrip": true,
+    "restored": true
+  },
+  "snapshotAt": "2026-12-04T23:52:05.790Z",
+  "pending": [
+    "20261204000300_discovery_delivery_performance",
+    "20261204000400_discovery_operational_retention",
+    "20261204000500_credential_attempt_budgets"
+  ],
+  "bindingRootMatches": true,
+  "originsBefore": 2,
+  "heartbeatDriftSinceSnapshot": true,
+  "snapshotStillCurrent": true,
+  "role": "ibeseech_migrator",
+  "ledgerBefore": 56,
+  "prismaBefore": {
+    "exit": 1,
+    "processError": null,
+    "codes": [],
+    "pending": true,
+    "current": false,
+    "complete": false,
+    "mentioned": [
+      "20261204000300_discovery_delivery_performance",
+      "20261204000400_discovery_operational_retention",
+      "20261204000500_credential_attempt_budgets"
+    ],
+    "applied": [],
+    "scoped": true
+  },
+  "deployStartedAt": "2026-12-04T23:56:42.236Z",
+  "deploy": {
+    "exit": 0,
+    "processError": null,
+    "codes": [],
+    "pending": false,
+    "current": false,
+    "complete": true,
+    "mentioned": [
+      "20261204000300_discovery_delivery_performance",
+      "20261204000400_discovery_operational_retention",
+      "20261204000500_credential_attempt_budgets"
+    ],
+    "applied": [
+      "20261204000300_discovery_delivery_performance",
+      "20261204000400_discovery_operational_retention",
+      "20261204000500_credential_attempt_budgets"
+    ],
+    "scoped": true
+  },
+  "ledgerAfter": 59,
+  "latestLedger": [
+    {
+      "migration_name": "20261204000300_discovery_delivery_performance",
+      "checksum": "3edb04a06cc2d5b10987987da9750065272057755d195becd8a8d94cff29b14a",
+      "finished": true,
+      "rolled_back": false,
+      "applied_steps_count": 1,
+      "finished_at": "2026-12-04T23:56:45.741Z"
+    },
+    {
+      "migration_name": "20261204000400_discovery_operational_retention",
+      "checksum": "6ab32f1299416b96de1f3083ad46b7aed3da950ae3dfacf46ae21f82df0a749d",
+      "finished": true,
+      "rolled_back": false,
+      "applied_steps_count": 1,
+      "finished_at": "2026-12-04T23:56:46.229Z"
+    },
+    {
+      "migration_name": "20261204000500_credential_attempt_budgets",
+      "checksum": "39c2ec0abc695c5aca0760c55fa8b315f9e84ecae0e8aa8174ed6be00f68a9eb",
+      "finished": true,
+      "rolled_back": false,
+      "applied_steps_count": 1,
+      "finished_at": "2026-12-04T23:56:46.702Z"
+    }
+  ],
+  "preservedFingerprints": 43,
+  "changedFingerprints": [],
+  "presenceRowsPreserved": true,
+  "policiesPreserved": true,
+  "privateLocationsPreserved": true,
+  "state": {
+    "accounts": 7,
+    "onboarded": 6,
+    "profiles": 7,
+    "member_sessions": 32,
+    "media": 23,
+    "markets": ["US"],
+    "capacity": 20
+  },
+  "free": {
+    "automaticMinutes": "1",
+    "manualMinutes": "1",
+    "shared": "true"
+  },
+  "security": {
+    "rootDirect": false,
+    "staffClaim": false,
+    "memberClaim": true,
+    "attemptDirect": false,
+    "staffRetention": false,
+    "memberRetention": true,
+    "staffStaffCommand": true,
+    "memberStaffCommand": false,
+    "credentialForcedRls": true,
+    "credentialOwnerAndPath": true,
+    "publicProtectedFunctions": 0
+  },
+  "prismaAfter": {
+    "exit": 0,
+    "processError": null,
+    "codes": [],
+    "pending": false,
+    "current": true,
+    "complete": false,
+    "mentioned": [],
+    "applied": [],
+    "scoped": true
+  },
+  "originsAfter": 2,
+  "fullLiveLocationResponseChanged": true,
+  "privateLocationComparison": "Saved Home, Home deferral, Dating mode and remote selection, and radius matched the isolated restored snapshot. Computed live freshness was excluded from this saved projection.",
+  "finalSnapshotChanges": ["member_presence"],
+  "verifiedAt": "2026-12-04T23:59:14.853Z",
+  "result": "verified",
+  "isolatedBuild16Compatibility": {
+    "builds": {
+      "baseline": "1f984298b232f8bc892170fc8a02ea49e1ac0b3c",
+      "candidate": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9"
+    },
+    "oldRuntimeWorksOnUpgrade": true,
+    "oldRuntimeWorksOnRollback": true,
+    "protectedResponsesPreserved": true,
+    "discoveryReturned": 10,
+    "searchReturned": 10
+  }
+}
