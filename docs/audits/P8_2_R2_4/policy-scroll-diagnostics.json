@@ -1,0 +1,26 @@
+{
+  "device": "existing compact API 30 emulator",
+  "probe": "Six matched bundled Terms scrolls, no menu workload preceding the scroll, gfxinfo categorization",
+  "frames": {
+    "baseline": {
+      "Total frames rendered": 311,
+      "Janky frames": 72,
+      "Number Missed Vsync": 0,
+      "Number High input latency": 71,
+      "Number Slow UI thread": 0,
+      "Number Slow bitmap uploads": 0,
+      "Number Slow issue draw commands": 1,
+      "Number Frame deadline missed": 1
+    },
+    "candidate": {
+      "Total frames rendered": 330,
+      "Janky frames": 67,
+      "Number Missed Vsync": 0,
+      "Number High input latency": 66,
+      "Number Slow UI thread": 0,
+      "Number Slow bitmap uploads": 0,
+      "Number Slow issue draw commands": 1,
+      "Number Frame deadline missed": 1
+    }
+  }
+}

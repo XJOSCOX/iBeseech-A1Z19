@@ -1,0 +1,257 @@
+{
+  "device": {
+    "avd": "ibeseech_r23a_30",
+    "sdk": "30",
+    "size": "Physical size: 720x1280",
+    "density": "Physical density: 320",
+    "variant": "developmentDebug",
+    "network": "airplane mode, Welcome and bundled text only"
+  },
+  "cold": [
+    {
+      "state": "COLD",
+      "totalMs": 896,
+      "waitMs": 898
+    },
+    {
+      "state": "COLD",
+      "totalMs": 865,
+      "waitMs": 866
+    },
+    {
+      "state": "COLD",
+      "totalMs": 837,
+      "waitMs": 838
+    },
+    {
+      "state": "COLD",
+      "totalMs": 838,
+      "waitMs": 839
+    },
+    {
+      "state": "COLD",
+      "totalMs": 847,
+      "waitMs": 848
+    },
+    {
+      "state": "COLD",
+      "totalMs": 805,
+      "waitMs": 807
+    }
+  ],
+  "warmHomeResume": [
+    {
+      "state": "HOT",
+      "totalMs": 64,
+      "waitMs": 66,
+      "sameProcess": true
+    },
+    {
+      "state": "HOT",
+      "totalMs": 46,
+      "waitMs": 49,
+      "sameProcess": true
+    },
+    {
+      "state": "HOT",
+      "totalMs": 52,
+      "waitMs": 53,
+      "sameProcess": true
+    },
+    {
+      "state": "HOT",
+      "totalMs": 60,
+      "waitMs": 64,
+      "sameProcess": true
+    },
+    {
+      "state": "HOT",
+      "totalMs": 57,
+      "waitMs": 58,
+      "sameProcess": true
+    },
+    {
+      "state": "HOT",
+      "totalMs": 64,
+      "waitMs": 65,
+      "sameProcess": true
+    }
+  ],
+  "coldMedianTotalMs": 842.5,
+  "resumeMedianTotalMs": 58.5,
+  "resumeMedianWaitMs": 61.0,
+  "languageSheet": [
+    {
+      "observedWithinMsIncludingHierarchyDump": 2570.6,
+      "visibleLanguageLabels": 7
+    },
+    {
+      "observedWithinMsIncludingHierarchyDump": 2389.6,
+      "visibleLanguageLabels": 7
+    },
+    {
+      "observedWithinMsIncludingHierarchyDump": 2555.7,
+      "visibleLanguageLabels": 7
+    },
+    {
+      "observedWithinMsIncludingHierarchyDump": 2524.0,
+      "visibleLanguageLabels": 7
+    }
+  ],
+  "languageSheetFrames": {
+    "summary": {
+      "Total frames rendered": 99,
+      "Janky frames": 12
+    },
+    "recordedFrameMs": [
+      28.95,
+      136.32,
+      21.35,
+      12.45,
+      19.01,
+      6.29,
+      19.12,
+      12.87,
+      58.24,
+      15.32
+    ]
+  },
+  "policyTitlePresent": true,
+  "policyScrollFrames": {
+    "summary": {
+      "Total frames rendered": 276,
+      "Janky frames": 0
+    },
+    "recordedFrameMs": [
+      5.01,
+      4.86,
+      5.33,
+      5.2,
+      6.03,
+      5.96,
+      5.04,
+      5.35,
+      5.92,
+      6.0,
+      5.67,
+      5.75,
+      6.05,
+      5.47,
+      5.68,
+      7.36,
+      6.46,
+      5.92,
+      5.18,
+      4.94,
+      3.76,
+      4.44,
+      6.93,
+      6.81,
+      5.49,
+      6.89,
+      6.48,
+      6.09,
+      7.04,
+      5.99,
+      7.03,
+      7.12,
+      6.81,
+      5.51,
+      5.17,
+      7.03,
+      6.49,
+      5.53,
+      5.67,
+      6.46,
+      4.46,
+      4.67,
+      4.62,
+      7.02,
+      5.45,
+      6.59,
+      4.83,
+      6.09,
+      5.13,
+      4.73,
+      5.73,
+      4.91,
+      4.86,
+      4.14,
+      5.87,
+      4.72,
+      5.97,
+      4.77,
+      5.22,
+      6.49,
+      5.26,
+      5.94,
+      5.01,
+      6.15,
+      5.9,
+      6.05,
+      5.54,
+      5.62,
+      4.81,
+      6.21,
+      5.15,
+      5.38,
+      6.26,
+      6.34,
+      5.6,
+      7.68,
+      6.82,
+      7.58,
+      7.02,
+      5.64,
+      7.34,
+      6.74,
+      7.08,
+      7.25,
+      7.1,
+      7.12,
+      7.14,
+      6.1,
+      6.84,
+      8.31,
+      6.88,
+      7.61,
+      6.03,
+      6.42,
+      7.31,
+      6.52,
+      6.96,
+      6.84,
+      6.59,
+      6.51,
+      6.13,
+      5.88,
+      5.87,
+      6.13,
+      7.12,
+      5.77,
+      8.19,
+      6.97,
+      5.7,
+      6.27,
+      7.49,
+      6.23,
+      4.83,
+      6.22,
+      7.08,
+      4.87,
+      5.98,
+      5.48,
+      4.82
+    ]
+  },
+  "welcomeMemoryBefore": {
+    "totalPssKiB": 83732,
+    "totalRssKiB": 193400
+  },
+  "welcomeMemoryAfter": {
+    "totalPssKiB": 93996,
+    "totalRssKiB": 206600
+  },
+  "cpuSnapshot": null,
+  "darkWelcomeObserved": true
+}

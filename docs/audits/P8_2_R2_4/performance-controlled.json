@@ -1,0 +1,48 @@
+{
+  "baselineRevision": "18728dc9c7e3b59ba956469ca60a63fa6e25d353",
+  "candidateRevision": "86fec691c38310a32da86ef6445a0cba02066fa2",
+  "pendingBlockedReadMillis": 250,
+  "discardedWarmupSamples": 1,
+  "idleForegroundMs": 6250,
+  "idleStoppedMs": 2100,
+  "paired": {
+    "baseline": {
+      "localClearMicros": [
+        261492,
+        262594,
+        262168,
+        262535,
+        262063,
+        262037,
+        261568
+      ],
+      "medianLocalClearMicros": 262063,
+      "idleLocations": {
+        "foregroundReads": 6,
+        "foregroundThreadCpuNs": 0,
+        "backgroundReads": 0,
+        "acquisitions": 0,
+        "locationRequests": 1
+      }
+    },
+    "candidate": {
+      "localClearMicros": [
+        247,
+        598,
+        249,
+        280,
+        184,
+        293,
+        279
+      ],
+      "medianLocalClearMicros": 279,
+      "idleLocations": {
+        "foregroundReads": 0,
+        "foregroundThreadCpuNs": 0,
+        "backgroundReads": 0,
+        "acquisitions": 0,
+        "locationRequests": 1
+      }
+    }
+  }
+}

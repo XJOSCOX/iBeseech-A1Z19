@@ -72,3 +72,7 @@ R11-008 and the residual risk gates remain open. Keep provider-managed backup re
 ## R2.1 Android audit observations
 
 D337 audits Android lifecycle, member access, privacy, localization and performance. R21-001 through R21-012 are evidence and proposals for R2.2 review, including confirmed credential-custody delay under canceled media I/O, malformed translated resources and shared permission test state. Physical Build 17 sign-in, OEM recovery, hosted session scope, and P25/P28 requirements retain separate gates. No backend defect or Production readiness conclusion was established. [Android findings](audits/P8_2_R2_1/findings.json)
+
+## R2.4 integrated Android review
+
+D343 records final local implementation acceptance of R2.3-D and authorizes integrated Android validation. Integrated evidence covers corrected session custody, media ownership, scheduling, D342 cache scope, permissions and localization on the accepted Android candidate. No unresolved Critical or High finding was identified in the exercised Development scope. Physical Build 17 sign-in, OEM permissions and one-time behavior, media-provider lifecycle, TalkBack and qualified linguistic review remain open. RISK-025, provider backup retention and legacy precise-proof retirement, P15 rights and retention, P25 representative performance and P28 signed/Play/Production requirements retain their existing gates. Formal R2 closure requires independent review and owner physical evidence. [Integrated report](audits/P8_2_R2_4/REPORT.md) · [Device checklist](audits/P8_2_R2_4/DEVICE_CHECKLIST.md)

@@ -1,6 +1,12 @@
 {
   "audit": "R2.1",
   "status": "Accepted under targeted R2.2 review at d41b9efa0586a9d40693fee7e0f774a10a0000ff. R2.3-A only is authorized under D338.",
+  "r24Integration": {
+    "candidate": "86fec691c38310a32da86ef6445a0cba02066fa2",
+    "status": "Integrated local validation submitted. Independent review and physical owner acceptance remain pending.",
+    "report": "../P8_2_R2_4/REPORT.md",
+    "disposition": "../P8_2_R2_4/FINDINGS.md"
+  },
   "findings": [
     {
       "id": "R21-001",

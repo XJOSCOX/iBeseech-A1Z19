@@ -1,0 +1,38 @@
+{
+  "strictUtf8XmlFiles": 164,
+  "languages": {
+    "en": {
+      "translatableDefinitions": 552,
+      "formatArgumentDifferences": []
+    },
+    "fr": {
+      "translatableDefinitions": 552,
+      "formatArgumentDifferences": []
+    },
+    "ht": {
+      "translatableDefinitions": 552,
+      "formatArgumentDifferences": []
+    },
+    "es": {
+      "translatableDefinitions": 552,
+      "formatArgumentDifferences": []
+    },
+    "pt": {
+      "translatableDefinitions": 552,
+      "formatArgumentDifferences": []
+    },
+    "de": {
+      "translatableDefinitions": 552,
+      "formatArgumentDifferences": []
+    },
+    "it": {
+      "translatableDefinitions": 552,
+      "formatArgumentDifferences": []
+    },
+    "nl": {
+      "translatableDefinitions": 552,
+      "formatArgumentDifferences": []
+    }
+  },
+  "pluralComparison": "Per quantity, with the default other branch for locale-only quantities"
+}

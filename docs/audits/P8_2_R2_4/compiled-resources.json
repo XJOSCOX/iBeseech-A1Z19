@@ -1,0 +1,21 @@
+{
+  "apk": "developmentDebug",
+  "command": "aapt2 dump resources",
+  "dumpLines": 24176,
+  "replacementGlyphs": 0,
+  "mojibakeMatches": 0,
+  "exactCompiledValuesByLanguage": {
+    "en": 59,
+    "de": 59,
+    "es": 62,
+    "fr": 62,
+    "ht": 59,
+    "it": 62,
+    "nl": 59,
+    "pt": 62
+  },
+  "pseudolocales": [
+    "en-XA",
+    "ar-XB"
+  ]
+}

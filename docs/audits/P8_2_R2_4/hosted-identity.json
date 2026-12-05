@@ -1,0 +1,23 @@
+{
+  "initialAttempt": "Both origins timed out with 12 second limit",
+  "retry": [
+    {
+      "origin": "https://api-dev.ibeseech.com",
+      "versionHttp": 200,
+      "revision": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+      "version": 1,
+      "build": 17,
+      "readinessHttp": 200,
+      "readiness": "ready"
+    },
+    {
+      "origin": "https://ibeseech-api-dev.onrender.com",
+      "versionHttp": 200,
+      "revision": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+      "version": 1,
+      "build": 17,
+      "readinessHttp": 200,
+      "readiness": "ready"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "scope": "Exact Development runtime coordinates",
+  "queries": 162,
+  "dependenciesMatchR21": true,
+  "endpoint": "https://api.osv.dev/v1/querybatch",
+  "status": "complete",
+  "advisories": []
+}

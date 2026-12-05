@@ -1,0 +1,156 @@
+{
+  "cropApi": "30",
+  "cropSamples": [
+    {
+      "variant": "baseline",
+      "previewNs": 625154400,
+      "gestureNs": 161490500,
+      "exportNs": 41509200
+    },
+    {
+      "variant": "candidate",
+      "previewNs": 659652100,
+      "gestureNs": 163662600,
+      "exportNs": 37190300
+    },
+    {
+      "variant": "candidate",
+      "previewNs": 630552000,
+      "gestureNs": 161122100,
+      "exportNs": 45661700
+    },
+    {
+      "variant": "baseline",
+      "previewNs": 644926300,
+      "gestureNs": 175422600,
+      "exportNs": 45275100
+    },
+    {
+      "variant": "baseline",
+      "previewNs": 634477900,
+      "gestureNs": 163055100,
+      "exportNs": 41988100
+    },
+    {
+      "variant": "candidate",
+      "previewNs": 617399700,
+      "gestureNs": 162269800,
+      "exportNs": 46650000
+    }
+  ],
+  "photoPreviewApi": "36.1",
+  "pairedPreviewSamples": [
+    {
+      "sample": 0,
+      "fullDecode": true,
+      "wallNs": 76603200,
+      "mainDecodeNs": 73251900,
+      "nextFrameNs": 73699100,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 0,
+      "fullDecode": false,
+      "wallNs": 74870400,
+      "mainDecodeNs": 0,
+      "nextFrameNs": 12511900,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 1,
+      "fullDecode": false,
+      "wallNs": 67426500,
+      "mainDecodeNs": 0,
+      "nextFrameNs": 3526000,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 1,
+      "fullDecode": true,
+      "wallNs": 68839800,
+      "mainDecodeNs": 68157800,
+      "nextFrameNs": 68549600,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 2,
+      "fullDecode": true,
+      "wallNs": 70388400,
+      "mainDecodeNs": 69728400,
+      "nextFrameNs": 70068200,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 2,
+      "fullDecode": false,
+      "wallNs": 67246600,
+      "mainDecodeNs": 0,
+      "nextFrameNs": 10642800,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 3,
+      "fullDecode": false,
+      "wallNs": 65861500,
+      "mainDecodeNs": 0,
+      "nextFrameNs": 8537500,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 3,
+      "fullDecode": true,
+      "wallNs": 67783300,
+      "mainDecodeNs": 67311200,
+      "nextFrameNs": 67545900,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 4,
+      "fullDecode": true,
+      "wallNs": 69778200,
+      "mainDecodeNs": 69295200,
+      "nextFrameNs": 69950900,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 4,
+      "fullDecode": false,
+      "wallNs": 66530300,
+      "mainDecodeNs": 0,
+      "nextFrameNs": 16366400,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 5,
+      "fullDecode": false,
+      "wallNs": 66094700,
+      "mainDecodeNs": 0,
+      "nextFrameNs": 15438500,
+      "bitmapBytes": 7550976
+    },
+    {
+      "sample": 5,
+      "fullDecode": true,
+      "wallNs": 71845200,
+      "mainDecodeNs": 71340500,
+      "nextFrameNs": 71578300,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 6,
+      "fullDecode": true,
+      "wallNs": 71980500,
+      "mainDecodeNs": 71478300,
+      "nextFrameNs": 71710800,
+      "bitmapBytes": 51200000
+    },
+    {
+      "sample": 6,
+      "fullDecode": false,
+      "wallNs": 66906500,
+      "mainDecodeNs": 0,
+      "nextFrameNs": 17485300,
+      "bitmapBytes": 7550976
+    }
+  ]
+}

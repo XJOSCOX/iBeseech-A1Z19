@@ -17,3 +17,5 @@ After the verified D339 closure, [P8.2-R2.3-B](../Completed/P8.2-R2.3-B.md) is C
 [P8.2-R2.3-C](../Completed/P8.2-R2.3-C.md) is Completed under D341. There are zero active tasks at closure. R2.3-D registration follows verification of this checkpoint.
 
 [P8.2-R2.3-D](../Completed/P8.2-R2.3-D.md) is Completed under D343 with zero active tasks at closure. R2.4 registration follows verification of this checkpoint.
+
+[P8.2-R2.4](P8.2-R2.4.md) is the sole active task and is Awaiting Review. The R2 closure remains gated on final independent review and owner device acceptance.
