@@ -27,12 +27,9 @@ const retention = [
   '--clean-retention',
   '--verify-retention',
 ].includes(process.argv[3]);
-const ownerAuth = ['--rt-owner-auth', '--rt-owner-auth-check'].includes(
+const rtLive = ['--rt-live-upgrade', '--rt-live-clean'].includes(
   process.argv[3],
 );
-const rtLive =
-  ownerAuth ||
-  ['--rt-live-upgrade', '--rt-live-clean'].includes(process.argv[3]);
 const rtLocation =
   rtLive ||
   ['--rt-location-upgrade', '--rt-location-clean'].includes(process.argv[3]);
@@ -97,7 +94,6 @@ const container = docker(
     'never',
     '--rm',
     ...(loopback ? ['-p', '127.0.0.1::5432'] : ['--network', 'none']),
-    ...(ownerAuth ? ['-p', '127.0.0.1::9999'] : []),
     '--label',
     'ibeseech.task=P8.2-R1.1',
     '-e',
@@ -183,26 +179,7 @@ INSERT INTO ibeseech.location_city_reference(version,geoname_id,market_code,labe
  extensions.st_setsrid(extensions.st_makepoint(-97.74+(n%50)*0.01,30.27+(n/50)*0.01),4326)::extensions.geography
  FROM generate_series(1,2500)n;
 `;
-const addMembers = (first, last, boundIdentities) => {
-  let identityIssuer = rtFoundation
-    ? 'https://fixture.supabase.co/auth/v1'
-    : 'https://fixture.invalid';
-  let subject = "'audit-'||n";
-  if (boundIdentities) {
-    assert(ownerAuth);
-    assert.match(
-      boundIdentities.issuer,
-      /^http:\/\/127[.]0[.]0[.]1:[0-9]+\/auth\/v1$/,
-    );
-    assert.equal(boundIdentities.subjects.length, last - first + 1);
-    identityIssuer = boundIdentities.issuer;
-    const values = boundIdentities.subjects.map((id, index) => {
-      assert.match(id, /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
-      return 'WHEN ' + (first + index) + " THEN '" + id + "'";
-    });
-    subject = 'CASE n ' + values.join(' ') + ' END';
-  }
-  return `
+const addMembers = (first, last) => `
 CREATE TEMP TABLE audit_actors AS SELECT n,gen_random_uuid() AS id,gen_random_uuid() AS session,
   gen_random_uuid() AS ident,gen_random_uuid() AS operation FROM generate_series(${first},${last})n;
 INSERT INTO ibeseech.accounts(id,onboarding_completed_at) SELECT id,now() FROM audit_actors;
@@ -210,7 +187,7 @@ INSERT INTO ibeseech.registration_attempts(id,binding,environment,state,reserved
  SELECT operation,'v1.'||repeat('a',64),'local','complete',now()+interval '1 hour',now() FROM audit_actors;
 INSERT INTO ibeseech.admission_operations(id,account_id,provisioning) SELECT operation,id,operation FROM audit_actors;
 INSERT INTO ibeseech.provider_identities(id,account_id,issuer,subject,verified_method)
- SELECT ident,id,'${identityIssuer}',${subject},'PASSWORD' FROM audit_actors;
+ SELECT ident,id,'${rtFoundation ? 'https://fixture.supabase.co/auth/v1' : 'https://fixture.invalid'}','audit-'||n,'PASSWORD' FROM audit_actors;
 INSERT INTO ibeseech.legal_receipts(account_id,reference_id)
  SELECT a.id,r.id FROM audit_actors a CROSS JOIN ibeseech.legal_policy_references r WHERE r.policy_key='terms';
 INSERT INTO ibeseech.member_profiles(account_id) SELECT id FROM audit_actors;
@@ -241,7 +218,6 @@ ${
 }
 DROP TABLE audit_actors;
 `;
-};
 const protectedLocationUpgradeRows = [
   'accounts',
   'account_sessions',
@@ -466,27 +442,7 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (ownerAuth) {
-      const { runOwnerAuthentication } =
-        await import('../RT_4/owner-fixture.mjs');
-      const portFor = (internal) => {
-        const mapping = docker(['port', container, internal + '/tcp']);
-        const port = mapping.match(/^127[.]0[.]0[.]1:([0-9]+)$/)?.[1];
-        assert(port);
-        return Number(port);
-      };
-      await runOwnerAuthentication({
-        owner,
-        psql,
-        folder,
-        container,
-        databaseBootstrap: fixturePassword,
-        port: portFor(5432),
-        providerPort: portFor(9999),
-        addMembers,
-        checkOnly: process.argv[3] === '--rt-owner-auth-check',
-      });
-    } else if (rtLive) {
+    if (rtLive) {
       const { verifyLiveDiscovery } = await import('../RT_4/database.mjs');
       const port = docker(['port', container, '5432/tcp']).match(
         /^127[.]0[.]0[.]1:([0-9]+)$/,

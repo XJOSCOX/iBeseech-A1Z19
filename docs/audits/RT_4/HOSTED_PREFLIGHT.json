@@ -1,0 +1,83 @@
+{
+  "candidate": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+  "deployed": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+  "cutoff": "2026-12-05T22:24:28.273Z",
+  "origins": 2,
+  "suspended": false,
+  "backfillCandidatesAtSnapshot": 4,
+  "appliedChecksums": 59,
+  "verifiedCandidateChecksums": 62,
+  "state": {
+    "accounts": 7,
+    "onboarded": 6,
+    "profiles": 7,
+    "member_sessions": 38,
+    "media": 24,
+    "markets": ["US"],
+    "capacity": 20
+  },
+  "free": {
+    "automatic": "1",
+    "manual": "1",
+    "shared": "true"
+  },
+  "bindingRoot": {
+    "localProfile": true,
+    "renderProfile": true,
+    "same": true
+  },
+  "privateProfileDeadlineMs": {
+    "statement": 4000,
+    "client": 4750,
+    "lock": 250,
+    "idle": 2000
+  },
+  "backup": {
+    "sha": "d0fb84ef17e77f5f7c7f883e8a6e42992066f6a63e05cdf4a1f15b767ebb6e98",
+    "bytes": 13310310,
+    "archiveEntries": 1055,
+    "encryptedRoundTrip": true,
+    "restored": true
+  },
+  "rehearsal": {
+    "migrations": [
+      "20261205000100_realtime_foundation",
+      "20261205000200_persistent_accepted_locations",
+      "20261205000300_live_discovery"
+    ],
+    "protectedFingerprints": 43,
+    "locationDelta": {
+      "responseHashMatched": true,
+      "profileCountMatched": true
+    },
+    "existingPoliciesPreserved": true,
+    "security": {
+      "rootDirect": false,
+      "staffClaim": false,
+      "memberClaim": true,
+      "attemptDirect": false,
+      "staffStaffCommand": true,
+      "memberStaffCommand": false,
+      "credentialForcedRls": true
+    },
+    "rtState": {
+      "allNewTablesForcedRls": true,
+      "loggedAcceptedCurrent": true,
+      "protectedRealtimeTables": true,
+      "protectedAcceptedCurrent": true
+    },
+    "archiveNetworkIsolated": true
+  },
+  "prismaStatus": {
+    "applied": 59,
+    "pending": [
+      "20261205000100_realtime_foundation",
+      "20261205000200_persistent_accepted_locations",
+      "20261205000300_live_discovery"
+    ],
+    "failedOrRolledBack": 0,
+    "schema": "ibeseech",
+    "action": "read-only status"
+  },
+  "databaseCommitTimestampsAvailable": false
+}

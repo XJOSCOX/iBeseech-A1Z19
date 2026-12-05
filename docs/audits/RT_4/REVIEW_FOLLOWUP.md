@@ -6,7 +6,7 @@ RT.4 remains In Progress for independent review. The Build 18 backend and Androi
 
 The previous automatic approval review rejected the suggested credential propagation into a joined Android fixture. No rejected method was run or adapted. The existing isolated backend fixture can exercise real PostgreSQL, WSS and REST, and Android tests can exercise Compose with synthetic responses. They do not provide a continuous authoritative commit-to-render sample. End-to-end p50, p95, p99 and maximum therefore remain unmeasured, with zero joined samples. Do not combine the two timings.
 
-The remaining owner action is to enable an approved disposable identity fixture and sign in on the isolated Android client against the approved local test origin using the existing authenticated app flow. No credentials, tokens or session material need to be sent to the agent. Then measure onboarding, both relocation directions, eligibility removal, reconnect and an invalidation burst through a single continuous clocked fixture.
+D352 moved this open measurement to the actual hosted Development backend and the normal Android Development app. After separate deployment and activation authorization, measure onboarding, both relocation directions, eligibility removal, reconnect and a bounded burst using designated member accounts. [Hosted acceptance](HOSTED_RELEASE.md#hosted-android-acceptance)
 
 ## RT4-02 Android deadline investigation
 
@@ -52,9 +52,9 @@ The former unlocked count did not enforce a hard admission bound during concurre
 
 The Android live path retries one transient REST failure per processed signal, while retaining the server retry deadline for an exhausted query budget. The existing gateway and Android suites exercise duplicate and missing events, reconnect, cursor fallback and revocation. Separate database processes test worker-lock contention and admission. That first run covered separate database workers. The additional isolated gateway-process results are recorded below.
 
-## Owner authentication checkpoint and independent gateway verification
+## Historical isolated authentication and independent gateway verification
 
-The isolated owner fixture uses the pinned GoTrue image, normal Build 18 password sign-in, signed environment claims, existing database role boundaries, real application sessions and an instrumented Android entry with certificate-scoped loopback HTTPS and WSS. The fixture runs in local Docker with disposable synthetic identities. The owner enters the chosen disposable password in the real login form. [Owner authentication runbook](OWNER_AUTHENTICATION.md)
+The retired isolated owner fixture used the pinned GoTrue image, normal Build 18 password sign-in, signed environment claims, existing database role boundaries, real application sessions and an instrumented Android entry with certificate-scoped loopback HTTPS and WSS. It ran in local Docker with disposable synthetic identities. D352 discontinued the owner workflow before owner sign-in and moved final acceptance to hosted Development. The original fixture is reproducible from evidence commit `285ddf4e8d61185eb6686c680699659cafbe7dee`. [Hosted release and acceptance](HOSTED_RELEASE.md)
 
 The clean-install command `node docs/audits/P8_2_R1_1/collect-schema-and-plans.mjs .tmp/rt4-owner-check7 --rt-owner-auth-check` passed on PostgreSQL 17.12 and PostGIS 3.3. Build 18 reported readiness. The check signed into the pinned GoTrue provider through the existing Build 18 password endpoint, loaded the authenticated session, and queried Discovery over loopback TLS. The second node ran the same backend in a separate process.
 
@@ -65,7 +65,7 @@ The clean-install command `node docs/audits/P8_2_R1_1/collect-schema-and-plans.m
 | Lease expiry and reconnect | The stopped process's lease expired. The comparison session subscribed through the surviving process. Its authoritative Discovery query remained ineligible. |
 | Selected-slot entitlement deadline | The Gold viewer's explicit nearby slot showed the member before expiry while the default origin was out of range. After entitlement expiry and without a new write, the subscriber received a recovery hint. REST rejected the explicit slot and the default query returned no profiles. |
 
-The earlier saturation and interrupted-scan regressions establish the bounded queue and missed-deadline recovery separately. This run used three synthetic accounts and two gateway processes on one local host. Policy race writes used isolated PostgreSQL sessions, so this case does not retest the signed Founder publication UI. It exercises pending work across the exit of a gateway with a live socket. It does not simulate a host or database outage. The Android owner fixture compiled. No owner session or continuous commit-to-Compose sample has been recorded, and the 1–3 second target remains unverified.
+The earlier saturation and interrupted-scan regressions establish the bounded queue and missed-deadline recovery separately. This run used three synthetic accounts and two gateway processes on one local host. Policy race writes used isolated PostgreSQL sessions, so this case does not retest the signed Founder publication UI. It exercises pending work across the exit of a gateway with a live socket. It does not simulate a host or database outage. The historical Android owner fixture compiled. It produced zero owner sessions and zero continuous commit-to-Compose samples. The 1–3 second target remains unverified.
 
 Repository lint passed using `npm run lint -- --ignore-pattern apps/founder/test/.p61-migration32-verify.local.mjs`, excluding the owner's existing untracked Founder fixture. Android `ktlintCheck`, `lintDevelopmentDebug`, manifest permission validation and the Development Debug app and instrumentation assemblies passed. A Git comparison to the pinned runtime found no differences in any migration artifact, and migration 62's on-disk SHA-256 matched the recorded value.
 
