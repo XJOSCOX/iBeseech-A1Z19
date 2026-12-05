@@ -587,3 +587,5 @@ R2.3-D is Awaiting Review under D341 and D342. The foreground location fixture r
 The targeted R2.3-D follow-up verified that Build 17 cannot revalidate the byte identity of an expired cached photo. Android continues authorized redelivery after expiry and now evicts affected active and cached photos after a confirmed live media denial. The 153 JVM and 21 focused emulator checks passed. R2.3-D remains Awaiting Review. [Follow-up](audits/P8_2_R2_1/R2_3_D.md#d092-media-cache-follow-up)
 
 The R2.3-D scope follow-up separates slot-specific profile ineligibility from profile-wide removal of individual media. Local validation passed 153 JVM and 24 focused emulator cases across API 29, 30 and 36.1. R2.3-D remains Awaiting Review. [Invalidation scope evidence](audits/P8_2_R2_1/R2_3_D.md#d092-invalidation-scope-follow-up)
+
+D343 records final targeted D092 acceptance and D106 closure of R2.3-D with 93 completed tasks and zero active tasks. R2.4 authorizes integrated Android validation after verification of that checkpoint. [Closure](Tasks/Completed/P8.2-R2.3-D.md#d343-final-local-acceptance-and-d106-closure)
