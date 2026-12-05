@@ -1,0 +1,16 @@
+{
+  "readyMs": 1152.0798,
+  "idleSeconds": 33,
+  "idleApplicationFrames": 0,
+  "connections": 1,
+  "durableRevision": 1,
+  "parseSamples": 10000,
+  "parseMeanMicros": 4.83103,
+  "parseHeapDeltaBytes": 51380224,
+  "idle": {
+    "milliseconds": 32617.68119999999,
+    "clientBytes": 6,
+    "serverBytes": 2
+  },
+  "backendRevision": "0d09e1aba412ff17be0f28b12fe3ed4cce316297"
+}

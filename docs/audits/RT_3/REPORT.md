@@ -1,5 +1,7 @@
 # RT.3 Android real-time foundation
 
+This report records the initial candidate and its measurements. The latest targeted review and corrected candidate are documented separately. [RT3-01–RT3-04 follow-up](REVIEW_FOLLOWUP.md)
+
 D349 closed RT.2 at 7b4be34ce462fc60e52240789801b891929e0dc0 and authorized RT.3. Android candidate ac965ba9cfdc5e3369b7f01f932ec4bc9dfba60b introduces a reusable client with only the foundation account handler enabled. The existing authoritative account REST read establishes the initial synchronization boundary and can verify socket session rejection. No member feature subscribes to Discovery changes in this candidate. The independent review and owner acceptance are pending. [RT.2 closure](../../Tasks/Completed/RT.2.md) · [Protocol](../../RT_1_PROTOCOL.md)
 
 ## Runtime and source inventory

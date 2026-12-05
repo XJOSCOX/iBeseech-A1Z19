@@ -607,3 +607,5 @@ The RT.2 candidate has been revised for the D092 RT2-01 through RT2-05 findings.
 D349 accepts and closes RT.2 under D106. The revised Build 18 and migration 60 are accepted local prerequisites for RT.3. Hosted and production verification retain their separate gates. [Closure](Tasks/Completed/RT.2.md)
 
 RT.3 is awaiting D092 independent source review under D349. The Android client owns one foreground v1 connection in existing authenticated session custody and demonstrated protected REST reconciliation and durable receipt acknowledgement in the isolated Build 18 fixture. Live Discovery synchronization and persistent locations are outside RT.3. [RT.3 task](Tasks/In%20Progress/RT.3.md) · [Validation evidence](audits/RT_3/REPORT.md)
+
+The D092 RT3-01–RT3-04 corrections are ready for independent source review at d0b378801a109e3f071be218e321a98f8844d5d5. RT.3 remains Awaiting Review. The candidate adds a 60-second recovery cadence, per-scope ordered queues with bounded workers, and a healthy retry reset based on successful synchronization. [Corrective report](audits/RT_3/REVIEW_FOLLOWUP.md)
