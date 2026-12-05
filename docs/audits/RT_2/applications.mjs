@@ -17,7 +17,13 @@ async function load(root) {
   };
 }
 
-export async function verifyApplications({ folder, psql, owner, port }) {
+export async function verifyApplications({
+  folder,
+  psql,
+  owner,
+  port,
+  expectedSavedLocation = false,
+}) {
   const password = randomBytes(24).toString('hex');
   psql(`ALTER ROLE ibeseech_runtime LOGIN PASSWORD '${password}';`);
   const key = randomBytes(32);
@@ -84,10 +90,12 @@ export async function verifyApplications({ folder, psql, owner, port }) {
       assert.equal((await inject('GET', '/version')).json().build, variant);
       assert.equal((await inject('GET', '/health/ready')).statusCode, 200);
       assert.equal((await inject('GET', '/auth/session')).statusCode, 200);
-      assert.equal(
-        (await inject('GET', '/auth/member/location')).statusCode,
-        200,
-      );
+      const location = await inject('GET', '/auth/member/location');
+      assert.equal(location.statusCode, 200);
+      if (expectedSavedLocation) {
+        assert.equal(location.json().location.current.state, 'saved');
+        assert.equal(location.json().location.current.acceptedLocation, true);
+      }
       assert.equal(
         (await inject('GET', '/auth/discovery/capabilities')).statusCode,
         200,
@@ -105,6 +113,7 @@ export async function verifyApplications({ folder, psql, owner, port }) {
         location: 200,
         capabilities: 200,
         discoveryProfiles: 1,
+        ...(expectedSavedLocation ? { acceptedCurrent: 'saved' } : {}),
       };
       if (variant === 18) {
         await app.listen(0, '127.0.0.1');

@@ -667,6 +667,86 @@ class LocationCoordinatorTest {
         }
 
     @Test
+    fun acceptedCurrentRemainsSavedAtEveryAgeButStillRequiresDevicePermission() =
+        runBlocking {
+            for (days in listOf(1L, 7L, 30L, 90L, 365L, 36_500L)) {
+                val observedAt = now.minusSeconds(days * 86_400)
+                val stored =
+                    fresh.copy(
+                        policy = fresh.policy.copy(coldLaunch = false),
+                        current =
+                            fresh.current.copy(
+                                state = LocationQuality.Saved,
+                                ageSeconds = days * 86_400,
+                                expiresAt = observedAt.plusSeconds(86_400).toString(),
+                                recentUntil = observedAt.plusSeconds(900).toString(),
+                                acceptedLocation = true,
+                            ),
+                        lastSuccessfulAt = observedAt.toString(),
+                    )
+                val device = Device()
+                var reads = 0
+                val coordinator =
+                    LocationCoordinator(device, {
+                        if (it == null) {
+                            reads++
+                            modern("ok", stored)
+                        } else {
+                            modern("ok", stored.copy(current = CurrentLocation(LocationQuality.Unavailable)))
+                        }
+                    }, clock = { 100L }, now = { now })
+                val active = launch { coordinator.runForeground() }
+                waitFor { reads > 0 && coordinator.quality == LocationQuality.Saved }
+                assertTrue(coordinator.usable)
+                assertEquals(days * 1_440, coordinator.observationAgeMinutes)
+                assertEquals(observedAt, coordinator.lastSuccessfulAt)
+                assertEquals(0, device.acquisitions)
+                device.allowed = LocationPermission.None
+                device.permissionEvents.emit(Unit)
+                waitFor { coordinator.quality == LocationQuality.Unavailable }
+                assertEquals(0, device.acquisitions)
+                active.cancelAndJoin()
+            }
+        }
+
+    @Test
+    fun fineEvidenceExpiryFallsBackToAcceptedCoarseWithoutRequestingGps() =
+        runBlocking {
+            val coarse =
+                fresh.current.copy(
+                    acceptedLocation = true,
+                    recentUntil = now.plusSeconds(10).toString(),
+                    expiresAt = now.plusSeconds(30).toString(),
+                )
+            val retained =
+                fresh.copy(
+                    policy = fresh.policy.copy(coldLaunch = false),
+                    current = coarse,
+                    observation =
+                        coarse.copy(
+                            label = "Fixture precise area",
+                            precision = "precise",
+                            precisionExpiresAt = now.plusSeconds(20).toString(),
+                            belongsToSession = true,
+                        ),
+                )
+            val device = Device().apply { allowed = LocationPermission.Precise }
+            var elapsed = 0L
+            val coordinator =
+                LocationCoordinator(device, { modern("ok", retained) }, clock = { elapsed }, now = { now })
+            val active = launch { coordinator.runForeground() }
+            waitFor { coordinator.snapshot?.current?.precision == "precise" }
+            assertEquals(LocationQuality.Fresh, coordinator.quality)
+            elapsed = 31_000
+            device.permissionEvents.emit(Unit)
+            waitFor { coordinator.snapshot?.current?.precision == "approximate" && coordinator.quality == LocationQuality.Saved }
+            assertEquals(coarse.label, coordinator.snapshot?.current?.label)
+            assertTrue(coordinator.usable)
+            assertEquals(0, device.acquisitions)
+            active.cancelAndJoin()
+        }
+
+    @Test
     fun conflictRefreshesServerChoicesAndReconnectionRecognizesReturnWithoutLocalTripState() =
         runBlocking {
             val device = Device()

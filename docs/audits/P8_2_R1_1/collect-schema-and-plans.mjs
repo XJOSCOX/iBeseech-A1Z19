@@ -27,7 +27,14 @@ const retention = [
   '--clean-retention',
   '--verify-retention',
 ].includes(process.argv[3]);
-const rtFoundation = ['--rt-upgrade', '--rt-clean'].includes(process.argv[3]);
+const rtLocation = ['--rt-location-upgrade', '--rt-location-clean'].includes(
+  process.argv[3],
+);
+const rtUpgrade = ['--rt-upgrade', '--rt-location-upgrade'].includes(
+  process.argv[3],
+);
+const rtFoundation =
+  rtLocation || ['--rt-upgrade', '--rt-clean'].includes(process.argv[3]);
 const rtDiscovery = rtFoundation || process.argv[3] === '--rt-discovery';
 const baselineCount = rtDiscovery
   ? 59
@@ -198,8 +205,33 @@ INSERT INTO ibeseech.account_sessions(id,account_id,identity_id,provider_session
  SELECT a.session,a.id,a.ident,'audit-'||a.n,'PASSWORD','local','ACTIVE',now(),now(),now()+interval '1 hour',
  'v1.'||lpad(a.n::text,64,'0'),'v1.'||lpad((a.n+1000)::text,64,'0'),'v1.synthetic',now()+interval '1 hour',
  now()+interval '90 days',now()+interval '30 days' FROM audit_actors a;
+${
+  rtLocation
+    ? `UPDATE ibeseech.device_dating_location l SET accepted_at=l.observed_at,evidence_session=a.session
+  FROM audit_actors a JOIN ibeseech.member_profiles p ON p.account_id=a.id WHERE l.profile_id=p.id;`
+    : ''
+}
 DROP TABLE audit_actors;
 `;
+const protectedLocationUpgradeRows = [
+  'accounts',
+  'account_sessions',
+  'member_profiles',
+  'profile_media',
+  'dating_preferences',
+  'member_location_state',
+  'member_profile_privacy',
+  'discovery_active_markets',
+  'location_policy_versions',
+]
+  .map(
+    (
+      table,
+    ) => `(SELECT sha256(convert_to(coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)),'[]')::text,'UTF8'))
+  FROM ibeseech.${table} t)`,
+  )
+  .join(',');
+const protectedLocationUpgradeFingerprint = `SELECT jsonb_build_array(${protectedLocationUpgradeRows});`;
 try {
   for (let i = 0; i < 90; i++) {
     try {
@@ -240,14 +272,29 @@ try {
       });
     }
   }
+  let priorLocation;
+  let priorLocationProtectedRows;
   if (rtFoundation) {
     const path =
       'database/migrations/20261205000100_realtime_foundation/migration.sql';
     const bytes = readFileSync(path);
-    if (process.argv[3] === '--rt-upgrade') {
+    if (rtLocation)
+      assert.equal(
+        createHash('sha256').update(bytes).digest('hex'),
+        '10b8e33f02e6d6673499a6671f384b8ef37023d5ddc9dc7d9eed4a85803f5c4d',
+      );
+    if (rtUpgrade) {
       owner(commands.map((migration) => migration.bytes.toString()).join('\n'));
       owner(seeds);
       owner(addMembers(1, 2));
+      if (rtLocation) {
+        owner(`UPDATE ibeseech.device_dating_location SET observed_at=statement_timestamp()-interval '1 year',
+          expires_at=statement_timestamp()-interval '1 year'+interval '24 hours',
+          accepted_at=statement_timestamp()-interval '1 year';`);
+        priorLocation = owner(`SELECT jsonb_agg(to_jsonb(l) ORDER BY profile_id)
+          FROM ibeseech.device_dating_location l;`);
+        priorLocationProtectedRows = owner(protectedLocationUpgradeFingerprint);
+      }
       owner(bytes.toString());
     }
     commands.push({
@@ -256,7 +303,24 @@ try {
       sha256: createHash('sha256').update(bytes).digest('hex'),
     });
   }
-  if (process.argv[3] !== '--rt-upgrade')
+  if (rtLocation) {
+    const path =
+      'database/migrations/20261205000200_persistent_accepted_locations/migration.sql';
+    const bytes = readFileSync(path);
+    commands.push({
+      path,
+      bytes,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+    if (rtUpgrade) {
+      owner(bytes.toString());
+      assert.equal(
+        owner(protectedLocationUpgradeFingerprint),
+        priorLocationProtectedRows,
+      );
+    }
+  }
+  if (!rtUpgrade)
     owner(commands.map(({ bytes }) => bytes.toString()).join('\n'));
   const schema = JSON.parse(local(pg));
   const migrationMs = Math.round(performance.now() - start);
@@ -324,7 +388,7 @@ try {
     JSON.stringify(policyInventory, null, 2) + '\n',
   );
   if (!cleanCandidate) {
-    if (process.argv[3] !== '--rt-upgrade') owner(seeds);
+    if (!rtUpgrade) owner(seeds);
     const auth = `(SELECT s.account_id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
     (SELECT s.id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
     'v1.'||lpad('1',64,'0'),'local'`;
@@ -356,7 +420,22 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (rtFoundation) {
+    if (rtLocation) {
+      const { verifyPersistentLocation } =
+        await import('../RT_LOC/database.mjs');
+      const port = docker(['port', container, '5432/tcp']).match(
+        /^127[.]0[.]0[.]1:([0-9]+)$/,
+      )?.[1];
+      assert(port);
+      await verifyPersistentLocation({
+        folder,
+        psql,
+        owner,
+        addMembers,
+        port,
+        priorLocation,
+      });
+    } else if (rtFoundation) {
       const { verifyRealtime } = await import('../RT_2/database.mjs');
       const port = docker(['port', container, '5432/tcp']).match(
         /^127[.]0[.]0[.]1:([0-9]+)$/,

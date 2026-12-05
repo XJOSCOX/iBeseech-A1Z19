@@ -79,6 +79,7 @@ internal data class CurrentLocation(
     val belongsToSession: Boolean = false,
     val precisionExpiresAt: String? = null,
     val recentUntil: String? = null,
+    val acceptedLocation: Boolean = false,
 ) {
     override fun toString() = "CurrentLocation(redacted)"
 }
@@ -513,7 +514,7 @@ internal class LocationCoordinator(
         if (value != null) {
             if (value.precision == "precise" && coarseCurrent != null) waits.add(fineValidity - elapsed)
             if (compatible(value)) {
-                waits.add(validity - elapsed)
+                if (!value.acceptedLocation) waits.add(validity - elapsed)
                 if (quality == LocationQuality.Fresh) waits.add(recencyDeadline(value) - elapsed)
             }
             if (age != null) waits.add(60_000 - ((age % 60) * 1_000 + elapsed % 60_000) % 60_000)
@@ -538,7 +539,7 @@ internal class LocationCoordinator(
         val isRecent = elapsed < recencyDeadline(value)
         quality =
             when {
-                !compatible(value) || elapsed >= validity -> LocationQuality.Unavailable
+                !compatible(value) || (value?.acceptedLocation != true && elapsed >= validity) -> LocationQuality.Unavailable
                 value?.state == LocationQuality.Fresh && isRecent -> LocationQuality.Fresh
                 else -> LocationQuality.Saved
             }
