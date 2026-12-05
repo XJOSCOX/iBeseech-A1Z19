@@ -1,6 +1,11 @@
 package com.ibeseech.app.feature.entry
 
 import android.content.SharedPreferences
+import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 internal enum class OnboardingSection {
     About,
@@ -16,19 +21,34 @@ internal enum class OnboardingSection {
 internal class OnboardingSectionStore(
     private val preferences: SharedPreferences,
 ) {
+    private val writes = Mutex()
+
     fun read(accountId: String): OnboardingSection? {
         val saved = preferences.getString(accountId, null)
         return OnboardingSection.entries.firstOrNull { it.name == saved }
     }
 
-    fun save(
+    suspend fun save(
         accountId: String,
         section: OnboardingSection,
-    ) {
-        if (read(accountId) != section) preferences.edit().putString(accountId, section.name).apply()
+    ) = write {
+        putString(accountId, section.name)
     }
 
-    fun clear(accountId: String) {
-        if (preferences.contains(accountId)) preferences.edit().remove(accountId).apply()
+    suspend fun clear(accountId: String) =
+        write {
+            remove(accountId)
+        }
+
+    private suspend fun write(change: SharedPreferences.Editor.() -> Unit) {
+        writes.withLock {
+            withContext(Dispatchers.IO) {
+                // The checkpoint is used after process death. An in-memory apply
+                // can become visible to this process before it is durable.
+                if (!preferences.edit().apply(change).commit()) {
+                    Log.w("OnboardingSectionStore", "Could not persist onboarding checkpoint")
+                }
+            }
+        }
     }
 }

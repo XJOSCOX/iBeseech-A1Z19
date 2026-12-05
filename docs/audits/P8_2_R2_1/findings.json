@@ -59,6 +59,11 @@
       "area": "Testing",
       "severity": "Medium",
       "status": "Confirmed test isolation defect",
+      "r23aDisposition": {
+        "status": "Corrective implementation submitted for independent review",
+        "correction": "Introduced a clean-package and separate-process grouped instrumentation runner with explicit terminal results and selectable order.",
+        "evidence": "R2_3_A.md"
+      },
       "title": "Permission grants leak across instrumentation methods",
       "locations": [
         "apps/android/app/src/androidTest/java/com/ibeseech/app/EntryAuthUiTest.kt:629",
@@ -84,6 +89,11 @@
       "area": "Functional and accessibility",
       "severity": "Medium",
       "status": "Suspected app issue with confirmed regression failure",
+      "r23aDisposition": {
+        "status": "Corrective implementation submitted for independent review",
+        "correction": "Observe Android rationale and Activity readiness across callbacks and resume. Verified stock dialogue controls and OS denial flags, and exercised Settings recovery.",
+        "evidence": "R2_3_A.md"
+      },
       "title": "Repeated explicit location denial does not reliably surface settings recovery in stock emulator checks",
       "locations": [
         "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/LocationPermissions.kt:77",
@@ -109,6 +119,11 @@
       "area": "UI and accessibility",
       "severity": "Medium",
       "status": "Confirmed regression failure; specific visual deviation under review",
+      "r23aDisposition": {
+        "status": "Corrective implementation submitted for independent review",
+        "correction": "Use the clipped portrait geometry for photo feedback and preserve visible profile geometry for gestures originating in details.",
+        "evidence": "R2_3_A.md"
+      },
       "title": "Discover drag feedback is viewport-sensitive on compact Android",
       "locations": [
         "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/DiscoveryPortrait.kt:225",
@@ -133,6 +148,11 @@
       "area": "Lifecycle and onboarding",
       "severity": "Medium",
       "status": "Suspected app issue with confirmed regression failure",
+      "r23aDisposition": {
+        "status": "Corrective implementation submitted for independent review",
+        "correction": "Assert actual route checkpoints and preserve owner-scoped checkpoint writes durably across process death.",
+        "evidence": "R2_3_A.md"
+      },
       "title": "Saved onboarding section handoff times out on compact API 30",
       "locations": [
         "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntryAuthentication.kt:227",

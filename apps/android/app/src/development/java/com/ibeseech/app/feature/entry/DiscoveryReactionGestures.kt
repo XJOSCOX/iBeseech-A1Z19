@@ -23,7 +23,7 @@ internal fun Modifier.discoveryReactionGestures(
     enabled: Boolean,
     portraitHeight: Dp,
     visibleHeight: () -> Float?,
-    onDrag: (DiscoveryReaction?, Offset, Float, Float) -> Unit,
+    onDrag: (DiscoveryReaction?, Offset, Float, Float?) -> Unit,
     onRelease: (DiscoveryReaction?) -> Unit,
 ): Modifier =
     pointerInput(memberId, enabled, portraitHeight) {
@@ -33,7 +33,7 @@ internal fun Modifier.discoveryReactionGestures(
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             val startedOnPhoto = down.position.y < photoHeight
-            val anchorY = if (startedOnPhoto) photoHeight / 2f else down.position.y
+            val detailAnchorY = down.position.y.takeUnless { startedOnPhoto }
             val pageHeight = visibleHeight()?.takeIf { it > 0f } ?: photoHeight
             var reaction: DiscoveryReaction? = null
             var completed: DiscoveryReaction? = null
@@ -67,7 +67,7 @@ internal fun Modifier.discoveryReactionGestures(
                         }
                     val iconTravel = if (reaction == DiscoveryReaction.SuperLike) photoHeight / 2f else size.width / 2f
                     val progress = ((distance - touchSlop) / (iconTravel - touchSlop).coerceAtLeast(1f)).coerceIn(0f, 1f)
-                    onDrag(reaction, delta, progress, anchorY)
+                    onDrag(reaction, delta, progress, detailAnchorY)
                 }
             } finally {
                 if (reaction != null) onRelease(completed)

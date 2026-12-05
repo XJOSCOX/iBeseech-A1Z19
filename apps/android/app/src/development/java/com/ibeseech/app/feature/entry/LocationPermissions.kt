@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.repeatOnLifecycle
 
 internal enum class LocationPermissionHistory { NeverRequested, Requested, Granted, Denied }
@@ -57,6 +58,7 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
     val activity = LocalActivity.current
     val context = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateAsState()
     // This records only OS prompt history. It is local to this installation and
     // excluded from backup and device transfer. Android owns the actual grant.
     val preferences = remember(context) { context.getSharedPreferences("foreground_location_permission", Context.MODE_PRIVATE) }
@@ -65,6 +67,7 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
         mutableStateOf(LocationPermissionHistory.entries.firstOrNull { it.name == saved } ?: LocationPermissionHistory.NeverRequested)
     }
     var requesting by remember { mutableStateOf(false) }
+    var hasRationale by remember { mutableStateOf(false) }
     var requestedWithRationale by rememberSaveable { mutableStateOf(false) }
     var precisionRequest by remember { mutableStateOf(false) }
     var showDisclosure by remember(coordinator) { mutableStateOf(false) }
@@ -81,10 +84,12 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
             val granted = hasDatingLocationPermission(context)
             requesting = false
+            hasRationale = rationale()
             if (granted) {
                 record(LocationPermissionHistory.Granted)
-            } else if (result.isNotEmpty() && (requestedWithRationale || rationale())) {
-                // Android can also return false for every permission when Back dismisses the prompt.
+            } else if (result.isNotEmpty() && (hasRationale || requestedWithRationale)) {
+                // Back can report all false, too. The system rationale still permits a retry
+                // after dismissal, and only a transition out of rationale indicates a fixed denial.
                 record(LocationPermissionHistory.Denied)
             }
             requestedWithRationale = false
@@ -111,6 +116,7 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
     LaunchedEffect(coordinator, lifecycle) {
         if (coordinator != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                hasRationale = rationale()
                 val granted = hasDatingLocationPermission(context)
                 if (granted && history != LocationPermissionHistory.Granted) record(LocationPermissionHistory.Granted)
             }
@@ -122,7 +128,6 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
         Unit
     }
     val unavailable = coordinator?.permission == LocationPermission.None
-    val hasRationale = rationale()
     val action = locationPermissionAction(history, hasRationale, unavailable && hasDatingLocationPermission(context))
     if (showDisclosure && coordinator != null) {
         LocationPermissionScreen(
@@ -180,7 +185,8 @@ internal fun rememberLocationPermissionActions(coordinator: LocationCoordinator?
         openSettings = settings,
         settingsRequired = action == LocationPermissionAction.Settings,
         accessRequestReady = { onboardingAccuracyChoice ->
-            coordinator != null && (onboardingAccuracyChoice || coordinator.hasCheckedServer) && !requesting
+            coordinator != null && (onboardingAccuracyChoice || coordinator.hasCheckedServer) &&
+                !requesting && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
         },
         accessCheckIssue = coordinator?.issue?.takeUnless { coordinator.hasCheckedServer || coordinator.busy },
         accessCheckRetrySeconds = coordinator?.retrySeconds,

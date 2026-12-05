@@ -565,3 +565,7 @@ D337 authorizes R2.1 only after D336 closure at `18728dc9c7e3b59ba956469ca60a63f
 D337 R2.1 submitted the Android inventory, isolated checks and twelve classified findings. The JVM suite, formatting, build and lint passed. Grouped instrumentation on API 29, 30 and 36 recorded failures and assumption skips. Clean native-permission reruns isolated fixture contamination, and additional reproducible claims are scoped in the findings. R2.1 is the sole active task, Awaiting Review. No correction or hosted mutation occurred. [R2.1 evidence](audits/P8_2_R2_1/REPORT.md)
 
 D338 records targeted R2.2 independent acceptance and closes R2.1 under D106. There are 89 completed tasks and zero active tasks at the checkpoint. Only R2.3-A follows after the push and zero-active verification. [R2.1 closure](Tasks/Completed/P8.2-R2.1.md#d338-targeted-r22-review-and-closure)
+
+D338 opens R2.3-A after the D106 checkpoint. The Android correction group covers isolated instrumentation, native permission recovery, clipped Discover reaction feedback and durable owner-scoped onboarding checkpoints. It is the sole active task. [R2.3-A task](Tasks/In%20Progress/P8.2-R2.3-A.md) · [Corrective evidence](audits/P8_2_R2_1/R2_3_A.md)
+
+R2.3-A submitted the four targeted Android corrections with 202 passes and 11 assumption skips across three complete emulator suites, zero failed cases, and 137 JVM passes. R2.3-A is Awaiting Review. Hosted Build 17 and 59 migrations remain the accepted backend baseline. [Validation record](audits/P8_2_R2_1/R2_3_A.md#validation-and-limits)

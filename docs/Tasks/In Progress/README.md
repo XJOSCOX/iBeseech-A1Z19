@@ -9,3 +9,5 @@ This directory holds one explicitly authorized task or the separate files of one
 D196 closes the sequential [P4-T010](../Completed/P4-T010.md) and [P4-T011](../Completed/P4-T011.md) group after individual owner acceptance. There are zero active tasks.
 
 D326 closes the accepted P8.2 Development scope. T001, T006 and T007 are in Completed. All 82 registered tasks are completed and zero are active. P8.3 awaits separate authorization. [Task register](../TASK_REGISTER.md)
+
+D338 records the R2.1 closure and the verified zero-active checkpoint. [P8.2-R2.3-A](P8.2-R2.3-A.md) is the sole active task. The other Android corrective groups and integrated acceptance retain separate authorization.

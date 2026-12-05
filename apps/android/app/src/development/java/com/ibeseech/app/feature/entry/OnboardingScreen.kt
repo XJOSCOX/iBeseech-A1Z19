@@ -270,7 +270,10 @@ internal fun OnboardingScreen(
             if (field != null && draft != null && onFieldSaved == null) {
                 val section =
                     if (isOnboardingBiographyField(field.key)) R.string.onboarding_biography else R.string.onboarding_about_section
-                OnboardingProgressBar(draft.progress, section)
+                val sectionTag = if (isOnboardingBiographyField(field.key)) "onboarding-biography" else "onboarding-about"
+                Box(Modifier.testTag(sectionTag)) {
+                    OnboardingProgressBar(draft.progress, section)
+                }
             }
         },
         showBackdrop = false,

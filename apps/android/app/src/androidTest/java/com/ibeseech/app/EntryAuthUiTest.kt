@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -135,6 +136,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -1667,7 +1669,7 @@ class EntryAuthUiTest {
                 ) = ProfilePrivacy(1, 0, "standard", false, false, emptySet(), emptyList(), emptyMap(), false)
             }
         val sessions = EntrySessions(api, storage)
-        sections.save(owner, OnboardingSection.About)
+        runBlocking { sections.save(owner, OnboardingSection.About) }
         compose.setContent {
             FoundationLocale(AppLanguage.ENGLISH) {
                 IbeseechTheme(dark = true) {
@@ -1678,37 +1680,43 @@ class EntryAuthUiTest {
             }
         }
 
-        fun continueFromHandoff(expectedText: String) {
+        fun continueFromHandoff(
+            section: OnboardingSection,
+            tag: String,
+            field: String? = null,
+        ) {
             compose.waitUntil(10_000) { compose.hasEntryNode("entry-continue-onboarding") }
-            compose.onNodeWithText(expectedText).assertDoesNotExist()
-            compose.onNodeWithTag("entry-continue-onboarding").performClick()
-            compose.waitUntil(10_000) { compose.onAllNodesWithText(expectedText).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag(tag).assertDoesNotExist()
+            compose.onNodeWithTag("entry-continue-onboarding").assertIsEnabled().performClick()
+            try {
+                compose.waitUntil(10_000) { compose.hasEntryNode(tag) }
+            } catch (failure: ComposeTimeoutException) {
+                throw AssertionError("Expected $section ($tag) after verified handoff", failure)
+            }
+            if (field != null) assertTrue(compose.onAllNodesWithText(field).fetchSemanticsNodes().isNotEmpty())
         }
-        continueFromHandoff("My name is")
+        continueFromHandoff(OnboardingSection.About, "onboarding-about", "My name is")
         compose.onNodeWithText("Fixture name").assertExists()
         val checkpoints =
-            mapOf(
-                OnboardingSection.Preferences to "Preferred age range",
-                OnboardingSection.Biography to "Biography",
-                OnboardingSection.Details to "Your profile details are complete",
-                OnboardingSection.Privacy to "Profile privacy",
-                OnboardingSection.Location to
-                    context.getString(
-                        if (hasDatingLocationPermission(context)) R.string.location_current else R.string.location_permission_enable,
-                    ),
+            listOf(
+                Triple(OnboardingSection.Preferences, "dating-preferences-back", null),
+                Triple(OnboardingSection.Biography, "onboarding-biography", "Biography"),
+                Triple(OnboardingSection.Details, "onboarding-continue-location", null),
+                Triple(OnboardingSection.Privacy, "profile-privacy-back", null),
+                Triple(OnboardingSection.Location, "onboarding-location-access-required", null),
             )
-        for ((section, heading) in checkpoints) {
-            compose.runOnIdle {
-                sections.save(owner, section)
-                launchNumber.intValue++
-            }
-            continueFromHandoff(heading)
+        assertFalse(hasDatingLocationPermission(context))
+        for ((section, tag, field) in checkpoints) {
+            compose.waitForIdle()
+            runBlocking { sections.save(owner, section) }
+            compose.runOnIdle { launchNumber.intValue++ }
+            continueFromHandoff(section, tag, field)
         }
         compose.runOnIdle {
             activeOwner.set(differentOwner)
             launchNumber.intValue++
         }
-        continueFromHandoff("Preferred age range")
+        continueFromHandoff(OnboardingSection.Preferences, "dating-preferences-back")
         compose.runOnIdle { assertEquals(OnboardingSection.Location, sections.read(owner)) }
     }
 

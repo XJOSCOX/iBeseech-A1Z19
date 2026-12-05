@@ -176,6 +176,7 @@ internal fun DiscoverySwipeProfile(
     var feedbackCenterY by remember(person.id) { mutableStateOf<Float?>(null) }
     var horizontalCenterY by remember(person.id) { mutableStateOf<Float?>(null) }
     var profileCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var portraitCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val badgeRadius = with(LocalDensity.current) { (DiscoveryStyle.portraitReactionIconSize / 2 + DesignTokens.gap).toPx() }
     val advance by rememberUpdatedState(onReaction)
     val celebrateLike by rememberUpdatedState(onLike)
@@ -223,7 +224,7 @@ internal fun DiscoverySwipeProfile(
                         false
                     } else {
                         feedbackCenterY = null
-                        horizontalCenterY = profileCoordinates.visibleProfileBounds()?.center?.y
+                        horizontalCenterY = profileCoordinates.visibleFeedbackBounds(portraitCoordinates)?.center?.y
                         committed = reaction
                         settling = true
                         true
@@ -237,6 +238,7 @@ internal fun DiscoverySwipeProfile(
         val height = (maxWidth / DiscoveryStyle.portraitAspectRatio).coerceAtMost(DiscoveryStyle.portraitMaxHeight)
         val halfWidth = maxWidth / 2
         val halfHeight = height / 2
+        val portraitCenterY = with(LocalDensity.current) { halfHeight.toPx() }
         Box(
             Modifier
                 .fillMaxWidth()
@@ -248,9 +250,10 @@ internal fun DiscoverySwipeProfile(
                     enabled,
                     height,
                     visibleHeight = { profileCoordinates.visibleProfileBounds()?.height },
-                    onDrag = { reaction, position, fraction, anchorY ->
+                    onDrag = { reaction, position, fraction, detailAnchorY ->
                         if (reaction != null && preview == null) {
-                            val visible = profileCoordinates.visibleProfileBounds()
+                            val visible = profileCoordinates.visibleFeedbackBounds(portraitCoordinates.takeIf { detailAnchorY == null })
+                            val anchorY = detailAnchorY ?: visible?.center?.y ?: portraitCenterY
                             horizontalCenterY = visible?.center?.y
                             feedbackCenterY =
                                 if (visible != null) {
@@ -322,7 +325,11 @@ internal fun DiscoverySwipeProfile(
                     sessionId,
                     selectedSlot,
                     portraitPhotos,
-                    Modifier.fillMaxWidth().height(height).testTag("discovery-portrait"),
+                    Modifier
+                        .fillMaxWidth()
+                        .height(height)
+                        .testTag("discovery-portrait")
+                        .onGloballyPositioned { portraitCoordinates = it },
                 ) {
                     if (!settling) photoOpen = true
                 }
@@ -360,6 +367,14 @@ internal fun DiscoverySwipeProfile(
     if (photoOpen) {
         DiscoveryPhotoViewer(photos, 0, sessions, sessionId, person.id, selectedSlot, portraitPhotos) { photoOpen = false }
     }
+}
+
+private fun LayoutCoordinates?.visibleFeedbackBounds(portrait: LayoutCoordinates?): Rect? {
+    val profile = this?.takeIf { it.isAttached } ?: return null
+    val windowBounds =
+        portrait?.takeIf { it.isAttached }?.boundsInWindow()?.takeUnless { it.isEmpty }
+            ?: return profile.visibleProfileBounds()
+    return Rect(profile.windowToLocal(windowBounds.topLeft), profile.windowToLocal(windowBounds.bottomRight))
 }
 
 private fun LayoutCoordinates?.visibleProfileBounds(): Rect? {

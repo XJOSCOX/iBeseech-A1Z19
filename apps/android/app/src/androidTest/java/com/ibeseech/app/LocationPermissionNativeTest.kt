@@ -1,8 +1,11 @@
 package com.ibeseech.app
 
+import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +61,7 @@ import com.ibeseech.app.feature.entry.hasDatingLocationPermission
 import com.ibeseech.app.feature.entry.hasPreciseDatingLocationPermission
 import com.ibeseech.app.feature.entry.rememberLocationPermissionActions
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -101,13 +105,55 @@ class LocationPermissionNativeTest {
         assertFalse(hasDatingLocationPermission(context))
         assertTrue(findNative("permission_deny_button", "Don’t allow", "Don't allow") == null)
         compose.onNodeWithTag("discovery-location-access-required").assertIsDisplayed()
+        val firstDenial = coarsePermissionFlags()
+        assertTrue("Expected USER_SET after an explicit denial: $firstDenial", firstDenial.contains("USER_SET"))
+        assertFalse("First denial must remain retryable: $firstDenial", firstDenial.contains("USER_FIXED"))
+
+        // The permission activity can disappear before the requesting activity reaches RESUMED.
+        val allowTag = "discovery-location-enable"
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasTestTag(allowTag) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag(allowTag).performScrollTo().performClick()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            compose.onNodeWithText("Allow location").performScrollTo().performClick()
-            tapNative("permission_deny_button", "Don’t allow", "Don't allow")
-            compose.waitUntil(5_000) { findNative("permission_deny_button", "Don’t allow", "Don't allow") == null }
-            compose.onNodeWithTag("location-access-open-settings").assertExists()
-            compose.onNodeWithText("Allow location").assertExists()
+            tapNative("permission_deny_button", "Don’t allow", "Don't allow", "Deny", "Don’t allow again", "Don't allow again")
+            compose.waitUntil(5_000) { coarsePermissionFlags().contains("USER_FIXED") }
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(hasTestTag("location-access-open-settings")).fetchSemanticsNodes().isNotEmpty()
+            }
+            val settings = compose.onNodeWithTag("location-access-open-settings")
+            settings.performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag(allowTag).assertExists()
             assertFalse(hasDatingLocationPermission(context))
+            settings.performClick()
+            compose.waitUntil(5_000) {
+                instrumentation.uiAutomation.rootInActiveWindow?.packageName == "com.android.settings"
+            }
+            // Simulate the OS grant while Settings is in front. Foreground resume must
+            // observe the new grant without requiring another in-app permission attempt.
+            instrumentation.uiAutomation.grantRuntimePermission(context.packageName, "android.permission.ACCESS_COARSE_LOCATION")
+            pressNativeBack()
+            compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("member-navigation")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
+        } else {
+            tapNative("permission_allow_foreground_only_button", "Allow only while using the app", "While using the app")
+            compose.waitUntil(5_000) { hasDatingLocationPermission(context) }
+        }
+    }
+
+    private fun pressNativeBack() {
+        val automation = instrumentation.uiAutomation
+        automation.waitForIdle(100, 5_000)
+        assertTrue("Android could not dispatch Back", automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+    }
+
+    private fun coarsePermissionFlags(): String {
+        val descriptor = instrumentation.uiAutomation.executeShellCommand("dumpsys package ${context.packageName}")
+        return ParcelFileDescriptor.AutoCloseInputStream(descriptor).bufferedReader().useLines { lines ->
+            lines
+                .first { it.contains("android.permission.ACCESS_COARSE_LOCATION: granted=") }
+                .trim()
+                .also { Log.i("R2PermissionFixture", it) }
         }
     }
 
@@ -213,7 +259,7 @@ class LocationPermissionNativeTest {
         val sections =
             savedSection?.let { section ->
                 OnboardingSectionStore(context.getSharedPreferences("test-onboarding-$member", Context.MODE_PRIVATE)).also {
-                    it.save(member, section)
+                    runBlocking { it.save(member, section) }
                 }
             }
         val storage =
@@ -381,16 +427,31 @@ class LocationPermissionNativeTest {
                 assertNotNull(findNative("precision_radio_fine", "Precise"))
                 assertNotNull(findNative("precision_radio_coarse", "Approximate"))
             }
-            instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_BACK").close()
-            compose.waitUntil(5_000) { findNative("permission_deny_button", "Don’t allow", "Don't allow") == null }
-            compose.onNodeWithTag("onboarding-location-access-required").assertIsDisplayed()
-            compose.onNodeWithTag("location-management").assertDoesNotExist()
-            compose.onNodeWithTag("dating-preferences-next").assertDoesNotExist()
+            pressNativeBack()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                compose.waitUntil(5_000) { findNative("permission_deny_button", "Don’t allow", "Don't allow") == null }
+                compose.onNodeWithTag("onboarding-location-access-required").assertIsDisplayed()
+                compose.onNodeWithTag("location-management").assertDoesNotExist()
+                compose.onNodeWithTag("dating-preferences-next").assertDoesNotExist()
 
-            allow.performScrollTo().performClick()
+                compose.waitUntil(5_000) {
+                    compose.onAllNodes(hasTestTag("discovery-location-enable") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+                }
+                val dismissal = coarsePermissionFlags()
+                assertFalse("Dismissal must leave native retry available: $dismissal", dismissal.contains("USER_FIXED"))
+                allow.performScrollTo().performClick()
+            } else {
+                // Android 10 consumes Back while its request is visible.
+                instrumentation.uiAutomation.waitForIdle(100, 5_000)
+                assertNotNull(findNative("permission_deny_button", "Don’t allow", "Don't allow"))
+                val pending = coarsePermissionFlags()
+                assertFalse("Back must leave the Android 10 request unanswered: $pending", pending.contains("USER_SET"))
+            }
             tapNative("permission_deny_button", "Don’t allow", "Don't allow")
             compose.waitUntil(5_000) { findNative("permission_deny_button", "Don’t allow", "Don't allow") == null }
+            assertTrue(coarsePermissionFlags().contains("USER_SET"))
             compose.onNodeWithTag("onboarding-location-access-required").assertIsDisplayed()
+            compose.onNodeWithTag("location-management").assertDoesNotExist()
             compose.onNodeWithTag("dating-preferences-next").assertDoesNotExist()
             assertFalse(hasDatingLocationPermission(context))
         }
@@ -449,26 +510,38 @@ class LocationPermissionNativeTest {
             if (node != null && click(node)) return
             Thread.sleep(100)
         }
-        assertNotNull("Expected native Android permission control $id", findNative(id, *labels))
+        assertNotNull(
+            "Expected native Android permission control $id. Active window: ${nativePermissionControls()}",
+            findNative(id, *labels),
+        )
         error("Could not click native Android permission control $id")
     }
 
     private fun click(node: AccessibilityNodeInfo): Boolean =
         generateSequence(node) { it.parent }.take(4).any { it.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
 
+    private fun nativePermissionControls(): List<String> = nativePermissionNodes().map { "${it.viewIdResourceName}=${it.text}" }.toList()
+
     private fun findNative(
         id: String,
         vararg labels: String,
-    ): AccessibilityNodeInfo? {
-        val root = instrumentation.uiAutomation.rootInActiveWindow ?: return null
-        val nodes = ArrayDeque<AccessibilityNodeInfo>()
-        nodes.add(root)
-        while (nodes.isNotEmpty()) {
-            val node = nodes.removeFirst()
-            val native = node.packageName?.endsWith(".permissioncontroller") == true
-            if (native && (node.viewIdResourceName?.endsWith("/$id") == true || labels.any { it == node.text?.toString() })) return node
-            repeat(node.childCount) { index -> node.getChild(index)?.let(nodes::addLast) }
+    ): AccessibilityNodeInfo? =
+        nativePermissionNodes().firstOrNull { node ->
+            val resource = node.viewIdResourceName?.substringAfterLast('/')
+            resource == id ||
+                (id == "permission_deny_button" && resource == "permission_deny_and_dont_ask_again_button") ||
+                labels.any { it == node.text?.toString() }
         }
-        return null
-    }
+
+    private fun nativePermissionNodes(): Sequence<AccessibilityNodeInfo> =
+        sequence {
+            val root = instrumentation.uiAutomation.rootInActiveWindow ?: return@sequence
+            val nodes = ArrayDeque<AccessibilityNodeInfo>()
+            nodes.add(root)
+            while (nodes.isNotEmpty()) {
+                val node = nodes.removeFirst()
+                if (node.packageName?.endsWith(".permissioncontroller") == true) yield(node)
+                repeat(node.childCount) { index -> node.getChild(index)?.let(nodes::addLast) }
+            }
+        }
 }

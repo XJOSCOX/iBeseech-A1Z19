@@ -227,7 +227,7 @@ internal fun LoginPreview(
     LaunchedEffect(onboardingSections, accountId, activeSection, dashboardReady) {
         val owner = accountId ?: return@LaunchedEffect
         if (dashboardReady) {
-            withContext(Dispatchers.IO) { onboardingSections?.clear(owner) }
+            onboardingSections?.clear(owner)
         } else if (activeSection != null) {
             onboardingSections?.save(owner, activeSection)
         }
