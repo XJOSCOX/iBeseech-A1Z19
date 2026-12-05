@@ -248,6 +248,67 @@ class DiscoveryContractTest {
         }
 
     @Test
+    fun onlyCanonicalMediaNotFoundRequiresAVisibilityRecheck() =
+        runBlocking {
+            val origin = "https://api.example.test/".toHttpUrl()
+            var grantStatus = 404
+            var mediaStatus = 404
+            var mediaType = "application/json"
+            val missing = """{"statusCode":404,"code":"RESOURCE_NOT_FOUND","messageKey":"error.resource_not_found"}"""
+            var grantBody = missing
+            var mediaBody = missing
+            val client =
+                HealthHttpClient
+                    .builder(origin)
+                    .addInterceptor { chain ->
+                        val payload =
+                            if (grantStatus == 200) {
+                                """{"id":"photo","url":"/auth/discovery/content/lease","expiresInSeconds":60}"""
+                            } else {
+                                grantBody
+                            }
+                        Response
+                            .Builder()
+                            .request(chain.request())
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(grantStatus)
+                            .message("Fixture")
+                            .body(payload.toResponseBody("application/json".toMediaType()))
+                            .build()
+                    }.build()
+            val storage =
+                OkHttpClient
+                    .Builder()
+                    .addInterceptor { chain ->
+                        Response
+                            .Builder()
+                            .request(chain.request())
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(mediaStatus)
+                            .message("Fixture")
+                            .body(mediaBody.toResponseBody(mediaType.toMediaType()))
+                            .build()
+                    }.build()
+            val api = HttpEntryAuthApi(origin, client, storage)
+
+            suspend fun read() = api.discoveryPhoto("fixture-access", "member", "photo", null)
+
+            assertEquals(AuthFailure.DiscoveryMediaUnavailable, expectAuthFailure { read() }.reason)
+            grantBody = """{"statusCode":404,"code":"RESOURCE_NOT_FOUND","messageKey":"wrong"}"""
+            assertEquals(AuthFailure.Invalid, expectAuthFailure { read() }.reason)
+            grantStatus = 429
+            assertEquals(AuthFailure.RateLimited, expectAuthFailure { read() }.reason)
+
+            grantStatus = 200
+            assertEquals(AuthFailure.DiscoveryMediaUnavailable, expectAuthFailure { read() }.reason)
+            mediaBody = "Unrecognized error"
+            mediaType = "text/plain"
+            assertNull(read())
+            mediaStatus = 503
+            assertEquals(AuthFailure.Unavailable, expectAuthFailure { read() }.reason)
+        }
+
+    @Test
     fun remoteMediaGrantCarriesSelectedDiscoveryLocation() =
         runBlocking<Unit> {
             val client =

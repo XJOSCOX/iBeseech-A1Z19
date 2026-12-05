@@ -148,6 +148,7 @@ internal enum class AuthFailure {
     Legal,
     Conflict,
     RateLimited,
+    DiscoveryMediaUnavailable,
 }
 
 internal class AuthException(
@@ -486,8 +487,9 @@ internal class HttpEntryAuthApi(
                             grant.downloadAuthorization?.headers()?.forEach { (key, value) -> header(key, value) }
                         }.build(),
                 ).consumeCancellable { response ->
-                    if (response.code == 401 && grant.downloadAuthorization != null) {
-                        throw classifyResponse("discovery/content", 401, response.peekBody(16_384).string(), null)
+                    if ((response.code == 401 || response.code == 404) && grant.downloadAuthorization != null) {
+                        val failure = classifyResponse("discovery/content", response.code, response.peekBody(16_384).string(), null)
+                        if (response.code == 401 || failure.reason == AuthFailure.DiscoveryMediaUnavailable) throw failure
                     }
                     when (response.code) {
                         408, 504 -> throw AuthException(AuthFailure.Timeout)
@@ -666,6 +668,8 @@ internal class HttpEntryAuthApi(
             code == expected && reportedStatus == status && error?.get("messageKey") == JsonPrimitive("error.${expected.lowercase()}")
         val registration = path in setOf("register", "legal-requirements")
         val rateLimited = status == 429 && matches("RATE_LIMIT_EXCEEDED")
+        val mediaNotFound =
+            status == 404 && (path == "discovery/media" || path == "discovery/content") && matches("RESOURCE_NOT_FOUND")
         val reason =
             when {
                 path == "onboarding" && status == 400 && matches("ONBOARDING_AGE_REQUIRED") -> AuthFailure.AgeRequired
@@ -678,6 +682,7 @@ internal class HttpEntryAuthApi(
                 status == 400 && matches("INVALID_REQUEST") -> if (registration) AuthFailure.Legal else AuthFailure.Invalid
                 status == 503 && matches("DEPENDENCY_TIMEOUT") -> AuthFailure.Timeout
                 status == 429 -> AuthFailure.RateLimited
+                mediaNotFound -> AuthFailure.DiscoveryMediaUnavailable
                 path == "discovery/media" && status in 400..499 -> AuthFailure.Invalid
                 else -> AuthFailure.Unavailable
             }

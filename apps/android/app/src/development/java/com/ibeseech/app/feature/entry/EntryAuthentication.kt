@@ -1184,6 +1184,7 @@ private fun AuthFailure.message(): Int =
     when (this) {
         AuthFailure.Timeout -> R.string.auth_timeout
         AuthFailure.Network -> R.string.auth_network
+        AuthFailure.DiscoveryMediaUnavailable -> R.string.discovery_photo_unavailable
         AuthFailure.Invalid -> R.string.auth_invalid
         AuthFailure.Denied -> R.string.auth_denied
         AuthFailure.InvalidCredentials -> R.string.auth_invalid_credentials

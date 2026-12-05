@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -109,28 +110,35 @@ internal data class LeasedDiscoveryPhoto(
 
 internal data class DiscoveryPhotoRevision(
     val scope: Int,
-    val member: Int,
+    val photo: Int,
 )
 
 internal class DiscoveryPortraitPhotos(
     private val onSessionRejected: () -> Unit = {},
 ) {
     private val changes = Channel<Unit>(Channel.CONFLATED)
-    private val pending = mutableMapOf<DiscoveryPhotoKey, Int>()
-    private val memberRevisions = mutableStateMapOf<String, Int>()
+    private val users = mutableMapOf<DiscoveryPhotoKey, Int>()
+    private val mediaRevisions = mutableStateMapOf<DiscoveryPhotoKey, Int>()
     private var scopeRevision by mutableIntStateOf(0)
     var sessionRejected by mutableStateOf(false)
         private set
 
-    fun revision(memberId: String) = DiscoveryPhotoRevision(scopeRevision, memberRevisions[memberId] ?: 0)
+    fun revision(key: DiscoveryPhotoKey) = DiscoveryPhotoRevision(scopeRevision, mediaRevisions[key] ?: 0)
 
+    // A key remains tracked while it is mounted or has a delivery in progress,
+    // even when its bitmap has been evicted from the LRU.
     fun begin(key: DiscoveryPhotoKey) {
-        pending[key] = (pending[key] ?: 0) + 1
+        users[key] = (users[key] ?: 0) + 1
     }
 
     fun finish(key: DiscoveryPhotoKey) {
-        val count = pending[key] ?: return
-        if (count == 1) pending.remove(key) else pending[key] = count - 1
+        val count = users[key] ?: return
+        if (count == 1) {
+            users.remove(key)
+            mediaRevisions.remove(key)
+        } else {
+            users[key] = count - 1
+        }
     }
 
     private val photos =
@@ -153,7 +161,7 @@ internal class DiscoveryPortraitPhotos(
         photo: LeasedDiscoveryPhoto,
         expectedRevision: DiscoveryPhotoRevision,
     ): Boolean {
-        if (expectedRevision != revision(key.memberId) || photo.deadline <= SystemClock.elapsedRealtime()) return false
+        if (expectedRevision != revision(key) || photo.deadline <= SystemClock.elapsedRealtime()) return false
         photos.put(key, photo)
         changes.trySend(Unit)
         return true
@@ -161,7 +169,7 @@ internal class DiscoveryPortraitPhotos(
 
     fun clear() {
         scopeRevision++
-        memberRevisions.clear()
+        mediaRevisions.clear()
         photos.evictAll()
         changes.trySend(Unit)
     }
@@ -173,26 +181,29 @@ internal class DiscoveryPortraitPhotos(
         onSessionRejected()
     }
 
+    fun invalidateMedia(
+        key: DiscoveryPhotoKey,
+        expectedRevision: DiscoveryPhotoRevision,
+    ) {
+        if (expectedRevision == revision(key)) {
+            removePhoto(key)
+            changes.trySend(Unit)
+        }
+    }
+
     fun invalidateMember(
         memberId: String,
         retainedMedia: Set<String> = emptySet(),
     ) {
-        memberRevisions[memberId] = (memberRevisions[memberId] ?: 0) + 1
-        photos
-            .snapshot()
-            .keys
-            .filter { it.memberId == memberId && it.mediaId !in retainedMedia }
-            .forEach(photos::remove)
+        val removed = (photos.snapshot().keys + users.keys).filter { it.memberId == memberId && it.mediaId !in retainedMedia }
+        if (removed.isEmpty()) return
+        removed.forEach(::removePhoto)
         changes.trySend(Unit)
     }
 
-    fun retainAuthorizedMedia(
-        memberId: String,
-        mediaIds: Set<String>,
-    ) {
-        if ((photos.snapshot().keys + pending.keys).any { it.memberId == memberId && it.mediaId !in mediaIds }) {
-            invalidateMember(memberId, mediaIds)
-        }
+    private fun removePhoto(key: DiscoveryPhotoKey) {
+        if (key in users) mediaRevisions[key] = (mediaRevisions[key] ?: 0) + 1
+        photos.remove(key)
     }
 
     suspend fun expire() {
@@ -254,54 +265,119 @@ internal fun discoveryPhotoState(
     portraitPhotos: DiscoveryPortraitPhotos,
 ): DiscoveryPhotoState {
     if (portraitPhotos.sessionRejected) return DiscoveryPhotoState(loading = false)
-    val revision = portraitPhotos.revision(memberId)
-    return key(sessions, sessionId, memberId, mediaId, selectedSlot, retry, portraitPhotos, revision) {
+    return key(sessions, sessionId, memberId, mediaId, selectedSlot, portraitPhotos) {
         val photoKey = DiscoveryPhotoKey(memberId, mediaId, selectedSlot)
-        var photo by remember { mutableStateOf(portraitPhotos[photoKey]) }
-        var loading by remember { mutableStateOf(photo == null) }
-        LaunchedEffect(Unit) {
-            if (!loading) return@LaunchedEffect
+        DisposableEffect(Unit) {
             portraitPhotos.begin(photoKey)
-            val leased =
-                try {
-                    withContext(Dispatchers.IO) {
-                        suspend fun download(): Pair<DiscoveryPhotoDownload, Long>? {
-                            val requestedAt = SystemClock.elapsedRealtime()
-                            return sessions.discoveryPhoto(sessionId, memberId, mediaId, selectedSlot)?.let {
-                                it to discoveryLeaseDeadline(requestedAt, it.expiresInSeconds)
-                            }
-                        }
-                        val result =
-                            try {
-                                download()
-                            } catch (failure: AuthException) {
-                                if (!failure.reason.recoverableSessionCheck) throw failure
-                                download()
-                            }
-                        result?.let { (download, deadline) ->
-                            if (deadline <= SystemClock.elapsedRealtime()) return@let null
-                            val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-                            BitmapFactory.decodeByteArray(download.bytes, 0, download.bytes.size, options)?.let {
-                                LeasedDiscoveryPhoto(it, deadline)
-                            }
-                        }
-                    }
-                } catch (failure: AuthException) {
-                    if (failure.reason == AuthFailure.SessionEnded || failure.reason == AuthFailure.Denied) {
+            onDispose { portraitPhotos.finish(photoKey) }
+        }
+        key(retry) {
+            val revision = remember { portraitPhotos.revision(photoKey) }
+            if (revision == portraitPhotos.revision(photoKey)) {
+                leasedDiscoveryPhotoState(sessions, sessionId, photoKey, portraitPhotos, revision)
+            } else {
+                DiscoveryPhotoState(loading = false)
+            }
+        }
+    }
+}
+
+@Composable
+private fun leasedDiscoveryPhotoState(
+    sessions: EntrySessions,
+    sessionId: String,
+    photoKey: DiscoveryPhotoKey,
+    portraitPhotos: DiscoveryPortraitPhotos,
+    revision: DiscoveryPhotoRevision,
+): DiscoveryPhotoState {
+    var photo by remember { mutableStateOf(portraitPhotos[photoKey]) }
+    var loading by remember { mutableStateOf(photo == null) }
+    LaunchedEffect(Unit) {
+        if (!loading) return@LaunchedEffect
+        portraitPhotos.begin(photoKey)
+        try {
+            val leased = downloadLeasedDiscoveryPhoto(sessions, sessionId, photoKey)
+            if (leased != null && portraitPhotos.store(photoKey, leased, revision)) photo = leased
+        } catch (failure: AuthException) {
+            try {
+                when (failure.reason) {
+                    AuthFailure.SessionEnded, AuthFailure.Denied -> {
                         portraitPhotos.rejectSession()
                     }
-                    null
-                } finally {
-                    portraitPhotos.finish(photoKey)
+
+                    AuthFailure.DiscoveryMediaUnavailable -> {
+                        if (revision == portraitPhotos.revision(photoKey) &&
+                            confirmsDiscoveryPhotoLoss(sessions, sessionId, photoKey)
+                        ) {
+                            portraitPhotos.invalidateMedia(photoKey, revision)
+                        }
+                    }
+
+                    else -> {
+                        Unit
+                    }
                 }
-            if (leased != null && portraitPhotos.store(photoKey, leased, revision)) photo = leased
+            } catch (recheck: AuthException) {
+                if (recheck.reason == AuthFailure.SessionEnded || recheck.reason == AuthFailure.Denied) {
+                    portraitPhotos.rejectSession()
+                }
+            }
+        } finally {
+            portraitPhotos.finish(photoKey)
             loading = false
         }
-        val current = photo
-        val expired = current != null && discoveryLeaseExpired(current.deadline)
-        LaunchedEffect(expired) { if (expired) photo = null }
-        DiscoveryPhotoState(current?.bitmap?.takeUnless { expired }, loading)
     }
+    val current = photo
+    val expired = current != null && discoveryLeaseExpired(current.deadline)
+    LaunchedEffect(expired) { if (expired) photo = null }
+    return DiscoveryPhotoState(current?.bitmap?.takeUnless { expired }, loading)
+}
+
+private suspend fun downloadLeasedDiscoveryPhoto(
+    sessions: EntrySessions,
+    sessionId: String,
+    key: DiscoveryPhotoKey,
+): LeasedDiscoveryPhoto? =
+    withContext(Dispatchers.IO) {
+        suspend fun download(): Pair<DiscoveryPhotoDownload, Long>? {
+            val requestedAt = SystemClock.elapsedRealtime()
+            return sessions.discoveryPhoto(sessionId, key.memberId, key.mediaId, key.slot)?.let {
+                it to discoveryLeaseDeadline(requestedAt, it.expiresInSeconds)
+            }
+        }
+
+        val (download, deadline) =
+            try {
+                download()
+            } catch (failure: AuthException) {
+                if (!failure.reason.recoverableSessionCheck) throw failure
+                download()
+            } ?: return@withContext null
+        if (deadline <= SystemClock.elapsedRealtime()) return@withContext null
+        val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+        BitmapFactory.decodeByteArray(download.bytes, 0, download.bytes.size, options)?.let {
+            LeasedDiscoveryPhoto(it, deadline)
+        }
+    }
+
+private suspend fun confirmsDiscoveryPhotoLoss(
+    sessions: EntrySessions,
+    sessionId: String,
+    key: DiscoveryPhotoKey,
+): Boolean {
+    // Build 17 masks expired leases, quota failures and authorization loss
+    // with the same media 404. The live unfiltered detail confirms visibility.
+    val items =
+        withContext(Dispatchers.IO) {
+            sessions
+                .discoveryQuery(
+                    sessionId,
+                    DiscoveryQuery(emptyMap(), pageSize = 1, selectedSlot = key.slot, detailId = key.memberId),
+                ).items
+        }
+    if (items.isEmpty()) return true
+    val profile = items.singleOrNull()?.takeIf { it.id == key.memberId } ?: return false
+    return profile.media.none { it.id == key.mediaId && it.kind == "photo" }
 }
 
 @Composable

@@ -1,0 +1,129 @@
+{
+  "reviewedRevision": "a58db923e7d9b62a175250fdf41e8939b3faca9e",
+  "build17Revision": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+  "jvm": {
+    "tests": 153,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "instrumentation": [
+    {
+      "api": "29",
+      "pass": 7,
+      "fail": 0,
+      "skips": 0,
+      "methods": [
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedMediaLossHidesConcurrentViewsWithoutInvalidatingAnotherPhoto",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "api": "30",
+      "pass": 7,
+      "fail": 0,
+      "skips": 0,
+      "methods": [
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedMediaLossHidesConcurrentViewsWithoutInvalidatingAnotherPhoto",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "api": "36.1",
+      "pass": 7,
+      "fail": 0,
+      "skips": 0,
+      "methods": [
+        {
+          "test": "com.ibeseech.app.DevelopmentLifecycleTest#backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedMediaLossHidesConcurrentViewsWithoutInvalidatingAnotherPhoto",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.DiscoveryMediaLeaseTest#confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#aRevokedSessionClosesTheWorkspaceOnWarmResume",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.EntryAuthUiTest#discoverySearchAndProfileInLightTheme",
+          "status": "passed"
+        },
+        {
+          "test": "com.ibeseech.app.LocationPermissionNativeTest#returningMemberWithRevokedPermissionGetsTheDedicatedDiscoveryGate",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "lint": {
+    "errors": 0,
+    "warnings": 65,
+    "hints": 8
+  },
+  "appApkSha256": "94712c7796ed6311b5db1621ea0bf853f9125163abf951b7084eb0664e0d1320",
+  "instrumentationApkSha256": "839d152a5b99fa7916e0dc92a706515f2ea16a32d62bc0dabd66359281a8802c",
+  "initialBuildObservation": "D8 could not represent a labelled return in nested Compose key lambdas. Replaced it with an explicit conditional and verified complete packaging.",
+  "scope": "Local isolated Android follow-up. Hosted and physical validations retain their existing disposition."
+}

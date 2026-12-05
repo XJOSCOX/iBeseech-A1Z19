@@ -465,7 +465,7 @@ internal fun DiscoveryScreen(
             val observedAt = SystemClock.elapsedRealtime()
             val delivered =
                 result.items.map {
-                    feed.portraitPhotos.retainAuthorizedMedia(it.id, it.media.mapTo(mutableSetOf()) { media -> media.id })
+                    feed.portraitPhotos.invalidateMember(it.id, it.media.mapTo(mutableSetOf()) { media -> media.id })
                     it.copy(activityObservedAt = observedAt)
                 }
             page = result.copy(items = if (cursor == null) delivered else page.orEmpty() + delivered)
@@ -523,7 +523,7 @@ internal fun DiscoveryScreen(
                 feed.portraitPhotos.invalidateMember(person.id)
                 load()
             } else {
-                feed.portraitPhotos.retainAuthorizedMedia(person.id, authorized.media.mapTo(mutableSetOf()) { it.id })
+                feed.portraitPhotos.invalidateMember(person.id, authorized.media.mapTo(mutableSetOf()) { it.id })
             }
         } catch (error: AuthException) {
             failure = error.reason
