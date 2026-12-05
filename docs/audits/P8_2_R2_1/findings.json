@@ -35,7 +35,7 @@
       "severity": "Medium",
       "status": "Confirmed defect",
       "r23bDisposition": {
-        "status": "Corrective implementation awaiting independent source review",
+        "status": "Local implementation accepted under final targeted D092 review and D340",
         "correction": "Cancellable HTTP through body consumption and owner-scoped Android custody. Verified prompt local sign-out, rotated-token revocation, denial, and rejection of obsolete protected results.",
         "ownershipFollowUp": "Verified callback-owned response and file handoff, repeated sign-out and protected-operation drainage.",
         "evidence": "R2_3_B.md"
@@ -185,7 +185,7 @@
       "severity": "Medium",
       "status": "Confirmed synchronous work; frame impact not measured",
       "r23bDisposition": {
-        "status": "Corrective implementation awaiting independent source review",
+        "status": "Local implementation accepted under final targeted D092 review and D340",
         "correction": "Bounded off-main preview decoding with selection cancellation and original-resolution crop output. Measured decode latency, frame callback delay and bitmap allocation.",
         "ownershipFollowUp": "Verified bounded decoder slots, descriptor closure, repeated selection and dismissal, and preserved crop behavior.",
         "evidence": "R2_3_B.md"

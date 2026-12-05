@@ -1,6 +1,6 @@
 # R2.3 corrective groups
 
-D338 records targeted R2.2 acceptance. D339 accepts and closes R2.3-A and authorizes R2.3-B only after D106 closure. Later groups require separate approval. Preserve the accepted Build 17 backend, D323 continuity, approved Android presentation and protected policies.
+D338 records targeted R2.2 acceptance. D339 accepts and closes R2.3-A and authorizes R2.3-B only after D106 closure. D340 accepts and closes R2.3-B and authorizes R2.3-C after D106. Later groups require separate approval. Preserve the accepted Build 17 backend, D323 continuity, approved Android presentation and protected policies.
 
 | Group | Findings | Exit evidence |
 | --- | --- | --- |
