@@ -60,7 +60,7 @@
       "severity": "Medium",
       "status": "Confirmed test isolation defect",
       "r23aDisposition": {
-        "status": "Corrective implementation submitted for independent review",
+        "status": "Local implementation accepted under targeted D092 review and D339",
         "correction": "Introduced a clean-package and separate-process grouped instrumentation runner with explicit terminal results and selectable order.",
         "evidence": "R2_3_A.md"
       },
@@ -90,7 +90,7 @@
       "severity": "Medium",
       "status": "Suspected app issue with confirmed regression failure",
       "r23aDisposition": {
-        "status": "Corrective implementation submitted for independent review",
+        "status": "Local implementation accepted under targeted D092 review and D339",
         "correction": "Observe Android rationale and Activity readiness across callbacks and resume. Verified stock dialogue controls and OS denial flags, and exercised Settings recovery.",
         "evidence": "R2_3_A.md"
       },
@@ -120,7 +120,7 @@
       "severity": "Medium",
       "status": "Confirmed regression failure; specific visual deviation under review",
       "r23aDisposition": {
-        "status": "Corrective implementation submitted for independent review",
+        "status": "Local implementation accepted under targeted D092 review and D339",
         "correction": "Use the clipped portrait geometry for photo feedback and preserve visible profile geometry for gestures originating in details.",
         "evidence": "R2_3_A.md"
       },
@@ -149,7 +149,7 @@
       "severity": "Medium",
       "status": "Suspected app issue with confirmed regression failure",
       "r23aDisposition": {
-        "status": "Corrective implementation submitted for independent review",
+        "status": "Local implementation accepted under targeted D092 review and D339",
         "correction": "Assert actual route checkpoints and preserve owner-scoped checkpoint writes durably across process death.",
         "evidence": "R2_3_A.md"
       },
