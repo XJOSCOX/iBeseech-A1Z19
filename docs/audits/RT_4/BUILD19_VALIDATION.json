@@ -1,0 +1,94 @@
+{
+  "candidateSource": "1dea7599da6db4db4595afba0e5608060401e765",
+  "candidateBuild": 19,
+  "migration63Sha256": "e9a991d3077b7081d61ab30e75ce90d8b52733148d48ba18a42c2a809ae82a30",
+  "migrationArtifacts": {
+    "candidateCount": 63,
+    "priorArtifactsComparedByteForByte": 62
+  },
+  "isolatedDevelopmentMode": {
+    "upgrade62To63": {
+      "schemaApplicationMs": 31088,
+      "boundaries": {
+        "database": "17.12|3.3 USE_GEOS=1 USE_PROJ=1 USE_STATS=1",
+        "missingPins": [],
+        "publicDefiners": [],
+        "invalidIndexes": [],
+        "unvalidatedConstraints": []
+      },
+      "build18Statuses": [403, 403],
+      "disabledBuild19Statuses": [404, 404],
+      "enabledBuild19Statuses": [101, 101],
+      "successfulHandshakeMs": [14.19, 13.7, 8.32, 16.18, 21.14, 25.91, 30.79],
+      "sharedProtectedQueryMs": [
+        10.08, 3.71, 4.13, 3.63, 4.25, 3.39, 2.88, 2.84, 3.1, 3.3, 2.97
+      ],
+      "accountConcurrentSuccessful": 4,
+      "accountConcurrentRejected": 1,
+      "rotationAndRevocationCloseCode": 4401,
+      "expiredStatus": 401,
+      "restSessionDuringSocketSaturation": 200,
+      "socketSaturationStatuses": [429, 429, 429, 429, 429, 429],
+      "connectionObservation": {
+        "observedRuntimeConnections": 3,
+        "maximumPerApplicationProcess": 2
+      }
+    },
+    "clean63": {
+      "schemaApplicationMs": 28244,
+      "boundaries": {
+        "database": "17.12|3.3 USE_GEOS=1 USE_PROJ=1 USE_STATS=1",
+        "missingPins": [],
+        "publicDefiners": [],
+        "invalidIndexes": [],
+        "unvalidatedConstraints": []
+      },
+      "build18Statuses": [403, 403],
+      "disabledBuild19Statuses": [404, 404],
+      "enabledBuild19Statuses": [101, 101],
+      "successfulHandshakeMs": [12.98, 12.42, 8.77, 18.48, 13.8, 27.09, 22.3],
+      "sharedProtectedQueryMs": [
+        8.46, 3.22, 3.02, 3.06, 3.74, 3.09, 3.46, 3.39, 3.44, 3.28, 3.39
+      ],
+      "accountConcurrentSuccessful": 4,
+      "accountConcurrentRejected": 1,
+      "rotationAndRevocationCloseCode": 4401,
+      "expiredStatus": 401,
+      "restSessionDuringSocketSaturation": 200,
+      "socketSaturationStatuses": [429, 429, 429, 429, 429, 429],
+      "connectionObservation": {
+        "observedRuntimeConnections": 3,
+        "maximumPerApplicationProcess": 2
+      }
+    }
+  },
+  "localMeasurements": {
+    "nativeHandshake": {
+      "count": 14,
+      "minimumMs": 8.32,
+      "medianMs": 15.18,
+      "maximumMs": 30.79
+    },
+    "protectedSqlRoundTrip": {
+      "count": 22,
+      "minimumMs": 2.84,
+      "medianMs": 3.39,
+      "maximumMs": 10.08
+    }
+  },
+  "workspaceRegressions": {
+    "configurationPassed": 28,
+    "databasePassed": 17,
+    "apiPassed": 120,
+    "fixtureSkips": 5,
+    "androidJvmPassed": 177,
+    "androidJvmSkipped": 1,
+    "lintFormattingTypecheckAndAndroidBuildPassed": true
+  },
+  "hostedReadOnly": {
+    "build": 18,
+    "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+    "bothOriginsReadiness": 200,
+    "bothOriginsUpgrade": 404
+  }
+}
