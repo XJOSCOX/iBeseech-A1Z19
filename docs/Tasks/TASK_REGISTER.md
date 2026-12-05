@@ -8,12 +8,12 @@ D345 registers RT.1–RT.5. D346 closes RT.1. RT.2 registration follows the D106
 
 | Metric | Actual count |
 |---|---:|
-| Planned tasks | 5 |
+| Planned tasks | 4 |
 | Approved tasks | 0 |
-| Active tasks | 0 |
+| Active tasks | 1 |
 | Active task groups | 0 |
 | Blocked tasks | 0 |
-| Tasks awaiting review | 0 |
+| Tasks awaiting review | 1 |
 | Tasks awaiting acceptance | 0 |
 | Completed tasks | 96 |
 
@@ -126,7 +126,7 @@ Overall task completion is **96 of 101 registered tasks**. D274 closes P7-T002�
 | P6.1 | Dynamic Onboarding Management | P6.1-T004 | Integrated validation, publication and rollback | 4 | Locally validated P6.1-T003 | Completed | [Task](Completed/P6.1-T004.md) | D247, D254, D255, D118, D199, D259 | [Final release evidence](../P6_1_DYNAMIC_ONBOARDING_RELEASE.md#final-development-acceptance-under-d259) | Integrated disposable restore and same-APK rollback, seven owner-confirmed checks, hosted Build 9 and 36 checksums | Targeted D092 review of applicable release candidates. Limits in release record. | Explicit, D259 | 2026-12-01 | Integrated publication and rollback on the same APK in isolated testing, with backup and data preservation evidence. |
 | RT | Real-Time Communication Foundation | RT.1 | Architecture, investigation and technical contracts | 1 | D344 closure | Completed | [Architecture, investigation and technical contracts](Completed/RT.1.md) | D345, 2026-12-05 | RT.1 documentation in Git history | 12 isolated directional assertions and documentation checks | Accepted D092, D346 | Accepted D346 | 2026-12-05 | — |
 | RT | Real-Time Communication Foundation | RT.2 | Backend WebSocket gateway and event foundation | 2 | RT.1 accepted | Completed | [Backend WebSocket gateway and event foundation](Completed/RT.2.md) | D346, 2026-12-05 | Build 18 at 0d09e1aba412ff17be0f28b12fe3ed4cce316297 | [Local RT.2 evidence](../audits/RT_2/REVIEW_FOLLOWUP.md) | Accepted D092 under D349 | Explicit, D349 | 2026-12-05 | Hosted and physical acceptance separately gated |
-| RT | Real-Time Communication Foundation | RT.3 | Android shared real-time connection manager | 3 | RT.2 accepted | Planned | [Android shared real-time connection manager](Backlog/RT.3.md) | Separate authority pending | — | Planned | Pending | Pending | — | RT.2 accepted |
+| RT | Real-Time Communication Foundation | RT.3 | Android shared real-time connection manager | 3 | RT.2 accepted | Awaiting Review | [Android shared real-time connection manager](In%20Progress/RT.3.md) | D349, 2026-12-05 | ac965ba9cfdc5e3369b7f01f932ec4bc9dfba60b | [Local validation and limitations](../audits/RT_3/REPORT.md) | Pending D092 | Pending | — | Physical acceptance remains separately gated |
 | RT | Real-Time Communication Foundation | RT.4 | Real-time Discovery integration | 4 | RT.3 accepted and RT-LOC required before acceptance | Planned | [Real-time Discovery integration](Backlog/RT.4.md) | Separate authority pending | — | Planned | Pending | Pending | — | RT.3 accepted |
 | RT | Real-Time Communication Foundation | RT.5 | Integrated security, performance and physical-device acceptance | 5 | RT.4 accepted | Planned | [Integrated security, performance and physical-device acceptance](Backlog/RT.5.md) | Separate authority pending | — | Planned | Pending | Pending | — | RT.4 accepted |
 | RT | Location continuity | RT-LOC | Persistent accepted member locations | Before RT.4 acceptance | D348 and separate authorization | Planned | [Task](Backlog/RT-LOC.md) | Separate authority pending | — | Planned | Pending | Pending | — | RT.4 acceptance prerequisite |

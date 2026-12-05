@@ -1,0 +1,267 @@
+{
+  "candidate": "ac965ba9cfdc5e3369b7f01f932ec4bc9dfba60b",
+  "grouped": {
+    "29": [
+      {
+        "class": "RealtimeLifecycleTest",
+        "method": "processOwnershipSurvivesActivityRecreationAndDisconnectsInBackground",
+        "outcome": "passed"
+      },
+      {
+        "class": "DevelopmentLifecycleTest",
+        "method": "backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "memberNavUsesThemeIconColorsAndRespondsToTouch",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "savedStateRestoresSelectedTab",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedMediaLossHidesConcurrentViewsAcrossSlotsAndPreservesOtherPhotos",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedProfileLossHidesAllPhotosInTheCheckedSlotOnly",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aRevokedSessionClosesTheWorkspaceOnWarmResume",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+        "outcome": "assumption skip"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "discoverySearchAndProfileInLightTheme",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aVisibleSessionClosesAtItsLocalDeadline",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+        "outcome": "assumption skip"
+      }
+    ],
+    "30": [
+      {
+        "class": "RealtimeLifecycleTest",
+        "method": "processOwnershipSurvivesActivityRecreationAndDisconnectsInBackground",
+        "outcome": "passed"
+      },
+      {
+        "class": "DevelopmentLifecycleTest",
+        "method": "backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "memberNavUsesThemeIconColorsAndRespondsToTouch",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "savedStateRestoresSelectedTab",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedMediaLossHidesConcurrentViewsAcrossSlotsAndPreservesOtherPhotos",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedProfileLossHidesAllPhotosInTheCheckedSlotOnly",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aRevokedSessionClosesTheWorkspaceOnWarmResume",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+        "outcome": "assumption skip"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "discoverySearchAndProfileInLightTheme",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aVisibleSessionClosesAtItsLocalDeadline",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+        "outcome": "assumption skip"
+      }
+    ],
+    "36": [
+      {
+        "class": "RealtimeLifecycleTest",
+        "method": "processOwnershipSurvivesActivityRecreationAndDisconnectsInBackground",
+        "outcome": "passed"
+      },
+      {
+        "class": "DevelopmentLifecycleTest",
+        "method": "backgroundAndResumePreserveTheSelectedTabAndToolsReturn",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "memberNavUsesThemeIconColorsAndRespondsToTouch",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "tabSelectionSurvivesThemeAndLocaleChangesAtLargeFontScale",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "isolatedNestedStacksRestoreIndependentlyAndIgnoreUnavailableTab",
+        "outcome": "passed"
+      },
+      {
+        "class": "NavigationStateTest",
+        "method": "savedStateRestoresSelectedTab",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedMediaLossHidesConcurrentViewsAcrossSlotsAndPreservesOtherPhotos",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedProfileLossHidesAllPhotosInTheCheckedSlotOnly",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "authorizedReuseNeedsNoDeliveryAndExpiredPhotoStaysHiddenUntilOnlineRetry",
+        "outcome": "passed"
+      },
+      {
+        "class": "DiscoveryMediaLeaseTest",
+        "method": "confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aRevokedSessionClosesTheWorkspaceOnWarmResume",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+        "outcome": "assumption skip"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "discoverySearchAndProfileInLightTheme",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aVisibleSessionClosesAtItsLocalDeadline",
+        "outcome": "passed"
+      },
+      {
+        "class": "EntryAuthUiTest",
+        "method": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+        "outcome": "assumption skip"
+      }
+    ]
+  },
+  "supplemental": {
+    "API 30 process seed": {
+      "class": "EntryAuthUiTest",
+      "method": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+      "outcome": "passed"
+    },
+    "API 30 process restore": {
+      "class": "EntryAuthUiTest",
+      "method": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+      "outcome": "passed"
+    },
+    "API 36 process seed": {
+      "class": "EntryAuthUiTest",
+      "method": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+      "outcome": "passed"
+    },
+    "API 36 process restore": {
+      "class": "EntryAuthUiTest",
+      "method": "aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant",
+      "outcome": "passed"
+    },
+    "API 36 validated network handoff": {
+      "class": "EntryAuthUiTest",
+      "method": "aValidatedNetworkHandoffChecksTheSessionWithoutReplacingTheTab",
+      "outcome": "passed"
+    }
+  },
+  "supplementalNotes": [
+    "API 36 opt-in network test initially failed before handoff because the fixture had no active network in airplane mode. It passed after establishing validated Wi-Fi and cellular.",
+    "API 36 initial grouped run ended in a Compose slot-table teardown exception. Isolated protected media cases and the subsequent grouped runs passed."
+  ]
+}
