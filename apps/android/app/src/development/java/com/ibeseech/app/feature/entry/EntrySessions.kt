@@ -4,8 +4,14 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -23,6 +29,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 internal interface SessionStorage {
+    val custodyKey: Any get() = this
+
     fun read(): SessionCredentials?
 
     fun replace(credentials: SessionCredentials)
@@ -36,6 +44,7 @@ internal class KeystoreSessionStorage(
 ) : SessionStorage {
     private val alias = "ibeseech.session.v1.$environment"
     private val file = AtomicFile(File(context.noBackupFilesDir, "session.v1.$environment"))
+    override val custodyKey: Any = file.baseFile.absolutePath
     private val keyStore: KeyStore get() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
     override fun read(): SessionCredentials? =
@@ -103,20 +112,26 @@ internal class EntrySessions(
     private val api: EntryAuthApi,
     private val storage: SessionStorage,
 ) {
+    private class Rotation(
+        val sessionId: String,
+        val result: CompletableDeferred<SessionCredentials?> = CompletableDeferred(),
+    )
+
     private companion object {
         val custodyMutex = Mutex()
+        val rotationMutex = Mutex()
+        val operations = mutableMapOf<Any, MutableSet<Job>>()
+        val rotations = mutableMapOf<Any, Rotation>()
     }
 
     suspend fun restore(): ActiveSession? =
-        serialized {
-            val credentials = storage.read() ?: return@serialized null
+        owned { owner ->
+            val stored = custody { storage.read() } ?: return@owned null
+            val credentials = current(stored.sessionId, owner)
             try {
-                verify(current(credentials))
+                verify(credentials).also { owner.ensureActive() }
             } catch (failure: AuthException) {
-                if (failure.reason == AuthFailure.Denied) {
-                    storage.clear()
-                    throw AuthException(AuthFailure.SessionEnded)
-                }
+                if (failure.reason == AuthFailure.Denied) reject(credentials, owner)
                 throw failure
             }
         }
@@ -125,7 +140,7 @@ internal class EntrySessions(
         email: String,
         password: String,
     ): ActiveSession =
-        serialized {
+        owned { owner ->
             val credentials = api.signIn(email, password)
             val verified =
                 try {
@@ -134,22 +149,28 @@ internal class EntrySessions(
                     if (failure.reason == AuthFailure.Denied) throw AuthException(AuthFailure.SessionEnded)
                     throw failure
                 }
-            replace(credentials)
+            custody {
+                owner.ensureActive()
+                invalidate(except = owner)
+                replace(credentials)
+            }
             verified
         }
 
     suspend fun signOut(all: Boolean): Boolean =
-        serialized {
-            val credentials = storage.read()
-            storage.clear()
-            if (credentials == null) return@serialized false
+        withContext(NonCancellable + Dispatchers.IO) {
+            val (credentials, inFlight) =
+                custody {
+                    val stored = storage.read()
+                    invalidate()
+                    storage.clear()
+                    stored to rotations[storage.custodyKey]?.takeIf { it.sessionId == stored?.sessionId }
+                }
+            if (credentials == null) return@withContext false
             try {
+                val candidate = if (inFlight == null) credentials else inFlight.result.await() ?: return@withContext false
                 val usable =
-                    if (Instant.parse(credentials.accessExpiresAt) <= Instant.now()) {
-                        rotated(credentials)
-                    } else {
-                        credentials
-                    }
+                    if (Instant.parse(candidate.accessExpiresAt) <= Instant.now()) rotated(candidate) else candidate
                 api.signOut(usable.accessToken, all)
                 true
             } catch (_: AuthException) {
@@ -255,48 +276,127 @@ internal class EntrySessions(
     suspend fun location(
         expectedSessionId: String,
         command: LocationCommand?,
-    ): LocationResult {
-        val access = serialized { onboardingCredentials(expectedSessionId).accessToken }
-        return api.location(access, command)
-    }
+    ): LocationResult = onboardingAccess(expectedSessionId) { access -> api.location(access, command) }
 
     private suspend fun <T> onboardingAccess(
         expectedSessionId: String,
-        action: (String) -> T,
-    ): T = serialized { action(onboardingCredentials(expectedSessionId).accessToken) }
-
-    private fun onboardingCredentials(expectedSessionId: String): SessionCredentials {
-        val stored = storage.read()
-        if (stored == null || stored.sessionId != expectedSessionId) throw AuthException(AuthFailure.SessionEnded)
-        return try {
-            current(stored)
-        } catch (failure: AuthException) {
-            if (failure.reason == AuthFailure.Denied) {
-                storage.clear()
-                throw AuthException(AuthFailure.SessionEnded)
+        action: suspend (String) -> T,
+    ): T =
+        owned { owner ->
+            val credentials = current(expectedSessionId, owner)
+            owner.ensureActive()
+            try {
+                action(credentials.accessToken).also { owner.ensureActive() }
+            } catch (failure: AuthException) {
+                if (failure.reason == AuthFailure.Denied) reject(credentials, owner)
+                throw failure
             }
-            throw failure
         }
+
+    private suspend fun reject(
+        credentials: SessionCredentials,
+        owner: Job,
+    ): Nothing {
+        custody {
+            owner.ensureActive()
+            // A concurrent valid rotation may have replaced the rejected access token.
+            if (storage.read() != credentials) throw AuthException(AuthFailure.Unavailable)
+            storage.clear()
+            invalidate(except = owner)
+        }
+        throw AuthException(AuthFailure.SessionEnded)
     }
 
-    private fun current(credentials: SessionCredentials): SessionCredentials {
-        val now = Instant.now()
-        if (Instant.parse(credentials.sessionExpiresAt) <= now) throw AuthException(AuthFailure.Denied)
-        if (Instant.parse(credentials.accessExpiresAt) > now) return credentials
-        // Wake an unavailable backend without presenting a rotating credential.
-        api.checkRefreshReadiness()
-        if (Instant.parse(credentials.sessionExpiresAt) <= Instant.now()) throw AuthException(AuthFailure.Denied)
-        return try {
-            rotated(credentials).also(::replace)
-        } catch (failure: AuthException) {
-            if (failure.safeToRetryRefresh) throw failure
-            // A lost or invalid rotation reply may have spent the old credential.
+    private fun checkedCredentials(
+        expectedSessionId: String,
+        owner: Job,
+    ): SessionCredentials {
+        val stored = storage.read()?.takeIf { it.sessionId == expectedSessionId } ?: throw AuthException(AuthFailure.SessionEnded)
+        if (Instant.parse(stored.sessionExpiresAt) <= Instant.now()) {
             storage.clear()
+            invalidate(except = owner)
             throw AuthException(AuthFailure.SessionEnded)
         }
+        return stored
     }
 
-    private fun rotated(credentials: SessionCredentials): SessionCredentials {
+    private suspend fun current(
+        expectedSessionId: String,
+        owner: Job,
+    ): SessionCredentials {
+        val stored = custody { checkedCredentials(expectedSessionId, owner) }
+        if (Instant.parse(stored.accessExpiresAt) > Instant.now()) return stored
+        return rotationMutex.withLock {
+            val latest = custody { checkedCredentials(expectedSessionId, owner) }
+            if (Instant.parse(latest.accessExpiresAt) > Instant.now()) return@withLock latest
+            // Readiness is cancellable and does not send the rotating credential.
+            api.checkRefreshReadiness()
+            val pending = Rotation(latest.sessionId)
+            // Finalize an attempted rotation even if its requesting screen goes away.
+            // Sign-out is free to clear locally, then use this result for server revocation.
+            withContext(NonCancellable) {
+                custody {
+                    owner.ensureActive()
+                    if (checkedCredentials(expectedSessionId, owner) != latest) throw AuthException(AuthFailure.SessionEnded)
+                    rotations[storage.custodyKey] = pending
+                }
+                var updated: SessionCredentials? = null
+                try {
+                    val next = rotated(latest)
+                    updated = next
+                    custody {
+                        if (storage.read() == latest) replace(next)
+                    }
+                    next
+                } catch (failure: AuthException) {
+                    if (failure.safeToRetryRefresh) {
+                        updated = latest
+                        throw failure
+                    }
+                    custody {
+                        if (storage.read() == latest) {
+                            storage.clear()
+                            invalidate(except = owner)
+                        }
+                    }
+                    throw AuthException(AuthFailure.SessionEnded)
+                } finally {
+                    custody { rotations.remove(storage.custodyKey) }
+                    pending.result.complete(updated)
+                }
+            }
+        }
+    }
+
+    private fun invalidate(except: Job? = null) {
+        operations[storage.custodyKey]?.forEach { job ->
+            if (job !== except) job.cancel()
+        }
+    }
+
+    private suspend fun <T> owned(action: suspend (Job) -> T): T =
+        coroutineScope {
+            val owner = coroutineContext.job
+            try {
+                custody {
+                    owner.ensureActive()
+                    operations.getOrPut(storage.custodyKey, ::mutableSetOf).add(owner)
+                }
+                withContext(Dispatchers.IO) { action(owner).also { owner.ensureActive() } }
+            } finally {
+                withContext(NonCancellable) {
+                    custody {
+                        val key = storage.custodyKey
+                        operations[key]?.let { jobs ->
+                            jobs.remove(owner)
+                            if (jobs.isEmpty()) operations.remove(key)
+                        }
+                    }
+                }
+            }
+        }
+
+    private suspend fun rotated(credentials: SessionCredentials): SessionCredentials {
         val updated = api.refresh(credentials.refreshToken)
         if (!updated.valid() || updated.sessionId != credentials.sessionId ||
             updated.accessToken == credentials.accessToken || updated.refreshToken == credentials.refreshToken ||
@@ -307,7 +407,7 @@ internal class EntrySessions(
         return updated
     }
 
-    private fun verify(credentials: SessionCredentials): ActiveSession {
+    private suspend fun verify(credentials: SessionCredentials): ActiveSession {
         if (!credentials.valid()) throw AuthException(AuthFailure.Invalid)
         if (Instant.parse(credentials.sessionExpiresAt) <= Instant.now()) throw AuthException(AuthFailure.Denied)
         val status =
@@ -330,14 +430,15 @@ internal class EntrySessions(
         }
     }
 
-    private suspend fun <T> serialized(action: () -> T): T =
-        custodyMutex.withLock {
-            // Finish custody changes even if Android recreates the current UI.
-            withContext(Dispatchers.IO + NonCancellable) {
+    private suspend fun <T> custody(action: () -> T): T =
+        withContext(Dispatchers.IO) {
+            custodyMutex.withLock {
                 try {
                     action()
                 } catch (failure: AuthException) {
                     throw failure
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (_: Exception) {
                     throw AuthException(AuthFailure.Unavailable)
                 }

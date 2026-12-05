@@ -1,6 +1,6 @@
 package com.ibeseech.app.feature.entry
 
-import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.widget.MediaController
 import android.widget.VideoView
@@ -44,7 +44,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -699,8 +698,8 @@ internal fun ProfileMediaScreen(
             onDismissRequest = { if (!preparing) dismiss() },
             title = { Text(stringResource(R.string.profile_media_preview)) },
             text = {
-                val image = remember(photo.file) { BitmapFactory.decodeFile(photo.file.absolutePath) }
-                if (image != null) Image(image.asImageBitmap(), stringResource(R.string.profile_media_preview))
+                val preview by rememberPhotoPreview(photo.file, PHOTO_PREVIEW_MAX_SIDE)
+                preview.photo?.let { Image(it.bitmap.asImageBitmap(), stringResource(R.string.profile_media_preview)) }
             },
             confirmButton = {
                 FoundationTextButton(stringResource(R.string.profile_media_upload), {
@@ -871,10 +870,9 @@ private fun ProfilePhotoCarousel(
                             val file = downloadProfilePreview(context, grant, false)
                             try {
                                 val image =
-                                    withContext(Dispatchers.IO) {
-                                        val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-                                        BitmapFactory.decodeFile(file.absolutePath, options)?.asImageBitmap()
-                                    }
+                                    decodePhotoPreview(ImageDecoder.createSource(file), PHOTO_THUMBNAIL_MAX_SIDE)
+                                        ?.bitmap
+                                        ?.asImageBitmap()
                                 if (image != null) thumbnails[asset.id] = image
                             } finally {
                                 file.delete()
@@ -974,12 +972,6 @@ private fun DraftPhotoImage(
     modifier: Modifier,
     description: String?,
 ) {
-    val image by produceState<ImageBitmap?>(null, photo.file) {
-        value =
-            withContext(Dispatchers.IO) {
-                val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-                BitmapFactory.decodeFile(photo.file.absolutePath, options)?.asImageBitmap()
-            }
-    }
-    if (image != null) Image(checkNotNull(image), description, modifier, contentScale = ContentScale.Crop)
+    val preview by rememberPhotoPreview(photo.file, PHOTO_THUMBNAIL_MAX_SIDE)
+    preview.photo?.let { Image(it.bitmap.asImageBitmap(), description, modifier, contentScale = ContentScale.Crop) }
 }

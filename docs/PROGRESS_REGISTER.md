@@ -571,3 +571,7 @@ D338 opens R2.3-A after the D106 checkpoint. The Android correction group covers
 R2.3-A submitted the four targeted Android corrections with 202 passes and 11 assumption skips across three complete emulator suites, zero failed cases, and 137 JVM passes. R2.3-A is Awaiting Review. Hosted Build 17 and 59 migrations remain the accepted backend baseline. [Validation record](audits/P8_2_R2_1/R2_3_A.md#validation-and-limits)
 
 D339 accepts the four local R2.3-A corrections under targeted D092 review and closes the task under D106. The checkpoint has 90 completed tasks and zero active tasks. R2.3-B is authorized after that checkpoint. [Closure](Tasks/Completed/P8.2-R2.3-A.md)
+
+D339 opens R2.3-B after the verified R2.3-A closure. This group owns Android session responsiveness and media preview performance. [Task](Tasks/In%20Progress/P8.2-R2.3-B.md) · [Corrective evidence](audits/P8_2_R2_1/R2_3_B.md)
+
+R2.3-B is Awaiting Review with 142 JVM passes and 120 emulator passes across API 29, 30 and 36, with 7 assumption skips and zero failures. The release evidence records session cancellation, guarded rotation and the measured preview correction. [Local evidence](audits/P8_2_R2_1/R2_3_B.md#local-validation)

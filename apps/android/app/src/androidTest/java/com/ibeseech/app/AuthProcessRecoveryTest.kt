@@ -46,17 +46,17 @@ class AuthProcessRecoveryTest {
             val accountId = "1b67f13f-dbb7-4ee9-ac96-d02aeb087018"
             val api =
                 object : EntryAuthApi by SyntheticEntryAuth {
-                    override fun signIn(
+                    override suspend fun signIn(
                         address: String,
                         password: String,
                     ) = credentials
 
-                    override fun restore(access: String): ActiveSession {
+                    override suspend fun restore(access: String): ActiveSession {
                         if (access != credentials.accessToken) throw AuthException(AuthFailure.Denied)
                         return ActiveSession("active", accountId, credentials.sessionId, end, AccountRouting.Onboarding)
                     }
 
-                    override fun signOut(
+                    override suspend fun signOut(
                         access: String,
                         all: Boolean,
                     ) {

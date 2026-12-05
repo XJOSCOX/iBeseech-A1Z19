@@ -64,11 +64,11 @@ class ApprovedRegistrationUiTest {
         val attempts = CopyOnWriteArrayList<String>()
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
+                override suspend fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
 
-                override fun legalRequirements(language: String) = LegalRequirements(language, documents.map { it.first })
+                override suspend fun legalRequirements(language: String) = LegalRequirements(language, documents.map { it.first })
 
-                override fun register(submission: RegistrationSubmission) {
+                override suspend fun register(submission: RegistrationSubmission) {
                     assertEquals(documents.map { it.first.referenceId }, submission.evidence.map { it.referenceId })
                     attempts.add(submission.operationId)
                     if (attempts.size == 1) throw AuthException(AuthFailure.Timeout)

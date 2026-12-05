@@ -442,18 +442,18 @@ internal fun LoginPreview(
     fun signOut(all: Boolean) {
         submit {
             location?.stop()
-            val confirmed = sessions?.signOut(all) == true
             sessionId = null
             accountId = null
             verifiedUntil = null
             requiresAuthorizationCheck = false
             routing = null
-            logoutError = !confirmed
+            logoutError = false
             restoreFailure = null
             clearInput()
             email = ""
             step = LoginStep.Methods
             reload++
+            logoutError = sessions?.signOut(all) != true
         }
     }
 

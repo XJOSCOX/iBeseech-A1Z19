@@ -34,6 +34,11 @@
       "area": "Lifecycle and networking",
       "severity": "Medium",
       "status": "Confirmed defect",
+      "r23bDisposition": {
+        "status": "Corrective implementation awaiting independent source review",
+        "correction": "Cancellable HTTP through body consumption and owner-scoped Android custody. Verified prompt local sign-out, rotated-token revocation, denial, and rejection of obsolete protected results.",
+        "evidence": "R2_3_B.md"
+      },
       "title": "Canceled photo requests delay sign-out custody",
       "locations": [
         "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/EntrySessions.kt:239",
@@ -178,6 +183,11 @@
       "area": "Performance",
       "severity": "Medium",
       "status": "Confirmed synchronous work; frame impact not measured",
+      "r23bDisposition": {
+        "status": "Corrective implementation awaiting independent source review",
+        "correction": "Bounded off-main preview decoding with selection cancellation and original-resolution crop output. Measured decode latency, frame callback delay and bitmap allocation.",
+        "evidence": "R2_3_B.md"
+      },
       "title": "Current photo preview decodes on the composition thread",
       "locations": [
         "apps/android/app/src/development/java/com/ibeseech/app/feature/entry/ProfileMediaScreen.kt:699",

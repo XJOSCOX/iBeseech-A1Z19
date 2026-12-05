@@ -300,7 +300,7 @@ class EntryAuthUiTest {
                         ),
                     )
 
-                override fun updatePresence(
+                override suspend fun updatePresence(
                     access: String,
                     foreground: Boolean,
                 ): PresenceSettings {
@@ -308,7 +308,7 @@ class EntryAuthUiTest {
                     return PresenceSettings(60)
                 }
 
-                override fun discoveryCapabilities(access: String): DiscoveryCapabilities {
+                override suspend fun discoveryCapabilities(access: String): DiscoveryCapabilities {
                     discoveryCapabilityReads.incrementAndGet()
                     val allTiers = listOf("free", "gold", "platinum")
                     val paidTiers = listOf("gold", "platinum")
@@ -359,7 +359,7 @@ class EntryAuthUiTest {
                     )
                 }
 
-                override fun discoveryQuery(
+                override suspend fun discoveryQuery(
                     access: String,
                     query: DiscoveryQuery,
                 ): DiscoveryPage {
@@ -386,7 +386,7 @@ class EntryAuthUiTest {
                     return DiscoveryPage(1, visibleCandidates, null)
                 }
 
-                override fun discoveryPhoto(
+                override suspend fun discoveryPhoto(
                     access: String,
                     memberId: String,
                     mediaId: String,
@@ -409,7 +409,7 @@ class EntryAuthUiTest {
                     }
                 }
 
-                override fun discoveryMediaGrant(
+                override suspend fun discoveryMediaGrant(
                     access: String,
                     memberId: String,
                     mediaId: String,
@@ -440,7 +440,7 @@ class EntryAuthUiTest {
                         "height" to null,
                     )
 
-                override fun restore(access: String): ActiveSession {
+                override suspend fun restore(access: String): ActiveSession {
                     if (restoreCalls.incrementAndGet() == 3) check(allowRecheck.await(20, TimeUnit.SECONDS))
                     if (pauseForegroundCheck.compareAndSet(true, false)) check(allowForegroundCheck.await(20, TimeUnit.SECONDS))
                     foregroundFailure.getAndSet(null)?.let { throw AuthException(it) }
@@ -453,7 +453,7 @@ class EntryAuthUiTest {
                     )
                 }
 
-                override fun onboarding(access: String) =
+                override suspend fun onboarding(access: String) =
                     OnboardingDraft(
                         1,
                         revision,
@@ -462,7 +462,7 @@ class EntryAuthUiTest {
                         OnboardingProgress(draftAnswers.size, fields.size, fields.firstOrNull { it.key !in draftAnswers }?.key, false),
                     )
 
-                override fun saveOnboarding(
+                override suspend fun saveOnboarding(
                     access: String,
                     mutation: OnboardingMutation,
                 ): OnboardingDraft {
@@ -502,7 +502,7 @@ class EntryAuthUiTest {
                         ),
                     )
 
-                override fun datingPreferences(
+                override suspend fun datingPreferences(
                     access: String,
                     mutation: DatingPreferenceMutation?,
                 ): DatingPreferences {
@@ -541,7 +541,7 @@ class EntryAuthUiTest {
                     ),
                 )
 
-                override fun profileMedia(
+                override suspend fun profileMedia(
                     access: String,
                     mutation: MediaMutation?,
                 ): ProfileMediaSnapshot =
@@ -559,7 +559,7 @@ class EntryAuthUiTest {
                         false,
                     )
 
-                override fun profileReview(
+                override suspend fun profileReview(
                     access: String,
                     reviewToken: String?,
                 ): ProfileReview {
@@ -584,7 +584,7 @@ class EntryAuthUiTest {
                 private var sharedPrivacyFields = emptySet<String>()
                 private var privacyRevision = 0
 
-                override fun profilePrivacy(
+                override suspend fun profilePrivacy(
                     access: String,
                     change: PrivacyChange?,
                 ): ProfilePrivacy {
@@ -608,12 +608,12 @@ class EntryAuthUiTest {
                     )
                 }
 
-                override fun signOut(
+                override suspend fun signOut(
                     access: String,
                     all: Boolean,
                 ) = Unit
 
-                override fun signIn(
+                override suspend fun signIn(
                     address: String,
                     password: String,
                 ): SessionCredentials {
@@ -1393,7 +1393,7 @@ class EntryAuthUiTest {
             }
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun restore(access: String): ActiveSession {
+                override suspend fun restore(access: String): ActiveSession {
                     checks.incrementAndGet()
                     if (revoked.get()) throw AuthException(AuthFailure.Denied)
                     return ActiveSession("active", account, credentials.sessionId, expires, AccountRouting.Dashboard)
@@ -1404,7 +1404,7 @@ class EntryAuthUiTest {
                     command: LocationCommand?,
                 ) = LocationResult("ok")
 
-                override fun updatePresence(
+                override suspend fun updatePresence(
                     access: String,
                     foreground: Boolean,
                 ) = PresenceSettings(60)
@@ -1492,7 +1492,7 @@ class EntryAuthUiTest {
             val locationRefreshes = AtomicInteger()
             val api =
                 object : EntryAuthApi by SyntheticEntryAuth {
-                    override fun restore(access: String): ActiveSession {
+                    override suspend fun restore(access: String): ActiveSession {
                         assertEquals(stored.accessToken, access)
                         return ActiveSession("active", account, stored.sessionId, stored.sessionExpiresAt, AccountRouting.Dashboard)
                     }
@@ -1510,7 +1510,7 @@ class EntryAuthUiTest {
                         return LocationResult("ok")
                     }
 
-                    override fun discoveryCapabilities(access: String): DiscoveryCapabilities {
+                    override suspend fun discoveryCapabilities(access: String): DiscoveryCapabilities {
                         discoveryReads.incrementAndGet()
                         return DiscoveryCapabilities(
                             revision = 1,
@@ -1530,7 +1530,7 @@ class EntryAuthUiTest {
                         )
                     }
 
-                    override fun discoveryQuery(
+                    override suspend fun discoveryQuery(
                         access: String,
                         query: DiscoveryQuery,
                     ): DiscoveryPage {
@@ -1538,7 +1538,7 @@ class EntryAuthUiTest {
                         throw AuthException(AuthFailure.Conflict)
                     }
 
-                    override fun updatePresence(
+                    override suspend fun updatePresence(
                         access: String,
                         foreground: Boolean,
                     ) = PresenceSettings(60)
@@ -1584,7 +1584,7 @@ class EntryAuthUiTest {
             }
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun restore(access: String): ActiveSession {
+                override suspend fun restore(access: String): ActiveSession {
                     if (attempts.incrementAndGet() <= 2) throw AuthException(AuthFailure.Unavailable)
                     return ActiveSession("active", UUID.randomUUID().toString(), credentials.sessionId, expires, AccountRouting.Ineligible)
                 }
@@ -1612,7 +1612,7 @@ class EntryAuthUiTest {
             }
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun restore(access: String): ActiveSession =
+                override suspend fun restore(access: String): ActiveSession =
                     ActiveSession("active", UUID.randomUUID().toString(), credentials.sessionId, expires, AccountRouting.Onboarding)
             }
 
@@ -1646,10 +1646,10 @@ class EntryAuthUiTest {
         val policy = DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList())
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun restore(access: String): ActiveSession =
+                override suspend fun restore(access: String): ActiveSession =
                     ActiveSession("active", activeOwner.get(), credentials.sessionId, expires, AccountRouting.Onboarding)
 
-                override fun onboarding(access: String) =
+                override suspend fun onboarding(access: String) =
                     OnboardingDraft(
                         1,
                         2,
@@ -1658,12 +1658,12 @@ class EntryAuthUiTest {
                         OnboardingProgress(1, 2, "biography", false),
                     )
 
-                override fun datingPreferences(
+                override suspend fun datingPreferences(
                     access: String,
                     mutation: DatingPreferenceMutation?,
                 ) = DatingPreferences(0, policy, emptyMap(), JsonObject(emptyMap()), false, null, false, false, realLocation = true)
 
-                override fun profilePrivacy(
+                override suspend fun profilePrivacy(
                     access: String,
                     change: PrivacyChange?,
                 ) = ProfilePrivacy(1, 0, "standard", false, false, emptySet(), emptyList(), emptyMap(), false)
@@ -1725,7 +1725,7 @@ class EntryAuthUiTest {
         val attempts = AtomicInteger()
         launch(
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun availability(): Availability =
+                override suspend fun availability(): Availability =
                     if (attempts.incrementAndGet() == 1) {
                         throw AuthException(AuthFailure.Timeout)
                     } else {
@@ -1748,9 +1748,9 @@ class EntryAuthUiTest {
     fun fullRegistrationShowsCapacityMessageWithoutPasswordFieldsAndKeepsSignIn() {
         launch(
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
+                override suspend fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
 
-                override fun legalRequirements(language: String): LegalRequirements = throw AuthException(AuthFailure.Capacity)
+                override suspend fun legalRequirements(language: String): LegalRequirements = throw AuthException(AuthFailure.Capacity)
             },
         )
         openCreateAccount()
@@ -1768,9 +1768,9 @@ class EntryAuthUiTest {
     fun syntheticOpenRegistrationShowsPasswordRequirementsAndFailsClosedWithoutApprovedLegalReferences() {
         launch(
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
+                override suspend fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
 
-                override fun legalRequirements(language: String) = LegalRequirements(language, emptyList())
+                override suspend fun legalRequirements(language: String) = LegalRequirements(language, emptyList())
             },
         )
         openCreateAccount()
@@ -1819,11 +1819,11 @@ class EntryAuthUiTest {
 
         launch(
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
+                override suspend fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
 
-                override fun legalRequirements(language: String) = LegalRequirements(language, policies)
+                override suspend fun legalRequirements(language: String) = LegalRequirements(language, policies)
 
-                override fun register(submission: RegistrationSubmission) {
+                override suspend fun register(submission: RegistrationSubmission) {
                     submitted.set(submission)
                 }
             },
@@ -1854,9 +1854,9 @@ class EntryAuthUiTest {
         val attempts = AtomicInteger()
         launch(
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
+                override suspend fun email(address: String) = SyntheticEntryAuth.email(address).copy(registrationAvailable = true)
 
-                override fun legalRequirements(language: String): LegalRequirements {
+                override suspend fun legalRequirements(language: String): LegalRequirements {
                     if (attempts.incrementAndGet() == 1) throw AuthException(AuthFailure.Network)
                     return LegalRequirements(language, emptyList())
                 }

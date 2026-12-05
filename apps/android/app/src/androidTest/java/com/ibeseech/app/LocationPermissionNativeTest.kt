@@ -272,7 +272,7 @@ class LocationPermissionNativeTest {
             }
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
-                override fun restore(access: String) =
+                override suspend fun restore(access: String) =
                     ActiveSession(
                         "active",
                         member,
@@ -281,7 +281,7 @@ class LocationPermissionNativeTest {
                         if (savedSection == null) AccountRouting.Dashboard else AccountRouting.Onboarding,
                     )
 
-                override fun onboarding(access: String) =
+                override suspend fun onboarding(access: String) =
                     OnboardingDraft(
                         1,
                         1,
@@ -290,7 +290,7 @@ class LocationPermissionNativeTest {
                         OnboardingProgress(1, 1, null, false),
                     )
 
-                override fun profileReview(
+                override suspend fun profileReview(
                     access: String,
                     reviewToken: String?,
                 ) = ProfileReview(onboarding(access), emptyList(), 2, 2, null, null, false, false, false, "a".repeat(64))

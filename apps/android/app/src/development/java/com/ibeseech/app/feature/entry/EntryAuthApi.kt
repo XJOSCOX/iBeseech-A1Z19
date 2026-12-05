@@ -160,24 +160,24 @@ internal val AuthFailure.recoverableSessionCheck: Boolean
     get() = this in setOf(AuthFailure.Network, AuthFailure.Timeout, AuthFailure.Unavailable)
 
 internal interface EntryAuthApi {
-    fun availability(): Availability
+    suspend fun availability(): Availability
 
-    fun legalRequirements(language: String): LegalRequirements = throw AuthException(AuthFailure.Closed)
+    suspend fun legalRequirements(language: String): LegalRequirements = throw AuthException(AuthFailure.Closed)
 
-    fun register(submission: RegistrationSubmission): Unit = throw AuthException(AuthFailure.Closed)
+    suspend fun register(submission: RegistrationSubmission): Unit = throw AuthException(AuthFailure.Closed)
 
-    fun email(address: String): EmailContinuation
+    suspend fun email(address: String): EmailContinuation
 
-    fun signIn(
+    suspend fun signIn(
         address: String,
         password: String,
     ): SessionCredentials
 
-    fun restore(access: String): ActiveSession
+    suspend fun restore(access: String): ActiveSession
 
-    fun onboarding(access: String): OnboardingDraft = throw AuthException(AuthFailure.Unavailable)
+    suspend fun onboarding(access: String): OnboardingDraft = throw AuthException(AuthFailure.Unavailable)
 
-    fun profileReview(
+    suspend fun profileReview(
         access: String,
         reviewToken: String?,
     ): ProfileReview = throw AuthException(AuthFailure.Unavailable)
@@ -187,72 +187,72 @@ internal interface EntryAuthApi {
         command: LocationCommand?,
     ): LocationResult = throw AuthException(AuthFailure.Unavailable)
 
-    fun datingPreferences(
+    suspend fun datingPreferences(
         access: String,
         mutation: DatingPreferenceMutation?,
     ): DatingPreferences = throw AuthException(AuthFailure.Unavailable)
 
-    fun profileMedia(
+    suspend fun profileMedia(
         access: String,
         mutation: MediaMutation?,
     ): ProfileMediaSnapshot = throw AuthException(AuthFailure.Unavailable)
 
-    fun profilePrivacy(
+    suspend fun profilePrivacy(
         access: String,
         change: PrivacyChange?,
     ): ProfilePrivacy = throw AuthException(AuthFailure.Unavailable)
 
-    fun updatePresence(
+    suspend fun updatePresence(
         access: String,
         foreground: Boolean,
     ): PresenceSettings = throw AuthException(AuthFailure.Unavailable)
 
-    fun discoveryCapabilities(access: String): DiscoveryCapabilities = throw AuthException(AuthFailure.Unavailable)
+    suspend fun discoveryCapabilities(access: String): DiscoveryCapabilities = throw AuthException(AuthFailure.Unavailable)
 
-    fun discoveryCities(
+    suspend fun discoveryCities(
         access: String,
         query: String,
     ): DiscoveryCityResults = throw AuthException(AuthFailure.Unavailable)
 
-    fun discoveryLocations(
+    suspend fun discoveryLocations(
         access: String,
         change: DiscoveryLocationChange,
     ): DiscoveryCapabilities = throw AuthException(AuthFailure.Unavailable)
 
-    fun discoverySavedFilters(
+    suspend fun discoverySavedFilters(
         access: String,
         command: JsonObject,
     ): DiscoverySavedFilters = throw AuthException(AuthFailure.Unavailable)
 
-    fun discoveryQuery(
+    suspend fun discoveryQuery(
         access: String,
         query: DiscoveryQuery,
     ): DiscoveryPage = throw AuthException(AuthFailure.Unavailable)
 
-    fun discoveryPhoto(
+    suspend fun discoveryPhoto(
         access: String,
         memberId: String,
         mediaId: String,
         selectedSlot: Int?,
     ): ByteArray? = throw AuthException(AuthFailure.Unavailable)
 
-    fun discoveryMediaGrant(
+    suspend fun discoveryMediaGrant(
         access: String,
         memberId: String,
         mediaId: String,
         selectedSlot: Int?,
     ): DiscoveryPhotoGrant = throw AuthException(AuthFailure.Unavailable)
 
-    fun saveOnboarding(
+    suspend fun saveOnboarding(
         access: String,
         mutation: OnboardingMutation,
     ): OnboardingDraft = throw AuthException(AuthFailure.Unavailable)
 
-    fun checkRefreshReadiness()
+    suspend fun checkRefreshReadiness()
 
-    fun refresh(refresh: String): SessionCredentials
+    suspend fun refresh(refresh: String): SessionCredentials
 
-    fun signOut(
+    suspend fun signOut(
         access: String,
         all: Boolean,
     )
@@ -295,7 +295,7 @@ internal class HttpEntryAuthApi(
                 },
             ).build()
 
-    override fun availability(): Availability {
+    override suspend fun availability(): Availability {
         val payload = request("availability")
         val fields = decode<JsonObject>(payload)
         for (name in availabilityFields) {
@@ -307,14 +307,14 @@ internal class HttpEntryAuthApi(
         return decode(payload)
     }
 
-    override fun legalRequirements(language: String): LegalRequirements = decode(request("legal-requirements", language = language))
+    override suspend fun legalRequirements(language: String): LegalRequirements = decode(request("legal-requirements", language = language))
 
-    override fun register(submission: RegistrationSubmission) {
+    override suspend fun register(submission: RegistrationSubmission) {
         val result = decode<JsonObject>(request("register", json.encodeToString(submission), expectedStatus = 202))
         if (result["messageKey"] != JsonPrimitive("auth.registration_received")) throw AuthException(AuthFailure.Invalid)
     }
 
-    override fun email(address: String): EmailContinuation {
+    override suspend fun email(address: String): EmailContinuation {
         val value = decode<EmailContinuation>(request("email", json.encodeToString(mapOf("email" to address))))
         return when {
             value.next == "unavailable" && !value.signInAvailable && !value.registrationAvailable -> {
@@ -331,16 +331,16 @@ internal class HttpEntryAuthApi(
         }
     }
 
-    override fun signIn(
+    override suspend fun signIn(
         address: String,
         password: String,
     ): SessionCredentials = decode(request("password", json.encodeToString(mapOf("email" to address, "password" to password))))
 
-    override fun restore(access: String): ActiveSession = decode(request("session/restore", access = access, emptyPost = true))
+    override suspend fun restore(access: String): ActiveSession = decode(request("session/restore", access = access, emptyPost = true))
 
-    override fun onboarding(access: String): OnboardingDraft = decode(request("onboarding", access = access))
+    override suspend fun onboarding(access: String): OnboardingDraft = decode(request("onboarding", access = access))
 
-    override fun profileReview(
+    override suspend fun profileReview(
         access: String,
         reviewToken: String?,
     ): ProfileReview =
@@ -417,22 +417,22 @@ internal class HttpEntryAuthApi(
             )
         }
 
-    override fun datingPreferences(
+    override suspend fun datingPreferences(
         access: String,
         mutation: DatingPreferenceMutation?,
     ): DatingPreferences = decode(request("onboarding/preferences", body = mutation?.let { json.encodeToString(it) }, access = access))
 
-    override fun profileMedia(
+    override suspend fun profileMedia(
         access: String,
         mutation: MediaMutation?,
     ): ProfileMediaSnapshot = decode(request("onboarding/media", body = mutation?.let { json.encodeToString(it) }, access = access))
 
-    override fun profilePrivacy(
+    override suspend fun profilePrivacy(
         access: String,
         change: PrivacyChange?,
     ): ProfilePrivacy = decode(request("onboarding/privacy", body = change?.let { json.encodeToString(it) }, access = access))
 
-    override fun updatePresence(
+    override suspend fun updatePresence(
         access: String,
         foreground: Boolean,
     ): PresenceSettings =
@@ -444,29 +444,30 @@ internal class HttpEntryAuthApi(
             ),
         )
 
-    override fun discoveryCapabilities(access: String): DiscoveryCapabilities = decode(request("discovery/capabilities", access = access))
+    override suspend fun discoveryCapabilities(access: String): DiscoveryCapabilities =
+        decode(request("discovery/capabilities", access = access))
 
-    override fun discoveryCities(
+    override suspend fun discoveryCities(
         access: String,
         query: String,
     ): DiscoveryCityResults = decode(request("discovery/cities", body = json.encodeToString(DiscoveryCitySearch(query)), access = access))
 
-    override fun discoveryLocations(
+    override suspend fun discoveryLocations(
         access: String,
         change: DiscoveryLocationChange,
     ): DiscoveryCapabilities = decode(request("discovery/locations", body = json.encodeToString(change), access = access))
 
-    override fun discoverySavedFilters(
+    override suspend fun discoverySavedFilters(
         access: String,
         command: JsonObject,
     ): DiscoverySavedFilters = decode(request("discovery/saved-filters", body = json.encodeToString(command), access = access))
 
-    override fun discoveryQuery(
+    override suspend fun discoveryQuery(
         access: String,
         query: DiscoveryQuery,
     ): DiscoveryPage = decode(request("discovery/query", body = json.encodeToString(query), access = access))
 
-    override fun discoveryPhoto(
+    override suspend fun discoveryPhoto(
         access: String,
         memberId: String,
         mediaId: String,
@@ -484,16 +485,15 @@ internal class HttpEntryAuthApi(
                         .apply {
                             grant.downloadAuthorization?.headers()?.forEach { (key, value) -> header(key, value) }
                         }.build(),
-                ).execute()
-                .use { response ->
+                ).consumeCancellable { response ->
                     when (response.code) {
                         408, 504 -> throw AuthException(AuthFailure.Timeout)
                         500, 502, 503 -> throw AuthException(AuthFailure.Unavailable)
                     }
-                    if (!response.isSuccessful) return@use null
-                    val payload = response.body ?: return@use null
+                    if (!response.isSuccessful) return@consumeCancellable null
+                    val payload = response.body ?: return@consumeCancellable null
                     val maxBytes = 8_388_608L
-                    if (payload.contentLength() > maxBytes) return@use null
+                    if (payload.contentLength() > maxBytes) return@consumeCancellable null
                     val source = payload.source()
                     if (source.request(maxBytes + 1)) null else source.readByteArray()
                 }
@@ -504,7 +504,7 @@ internal class HttpEntryAuthApi(
         }
     }
 
-    override fun discoveryMediaGrant(
+    override suspend fun discoveryMediaGrant(
         access: String,
         memberId: String,
         mediaId: String,
@@ -531,12 +531,12 @@ internal class HttpEntryAuthApi(
     private fun discoveryDownloadUrl(raw: String): HttpUrl =
         origin.resolve(raw)?.takeIf { isDiscoveryContent(it) } ?: trustedStorageUrl(raw)
 
-    override fun saveOnboarding(
+    override suspend fun saveOnboarding(
         access: String,
         mutation: OnboardingMutation,
     ): OnboardingDraft = decode(request("onboarding", body = json.encodeToString(mutation), access = access))
 
-    override fun checkRefreshReadiness() {
+    override suspend fun checkRefreshReadiness() {
         try {
             val payload = request("health/ready", authRoute = false)
             if (decode<JsonObject>(payload)["status"] == JsonPrimitive("ready")) return
@@ -546,7 +546,7 @@ internal class HttpEntryAuthApi(
         throw AuthException(AuthFailure.Unavailable)
     }
 
-    override fun refresh(refresh: String): SessionCredentials =
+    override suspend fun refresh(refresh: String): SessionCredentials =
         decode(
             request(
                 "session/refresh",
@@ -556,7 +556,7 @@ internal class HttpEntryAuthApi(
             ),
         )
 
-    override fun signOut(
+    override suspend fun signOut(
         access: String,
         all: Boolean,
     ) {
@@ -570,7 +570,7 @@ internal class HttpEntryAuthApi(
             throw AuthException(AuthFailure.Invalid)
         }
 
-    private fun request(
+    private suspend fun request(
         path: String,
         body: String? = null,
         access: String? = null,
@@ -582,7 +582,7 @@ internal class HttpEntryAuthApi(
         val progress = RequestProgress()
         val request = authRequest(path, body, access, language, emptyPost, authRoute, progress)
         try {
-            return client.newCall(request).execute().use { response -> readResponse(path, response, expectedStatus) }
+            return client.newCall(request).consumeCancellable { response -> readResponse(path, response, expectedStatus) }
         } catch (failure: AuthException) {
             throw failure
         } catch (_: UnexpectedPayload) {
@@ -692,3 +692,33 @@ internal class HttpEntryAuthApi(
         fun create(configuration: AppConfiguration): EntryAuthApi = HttpEntryAuthApi(configuration.apiBaseUrl.toString().toHttpUrl())
     }
 }
+
+// The response body is consumed inside the cancellable operation. Closing only an
+// awaiting coroutine would leave body reads and media downloads running.
+internal suspend fun <T> Call.consumeCancellable(read: (Response) -> T): T =
+    suspendCancellableCoroutine { continuation ->
+        continuation.invokeOnCancellation { cancel() }
+        enqueue(
+            object : Callback {
+                override fun onFailure(
+                    call: Call,
+                    e: IOException,
+                ) {
+                    if (continuation.isActive) continuation.resumeWithException(e)
+                }
+
+                override fun onResponse(
+                    call: Call,
+                    response: Response,
+                ) {
+                    try {
+                        response.use {
+                            if (continuation.isActive) continuation.resume(read(it))
+                        }
+                    } catch (failure: Exception) {
+                        if (continuation.isActive) continuation.resumeWithException(failure)
+                    }
+                }
+            },
+        )
+    }

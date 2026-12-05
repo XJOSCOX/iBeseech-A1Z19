@@ -20,8 +20,11 @@ import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.unmetPasswordRequirements
 import com.ibeseech.app.feature.entry.validEntryEmail
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -127,7 +130,7 @@ class EntryAuthTest {
         }
 
     private class MemoryStorage(
-        var record: SessionCredentials? = null,
+        @Volatile var record: SessionCredentials? = null,
     ) : SessionStorage {
         override fun read() = record
 
@@ -243,6 +246,125 @@ class EntryAuthTest {
             assertEquals(0, api.refreshes)
         }
 
+    @Test
+    fun lateProtectedBodyCannotPaintAfterAnotherAccountTakesCustody() =
+        runBlocking<Unit> {
+            val auth = AuthFixture()
+            val old = auth.current
+            val storage = MemoryStorage(old)
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val api =
+                object : EntryAuthApi by auth {
+                    override suspend fun discoveryPhoto(
+                        access: String,
+                        memberId: String,
+                        mediaId: String,
+                        selectedSlot: Int?,
+                    ): ByteArray =
+                        withContext(NonCancellable) {
+                            entered.complete(Unit)
+                            release.await()
+                            byteArrayOf(1, 2, 3)
+                        }
+                }
+            val sessions = EntrySessions(api, storage)
+            var published = false
+            val read =
+                async {
+                    sessions.discoveryPhoto(old.sessionId, "member", "media", null)
+                    published = true
+                }
+            try {
+                withTimeout(2_000) { entered.await() }
+                auth.current = old.copy(sessionId = UUID.randomUUID().toString(), accessToken = "new-access", refreshToken = "new-refresh")
+                withTimeout(2_000) { EntrySessions(api, storage).signIn("other@example.test", "Synthetic") }
+                assertEquals(auth.current, storage.record)
+            } finally {
+                release.complete(Unit)
+            }
+            withTimeout(2_000) { read.join() }
+            assertTrue(read.isCancelled)
+            assertFalse(published)
+            assertEquals(AuthFailure.SessionEnded, expectAuthFailure { sessions.discoveryPhoto(old.sessionId, "m", "p", null) }.reason)
+        }
+
+    @Test
+    fun signOutClearsDuringRotationAndRevokesWithItsResultWithoutRestoringCustody() =
+        runBlocking<Unit> {
+            val auth = AuthFixture()
+            val old = auth.current.copy(accessExpiresAt = Instant.now().minusSeconds(2).toString())
+            val storage = MemoryStorage(old)
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val revoked = CompletableDeferred<String>()
+            val api =
+                object : EntryAuthApi by auth {
+                    override suspend fun refresh(refresh: String): SessionCredentials {
+                        entered.complete(Unit)
+                        release.await()
+                        return auth.refresh(refresh)
+                    }
+
+                    override suspend fun signOut(
+                        access: String,
+                        all: Boolean,
+                    ) {
+                        revoked.complete(access)
+                    }
+                }
+            val sessions = EntrySessions(api, storage)
+            val read = async { sessions.restore() }
+            val signOut =
+                try {
+                    withTimeout(2_000) { entered.await() }
+                    async { EntrySessions(api, storage).signOut(true) }.also {
+                        withTimeout(2_000) {
+                            while (storage.record != null) kotlinx.coroutines.yield()
+                        }
+                        assertFalse(it.isCompleted)
+                    }
+                } finally {
+                    release.complete(Unit)
+                }
+            assertTrue(withTimeout(2_000) { signOut.await() })
+            withTimeout(2_000) { read.join() }
+            assertTrue(read.isCancelled)
+            assertEquals("rotated-access", withTimeout(2_000) { revoked.await() })
+            assertEquals(1, auth.refreshes)
+            assertNull(storage.record)
+        }
+
+    @Test
+    fun protectedDenialClearsCurrentCustodyAndDiscardsConcurrentResults() =
+        runBlocking<Unit> {
+            val fixture = AuthFixture()
+            val storage = MemoryStorage(fixture.current)
+            val entered = CompletableDeferred<Unit>()
+            val api =
+                object : EntryAuthApi by fixture {
+                    override suspend fun discoveryPhoto(
+                        access: String,
+                        memberId: String,
+                        mediaId: String,
+                        selectedSlot: Int?,
+                    ): ByteArray {
+                        entered.complete(Unit)
+                        kotlinx.coroutines.awaitCancellation()
+                    }
+
+                    override suspend fun onboarding(access: String): OnboardingDraft = throw AuthException(AuthFailure.Denied)
+                }
+            val sessions = EntrySessions(api, storage)
+            val id = fixture.current.sessionId
+            val outstanding = async { sessions.discoveryPhoto(id, "member", "media", null) }
+            withTimeout(2_000) { entered.await() }
+            assertEquals(AuthFailure.SessionEnded, expectAuthFailure { sessions.onboarding(id) }.reason)
+            withTimeout(2_000) { outstanding.join() }
+            assertTrue(outstanding.isCancelled)
+            assertNull(storage.record)
+        }
+
     private class AuthFixture : EntryAuthApi {
         private val accountId = UUID.randomUUID().toString()
         var current =
@@ -265,7 +387,7 @@ class EntryAuthTest {
         val onboardingCalls = mutableListOf<Pair<String, OnboardingMutation?>>()
         val mediaCalls = mutableListOf<String>()
 
-        override fun profileMedia(
+        override suspend fun profileMedia(
             access: String,
             mutation: MediaMutation?,
         ): ProfileMediaSnapshot {
@@ -273,9 +395,9 @@ class EntryAuthTest {
             return ProfileMediaSnapshot(emptyList(), testProfileMediaPolicy(), 0, false, false)
         }
 
-        override fun onboarding(access: String): OnboardingDraft = onboardingResult(access, null)
+        override suspend fun onboarding(access: String): OnboardingDraft = onboardingResult(access, null)
 
-        override fun saveOnboarding(
+        override suspend fun saveOnboarding(
             access: String,
             mutation: OnboardingMutation,
         ): OnboardingDraft = onboardingResult(access, mutation)
@@ -291,11 +413,11 @@ class EntryAuthTest {
             return OnboardingDraft(1, answers.size, fields, answers, OnboardingProgress(answers.size, fields.size, next, false))
         }
 
-        override fun availability() = Availability(true, false, false, false, false)
+        override suspend fun availability() = Availability(true, false, false, false, false)
 
-        override fun email(address: String) = EmailContinuation("credentials", "auth.continue_with_email", true, false)
+        override suspend fun email(address: String) = EmailContinuation("credentials", "auth.continue_with_email", true, false)
 
-        override fun signIn(
+        override suspend fun signIn(
             address: String,
             password: String,
         ): SessionCredentials {
@@ -303,17 +425,17 @@ class EntryAuthTest {
             return current
         }
 
-        override fun restore(access: String): ActiveSession {
+        override suspend fun restore(access: String): ActiveSession {
             restoreFailure?.let { throw AuthException(it) }
             if (denied || access != current.accessToken) throw AuthException(AuthFailure.Denied)
             return ActiveSession("active", accountId, current.sessionId, current.sessionExpiresAt, routing)
         }
 
-        override fun checkRefreshReadiness() {
+        override suspend fun checkRefreshReadiness() {
             outage?.let { throw AuthException(it) }
         }
 
-        override fun refresh(refresh: String): SessionCredentials {
+        override suspend fun refresh(refresh: String): SessionCredentials {
             refreshes++
             if (beforeSendFailure) throw AuthException(AuthFailure.Network, safeToRetryRefresh = true)
             if (interrupted) throw AuthException(AuthFailure.Timeout)
@@ -322,7 +444,7 @@ class EntryAuthTest {
             return current
         }
 
-        override fun signOut(
+        override suspend fun signOut(
             access: String,
             all: Boolean,
         ) {

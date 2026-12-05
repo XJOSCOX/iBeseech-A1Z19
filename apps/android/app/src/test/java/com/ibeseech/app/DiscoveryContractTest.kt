@@ -11,6 +11,7 @@ import com.ibeseech.app.feature.entry.HttpEntryAuthApi
 import com.ibeseech.app.feature.entry.canEditIdentityOnly
 import com.ibeseech.app.feature.entry.discoveryCityLabel
 import com.ibeseech.app.feature.entry.homeAreaLabel
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -24,7 +25,6 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Locale
@@ -94,164 +94,168 @@ class DiscoveryContractTest {
     }
 
     @Test
-    fun queryUsesMemberBearerAndServerSideFilter() {
-        val client =
-            OkHttpClient
-                .Builder()
-                .addInterceptor { chain ->
-                    val request = chain.request()
-                    assertEquals("/auth/discovery/query", request.url.encodedPath)
-                    assertEquals("Bearer synthetic-access", request.header("Authorization"))
-                    assertEquals("POST", request.method)
-                    val body = okio.Buffer().also { request.body?.writeTo(it) }.readUtf8()
-                    assertTrue(body.contains("\"datingCategory\":\"woman\""))
-                    Response
-                        .Builder()
-                        .request(request)
-                        .protocol(Protocol.HTTP_1_1)
-                        .code(200)
-                        .message("OK")
-                        .body("""{"revision":1,"items":[],"nextCursor":null}""".toResponseBody("application/json".toMediaType()))
-                        .build()
-                }.build()
-        val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
-        val page = api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = mapOf("datingCategory" to JsonPrimitive("woman"))))
-        assertTrue(page.items.isEmpty())
-    }
-
-    @Test
-    fun feedAndDetailRequestsSendRequiredEmptyFilters() {
-        val requestBodies = mutableListOf<JsonObject>()
-        val client =
-            OkHttpClient
-                .Builder()
-                .addInterceptor { chain ->
-                    val request = chain.request()
-                    val body = okio.Buffer().also { request.body?.writeTo(it) }.readUtf8()
-                    requestBodies.add(Json.decodeFromString<JsonObject>(body))
-                    Response
-                        .Builder()
-                        .request(request)
-                        .protocol(Protocol.HTTP_1_1)
-                        .code(200)
-                        .message("OK")
-                        .body("""{"revision":1,"items":[],"nextCursor":null}""".toResponseBody("application/json".toMediaType()))
-                        .build()
-                }.build()
-        val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
-        val detailId = "11111111-1111-1111-1111-111111111111"
-        api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = emptyMap()))
-        api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = emptyMap(), pageSize = 1, detailId = detailId))
-
-        assertEquals(
-            listOf("""{"filters":{}}""", """{"filters":{},"pageSize":1,"detailId":"$detailId"}""")
-                .map { Json.decodeFromString<JsonObject>(it) },
-            requestBodies,
-        )
-    }
-
-    @Test
-    fun discoveryPhotosUseSeparateTrustedStorageWithoutTheMemberBearer() {
-        val origin = "https://api.example.test/".toHttpUrl()
-        var storageUrl = "https://fixture.storage.supabase.co/storage/v1/s3/test/photo.jpg"
-        val bytes = ByteArray(32_768) { 42 }
-        var storageRequests = 0
-        var downloadStatus = 200
-        var apiGrant = false
-        val apiClient =
-            HealthHttpClient
-                .builder(origin)
-                .addInterceptor { chain ->
-                    val request = chain.request()
-                    assertEquals("/auth/discovery/media", request.url.encodedPath)
-                    assertEquals("Bearer synthetic-access", request.header("Authorization"))
-                    Response
-                        .Builder()
-                        .request(request)
-                        .protocol(Protocol.HTTP_1_1)
-                        .code(200)
-                        .message("OK")
-                        .body(
-                            """{"url":"$storageUrl","expiresInSeconds":60}"""
-                                .toResponseBody("application/json".toMediaType()),
-                        ).build()
-                }.build()
-        val mediaClient =
-            OkHttpClient
-                .Builder()
-                .addInterceptor { chain ->
-                    storageRequests++
-                    val request = chain.request()
-                    if (apiGrant) {
-                        assertEquals(origin.resolve(storageUrl), request.url)
+    fun queryUsesMemberBearerAndServerSideFilter() =
+        runBlocking<Unit> {
+            val client =
+                OkHttpClient
+                    .Builder()
+                    .addInterceptor { chain ->
+                        val request = chain.request()
+                        assertEquals("/auth/discovery/query", request.url.encodedPath)
                         assertEquals("Bearer synthetic-access", request.header("Authorization"))
-                    } else {
-                        assertEquals(storageUrl, request.url.toString())
-                        assertNull(request.header("Authorization"))
-                    }
-                    assertEquals("GET", request.method)
-                    Response
-                        .Builder()
-                        .request(request)
-                        .protocol(Protocol.HTTP_1_1)
-                        .code(downloadStatus)
-                        .message("OK")
-                        .body(bytes.toResponseBody("image/jpeg".toMediaType()))
-                        .build()
-                }.build()
-        val api = HttpEntryAuthApi(origin, apiClient, mediaClient)
-
-        assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null))
-        storageUrl = "https://unapproved.example.test/photo.jpg"
-        val denied =
-            assertThrows(AuthException::class.java) {
-                api.discoveryPhoto("synthetic-access", "member", "media", null)
-            }
-        assertEquals(AuthFailure.Invalid, denied.reason)
-        assertEquals(1, storageRequests)
-        apiGrant = true
-        storageUrl = "/auth/discovery/content/11111111-1111-1111-1111-111111111111"
-        assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null))
-        assertEquals(2, storageRequests)
-        storageUrl = "https://unapproved.example.test/auth/discovery/content/11111111-1111-1111-1111-111111111111"
-        assertThrows(AuthException::class.java) { api.discoveryPhoto("synthetic-access", "member", "media", null) }
-        assertEquals(2, storageRequests)
-
-        storageUrl = "/auth/discovery/content/11111111-1111-1111-1111-111111111111"
-        downloadStatus = 503
-        val unavailable =
-            assertThrows(AuthException::class.java) {
-                api.discoveryPhoto("synthetic-access", "member", "media", null)
-            }
-        assertEquals(AuthFailure.Unavailable, unavailable.reason)
-        downloadStatus = 403
-        assertNull(api.discoveryPhoto("synthetic-access", "member", "media", null))
-        assertEquals(4, storageRequests)
-    }
+                        assertEquals("POST", request.method)
+                        val body = okio.Buffer().also { request.body?.writeTo(it) }.readUtf8()
+                        assertTrue(body.contains("\"datingCategory\":\"woman\""))
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(200)
+                            .message("OK")
+                            .body("""{"revision":1,"items":[],"nextCursor":null}""".toResponseBody("application/json".toMediaType()))
+                            .build()
+                    }.build()
+            val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
+            val page = api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = mapOf("datingCategory" to JsonPrimitive("woman"))))
+            assertTrue(page.items.isEmpty())
+        }
 
     @Test
-    fun remoteMediaGrantCarriesSelectedDiscoveryLocation() {
-        val client =
-            OkHttpClient
-                .Builder()
-                .addInterceptor { chain ->
-                    val request = chain.request()
-                    assertEquals("/auth/discovery/media", request.url.encodedPath)
-                    val body = okio.Buffer().also { request.body?.writeTo(it) }.readUtf8()
-                    assertTrue(body.contains("\"selectedSlot\":2"))
-                    Response
-                        .Builder()
-                        .request(request)
-                        .protocol(Protocol.HTTP_1_1)
-                        .code(200)
-                        .message("OK")
-                        .body(
-                            """{"url":"https://fixture.storage.supabase.co/video","expiresInSeconds":60}"""
-                                .toResponseBody("application/json".toMediaType()),
-                        ).build()
-                }.build()
-        val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
-        val grant = api.discoveryMediaGrant("synthetic-access", "member", "media", 2)
-        assertEquals(60, grant.expiresInSeconds)
-    }
+    fun feedAndDetailRequestsSendRequiredEmptyFilters() =
+        runBlocking<Unit> {
+            val requestBodies = mutableListOf<JsonObject>()
+            val client =
+                OkHttpClient
+                    .Builder()
+                    .addInterceptor { chain ->
+                        val request = chain.request()
+                        val body = okio.Buffer().also { request.body?.writeTo(it) }.readUtf8()
+                        requestBodies.add(Json.decodeFromString<JsonObject>(body))
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(200)
+                            .message("OK")
+                            .body("""{"revision":1,"items":[],"nextCursor":null}""".toResponseBody("application/json".toMediaType()))
+                            .build()
+                    }.build()
+            val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
+            val detailId = "11111111-1111-1111-1111-111111111111"
+            api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = emptyMap()))
+            api.discoveryQuery("synthetic-access", DiscoveryQuery(filters = emptyMap(), pageSize = 1, detailId = detailId))
+
+            assertEquals(
+                listOf("""{"filters":{}}""", """{"filters":{},"pageSize":1,"detailId":"$detailId"}""")
+                    .map { Json.decodeFromString<JsonObject>(it) },
+                requestBodies,
+            )
+        }
+
+    @Test
+    fun discoveryPhotosUseSeparateTrustedStorageWithoutTheMemberBearer() =
+        runBlocking<Unit> {
+            val origin = "https://api.example.test/".toHttpUrl()
+            var storageUrl = "https://fixture.storage.supabase.co/storage/v1/s3/test/photo.jpg"
+            val bytes = ByteArray(32_768) { 42 }
+            var storageRequests = 0
+            var downloadStatus = 200
+            var apiGrant = false
+            val apiClient =
+                HealthHttpClient
+                    .builder(origin)
+                    .addInterceptor { chain ->
+                        val request = chain.request()
+                        assertEquals("/auth/discovery/media", request.url.encodedPath)
+                        assertEquals("Bearer synthetic-access", request.header("Authorization"))
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(200)
+                            .message("OK")
+                            .body(
+                                """{"url":"$storageUrl","expiresInSeconds":60}"""
+                                    .toResponseBody("application/json".toMediaType()),
+                            ).build()
+                    }.build()
+            val mediaClient =
+                OkHttpClient
+                    .Builder()
+                    .addInterceptor { chain ->
+                        storageRequests++
+                        val request = chain.request()
+                        if (apiGrant) {
+                            assertEquals(origin.resolve(storageUrl), request.url)
+                            assertEquals("Bearer synthetic-access", request.header("Authorization"))
+                        } else {
+                            assertEquals(storageUrl, request.url.toString())
+                            assertNull(request.header("Authorization"))
+                        }
+                        assertEquals("GET", request.method)
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(downloadStatus)
+                            .message("OK")
+                            .body(bytes.toResponseBody("image/jpeg".toMediaType()))
+                            .build()
+                    }.build()
+            val api = HttpEntryAuthApi(origin, apiClient, mediaClient)
+
+            assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null))
+            storageUrl = "https://unapproved.example.test/photo.jpg"
+            val denied =
+                expectAuthFailure {
+                    api.discoveryPhoto("synthetic-access", "member", "media", null)
+                }
+            assertEquals(AuthFailure.Invalid, denied.reason)
+            assertEquals(1, storageRequests)
+            apiGrant = true
+            storageUrl = "/auth/discovery/content/11111111-1111-1111-1111-111111111111"
+            assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null))
+            assertEquals(2, storageRequests)
+            storageUrl = "https://unapproved.example.test/auth/discovery/content/11111111-1111-1111-1111-111111111111"
+            expectAuthFailure { api.discoveryPhoto("synthetic-access", "member", "media", null) }
+            assertEquals(2, storageRequests)
+
+            storageUrl = "/auth/discovery/content/11111111-1111-1111-1111-111111111111"
+            downloadStatus = 503
+            val unavailable =
+                expectAuthFailure {
+                    api.discoveryPhoto("synthetic-access", "member", "media", null)
+                }
+            assertEquals(AuthFailure.Unavailable, unavailable.reason)
+            downloadStatus = 403
+            assertNull(api.discoveryPhoto("synthetic-access", "member", "media", null))
+            assertEquals(4, storageRequests)
+        }
+
+    @Test
+    fun remoteMediaGrantCarriesSelectedDiscoveryLocation() =
+        runBlocking<Unit> {
+            val client =
+                OkHttpClient
+                    .Builder()
+                    .addInterceptor { chain ->
+                        val request = chain.request()
+                        assertEquals("/auth/discovery/media", request.url.encodedPath)
+                        val body = okio.Buffer().also { request.body?.writeTo(it) }.readUtf8()
+                        assertTrue(body.contains("\"selectedSlot\":2"))
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(200)
+                            .message("OK")
+                            .body(
+                                """{"url":"https://fixture.storage.supabase.co/video","expiresInSeconds":60}"""
+                                    .toResponseBody("application/json".toMediaType()),
+                            ).build()
+                    }.build()
+            val api = HttpEntryAuthApi("https://fixture.example.test/".toHttpUrl(), client)
+            val grant = api.discoveryMediaGrant("synthetic-access", "member", "media", 2)
+            assertEquals(60, grant.expiresInSeconds)
+        }
 }

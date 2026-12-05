@@ -2,14 +2,21 @@ package com.ibeseech.app
 
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
+import com.ibeseech.app.feature.entry.EntrySessions
 import com.ibeseech.app.feature.entry.HttpEntryAuthApi
 import com.ibeseech.app.feature.entry.LocationCommand
+import com.ibeseech.app.feature.entry.SessionCredentials
+import com.ibeseech.app.feature.entry.SessionStorage
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import okhttp3.Call
 import okhttp3.Dns
+import okhttp3.EventListener
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -23,131 +30,139 @@ import okhttp3.mockwebserver.SocketPolicy
 import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.UnknownHostException
+import java.time.Instant
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 class EntryAuthTransportTest {
     private val origin = "https://fixture.example.test/".toHttpUrl()
     private val allOff = """{"email":false,"facebook":false,"google":false,"phone":false,"publicRegistrationAvailable":false}"""
 
     @Test
-    fun availabilityRequiresAllRealBooleans() {
-        val valid =
-            transport(allOff) {
-                assertEquals("GET", it.method)
-                assertEquals("/auth/availability", it.url.encodedPath)
-            }
-        assertFalse(valid.availability().email)
-        assertTrue(transport(allOff.replace("\"email\":false", "\"email\":true")).availability().email)
-        for (payload in listOf("{}", "{", allOff.replace("false", "\"false\""), allOff.replace("false", "null"))) {
-            val failure = assertThrows(AuthException::class.java) { transport(payload).availability() }
-            assertEquals(AuthFailure.Invalid, failure.reason)
-        }
-    }
-
-    @Test
-    fun emailUsesSameContinuationForDifferentAddressesAndSendsNoOtherField() {
-        val addresses = mutableListOf<String>()
-        val api =
-            transport(
-                """{"next":"credentials","messageKey":"auth.continue_with_email","signInAvailable":true,"registrationAvailable":true}""",
-            ) {
-                assertEquals("POST", it.method)
-                assertEquals("/auth/email", it.url.encodedPath)
-                val body = Buffer()
-                requireNotNull(it.body).writeTo(body)
-                addresses.add(body.readUtf8())
-            }
-        assertEquals(api.email("one@example.test"), api.email("two@example.test"))
-        assertEquals(listOf("""{"email":"one@example.test"}""", """{"email":"two@example.test"}"""), addresses)
-    }
-
-    @Test
-    fun registrationPreflightMapsOnlyTheCapacityCodeToCapacity() {
-        val full =
-            transport(envelope(409, "REGISTRATION_CAPACITY_REACHED"), 409) {
-                assertEquals("GET", it.method)
-                assertEquals("/auth/legal-requirements", it.url.encodedPath)
-                assertEquals("en", it.header("Accept-Language"))
-                assertEquals(null, it.body)
-            }
-        val denied = assertThrows(AuthException::class.java) { full.legalRequirements("en") }
-        assertEquals(AuthFailure.Capacity, denied.reason)
-
-        val other = transport("""{"code":"CONFLICT"}""", 409)
-        assertEquals(AuthFailure.Conflict, assertThrows(AuthException::class.java) { other.legalRequirements("en") }.reason)
-        val closed = transport(envelope(403, "REGISTRATION_UNAVAILABLE"), 403)
-        assertEquals(AuthFailure.Closed, assertThrows(AuthException::class.java) { closed.legalRequirements("en") }.reason)
-    }
-
-    @Test
-    fun safeResponsesDistinguishCredentialDenialDependencyTimeoutAndProxyFailure() {
-        val denied = transport(envelope(401, "AUTHENTICATION_REQUIRED"), 401)
-        for (address in listOf("known@example.test", "unknown@example.test")) {
-            assertEquals(
-                AuthFailure.InvalidCredentials,
-                assertThrows(AuthException::class.java) { denied.signIn(address, "synthetic-password") }.reason,
-            )
-        }
-        assertEquals(AuthFailure.Denied, assertThrows(AuthException::class.java) { denied.restore("synthetic") }.reason)
-        val timeout = transport(envelope(503, "DEPENDENCY_TIMEOUT"), 503)
-        assertEquals(AuthFailure.Timeout, assertThrows(AuthException::class.java) { timeout.restore("synthetic") }.reason)
-        val proxy = transport("<html>Service starting</html>", 503)
-        assertEquals(AuthFailure.Unavailable, assertThrows(AuthException::class.java) { proxy.restore("synthetic") }.reason)
-        val foreignDenial = transport("""{"code":"AUTHENTICATION_REQUIRED"}""", 401)
-        assertEquals(AuthFailure.Unavailable, assertThrows(AuthException::class.java) { foreignDenial.restore("synthetic") }.reason)
-    }
-
-    @Test
-    fun readinessIsCredentialFreeAndAnUnsentRefreshCanBeRetried() {
-        transport("""{"status":"ready"}""") {
-            assertEquals("/health/ready", it.url.encodedPath)
-            assertEquals("GET", it.method)
-            assertEquals(null, it.header("Authorization"))
-            assertEquals(null, it.body)
-        }.checkRefreshReadiness()
-        val unreachable =
-            OkHttpClient
-                .Builder()
-                .dns(
-                    object : Dns {
-                        override fun lookup(hostname: String): Nothing = throw UnknownHostException()
-                    },
-                ).retryOnConnectionFailure(false)
-                .build()
-        val unsent =
-            assertThrows(AuthException::class.java) {
-                HttpEntryAuthApi(origin, unreachable).refresh("synthetic")
-            }
-        assertEquals(AuthFailure.Network, unsent.reason)
-        assertTrue(unsent.safeToRetryRefresh)
-        MockWebServer().use { server ->
-            server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
-            val noRetry = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
-            val ambiguous =
-                assertThrows(AuthException::class.java) {
-                    HttpEntryAuthApi(server.url("/"), noRetry).refresh("synthetic")
+    fun availabilityRequiresAllRealBooleans() =
+        runBlocking<Unit> {
+            val valid =
+                transport(allOff) {
+                    assertEquals("GET", it.method)
+                    assertEquals("/auth/availability", it.url.encodedPath)
                 }
-            assertFalse(ambiguous.safeToRetryRefresh)
-            assertEquals(1, server.requestCount)
+            assertFalse(valid.availability().email)
+            assertTrue(transport(allOff.replace("\"email\":false", "\"email\":true")).availability().email)
+            for (payload in listOf("{}", "{", allOff.replace("false", "\"false\""), allOff.replace("false", "null"))) {
+                val failure = expectAuthFailure { transport(payload).availability() }
+                assertEquals(AuthFailure.Invalid, failure.reason)
+            }
         }
-    }
 
     @Test
-    fun signOutSendsCredentialsOnlyInAuthorizationHeader() {
-        val calls = mutableListOf<String>()
-        val api =
-            transport("", 204) {
-                calls.add(it.url.encodedPath)
-                assertEquals("Bearer synthetic-access", it.header("Authorization"))
-                assertEquals(null, it.url.query)
+    fun emailUsesSameContinuationForDifferentAddressesAndSendsNoOtherField() =
+        runBlocking<Unit> {
+            val addresses = mutableListOf<String>()
+            val api =
+                transport(
+                    """{"next":"credentials","messageKey":"auth.continue_with_email","signInAvailable":true,"registrationAvailable":true}""",
+                ) {
+                    assertEquals("POST", it.method)
+                    assertEquals("/auth/email", it.url.encodedPath)
+                    val body = Buffer()
+                    requireNotNull(it.body).writeTo(body)
+                    addresses.add(body.readUtf8())
+                }
+            assertEquals(api.email("one@example.test"), api.email("two@example.test"))
+            assertEquals(listOf("""{"email":"one@example.test"}""", """{"email":"two@example.test"}"""), addresses)
+        }
+
+    @Test
+    fun registrationPreflightMapsOnlyTheCapacityCodeToCapacity() =
+        runBlocking<Unit> {
+            val full =
+                transport(envelope(409, "REGISTRATION_CAPACITY_REACHED"), 409) {
+                    assertEquals("GET", it.method)
+                    assertEquals("/auth/legal-requirements", it.url.encodedPath)
+                    assertEquals("en", it.header("Accept-Language"))
+                    assertEquals(null, it.body)
+                }
+            val denied = expectAuthFailure { full.legalRequirements("en") }
+            assertEquals(AuthFailure.Capacity, denied.reason)
+
+            val other = transport("""{"code":"CONFLICT"}""", 409)
+            assertEquals(AuthFailure.Conflict, expectAuthFailure { other.legalRequirements("en") }.reason)
+            val closed = transport(envelope(403, "REGISTRATION_UNAVAILABLE"), 403)
+            assertEquals(AuthFailure.Closed, expectAuthFailure { closed.legalRequirements("en") }.reason)
+        }
+
+    @Test
+    fun safeResponsesDistinguishCredentialDenialDependencyTimeoutAndProxyFailure() =
+        runBlocking<Unit> {
+            val denied = transport(envelope(401, "AUTHENTICATION_REQUIRED"), 401)
+            for (address in listOf("known@example.test", "unknown@example.test")) {
+                assertEquals(
+                    AuthFailure.InvalidCredentials,
+                    expectAuthFailure { denied.signIn(address, "synthetic-password") }.reason,
+                )
             }
-        api.signOut("synthetic-access", false)
-        api.signOut("synthetic-access", true)
-        assertEquals(listOf("/auth/session/sign-out", "/auth/session/sign-out-all"), calls)
-    }
+            assertEquals(AuthFailure.Denied, expectAuthFailure { denied.restore("synthetic") }.reason)
+            val timeout = transport(envelope(503, "DEPENDENCY_TIMEOUT"), 503)
+            assertEquals(AuthFailure.Timeout, expectAuthFailure { timeout.restore("synthetic") }.reason)
+            val proxy = transport("<html>Service starting</html>", 503)
+            assertEquals(AuthFailure.Unavailable, expectAuthFailure { proxy.restore("synthetic") }.reason)
+            val foreignDenial = transport("""{"code":"AUTHENTICATION_REQUIRED"}""", 401)
+            assertEquals(AuthFailure.Unavailable, expectAuthFailure { foreignDenial.restore("synthetic") }.reason)
+        }
+
+    @Test
+    fun readinessIsCredentialFreeAndAnUnsentRefreshCanBeRetried() =
+        runBlocking<Unit> {
+            transport("""{"status":"ready"}""") {
+                assertEquals("/health/ready", it.url.encodedPath)
+                assertEquals("GET", it.method)
+                assertEquals(null, it.header("Authorization"))
+                assertEquals(null, it.body)
+            }.checkRefreshReadiness()
+            val unreachable =
+                OkHttpClient
+                    .Builder()
+                    .dns(
+                        object : Dns {
+                            override fun lookup(hostname: String): Nothing = throw UnknownHostException()
+                        },
+                    ).retryOnConnectionFailure(false)
+                    .build()
+            val unsent =
+                expectAuthFailure {
+                    HttpEntryAuthApi(origin, unreachable).refresh("synthetic")
+                }
+            assertEquals(AuthFailure.Network, unsent.reason)
+            assertTrue(unsent.safeToRetryRefresh)
+            MockWebServer().use { server ->
+                server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+                val noRetry = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
+                val ambiguous =
+                    expectAuthFailure {
+                        HttpEntryAuthApi(server.url("/"), noRetry).refresh("synthetic")
+                    }
+                assertFalse(ambiguous.safeToRetryRefresh)
+                assertEquals(1, server.requestCount)
+            }
+        }
+
+    @Test
+    fun signOutSendsCredentialsOnlyInAuthorizationHeader() =
+        runBlocking<Unit> {
+            val calls = mutableListOf<String>()
+            val api =
+                transport("", 204) {
+                    calls.add(it.url.encodedPath)
+                    assertEquals("Bearer synthetic-access", it.header("Authorization"))
+                    assertEquals(null, it.url.query)
+                }
+            api.signOut("synthetic-access", false)
+            api.signOut("synthetic-access", true)
+            assertEquals(listOf("/auth/session/sign-out", "/auth/session/sign-out-all"), calls)
+        }
 
     @Test
     fun memberLocationUsesTheProtectedRouteAndKeepsProtocolOutcomes() =
@@ -239,6 +254,87 @@ class EntryAuthTransportTest {
             }
         }
 
+    @Test
+    fun signOutCancelsAnActivePhotoBodyAndRevokesWhileItIsBlocked() =
+        runBlocking<Unit> {
+            MockWebServer().use { server ->
+                server.enqueue(
+                    MockResponse()
+                        .setHeader("Content-Type", "application/json")
+                        .setBody("""{"url":"/auth/discovery/content/synthetic","expiresInSeconds":60}"""),
+                )
+                server.enqueue(MockResponse().setBody("fixture").setBodyDelay(4, TimeUnit.SECONDS))
+                server.enqueue(MockResponse().setResponseCode(204))
+                val reading = CompletableDeferred<Call>()
+                val storageClient =
+                    OkHttpClient
+                        .Builder()
+                        .eventListener(
+                            object : EventListener() {
+                                override fun responseHeadersEnd(
+                                    call: Call,
+                                    response: Response,
+                                ) {
+                                    reading.complete(call)
+                                }
+                            },
+                        ).build()
+                val api = HttpEntryAuthApi(server.url("/"), OkHttpClient(), storageClient)
+                val expiry = Instant.now().plusSeconds(300).toString()
+                val initial = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expiry, expiry)
+                val storage =
+                    object : SessionStorage {
+                        @Volatile
+                        var saved: SessionCredentials? = initial
+
+                        override fun read() = saved
+
+                        override fun replace(credentials: SessionCredentials) {
+                            saved = credentials
+                        }
+
+                        override fun clear() {
+                            saved = null
+                        }
+                    }
+                val sessions = EntrySessions(api, storage)
+                val fetching = launch { sessions.discoveryPhoto(initial.sessionId, "member", "media", null) }
+                val call = withTimeout(2_000) { reading.await() }
+                assertTrue(withTimeout(2_000) { sessions.signOut(false) })
+                withTimeout(2_000) { fetching.join() }
+                assertTrue(fetching.isCancelled)
+                assertTrue(call.isCanceled())
+                assertEquals(null, storage.read())
+                assertEquals("/auth/session/sign-out", List(3) { server.takeRequest().path }.last())
+            }
+        }
+
+    @Test
+    fun cancelingProtectedProfileReadCancelsItsHttpCall() =
+        runBlocking<Unit> {
+            MockWebServer().use { server ->
+                server.enqueue(
+                    MockResponse()
+                        .setHeader("Content-Type", "application/json")
+                        .setBody("{}")
+                        .setBodyDelay(4, TimeUnit.SECONDS),
+                )
+                val headers = CompletableDeferred<Call>()
+                val client =
+                    OkHttpClient
+                        .Builder()
+                        .addNetworkInterceptor { chain ->
+                            chain.proceed(chain.request()).also { headers.complete(chain.call()) }
+                        }.build()
+                val api = HttpEntryAuthApi(server.url("/"), client)
+                val fetching = launch { api.profilePrivacy("fixture-access", null) }
+                val call = withTimeout(2_000) { headers.await() }
+                withTimeout(2_000) { fetching.cancelAndJoin() }
+                assertTrue(call.isCanceled())
+                assertEquals("/auth/onboarding/privacy", server.takeRequest().path)
+            }
+        }
+
     private fun transport(
         payload: String,
         status: Int = 200,
@@ -265,4 +361,13 @@ class EntryAuthTransportTest {
         status: Int,
         code: String,
     ) = """{"statusCode":$status,"code":"$code","messageKey":"error.${code.lowercase()}"}"""
+}
+
+internal inline fun expectAuthFailure(action: () -> Unit): AuthException {
+    try {
+        action()
+    } catch (failure: AuthException) {
+        return failure
+    }
+    throw AssertionError("Expected AuthException")
 }

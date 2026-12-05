@@ -1,6 +1,5 @@
 package com.ibeseech.app.feature.entry
 
-import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -28,7 +27,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -67,9 +65,7 @@ import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.components.pageFrame
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.math.roundToInt
 
@@ -124,18 +120,15 @@ internal fun ProfilePhotoCrop(
     val scope = rememberCoroutineScope()
     var saving by remember(source.file) { mutableStateOf(false) }
     var saveFailed by remember(source.file) { mutableStateOf(false) }
-    var loaded by remember(source.file) { mutableStateOf(false) }
-    val image by produceState<ImageBitmap?>(null, source.file) {
-        value =
-            withContext(Dispatchers.IO) {
-                BitmapFactory
-                    .decodeFile(source.file.absolutePath)
-                    ?.takeIf { it.width >= CROP_WIDTH && it.height >= CROP_HEIGHT }
-                    ?.asImageBitmap()
-            }
-        loaded = true
-    }
-    val bitmap = image
+    val preview by rememberPhotoPreview(source.file, PHOTO_PREVIEW_MAX_SIDE)
+    val loaded = preview.complete
+    val bitmap =
+        remember(preview) {
+            preview.photo
+                ?.bitmap
+                ?.takeIf { it.width >= CROP_WIDTH && it.height >= CROP_HEIGHT }
+                ?.asImageBitmap()
+        }
     val maxZoom = 3f
     var framing by remember(bitmap) {
         mutableStateOf(PhotoFraming(Offset((bitmap?.width ?: 0) / 2f, (bitmap?.height ?: 0) / 2f)))
@@ -173,7 +166,16 @@ internal fun ProfilePhotoCrop(
                             stringResource(R.string.profile_media_crop_accept),
                             {
                                 val photo = bitmap ?: return@CropToolbarButton
-                                val bounds = framing.bounds(photo.width, photo.height)
+                                val original = preview.photo?.originalSize ?: return@CropToolbarButton
+                                val sourceFraming =
+                                    framing.copy(
+                                        center =
+                                            Offset(
+                                                framing.center.x * original.width / photo.width,
+                                                framing.center.y * original.height / photo.height,
+                                            ),
+                                    )
+                                val bounds = sourceFraming.bounds(original.width, original.height)
                                 saving = true
                                 saveFailed = false
                                 scope.launch {

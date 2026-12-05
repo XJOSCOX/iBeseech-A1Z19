@@ -11,3 +11,5 @@ D196 closes the sequential [P4-T010](../Completed/P4-T010.md) and [P4-T011](../C
 D326 closes the accepted P8.2 Development scope. T001, T006 and T007 are in Completed. All 82 registered tasks are completed and zero are active. P8.3 awaits separate authorization. [Task register](../TASK_REGISTER.md)
 
 D338 records the R2.1 closure and the verified zero-active checkpoint. [P8.2-R2.3-A](../Completed/P8.2-R2.3-A.md) is Completed under D339. There are zero active tasks at closure. The other Android corrective groups and integrated acceptance retain separate authorization.
+
+After the verified D339 closure, [P8.2-R2.3-B](P8.2-R2.3-B.md) is the sole active task for R21-002 and R21-007.

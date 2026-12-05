@@ -18,22 +18,22 @@ class SyntheticAuthRunner : AndroidJUnitRunner() {
 }
 
 internal object SyntheticEntryAuth : EntryAuthApi {
-    override fun availability() = Availability(true, false, false, false, false)
+    override suspend fun availability() = Availability(true, false, false, false, false)
 
-    override fun email(address: String) = EmailContinuation("credentials", "auth.continue_with_email", true, false)
+    override suspend fun email(address: String) = EmailContinuation("credentials", "auth.continue_with_email", true, false)
 
-    override fun signIn(
+    override suspend fun signIn(
         address: String,
         password: String,
     ): SessionCredentials = denied()
 
-    override fun restore(access: String): ActiveSession = denied()
+    override suspend fun restore(access: String): ActiveSession = denied()
 
-    override fun checkRefreshReadiness() = Unit
+    override suspend fun checkRefreshReadiness() = Unit
 
-    override fun refresh(refresh: String): SessionCredentials = denied()
+    override suspend fun refresh(refresh: String): SessionCredentials = denied()
 
-    override fun signOut(
+    override suspend fun signOut(
         access: String,
         all: Boolean,
     ): Unit = denied()

@@ -10,23 +10,17 @@ import androidx.compose.ui.unit.IntRect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
-import okhttp3.Response
 import okio.BufferedSink
 import okio.source
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlin.math.max
 import kotlin.math.min
 
@@ -43,32 +37,6 @@ internal fun trustedStorageUrl(raw: String) =
         it.scheme == "https" && it.username.isEmpty() && it.password.isEmpty() && it.fragment == null &&
             (it.host == "127.0.0.1" || it.host.matches(Regex("[a-z0-9]+\\.storage\\.supabase\\.co")))
     } ?: throw AuthException(AuthFailure.Invalid)
-
-private suspend fun Call.await(): Response =
-    suspendCancellableCoroutine { continuation ->
-        continuation.invokeOnCancellation { cancel() }
-        enqueue(
-            object : Callback {
-                override fun onFailure(
-                    call: Call,
-                    e: IOException,
-                ) {
-                    if (continuation.isActive) continuation.resumeWithException(AuthException(AuthFailure.Network))
-                }
-
-                override fun onResponse(
-                    call: Call,
-                    response: Response,
-                ) {
-                    if (continuation.isActive) {
-                        continuation.resume(response) { _, lost, _ -> lost.close() }
-                    } else {
-                        response.close()
-                    }
-                }
-            },
-        )
-    }
 
 internal suspend fun uploadProfileMedia(
     media: PreparedMedia,
@@ -107,8 +75,14 @@ internal suspend fun uploadProfileMedia(
             .header("Cache-Control", "private, no-store")
             .put(body)
             .build()
-    profileMediaClient.newCall(request).await().use {
-        if (!it.isSuccessful) throw AuthException(if (it.code in 400..499) AuthFailure.Conflict else AuthFailure.Network)
+    try {
+        profileMediaClient.newCall(request).consumeCancellable {
+            if (!it.isSuccessful) throw AuthException(if (it.code in 400..499) AuthFailure.Conflict else AuthFailure.Network)
+        }
+    } catch (failure: AuthException) {
+        throw failure
+    } catch (_: IOException) {
+        throw AuthException(AuthFailure.Network)
     }
 }
 
@@ -116,26 +90,30 @@ internal suspend fun downloadProfilePreview(
     context: Context,
     preview: MediaPreview,
     video: Boolean,
-): File =
-    withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(trustedStorageUrl(preview.url)).build()
-        profileMediaClient.newCall(request).await().use { response ->
-            if (!response.isSuccessful) throw AuthException(AuthFailure.Unavailable)
+): File {
+    var pending: File? = null
+    try {
+        return withContext(Dispatchers.IO) {
+            val request = Request.Builder().url(trustedStorageUrl(preview.url)).build()
             val file = File.createTempFile("preview-", if (video) ".mp4" else ".jpg", profileMediaCache(context))
-            try {
-                val body = response.body ?: throw IOException()
-                body.byteStream().use { input ->
-                    file.outputStream().use { output ->
-                        copyAtMost(input, output, if (video) 3_000_000 else 500_000)
+            pending = file
+            val owner = currentCoroutineContext()
+            file.outputStream().use { output ->
+                profileMediaClient.newCall(request).consumeCancellable { response ->
+                    if (!response.isSuccessful) throw AuthException(AuthFailure.Unavailable)
+                    val body = response.body ?: throw IOException()
+                    body.byteStream().use { input ->
+                        copyAtMost(input, output, if (video) 3_000_000 else 500_000) { owner.ensureActive() }
                     }
                 }
-                file
-            } catch (error: Exception) {
-                file.delete()
-                throw error
             }
+            file
         }
+    } catch (error: Exception) {
+        pending?.delete()
+        throw error
     }
+}
 
 internal fun profileMediaCache(context: Context): File =
     File(context.cacheDir, "profile-media").also { if (!it.isDirectory && !it.mkdirs()) throw IOException() }
@@ -249,10 +227,20 @@ private suspend fun copyAtMost(
     output: java.io.OutputStream,
     maximum: Int,
 ) {
+    val owner = currentCoroutineContext()
+    copyAtMost(input, output, maximum) { owner.ensureActive() }
+}
+
+private fun copyAtMost(
+    input: java.io.InputStream,
+    output: java.io.OutputStream,
+    maximum: Int,
+    checkActive: () -> Unit,
+) {
     val buffer = ByteArray(64 * 1024)
     var total = 0
     while (true) {
-        currentCoroutineContext().ensureActive()
+        checkActive()
         val count = input.read(buffer)
         if (count == -1) break
         total += count
