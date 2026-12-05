@@ -2,6 +2,10 @@
 
 P3-T012 is Completed under D126. Under D124 the owner approved commit `1bb6910bfe6b6b690555d4f8e5cef9c29ae3b5b1` and manually created and deployed the service, initially verified at its [Render hostname](https://ibeseech-api-dev.onrender.com). The canonical Development API is now [api-dev.ibeseech.com](https://api-dev.ibeseech.com) under D125. The owner explicitly accepted the hosted work after scoped independent repository review. [Task record](Tasks/Completed/P3-T012.md)
 
+## Accepted Development baseline — D336
+
+Backend Version 1, Build 17 at `7c85330423a29f6213ffb4c05f755a1eda1cb1e9` is accepted on both Development origins with all 59 applied migration checksums verified. The accepted scope retains authentication, protected member data, US-only market authorization, `LIMIT_USER=20`, and the shared one-minute Free refresh allowance on existing infrastructure. The original provisioning evidence below remains historical. [R1 closure](Tasks/Completed/P8.2-R1.4.md#d336-final-d092-acceptance-and-r1-closure) · [Credential-safe rollback](audits/P8_2_R1_1/r14/RUNBOOK.md)
+
 ## Hosted evidence — 2026-11-29
 
 The supplied Render log results showed exact commit checkout, Node.js 24.22.3, npm 11.19.1, successful dependency installation with zero reported vulnerabilities, Prisma Client 7.10.1 generation, successful compilation, Development runtime, successful database initialization and connection, listener startup and a live service.

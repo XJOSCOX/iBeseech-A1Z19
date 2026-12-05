@@ -1,8 +1,8 @@
 # Build 17 hosted Development release and rollback runbook
 
-This runbook is prepared under D333. The owner reported conditional D092 release acceptance at `224ae8dffd46db795b2e71e68b7b070414cffebd` and authorized the isolated credential cutover rehearsal and refreshed read-only preflight. D334 separately authorized migrations 57–59. They are applied and verified. D335 authorized the owner-controlled cutover. Steps 3–5 were executed, and final hosted checks are recorded separately. R1 remains open for owner acceptance.
+This runbook is prepared under D333. The owner reported conditional D092 release acceptance at `224ae8dffd46db795b2e71e68b7b070414cffebd` and authorized the isolated credential cutover rehearsal and refreshed read-only preflight. D334 separately authorized migrations 57–59. They are applied and verified. D335 authorized the owner-controlled cutover. Steps 3–5 were executed, and final hosted checks are recorded separately. D336 accepts the final evidence and closes R1 for Development. Future rollback or deployment requires separate authority.
 
-| Item | Exact preflight value |
+| Item | Accepted release or recorded preflight value |
 | --- | --- |
 | Previous Build 16 | `1f984298b232f8bc892170fc8a02ea49e1ac0b3c` on both approved origins |
 | Current Build 17 | `7c85330423a29f6213ffb4c05f755a1eda1cb1e9` |

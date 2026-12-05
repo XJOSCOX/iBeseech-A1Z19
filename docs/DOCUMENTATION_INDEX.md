@@ -301,6 +301,8 @@ P0.9 covered 88 Markdown documents after consolidation. This index covers **148 
 - [D326 final Development acceptance](P8_2_OWNER_ACCEPTANCE_CHECKLIST.md#d326-final-development-acceptance) reconciles the completed task records, hosted baseline, physical and adjudicated evidence, and future release gates.
 - [Enrollment T001](Tasks/Completed/P8.2-T001.md) · [Hosted rollout T006](Tasks/Completed/P8.2-T006.md) · [Market Management T007](Tasks/Completed/P8.2-T007.md)
 
-## P8.2-R1.1 backend audit
+## P8.2-R1 backend audit and stabilization
 
 - [Audit reports and corrective plan](audits/P8_2_R1_1/REPORT.md) · [Backend inventory](audits/P8_2_R1_1/inventory.json) · [Findings register](audits/P8_2_R1_1/findings.json) · [Task](Tasks/Completed/P8.2-R1.1.md).
+
+- [R1.4 completed task and D336 closure](Tasks/Completed/P8.2-R1.4.md) · [Final findings](audits/P8_2_R1_1/r14/FINDINGS.md) · [Hosted activation evidence](audits/P8_2_R1_1/r14/hosted-activation-17.json). R1 is complete for Development. Later stabilization and Production evidence retain their existing gates.
