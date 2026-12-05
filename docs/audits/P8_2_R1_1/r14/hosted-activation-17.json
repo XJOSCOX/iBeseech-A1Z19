@@ -1,0 +1,200 @@
+{
+  "candidate": "7c85330423a29f6213ffb4c05f755a1eda1cb1e9",
+  "origins": [
+    {
+      "origin": "https://api-dev.ibeseech.com",
+      "ready": true,
+      "authenticationAvailable": true,
+      "registrationAvailable": true,
+      "unauthenticatedSessionStatus": 401,
+      "checkedAt": "Sat, 05 Dec 2026 00:37:38 GMT"
+    },
+    {
+      "origin": "https://ibeseech-api-dev.onrender.com",
+      "ready": true,
+      "authenticationAvailable": true,
+      "registrationAvailable": true,
+      "unauthenticatedSessionStatus": 401,
+      "checkedAt": "Sat, 05 Dec 2026 00:37:38 GMT"
+    }
+  ],
+  "privateBindingProfilesMatch": true,
+  "protected": {
+    "fingerprints": 43,
+    "matched": 40,
+    "changedCategories": [
+      "account_sessions",
+      "member_presence",
+      "member_location_state"
+    ]
+  },
+  "state": {
+    "accounts": 7,
+    "onboarded": 6,
+    "profiles": 7,
+    "member_sessions": 33,
+    "media": 23,
+    "markets": ["US"],
+    "capacity": 20
+  },
+  "free": {
+    "automaticMinutes": "1",
+    "manualMinutes": "1",
+    "shared": "true"
+  },
+  "ledger": {
+    "checksums": 59,
+    "pending": 0,
+    "failed": 0,
+    "rolledBack": 0
+  },
+  "security": {
+    "rootDirect": false,
+    "staffClaim": false,
+    "memberClaim": true,
+    "attemptDirect": false,
+    "staffRetention": false,
+    "memberRetention": true,
+    "staffStaffCommand": true,
+    "memberStaffCommand": false,
+    "credentialForcedRls": true,
+    "credentialOwnerAndPath": true,
+    "publicProtectedFunctions": 0
+  },
+  "auditValid": true,
+  "existingAccess": {
+    "eligible_sessions": 1,
+    "discovery_authorized": 1,
+    "location_authorized": 1
+  },
+  "retention": {
+    "eligibleBefore": {
+      "query_budget": 0,
+      "exposure": 0,
+      "location_budget": 0,
+      "distance_disclosures": 0,
+      "page_snapshots": 0,
+      "media_leases": 0,
+      "credential_attempts": 0
+    },
+    "credentialProbeRemoved": true,
+    "eligibleAfter": {
+      "query_budget": 0,
+      "exposure": 0,
+      "location_budget": 0,
+      "distance_disclosures": 0,
+      "page_snapshots": 0,
+      "media_leases": 0,
+      "credential_attempts": 0
+    },
+    "elapsedMs": 116498
+  },
+  "prisma": {
+    "exit": 0,
+    "processError": null,
+    "codes": [],
+    "pending": false,
+    "current": true,
+    "complete": false,
+    "mentioned": [],
+    "applied": [],
+    "scoped": true
+  },
+  "credential": {
+    "syntheticStatuses": [401, 401, 401, 401, 401],
+    "durableAttempts": 5,
+    "deployedBindingRootMatches": true,
+    "separateRuntimeDenied": true,
+    "retryAfterSeconds": 57
+  },
+  "finalOrigins": [
+    {
+      "origin": "https://api-dev.ibeseech.com",
+      "ready": true,
+      "authenticationAvailable": true,
+      "registrationAvailable": true,
+      "unauthenticatedSessionStatus": 401,
+      "checkedAt": "Sat, 05 Dec 2026 00:39:41 GMT"
+    },
+    {
+      "origin": "https://ibeseech-api-dev.onrender.com",
+      "ready": true,
+      "authenticationAvailable": true,
+      "registrationAvailable": true,
+      "unauthenticatedSessionStatus": 401,
+      "checkedAt": "Sat, 05 Dec 2026 00:39:41 GMT"
+    }
+  ],
+  "verifiedAt": "2026-12-05T00:39:41.586Z",
+  "result": "verified",
+  "renderCutover": {
+    "pausedBuild16": {
+      "deployment": "dep-dc9lbmou01pc73ah6c6g",
+      "worker": "j98l7",
+      "liveAtCst": "2026-12-04 18:09:35"
+    },
+    "pausedBuild17": {
+      "deployment": "dep-dc9lib7lk1mc73fm9r00",
+      "worker": "4k5hs",
+      "liveAtCst": "2026-12-04 18:23:43"
+    },
+    "beforeReopening": {
+      "bothOriginsExactAndPausedAtCst": "2026-12-04 18:30:07",
+      "build16RetirementEvidence": "Render single-instance handoff, distinct worker logs, and two-origin probes after the documented shutdown window. No separate process-exit log was available."
+    },
+    "reopenedBuild17": {
+      "deployment": "dep-dc9ln07lk1mc73fmpcig",
+      "worker": "j54lk",
+      "liveAtCst": "2026-12-04 18:33:44"
+    }
+  },
+  "protectedRowReconciliation": {
+    "account_sessions": {
+      "baselineRows": 32,
+      "currentRows": 33,
+      "missing": 0,
+      "added": 1,
+      "changedFields": [
+        "access_digest",
+        "expires_at",
+        "provider_expires_at",
+        "refresh_digest",
+        "refresh_version",
+        "sealed_provider"
+      ]
+    },
+    "member_location_state": {
+      "baselineRows": 5,
+      "currentRows": 5,
+      "missing": 0,
+      "added": 0,
+      "changedFields": [
+        "current_revision",
+        "last_automatic_refresh_at",
+        "trip_detection_epoch",
+        "trip_open",
+        "trip_revision"
+      ]
+    },
+    "member_presence": {
+      "baselineRows": 15,
+      "currentRows": 16,
+      "missing": 0,
+      "added": 1,
+      "changedFields": ["heartbeat_at"]
+    }
+  },
+  "privateProfileSync": {
+    "renderGuardSynchronised": true,
+    "renderChanged": true,
+    "updatedFields": ["APPROVED_DEPLOY_SHA"],
+    "localAndFounderProfilesPreserved": true,
+    "existingBindingKeyMatches": true,
+    "hostedProfileDeadlinesMs": {
+      "statementMs": 4000,
+      "lockMs": 250,
+      "idleTransactionMs": 2000,
+      "clientQueryMs": 4750
+    }
+  }
+}
