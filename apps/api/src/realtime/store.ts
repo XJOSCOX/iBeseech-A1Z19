@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import type { DatabaseService } from '../database/database.service.js';
 
 export type Scope = 'account' | 'sync';
@@ -18,6 +17,7 @@ export interface Authorization {
   lease: bigint;
   hints: Hint[];
   overflow: string | null;
+  published: string;
   events: (Omit<ReplayEvent, 'created_at'> & { created_at: string })[];
 }
 interface Admission {
@@ -52,7 +52,7 @@ export interface Distribution {
   publish(fence: string, ids: readonly string[]): Promise<number>;
 }
 export interface WakeSignals {
-  wait(active: boolean): number;
+  wait(): number;
 }
 
 type EventTransaction = Pick<DatabaseService['client'], '$queryRaw'>;
@@ -97,8 +97,8 @@ export async function admitDurable(
 }
 
 export class PollWake implements WakeSignals {
-  wait(active: boolean) {
-    return active ? 1_000 : 5_000;
+  wait() {
+    return 1_000;
   }
 }
 
@@ -165,21 +165,5 @@ export class DatabaseDistribution implements Distribution {
 
   publish(fence: string, ids: readonly string[]) {
     return this.events.finish(fence, ids, true);
-  }
-}
-
-export async function dispatch(
-  events: DurableEvents,
-  distribution: Distribution,
-  draining: () => boolean,
-) {
-  const fence = randomUUID();
-  const ids = await events.claim(fence);
-  if (!ids.length || draining()) return;
-  try {
-    await distribution.publish(fence, ids);
-  } catch {
-    // A failed settlement leaves the lease recoverable by a subsequent worker.
-    if (!draining()) await events.finish(fence, ids, false);
   }
 }

@@ -43,6 +43,16 @@ CREATE INDEX rt_outbox_published ON ibeseech.rt_outbox(environment,published_at)
 CREATE INDEX rt_outbox_claim ON ibeseech.rt_outbox(environment,claim_until,claim_id)
   WHERE claim_id IS NOT NULL;
 
+-- Publication history survives retention cleanup. Each account/environment has
+-- at most one boundary, removed by the existing account deletion lifecycle.
+CREATE TABLE ibeseech.rt_stream (
+  environment text NOT NULL CHECK (environment IN ('local','development')),
+  account_id uuid NOT NULL REFERENCES ibeseech.accounts(id) ON DELETE CASCADE,
+  admitted bigint NOT NULL CHECK (admitted>0),
+  published bigint NOT NULL DEFAULT 0 CHECK (published BETWEEN 0 AND admitted),
+  PRIMARY KEY (environment,account_id)
+);
+
 CREATE TABLE ibeseech.rt_dirty (
   environment text NOT NULL CHECK (environment IN ('local','development')),
   account_id uuid NOT NULL REFERENCES ibeseech.accounts(id) ON DELETE CASCADE,
@@ -63,7 +73,7 @@ CREATE TABLE ibeseech.rt_dirty_overflow (
 DO $security$
 DECLARE relation text;
 BEGIN
-  FOREACH relation IN ARRAY ARRAY['rt_connection','rt_outbox','rt_dirty','rt_dirty_overflow'] LOOP
+  FOREACH relation IN ARRAY ARRAY['rt_connection','rt_outbox','rt_stream','rt_dirty','rt_dirty_overflow'] LOOP
     EXECUTE format('ALTER TABLE ibeseech.%I ENABLE ROW LEVEL SECURITY',relation);
     EXECUTE format('ALTER TABLE ibeseech.%I FORCE ROW LEVEL SECURITY',relation);
     EXECUTE format('REVOKE ALL ON ibeseech.%I FROM PUBLIC,ibeseech_runtime,ibeseech_staff_runtime',relation);
@@ -87,7 +97,7 @@ $$;
 
 CREATE FUNCTION ibeseech.rt_connect(sid uuid, aid uuid, digest text, env text, fence uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
-DECLARE until_at timestamptz; n timestamptz := clock_timestamp();
+DECLARE until_at timestamptz; n timestamptz;
 BEGIN
   IF env NOT IN ('local','development') OR fence IS NULL THEN RETURN NULL; END IF;
   PERFORM ibeseech.lock_session_account(aid);
@@ -98,8 +108,10 @@ BEGIN
     AND (SELECT count(*) FROM ibeseech.rt_connection WHERE environment=env)>=2048 THEN
     RETURN jsonb_build_object('retry',15);
   END IF;
+  PERFORM FROM ibeseech.rt_connection WHERE session_id=sid FOR UPDATE;
   until_at := ibeseech.rt_actor(sid,aid,digest,env);
-  IF until_at IS NULL THEN RETURN NULL; END IF;
+  n := clock_timestamp();
+  IF until_at IS NULL OR until_at<=n THEN RETURN NULL; END IF;
   INSERT INTO ibeseech.rt_connection(session_id,environment,generation,lease_until,attempts,reset_at)
   VALUES(sid,env,fence,least(until_at,n+interval '15 seconds'),1,n+interval '1 minute')
   ON CONFLICT(session_id) DO UPDATE SET
@@ -136,11 +148,13 @@ BEGIN
     IF prior.revision<>rev THEN RAISE EXCEPTION 'Conflicting event' USING ERRCODE='22023'; END IF;
     RETURN prior.id;
   END IF;
-  IF EXISTS(SELECT FROM ibeseech.rt_outbox o WHERE (o.environment,o.account_id,o.scope)=(env,aid,topic) AND o.revision>=rev)
+  IF EXISTS(SELECT FROM ibeseech.rt_stream h WHERE (h.environment,h.account_id)=(env,aid) AND h.admitted>=rev)
     THEN RAISE EXCEPTION 'Out-of-order event' USING ERRCODE='22023'; END IF;
   IF (SELECT count(*) FROM ibeseech.rt_outbox o WHERE o.environment=env)>=2048 THEN
     RAISE EXCEPTION 'Real-time queue full' USING ERRCODE='55P03';
   END IF;
+  INSERT INTO ibeseech.rt_stream(environment,account_id,admitted) VALUES(env,aid,rev)
+    ON CONFLICT(environment,account_id) DO UPDATE SET admitted=excluded.admitted;
   INSERT INTO ibeseech.rt_outbox(environment,account_id,scope,operation,revision,created_at,ready_at)
   VALUES(env,aid,topic,ident,rev,clock_timestamp(),clock_timestamp()) RETURNING id INTO event_id;
   RETURN event_id;
@@ -202,12 +216,24 @@ RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_
 DECLARE changed integer; n timestamptz := clock_timestamp();
 BEGIN
   IF cardinality(ids) NOT BETWEEN 1 AND 32 OR success IS NULL THEN RETURN 0; END IF;
-  UPDATE ibeseech.rt_outbox o SET
-    published_at=CASE WHEN success THEN n END,
-    ready_at=CASE WHEN success THEN o.ready_at ELSE n+make_interval(secs=>least(60,power(2,o.attempts))*(0.5+random()*0.5)) END,
-    quarantined=NOT success AND o.attempts>=12,claim_id=NULL,claim_until=NULL
-  WHERE o.environment=env AND o.id=ANY(ids) AND o.claim_id=fence AND o.claim_until>n;
-  GET DIAGNOSTICS changed = ROW_COUNT;
+  WITH locked AS MATERIALIZED (
+    SELECT o.id FROM ibeseech.rt_outbox o
+    WHERE o.environment=env AND o.id=ANY(ids) AND o.claim_id=fence
+    ORDER BY o.id FOR UPDATE SKIP LOCKED
+  ), settled AS (
+    UPDATE ibeseech.rt_outbox o SET
+      published_at=CASE WHEN success THEN clock_timestamp() END,
+      ready_at=CASE WHEN success THEN o.ready_at ELSE n+make_interval(secs=>least(60,power(2,o.attempts))*(0.5+random()*0.5)) END,
+      quarantined=NOT success AND o.attempts>=12,claim_id=NULL,claim_until=NULL
+    FROM locked l WHERE o.id=l.id AND o.claim_id=fence AND o.claim_until>clock_timestamp()
+    RETURNING o.account_id,o.revision
+  ), advanced AS (
+    UPDATE ibeseech.rt_stream h SET published=greatest(h.published,p.revision)
+    FROM (SELECT z.account_id,max(z.revision) AS revision FROM settled z GROUP BY z.account_id) p
+    WHERE success AND h.environment=env AND h.account_id=p.account_id
+    RETURNING h.account_id
+  )
+  SELECT count(*)::integer INTO changed FROM settled;
   RETURN changed;
 END
 $$;
@@ -233,32 +259,45 @@ $$;
 -- Client handles and checkpoints originate in server memory. Only approved
 -- empty projections, opaque IDs and ordering metadata cross this boundary.
 CREATE FUNCTION ibeseech.rt_scan(env text, peers jsonb)
-RETURNS TABLE(fence uuid, lease bigint, hints jsonb, overflow uuid, events jsonb)
+RETURNS TABLE(fence uuid, lease bigint, hints jsonb, overflow uuid, published text, events jsonb)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
 DECLARE n timestamptz := clock_timestamp();
 BEGIN
   IF env NOT IN ('local','development') OR jsonb_typeof(peers)<>'array'
     OR jsonb_array_length(peers)>24 THEN RETURN; END IF;
   RETURN QUERY
-  WITH actors AS MATERIALIZED (
-    SELECT p.*,ibeseech.rt_actor(p.sid,p.aid,p.digest,env) AS deadline
-    FROM jsonb_to_recordset(peers) AS p(sid uuid,aid uuid,digest text,generation uuid,after_revision bigint)
+  WITH locked AS MATERIALIZED (
+    SELECT p.*,c.lease_until FROM jsonb_to_recordset(peers) AS p(sid uuid,aid uuid,digest text,generation uuid,after_revision bigint)
+    JOIN ibeseech.rt_connection c ON c.session_id=p.sid AND c.generation=p.generation
+    WHERE c.environment=env AND c.lease_until>clock_timestamp()
+    FOR UPDATE OF c SKIP LOCKED
+  ), actors AS MATERIALIZED (
+    SELECT p.*,ibeseech.rt_actor(p.sid,p.aid,p.digest,env) AS deadline FROM locked p
+  ), valid AS MATERIALIZED (
+    SELECT a.* FROM actors a WHERE a.lease_until>clock_timestamp() AND a.deadline>clock_timestamp()
   ), renewed AS (
-    UPDATE ibeseech.rt_connection c SET lease_until=least(a.deadline,n+interval '15 seconds')
-    FROM actors a WHERE c.session_id=a.sid AND c.generation=a.generation AND c.lease_until>n AND a.deadline>n
-    RETURNING c.generation,c.lease_until,a.aid,a.after_revision
+    UPDATE ibeseech.rt_connection c SET lease_until=least(a.deadline,clock_timestamp()+interval '15 seconds')
+    FROM valid a WHERE c.session_id=a.sid AND c.generation=a.generation
+      AND c.lease_until>clock_timestamp() AND a.deadline>clock_timestamp()
+      AND c.lease_until<=clock_timestamp()+interval '5 seconds'
+    RETURNING c.generation,c.lease_until
+  ), grants AS (
+    SELECT a.generation,least(coalesce(r.lease_until,a.lease_until),a.deadline) AS lease_until,
+      a.aid,a.after_revision FROM valid a LEFT JOIN renewed r USING(generation)
+    WHERE coalesce(r.lease_until,a.lease_until)>clock_timestamp() AND a.deadline>clock_timestamp()
   )
   SELECT r.generation,floor(extract(epoch FROM r.lease_until)*1000)::bigint,
     coalesce((SELECT jsonb_agg(jsonb_build_object('scope',d.scope,'epoch',d.epoch,'revision',d.revision::text))
       FROM ibeseech.rt_dirty d WHERE d.environment=env AND d.account_id=r.aid AND d.due_at<=n AND d.expires_at>n),'[]'),
     (SELECT x.epoch FROM ibeseech.rt_dirty_overflow x WHERE x.environment=env AND x.expires_at>n),
+    coalesce((SELECT h.published::text FROM ibeseech.rt_stream h WHERE h.environment=env AND h.account_id=r.aid),'0'),
     coalesce((SELECT jsonb_agg(e ORDER BY e.revision::bigint) FROM (
       SELECT o.id AS event_id,o.revision::text,o.created_at FROM ibeseech.rt_outbox o
       WHERE o.environment=env AND o.account_id=r.aid AND o.scope='account'
         AND o.published_at>n-interval '24 hours' AND o.revision>r.after_revision
       ORDER BY o.revision LIMIT 4
     ) e),'[]')
-  FROM renewed r;
+  FROM grants r;
 END
 $$;
 

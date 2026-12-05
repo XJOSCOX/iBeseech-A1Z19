@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { performance } from 'node:perf_hooks';
+import { clearTimeout } from 'node:timers';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
@@ -22,12 +23,17 @@ async function harness(context, { enabled = true, limit = 24 } = {}) {
     hints: [],
     events: [],
     maxDb: 0,
+    claimed: [],
+    blocks: new Map(),
+    counts: new Map(),
   };
   let occupied = 0;
-  async function work(operation) {
+  async function work(name, operation) {
     occupied++;
     state.maxDb = Math.max(state.maxDb, occupied);
     try {
+      state.counts.set(name, (state.counts.get(name) ?? 0) + 1);
+      if (state.blocks.has(name)) await state.blocks.get(name);
       if (state.unavailable) throw new Error('Database unavailable');
       return await operation();
     } finally {
@@ -36,18 +42,19 @@ async function harness(context, { enabled = true, limit = 24 } = {}) {
   }
   const store = {
     connect: (actor) =>
-      work(() => {
+      work('connect', () => {
+        if (state.admission) return state.admission;
         if (owners.has(actor.sid)) return { retry: 15 };
         owners.set(actor.sid, actor.generation);
         return { until: Date.now() + 60_000, lease: Date.now() + 15_000 };
       }),
     disconnect: (actor) =>
-      work(() => {
+      work('disconnect', () => {
         if (owners.get(actor.sid) === actor.generation)
           owners.delete(actor.sid);
       }),
     scan: (actors) =>
-      work(() =>
+      work('scan', () =>
         actors.flatMap((actor) =>
           state.active && owners.get(actor.sid) === actor.generation
             ? [
@@ -56,23 +63,28 @@ async function harness(context, { enabled = true, limit = 24 } = {}) {
                   lease: BigInt(Date.now() + 15_000),
                   hints: state.hints,
                   overflow: null,
-                  events: state.events.filter(
-                    ({ revision }) =>
-                      actor.after_revision !== undefined &&
-                      BigInt(revision) > BigInt(actor.after_revision),
-                  ),
+                  published:
+                    state.published ?? state.events.at(-1)?.revision ?? '0',
+                  events: state.events
+                    .filter(
+                      ({ revision }) =>
+                        actor.after_revision !== undefined &&
+                        BigInt(revision) > BigInt(actor.after_revision),
+                    )
+                    .slice(0, 4),
                 },
               ]
             : [],
         ),
       ),
-    claim: () => work(() => []),
-    sweep: () => work(() => undefined),
+    claim: () => work('claim', () => state.claimed.splice(0)),
+    finish: () => work('finish', () => 1),
+    sweep: () => work('sweep', () => undefined),
   };
   const sessions = {
     onboardingOwner: (token) =>
-      work(() => {
-        if (!['good', 'other'].includes(token))
+      work('auth', () => {
+        if (!['good', 'other', 'third'].includes(token))
           throw new ApplicationError('AUTHENTICATION_REQUIRED');
         return { id: token, accountId: token, accessDigest: 'fixture' };
       }),
@@ -113,6 +125,41 @@ async function until(predicate) {
   }
   assert.fail('Expected result was not observed');
 }
+function block(state, operation) {
+  const before = state.counts.get(operation) ?? 0;
+  let release;
+  state.blocks.set(
+    operation,
+    new Promise((resolve) => {
+      release = resolve;
+    }),
+  );
+  return {
+    entered: () => until(() => state.counts.get(operation) > before),
+    release: () => {
+      state.blocks.delete(operation);
+      release();
+    },
+  };
+}
+
+const waitFor = (client, predicate) =>
+  until(() => client.messages.find(predicate));
+function complete(ws, boundary) {
+  command(ws, 'sync.complete', {
+    stream: boundary.stream,
+    epoch: boundary.epoch,
+    revision: boundary.revision,
+  });
+}
+function event(revision) {
+  return {
+    event_id: 'event-' + revision,
+    revision: String(revision),
+    created_at: new Date().toISOString(),
+  };
+}
+
 async function rejected(client, status) {
   const [, response] = await once(client.ws, 'unexpected-response');
   response.resume();
@@ -168,12 +215,18 @@ test('multiplexes empty projections, fences duplicate ownership and closes on re
   await until(
     () => messages.filter((m) => m.type === 'subscribed').length === 2,
   );
+  const boundary = await until(() =>
+    messages.find((m) => m.type === 'resync.required' && m.revision === '0'),
+  );
+  complete(ws, boundary);
   fixture.state.hints = [{ scope: 'sync', epoch: 'q', revision: '1' }];
   fixture.state.events = [
     { event_id: 'opaque', created_at: new Date().toISOString(), revision: '1' },
   ];
   const hint = await until(() =>
-    messages.find((m) => m.type === 'resync.required'),
+    messages.find(
+      (m) => m.type === 'resync.required' && m.revision === undefined,
+    ),
   );
   const event = await until(() =>
     messages.find((m) => m.type === 'account.changed'),
@@ -283,18 +336,237 @@ test('session-owned temporary signals coalesce and application commands are rate
   assert.equal((await closed)[0], 4429);
 });
 
-test('gap returns resync and suppresses out-of-order durable delivery', async (context) => {
+for (const operation of ['scan', 'claim', 'finish', 'sweep']) {
+  test('simultaneous admissions queue during ' + operation, async (context) => {
+    const fixture = await harness(context);
+    const pause = block(fixture.state, operation);
+    if (operation === 'scan') {
+      const current = fixture.connect();
+      await once(current.ws, 'open');
+      command(current.ws, 'subscribe', { scope: 'sync' });
+    } else if (operation === 'sweep') {
+      clearTimeout(fixture.transport.cleanupTimer);
+      fixture.transport.scheduleCleanup(0);
+    } else {
+      if (operation === 'finish') fixture.state.claimed.push('fixture');
+      clearTimeout(fixture.transport.workerTimer);
+      fixture.transport.scheduleWorker(0);
+    }
+    await pause.entered();
+    const a = fixture.connect({ token: 'other' });
+    const b = fixture.connect({ token: 'third' });
+    const opened = Promise.all([once(a.ws, 'open'), once(b.ws, 'open')]);
+    try {
+      await until(() => fixture.transport.upgrades.size === 2);
+      assert.equal(await (await fetch(fixture.origin)).text(), 'rest');
+    } finally {
+      pause.release();
+    }
+    await opened;
+    assert.equal(fixture.state.maxDb, 1);
+  });
+}
+
+test('expired admission result is rejected and released', async (context) => {
   const fixture = await harness(context);
-  fixture.state.events = [
-    { event_id: 'later', revision: '2', created_at: new Date().toISOString() },
-    { event_id: 'latest', revision: '3', created_at: new Date().toISOString() },
-  ];
+  fixture.state.admission = {
+    until: Date.now() + 60_000,
+    lease: Date.now() - 1,
+  };
+  await rejected(fixture.connect(), 503);
+  assert.equal(fixture.transport.peers.size, 0);
+  assert.equal(fixture.state.counts.get('disconnect'), 1);
+});
+
+test('a delayed scan cannot restore an expired connection or emit a queued signal', async (context) => {
+  const fixture = await harness(context);
+  const client = fixture.connect();
+  await once(client.ws, 'open');
+  command(client.ws, 'subscribe', { scope: 'sync' });
+  await waitFor(client, (frame) => frame.type === 'subscribed');
+  const pause = block(fixture.state, 'scan');
+  await pause.entered();
+  const [peer] = fixture.transport.peers.values();
+  peer.lease = Date.now() + 30;
+  fixture.transport.armExpiry(peer);
+  const closed = once(client.ws, 'close');
+  try {
+    assert.equal((await closed)[0], 4401);
+    fixture.state.hints = [{ scope: 'sync', epoch: 'late', revision: '1' }];
+  } finally {
+    pause.release();
+  }
+  assert.equal(
+    client.messages.filter((m) => m.type === 'resync.required').length,
+    0,
+  );
+});
+
+test('missing revision after partial replay establishes a fresh boundary and advances', async (context) => {
+  const fixture = await harness(context);
   const client = fixture.connect();
   await once(client.ws, 'open');
   command(client.ws, 'subscribe', { scope: 'account' });
-  await until(() => client.messages.find((m) => m.type === 'resync.required'));
-  assert.equal(
-    client.messages.filter((m) => m.type === 'account.changed').length,
-    0,
+  complete(
+    client.ws,
+    await waitFor(
+      client,
+      (m) => m.type === 'resync.required' && m.revision === '0',
+    ),
   );
+  await waitFor(client, (m) => m.type === 'ack');
+  fixture.state.events = [event(1), event(1), event(3)];
+  const first = await waitFor(
+    client,
+    (m) => m.type === 'account.changed' && m.revision === '1',
+  );
+  const boundary = await waitFor(
+    client,
+    (m) => m.type === 'resync.required' && m.revision === '3',
+  );
+  command(client.ws, 'ack', {
+    stream: first.stream,
+    epoch: first.epoch,
+    revision: '1',
+  });
+  complete(client.ws, boundary);
+  fixture.state.events.push(event(4));
+  await waitFor(
+    client,
+    (m) => m.type === 'account.changed' && m.revision === '4',
+  );
+  assert.deepEqual(
+    client.messages
+      .filter((m) => m.type === 'account.changed')
+      .map((m) => m.revision),
+    ['1', '4'],
+  );
+});
+
+test('cursor from a previous process and entirely expired history recover through a REST boundary', async (context) => {
+  const fixture = await harness(context);
+  fixture.state.published = '20';
+  const client = fixture.connect();
+  await once(client.ws, 'open');
+  command(client.ws, 'subscribe', {
+    scope: 'account',
+    cursor: '11111111-1111-4111-8111-111111111111',
+  });
+  const boundary = await waitFor(client, (m) => m.type === 'resync.required');
+  assert.equal(boundary.revision, '20');
+  assert.equal(await (await fetch(fixture.origin)).text(), 'rest');
+  complete(client.ws, boundary);
+  const ack = await waitFor(client, (m) => m.type === 'ack');
+  assert.equal(ack.revision, '20');
+  fixture.state.published = '21';
+  fixture.state.events = [event(21)];
+  await waitFor(
+    client,
+    (m) => m.type === 'account.changed' && m.revision === '21',
+  );
+  assert.equal(
+    client.messages.filter((m) => m.type === 'resync.required').length,
+    1,
+  );
+});
+
+test('shutdown forcibly terminates a slow unresponsive peer and cancels queued admission', async (context) => {
+  const fixture = await harness(context);
+  const client = fixture.connect();
+  await once(client.ws, 'open');
+  command(client.ws, 'subscribe', { scope: 'sync' });
+  await waitFor(client, (m) => m.type === 'subscribed');
+  const [peer] = fixture.transport.peers.values();
+  client.ws._socket.pause();
+  Object.defineProperty(peer.ws, 'bufferedAmount', { get: () => 64 * 1024 });
+  const pending = block(fixture.state, 'connect');
+  const inFlight = fixture.connect({ token: 'other' });
+  await pending.entered();
+  const queued = fixture.connect({ token: 'third' });
+  await until(() => fixture.transport.upgrades.size === 2);
+  const start = performance.now();
+  const terminated = once(peer.ws, 'close').then(
+    () => performance.now() - start,
+  );
+  try {
+    await fixture.transport.close();
+    const elapsed = performance.now() - start;
+    const transportMs = await terminated;
+    assert.ok(elapsed >= 950 && elapsed < 1_400, String(elapsed));
+    assert.ok(transportMs >= 700 && transportMs < 950, String(transportMs));
+    assert.equal(fixture.transport.wss.clients.size, 0);
+    assert.equal(fixture.transport.peers.size, 0);
+    assert.equal(fixture.state.counts.get('connect'), 2);
+    context.diagnostic(
+      'Transport terminated in ' +
+        transportMs.toFixed(1) +
+        ' ms; full drain returned in ' +
+        elapsed.toFixed(1) +
+        ' ms',
+    );
+  } finally {
+    pending.release();
+    for (const socket of [inFlight.ws, queued.ws, client.ws])
+      socket.terminate();
+    await fixture.transport.work.pending;
+    assert.equal(fixture.transport.peers.size, 0);
+  }
+});
+
+test('a queued upgrade times out without starting authentication', async (context) => {
+  const fixture = await harness(context);
+  const pending = block(fixture.state, 'connect');
+  const stalled = fixture.connect();
+  await pending.entered();
+  const queued = fixture.connect({ token: 'other' });
+  const start = performance.now();
+  try {
+    await rejected(queued, 503);
+    const elapsed = performance.now() - start;
+    assert.ok(elapsed >= 4_800 && elapsed < 6_000, String(elapsed));
+    assert.equal(fixture.state.counts.get('auth'), 1);
+    context.diagnostic(
+      'Queued admission refused after ' +
+        elapsed.toFixed(1) +
+        ' ms without authenticating',
+    );
+  } finally {
+    pending.release();
+    stalled.ws.terminate();
+    await fixture.transport.work.pending;
+  }
+  assert.equal(fixture.transport.peers.size, 0);
+  assert.equal(fixture.state.counts.get('auth'), 1);
+});
+
+test('a valid acknowledged cursor replays retained tail in bounded batches', async (context) => {
+  const fixture = await harness(context);
+  const first = fixture.connect();
+  await once(first.ws, 'open');
+  command(first.ws, 'subscribe', { scope: 'account' });
+  complete(first.ws, await waitFor(first, (m) => m.type === 'resync.required'));
+  const checkpoint = await waitFor(first, (m) => m.type === 'ack');
+  const closed = once(first.ws, 'close');
+  first.ws.close();
+  await closed;
+  fixture.state.events = Array.from({ length: 7 }, (_, index) =>
+    event(index + 1),
+  );
+  const next = fixture.connect();
+  await once(next.ws, 'open');
+  command(next.ws, 'subscribe', {
+    scope: 'account',
+    cursor: checkpoint.cursor,
+  });
+  await waitFor(
+    next,
+    (m) => m.type === 'account.changed' && m.revision === '7',
+  );
+  assert.deepEqual(
+    next.messages
+      .filter((m) => m.type === 'account.changed')
+      .map((m) => m.revision),
+    ['1', '2', '3', '4', '5', '6', '7'],
+  );
+  assert.ok(next.messages.every((m) => m.type !== 'resync.required'));
 });

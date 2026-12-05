@@ -45,6 +45,31 @@ export async function verifyResourceIsolation({
   assert.equal(outcomes.filter((value) => value === 'denied').length, 1);
   const fence = outcomes[0] === 'admitted' ? ownerFence : alternate;
 
+  // The runtime scan cannot treat a lease being changed by another
+  // transaction as fresh authorization, and must not wait for its lock.
+  const ownerConnection = await pool.connect();
+  let lockedScanMs;
+  try {
+    await ownerConnection.query('BEGIN');
+    await ownerConnection.query('SET LOCAL ROLE ibeseech_migrator');
+    await ownerConnection.query(
+      'SELECT session_id FROM ibeseech.rt_connection WHERE session_id=$1 FOR UPDATE',
+      [sid],
+    );
+    const start = performance.now();
+    const locked = await pool.query('SELECT * FROM ibeseech.rt_scan($1,$2)', [
+      'local',
+      JSON.stringify([
+        { sid, aid, digest, generation: fence, after_revision: '0' },
+      ]),
+    ]);
+    lockedScanMs = performance.now() - start;
+    assert.equal(locked.rowCount, 0);
+  } finally {
+    await ownerConnection.query('ROLLBACK');
+    ownerConnection.release();
+  }
+
   const baseline = [];
   const concurrent = [];
   const acquire = [];
@@ -111,7 +136,8 @@ export async function verifyResourceIsolation({
     }
   }
   try {
-    owner(`INSERT INTO ibeseech.rt_outbox(environment,account_id,scope,operation,revision,created_at,ready_at)
+    owner(`INSERT INTO ibeseech.rt_stream(environment,account_id,admitted) VALUES ('local','${aid}',1);
+      INSERT INTO ibeseech.rt_outbox(environment,account_id,scope,operation,revision,created_at,ready_at)
       VALUES ('local','${aid}','account',gen_random_uuid(),1,now(),now());`);
     await restTraffic(baseline);
     await Promise.all([restTraffic(concurrent), restingPeerTraffic()]);
@@ -142,6 +168,7 @@ export async function verifyResourceIsolation({
       claimTimes,
       finishTimes,
       occupancy,
+      lockedScanMs,
       independentProcesses: outcomes.length,
       controlledAdvisoryContentionMs: performance.now() - start,
     };

@@ -517,7 +517,7 @@ try {
     }
   }
 } catch (error) {
-  if (retention && error instanceof assert.AssertionError)
+  if ((retention || rtFoundation) && error instanceof assert.AssertionError)
     console.error(error.stack);
   else console.error(error.name + ': ' + error.message.split('\n')[0]);
   // This fixture has synthetic data only. Report one diagnostic line.

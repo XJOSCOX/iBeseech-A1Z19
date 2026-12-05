@@ -10,13 +10,13 @@ import { isRenderAuthHost } from '../auth/auth-request-limits.js';
 import {
   DatabaseDistribution,
   PollWake,
-  dispatch,
   type Actor,
   type Authorization,
   type RealtimeStore,
   type Scope,
   type WakeSignals,
 } from './store.js';
+import { RealtimeWork } from './work.js';
 
 const protocol = 'ibeseech.rt.v1';
 const path = '/auth/realtime';
@@ -33,6 +33,8 @@ interface Subscription {
   temporary?: string;
   observed: bigint;
   ack: bigint;
+  awaitingSnapshot?: bigint;
+  needsBoundary: boolean;
 }
 interface Peer {
   readonly ws: WebSocket;
@@ -45,7 +47,6 @@ interface Peer {
   tokens: number;
   commandAt: number;
   pendingFrames: number;
-  subscribed: boolean;
   overflow?: string;
   initial: ReturnType<typeof setTimeout>;
   expires?: ReturnType<typeof setTimeout>;
@@ -165,12 +166,15 @@ export class RealtimeGateway {
   private readonly commands = new BoundedCommands();
   private readonly temporary: TemporaryEvents = new LocalTemporaryEvents();
   private readonly distribution: DatabaseDistribution;
-  private timer?: ReturnType<typeof setTimeout>;
-  private pending?: Promise<unknown>;
+  private readonly work = new RealtimeWork();
+  private scanTimer?: ReturnType<typeof setTimeout>;
+  private workerTimer?: ReturnType<typeof setTimeout>;
+  private cleanupTimer?: ReturnType<typeof setTimeout>;
+  private releasePending = false;
+  private workerDelay = 5_000;
   private shuttingDown = false;
   private closing?: Promise<void>;
   private degraded = false;
-  private swept = 0;
 
   constructor(
     private readonly server: Server,
@@ -183,19 +187,8 @@ export class RealtimeGateway {
   ) {
     this.distribution = new DatabaseDistribution(store);
     server.on('upgrade', this.upgrade);
-    this.schedule();
-  }
-
-  private run<T>(operation: () => Promise<T>): Promise<T> | undefined {
-    if (this.pending || this.shuttingDown) return;
-    const pending = operation();
-    this.pending = pending;
-    void pending
-      .finally(() => {
-        if (this.pending === pending) this.pending = undefined;
-      })
-      .catch(() => undefined);
-    return pending;
+    this.scheduleWorker(this.workerDelay);
+    this.scheduleCleanup();
   }
 
   private address(request: IncomingMessage) {
@@ -230,7 +223,7 @@ export class RealtimeGateway {
   }
 
   private reject(socket: Duplex, status: number, retry?: number) {
-    if (socket.destroyed) return;
+    if (socket.destroyed || socket.writableEnded) return;
     socket.end(
       'HTTP/1.1 ' +
         status +
@@ -239,6 +232,7 @@ export class RealtimeGateway {
         '\r\nConnection: close\r\nContent-Length: 0\r\n' +
         (retry === undefined ? '' : 'Retry-After: ' + retry + '\r\n') +
         '\r\n',
+      () => socket.destroy(),
     );
   }
 
@@ -291,8 +285,7 @@ export class RealtimeGateway {
     if (
       this.shuttingDown ||
       this.peers.size + this.upgrades.size >= this.limit ||
-      this.upgrades.size >= 16 ||
-      this.pending
+      this.upgrades.size >= 16
     ) {
       this.reject(socket, 503, 1);
       return;
@@ -303,9 +296,16 @@ export class RealtimeGateway {
     }
     this.upgrades.add(socket);
     socket.pause();
-    const timeout = setTimeout(() => socket.destroy(), 5_000);
+    const expires = performance.now() + 5_000;
+    const timeout = setTimeout(() => this.reject(socket, 503, 1), 5_000);
+    const live = () =>
+      !this.shuttingDown &&
+      !socket.destroyed &&
+      !socket.writableEnded &&
+      performance.now() < expires;
     const auth = this.auth.sessions;
-    const task = this.run(async () => {
+    const task = this.work.submit('admission', async () => {
+      if (!live()) return;
       let owner: Awaited<ReturnType<typeof auth.onboardingOwner>>;
       try {
         owner = await auth.onboardingOwner(authorization.slice(7));
@@ -318,7 +318,14 @@ export class RealtimeGateway {
         this.reject(socket, denied ? 401 : 503, denied ? undefined : 1);
         return;
       }
-      if (this.shuttingDown || socket.destroyed) return;
+      if (!live()) return;
+      const previous = this.releases.get(owner.id);
+      if (previous) {
+        await this.store.disconnect(previous);
+        if (this.releases.get(owner.id) === previous)
+          this.releases.delete(owner.id);
+      }
+      if (!live()) return;
       const actor: Actor = {
         sid: owner.id,
         aid: owner.accountId,
@@ -331,8 +338,9 @@ export class RealtimeGateway {
         this.reject(socket, admission?.retry ? 429 : 401, admission?.retry);
         return;
       }
-      if (this.shuttingDown || socket.destroyed) {
+      if (!live() || Date.now() >= Math.min(until, lease)) {
         if (!this.shuttingDown) await this.store.disconnect(actor);
+        if (live()) this.reject(socket, 503, 1);
         return;
       }
       let attached = false;
@@ -346,12 +354,11 @@ export class RealtimeGateway {
       }
     });
     void task
-      ?.catch(() => this.reject(socket, 503, 1))
+      .catch(() => this.reject(socket, 503, 1))
       .finally(() => {
         clearTimeout(timeout);
         this.upgrades.delete(socket);
-        if (!socket.destroyed) socket.resume();
-        if (this.peers.size === 1 && !this.shuttingDown) this.schedule();
+        if (!socket.destroyed && !socket.writableEnded) socket.resume();
       });
   };
 
@@ -367,18 +374,20 @@ export class RealtimeGateway {
       tokens: 6,
       commandAt: performance.now(),
       pendingFrames: 0,
-      subscribed: false,
       initial: setTimeout(() => ws.close(1008, 'subscription required'), 5_000),
     };
     this.peers.set(actor.generation, peer);
     this.armExpiry(peer);
+    this.scheduleScan();
     ws.on('error', () => ws.terminate());
     ws.on('close', () => {
       clearTimeout(peer.initial);
       clearTimeout(peer.expires);
       this.peers.delete(actor.generation);
-      if (!this.shuttingDown && this.releases.size < 24)
-        this.releases.set(actor.generation, actor);
+      if (!this.shuttingDown && this.releases.size < 24) {
+        this.releases.set(actor.sid, actor);
+        this.releaseClosed();
+      }
     });
     ws.on('pong', () => {
       peer.missedPongs = 0;
@@ -439,6 +448,7 @@ export class RealtimeGateway {
           return;
         }
         case 'unsubscribe':
+        case 'sync.complete':
         case 'ack': {
           if (
             !Object.keys(cmd).every((key) =>
@@ -461,7 +471,17 @@ export class RealtimeGateway {
             )
               throw new Error();
             const value = BigInt(cmd.revision);
-            if (value < sub.ack || value > sub.observed) throw new Error();
+            if (cmd.type === 'sync.complete') {
+              if (sub.awaitingSnapshot !== value) throw new Error();
+              sub.awaitingSnapshot = undefined;
+              sub.observed = value;
+            } else {
+              if (sub.needsBoundary || value > sub.observed) throw new Error();
+              // A client can acknowledge a previously sent frame while a gap
+              // boundary is already in flight. That ACK cannot move the
+              // synchronization point or create a resume cursor.
+              if (sub.awaitingSnapshot !== undefined || value < sub.ack) return;
+            }
             sub.ack = value;
             this.checkpoint(peer, sub);
           }
@@ -490,19 +510,16 @@ export class RealtimeGateway {
       epoch: randomUUID(),
       observed: start,
       ack: start,
+      needsBoundary: scope === 'account' && !resumed,
     };
     peer.subscriptions.set(sub.handle, sub);
     clearTimeout(peer.initial);
-    peer.subscribed = true;
     this.delivery.send(peer, 'control', 'subscribed', {
       scope,
       stream: sub.handle,
       epoch: sub.epoch,
     });
-    if (cursor && !resumed) {
-      this.resync(peer, sub);
-      peer.subscriptions.delete(sub.handle);
-    }
+    if (cursor && !resumed && scope === 'sync') this.resync(peer, sub);
   }
 
   private resync(peer: Peer, sub: Subscription) {
@@ -518,49 +535,138 @@ export class RealtimeGateway {
     return !this.shuttingDown && this.temporary.set(account, scope);
   }
 
-  private schedule() {
-    clearTimeout(this.timer);
-    if (this.shuttingDown) return;
-    this.timer = setTimeout(() => {
-      const task = this.run(async () => {
-        await this.tick();
-        if (this.degraded && !this.shuttingDown) {
-          this.degraded = false;
-          this.logger?.lifecycle('realtime.poll.recovered');
-        }
-      });
-      void (task ?? Promise.resolve())
+  private scheduleScan() {
+    if (this.shuttingDown || !this.peers.size || this.scanTimer) return;
+    this.scanTimer = setTimeout(() => {
+      void this.work
+        .submit('maintenance', () => this.reconcile())
         .catch(() => {
-          if (!this.degraded && !this.shuttingDown)
-            this.logger?.lifecycle('realtime.poll.failed');
-          this.degraded = true;
-          // Uncertain authority cannot extend existing connections.
+          this.pollFailed();
           for (const peer of this.peers.values())
             peer.ws.close(1011, 'temporarily unavailable');
         })
-        .finally(() => this.schedule());
-    }, this.wake.wait(!!this.peers.size));
-    this.timer.unref();
+        .finally(() => {
+          this.scanTimer = undefined;
+          this.scheduleScan();
+        });
+    }, this.wake.wait());
+    this.scanTimer.unref();
   }
 
-  private async tick() {
-    const selected = [...this.peers.values()].filter(
-      (peer) => peer.ws.readyState === WebSocket.OPEN,
-    );
+  private scheduleWorker(delay: number) {
+    if (this.shuttingDown) return;
+    this.workerTimer = setTimeout(() => {
+      const fence = randomUUID();
+      void this.work
+        .submit('maintenance', () => this.store.claim(fence))
+        .then(async (ids) => {
+          if (this.shuttingDown) return;
+          this.workerDelay = ids?.length
+            ? 1_000
+            : Math.min(30_000, Math.max(5_000, this.workerDelay * 2));
+          if (ids?.length) {
+            try {
+              await this.work.submit('maintenance', () =>
+                this.distribution.publish(fence, ids),
+              );
+            } catch {
+              await this.work.submit('maintenance', () =>
+                this.store.finish(fence, ids, false),
+              );
+              this.pollFailed();
+              return;
+            }
+          }
+          if (this.degraded && !this.shuttingDown) {
+            this.degraded = false;
+            this.logger?.lifecycle('realtime.poll.recovered');
+          }
+        })
+        .catch(() => {
+          this.workerDelay = Math.min(
+            30_000,
+            Math.max(5_000, this.workerDelay * 2),
+          );
+          this.pollFailed();
+        })
+        .finally(() => this.scheduleWorker(this.workerDelay));
+    }, delay);
+    this.workerTimer.unref();
+  }
+
+  private scheduleCleanup(delay = 60_000) {
+    if (this.shuttingDown) return;
+    this.cleanupTimer = setTimeout(() => {
+      for (const [key, state] of this.cursors)
+        if (state.until <= Date.now()) this.cursors.delete(key);
+      void this.work
+        .submit('maintenance', () => this.store.sweep())
+        .catch(() => this.pollFailed())
+        .finally(() => this.scheduleCleanup());
+    }, delay);
+    this.cleanupTimer.unref();
+  }
+
+  private releaseClosed() {
+    if (this.shuttingDown || this.releasePending || !this.releases.size) return;
+    this.releasePending = true;
+    void this.work
+      .submit('maintenance', async () => {
+        const next = this.releases.entries().next().value;
+        if (!next) return;
+        const [sid, actor] = next;
+        this.releases.delete(sid);
+        await this.store.disconnect(actor);
+      })
+      .catch(() => this.pollFailed())
+      .finally(() => {
+        this.releasePending = false;
+        this.releaseClosed();
+      });
+  }
+
+  private pollFailed() {
+    if (this.shuttingDown || this.degraded) return;
+    this.degraded = true;
+    this.logger?.lifecycle('realtime.poll.failed');
+  }
+
+  private async reconcile() {
+    const selected = [...this.peers.values()]
+      .filter((peer) => peer.ws.readyState === WebSocket.OPEN)
+      .map((peer) => {
+        const account = [...peer.subscriptions.values()].find(
+          ({ scope }) => scope === 'account',
+        );
+        return {
+          peer,
+          account,
+          observed: account?.observed,
+          awaiting: account?.awaitingSnapshot,
+        };
+      });
+    if (!selected.length) return;
     const states = await this.store.scan(
-      selected.map((peer) => ({
+      selected.map(({ peer, account }) => ({
         ...peer.actor,
-        after_revision: [...peer.subscriptions.values()]
-          .find(({ scope }) => scope === 'account')
-          ?.observed.toString(),
+        after_revision:
+          account &&
+          !account.needsBoundary &&
+          account.awaitingSnapshot === undefined
+            ? account.observed.toString()
+            : undefined,
       })),
     );
     if (this.shuttingDown) return;
     const grants = new Map(states.map((state) => [state.fence, state]));
     const now = Date.now();
-    for (const peer of selected) {
+    for (const { peer, account, observed, awaiting } of selected) {
+      if (peer.ws.readyState !== WebSocket.OPEN) continue;
       const state = grants.get(peer.actor.generation);
-      if (!state || now >= peer.deadline || now >= peer.lease) {
+      if (
+        !state ||
+        now >= Math.min(peer.deadline, peer.lease, Number(state.lease))
+      ) {
         peer.ws.close(4401, 'session unavailable');
         continue;
       }
@@ -593,43 +699,44 @@ export class RealtimeGateway {
           });
           sub.temporary = temporary.id;
         }
-        if (sub.scope === 'account')
-          this.deliverDurable(peer, sub, state.events);
+        if (
+          sub === account &&
+          sub.observed === observed &&
+          sub.awaitingSnapshot === awaiting
+        )
+          this.deliverDurable(peer, sub, state);
       }
       peer.overflow = state.overflow ?? undefined;
     }
-    if (this.shuttingDown) return;
-    // At most one database borrower, and only one bounded deferred action
-    // per sweep where lookup work would otherwise delay REST acquisition.
-    const release = this.releases.entries().next().value;
-    if (release) {
-      this.releases.delete(release[0]);
-      await this.store.disconnect(release[1]);
-    }
-    if (this.shuttingDown) return;
-    if (now - this.swept >= 60_000) {
-      this.swept = now;
-      await this.store.sweep();
-      for (const [key, state] of this.cursors)
-        if (state.until <= now) this.cursors.delete(key);
-    }
-    if (!this.shuttingDown)
-      await dispatch(this.store, this.distribution, () => this.shuttingDown);
   }
 
-  private deliverDurable(
-    peer: Peer,
-    sub: Subscription,
-    frames: Authorization['events'],
-  ) {
-    for (const frame of frames) {
+  private beginSnapshot(peer: Peer, sub: Subscription, published: bigint) {
+    sub.needsBoundary = false;
+    sub.awaitingSnapshot = published;
+    this.delivery.send(peer, 'control', 'resync.required', {
+      stream: sub.handle,
+      epoch: sub.epoch,
+      revision: published.toString(),
+    });
+  }
+
+  private deliverDurable(peer: Peer, sub: Subscription, state: Authorization) {
+    if (sub.awaitingSnapshot !== undefined) return;
+    const published = BigInt(state.published);
+    if (
+      sub.needsBoundary ||
+      (state.events.length === 0 && published !== sub.observed)
+    ) {
+      this.beginSnapshot(peer, sub, published);
+      return;
+    }
+    for (const frame of state.events) {
       if (peer.ws.readyState !== WebSocket.OPEN || Date.now() >= peer.lease)
         return;
       const next = BigInt(frame.revision);
       if (next <= sub.observed) continue;
       if (next !== sub.observed + 1n) {
-        this.resync(peer, sub);
-        peer.subscriptions.delete(sub.handle);
+        this.beginSnapshot(peer, sub, published);
         return;
       }
       this.delivery.send(peer, 'event', 'account.changed', {
@@ -671,18 +778,28 @@ export class RealtimeGateway {
   private async drain() {
     this.shuttingDown = true;
     this.server.off('upgrade', this.upgrade);
-    clearTimeout(this.timer);
+    clearTimeout(this.scanTimer);
+    clearTimeout(this.workerTimer);
+    clearTimeout(this.cleanupTimer);
+    const pending = this.work.stop();
     for (const socket of this.upgrades) socket.destroy();
     for (const peer of this.peers.values()) peer.ws.close(1001, 'draining');
     this.releases.clear();
     this.cursors.clear();
     this.temporary.clear();
-    // Close-frame transmission and maintenance draining are bounded
-    // independently. A pending DB call retains its existing runtime deadline.
-    const [drained] = await Promise.all([
-      drainMaintenance([this.pending?.then(() => undefined)], 1_000),
-      new Promise<void>((resolve) => this.wss.close(() => resolve())),
-    ]);
-    if (!drained) this.logger?.lifecycle('realtime.shutdown.drain_timed_out');
+    // Enforce transport shutdown even if the peer is unresponsive.
+    // Pending SQL retains its existing driver and process deadlines.
+    const terminate = setTimeout(() => {
+      for (const socket of this.wss.clients) socket.terminate();
+    }, 750);
+    try {
+      const [drained] = await Promise.all([
+        drainMaintenance([pending], 1_000),
+        new Promise<void>((resolve) => this.wss.close(() => resolve())),
+      ]);
+      if (!drained) this.logger?.lifecycle('realtime.shutdown.drain_timed_out');
+    } finally {
+      clearTimeout(terminate);
+    }
   }
 }

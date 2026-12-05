@@ -1,0 +1,192 @@
+{
+  "reviewedCandidate": "7d033456454706c1279956787674a33d427b33a3",
+  "migration": {
+    "path": "database/migrations/20261205000100_realtime_foundation/migration.sql",
+    "sha256": "10b8e33f02e6d6673499a6671f384b8ef37023d5ddc9dc7d9eed4a85803f5c4d"
+  },
+  "first59Compared": 59,
+  "cleanInstall": {
+    "installation": "clean",
+    "measurements": {
+      "connectionRoundTripMs": 307.36,
+      "authorizationRoundTripMs": 411.57,
+      "claimRoundTripMs": 486.49,
+      "publicationRoundTripMs": 305.08,
+      "build17DiscoveryRoundTripMs": 374.77
+    },
+    "timingScope": "Single local Docker exec and psql round trip per sample, includes process launch"
+  },
+  "exactUpgrade": {
+    "installation": "59-to-60",
+    "measurements": {
+      "connectionRoundTripMs": 464.58,
+      "authorizationRoundTripMs": 313.63,
+      "claimRoundTripMs": 437.28,
+      "publicationRoundTripMs": 355.48,
+      "build17DiscoveryRoundTripMs": 364.21
+    },
+    "timingScope": "Single local Docker exec and psql round trip per sample, includes process launch"
+  },
+  "upgradedApplications": {
+    "17": {
+      "version": 17,
+      "readiness": 200,
+      "session": 200,
+      "location": 200,
+      "capabilities": 200,
+      "discoveryProfiles": 1
+    },
+    "18": {
+      "version": 18,
+      "readiness": 200,
+      "session": 200,
+      "location": 200,
+      "capabilities": 200,
+      "discoveryProfiles": 1,
+      "syntheticSignalRoundTripMs": 1011.8307000000059,
+      "revokedSocketClosed": true
+    }
+  },
+  "twoSlotPool": {
+    "scenario": "Two-member local SQL fixture, pg pool max=2, one serial RT borrower. REST is the real Build 17 Discovery function.",
+    "baseline": [
+      62.769899999999325,
+      30.99670000000333,
+      33.98160000000644,
+      29.032099999996717,
+      28.979800000000978,
+      31.06210000000283,
+      29.72520000000077,
+      29.312699999994948
+    ],
+    "concurrent": [
+      30.18579999999929,
+      29.39259999999922,
+      28.131000000001222,
+      27.210199999994074,
+      25.10870000000432,
+      25.651400000002468,
+      29.783800000004703,
+      25.53859999999986
+    ],
+    "acquire": [
+      0.0970999999990454,
+      0.026200000000244472,
+      0.026300000004994217,
+      0.028500000000349246,
+      0.033400000000256114,
+      0.04349999999976717,
+      0.06689999999798601,
+      0.025499999996100087,
+      0.23909999999887077,
+      0.23130000000674045,
+      0.06069999999454012,
+      0.030599999998230487,
+      0.027999999998428393,
+      0.03570000000036089,
+      0.03749999999854481,
+      0.028500000000349246,
+      0.04499999999825377,
+      0.029399999999441206,
+      0.02260000000387663,
+      0.06480000000010477,
+      0.037899999995715916,
+      0.025600000000849832,
+      0.02019999999902211,
+      0.020300000003771856,
+      0.020099999994272366,
+      0.22400000000197906,
+      0.018499999998311978,
+      0.020999999993364327,
+      0.014200000005075708,
+      0.01810000000114087,
+      0.023700000005192123,
+      0.051700000003620517
+    ],
+    "scanTimes": [
+      6.797600000005332,
+      4.974199999996927,
+      4.1106999999974505,
+      4.4034000000028755,
+      3.7232999999978347,
+      3.559000000001106,
+      3.968300000000454,
+      3.5315000000045984,
+      3.905299999998533,
+      3.994700000002922,
+      3.291799999999057,
+      3.550599999995029
+    ],
+    "claimTimes": [
+      18.569400000000314,
+      16.1820000000007,
+      15.983700000004319
+    ],
+    "finishTimes": [
+      5.826000000000931
+    ],
+    "occupancy": 2,
+    "lockedScanMs": 9.173600000001898,
+    "independentProcesses": 2,
+    "controlledAdvisoryContentionMs": 254.2425000000003
+  },
+  "idleHour": {
+    "method": "3,600 one-second advances on the production scheduler with real PostgreSQL calls, one disposable pool, fixed idle subscriptions and wall-clock database leases. This measures operation counts per scheduler-hour, not production wall-hour latency.",
+    "report": [
+      {
+        "sockets": 0,
+        "calls": {
+          "claim": 121,
+          "sweep": 60
+        },
+        "total": 181,
+        "maximumSql": 1,
+        "wallMilliseconds": 1191.9712
+      },
+      {
+        "sockets": 1,
+        "calls": {
+          "scan": 3600,
+          "claim": 121,
+          "sweep": 60
+        },
+        "total": 3781,
+        "maximumSql": 1,
+        "wallMilliseconds": 10810.766699999993
+      },
+      {
+        "sockets": 10,
+        "calls": {
+          "scan": 3600,
+          "claim": 121,
+          "sweep": 60
+        },
+        "total": 3781,
+        "maximumSql": 1,
+        "wallMilliseconds": 20556.4758
+      },
+      {
+        "sockets": 20,
+        "calls": {
+          "scan": 3600,
+          "claim": 121,
+          "sweep": 60
+        },
+        "total": 3781,
+        "maximumSql": 1,
+        "wallMilliseconds": 32835.69059999999
+      }
+    ]
+  },
+  "gatewayWallMilliseconds": {
+    "unresponsiveSocketTerminated": 760.5,
+    "fullDrainReturnedWithPendingAdmission": 1009.3,
+    "expiredQueuedAdmission": 5011.7
+  },
+  "testResults": {
+    "apiPassed": 116,
+    "apiSkipped": 1,
+    "focusedIncluded": 20,
+    "configurationPassed": 28
+  }
+}

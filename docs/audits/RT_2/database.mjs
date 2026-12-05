@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import process from 'node:process';
+import { verifyIdleHour } from './idle-hour.mjs';
 import pg from 'pg';
 import { verifyResourceIsolation } from './pressure.mjs';
 import { verifyApplications } from './applications.mjs';
@@ -54,9 +56,17 @@ export async function verifyRealtime({
     WHERE n.nspname='ibeseech' AND c.relkind='r' AND c.relname LIKE 'rt_%' AND c.relforcerowsecurity
       AND NOT has_table_privilege('ibeseech_runtime',c.oid,'SELECT')
       AND NOT has_table_privilege('ibeseech_staff_runtime',c.oid,'SELECT');`),
-    '4',
+    '5',
   );
   assert.ok(time('connectionRoundTripMs', () => connect())?.until);
+  owner(`UPDATE ibeseech.rt_connection SET lease_until=clock_timestamp()-interval '1 second'
+    WHERE session_id='${sid}';`);
+  assert.deepEqual(scan(), []);
+  assert.ok(connect(staleFence)?.until);
+  run(`SELECT ibeseech.rt_disconnect('${sid}','${fence}');`);
+  assert.deepEqual(scan(), []);
+  run(`SELECT ibeseech.rt_disconnect('${sid}','${staleFence}');`);
+  assert.ok(connect()?.until);
   assert.equal(connect(staleFence)?.retry, 15);
   assert.equal(
     connect(staleFence, argumentsSql.replace("'local'", "'development'")),
@@ -117,6 +127,15 @@ export async function verifyRealtime({
     next,
   );
   assert.equal(scan()[0].events[0].event_id, event);
+  assert.equal(scan()[0].published, '1');
+  owner(`UPDATE ibeseech.rt_outbox SET published_at=now()-interval '25 hours'
+    WHERE id='${event}';`);
+  const expired = scan()[0];
+  assert.equal(expired.published, '1');
+  assert.deepEqual(expired.events, []);
+  owner(
+    `UPDATE ibeseech.rt_outbox SET published_at=now() WHERE id='${event}';`,
+  );
   assert.equal(
     run(`SELECT ibeseech.rt_mark_dirty('local','${aid}','sync');`),
     't',
@@ -157,6 +176,12 @@ export async function verifyRealtime({
     owner(`SELECT count(*) FROM ibeseech.rt_outbox WHERE id='${event}';`),
     '0',
   );
+  assert.equal(
+    owner(`SELECT published FROM ibeseech.rt_stream WHERE environment='local'
+    AND account_id='${aid}';`),
+    '1',
+  );
+  assert.throws(() => run(`SELECT ${admission(first, 1)};`));
   const pool = new pg.Pool({
     host: '127.0.0.1',
     port: Number(port),
@@ -171,6 +196,10 @@ export async function verifyRealtime({
   });
   await verifyResourceIsolation({ folder, pool, owner, port, fixturePassword });
   if (seeded) await verifyApplications({ folder, psql, owner, port });
+  if (seeded && process.env.IBESEECH_RT_HOUR_FIXTURE === 'true') {
+    owner(addMembers(100, 119));
+    await verifyIdleHour({ folder, owner, port, fixturePassword });
+  }
   const result = {
     installation: seeded ? '59-to-60' : 'clean',
     measurements,
