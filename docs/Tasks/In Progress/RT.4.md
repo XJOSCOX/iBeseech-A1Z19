@@ -18,4 +18,4 @@ D356 records D092 confirmation of the hosted failure and accepts the Build 18 ro
 
 D357 migration 63 execution verified all 63 applied checksums and the protected function boundary on exact Build 18 with real-time disabled. [Hosted migration evidence](../../audits/RT_4/HOSTED_MIGRATION63.md)
 
-D358 accepts the hosted migration 63 evidence and authorizes the exact Build 19 deployment with real-time disabled. Both origins serve the approved revision with all 63 migrations, verified data preservation and Android REST compatibility. Corrected real-time activation still requires separate owner authorization. [Build 19 deployment evidence](../../audits/RT_4/HOSTED_BUILD19_DISABLED.md)
+D358 accepts the hosted migration 63 evidence and authorizes the exact Build 19 deployment with real-time disabled. Both origins serve the approved revision with all 63 migrations, verified data preservation, Android REST compatibility and signed Founder Location, Discovery and Market reads. Corrected real-time activation still requires separate owner authorization. [Build 19 deployment evidence](../../audits/RT_4/HOSTED_BUILD19_DISABLED.md)

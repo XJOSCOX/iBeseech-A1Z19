@@ -164,7 +164,17 @@
     "noSourceChanges": true
   },
   "founder": {
-    "status": "pending owner reauthentication"
+    "status": "passed",
+    "ownerReauthenticated": true,
+    "locationPublishedRevision": 2,
+    "freeRefresh": {
+      "automaticMinutes": 1,
+      "manualMinutes": 1,
+      "shared": true
+    },
+    "discoveryPublishedRevision": 1,
+    "activePublishedMarkets": ["US"],
+    "policyMutationsExecuted": false
   },
   "retirement": {
     "verifiedAfterProviderMaximumOverlap": true,
@@ -188,5 +198,16 @@
     ]
   },
   "rt4": "In Progress",
-  "correctedRealtimeActivationAuthorized": false
+  "correctedRealtimeActivationAuthorized": false,
+  "activationCheckpointProbe": {
+    "observedAtUtc": "2026-12-06T01:20:31Z",
+    "origins": [
+      "https://api-dev.ibeseech.com",
+      "https://ibeseech-api-dev.onrender.com"
+    ],
+    "exactBuild19": true,
+    "readinessPassed": true,
+    "authenticationAvailable": true,
+    "nativeWebsocketUpgradeStatus": 404
+  }
 }
