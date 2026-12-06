@@ -1,6 +1,6 @@
 # RT4-07 Hosted WebSocket Admission Compatibility
 
-RT.4 remains In Progress. D356 records D092 acceptance of the disabled-mode rollback at `a9d614a047d8091243089164a0012436562e2b85` and authorizes a local Build 19 correction. Both hosted origins remain on Backend Version 1 Build 18 at `f375648e64f203d14d1a59ebfa9265f56fe78fc1` with real-time disabled and migrations 1–63 applied. [Hosted failure and rollback](HOSTED_ACTIVATION.md)
+RT.4 remains In Progress. D356 records D092 acceptance of the disabled-mode rollback at `a9d614a047d8091243089164a0012436562e2b85` and authorizes a local Build 19 correction. Both hosted origins now serve Backend Version 1 Build 19 at `1dea7599da6db4db4595afba0e5608060401e765` under D358 with real-time disabled and migrations 1–63 applied. [Hosted Build 19 deployment](HOSTED_BUILD19_DISABLED.md) · [Hosted Build 18 failure and rollback](HOSTED_ACTIVATION.md)
 
 ## Cause and admission policy
 
@@ -59,4 +59,4 @@ Exact Build 18 and Build 19 both passed authenticated REST, one eligible Discove
 | Successful native WebSocket handshake | 14 | 15.18 ms | 8.32–30.79 ms |
 | Protected SQL admission round trip | 22 | 3.39 ms | 2.84–10.08 ms |
 
-Measurements include loopback and driver overhead. They do not measure peak pool usage, memory, hostile-load capacity or hosted Discovery commit-to-render latency. Hosted Build 18 and its disabled flag remain in place. D357 accepts the Build 19 source and validation evidence for Development, separately accepts migration 63, and authorizes only the migration. Build 19 deployment, real-time activation and integrated Android acceptance are separate checkpoints. [Measured samples](BUILD19_VALIDATION.json)
+Measurements include loopback and driver overhead. They do not measure peak pool usage, memory, hostile-load capacity or hosted Discovery commit-to-render latency. D357 accepted the Build 19 source and separately authorized migration 63. D358 accepted migration execution and authorized the disabled Build 19 deployment. Corrected real-time activation and integrated hosted Android acceptance remain separate checkpoints. [Measured samples](BUILD19_VALIDATION.json)

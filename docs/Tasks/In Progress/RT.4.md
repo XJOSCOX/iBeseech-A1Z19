@@ -1,6 +1,6 @@
 # RT.4 Live Discovery Integration
 
-Status: **In Progress for independent release review and hosted acceptance** under D351–D357. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
+Status: **In Progress for independent release review and hosted acceptance** under D351–D358. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
 
 [Original implementation evidence](../../audits/RT_4/REPORT.md) · [D092 corrections and evidence](../../audits/RT_4/REVIEW_FOLLOWUP.md) · [Hosted release preflight](../../audits/RT_4/HOSTED_RELEASE.md) · [RT.1 architecture](../../RT_1_ARCHITECTURE.md) · [Release gates](../../RT_1_CAPACITY_AND_RELEASE.md#release-sequence-and-acceptance)
 
@@ -17,3 +17,5 @@ D355 activated the flag on exact Build 18 and then rolled back to disabled mode 
 D356 records D092 confirmation of the hosted failure and accepts the Build 18 rollback evidence. The Build 19 candidate derives admission mode from the existing protected authentication configuration. An additive protected routine applies shared Development account bounds across workers. The first 62 migration artifacts are preserved. D357 accepts Build 19 source and validation evidence for Development and separately accepts and authorizes only migration 63. Build 19 deployment, later real-time activation and integrated Android acceptance remain separate checkpoints. [Corrective evidence and next release runbook](../../audits/RT_4/HOSTED_ADMISSION.md)
 
 D357 migration 63 execution verified all 63 applied checksums and the protected function boundary on exact Build 18 with real-time disabled. [Hosted migration evidence](../../audits/RT_4/HOSTED_MIGRATION63.md)
+
+D358 accepts the hosted migration 63 evidence and authorizes the exact Build 19 deployment with real-time disabled. Both origins serve the approved revision with all 63 migrations, verified data preservation and Android REST compatibility. Corrected real-time activation still requires separate owner authorization. [Build 19 deployment evidence](../../audits/RT_4/HOSTED_BUILD19_DISABLED.md)

@@ -1,0 +1,192 @@
+{
+  "decision": "D358",
+  "d092AcceptedMigrationEvidence": "d6dcba505f1ed9cdb996952d25da1b92e3d1c137",
+  "approvedBuild19": "1dea7599da6db4db4595afba0e5608060401e765",
+  "previousBuild18": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+  "render": {
+    "service": "ibeseech-api-dev",
+    "deploymentId": "dep-dcaan3e8bjmc739fpj30",
+    "status": "Deploy succeeded and live",
+    "autoDeployBefore": "Off",
+    "autoDeployAfter": "Off",
+    "environmentSaveMode": "Save only",
+    "deployTrigger": "manual exact commit",
+    "realtimeEnabled": false,
+    "realtimeConnectionLimit": 24,
+    "d192SharedBudget": true,
+    "onlyPrivateProfileChange": "APPROVED_DEPLOY_SHA",
+    "applicationStartupUtc": "2026-12-06T00:27:27.593Z",
+    "databaseConnectedUtc": "2026-12-06T00:27:32.689Z",
+    "listenerStartedUtc": "2026-12-06T00:27:32.795Z",
+    "providerLiveUtc": "2026-12-06T00:27:38Z",
+    "oldInstance": "gnxxv",
+    "newInstance": "t6sm6",
+    "previousWorkerLastRequestObservedUtc": "2026-12-06T00:27:35.010Z",
+    "minimumRetirementObservationUtc": "2026-12-06T00:33:50Z"
+  },
+  "originsBefore": [
+    {
+      "origin": "https://api-dev.ibeseech.com",
+      "build": 18,
+      "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+      "ready": true,
+      "authAndRegistrationAvailable": true,
+      "disabledUpgrade": 404,
+      "anonymousSession": 401,
+      "anonymousDiscovery": 401,
+      "anonymousProtectedMediaIssue": 401,
+      "observedAt": "Sun, 06 Dec 2026 00:22:33 GMT"
+    },
+    {
+      "origin": "https://ibeseech-api-dev.onrender.com",
+      "build": 18,
+      "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+      "ready": true,
+      "authAndRegistrationAvailable": true,
+      "disabledUpgrade": 404,
+      "anonymousSession": 401,
+      "anonymousDiscovery": 401,
+      "anonymousProtectedMediaIssue": 401,
+      "observedAt": "Sun, 06 Dec 2026 00:22:33 GMT"
+    }
+  ],
+  "originsAfter": [
+    {
+      "origin": "https://api-dev.ibeseech.com",
+      "build": 19,
+      "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+      "ready": true,
+      "authAndRegistrationAvailable": true,
+      "disabledUpgrade": 404,
+      "anonymousSession": 401,
+      "anonymousDiscovery": 401,
+      "anonymousProtectedMediaIssue": 401,
+      "observedAt": "Sun, 06 Dec 2026 00:27:50 GMT"
+    },
+    {
+      "origin": "https://ibeseech-api-dev.onrender.com",
+      "build": 19,
+      "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+      "ready": true,
+      "authAndRegistrationAvailable": true,
+      "disabledUpgrade": 404,
+      "anonymousSession": 401,
+      "anonymousDiscovery": 401,
+      "anonymousProtectedMediaIssue": 401,
+      "observedAt": "Sun, 06 Dec 2026 00:27:50 GMT"
+    }
+  ],
+  "migration": {
+    "beforeApplied": 63,
+    "afterApplied": 63,
+    "pending": 0,
+    "failedOrRolledBack": 0,
+    "additionalMigrationsExecuted": false,
+    "sha256": "e9a991d3077b7081d61ab30e75ce90d8b52733148d48ba18a42c2a809ae82a30"
+  },
+  "custody": {
+    "action": "after",
+    "appliedChecksums": 63,
+    "pending": 0,
+    "failedOrRolledBack": 0,
+    "stableFingerprintsCompared": 47,
+    "changed": [],
+    "policyEqual": true,
+    "rolesEqual": true,
+    "boundary": {
+      "owner": "ibeseech_migrator",
+      "security_definer": true,
+      "config": ["search_path=pg_catalog, pg_temp"],
+      "member_execute": true,
+      "staff_execute": false,
+      "public_execute": false,
+      "forced_rls": true,
+      "lease_table_private": true
+    },
+    "roles": [
+      {
+        "role": "ibeseech_migrator",
+        "limit": 2,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "role": "ibeseech_runtime",
+        "limit": 4,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "role": "ibeseech_staff_runtime",
+        "limit": 4,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      }
+    ],
+    "markets": ["US"],
+    "capacity": 20,
+    "liveLeases": 0,
+    "acceptedCurrent": 4,
+    "coarseOnly": true,
+    "free": {
+      "automaticMinutes": 1,
+      "manualMinutes": 1,
+      "shared": true
+    },
+    "runtimeDeadlines": {
+      "statementMs": 4000,
+      "lockMs": 250,
+      "idleTransactionMs": 2000,
+      "clientQueryMs": 4750
+    }
+  },
+  "authenticatedCompatibility": {
+    "eligible_existing_sessions": 1,
+    "discovery_scope_authorized": 1,
+    "location_scope_authorized": 1,
+    "detail_paths_exercised": 0,
+    "detail_paths_authorized": 0,
+    "reciprocal_visible_directions": 0
+  },
+  "android": {
+    "environment": "normal Android Development",
+    "emulator": "Pixel 10 Pro XL API 36.1",
+    "previouslySignedInSession": true,
+    "discover": true,
+    "search": true,
+    "savedCurrentAndHome": true,
+    "protectedPhotoRendered": true,
+    "earlierBuild18PhotoRetryObservationPreserved": true,
+    "transientPhotoErrorReproducedAfterSearchReturn": false,
+    "noSourceChanges": true
+  },
+  "founder": {
+    "status": "pending owner reauthentication"
+  },
+  "retirement": {
+    "verifiedAfterProviderMaximumOverlap": true,
+    "directOldWorkerShutdownLogObserved": false,
+    "earliest": "2026-12-06T00:33:50.000Z",
+    "observations": [
+      {
+        "origin": "https://api-dev.ibeseech.com",
+        "build": 19,
+        "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+        "ready": true,
+        "observedAt": "Sun, 06 Dec 2026 00:33:58 GMT"
+      },
+      {
+        "origin": "https://ibeseech-api-dev.onrender.com",
+        "build": 19,
+        "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+        "ready": true,
+        "observedAt": "Sun, 06 Dec 2026 00:33:57 GMT"
+      }
+    ]
+  },
+  "rt4": "In Progress",
+  "correctedRealtimeActivationAuthorized": false
+}
