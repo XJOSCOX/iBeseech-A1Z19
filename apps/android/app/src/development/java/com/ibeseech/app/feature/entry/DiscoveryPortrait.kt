@@ -80,10 +80,12 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -278,6 +280,7 @@ internal fun discoveryPhotoState(
     selectedSlot: Int?,
     retry: Int = 0,
     portraitPhotos: DiscoveryPortraitPhotos,
+    renewWhileVisible: Boolean = false,
 ): DiscoveryPhotoState {
     if (portraitPhotos.sessionRejected) return DiscoveryPhotoState(loading = false)
     return key(sessions, sessionId, memberId, mediaId, selectedSlot, portraitPhotos) {
@@ -289,7 +292,7 @@ internal fun discoveryPhotoState(
         key(retry) {
             val revision = remember { portraitPhotos.revision(photoKey) }
             if (revision == portraitPhotos.revision(photoKey)) {
-                leasedDiscoveryPhotoState(sessions, sessionId, photoKey, portraitPhotos, revision)
+                leasedDiscoveryPhotoState(sessions, sessionId, photoKey, portraitPhotos, revision, renewWhileVisible)
             } else {
                 DiscoveryPhotoState(loading = false)
             }
@@ -304,61 +307,98 @@ private fun leasedDiscoveryPhotoState(
     photoKey: DiscoveryPhotoKey,
     portraitPhotos: DiscoveryPortraitPhotos,
     revision: DiscoveryPhotoRevision,
+    renewWhileVisible: Boolean,
 ): DiscoveryPhotoState {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     var photo by remember { mutableStateOf(portraitPhotos[photoKey]) }
+    var deadline by remember { mutableStateOf(photo?.deadline) }
     var loading by remember { mutableStateOf(photo == null) }
-    LaunchedEffect(Unit) {
-        if (!loading) return@LaunchedEffect
-        portraitPhotos.begin(photoKey)
+    var attemptedDeadline by remember { mutableStateOf<Long?>(null) }
+    var networkRecovery by remember { mutableIntStateOf(0) }
+    var needsNetworkRecovery by remember { mutableStateOf(false) }
+
+    suspend fun deliver() {
+        loading = true
         try {
-            val leased = downloadLeasedDiscoveryPhoto(sessions, sessionId, photoKey)
-            if (leased != null && portraitPhotos.store(photoKey, leased, revision)) photo = leased
-        } catch (failure: AuthException) {
-            try {
-                when (failure.reason) {
-                    AuthFailure.SessionEnded, AuthFailure.Denied -> {
-                        portraitPhotos.rejectSession()
-                    }
-
-                    AuthFailure.DiscoveryMediaUnavailable -> {
-                        if (revision == portraitPhotos.revision(photoKey)) {
-                            val visibility = revalidateDiscoveryPhotoVisibility(sessions, sessionId, photoKey)
-                            if (revision == portraitPhotos.revision(photoKey)) {
-                                when (visibility) {
-                                    DiscoveryPhotoVisibility.ProfileUnavailable -> {
-                                        portraitPhotos.invalidateProfile(photoKey.memberId, photoKey.slot)
-                                    }
-
-                                    is DiscoveryPhotoVisibility.ProfileAvailable -> {
-                                        portraitPhotos.retainProfileMedia(photoKey.memberId, visibility.mediaIds)
-                                    }
-
-                                    null -> {
-                                        Unit
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    else -> {
-                        Unit
-                    }
-                }
-            } catch (recheck: AuthException) {
-                if (recheck.reason == AuthFailure.SessionEnded || recheck.reason == AuthFailure.Denied) {
-                    portraitPhotos.rejectSession()
-                }
+            val shared = portraitPhotos[photoKey]?.takeIf { it.deadline > (deadline ?: 0L) }
+            val delivered = shared ?: fetchDiscoveryPhoto(sessions, sessionId, photoKey, portraitPhotos, revision)
+            if (delivered != null && revision == portraitPhotos.revision(photoKey)) {
+                photo = delivered
+                deadline = delivered.deadline
+                needsNetworkRecovery = false
             }
+        } catch (failure: AuthException) {
+            needsNetworkRecovery = failure.reason.recoverableSessionCheck
         } finally {
-            portraitPhotos.finish(photoKey)
             loading = false
         }
     }
+
+    LaunchedEffect(Unit) {
+        if (photo == null) deliver()
+    }
+
+    val expiresAt = deadline
+    LaunchedEffect(expiresAt, renewWhileVisible, lifecycle, networkRecovery) {
+        if (!renewWhileVisible || expiresAt == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // Start a new authorized delivery shortly before the current lease ends.
+            // At expiry the renderer still hides the old bitmap if delivery has not finished.
+            val remaining = (expiresAt - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+            delay(remaining - minOf(5_000L, remaining / 4))
+            if (attemptedDeadline != expiresAt && !loading) {
+                deliver()
+                attemptedDeadline = expiresAt
+            }
+        }
+    }
+    ObserveSessionConnection(enabled = renewWhileVisible, checkOnResume = false) {
+        if (needsNetworkRecovery && !loading) {
+            attemptedDeadline = null
+            networkRecovery++
+        }
+    }
+
     val current = photo
     val expired = current != null && discoveryLeaseExpired(current.deadline)
-    LaunchedEffect(expired) { if (expired) photo = null }
-    return DiscoveryPhotoState(current?.bitmap?.takeUnless { expired }, loading)
+    LaunchedEffect(current, expired) { if (expired && photo === current) photo = null }
+    val bitmap = current?.bitmap?.takeUnless { expired }
+    return DiscoveryPhotoState(bitmap, loading && bitmap == null)
+}
+
+private suspend fun fetchDiscoveryPhoto(
+    sessions: EntrySessions,
+    sessionId: String,
+    photoKey: DiscoveryPhotoKey,
+    portraitPhotos: DiscoveryPortraitPhotos,
+    revision: DiscoveryPhotoRevision,
+): LeasedDiscoveryPhoto? {
+    portraitPhotos.begin(photoKey)
+    try {
+        val leased = downloadLeasedDiscoveryPhoto(sessions, sessionId, photoKey) ?: return null
+        return leased.takeIf { portraitPhotos.store(photoKey, it, revision) }
+    } catch (failure: AuthException) {
+        if (failure.reason == AuthFailure.SessionEnded || failure.reason == AuthFailure.Denied) {
+            portraitPhotos.rejectSession()
+            return null
+        }
+        if (failure.reason != AuthFailure.DiscoveryMediaUnavailable) throw failure
+        if (revision != portraitPhotos.revision(photoKey)) return null
+        try {
+            val visibility = revalidateDiscoveryPhotoVisibility(sessions, sessionId, photoKey)
+            if (revision != portraitPhotos.revision(photoKey)) return null
+            when (visibility) {
+                DiscoveryPhotoVisibility.ProfileUnavailable -> portraitPhotos.invalidateProfile(photoKey.memberId, photoKey.slot)
+                is DiscoveryPhotoVisibility.ProfileAvailable -> portraitPhotos.retainProfileMedia(photoKey.memberId, visibility.mediaIds)
+                null -> Unit
+            }
+        } catch (recheck: AuthException) {
+            if (recheck.reason == AuthFailure.SessionEnded || recheck.reason == AuthFailure.Denied) portraitPhotos.rejectSession()
+        }
+        return null
+    } finally {
+        portraitPhotos.finish(photoKey)
+    }
 }
 
 private suspend fun downloadLeasedDiscoveryPhoto(
@@ -587,6 +627,7 @@ internal fun DiscoverySwipeProfile(
                         .height(height)
                         .testTag("discovery-portrait")
                         .onGloballyPositioned { portraitCoordinates = it },
+                    renewWhileVisible = !photoOpen,
                 ) {
                     if (!settling) photoOpen = true
                 }
@@ -648,6 +689,7 @@ private fun DiscoveryPortraitCover(
     selectedSlot: Int?,
     portraitPhotos: DiscoveryPortraitPhotos,
     modifier: Modifier,
+    renewWhileVisible: Boolean = false,
     onPhotoClick: (() -> Unit)? = null,
 ) {
     Surface(
@@ -667,6 +709,7 @@ private fun DiscoveryPortraitCover(
                 portraitPhotos,
                 onPhotoClick = onPhotoClick,
                 allowRetry = onPhotoClick != null,
+                renewWhileVisible = renewWhileVisible,
             )
             DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
         }
@@ -715,6 +758,7 @@ internal fun DiscoveryPhotoViewer(
                 portraitPhotos,
                 expanded = true,
                 onPhotoClick = onClose,
+                renewWhileVisible = index == pager.currentPage,
             )
         }
     }
@@ -731,13 +775,14 @@ private fun DiscoveryPortraitPhoto(
     expanded: Boolean = false,
     onPhotoClick: (() -> Unit)? = null,
     allowRetry: Boolean = true,
+    renewWhileVisible: Boolean = false,
 ) {
     var retry by remember(memberId, photo?.id) { mutableIntStateOf(0) }
     val state =
         if (photo == null) {
             DiscoveryPhotoState(loading = false)
         } else {
-            discoveryPhotoState(sessions, sessionId, memberId, photo.id, selectedSlot, retry, portraitPhotos)
+            discoveryPhotoState(sessions, sessionId, memberId, photo.id, selectedSlot, retry, portraitPhotos, renewWhileVisible)
         }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         state.bitmap?.let { bitmap ->

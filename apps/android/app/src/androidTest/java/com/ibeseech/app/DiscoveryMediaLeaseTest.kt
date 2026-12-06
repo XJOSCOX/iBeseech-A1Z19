@@ -125,6 +125,61 @@ class DiscoveryMediaLeaseTest {
     }
 
     @Test
+    fun anOpenPhotoRenewsBeforeExpiryAndStillHidesWhenRenewalFailsOffline() {
+        val storage = MediaSessionStorage()
+        val sessionId = checkNotNull(storage.read()).sessionId
+        val bytes = fixturePhoto()
+        val reads = AtomicInteger()
+        val offline = AtomicBoolean()
+        val replacement = CompletableDeferred<Unit>()
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override suspend fun discoveryPhoto(
+                    access: String,
+                    memberId: String,
+                    mediaId: String,
+                    selectedSlot: Int?,
+                ): DiscoveryPhotoDownload {
+                    val number = reads.incrementAndGet()
+                    if (offline.get()) throw AuthException(AuthFailure.Network)
+                    if (number == 2) replacement.await()
+                    return DiscoveryPhotoDownload(bytes, 8)
+                }
+            }
+        val sessions = EntrySessions(api, storage)
+        val cache = DiscoveryPortraitPhotos()
+        val cacheKey = DiscoveryPhotoKey("member", "photo", null)
+        compose.setContent {
+            val state =
+                discoveryPhotoState(
+                    sessions,
+                    sessionId,
+                    "member",
+                    "photo",
+                    null,
+                    portraitPhotos = cache,
+                    renewWhileVisible = true,
+                )
+            Text(if (state.bitmap == null) "Photo hidden" else "Photo delivered")
+        }
+
+        awaitText("Photo delivered")
+        val original = compose.runOnIdle { checkNotNull(cache[cacheKey]).deadline }
+        compose.waitUntil(10_000) { reads.get() == 2 }
+        compose.onNodeWithText("Photo delivered").assertIsDisplayed()
+        replacement.complete(Unit)
+        compose.waitUntil(3_000) { compose.runOnIdle { (cache[cacheKey]?.deadline ?: 0L) > original } }
+        offline.set(true)
+        compose.waitUntil(5_000) { SystemClock.elapsedRealtime() > original }
+        compose.onNodeWithText("Photo delivered").assertIsDisplayed()
+
+        compose.waitUntil(12_000) { reads.get() >= 4 }
+        awaitText("Photo hidden")
+        assertEquals(4, reads.get())
+        compose.runOnIdle { assertNull(cache[cacheKey]) }
+    }
+
+    @Test
     fun confirmedRemovalRejectsLateDecodeAndPreservesAnotherMembersLease() {
         val cache = DiscoveryPortraitPhotos()
         val oldPhoto = DiscoveryPhotoKey("first", "removed", null)

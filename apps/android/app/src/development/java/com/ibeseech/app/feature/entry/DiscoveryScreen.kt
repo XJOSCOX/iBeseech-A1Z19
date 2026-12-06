@@ -1538,7 +1538,17 @@ private fun DiscoveryCardMedia(
     var openPhotoIndex by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf<Int?>(null) }
     var photoRetry by remember(sessions, sessionId, person.id, photos) { mutableIntStateOf(0) }
     photos.getOrNull(photoIndex)?.let { photo ->
-        val state = discoveryPhotoState(sessions, sessionId, person.id, photo.id, selectedSlot, photoRetry, photoCache)
+        val state =
+            discoveryPhotoState(
+                sessions,
+                sessionId,
+                person.id,
+                photo.id,
+                selectedSlot,
+                photoRetry,
+                photoCache,
+                renewWhileVisible = openPhotoIndex == null,
+            )
         val bitmap = state.bitmap
         if (bitmap == null && !state.loading) {
             Text(stringResource(R.string.discovery_photo_load_failed))
