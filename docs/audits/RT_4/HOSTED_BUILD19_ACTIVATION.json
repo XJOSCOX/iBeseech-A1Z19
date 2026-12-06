@@ -1,0 +1,218 @@
+{
+  "decision": "D359",
+  "dateCentral": "2026-12-05",
+  "acceptedDisabledEvidence": "1f30d0db845d207dc9404e0b9dd9ff8fa9b29c52",
+  "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+  "deployment": {
+    "renderDeployId": "dep-dcabjovlk1mc739mpap0",
+    "autoDeploy": false,
+    "flagChange": {
+      "from": false,
+      "to": true
+    },
+    "realtimeConnectionLimit": 24,
+    "d192SharedAuthenticationPreserved": true,
+    "workerRetirementMethod": "Provider shutdown deadline plus successful probes after the deadline",
+    "conservativeRetirementCutoffUtc": "2026-12-06T01:34:54Z"
+  },
+  "publicChecks": {
+    "initial": [
+      {
+        "origin": "https://api-dev.ibeseech.com",
+        "build": 19,
+        "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+        "ready": true,
+        "authAndRegistrationAvailable": true,
+        "noBearerUpgrade": 401,
+        "invalidBearerUpgrade": 401,
+        "anonymousSession": 401,
+        "anonymousDiscovery": 401,
+        "anonymousProtectedMediaIssue": 401,
+        "observedAt": "Sun, 06 Dec 2026 01:28:54 GMT"
+      },
+      {
+        "origin": "https://ibeseech-api-dev.onrender.com",
+        "build": 19,
+        "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+        "ready": true,
+        "authAndRegistrationAvailable": true,
+        "noBearerUpgrade": 401,
+        "invalidBearerUpgrade": 401,
+        "anonymousSession": 401,
+        "anonymousDiscovery": 401,
+        "anonymousProtectedMediaIssue": 401,
+        "observedAt": "Sun, 06 Dec 2026 01:28:54 GMT"
+      }
+    ],
+    "afterWorkerRetirement": [
+      {
+        "origin": "https://api-dev.ibeseech.com",
+        "build": 19,
+        "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+        "ready": true,
+        "authAndRegistrationAvailable": true,
+        "noBearerUpgrade": 401,
+        "invalidBearerUpgrade": 401,
+        "anonymousSession": 401,
+        "anonymousDiscovery": 401,
+        "anonymousProtectedMediaIssue": 401,
+        "observedAt": "Sun, 06 Dec 2026 01:35:12 GMT"
+      },
+      {
+        "origin": "https://ibeseech-api-dev.onrender.com",
+        "build": 19,
+        "gitRevision": "1dea7599da6db4db4595afba0e5608060401e765",
+        "ready": true,
+        "authAndRegistrationAvailable": true,
+        "noBearerUpgrade": 401,
+        "invalidBearerUpgrade": 401,
+        "anonymousSession": 401,
+        "anonymousDiscovery": 401,
+        "anonymousProtectedMediaIssue": 401,
+        "observedAt": "Sun, 06 Dec 2026 01:35:12 GMT"
+      }
+    ]
+  },
+  "migrationLedger": {
+    "action": "status",
+    "candidate": "1dea7599da6db4db4595afba0e5608060401e765",
+    "checksums": 63,
+    "applied": 63,
+    "pending": [],
+    "uncommittedRollbacksOrFailures": 0
+  },
+  "protectedCustody": {
+    "action": "after",
+    "appliedChecksums": 63,
+    "pending": 0,
+    "failedOrRolledBack": 0,
+    "stableFingerprintsCompared": 47,
+    "changed": [],
+    "policyEqual": true,
+    "rolesEqual": true,
+    "boundary": {
+      "owner": "ibeseech_migrator",
+      "security_definer": true,
+      "config": ["search_path=pg_catalog, pg_temp"],
+      "member_execute": true,
+      "staff_execute": false,
+      "public_execute": false,
+      "forced_rls": true,
+      "lease_table_private": true
+    },
+    "roles": [
+      {
+        "role": "ibeseech_migrator",
+        "limit": 2,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "role": "ibeseech_runtime",
+        "limit": 4,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "role": "ibeseech_staff_runtime",
+        "limit": 4,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      }
+    ],
+    "markets": ["US"],
+    "capacity": 20,
+    "liveLeases": 0,
+    "acceptedCurrent": 4,
+    "coarseOnly": true,
+    "free": {
+      "automaticMinutes": 1,
+      "manualMinutes": 1,
+      "shared": true
+    },
+    "runtimeDeadlines": {
+      "statementMs": 4000,
+      "lockMs": 250,
+      "idleTransactionMs": 2000,
+      "clientQueryMs": 4750
+    }
+  },
+  "hostedAndroid": {
+    "positiveAuthenticatedOrigin": "https://api-dev.ibeseech.com",
+    "secondaryAuthenticatedOriginVerified": false,
+    "normalAppColdReopen": true,
+    "warmResumeOfDisabledFallbackReestablishedSocket": false,
+    "transientPhotoReloadRecovered": true,
+    "leaseSamples": {
+      "beforeAppReopen": {
+        "sampled_at": "2026-12-06T01:30:04.841Z",
+        "active_leases": 0,
+        "authorized_discovery_subscriptions": 0,
+        "revoked_or_missing": 0,
+        "ineligible_live_leases": 0,
+        "distinct_active_sessions": 0,
+        "maximum_leases_one_account": 0,
+        "member_database_connections": 2,
+        "staff_database_connections": 0,
+        "changes_queued": 0,
+        "overflow_markers": 0,
+        "dirty_rows": 0,
+        "claimed_unpublished": 0
+      },
+      "afterAuthorizedSubscription": {
+        "sampled_at": "2026-12-06T01:33:15.675Z",
+        "active_leases": 1,
+        "authorized_discovery_subscriptions": 1,
+        "revoked_or_missing": 0,
+        "ineligible_live_leases": 0,
+        "distinct_active_sessions": 1,
+        "maximum_leases_one_account": 1,
+        "member_database_connections": 2,
+        "staff_database_connections": 0,
+        "changes_queued": 0,
+        "overflow_markers": 0,
+        "dirty_rows": 0,
+        "claimed_unpublished": 0
+      },
+      "afterWorkerRetirement": {
+        "sampled_at": "2026-12-06T01:34:58.323Z",
+        "active_leases": 1,
+        "authorized_discovery_subscriptions": 1,
+        "revoked_or_missing": 0,
+        "ineligible_live_leases": 0,
+        "distinct_active_sessions": 1,
+        "maximum_leases_one_account": 1,
+        "member_database_connections": 2,
+        "staff_database_connections": 0,
+        "changes_queued": 0,
+        "overflow_markers": 0,
+        "dirty_rows": 0,
+        "claimed_unpublished": 0
+      }
+    },
+    "authorizedCommitToComposeSamples": 0,
+    "p50Ms": null,
+    "p95Ms": null,
+    "p99Ms": null,
+    "maximumMs": null,
+    "clockUncertaintyMs": null,
+    "measuredIncrementalResourceOverhead": null,
+    "healthyConnectedTargetMs": [1000, 3000]
+  },
+  "status": "RT.4 In Progress; independent review and hosted integrated Android acceptance pending",
+  "followupCustodyAfterColdLaunch": {
+    "fingerprintsCompared": 47,
+    "changedCategories": ["member_accepted_current"],
+    "locationWriteClassification": {
+      "accepted_total": 4,
+      "accepted_during_launch_window": 1,
+      "matches_automatic_refresh_receipt": 1,
+      "matches_manual_refresh_receipt": 0,
+      "matches_live_discovery_subscription": 1,
+      "all_coarse": true
+    }
+  }
+}

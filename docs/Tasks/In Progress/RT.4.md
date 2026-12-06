@@ -1,6 +1,6 @@
 # RT.4 Live Discovery Integration
 
-Status: **In Progress for independent release review and hosted acceptance** under D351–D358. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
+Status: **In Progress for independent release review and hosted acceptance** under D351–D359. RT.3 and RT-LOC are accepted. RT.4 is the sole active task.
 
 [Original implementation evidence](../../audits/RT_4/REPORT.md) · [D092 corrections and evidence](../../audits/RT_4/REVIEW_FOLLOWUP.md) · [Hosted release preflight](../../audits/RT_4/HOSTED_RELEASE.md) · [RT.1 architecture](../../RT_1_ARCHITECTURE.md) · [Release gates](../../RT_1_CAPACITY_AND_RELEASE.md#release-sequence-and-acceptance)
 
@@ -18,4 +18,6 @@ D356 records D092 confirmation of the hosted failure and accepts the Build 18 ro
 
 D357 migration 63 execution verified all 63 applied checksums and the protected function boundary on exact Build 18 with real-time disabled. [Hosted migration evidence](../../audits/RT_4/HOSTED_MIGRATION63.md)
 
-D358 accepts the hosted migration 63 evidence and authorizes the exact Build 19 deployment with real-time disabled. Both origins serve the approved revision with all 63 migrations, verified data preservation, Android REST compatibility and signed Founder Location, Discovery and Market reads. Corrected real-time activation still requires separate owner authorization. [Build 19 deployment evidence](../../audits/RT_4/HOSTED_BUILD19_DISABLED.md)
+D358 accepts the hosted migration 63 evidence and authorizes the exact Build 19 deployment with real-time disabled. Both origins serve the approved revision with all 63 migrations, verified data preservation, Android REST compatibility and signed Founder Location, Discovery and Market reads. Activation was gated separately under D359. [Build 19 deployment evidence](../../audits/RT_4/HOSTED_BUILD19_DISABLED.md)
+
+D359 records D092 acceptance of the completed disabled-mode deployment evidence at `1f30d0db845d207dc9404e0b9dd9ff8fa9b29c52` and authorizes corrected activation. Both origins serve exact Build 19 with real-time enabled and reject unauthorized upgrades. The normal Android Development client established an authorized Discovery subscription on the canonical origin after reopening. The full hosted Android scenarios, latency measurements and independent activation review remain open. [Activation evidence](../../audits/RT_4/HOSTED_BUILD19_ACTIVATION.md)
