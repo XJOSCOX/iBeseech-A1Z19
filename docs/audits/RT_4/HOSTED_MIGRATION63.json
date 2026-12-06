@@ -141,7 +141,17 @@
     "profilePhotoReloadedAfterTransientError": true
   },
   "founder": {
-    "signedPostMigrationRead": "pending staff reauthentication"
+    "signedPostMigrationRead": "passed",
+    "ownerReauthenticated": true,
+    "locationPublishedRevision": 2,
+    "freeRefresh": {
+      "automaticMinutes": 1,
+      "manualMinutes": 1,
+      "shared": true
+    },
+    "discoveryPublishedRevision": 1,
+    "unitedStatesPublishedActive": true,
+    "policyMutationsExecuted": false
   },
   "build19Deployed": false,
   "realtimeActivated": false,
