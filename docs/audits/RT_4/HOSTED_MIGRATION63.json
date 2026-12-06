@@ -1,0 +1,149 @@
+{
+  "decision": "D357",
+  "acceptedEvidenceCommit": "e57649f2e00c4deca7e8dfd1fd1a58dd98af3949",
+  "build19Candidate": "1dea7599da6db4db4595afba0e5608060401e765",
+  "hostedBuild18": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+  "archivedPriorArtifactsComparedByteForByte": 62,
+  "migration": {
+    "name": "20261205000400_realtime_shared_admission",
+    "sha256": "e9a991d3077b7081d61ab30e75ce90d8b52733148d48ba18a42c2a809ae82a30",
+    "migrationRole": "ibeseech_migrator",
+    "startedAtUtc": "2026-12-06T00:07:53.883257Z",
+    "finishedAtUtc": "2026-12-06T00:07:54.235843Z",
+    "appliedSteps": 1,
+    "beforeApplied": 62,
+    "beforePending": 1,
+    "afterApplied": 63,
+    "afterPending": 0,
+    "failedOrRolledBack": 0
+  },
+  "backup": {
+    "cutoffUtc": "2026-12-06T00:02:03.884Z",
+    "sha": "c873ed4d9caadb563e47102bf262ff1357c359ec32034da60484c6aa5467fbb7",
+    "bytes": 13403126,
+    "archiveEntries": 1189,
+    "encryptedRoundTrip": true,
+    "restored": true,
+    "isolatedNetwork": "none",
+    "fullFingerprintsCompared": 51,
+    "exactMigrationRehearsed": true
+  },
+  "maintenance": {
+    "autoDeploy": "Off",
+    "realTimeEnabled": false,
+    "liveRealtimeLeases": 0,
+    "competingMigratorTransactionsObserved": 0,
+    "build18RemainedServingRest": true,
+    "suspensionRequired": false,
+    "locationWriterDrainRequired": false,
+    "initialGuardExitBeforePrisma": true,
+    "ledgerAfterGuardExit": 62,
+    "functionAbsentAfterGuardExit": true
+  },
+  "postExecution": {
+    "appliedChecksums": 63,
+    "pending": 0,
+    "failedOrRolledBack": 0,
+    "stableFingerprintsCompared": 47,
+    "changed": [],
+    "roles": [
+      {
+        "role": "ibeseech_migrator",
+        "limit": 2,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "role": "ibeseech_runtime",
+        "limit": 4,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "role": "ibeseech_staff_runtime",
+        "limit": 4,
+        "login": true,
+        "bypassRls": false,
+        "superuser": false
+      }
+    ],
+    "boundary": {
+      "owner": "ibeseech_migrator",
+      "security_definer": true,
+      "config": ["search_path=pg_catalog, pg_temp"],
+      "member_execute": true,
+      "staff_execute": false,
+      "public_execute": false,
+      "forced_rls": true,
+      "lease_table_private": true
+    },
+    "markets": ["US"],
+    "capacity": 20,
+    "liveLeases": 0,
+    "acceptedCurrent": 4,
+    "coarseOnly": true,
+    "free": {
+      "automaticMinutes": 1,
+      "manualMinutes": 1,
+      "shared": true
+    },
+    "runtimeDeadlines": {
+      "statementMs": 4000,
+      "lockMs": 250,
+      "idleTransactionMs": 2000,
+      "clientQueryMs": 4750
+    }
+  },
+  "publicOrigins": [
+    {
+      "origin": "https://api-dev.ibeseech.com",
+      "build": 18,
+      "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+      "ready": true,
+      "authAndRegistrationAvailable": true,
+      "disabledUpgrade": 404,
+      "anonymousSession": 401,
+      "anonymousDiscovery": 401,
+      "anonymousProtectedMediaIssue": 401,
+      "observedAt": "Sun, 06 Dec 2026 00:08:43 GMT"
+    },
+    {
+      "origin": "https://ibeseech-api-dev.onrender.com",
+      "build": 18,
+      "gitRevision": "f375648e64f203d14d1a59ebfa9265f56fe78fc1",
+      "ready": true,
+      "authAndRegistrationAvailable": true,
+      "disabledUpgrade": 404,
+      "anonymousSession": 401,
+      "anonymousDiscovery": 401,
+      "anonymousProtectedMediaIssue": 401,
+      "observedAt": "Sun, 06 Dec 2026 00:08:43 GMT"
+    }
+  ],
+  "existingSessionReadOnlyDatabaseCompatibility": {
+    "eligible_existing_sessions": 1,
+    "discovery_scope_authorized": 1,
+    "location_scope_authorized": 1,
+    "detail_paths_exercised": 0,
+    "detail_paths_authorized": 0,
+    "reciprocal_visible_directions": 0
+  },
+  "android": {
+    "ownerReportedNormalSignInBeforeExecution": true,
+    "environment": "normal Android Development",
+    "observedDevice": "Pixel 10 Pro XL API 36.1 emulator in Android Studio",
+    "existingSessionUsedAfterExecution": true,
+    "discoverRendered": true,
+    "searchResultsRendered": true,
+    "savedLocationRendered": true,
+    "profilePhotoReloadedAfterTransientError": true
+  },
+  "founder": {
+    "signedPostMigrationRead": "pending staff reauthentication"
+  },
+  "build19Deployed": false,
+  "realtimeActivated": false,
+  "rt4": "In Progress"
+}
