@@ -18,9 +18,43 @@ class ProfilePrivacyEditorTest {
     private val defaults = ProfilePrivacy(1, 0, "standard", false, false, emptySet(), listOf("occupation"), emptyMap(), false)
 
     @Test
-    fun switchingRestrictionsSavesWithStableReplayAndUsesTheServerPreview() =
+    fun aLostSaveResponseRetriesTheSameOperationOnceAndUsesTheServerPreview() =
         runBlocking {
-            var loseResponse = true
+            var server = defaults
+            val sent = mutableListOf<PrivacyChange>()
+            val editor =
+                ProfilePrivacyEditor { change ->
+                    if (change != null) {
+                        sent += change
+                        if (sent.size == 1) {
+                            server =
+                                defaults.copy(
+                                    revision = 1,
+                                    mode = change.mode,
+                                    paused = change.paused,
+                                    verifiedOnly = change.verifiedOnly,
+                                    shown = change.shown,
+                                    preview = mapOf("firstName" to "Synthetic", "occupation" to "Fixture"),
+                                )
+                            throw AuthException(AuthFailure.Network)
+                        }
+                    }
+                    server
+                }
+            editor.reconcile()
+            editor.change { it.copy(mode = "matches", verifiedOnly = true, paused = true, shown = setOf("occupation")) }
+            assertNull(editor.failure)
+            assertEquals(2, sent.size)
+            assertEquals(sent[0], sent[1])
+            assertEquals(server, editor.snapshot)
+            assertTrue(checkNotNull(editor.snapshot).paused)
+            assertTrue(checkNotNull(editor.snapshot).valid())
+            assertFalse(defaults.copy(preview = mapOf("birthDate" to "2000-01-01")).valid())
+        }
+
+    @Test
+    fun persistentTimeoutKeepsTheServerSnapshotAndLetsTheMemberRetryTheSameChange() =
+        runBlocking {
             val sent = mutableListOf<PrivacyChange>()
             val editor =
                 ProfilePrivacyEditor { change ->
@@ -28,27 +62,39 @@ class ProfilePrivacyEditorTest {
                         defaults
                     } else {
                         sent += change
-                        if (loseResponse) throw AuthException(AuthFailure.Network)
-                        defaults.copy(
-                            revision = 1,
-                            mode = change.mode,
-                            paused = change.paused,
-                            verifiedOnly = change.verifiedOnly,
-                            shown = change.shown,
-                            preview = mapOf("firstName" to "Synthetic", "occupation" to "Fixture"),
-                        )
+                        if (sent.size <= 2) throw AuthException(AuthFailure.Timeout)
+                        defaults.copy(revision = 1, paused = change.paused)
                     }
                 }
             editor.reconcile()
-            editor.change { it.copy(mode = "matches", verifiedOnly = true, paused = true, shown = setOf("occupation")) }
-            assertEquals(AuthFailure.Network, editor.failure)
-            loseResponse = false
-            editor.reconcile()
+            editor.change { it.copy(paused = true) }
             assertEquals(2, sent.size)
-            assertEquals(sent[0], sent[1])
+            assertEquals(AuthFailure.Timeout, editor.failure)
+            assertEquals(defaults, editor.snapshot)
+
+            editor.reconcile()
+            assertEquals(3, sent.size)
+            assertTrue(sent.all { it == sent.first() })
             assertTrue(checkNotNull(editor.snapshot).paused)
-            assertTrue(checkNotNull(editor.snapshot).valid())
-            assertFalse(defaults.copy(preview = mapOf("birthDate" to "2000-01-01")).valid())
+        }
+
+    @Test
+    fun aRateLimitDoesNotTriggerAnAutomaticRetry() =
+        runBlocking {
+            var attempts = 0
+            val editor =
+                ProfilePrivacyEditor { change ->
+                    if (change != null) {
+                        attempts++
+                        throw AuthException(AuthFailure.RateLimited)
+                    }
+                    defaults
+                }
+            editor.reconcile()
+            editor.change { it.copy(paused = true) }
+            assertEquals(1, attempts)
+            assertEquals(AuthFailure.RateLimited, editor.failure)
+            assertEquals(defaults, editor.snapshot)
         }
 
     @Test

@@ -23,8 +23,10 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.BufferedSink
+import java.io.EOFException
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.SocketException
 import java.time.Instant
 import java.util.UUID
 import kotlin.coroutines.resume
@@ -603,7 +605,18 @@ internal class HttpEntryAuthApi(
         val progress = RequestProgress()
         val request = authRequest(path, body, access, language, emptyPost, authRoute, progress)
         try {
-            return client.newCall(request).consumeCancellable { response -> readResponse(path, response, expectedStatus) }
+            return try {
+                client.newCall(request).consumeCancellable { response -> readResponse(path, response, expectedStatus) }
+            } catch (failure: IOException) {
+                // Recover from a dropped transport connection for reads only.
+                // Credential rotation and other writes retain their own replay rules.
+                val connectionDropped =
+                    generateSequence<Throwable>(failure) { it.cause }
+                        .take(4)
+                        .any { it is SocketException || it is EOFException }
+                if (request.method != "GET" || !connectionDropped) throw failure
+                client.newCall(request).consumeCancellable { response -> readResponse(path, response, expectedStatus) }
+            }
         } catch (failure: AuthException) {
             throw failure
         } catch (_: UnexpectedPayload) {

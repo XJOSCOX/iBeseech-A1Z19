@@ -126,7 +126,15 @@ internal class ProfilePrivacyEditor(
         busy = true
         failure = null
         try {
-            snapshot = transport(pending)
+            val request = pending
+            snapshot =
+                try {
+                    transport(request)
+                } catch (error: AuthException) {
+                    if (request == null || (error.reason != AuthFailure.Network && error.reason != AuthFailure.Timeout)) throw error
+                    // The same operation ID and revision make a lost save response safe to retry.
+                    transport(request)
+                }
             pending = null
         } catch (error: AuthException) {
             failure = error.reason

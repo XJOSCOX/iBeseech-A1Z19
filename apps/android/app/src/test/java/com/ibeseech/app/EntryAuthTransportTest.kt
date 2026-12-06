@@ -150,6 +150,35 @@ class EntryAuthTransportTest {
         }
 
     @Test
+    fun aDroppedReadConnectionRetriesOnceWithoutChangingTheRequest() =
+        runBlocking {
+            MockWebServer().use { server ->
+                server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+                server.enqueue(MockResponse().setBody(allOff).setHeader("Content-Type", "application/json"))
+                val noRetry = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
+                assertFalse(HttpEntryAuthApi(server.url("/"), noRetry).availability().email)
+                assertEquals(2, server.requestCount)
+                repeat(2) {
+                    val request = checkNotNull(server.takeRequest(1, TimeUnit.SECONDS))
+                    assertEquals("GET", request.method)
+                    assertEquals("/auth/availability", request.path)
+                }
+            }
+        }
+
+    @Test
+    fun repeatedDroppedReadConnectionsReturnTheFailureAfterOneRetry() =
+        runBlocking {
+            MockWebServer().use { server ->
+                repeat(2) { server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)) }
+                val noRetry = OkHttpClient.Builder().retryOnConnectionFailure(false).build()
+                val api = HttpEntryAuthApi(server.url("/"), noRetry)
+                assertEquals(AuthFailure.Network, expectAuthFailure { withTimeout(5_000) { api.availability() } }.reason)
+                assertEquals(2, server.requestCount)
+            }
+        }
+
+    @Test
     fun signOutSendsCredentialsOnlyInAuthorizationHeader() =
         runBlocking<Unit> {
             val calls = mutableListOf<String>()
