@@ -27,3 +27,5 @@ The owner reported automatic removal and reappearance during the initial two-acc
 D361 records partial D092 acceptance at d32f857e164cb86fd5cd1693aa4623e825913bfb. Hosted functional evidence is retained without converting owner estimates to measured latency. The remaining timing, privacy, security and integration cases stay open. [D361 diagnostics](../../audits/RT_4/HOSTED_TIMING_D361.md)
 
 D363 records D092 partial acceptance of the D361 evidence at e7158b9062d8ed9941fdf444512ffa07ab04dd7e. RT.4 remains In Progress, with open criteria, owner actions and direct hosted measurements consolidated into the final campaign. The existing activation, security, database and Android evidence remains linked from that matrix. [Campaign and matrix](../../audits/RT_4/FINAL_HOSTED_CAMPAIGN.md)
+
+D364 pauses repeated hosted Discovery timing for the startup and responsiveness audit. RT.4 remains In Progress and every open criterion stays in the campaign matrix. [Startup audit](../../audits/UXP_STARTUP_AUDIT.md)

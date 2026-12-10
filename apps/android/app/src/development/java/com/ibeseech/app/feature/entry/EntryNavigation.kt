@@ -1,6 +1,7 @@
 package com.ibeseech.app.feature.entry
 
 import android.content.Context
+import androidx.activity.compose.ReportDrawn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -71,7 +72,7 @@ internal fun EntryNavigation(
     val policies by produceState<PolicyLibrary?>(null, context) {
         value =
             withContext(Dispatchers.IO) {
-                PolicyLibrary.load { path -> context.assets.open(path).use { it.readBytes() } }
+                traceStartup("IB bundled legal assets") { PolicyLibrary.load { path -> context.assets.open(path).use { it.readBytes() } } }
             }
     }
     val saved = completed
@@ -159,6 +160,7 @@ private fun EntryGraph(
         }
         NavHost(navController = controller, startDestination = initial, modifier = Modifier.weight(1f)) {
             composable<Welcome> {
+                if (library.requiredAvailable) ReportDrawn()
                 if (!completed) WelcomeScreen(library.requiredAvailable, saving, openPolicy) { storeCompletion(true) }
             }
             composable<Login> {

@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.widget.MediaController
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -515,7 +516,9 @@ internal fun DiscoveryScreen(
             val current =
                 existing ?: withContext(Dispatchers.IO) {
                     DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesStarted, timing)
-                    sessions.discoveryCapabilities(sessionId, observeOnly = observe).also {
+                    traceStartup("IB Discovery capabilities") {
+                        sessions.discoveryCapabilities(sessionId, observeOnly = observe)
+                    }.also {
                         DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesFinished, timing)
                     }
                 }.also {
@@ -538,18 +541,20 @@ internal fun DiscoveryScreen(
             val result =
                 withContext(Dispatchers.IO) {
                     DiscoveryTiming.record(DiscoveryTiming.Stage.RestStarted, timing)
-                    sessions.discoveryQuery(
-                        sessionId,
-                        DiscoveryQuery(
-                            activeFilters,
-                            current.policy.paging.defaultSize
-                                .coerceIn(1, current.policy.paging.maxSize),
-                            selectedSlot,
-                            cursor = cursor,
-                            live = observe,
-                            omit = exclusions,
-                        ),
-                    )
+                    traceStartup("IB Discovery page") {
+                        sessions.discoveryQuery(
+                            sessionId,
+                            DiscoveryQuery(
+                                activeFilters,
+                                current.policy.paging.defaultSize
+                                    .coerceIn(1, current.policy.paging.maxSize),
+                                selectedSlot,
+                                cursor = cursor,
+                                live = observe,
+                                omit = exclusions,
+                            ),
+                        )
+                    }
                 }
             DiscoveryTiming.record(DiscoveryTiming.Stage.RestFinished, timing)
             val observedAt = SystemClock.elapsedRealtime()
@@ -873,6 +878,7 @@ internal fun DiscoveryScreen(
     }
 
     val waitingForLocation = location?.waitingForDatingLocation == true
+    ReportDrawnWhen { page != null && !waitingForLocation }
     LaunchedEffect(feed, legacyIdentityFilter, waitingForLocation) {
         if (!waitingForLocation && page == null && failure == null) {
             feedScope.launch { load(refreshPolicy = capabilities?.locationReady == false, retryTransient = true) }

@@ -643,3 +643,5 @@ On December 10, the owner reported two-account automatic removal and reappearanc
 D360 registers UXP.1–UXP.7 after RT.5 and R3 and before P8.3. All remain planned. D361 records partial D092 acceptance of the owner-observed RT.4 results while precise timing, hosted security and integrated acceptance remain open. [UXP plan](UXP_PERFORMANCE_PLAN.md) · [RT.4 follow-up](audits/RT_4/HOSTED_ACCEPTANCE_FOLLOWUP.md)
 
 D363 records D092 partial acceptance of the D361 evidence at e7158b9062d8ed9941fdf444512ffa07ab04dd7e and owner acceptance of D360 as the permanent quality direction. RT.4 remains In Progress under one tracked hosted campaign, with separate measured, local and owner-observed evidence. UXP implementation remains separately gated. [Campaign and matrix](audits/RT_4/FINAL_HOSTED_CAMPAIGN.md)
+
+D364 authorizes the startup-first D360 audit. RT.4 remains In Progress with its recurring hosted timing paused and all criteria retained. Broad Android optimization and subsequent UXP phases await separate authorization. [Startup audit](audits/UXP_STARTUP_AUDIT.md)

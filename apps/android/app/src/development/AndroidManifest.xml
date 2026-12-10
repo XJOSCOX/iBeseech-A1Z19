@@ -16,13 +16,5 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/profile_media_paths" />
         </provider>
-        <activity
-            android:name="androidx.compose.ui.tooling.PreviewActivity"
-            android:exported="false"
-            tools:replace="android:exported" />
-        <activity
-            android:name="androidx.activity.ComponentActivity"
-            android:exported="false"
-            tools:replace="android:exported" />
     </application>
 </manifest>

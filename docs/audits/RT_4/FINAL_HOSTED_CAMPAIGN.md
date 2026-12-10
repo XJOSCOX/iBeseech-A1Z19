@@ -2,6 +2,8 @@
 
 D363 records D092 partial acceptance of D361 at `e7158b9062d8ed9941fdf444512ffa07ab04dd7e` and owner acceptance of D360 as the permanent quality direction. RT.4 remains In Progress. This is the working acceptance matrix. Earlier reports retain their evidence and do not form separate active checklists. [D361 evidence](HOSTED_TIMING_D361.md) · [Build 19 activation](HOSTED_BUILD19_ACTIVATION.md) · [D360 standards](../../UXP_PERFORMANCE_PLAN.md)
 
+D364 pauses repeated hosted timing while the [startup and responsiveness audit](../UXP_STARTUP_AUDIT.md) is prioritized. The matrix, measurements and unresolved requirements remain active acceptance evidence for RT.4.
+
 ## Operating instructions
 
 Use the current normal Android Development app and designated accounts only. A is the viewer and B makes reversible normal UI changes. Use a third account only if it is already designated and the scenario requires an unrelated recipient or unfinished onboarding. Keep the two apps warm and foregrounded for the healthy cohort, with A continuously on Discover. Keep B on Profile Privacy. Confirm A sees B and keep one unchanged filter and Dating scope. Record conditions by aliases. Use no manual Refresh, location refresh, session extraction, database writes or backend configuration changes for this measurement.

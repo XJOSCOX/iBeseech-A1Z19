@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "iBeseech"
-include(":app")
+include(":app", ":benchmark")

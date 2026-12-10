@@ -3,6 +3,8 @@ package com.ibeseech.app.feature.entry
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.ReportDrawn
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
@@ -172,7 +174,11 @@ internal fun LoginPreview(
         remember(sessions, expectedSessionId, accountId) {
             if (sessions != null && expectedSessionId != null && accountId != null) {
                 LocationCoordinator(AndroidForegroundLocation(locationContext), transport = { command ->
-                    sessions.location(expectedSessionId, command)
+                    if (command == null) {
+                        traceStartup("IB location state") { sessions.location(expectedSessionId, null) }
+                    } else {
+                        sessions.location(expectedSessionId, command)
+                    }
                 })
             } else {
                 null
@@ -322,11 +328,11 @@ internal fun LoginPreview(
             try {
                 val session =
                     try {
-                        sessions.restore()
+                        traceStartup("IB session restore") { sessions.restore() }
                     } catch (failure: AuthException) {
                         if (hasVisibleSession || !failure.reason.recoverableSessionCheck) throw failure
                         delay(2_000.milliseconds)
-                        sessions.restore()
+                        traceStartup("IB session restore") { sessions.restore() }
                     }
                 if (sessionId != previousSession || accountId != previousAccount || checkedVersion != authorizationVersion) continue
                 restoreFailure = null
@@ -366,7 +372,10 @@ internal fun LoginPreview(
         availability = null
         availabilityFailure = null
         try {
-            availability = withContext(Dispatchers.IO) { api?.availability() ?: throw AuthException(AuthFailure.Unavailable) }
+            availability =
+                withContext(Dispatchers.IO) {
+                    traceStartup("IB auth availability") { api?.availability() ?: throw AuthException(AuthFailure.Unavailable) }
+                }
         } catch (failure: AuthException) {
             availabilityFailure = failure.reason
         }
@@ -571,6 +580,7 @@ internal fun LoginPreview(
                     MemberNavigationLayout(memberPage, onSelect = ::selectPage) {
                         when (memberPage) {
                             MemberPage.Dashboard -> {
+                                ReportDrawn()
                                 MemberDashboard { memberPage = it }
                             }
 
@@ -753,6 +763,7 @@ internal fun LoginPreview(
     }
     when (step) {
         LoginStep.Methods -> {
+            ReportDrawnWhen { availability?.email == true }
             EntryPanel(
                 Modifier.testTag("entry-login"),
                 loginLayout = true,

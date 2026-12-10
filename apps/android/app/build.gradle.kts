@@ -40,6 +40,15 @@ android {
         isPseudoLocalesEnabled = true
     }
 
+    buildTypes.create("benchmark") {
+        initWith(buildTypes.getByName("release"))
+        isDebuggable = false
+        isMinifyEnabled = true
+        isShrinkResources = true
+        signingConfig = signingConfigs.getByName("debug")
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+    }
+
     bundle {
         language {
             enableSplit = false
@@ -84,7 +93,7 @@ androidComponents {
     onVariants(selector().withFlavor("environment" to "development")) { variant ->
         val policyDirectory = layout.projectDirectory.dir("../../../docs/legal")
         val policies =
-            tasks.register<GenerateDevelopmentPolicies>("generateDevelopmentPolicyAssets") {
+            tasks.register<GenerateDevelopmentPolicies>("generate" + variant.name.replaceFirstChar(Char::uppercaseChar) + "PolicyAssets") {
                 sources.from(listOf("Terms-of-Service.md", "Privacy-Policy.md", "Cookie-Policy.md").map(policyDirectory::file))
                 approvedDigests.set(
                     providers.gradleProperty("ibeseechDevelopmentPolicyDigests").orElse(""),
@@ -93,7 +102,7 @@ androidComponents {
         variant.sources.assets?.addGeneratedSourceDirectory(policies, GenerateDevelopmentPolicies::outputDirectory)
     }
     beforeVariants { variant ->
-        variant.enable = variant.buildType == "debug" &&
+        variant.enable = variant.buildType in setOf("debug", "benchmark") &&
             ("environment" to "development") in variant.productFlavors
     }
 }
