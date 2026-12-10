@@ -56,9 +56,21 @@ class LiveDiscoveryWireTest {
     @Test
     fun visibleSearchRechecksAnExistingResultWithoutAnInvalidation() = exerciseDiscovery(searchMode = true)
 
-    private fun exerciseDiscovery(searchMode: Boolean) {
+    @Test
+    fun firstDiscoverPageRecoversWithoutRefetchingCapabilities() = exerciseDiscovery(searchMode = false, failInitialPage = true)
+
+    @Test
+    fun firstSearchPageRecoversWithoutRefetchingCapabilities() = exerciseDiscovery(searchMode = true, failInitialPage = true)
+
+    private fun exerciseDiscovery(
+        searchMode: Boolean,
+        failInitialPage: Boolean = false,
+    ) {
         val instrument = InstrumentationRegistry.getInstrumentation()
-        val eligible = AtomicBoolean(searchMode)
+        val eligible = AtomicBoolean(searchMode || failInitialPage)
+        val initialPageFailure = AtomicBoolean(failInitialPage)
+        val initialPageAttempts = AtomicInteger()
+        val capabilityReads = AtomicInteger()
         val liveReads = AtomicInteger()
         val firstPages = AtomicInteger()
         val failNextLivePage = AtomicBoolean()
@@ -78,8 +90,9 @@ class LiveDiscoveryWireTest {
             object : EntryAuthApi by SyntheticEntryAuth {
                 override suspend fun restore(access: String) = ActiveSession("active", accountId, sid, expires, AccountRouting.Dashboard)
 
-                override suspend fun discoveryCapabilities(access: String) =
-                    DiscoveryCapabilities(
+                override suspend fun discoveryCapabilities(access: String): DiscoveryCapabilities {
+                    capabilityReads.incrementAndGet()
+                    return DiscoveryCapabilities(
                         revision = 1,
                         policy =
                             DiscoveryPolicy(
@@ -95,11 +108,16 @@ class LiveDiscoveryWireTest {
                         selectedLocations = emptyList(),
                         locationReady = true,
                     )
+                }
 
                 override suspend fun discoveryQuery(
                     access: String,
                     query: DiscoveryQuery,
                 ): DiscoveryPage {
+                    if (!query.live && query.detailId == null) {
+                        initialPageAttempts.incrementAndGet()
+                        if (initialPageFailure.compareAndSet(true, false)) throw AuthException(AuthFailure.Timeout)
+                    }
                     if (query.live) liveReads.incrementAndGet()
                     if (query.live && query.detailId == null && failNextLivePage.compareAndSet(true, false)) {
                         throw AuthException(AuthFailure.Unavailable)
@@ -174,7 +192,7 @@ class LiveDiscoveryWireTest {
                         {},
                         {},
                         {},
-                        realtime = realtime.takeUnless { searchMode },
+                        realtime = realtime.takeUnless { searchMode || failInitialPage },
                     )
                 }
             }
@@ -198,6 +216,12 @@ class LiveDiscoveryWireTest {
                             ),
                         ).isSuccess,
                 )
+            }
+            if (failInitialPage) {
+                waitFor("Live fixture")
+                assertEquals(2, initialPageAttempts.get())
+                assertEquals(1, capabilityReads.get())
+                return
             }
             if (searchMode) {
                 waitFor("Live fixture")

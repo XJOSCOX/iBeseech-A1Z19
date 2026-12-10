@@ -511,8 +511,10 @@ internal fun DiscoveryScreen(
         }
         if (refreshPolicy && !live && !reseed) capabilities = null
 
+        var attemptedCapabilities: DiscoveryCapabilities? = null
+
         suspend fun loadPage() {
-            val existing = capabilities.takeUnless { refreshPolicy }
+            val existing = attemptedCapabilities ?: capabilities.takeUnless { refreshPolicy }
             val current =
                 existing ?: withContext(Dispatchers.IO) {
                     DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesStarted, timing)
@@ -525,6 +527,7 @@ internal fun DiscoveryScreen(
                     capabilities = it
                     feed.verificationReadAt = SystemClock.elapsedRealtime()
                 }
+            attemptedCapabilities = current
             if (current.policy.status != "enabled") {
                 page = DiscoveryPage(current.revision, emptyList(), null)
                 feed.loadedAt = startedAt
@@ -588,7 +591,6 @@ internal fun DiscoveryScreen(
             } catch (error: AuthException) {
                 if (!retryTransient || cursor != null || !error.reason.recoverableSessionCheck) throw error
                 if (location?.waitingForDatingLocation == true) return
-                capabilities = null
                 loadPage()
             }
         } catch (error: AuthException) {
