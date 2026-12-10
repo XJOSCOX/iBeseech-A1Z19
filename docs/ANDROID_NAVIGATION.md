@@ -12,6 +12,14 @@ D135 authorizes a Development-only preview of the D046 order. The existing singl
 
 `src/development/java/com/ibeseech/app/navigation/` owns serialized routes and IDs, tab metadata, switching rules and the Material 3 shell. `feature/preview/` renders non-interactive placeholders with provisional icons, localized titles, descriptions and availability notices. The Material 3 bar exposes selected state, uses standard touch targets, and switches to scrollable labels at narrow widths or larger font scales. The existing app shell supplies system insets and display preferences. All five icon assets and all 13 new text keys are Development-specific. Eight-language key and placeholder parity passed. Translations remain provisional.
 
+## Authenticated member navigation
+
+D362 approves the floating, icon-only bottom bar for the existing Development member shell. The visible order remains Discover, Events, Likes, Chat and Profile. Each tab keeps its localized accessibility name and selected state. Search highlights Discover. The bar uses the active theme and sits above the system navigation inset with content space reserved above it. Entry routing and tab availability continue to follow the existing authorization and location gates.
+
+Local validation used `gradlew.bat :app:assembleDevelopmentDebug :app:assembleDevelopmentDebugAndroidTest :app:testDevelopmentDebugUnitTest :app:lintDevelopmentDebug :app:verifyDevelopmentDebugPermissions ktlintCheck --console=plain`. All tasks succeeded. JVM results were 181 passed and one existing skip. The four `NavigationStateTest` instrumentation cases passed on the existing Pixel 10 Pro API 36 emulator. The member bar test verified the destinations, localized accessibility names in English, icon-only presentation, light and dark colors, and press feedback.
+
+The native location permission case initially failed on the reused emulator. After resetting the test app location grants and request flags, the case passed and confirmed that the bar stays hidden at the location gate until permission is granted. Physical-device and TalkBack review remain open.
+
 ## Back and restoration
 
 Discover is the graph's start. Each tab has its own typed child graph. Selecting a different tab saves the current stack up to the root start, restores the target stack and uses single-top. Reselecting the active tab preserves the current child and does not add or pop entries. A selection for an unavailable graph is ignored. No arbitrary route string or public deep link reaches this graph.

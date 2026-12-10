@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDisplayed
@@ -85,10 +86,15 @@ class NavigationStateTest {
         listOf(false to LightColors, true to DarkColors).forEach { (darkTheme, colors) ->
             compose.runOnIdle { dark.value = darkTheme }
             val bar = compose.onNodeWithTag("member-navigation").captureToImage().toPixelMap()
-            assertEquals("Navigation background (dark=$darkTheme)", colors.surface.toArgb(), bar[0, 0].toArgb())
+            assertEquals("Navigation background (dark=$darkTheme)", colors.surfaceContainer.toArgb(), bar[bar.width / 2, 0].toArgb())
             tabs.forEachIndexed { index, (tab, page) ->
-                compose.runOnIdle { selected.value = page }
-                compose.onNodeWithTag("member-tab-$tab").assertIsSelected()
+                compose
+                    .onNodeWithTag("member-tab-$tab")
+                    .assertContentDescriptionEquals(tab)
+                    .performClick()
+                    .assertIsSelected()
+                compose.runOnIdle { assertEquals(page, selected.value) }
+                compose.onNodeWithText(tab).assertDoesNotExist()
                 assertTrue("Missing active color for $tab (dark=$darkTheme)", iconArea(tab, colors.primary.toArgb()) > 0)
                 val inactiveTab = tabs[(index + 1) % tabs.size].first
                 assertTrue(

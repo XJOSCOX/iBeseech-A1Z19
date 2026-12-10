@@ -3,6 +3,7 @@ package com.ibeseech.app.feature.entry
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -14,15 +15,18 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,7 +41,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
@@ -92,19 +97,31 @@ internal fun MemberNavigationLayout(
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().background(colors.surface)) {
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
-        Surface(modifier = Modifier.fillMaxWidth(), color = colors.surface) {
-            Column {
-                HorizontalDivider(color = colors.outlineVariant)
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                    .padding(horizontal = MemberNavigationStyle.sideGap, vertical = MemberNavigationStyle.verticalGap),
+            contentAlignment = Alignment.Center,
+        ) {
+            Surface(
+                modifier = Modifier.widthIn(max = MemberNavigationStyle.maxWidth).fillMaxWidth(),
+                shape = MemberNavigationStyle.barShape,
+                color = colors.surfaceContainer,
+                border = BorderStroke(MemberNavigationStyle.borderWidth, colors.outlineVariant),
+                shadowElevation = MemberNavigationStyle.elevation,
+            ) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                         .padding(MemberNavigationStyle.barInset)
                         .selectableGroup()
                         .testTag("member-navigation"),
                 ) {
                     MemberTab.entries.forEach { tab ->
                         val active = selected == tab.page || (selected == MemberPage.Search && tab == MemberTab.Discover)
+                        val name = stringResource(tab.title)
                         val interactions = remember { MutableInteractionSource() }
                         val pressed by interactions.collectIsPressedAsState()
                         Column(
@@ -112,15 +129,23 @@ internal fun MemberNavigationLayout(
                                 .weight(1f)
                                 .heightIn(min = DesignTokens.touchTarget)
                                 .testTag("member-tab-${tab.name}")
-                                .selectable(
+                                .semantics { contentDescription = name }
+                                .background(
+                                    if (active) {
+                                        colors.primary.copy(alpha = MemberNavigationStyle.ACTIVE_BACKGROUND_ALPHA)
+                                    } else {
+                                        colors.surfaceContainer
+                                    },
+                                    MemberNavigationStyle.itemShape,
+                                ).selectable(
                                     selected = active,
                                     interactionSource = interactions,
                                     indication = null,
                                     role = Role.Tab,
                                     onClick = { if (selected != tab.page) onSelect(tab.page) },
-                                ).padding(MemberNavigationStyle.itemInset),
+                                ),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(MemberNavigationStyle.labelGap, Alignment.CenterVertically),
+                            verticalArrangement = Arrangement.spacedBy(MemberNavigationStyle.indicatorGap, Alignment.CenterVertically),
                         ) {
                             val iconScale by animateFloatAsState(
                                 targetValue =
@@ -153,12 +178,11 @@ internal fun MemberNavigationLayout(
                                     tint = if (selectedIcon) colors.primary else colors.onSurfaceVariant,
                                 )
                             }
-                            Text(
-                                stringResource(tab.title),
-                                color = if (active) colors.primary else colors.onSurfaceVariant,
-                                style = MemberNavigationStyle.label,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                textAlign = TextAlign.Center,
+                            Box(
+                                Modifier
+                                    .width(MemberNavigationStyle.indicatorWidth)
+                                    .height(MemberNavigationStyle.indicatorHeight)
+                                    .background(if (active) colors.primary else colors.surfaceContainer, CircleShape),
                             )
                         }
                     }

@@ -18,12 +18,20 @@ import com.ibeseech.app.core.designsystem.tokens.DarkFeedback
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 
 internal object MemberNavigationStyle {
-    val barInset = 2.dp
-    val itemInset = 4.dp
-    val labelGap = 2.dp
-    val iconSize = 28.dp
+    val sideGap = 12.dp
+    val verticalGap = 6.dp
+    val maxWidth = 420.dp
+    val barInset = 4.dp
+    val barShape = RoundedCornerShape(22.dp)
+    val itemShape = RoundedCornerShape(17.dp)
+    val borderWidth = 1.dp
+    val elevation = 5.dp
+    val indicatorGap = 3.dp
+    val indicatorWidth = 14.dp
+    val indicatorHeight = 2.dp
+    val iconSize = 26.dp
     val placeholderIconSize = 32.dp
-    val label = entryTypography.labelMedium.copy(fontSize = 9.sp, lineHeight = 13.sp)
+    const val ACTIVE_BACKGROUND_ALPHA = 0.12f
     val iconTravel = 18.dp
     val pressMotion = tween<Float>(durationMillis = 65)
     val releaseMotion = spring<Float>(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium)
