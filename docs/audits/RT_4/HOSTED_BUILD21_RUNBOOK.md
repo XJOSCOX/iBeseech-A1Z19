@@ -1,0 +1,41 @@
+# Build 21 Development deployment and Build 19 rollback
+
+**D370 · Deployment authorization checkpoint.** D092 accepts the Build 20 diagnosis and rollback evidence at `5d6b79c7103b88673ed7a03964a90fc85db7b7bc`. The owner authorizes release preparation for Backend Version 1 Build 21. Hosted Development remains on exact Build 19. RT.4 remains In Progress. [Build 20 incident evidence](HOSTED_BUILD20_DEPLOYMENT.md)
+
+## Runtime and validation
+
+The corrected context-first runtime is `12905af3744cf34cde6fd71576c35c1e4184ea60`. It preserves the versioned startup contract, protected budgets, independently authorized first-photo delivery and the final owner/session/access-digest fence. The handler checks whether the response remains writable before advancing to the next asynchronous stage and after final session verification. It leaves already issued SQL with its original database deadline and the adapter retains ownership through completion. Fastify's incoming body close no longer determines response availability. The existing response deadline remains armed until the response closes, and late error handling skips an ended or destroyed response.
+
+- The Nest loopback tests use the actual FoundationAdapter, raw-body mode and HTTP error filter, with synthetic sessions and recorded database calls. They cover complete request bodies on both approved shared-budget hosts and the legacy session, location and capabilities routes. Timeout and disconnect are exercised at all six stages: initial session read, account routing, initial authority recheck, location, capabilities and final session verification. The final-session timeout runs at the existing 7,000 ms setting. The other deadline cases use a validated 750 ms fixture setting to keep the suite bounded.
+- The stage matrix asserts one correlated 503 on timeout, no response on disconnect, no later database stage, and that application shutdown drains the in-flight operation. It also verifies revocation and rotation at the final fence. The concurrency test holds the four restore slots until cancelled work settles, observes 429 for excess work and confirms recovery.
+- The disposable PostgreSQL regression checks the existing two-connection maximum, queuing of a third acquisition, reuse when a slot returns and bounded database failures. The hosted pool configuration, database deadlines and migration history are preserved. The HTTP lifecycle matrix and PostgreSQL pool check are separate fixtures.
+- Normal Android `developmentDebug` assembled. The two targeted JVM auth/transport suites passed 33 tests, including older-backend fallback. There are no Android source changes. Hosted signed checks and physical timing are acceptance checks after authorized deployment.
+
+The focused startup run passed 19 tests. The integrated `database/tests/run-account-admission-fixture.ps1 -IncludeRestrictedPassword` run passed 28 configuration, 32 database and 160 API tests on disposable PostgreSQL 17.12, with no failures or skips. Scoped ESLint and formatting passed. The read-only hosted comparison matched the 63 checksums against both pinned Git trees, with zero pending, failed or rolled-back migrations. All 47 protected fingerprints matched the existing encrypted recovery baseline. Both public origins served exact Build 19 with readiness, available authentication and denial of unauthorized upgrades. These checks did not change hosted settings, member data or infrastructure.
+
+## Exact release configuration
+
+| Item | Required setting |
+| --- | --- |
+| Service and branch | Existing Oregon Render Free `ibeseech-api-dev`, repository root, `main`, Auto-Deploy **Off** |
+| Deploy pin | `APPROVED_DEPLOY_SHA=12905af3744cf34cde6fd71576c35c1e4184ea60` |
+| Rollback pin | `APPROVED_DEPLOY_SHA=1dea7599da6db4db4595afba0e5608060401e765` |
+| Real-time | `REALTIME_ENABLED=true`, `REALTIME_CONNECTION_LIMIT=24` on both builds |
+| Authentication | Keep D192 and `AUTH_DEVELOPMENT_SHARED_RATE_LIMIT=true`. Keep trusted-ingress and trusted-proxy inputs unset. Preserve existing approved hosts, credentials, registration policy and disabled ingress diagnostics. |
+| Origins and health | `https://api-dev.ibeseech.com` and `https://ibeseech-api-dev.onrender.com`. Preserve `/health/ready`, existing build/start commands and the exact-SHA build guard. |
+| Data and limits | Existing 63 applied migrations, protected roles and two member pool connections per worker. Keep 4,000/4,750/250/2,000 ms database statement/client/lock/idle deadlines, signed Founder and existing Supabase Storage. Preserve US-only market, `LIMIT_USER=20`, shared one-minute Free refresh, sessions, media and saved location policies. |
+
+[Render configuration](../../RENDER_DEVELOPMENT_SETUP.md) · [D192 authority](../../P4_T007_DEVELOPMENT_AUTH_ACTIVATION.md) · [63 checksums](MIGRATIONS_BUILD19.sha256)
+
+## Execution after separate owner authorization
+
+1. Confirm both origins serve exact Build 19 and are ready. Verify the signed Development configuration privately, Auto-Deploy Off, absence of other queued deploys, all 63 pinned ledger checksums and zero pending, failed or rolled-back migrations. Capture a fresh read-only comparison baseline for protected data and preserve ordinary recovery evidence. Confirm no migration artifacts differ between the exact Build 19 and Build 21 Git trees. No SQL migration or writer pause is involved.
+2. Change only the deployment pin in the ignored private Render profile under D189 and in Render. Select **Save only** and confirm the serving revision remains Build 19. Use **Manual Deploy → Deploy a specific commit** and select the exact Build 21 pin. The evidence commit and current branch tip are separate from the runtime pin. Confirm the deploy ID, build guard, readiness and both origins. Establish prior worker retirement through the provider's termination event or the approved 360-second cutoff followed by repeat probes. [Existing deployment procedure](HOSTED_BUILD20_RUNBOOK.md#preflight-after-owner-authorization)
+3. Verify public version and readiness, then make a designated authenticated context-first startup the first functional gate. Confirm a fully received POST succeeds and yields the existing authorized route and permitted projection, while anonymous or expired access remains denied. Check request sequence and first photo using the normal signed-in Development application. Verify the old session/location/capabilities route sequence separately. Include signed Founder reads, Discover/Search, protected images, saved locations, real-time reconnect and compatibility on both origins. Retain private request IDs for incidents and separate public probes from authenticated and physical observations. Do not conduct saturation or expiry fault injection on hosted Development.
+4. Reconcile protected fingerprints, policy and ledger evidence. Keep the 1–2-second physical target and other outstanding RT.4 gates open until measured. Record any intermittent failure before resuming physical timing.
+
+## Exact Build 19 rollback
+
+1. Preserve diagnostics and stop acceptance if readiness, authorized startup, legacy REST, protected media, real-time, or data checks fail. If Build 21 never receives traffic, restore only the Build 19 pin in Render and the private profile, and confirm both origins still serve Build 19.
+2. After cutover, restore the exact Build 19 pin with **Save only**, then manually select the exact Build 19 commit. If the provider's specific-commit picker omits it, select the previously verified Build 19 deployment `dep-dcdi8ddbedkc7398dd30` from service history. Before using Render rollback, prove its commit is exact and its confirmation lists no configuration changes that would disturb the approved settings. Abort if the target or configuration cannot be verified. [Prior recovery evidence](HOSTED_BUILD20_DEPLOYMENT.md#hosted-failure-and-recovery)
+3. Preserve real-time, D192, all 63 migrations and member data. Recheck pins, both origins, readiness, retirement, Android fallback, protected media and signed Founder. Build 19's unsupported startup route triggers existing same-client fallback to the separate REST operations. Do not switch back to Build 20, perform a database rollback or broaden access. Data integrity discrepancies follow the existing incident and recovery gates.

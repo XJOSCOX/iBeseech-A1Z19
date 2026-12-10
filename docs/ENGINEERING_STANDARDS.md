@@ -87,3 +87,5 @@ P3-T013 establishes command-line Android Lint and pinned ktlint checks in the si
 Use the [Android design system](ANDROID_DESIGN_SYSTEM.md) for new Compose surfaces. Keep shared components semantic, preserve system font scaling and verify at least 48dp interactive targets.
 
 Use isolated fixtures for Android networking regressions and treat host-side hosted smoke results as separate from device evidence. Don’t display server messages. See the [Android error contract](ANDROID_ERROR_HANDLING.md).
+
+D370 requires the actual application HTTP adapter and representative configured limits in integration tests for request body completion, handler deadlines, disconnection and response lifecycle. Exercise those cases over a real HTTP connection when framework injection would bypass the timing or socket behavior under test. Synthetic identities and database fixtures remain appropriate for isolating those tests. [Build 21 lifecycle evidence](audits/RT_4/HOSTED_BUILD21_RUNBOOK.md)

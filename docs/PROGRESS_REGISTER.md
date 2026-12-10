@@ -655,3 +655,5 @@ D367 accepts the D366 architecture and prepares the local context-first Android 
 D368 records provisional D092 acceptance of the exact Build 20 candidate and targeted device and release readiness evidence. Hosted Build 19 and the 63-migration baseline remain in place. Build 20 deployment awaits separate owner authorization. [Readiness evidence](audits/UXP_STARTUP_BUILD20.md#d368-targeted-release-readiness-evidence) · [Runbook](audits/RT_4/HOSTED_BUILD20_RUNBOOK.md)
 
 D369 records D092 acceptance of Build 20 readiness evidence and the owner-authorized hosted cutover to the exact Build 20 runtime. RT.4 remains In Progress. The physical startup check failed and exact Build 19 was restored. The reproduced HTTP lifecycle defect and local correction are tracked in the [deployment evidence](audits/RT_4/HOSTED_BUILD20_DEPLOYMENT.md).
+
+D370 records D092 acceptance of the Build 20 diagnosis and rollback evidence. Build 21 preserves context-first startup and adds production-adapter lifecycle coverage. Hosted Build 19 remains active. RT.4 stays In Progress and Build 21 awaits separate deployment authorization. [Build 21 runbook](audits/RT_4/HOSTED_BUILD21_RUNBOOK.md)
