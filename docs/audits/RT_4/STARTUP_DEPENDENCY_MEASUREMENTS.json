@@ -1,0 +1,344 @@
+{
+  "scope": "Disposable PostgreSQL 17.12 with PostGIS 3.3, six synthetic members, 63 migrations, exact compiled API builds and fixture object bytes",
+  "verificationRun": {
+    "syntheticObject": "JPEG",
+    "completedConcurrentFlows": {
+      "build19": 9,
+      "build21": 9,
+      "attemptedPerBuild": 9
+    },
+    "storageReset": {
+      "build": 21,
+      "stage": "content",
+      "injectedError": "ECONNRESET",
+      "databaseErrors": [],
+      "http": 503,
+      "code": "DEPENDENCY_UNAVAILABLE",
+      "elapsedMs": 28.3
+    },
+    "recovered": true,
+    "targetedApiTestsPassed": 27
+  },
+  "runs": [
+    {
+      "build": 19,
+      "throughFirstPortraitMs": 262.1,
+      "stages": [
+        {
+          "stage": "startup",
+          "status": 404,
+          "ms": 8.7
+        },
+        {
+          "stage": "restore",
+          "status": 200,
+          "ms": 28.4
+        },
+        {
+          "stage": "location",
+          "status": 200,
+          "ms": 49.2
+        },
+        {
+          "stage": "capabilities",
+          "status": 200,
+          "ms": 17.4
+        },
+        {
+          "stage": "page",
+          "status": 200,
+          "ms": 86.9
+        },
+        {
+          "stage": "grant",
+          "status": 200,
+          "ms": 36.6
+        },
+        {
+          "stage": "content",
+          "status": 200,
+          "ms": 34
+        }
+      ],
+      "concurrentCompletions": 9,
+      "concurrentSamplesMs": [
+        219.4, 230.1, 249.4, 199.5, 215.8, 228.4, 214.8, 188.9, 200
+      ],
+      "poolUsage": {
+        "queueHighWater": 1,
+        "connectionsHighWater": 2
+      },
+      "checkoutMeasurements": 117,
+      "checkoutMedianMs": 2.5,
+      "checkoutMaxMs": 34,
+      "observedRealtimeRoutineCount": 1,
+      "outerPagePlan": {
+        "node": "Result",
+        "executionMs": 109.839,
+        "sharedHits": 7757,
+        "sharedReads": 0
+      },
+      "nestedPagePlan": [
+        {
+          "ms": 115.114,
+          "rows": 1,
+          "sharedHits": 7523,
+          "node": "Result",
+          "indexes": []
+        },
+        {
+          "ms": 114.474,
+          "rows": 1,
+          "sharedHits": 7438,
+          "node": "Result",
+          "indexes": []
+        },
+        {
+          "ms": 43.65,
+          "rows": 5,
+          "sharedHits": 1126,
+          "node": "Limit",
+          "indexes": ["accounts_pkey", "location_city_geography"]
+        },
+        {
+          "ms": 29.343,
+          "rows": 1,
+          "sharedHits": 1070,
+          "node": "Nested Loop",
+          "indexes": []
+        },
+        {
+          "ms": 14.142,
+          "rows": 1,
+          "sharedHits": 731,
+          "node": "Nested Loop",
+          "indexes": ["location_city_reference_pkey"]
+        },
+        {
+          "ms": 7.755,
+          "rows": 1,
+          "sharedHits": 250,
+          "node": "Nested Loop",
+          "indexes": ["location_city_reference_pkey"]
+        },
+        {
+          "ms": 7.051,
+          "rows": 1,
+          "sharedHits": 86,
+          "node": "Result",
+          "indexes": []
+        },
+        {
+          "ms": 6.973,
+          "rows": 1,
+          "sharedHits": 68,
+          "node": "CTE Scan",
+          "indexes": []
+        }
+      ],
+      "controlledFaults": {
+        "sharedLocks": [
+          {
+            "stage": "page",
+            "http": 503,
+            "code": "DEPENDENCY_UNAVAILABLE",
+            "elapsedMs": 257.6,
+            "prisma": ["P2010"],
+            "sql": [
+              {
+                "operation": "read_sessions",
+                "ms": 251.6,
+                "error": "55P03"
+              }
+            ]
+          },
+          {
+            "stage": "location",
+            "http": 503,
+            "code": "DEPENDENCY_UNAVAILABLE",
+            "elapsedMs": 257.6,
+            "prisma": ["P2010"],
+            "sql": [
+              {
+                "operation": "read_sessions",
+                "ms": 253.7,
+                "error": "55P03"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "build": 21,
+      "throughFirstPortraitMs": 221.4,
+      "stages": [
+        {
+          "stage": "startup",
+          "status": 200,
+          "ms": 74.9
+        },
+        {
+          "stage": "page",
+          "status": 200,
+          "ms": 82.6
+        },
+        {
+          "stage": "grant",
+          "status": 200,
+          "ms": 34.3
+        },
+        {
+          "stage": "content",
+          "status": 200,
+          "ms": 29.3
+        }
+      ],
+      "concurrentCompletions": 9,
+      "concurrentSamplesMs": [
+        264.9, 210.4, 210.1, 188.8, 175.6, 200.1, 193.2, 167.8, 207.2
+      ],
+      "poolUsage": {
+        "queueHighWater": 2,
+        "connectionsHighWater": 2
+      },
+      "checkoutMeasurements": 111,
+      "checkoutMedianMs": 2.5,
+      "checkoutMaxMs": 27.6,
+      "observedRealtimeRoutineCount": 1,
+      "outerPagePlan": {
+        "node": "Result",
+        "executionMs": 112.218,
+        "sharedHits": 7761,
+        "sharedReads": 0
+      },
+      "nestedPagePlan": [
+        {
+          "ms": 68.939,
+          "rows": 1,
+          "sharedHits": 1509,
+          "node": "Result",
+          "indexes": []
+        },
+        {
+          "ms": 68.785,
+          "rows": 1,
+          "sharedHits": 1506,
+          "node": "Result",
+          "indexes": []
+        },
+        {
+          "ms": 35.353,
+          "rows": 5,
+          "sharedHits": 850,
+          "node": "Limit",
+          "indexes": ["accounts_pkey", "location_city_geography"]
+        },
+        {
+          "ms": 4.916,
+          "rows": 1,
+          "sharedHits": 66,
+          "node": "Nested Loop",
+          "indexes": []
+        },
+        {
+          "ms": 4.506,
+          "rows": 1,
+          "sharedHits": 53,
+          "node": "Result",
+          "indexes": []
+        },
+        {
+          "ms": 4.424,
+          "rows": 1,
+          "sharedHits": 68,
+          "node": "CTE Scan",
+          "indexes": []
+        },
+        {
+          "ms": 4.374,
+          "rows": 1,
+          "sharedHits": 68,
+          "node": "CTE Scan",
+          "indexes": []
+        },
+        {
+          "ms": 4.27,
+          "rows": 1,
+          "sharedHits": 68,
+          "node": "CTE Scan",
+          "indexes": []
+        }
+      ],
+      "controlledFaults": {
+        "sharedLocks": [
+          {
+            "stage": "page",
+            "http": 503,
+            "code": "DEPENDENCY_UNAVAILABLE",
+            "elapsedMs": 255.3,
+            "prisma": ["P2010"],
+            "sql": [
+              {
+                "operation": "read_sessions",
+                "ms": 251.3,
+                "error": "55P03"
+              }
+            ]
+          },
+          {
+            "stage": "location",
+            "http": 503,
+            "code": "DEPENDENCY_UNAVAILABLE",
+            "elapsedMs": 255.3,
+            "prisma": ["P2010"],
+            "sql": [
+              {
+                "operation": "read_sessions",
+                "ms": 251.6,
+                "error": "55P03"
+              }
+            ]
+          }
+        ],
+        "contextLock": {
+          "stage": "startup",
+          "http": 503,
+          "code": "DEPENDENCY_UNAVAILABLE",
+          "elapsedMs": 254.7,
+          "prisma": ["P2010"],
+          "sql": [
+            {
+              "operation": "read_sessions",
+              "ms": 251.3,
+              "error": "55P03"
+            }
+          ]
+        },
+        "statement": {
+          "stage": "page",
+          "http": 503,
+          "code": "DEPENDENCY_UNAVAILABLE",
+          "elapsedMs": 4006.1,
+          "prisma": [],
+          "sql": [
+            {
+              "operation": "discovery_query_live",
+              "ms": 4001.2,
+              "error": "57014"
+            }
+          ]
+        },
+        "pool": {
+          "stage": "page",
+          "http": 503,
+          "code": "DEPENDENCY_UNAVAILABLE",
+          "elapsedMs": 2015.1,
+          "prisma": ["P2028"],
+          "sql": []
+        },
+        "recovered": true
+      }
+    }
+  ]
+}

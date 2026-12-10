@@ -659,3 +659,5 @@ D369 records D092 acceptance of Build 20 readiness evidence and the owner-author
 D370 records D092 acceptance of the Build 20 diagnosis and rollback evidence. Build 21 preserves context-first startup and adds production-adapter lifecycle coverage. Hosted Build 19 remains active. RT.4 stays In Progress and Build 21 awaits separate deployment authorization. [Build 21 runbook](audits/RT_4/HOSTED_BUILD21_RUNBOOK.md)
 
 D371 records D092 acceptance of Build 21 readiness, the authorized exact deployment and recovery to Build 19 after the designated member's first-profile gate failed. The measured Build 19 recovery and the open Build 21 acceptance checks are distinguished in the [execution evidence](audits/RT_4/HOSTED_BUILD21_DEPLOYMENT.md).
+
+D374 records D092 acceptance of the Build 21 rollback. Disposable PostgreSQL reproduced matching public responses from lock and statement timeouts and separately demonstrated pool transaction-start failure. Private correlation established the largest measured Build 19 server durations. Exact hosted attribution and RT.4 acceptance remain open. [Investigation and measurements](audits/RT_4/STARTUP_DEPENDENCY_INVESTIGATION.md)

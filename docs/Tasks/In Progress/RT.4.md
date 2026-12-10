@@ -43,3 +43,5 @@ D369 accepts the Build 20 readiness evidence for the exact hosted deployment and
 D370 accepts the Build 20 failure and recovery evidence and prepares exact Build 21 without a hosted cutover. Retain the separate physical startup, hosted security and authenticated acceptance gates. [Release readiness](../../audits/RT_4/HOSTED_BUILD21_RUNBOOK.md)
 
 D371 records the authorized Build 21 deployment and exact Build 19 recovery. The first Discover profile failed to load during the owner trial. RT.4 and the authenticated Build 21 acceptance gates remain open for independent review. [Deployment and recovery](../../audits/RT_4/HOSTED_BUILD21_DEPLOYMENT.md)
+
+D374 accepts Build 21 recovery evidence and keeps release preparation paused. The [startup dependency investigation](../../audits/RT_4/STARTUP_DEPENDENCY_INVESTIGATION.md) records the controlled failure signatures, limits of hosted attribution and prioritized corrective recommendations for independent review.
