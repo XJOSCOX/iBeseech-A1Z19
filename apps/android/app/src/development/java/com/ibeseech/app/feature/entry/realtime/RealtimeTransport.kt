@@ -3,6 +3,7 @@ package com.ibeseech.app.feature.entry.realtime
 import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.network.client.HealthHttpClient
 import com.ibeseech.app.core.network.diagnostics.retryAfterSeconds
+import com.ibeseech.app.feature.entry.DiscoveryTiming
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import okhttp3.HttpUrl
@@ -53,6 +54,7 @@ internal fun interface RealtimeTransport {
 internal class OkHttpRealtimeTransport private constructor(
     private val endpoint: HttpUrl,
     client: OkHttpClient,
+    private val onTextFrame: () -> Unit = {},
 ) : RealtimeTransport {
     private val client =
         client
@@ -104,6 +106,7 @@ internal class OkHttpRealtimeTransport private constructor(
                             inbox.close()
                             webSocket.cancel()
                         } else {
+                            onTextFrame()
                             offer(webSocket, SocketInput.Text(text))
                         }
                     }
@@ -162,7 +165,9 @@ internal class OkHttpRealtimeTransport private constructor(
             val origin = configuration.apiBaseUrl.toString().toHttpUrl()
             require(origin.isHttps && origin.host in setOf("api-dev.ibeseech.com", "ibeseech-api-dev.onrender.com") && origin.port == 443)
             val endpoint = origin.newBuilder().encodedPath("/auth/realtime").build()
-            return OkHttpRealtimeTransport(endpoint, HealthHttpClient.builder(origin).build())
+            return OkHttpRealtimeTransport(endpoint, HealthHttpClient.builder(origin).build()) {
+                DiscoveryTiming.start(DiscoveryTiming.Stage.SocketFrame)
+            }
         }
 
         internal fun loopbackFixture(

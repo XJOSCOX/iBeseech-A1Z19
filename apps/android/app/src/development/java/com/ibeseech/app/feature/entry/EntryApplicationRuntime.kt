@@ -50,6 +50,7 @@ internal class EntryApplicationRuntime private constructor(
                         }
                     },
             ),
+            onDiscoveryInvalidation = { DiscoveryTiming.start(DiscoveryTiming.Stage.SyncInvalidation) },
         )
 
     init {

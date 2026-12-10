@@ -41,6 +41,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -355,6 +356,9 @@ internal fun DiscoveryScreen(
     val selectedProfile = detail ?: if (searchMode) null else page?.items?.getOrNull(cardIndex)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val selectedId = selectedProfile?.id
+    var renderedTiming by remember(feed) { mutableStateOf(0L) }
+    val completedDraw = remember(feed) { longArrayOf(0L) }
+    val trackDraw = remember { DiscoveryTiming.enabled() }
     val maxActivityAge = 30.seconds.inWholeMilliseconds
     var observedAt by remember(selectedProfile) { mutableStateOf(selectedProfile?.activityObservedAt) }
     var currentActivity by remember(selectedProfile) {
@@ -370,6 +374,7 @@ internal fun DiscoveryScreen(
                     work.sessionId == sessionId &&
                         work.commitIfCurrent {
                             feed.hasRealtimeScope = true
+                            DiscoveryTiming.start(DiscoveryTiming.Stage.SocketSignal)
                             feed.liveSignals.trySend(SystemClock.elapsedRealtime())
                         }
             }
@@ -385,10 +390,12 @@ internal fun DiscoveryScreen(
                 val dueIn = observedAt?.let { maxActivityAge - (SystemClock.elapsedRealtime() - it) } ?: 0
                 withContext(Dispatchers.Default) { delay(dueIn.coerceAtLeast(0)) }
                 currentActivity = null
+                val timing = DiscoveryTiming.start(DiscoveryTiming.Stage.ForegroundDetail)
                 try {
                     val response =
                         detailRead.withLock {
                             withContext(Dispatchers.IO) {
+                                DiscoveryTiming.record(DiscoveryTiming.Stage.RestStarted, timing)
                                 sessions.discoveryQuery(
                                     sessionId,
                                     DiscoveryQuery(
@@ -402,6 +409,7 @@ internal fun DiscoveryScreen(
                                 )
                             }
                         }
+                    DiscoveryTiming.record(DiscoveryTiming.Stage.RestFinished, timing)
                     val refreshed = response.items.singleOrNull()?.takeIf { it.id == selectedId }
                     val previous = currentProjection
                     if (refreshed != null && previous != null && previous.media != refreshed.media) {
@@ -440,6 +448,8 @@ internal fun DiscoveryScreen(
                     page = page?.let { it.copy(items = it.items.filterNot { profile -> profile.id == selectedId }) }
                     cardIndex = cardIndex.coerceAtMost((page?.items?.lastIndex ?: 0).coerceAtLeast(0))
                     if (detail?.id == selectedId) detail = null
+                    DiscoveryTiming.record(DiscoveryTiming.Stage.ProjectionApplied, timing)
+                    if (timing > 0L) renderedTiming = timing
                     return@repeatOnLifecycle
                 }
                 observedAt = SystemClock.elapsedRealtime()
@@ -480,6 +490,7 @@ internal fun DiscoveryScreen(
         retryTransient: Boolean = false,
         live: Boolean = false,
         reseed: Boolean = false,
+        timing: Long = 0L,
     ) {
         if (feed.loading || location?.waitingForDatingLocation == true) return
         val exclusions =
@@ -520,6 +531,7 @@ internal fun DiscoveryScreen(
             }
             val result =
                 withContext(Dispatchers.IO) {
+                    DiscoveryTiming.record(DiscoveryTiming.Stage.RestStarted, timing)
                     sessions.discoveryQuery(
                         sessionId,
                         DiscoveryQuery(
@@ -533,6 +545,7 @@ internal fun DiscoveryScreen(
                         ),
                     )
                 }
+            DiscoveryTiming.record(DiscoveryTiming.Stage.RestFinished, timing)
             val observedAt = SystemClock.elapsedRealtime()
             val delivered =
                 result.items.map {
@@ -549,6 +562,8 @@ internal fun DiscoveryScreen(
             page = result.copy(items = if (cursor == null) delivered else (page.orEmpty() + delivered).distinctBy { it.id })
             feed.authorityReadAt = startedAt
             if (live) failure = null
+            DiscoveryTiming.record(DiscoveryTiming.Stage.ProjectionApplied, timing)
+            if (timing > 0L) renderedTiming = timing
             if (cursor == null) {
                 cardIndex = 0
                 feed.loadedAt = startedAt
@@ -592,12 +607,15 @@ internal fun DiscoveryScreen(
 
     var searchAuditOffset by remember(feed, sessionId) { mutableIntStateOf(0) }
 
-    suspend fun reconcileLive(periodicSearchCheck: Boolean = false) {
+    suspend fun reconcileLive(
+        periodicSearchCheck: Boolean = false,
+        timing: Long = 0L,
+    ) {
         if (feed.loading || openingDetail || location?.waitingForDatingLocation == true) return
         val startedAt = SystemClock.elapsedRealtime()
         val oldPage = page
         if (oldPage == null || oldPage.items.isEmpty()) {
-            if (!periodicSearchCheck) load(refreshPolicy = true, live = true)
+            if (!periodicSearchCheck) load(refreshPolicy = true, live = true, timing = timing)
             return
         }
         if (!periodicSearchCheck) feed.refreshAtBoundary = true
@@ -626,12 +644,14 @@ internal fun DiscoveryScreen(
                 for (target in targets) {
                     val result =
                         withContext(Dispatchers.IO) {
+                            DiscoveryTiming.record(DiscoveryTiming.Stage.RestStarted, timing)
                             sessions.discoveryQuery(
                                 sessionId,
                                 DiscoveryQuery(detailFilters, 1, originalSlot, detailId = target.id, live = feed.hasRealtimeScope),
                                 observeOnly = true,
                             )
                         }
+                    DiscoveryTiming.record(DiscoveryTiming.Stage.RestFinished, timing)
                     updated[target.id] = result.items.singleOrNull()?.takeIf { it.id == target.id }
                 }
             } catch (error: AuthException) {
@@ -670,6 +690,10 @@ internal fun DiscoveryScreen(
                     if (prior.id in updated) updated[prior.id]?.copy(activityObservedAt = startedAt) else prior
                 }
             page = oldPage.copy(items = remaining)
+            if (timing > 0L && remaining != oldPage.items) {
+                DiscoveryTiming.record(DiscoveryTiming.Stage.ProjectionApplied, timing)
+                renderedTiming = timing
+            }
             if (browsingId != null) {
                 val index = remaining.indexOfFirst { it.id == browsingId }
                 cardIndex = if (index >= 0) index else cardIndex.coerceAtMost(remaining.lastIndex.coerceAtLeast(0))
@@ -683,7 +707,7 @@ internal fun DiscoveryScreen(
                 feed.authorityReadAt = startedAt
             }
         }
-        if (!periodicSearchCheck && page?.items?.isEmpty() == true) load(refreshPolicy = true, live = true)
+        if (!periodicSearchCheck && page?.items?.isEmpty() == true) load(refreshPolicy = true, live = true, timing = timing)
     }
 
     // A Search list can remain visible after the server's short exposure window
@@ -694,7 +718,8 @@ internal fun DiscoveryScreen(
             while (isActive) {
                 withContext(Dispatchers.Default) { delay(maxActivityAge) }
                 if (detail == null && SystemClock.elapsedRealtime() >= feed.liveRetryAt) {
-                    reconcileLive(periodicSearchCheck = true)
+                    val timing = DiscoveryTiming.start(DiscoveryTiming.Stage.SearchAudit)
+                    reconcileLive(periodicSearchCheck = true, timing = timing)
                 }
             }
         }
@@ -703,7 +728,10 @@ internal fun DiscoveryScreen(
     LaunchedEffect(lifecycle, sessionId, feed, realtime) {
         if (realtime == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            if (feed.hasRealtimeScope) feed.liveSignals.trySend(SystemClock.elapsedRealtime())
+            if (feed.hasRealtimeScope) {
+                DiscoveryTiming.start(DiscoveryTiming.Stage.ForegroundSignal)
+                feed.liveSignals.trySend(SystemClock.elapsedRealtime())
+            }
             for (signal in feed.liveSignals) {
                 delay(250)
                 var latest = signal
@@ -713,13 +741,13 @@ internal fun DiscoveryScreen(
                 val retry = feed.liveRetryAt - SystemClock.elapsedRealtime()
                 if (retry > 0) withContext(Dispatchers.Default) { delay(retry) }
                 val previous = feed.liveRetryAt
-                reconcileLive()
+                reconcileLive(timing = DiscoveryTiming.start(DiscoveryTiming.Stage.LiveReconcile))
                 if (feed.liveRetryAt > previous) {
                     withContext(Dispatchers.Default) {
                         delay((feed.liveRetryAt - SystemClock.elapsedRealtime()).coerceAtLeast(0))
                     }
                     snapshotFlow { !feed.loading && !openingDetail && !savingPreferences && !filterOpen }.first { it }
-                    reconcileLive()
+                    reconcileLive(timing = DiscoveryTiming.start(DiscoveryTiming.Stage.LiveRetry))
                 }
             }
         }
@@ -953,8 +981,21 @@ internal fun DiscoveryScreen(
     val showFeedLoadingMessage =
         !searchMode && detail == null && page == null &&
             (waitingForLocation || (feed.loading && failure == null && capabilities?.locationReady != false))
+    val timingModifier =
+        if (trackDraw) {
+            Modifier.drawWithContent {
+                drawContent()
+                val timing = renderedTiming
+                if (timing > 0L && completedDraw[0] != timing) {
+                    completedDraw[0] = timing
+                    DiscoveryTiming.record(DiscoveryTiming.Stage.ComposeDraw, timing)
+                }
+            }
+        } else {
+            Modifier
+        }
     EntryPanel(
-        modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards"),
+        modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards").then(timingModifier),
         header = {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight),

@@ -1,5 +1,7 @@
 # Technical Architecture
 
+D360 makes premium experience and measured performance a permanent standard. Keep native Android and Compose responsive with centralized design tokens, typography, spacing, icons and reusable components. Provide immediate safe local feedback while keeping server confirmation authoritative. Use smooth gesture-driven motion, meaningful microinteractions and accessibility equivalents. Preserve navigation and progress across lifecycle changes, and cancel obsolete work. Bound caches, predictive preparation, networking and retries by session, authorization and resource cost. Preserve D323, D342, production-grade privacy, security and data integrity. Require representative release-build benchmarking before performance claims or infrastructure scaling. [UXP plan](UXP_PERFORMANCE_PLAN.md)
+
 D156 makes provider independence a permanent architecture requirement. Keep application rules, identities, authorization and persistence contracts under iBeseech ownership. Keep provider-specific behavior in the authorized integration boundary, including the existing Supabase PostgreSQL connection configuration and future conditional Auth adapter. [Provider independence architecture](PROVIDER_INDEPENDENCE_ARCHITECTURE.md).
 
 D092 adds P2.19 engineering standards to the selected modular monolith and client boundaries. [Engineering standards](ENGINEERING_STANDARDS.md) · [Repository structure](REPOSITORY_STRUCTURE.md) · [Code review checklist](CODE_REVIEW_CHECKLIST.md).

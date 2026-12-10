@@ -316,6 +316,7 @@ private fun leasedDiscoveryPhotoState(
     var attemptedDeadline by remember { mutableStateOf<Long?>(null) }
     var networkRecovery by remember { mutableIntStateOf(0) }
     var needsNetworkRecovery by remember { mutableStateOf(false) }
+    var recoveryPending by remember { mutableStateOf(false) }
 
     suspend fun deliver() {
         loading = true
@@ -352,8 +353,18 @@ private fun leasedDiscoveryPhotoState(
             }
         }
     }
-    ObserveSessionConnection(enabled = renewWhileVisible, checkOnResume = false) {
-        if (needsNetworkRecovery && !loading) {
+
+    fun needsRecovery(): Boolean = needsNetworkRecovery || deadline?.let { it <= SystemClock.elapsedRealtime() } == true
+
+    // The network can return while Android's system controls cover the app or
+    // while the previous request is unwinding. Keep one wakeup until idle.
+    ObserveSessionConnection(enabled = renewWhileVisible) {
+        if (needsRecovery()) recoveryPending = true
+    }
+    LaunchedEffect(recoveryPending, loading, renewWhileVisible) {
+        if (!recoveryPending || loading || !renewWhileVisible) return@LaunchedEffect
+        recoveryPending = false
+        if (needsRecovery()) {
             attemptedDeadline = null
             networkRecovery++
         }

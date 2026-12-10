@@ -3,6 +3,7 @@ package com.ibeseech.app
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -11,6 +12,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ibeseech.app.feature.entry.AuthException
 import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.DiscoveryMedia
@@ -125,7 +130,7 @@ class DiscoveryMediaLeaseTest {
     }
 
     @Test
-    fun anOpenPhotoRenewsBeforeExpiryAndStillHidesWhenRenewalFailsOffline() {
+    fun anOpenPhotoRenewsHidesOfflineAndRecoversOnForegroundReturn() {
         val storage = MediaSessionStorage()
         val sessionId = checkNotNull(storage.read()).sessionId
         val bytes = fixturePhoto()
@@ -149,18 +154,26 @@ class DiscoveryMediaLeaseTest {
         val sessions = EntrySessions(api, storage)
         val cache = DiscoveryPortraitPhotos()
         val cacheKey = DiscoveryPhotoKey("member", "photo", null)
+        val viewerLifecycle =
+            compose.runOnUiThread {
+                object : LifecycleOwner {
+                    override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED }
+                }
+            }
         compose.setContent {
-            val state =
-                discoveryPhotoState(
-                    sessions,
-                    sessionId,
-                    "member",
-                    "photo",
-                    null,
-                    portraitPhotos = cache,
-                    renewWhileVisible = true,
-                )
-            Text(if (state.bitmap == null) "Photo hidden" else "Photo delivered")
+            CompositionLocalProvider(LocalLifecycleOwner provides viewerLifecycle) {
+                val state =
+                    discoveryPhotoState(
+                        sessions,
+                        sessionId,
+                        "member",
+                        "photo",
+                        null,
+                        portraitPhotos = cache,
+                        renewWhileVisible = true,
+                    )
+                Text(if (state.bitmap == null) "Photo hidden" else "Photo delivered")
+            }
         }
 
         awaitText("Photo delivered")
@@ -176,7 +189,14 @@ class DiscoveryMediaLeaseTest {
         compose.waitUntil(12_000) { reads.get() >= 4 }
         awaitText("Photo hidden")
         assertEquals(4, reads.get())
-        compose.runOnIdle { assertNull(cache[cacheKey]) }
+        compose.runOnIdle {
+            assertNull(cache[cacheKey])
+            viewerLifecycle.lifecycle.currentState = Lifecycle.State.STARTED
+            offline.set(false)
+            viewerLifecycle.lifecycle.currentState = Lifecycle.State.RESUMED
+        }
+        awaitText("Photo delivered")
+        assertEquals(5, reads.get())
     }
 
     @Test

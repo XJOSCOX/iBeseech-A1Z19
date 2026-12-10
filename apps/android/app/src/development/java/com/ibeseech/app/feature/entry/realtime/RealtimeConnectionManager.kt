@@ -58,6 +58,7 @@ internal class RealtimeConnectionManager(
     private val transport: RealtimeTransport,
     private val verify: suspend (RealtimeCredential) -> Boolean,
     initialFeatures: Map<RealtimeScope, RealtimeFeature> = emptyMap(),
+    private val onDiscoveryInvalidation: () -> Unit = {},
     private val now: () -> Instant = Instant::now,
     private val monotonic: () -> Long = { System.nanoTime() / 1_000_000 },
     jitter: (Long) -> Long = { Random.nextLong(it * 3 / 4, it * 5 / 4 + 1) },
@@ -368,6 +369,9 @@ internal class RealtimeConnectionManager(
                     if (address in retired) return null
                     val (key, lane) = active.entries.firstOrNull { it.value.address == address } ?: return Result(Exit.Resync)
                     if (!current(key, lane)) return null
+                    if (key == RealtimeScope.Sync && message is RealtimeMessage.Resync && message.revision == null) {
+                        onDiscoveryInvalidation()
+                    }
                     if (message is RealtimeMessage.Resync && message.revision != null) {
                         lane.ready = false
                         lane.boundaryPending = true
