@@ -32,7 +32,7 @@ internal object MemberNavigationStyle {
     val indicatorHeight = 2.dp
     val iconSize = 26.dp
     val placeholderIconSize = 32.dp
-    const val BAR_ALPHA = 0.88f
+    const val BAR_ALPHA = 0.94f
     const val ACTIVE_BACKGROUND_ALPHA = 0.12f
     val iconTravel = 18.dp
     val pressMotion = tween<Float>(durationMillis = 65)
