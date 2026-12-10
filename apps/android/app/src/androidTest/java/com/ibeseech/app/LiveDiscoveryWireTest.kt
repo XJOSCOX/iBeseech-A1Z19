@@ -71,13 +71,17 @@ class LiveDiscoveryWireTest {
     @Test
     fun visiblePortraitDeliveryStartsBeforeHiddenSwipePreview() = exerciseDiscovery(searchMode = false, prioritizePortrait = true)
 
+    @Test
+    fun retryInProgressReplacesThePreviousLoadError() = exerciseDiscovery(searchMode = false, recoverInitialPageLive = true)
+
     private fun exerciseDiscovery(
         searchMode: Boolean,
         failInitialPage: Boolean = false,
         prioritizePortrait: Boolean = false,
+        recoverInitialPageLive: Boolean = false,
     ) {
         val instrument = InstrumentationRegistry.getInstrumentation()
-        val eligible = AtomicBoolean(searchMode || failInitialPage || prioritizePortrait)
+        val eligible = AtomicBoolean(searchMode || failInitialPage || prioritizePortrait || recoverInitialPageLive)
         val firstPhotoStarted = AtomicBoolean()
         val hiddenPhotoStarted = AtomicBoolean()
         val releasePhoto = CompletableDeferred<Unit>()
@@ -88,6 +92,7 @@ class LiveDiscoveryWireTest {
         val firstPages = AtomicInteger()
         val failNextLivePage = AtomicBoolean()
         val detailReads = AtomicInteger()
+        val recoveringPage = CompletableDeferred<Unit>()
         val sid = UUID.randomUUID().toString()
         val accountId = UUID.randomUUID().toString()
         val expires = Instant.now().plusSeconds(300).toString()
@@ -150,10 +155,15 @@ class LiveDiscoveryWireTest {
                     query: DiscoveryQuery,
                 ): DiscoveryPage {
                     if (!query.live && query.detailId == null) {
-                        initialPageAttempts.incrementAndGet()
-                        if (initialPageFailure.compareAndSet(true, false)) throw AuthException(AuthFailure.Timeout)
+                        val attempt = initialPageAttempts.incrementAndGet()
+                        if (initialPageFailure.compareAndSet(true, false) || (recoverInitialPageLive && attempt <= 2)) {
+                            throw AuthException(AuthFailure.Timeout)
+                        }
                     }
-                    if (query.live) liveReads.incrementAndGet()
+                    if (query.live) {
+                        liveReads.incrementAndGet()
+                        if (recoverInitialPageLive) recoveringPage.await()
+                    }
                     if (query.live && query.detailId == null && failNextLivePage.compareAndSet(true, false)) {
                         throw AuthException(AuthFailure.Unavailable)
                     }
@@ -261,6 +271,22 @@ class LiveDiscoveryWireTest {
                             ),
                         ).isSuccess,
                 )
+            }
+            if (recoverInitialPageLive) {
+                val retry = "discovery-search-again"
+                compose.waitUntil(10_000) { compose.onAllNodesWithTag(retry).fetchSemanticsNodes().isNotEmpty() }
+                assertEquals(2, initialPageAttempts.get())
+                compose.waitUntil(10_000) { feed.hasRealtimeScope }
+                invalidate()
+                compose.waitUntil(10_000) { liveReads.get() == 1 }
+                try {
+                    compose.waitForIdle()
+                    assertTrue(compose.onAllNodesWithTag(retry).fetchSemanticsNodes().isEmpty())
+                } finally {
+                    recoveringPage.complete(Unit)
+                }
+                waitFor("Live fixture")
+                return
             }
             if (prioritizePortrait) {
                 compose.waitUntil(10_000) { firstPhotoStarted.get() }

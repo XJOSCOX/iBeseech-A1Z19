@@ -590,10 +590,12 @@ internal fun DiscoveryScreen(
             } catch (error: AuthException) {
                 if (!retryTransient || cursor != null || !error.reason.recoverableSessionCheck) throw error
                 if (location?.waitingForDatingLocation == true) return
+                markStartupTrace("IB Discovery initial read retry ${error.reason.name}")
                 loadPage()
             }
         } catch (error: AuthException) {
             if (error.reason == AuthFailure.Denied || error.reason == AuthFailure.SessionEnded) onSessionRejected()
+            if (cursor == null) markStartupTrace("IB Discovery initial read failure ${error.reason.name}")
             if (live) {
                 deferLiveRead(error)
                 return
@@ -991,9 +993,10 @@ internal fun DiscoveryScreen(
             }
         }
     }
+    val recoveringInitialFeed = page == null && feed.loading && failure?.recoverableSessionCheck == true
     val showInitialFeedLoading =
         !searchMode && detail == null && page == null &&
-            (waitingForLocation || (feed.loading && failure == null && capabilities?.locationReady != false))
+            (waitingForLocation || (feed.loading && (failure == null || recoveringInitialFeed) && capabilities?.locationReady != false))
     val timingModifier =
         if (trackDraw) {
             Modifier.drawWithContent {
@@ -1110,7 +1113,7 @@ internal fun DiscoveryScreen(
                 }
             }
         }
-        failure?.takeUnless { waitingForLocation }?.let { reason ->
+        failure?.takeUnless { waitingForLocation || recoveringInitialFeed }?.let { reason ->
             val rateLimited = reason == AuthFailure.RateLimited
             Text(
                 stringResource(if (rateLimited) R.string.auth_rate_limited else R.string.discovery_load_failed),

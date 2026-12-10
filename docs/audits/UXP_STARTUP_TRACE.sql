@@ -73,3 +73,15 @@ WHERE s.dur >= 0 AND s.name IN (
   'IB Discovery portrait decode', 'IB Discovery portrait first draw'
 )
 ORDER BY f.ts, s.ts;
+
+-- Failure markers may precede a successful recovery or occur without any first draw.
+SELECT
+  s.name,
+  ROUND((s.ts - l.ts) / 1e6, 1) AS from_launch_ms
+FROM ibeseech_audit_launch l
+JOIN thread th ON th.upid = l.upid AND th.is_main_thread
+JOIN thread_track tt ON tt.utid = th.utid
+JOIN slice s ON s.track_id = tt.id AND s.ts BETWEEN l.ts AND l.ts + 15000000000
+WHERE s.name GLOB 'IB Discovery initial read *'
+  OR s.name GLOB 'IB Discovery portrait failure *'
+ORDER BY l.ts, s.ts;

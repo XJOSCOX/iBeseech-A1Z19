@@ -316,6 +316,7 @@ private fun leasedDiscoveryPhotoState(
     var loading by remember { mutableStateOf(photo == null) }
     var attemptedDeadline by remember { mutableStateOf<Long?>(null) }
     var networkRecovery by remember { mutableIntStateOf(0) }
+    var attemptedFirstDeliveryRecovery by remember { mutableIntStateOf(0) }
     var needsNetworkRecovery by remember { mutableStateOf(false) }
     var recoveryPending by remember { mutableStateOf(false) }
 
@@ -324,12 +325,13 @@ private fun leasedDiscoveryPhotoState(
         try {
             val shared = portraitPhotos[photoKey]?.takeIf { it.deadline > (deadline ?: 0L) }
             val delivered = shared ?: fetchDiscoveryPhoto(sessions, sessionId, photoKey, portraitPhotos, revision)
+            needsNetworkRecovery = false
             if (delivered != null && revision == portraitPhotos.revision(photoKey)) {
                 photo = delivered
                 deadline = delivered.deadline
-                needsNetworkRecovery = false
             }
         } catch (failure: AuthException) {
+            markStartupTrace("IB Discovery portrait failure ${failure.reason.name}")
             needsNetworkRecovery = failure.reason.recoverableSessionCheck
         } finally {
             loading = false
@@ -342,8 +344,15 @@ private fun leasedDiscoveryPhotoState(
 
     val expiresAt = deadline
     LaunchedEffect(expiresAt, renewWhileVisible, lifecycle, networkRecovery) {
-        if (!renewWhileVisible || expiresAt == null) return@LaunchedEffect
+        if (!renewWhileVisible || (expiresAt == null && networkRecovery == 0)) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (expiresAt == null) {
+                if (networkRecovery != attemptedFirstDeliveryRecovery && needsNetworkRecovery && !loading) {
+                    attemptedFirstDeliveryRecovery = networkRecovery
+                    deliver()
+                }
+                return@repeatOnLifecycle
+            }
             // Start a new authorized delivery shortly before the current lease ends.
             // At expiry the renderer still hides the old bitmap if delivery has not finished.
             val remaining = (expiresAt - SystemClock.elapsedRealtime()).coerceAtLeast(0L)

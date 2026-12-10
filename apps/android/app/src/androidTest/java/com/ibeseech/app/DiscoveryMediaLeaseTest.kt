@@ -130,6 +130,65 @@ class DiscoveryMediaLeaseTest {
     }
 
     @Test
+    fun firstPhotoRecoversOnForegroundReturnWithoutAnExistingLease() {
+        val storage = MediaSessionStorage()
+        val sessionId = checkNotNull(storage.read()).sessionId
+        val bytes = fixturePhoto()
+        val reads = AtomicInteger()
+        val offline = AtomicBoolean(true)
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override suspend fun discoveryPhoto(
+                    access: String,
+                    memberId: String,
+                    mediaId: String,
+                    selectedSlot: Int?,
+                ): DiscoveryPhotoDownload {
+                    reads.incrementAndGet()
+                    if (offline.get()) throw AuthException(AuthFailure.Network)
+                    return DiscoveryPhotoDownload(bytes, 60)
+                }
+            }
+        val sessions = EntrySessions(api, storage)
+        val cache = DiscoveryPortraitPhotos()
+        val viewerLifecycle =
+            compose.runOnUiThread {
+                object : LifecycleOwner {
+                    override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED }
+                }
+            }
+        compose.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides viewerLifecycle) {
+                val state =
+                    discoveryPhotoState(
+                        sessions,
+                        sessionId,
+                        "member",
+                        "photo",
+                        null,
+                        portraitPhotos = cache,
+                        renewWhileVisible = true,
+                    )
+                if (state.bitmap != null) {
+                    Text("First photo delivered")
+                } else if (!state.loading) {
+                    Text("First photo unavailable")
+                }
+            }
+        }
+        awaitText("First photo unavailable")
+        assertEquals(2, reads.get())
+        compose.runOnIdle {
+            assertNull(cache[DiscoveryPhotoKey("member", "photo", null)])
+            viewerLifecycle.lifecycle.currentState = Lifecycle.State.STARTED
+            offline.set(false)
+            viewerLifecycle.lifecycle.currentState = Lifecycle.State.RESUMED
+        }
+        awaitText("First photo delivered")
+        assertEquals(3, reads.get())
+    }
+
+    @Test
     fun anOpenPhotoRenewsHidesOfflineAndRecoversOnForegroundReturn() {
         val storage = MediaSessionStorage()
         val sessionId = checkNotNull(storage.read()).sessionId
