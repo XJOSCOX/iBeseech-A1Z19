@@ -2,6 +2,8 @@
 
 D092 accepts the D374 investigation at `76973f5ac3c9bb9a9e6da85f2d9983483b373aa2`. The demonstrated lock, statement, transaction-start and storage failure pathways can map to the same public error. The six historical hosted 503s remain unattributed. Build 22 is a local diagnostic candidate pending independent source review. Hosted Development remains on Build 19 with real-time enabled. [D374 evidence](STARTUP_DEPENDENCY_INVESTIGATION.md)
 
+**Exact candidate for independent review** `53a1abffdc06bc1ad5fd9467eb174e9d1ae6b53c`.
+
 ## What the capture measures
 
 | Field or stage | Definition |

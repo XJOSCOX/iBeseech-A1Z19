@@ -2,6 +2,8 @@
 
 D092 accepts the D374 investigation evidence at `76973f5ac3c9bb9a9e6da85f2d9983483b373aa2`. The local failure mechanisms are accepted. The cause of the six historical hosted responses remains unconfirmed. This work produces the Backend Version 1 Build 22 candidate for independent review under D360. Hosted Build 19 remains in service. [D374 investigation](STARTUP_DEPENDENCY_INVESTIGATION.md) · [Controlled capture runbook](HOSTED_BUILD22_CAPTURE_RUNBOOK.md)
 
+**Exact Build 22 source** `53a1abffdc06bc1ad5fd9467eb174e9d1ae6b53c`.
+
 ## Source and authorization custody
 
 - FoundationAdapter scopes a sampled authenticated-operation handler to the existing server-generated request ID and finishes the sample on response close. It uses actual response completion to distinguish a completed error response from an interrupted connection. The gateway binds admitted work to its own async context before submitting to its existing queue. This isolates queued jobs during concurrent admissions and maintenance. Stage work finishing later cannot amend a completed or expired sample. [HTTP adapter](../../../apps/api/src/common/errors/foundation-adapter.ts) · [Gateway](../../../apps/api/src/realtime/gateway.ts)
@@ -46,6 +48,6 @@ A repeat with broader lock coverage captured media grant at 254.8 ms, media cont
 ## Regression results and gates
 
 - Disposable account-admission and runtime regression command with `-IncludeRestrictedPassword` passed 28 configuration, 32 database and 164 API tests with zero failures or skips. The API results include the actual adapter response, client disconnect, deadline, error redaction, session fencing and expiry cases.
-- The Development Android build, 20 targeted JVM transport tests and Android Lint passed. This validates compilation and client compatibility fixtures. Physical acceptance remains pending.
+- The final targeted API rerun passed 29 tests. The Development Android build, 20 targeted JVM transport tests, Android Lint and Kotlin formatting passed. This validates compilation and client compatibility fixtures. Physical acceptance remains pending.
 - Both published API origins returned ready and exact Build 19 `1dea7599da6db4db4595afba0e5608060401e765`. Checked the source migration tree against the prior accepted checkout with no changes. No hosted credential, policy, schema or release changes were executed.
 - Under D189 the ignored Local and Render profiles and both tracked examples carry disabled capture defaults. Values were verified by name and disabled state only. Hosted activation, capture and further corrective work await independent review and separate authorization.
