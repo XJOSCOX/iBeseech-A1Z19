@@ -217,15 +217,24 @@ test(
       contender.release(true);
       removed = true;
       const replacement = await pool.connect();
+      let queued;
+      let replacementPid;
       try {
-        assert.notEqual(await settings(replacement), secondPid);
+        replacementPid = await settings(replacement);
+        assert.notEqual(replacementPid, secondPid);
         assert.equal(
           (await replacement.query('SELECT 1 AS value')).rows[0].value,
           1,
         );
+        queued = pool.query('SELECT pg_backend_pid() AS pid');
+        void queued.catch(() => {});
+        assert.equal(pool.totalCount, 2);
+        assert.equal(pool.waitingCount, 1);
       } finally {
         replacement.release();
       }
+      assert.equal((await queued).rows[0].pid, replacementPid);
+      assert.equal(pool.waitingCount, 0);
     } finally {
       holder.release();
       if (contender && !removed) contender.release(true);

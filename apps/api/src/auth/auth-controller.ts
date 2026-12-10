@@ -432,7 +432,16 @@ export class AuthController {
           });
         const token = bearer(request);
         const sessions = this.sessions();
-        const { session, owner } = await sessions.startupAuthority(token);
+        const assertResponseOpen = () => {
+          if (reply.sent || reply.raw.destroyed)
+            throw new ApplicationError('SERVICE_UNAVAILABLE');
+        };
+        assertResponseOpen();
+        const { session, owner } = await sessions.startupAuthority(
+          token,
+          assertResponseOpen,
+        );
+        assertResponseOpen();
         const context = { version: 1, session };
         if (
           session.routing !== 'member_eligible' &&
@@ -461,6 +470,7 @@ export class AuthController {
             true,
           ),
         );
+        assertResponseOpen();
         const discovery = this.options.discovery;
         const capabilities =
           location && session.routing === 'member_eligible' && discovery
@@ -481,9 +491,9 @@ export class AuthController {
                 ),
               )
             : undefined;
-        if (reply.sent || reply.raw.destroyed)
-          throw new ApplicationError('SERVICE_UNAVAILABLE');
+        assertResponseOpen();
         const finalOwner = await sessions.onboardingOwner(token);
+        assertResponseOpen();
         if (
           finalOwner.id !== owner.id ||
           finalOwner.accountId !== owner.accountId ||

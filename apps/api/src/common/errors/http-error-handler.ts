@@ -21,7 +21,7 @@ export function sendHttpError(
   reply: FastifyReply,
   transport = false,
 ): void {
-  if (reply.sent) return;
+  if (reply.sent || reply.raw.destroyed) return;
   const body = normalizeError(error, request.id, transport);
   responseCodes.set(reply, body.code);
   reply.header(requestIdHeader, request.id);

@@ -237,8 +237,14 @@ export class MemberSessionService {
     return (await this.sessionStatus(token, false, false, operation)).session;
   }
 
-  async startupAuthority(token: string) {
-    return this.sessionStatus(token, false, false, 'restore');
+  async startupAuthority(token: string, assertResponseOpen: () => void) {
+    return this.sessionStatus(
+      token,
+      false,
+      false,
+      'restore',
+      assertResponseOpen,
+    );
   }
 
   async onboardingOwner(token: string) {
@@ -259,13 +265,16 @@ export class MemberSessionService {
     meaningfulActivity: boolean,
     memberOnly: boolean,
     operation?: 'restore' | 'status',
+    assertResponseOpen?: () => void,
   ) {
     const record = await this.store.transaction((tx) =>
       this.authenticated(tx, token, 'access'),
     );
+    assertResponseOpen?.();
     if (!record) denied();
     if (operation) this.limitAccount?.(operation, record.accountId);
     const route = await this.authority.routingAccount(record.principal);
+    assertResponseOpen?.();
     if (
       route?.accountId !== record.accountId ||
       (memberOnly &&
