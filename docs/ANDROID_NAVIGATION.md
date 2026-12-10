@@ -14,13 +14,17 @@ D135 authorizes a Development-only preview of the D046 order. The existing singl
 
 ## Authenticated member navigation
 
-D362 approves the floating, icon-only bottom bar for the existing Development member shell. The visible order remains Discover, Events, Likes, Chat and Profile. Each tab keeps its localized accessibility name and selected state. Search highlights Discover. The floating app bar uses a 94% opaque themed surface over the screen content, above the system navigation inset. Content scrolls beneath it and has enough trailing space to bring the last item above the bar. Entry routing and tab availability continue to follow the existing authorization and location gates.
+D362 approves the floating, icon-only bottom bar for the existing Development member shell. The visible order remains Discover, Events, Likes, Chat and Profile. Each tab keeps its localized accessibility name and selected state. Search highlights Discover. The floating app bar uses a nearly solid themed surface at 98% opacity over the screen content, above the system navigation inset. Content scrolls beneath it and has enough trailing space to bring the last item above the bar. Entry routing and tab availability continue to follow the existing authorization and location gates.
+
+The authenticated tab shell extends content behind Android's navigation controls. Three-button mode draws a subtle theme gradient behind Back, Home and Recents for contrast while retaining the visible content beneath. Gesture navigation retains its transparent system background. The floating app bar stays within the system insets. Screens outside the tab shell retain their existing inset and system contrast behavior.
 
 Local validation used `gradlew.bat :app:assembleDevelopmentDebug :app:assembleDevelopmentDebugAndroidTest :app:testDevelopmentDebugUnitTest :app:lintDevelopmentDebug :app:verifyDevelopmentDebugPermissions ktlintCheck --console=plain`. All tasks succeeded. JVM results were 181 passed and one existing skip. The four `NavigationStateTest` instrumentation cases passed on the existing Pixel 10 Pro API 36 emulator. The member bar test verified the destinations, localized accessibility names in English, icon-only presentation, light and dark colors, and press feedback.
 
 The native location permission case initially failed on the reused emulator. After resetting the test app location grants and request flags, the case passed and confirmed that the bar stays hidden at the location gate until permission is granted. Physical-device and TalkBack review remain open.
 
 The follow-up translucent overlay passed the same Gradle checks and five navigation instrumentation cases on the Pixel 10 Pro API 36 emulator. The new case verified that changing content behind the tray changes its visible pixels and that the final item can scroll above the overlay. The 94% opacity adjustment passed the same five cases and Gradle checks.
+
+The final adjustment passed the same Gradle checks and six navigation instrumentation cases in each mode on the Pixel 10 Pro API 36 emulator. The test harness explicitly selected and checked the three-button and gesture overlays. The new lifecycle case verified that leaving the member shell releases its edge-to-edge request. Physical OEM appearance and TalkBack remain for device review.
 
 ## Back and restoration
 

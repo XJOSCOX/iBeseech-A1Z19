@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -32,10 +34,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
@@ -45,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import com.ibeseech.app.LocalMemberSystemNavigation
 import com.ibeseech.app.R
 import com.ibeseech.app.core.designsystem.tokens.DesignTokens
 
@@ -96,8 +101,29 @@ internal fun MemberNavigationLayout(
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val setMemberEdgeToEdge = LocalMemberSystemNavigation.current
+    DisposableEffect(setMemberEdgeToEdge) {
+        setMemberEdgeToEdge(true)
+        onDispose { setMemberEdgeToEdge(false) }
+    }
+    val systemNavigationScrim =
+        remember(colors.surface) {
+            Brush.verticalGradient(
+                listOf(
+                    colors.surface.copy(alpha = MemberNavigationStyle.SYSTEM_NAV_ALPHA_TOP),
+                    colors.surface.copy(alpha = MemberNavigationStyle.SYSTEM_NAV_ALPHA_BOTTOM),
+                ),
+            )
+        }
     Box(Modifier.fillMaxSize().background(colors.surface)) {
         content()
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .windowInsetsBottomHeight(WindowInsets.tappableElement)
+                .background(systemNavigationScrim),
+        )
         Box(
             modifier =
                 Modifier

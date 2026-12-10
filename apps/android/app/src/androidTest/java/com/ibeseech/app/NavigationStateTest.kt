@@ -167,6 +167,26 @@ class NavigationStateTest {
     }
 
     @Test
+    fun memberShellReleasesEdgeToEdgeNavigationWhenItCloses() {
+        val showMemberShell = mutableStateOf(true)
+        val systemNavigation = mutableListOf<Boolean>()
+        compose.setContent {
+            CompositionLocalProvider(LocalMemberSystemNavigation provides { systemNavigation.add(it) }) {
+                if (showMemberShell.value) {
+                    IbeseechTheme(dark = false) {
+                        MemberNavigationLayout(MemberPage.Discover, onSelect = {}) {}
+                    }
+                }
+            }
+        }
+        compose.runOnIdle {
+            assertEquals(listOf(true), systemNavigation)
+            showMemberShell.value = false
+        }
+        compose.runOnIdle { assertEquals(listOf(true, false), systemNavigation) }
+    }
+
+    @Test
     fun savedStateRestoresSelectedTab() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent { IbeseechTheme(dark = false) { PreviewNavigation(Modifier, AppConfiguration.current) } }

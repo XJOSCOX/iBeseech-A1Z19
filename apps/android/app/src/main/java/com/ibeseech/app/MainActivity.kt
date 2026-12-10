@@ -9,7 +9,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,13 +40,6 @@ class MainActivity : ComponentActivity() {
             val selection = display ?: return@setContent
             val dark = selection.appearance.isDark(isSystemInDarkTheme())
             var saveFailed by remember { mutableStateOf(false) }
-            SideEffect {
-                val detectDark: (Resources) -> Boolean = { dark }
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT, detectDark),
-                    navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT, detectDark),
-                )
-            }
 
             fun save(write: suspend () -> Unit) {
                 lifecycleScope.launch {
@@ -71,7 +63,14 @@ class MainActivity : ComponentActivity() {
                     },
             ) {
                 FoundationLocale(selection.language) {
-                    IbeseechApp(dark = dark, saveFailed = saveFailed)
+                    IbeseechApp(dark = dark, saveFailed = saveFailed) { memberEdgeToEdge ->
+                        val detectDark: (Resources) -> Boolean = { dark }
+                        enableEdgeToEdge(
+                            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT, detectDark),
+                            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT, detectDark),
+                        )
+                        window.isNavigationBarContrastEnforced = !memberEdgeToEdge
+                    }
                 }
             }
         }
