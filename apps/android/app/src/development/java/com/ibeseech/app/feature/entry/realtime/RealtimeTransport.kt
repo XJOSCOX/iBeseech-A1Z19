@@ -1,5 +1,6 @@
 package com.ibeseech.app.feature.entry.realtime
 
+import com.ibeseech.app.BuildConfig
 import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.network.client.HealthHttpClient
 import com.ibeseech.app.core.network.diagnostics.retryAfterSeconds
@@ -71,6 +72,7 @@ internal class OkHttpRealtimeTransport private constructor(
                 .url(endpoint)
                 .header("Authorization", "Bearer " + credential.access)
                 .header("Sec-WebSocket-Protocol", REALTIME_PROTOCOL)
+                .header("X-iBeseech-Android-Build", BuildConfig.VERSION_NAME)
                 .build()
         val socket =
             client.newWebSocket(

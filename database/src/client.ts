@@ -1,5 +1,9 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import type { EnvironmentInput } from '@ibeseech/configuration/server';
+import {
+  readPerformanceCapture,
+  type EnvironmentInput,
+} from '@ibeseech/configuration/server';
+import { PerformancePrismaPg } from './performance-capture.js';
 import { PrismaClient } from '../generated/client/client.js';
 import {
   applicationSchema,
@@ -27,7 +31,10 @@ export async function openDatabaseClient(
   if (input.APP_ENV !== 'local') {
     assertHostedRole(url, 'runtime');
   }
-  const adapter = new PrismaPg(poolOptions(url, deadlines), {
+  const Adapter = readPerformanceCapture(input)
+    ? PerformancePrismaPg
+    : PrismaPg;
+  const adapter = new Adapter(poolOptions(url, deadlines), {
     schema: applicationSchema,
   });
   let client: PrismaClient | undefined;

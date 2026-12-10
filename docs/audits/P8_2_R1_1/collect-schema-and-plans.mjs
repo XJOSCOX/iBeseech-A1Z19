@@ -37,7 +37,9 @@ const retention = [
 const rtShared = ['--rt-shared-upgrade', '--rt-shared-clean'].includes(
   process.argv[3],
 );
-const dependencyInvestigation = process.argv[3] === '--startup-dependencies';
+const captureCandidate = process.argv[3] === '--performance-capture';
+const dependencyInvestigation =
+  process.argv[3] === '--startup-dependencies' || captureCandidate;
 const startupWindows = process.argv[3] === '--startup-windows';
 const rtBuild19Live =
   process.argv[3] === '--rt-build19-live-clean' ||
@@ -525,7 +527,10 @@ try {
     JSON.stringify(policyInventory, null, 2) + '\n',
   );
   if (!cleanCandidate) {
-    if (!rtUpgrade) owner(seeds);
+    if (!rtUpgrade)
+      owner(
+        captureCandidate ? seeds.replaceAll("'local'", "'development'") : seeds,
+      );
     const auth = `(SELECT s.account_id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
     (SELECT s.id FROM ibeseech.account_sessions s WHERE s.provider_session_id='audit-1'),
     'v1.'||lpad('1',64,'0'),'local'`;
@@ -571,6 +576,7 @@ try {
         addMembers,
         port,
         fixturePassword,
+        captureCandidate,
       });
     } else if (startupWindows) {
       const { measureStartupWindows } =

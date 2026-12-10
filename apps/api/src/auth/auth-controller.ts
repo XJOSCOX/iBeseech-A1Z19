@@ -1,3 +1,4 @@
+import { measurePerformance, startPerformanceStage } from '@ibeseech/database';
 import {
   Body,
   Controller,
@@ -395,7 +396,9 @@ export class AuthController {
         throw new ApplicationError('AUTHENTICATION_REQUIRED');
       this.options.limits?.consume('password', 'identity', email.toLowerCase());
       await this.options.credentialAttempts?.consume('password', email);
-      return this.sessions().signIn(email, password);
+      return measurePerformance('authentication', () =>
+        this.sessions().signIn(email, password),
+      );
     });
   }
 
@@ -461,11 +464,13 @@ export class AuthController {
                 'identity',
                 owner.accountId,
               );
-              return onboarding.location(owner, {
-                action: 'state',
-                operationId: null,
-                payload: '{}',
-              });
+              return measurePerformance('location_state', () =>
+                onboarding.location(owner, {
+                  action: 'state',
+                  operationId: null,
+                  payload: '{}',
+                }),
+              );
             },
             true,
           ),
@@ -485,14 +490,18 @@ export class AuthController {
                       'identity',
                       owner.accountId,
                     );
-                    return discovery.capabilities(owner);
+                    return measurePerformance('discovery_capabilities', () =>
+                      discovery.capabilities(owner),
+                    );
                   },
                   true,
                 ),
               )
             : undefined;
         assertResponseOpen();
-        const finalOwner = await sessions.onboardingOwner(token);
+        const finalOwner = await measurePerformance('session_fence', () =>
+          sessions.onboardingOwner(token),
+        );
         assertResponseOpen();
         if (
           finalOwner.id !== owner.id ||
@@ -754,6 +763,18 @@ export class AuthController {
     });
     // Fastify owns response errors. The route also owns the source until its
     // stream teardown completes, even if the client socket has already closed.
+    const firstByte = startPerformanceStage('storage_first_byte');
+    const transfer = startPerformanceStage('storage_transfer');
+    const observeFirstByte = () =>
+      body.stream.prependOnceListener('data', firstByteReceived);
+    const firstByteReceived = () => firstByte?.();
+    const ended = () => transfer?.();
+    const failed = (error: unknown) => transfer?.(error);
+    if (firstByte) body.stream.once('resume', observeFirstByte);
+    if (transfer) {
+      body.stream.prependOnceListener('end', ended);
+      body.stream.prependOnceListener('error', failed);
+    }
     const settled = finished(body.stream, { cleanup: true }).catch(
       () => undefined,
     );
@@ -776,6 +797,14 @@ export class AuthController {
       throw error;
     } finally {
       await settled;
+      if (firstByte) {
+        body.stream.off('resume', observeFirstByte);
+        body.stream.off('data', firstByteReceived);
+      }
+      if (transfer) {
+        body.stream.off('end', ended);
+        body.stream.off('error', failed);
+      }
       signal.removeEventListener('abort', destroyStream);
     }
     return reply;

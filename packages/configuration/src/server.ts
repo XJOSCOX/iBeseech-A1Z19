@@ -50,6 +50,10 @@ import { readHttpResources } from './http-resources.js';
 import { readIngressDiagnostics } from './ingress-diagnostics.js';
 export { ingressDiagnosticsVariables } from './ingress-diagnostics.js';
 export {
+  performanceCaptureVariables,
+  readPerformanceCapture,
+} from './performance-capture.js';
+export {
   httpResourceDefaults,
   httpResourceVariables,
   type HttpResourceLimits,

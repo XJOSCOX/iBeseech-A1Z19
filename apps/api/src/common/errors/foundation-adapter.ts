@@ -5,6 +5,7 @@ import {
 } from '@ibeseech/configuration/server';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { BackendPerformanceCapture } from '../logging/performance-capture.js';
 import type { BackendLogger } from '../logging/backend-logger.js';
 import { healthPaths } from '../../health/health-paths.js';
 import { createRequestBudget } from '../request-budget.js';
@@ -22,6 +23,7 @@ export class FoundationAdapter extends FastifyAdapter {
     noIndex = false,
     limits: HttpResourceLimits = httpResourceDefaults,
     auth?: AuthenticationDeadlines,
+    private readonly capture?: BackendPerformanceCapture,
   ) {
     const complete = logger && requestCompletion(logger);
     const connectionTimeoutMs = Math.max(
@@ -73,7 +75,18 @@ export class FoundationAdapter extends FastifyAdapter {
         route.handlerTimeout = budget;
       const handler = route.handler;
       route.handler = function (request, reply) {
-        const active = handler.call(this, request, reply);
+        const active = capture
+          ? capture.response(
+              request.routeOptions.url ?? '',
+              request.id,
+              request.raw.headersDistinct['x-ibeseech-android-build']
+                ?.length === 1
+                ? request.headers['x-ibeseech-android-build']
+                : undefined,
+              reply.raw,
+              () => handler.call(this, request, reply),
+            )
+          : handler.call(this, request, reply);
         if (!(active instanceof Promise)) return active;
         handlers.add(active);
         return active.finally(() => {
@@ -134,11 +147,15 @@ export class FoundationAdapter extends FastifyAdapter {
   }
 
   override async close(): Promise<undefined> {
-    await super.close();
-    // A disconnected client may have ended the HTTP lifecycle while its
-    // authenticated handler was still finishing a bounded database action.
-    await Promise.allSettled(this.handlers);
-    return undefined;
+    try {
+      await super.close();
+      // A disconnected client may have ended the HTTP lifecycle while its
+      // authenticated handler was still finishing a bounded database action.
+      await Promise.allSettled(this.handlers);
+      return undefined;
+    } finally {
+      this.capture?.close();
+    }
   }
 
   beginShutdown(): void {

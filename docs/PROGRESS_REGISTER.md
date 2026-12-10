@@ -661,3 +661,5 @@ D370 records D092 acceptance of the Build 20 diagnosis and rollback evidence. Bu
 D371 records D092 acceptance of Build 21 readiness, the authorized exact deployment and recovery to Build 19 after the designated member's first-profile gate failed. The measured Build 19 recovery and the open Build 21 acceptance checks are distinguished in the [execution evidence](audits/RT_4/HOSTED_BUILD21_DEPLOYMENT.md).
 
 D374 records D092 acceptance of the Build 21 rollback. Disposable PostgreSQL reproduced matching public responses from lock and statement timeouts and separately demonstrated pool transaction-start failure. Private correlation established the largest measured Build 19 server durations. Exact hosted attribution and RT.4 acceptance remain open. [Investigation and measurements](audits/RT_4/STARTUP_DEPENDENCY_INVESTIGATION.md)
+
+D375 accepts the D374 investigation and adds a bounded, disabled-by-default Build 22 diagnostic candidate. The historical hosted cause remains unconfirmed. Both hosted origins remain on exact Build 19. RT.4 remains In Progress. [Evidence and candidate](audits/RT_4/PERFORMANCE_CAPTURE_EVIDENCE.md)

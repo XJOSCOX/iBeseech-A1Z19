@@ -7,7 +7,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Transform } from 'node:stream';
 import { finished, pipeline } from 'node:stream/promises';
-import type { DatabaseConnection } from '@ibeseech/database';
+import {
+  measurePerformance,
+  type DatabaseConnection,
+} from '@ibeseech/database';
 import { onboardingError } from '../auth/onboarding-drafts.js';
 import { isRecord, uuidPattern } from '../auth/provider-contract.js';
 import { ApplicationError } from '../common/errors/application-error.js';
@@ -192,19 +195,22 @@ export class ProfileMedia {
     mediaId: string,
     selectedSlot: number | null,
   ) {
-    const [row] = await this.database().$queryRaw<
-      {
-        result: {
-          outcome: string;
-          id?: string;
-          leaseId?: string;
-          expiresInSeconds?: number;
-        };
-      }[]
-    >`
+    const [row] = await measurePerformance(
+      'media_authorize',
+      () => this.database().$queryRaw<
+        {
+          result: {
+            outcome: string;
+            id?: string;
+            leaseId?: string;
+            expiresInSeconds?: number;
+          };
+        }[]
+      >`
       SELECT ibeseech.discovery_media_issue(${owner.accountId}::uuid,${owner.id}::uuid,
         ${owner.accessDigest}::text,${owner.environment}::text,${memberId}::uuid,
-        ${mediaId}::uuid,${selectedSlot}::integer) AS result`;
+        ${mediaId}::uuid,${selectedSlot}::integer) AS result`,
+    );
     const grant = row?.result;
     if (
       grant?.outcome !== 'ok' ||
@@ -232,20 +238,23 @@ export class ProfileMedia {
       !/^bytes=(?:[0-9]{1,12}-[0-9]{0,12}|-[0-9]{1,12})$/.test(range)
     )
       throw new ApplicationError('INVALID_REQUEST');
-    const [row] = await this.database().$queryRaw<
-      {
-        result: {
-          outcome: string;
-          id?: string;
-          accountId?: string;
-          kind?: MediaKind;
-          attemptId?: string;
-          memberStorage?: boolean;
-        };
-      }[]
-    >`
+    const [row] = await measurePerformance(
+      'media_redeem',
+      () => this.database().$queryRaw<
+        {
+          result: {
+            outcome: string;
+            id?: string;
+            accountId?: string;
+            kind?: MediaKind;
+            attemptId?: string;
+            memberStorage?: boolean;
+          };
+        }[]
+      >`
       SELECT ibeseech.discovery_media_redeem(${owner.accountId}::uuid,${owner.id}::uuid,
-        ${owner.accessDigest}::text,${owner.environment}::text,${leaseId}::uuid) AS result`;
+        ${owner.accessDigest}::text,${owner.environment}::text,${leaseId}::uuid) AS result`,
+    );
     const asset = row?.result;
     if (
       asset?.outcome !== 'ok' ||
@@ -257,14 +266,13 @@ export class ProfileMedia {
     )
       throw new ApplicationError('RESOURCE_NOT_FOUND');
     signal.throwIfAborted();
-    const body = await this.storage.readDerivative(
-      mediaPath(
-        asset.accountId,
-        { id: asset.id, kind: asset.kind, member_storage: asset.memberStorage },
-        asset.attemptId,
-      ),
-      range,
-      signal,
+    const path = mediaPath(
+      asset.accountId,
+      { id: asset.id, kind: asset.kind, member_storage: asset.memberStorage },
+      asset.attemptId,
+    );
+    const body = await measurePerformance('storage_headers', () =>
+      this.storage.readDerivative(path, range, signal),
     );
     if (!body) throw new ApplicationError('RESOURCE_NOT_FOUND');
     return { ...body, mime: derivativeMime(asset.kind) };

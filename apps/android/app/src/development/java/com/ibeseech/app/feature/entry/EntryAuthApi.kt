@@ -1,5 +1,6 @@
 package com.ibeseech.app.feature.entry
 
+import com.ibeseech.app.BuildConfig
 import com.ibeseech.app.core.config.AppConfiguration
 import com.ibeseech.app.core.network.client.HealthHttpClient
 import com.ibeseech.app.core.network.client.UnexpectedPayload
@@ -591,7 +592,10 @@ internal class HttpEntryAuthApi(
                             .url(url)
                             .header("Cache-Control", "no-store")
                             .apply {
-                                grant.downloadAuthorization?.headers()?.forEach { (key, value) -> header(key, value) }
+                                grant.downloadAuthorization?.let { authorization ->
+                                    header("X-iBeseech-Android-Build", BuildConfig.VERSION_NAME)
+                                    authorization.headers().forEach { (key, value) -> header(key, value) }
+                                }
                             }.build(),
                     ).consumeCancellable { response ->
                         if (grant.downloadAuthorization != null) traceHostedResponse("portrait", response)
@@ -773,6 +777,7 @@ internal class HttpEntryAuthApi(
             .tag(RequestProgress::class.java, progress)
             .header("Accept", "application/json")
             .header("X-iBeseech-Profile-Catalog", "2")
+            .header("X-iBeseech-Android-Build", BuildConfig.VERSION_NAME)
             .header("X-iBeseech-Activity-Privacy", "1")
             .header("X-iBeseech-Location-Management", "2")
             .header("Cache-Control", "no-store")

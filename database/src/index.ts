@@ -5,6 +5,14 @@ export {
 } from './development-runtime.js';
 export { classifyDatabaseFailure } from './request-errors.js';
 export {
+  PerformancePrismaPg,
+  diagnosticFailure,
+  measurePerformance,
+  performanceCapture,
+  startPerformanceStage,
+  type PerformanceStage,
+} from './performance-capture.js';
+export {
   StaffAuthorizationStore,
   type PlatformRole,
   type StaffAuthorizationContext,

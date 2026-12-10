@@ -1,5 +1,6 @@
 import {
   parseServerConfiguration,
+  readPerformanceCapture,
   type EnvironmentInput,
 } from '@ibeseech/configuration/server';
 import { NestFactory } from '@nestjs/core';
@@ -16,6 +17,8 @@ import {
   type DeviceLocationRetention,
 } from './auth/onboarding-drafts.js';
 import { AppModule } from './app.module.js';
+import { BackendPerformanceCapture } from './common/logging/performance-capture.js';
+import { versionPayload } from './version.js';
 import { FoundationAdapter } from './common/errors/foundation-adapter.js';
 import { HttpErrorFilter } from './common/errors/http-error-handler.js';
 import type { BackendLogger } from './common/logging/backend-logger.js';
@@ -63,6 +66,18 @@ export async function createApiApplication(
 ): Promise<NestFastifyApplication> {
   logger?.lifecycle('http.initialization.started');
   const parsed = runtimeInput && parseServerConfiguration(runtimeInput);
+  const captureOptions =
+    configuration.environment === 'development' &&
+    runtimeInput &&
+    readPerformanceCapture(runtimeInput);
+  const capture =
+    captureOptions &&
+    logger &&
+    new BackendPerformanceCapture(
+      captureOptions,
+      versionPayload(configuration, runtimeInput ?? {}),
+      logger,
+    );
   const adapter = new FoundationAdapter(
     logger,
     configuration.listenerHost === '0.0.0.0',
@@ -70,6 +85,7 @@ export async function createApiApplication(
     parsed?.status === 'ready' && parsed.authentication.passwordSigninAvailable
       ? parsed.authDeadlines
       : undefined,
+    capture || undefined,
   );
   let app: NestFastifyApplication | undefined;
   let failure: Error;
@@ -104,6 +120,7 @@ export async function createApiApplication(
             configuration.listenerHost === '0.0.0.0',
             undefined,
             logger,
+            capture || undefined,
           ),
         );
       }

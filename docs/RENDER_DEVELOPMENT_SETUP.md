@@ -86,6 +86,8 @@ The profile was checked locally using documented dotenv syntax and the centraliz
 
 The new diagnostic profile fields stay disabled or blank by default. Transfer the dedicated operator key only for an approved diagnostic window and remove it from Render afterward. Both ingress values stay blank until the live matrix passes. [Operational diagnostic configuration](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md#diagnostic-contract)
 
+The separate D375 request-stage capture uses `PERFORMANCE_CAPTURE_ENABLED=false`, blank `PERFORMANCE_CAPTURE_EXPIRES_AT` and blank `PERFORMANCE_CAPTURE_ANDROID_BUILD` outside a separately authorized capture window. It is Development-only and automatically expires. Keep these defaults in the private profiles and Render until the corresponding deployment and capture gates are met. [Build 22 capture runbook](audits/RT_4/HOSTED_BUILD22_CAPTURE_RUNBOOK.md)
+
 ## D293 Development capacity activation
 
 D293 authorizes twenty total members through `LIMIT_USER=20` on the existing Build 12 artifact. The private Render profile is synchronized. The owner applies the single variable through the service Environment page using **Save and deploy** to reuse the existing build. Keep Auto-Deploy off and the approval SHA fixed. The Founder view reads the effective maximum from the hosted API. Revision 0 and operational maximum 10,000 require no update. [Exact steps and post-activation checks](Tasks/Completed/P8.2-T001.md#d293-approved-registration-and-capacity-activation)

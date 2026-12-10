@@ -78,4 +78,4 @@ Use git archives of the two pinned revisions to extract `apps/api` and `tsconfig
 
 The validation rerun used a valid synthetic JPEG. Each build again completed nine of nine concurrent startup-to-portrait flows, and the Build 21 fixture recovered after the controlled failures. A simulated storage connection reset returned the same public 503 in 28.3 ms after successful session and media redemption SQL. This verifies the diagnostic boundary for a storage failure and supplies no evidence of a hosted storage reset. The targeted startup, authentication deadline and resource-protection API suites passed all 27 tests.
 
-D374 remains open for independent investigation review. No release candidate, deployment, migration, deadline increase, hosted policy change or new infrastructure was prepared. RT.4 remains In Progress.
+D092 accepted D374 at `76973f5ac3c9bb9a9e6da85f2d9983483b373aa2` under D375. The underlying hosted cause remains unconfirmed. [D375 capture evidence](PERFORMANCE_CAPTURE_EVIDENCE.md) No release candidate, deployment, migration, deadline increase, hosted policy change or new infrastructure was prepared. RT.4 remains In Progress.

@@ -39,7 +39,9 @@ function postgresFailure(code: unknown): DatabaseFailure {
   return 'unexpected';
 }
 
-function rawQueryCode(meta: Record<string, unknown> | undefined): unknown {
+export function rawQueryCode(
+  meta: Record<string, unknown> | undefined,
+): unknown {
   if (meta?.code !== undefined) return meta.code;
   const adapter = meta?.driverAdapterError;
   if (typeof adapter !== 'object' || adapter === null || !('cause' in adapter))

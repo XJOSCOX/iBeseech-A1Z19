@@ -45,3 +45,7 @@ D370 accepts the Build 20 failure and recovery evidence and prepares exact Build
 D371 records the authorized Build 21 deployment and exact Build 19 recovery. The first Discover profile failed to load during the owner trial. RT.4 and the authenticated Build 21 acceptance gates remain open for independent review. [Deployment and recovery](../../audits/RT_4/HOSTED_BUILD21_DEPLOYMENT.md)
 
 D374 accepts Build 21 recovery evidence and keeps release preparation paused. The [startup dependency investigation](../../audits/RT_4/STARTUP_DEPENDENCY_INVESTIGATION.md) records the controlled failure signatures, limits of hosted attribution and prioritized corrective recommendations for independent review.
+
+### D375 Development-only backend capture
+
+D092 accepts D374 at `76973f5ac3c9bb9a9e6da85f2d9983483b373aa2` and the owner authorizes a reviewed diagnostic candidate under D360. Controlled failure mechanisms remain separate from unattributed hosted incidents. Local Build 22 preserves the context-first and legacy paths. Hosted Build 19 and all 63 migration artifacts are unchanged. Integrated RT.4 acceptance requirements remain open. Build 22 deployment and diagnostic activation are separately gated. [Implementation and findings](../../audits/RT_4/PERFORMANCE_CAPTURE_EVIDENCE.md) · [Capture runbook](../../audits/RT_4/HOSTED_BUILD22_CAPTURE_RUNBOOK.md)

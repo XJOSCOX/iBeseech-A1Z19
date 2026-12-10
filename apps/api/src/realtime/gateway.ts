@@ -1,8 +1,12 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { STATUS_CODES, type IncomingMessage, type Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import type { AuthenticationOptions } from '../auth/auth-controller.js';
+import { startPerformanceStage } from '@ibeseech/database';
+import type { BackendPerformanceCapture } from '../common/logging/performance-capture.js';
+import { createRequestId } from '../common/request-correlation.js';
 import type { BackendLogger } from '../common/logging/backend-logger.js';
 import { drainMaintenance } from '../common/maintenance-drain.js';
 import { isRenderAuthHost } from '../auth/auth-request-limits.js';
@@ -206,6 +210,7 @@ export class RealtimeGateway {
     private readonly hosted: boolean,
     private readonly wake: WakeSignals = new PollWake(),
     private readonly logger?: BackendLogger,
+    private readonly capture?: BackendPerformanceCapture,
   ) {
     this.distribution = new DatabaseDistribution(store);
     server.on('upgrade', this.upgrade);
@@ -337,17 +342,21 @@ export class RealtimeGateway {
     this.upgrades.add(socket);
     socket.pause();
     const expires = performance.now() + handshakeDeadlineMs;
-    const timeout = setTimeout(
-      () => this.reject(socket, 503, 1),
-      handshakeDeadlineMs,
-    );
+    let finish:
+      | ((outcome: 'complete' | 'interrupted', status?: number) => void)
+      | undefined;
+    let status: number | undefined;
+    const timeout = setTimeout(() => {
+      finish?.('interrupted', 503);
+      this.reject(socket, 503, 1);
+    }, handshakeDeadlineMs);
     const live = () =>
       !this.shuttingDown &&
       !socket.destroyed &&
       !socket.writableEnded &&
       performance.now() < expires;
     const auth = this.auth.sessions;
-    const task = this.work.submit('admission', async () => {
+    const admit = async () => {
       if (!live()) return;
       let owner: Awaited<ReturnType<typeof auth.onboardingOwner>>;
       try {
@@ -358,7 +367,9 @@ export class RealtimeGateway {
           error !== null &&
           'code' in error &&
           error.code === 'AUTHENTICATION_REQUIRED';
-        this.reject(socket, denied ? 401 : 503, denied ? undefined : 1);
+        startPerformanceStage('dependency')?.(error);
+        status = denied ? 401 : 503;
+        this.reject(socket, status, denied ? undefined : 1);
         return;
       }
       if (!live()) return;
@@ -378,7 +389,8 @@ export class RealtimeGateway {
       const admission = await this.store.connect(actor, ingress.shared);
       const { until, lease } = admission ?? {};
       if (!until || !lease) {
-        this.reject(socket, admission?.retry ? 429 : 401, admission?.retry);
+        status = admission?.retry ? 429 : 401;
+        this.reject(socket, status, admission?.retry);
         return;
       }
       if (!live() || Date.now() >= Math.min(until, lease)) {
@@ -390,16 +402,35 @@ export class RealtimeGateway {
       try {
         this.wss.handleUpgrade(req, socket, head, (ws) => {
           attached = true;
+          status = 101;
           this.attach(ws, actor, until, lease);
         });
       } finally {
         if (!attached) await this.store.disconnect(actor);
       }
-    });
-    void task
-      .catch(() => this.reject(socket, 503, 1))
+    };
+    const job = this.capture
+      ? this.capture.run(
+          'websocket-admission',
+          createRequestId(),
+          req.headersDistinct['x-ibeseech-android-build']?.length === 1
+            ? req.headers['x-ibeseech-android-build']
+            : undefined,
+          (complete) => {
+            finish = complete;
+          },
+          () => AsyncLocalStorage.bind(admit),
+        )
+      : admit;
+    void this.work
+      .submit('admission', job)
+      .catch(() => {
+        status = 503;
+        this.reject(socket, 503, 1);
+      })
       .finally(() => {
         clearTimeout(timeout);
+        finish?.(status === undefined ? 'interrupted' : 'complete', status);
         this.upgrades.delete(socket);
         if (!socket.destroyed && !socket.writableEnded) socket.resume();
       });

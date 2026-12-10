@@ -173,12 +173,23 @@ export class BackendLogger {
     });
   }
 
+  performance(
+    event: 'performance.request' | 'performance.capture.finished',
+    attributes: Record<string, unknown>,
+  ): void {
+    this.write('info', event, 'performance', attributes);
+  }
+
   private write(
     level: LogSeverity,
     event:
-      LifecycleEvent | 'http.request.completed' | 'auth.registration.failed',
+      | LifecycleEvent
+      | 'http.request.completed'
+      | 'auth.registration.failed'
+      | 'performance.request'
+      | 'performance.capture.finished',
     module: string,
-    attributes: Record<string, string | number | boolean>,
+    attributes: Record<string, unknown>,
   ): void {
     if (severity[level] < severity[this.configuration?.logLevel ?? 'info'])
       return;

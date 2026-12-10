@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { measurePerformance, startPerformanceStage } from '@ibeseech/database';
 import { ApplicationError } from '../common/errors/application-error.js';
 import type { MemberAuthority } from './admission-member-authority.js';
 import {
@@ -42,6 +43,7 @@ function denied(): never {
 
 export function safeAuthError(error: unknown): ApplicationError {
   if (error instanceof ApplicationError) return error;
+  startPerformanceStage('dependency')?.(error);
   if (error instanceof ProviderFailure) {
     if (error.category === 'denied')
       return new ApplicationError('AUTHENTICATION_REQUIRED');
@@ -248,8 +250,8 @@ export class MemberSessionService {
   }
 
   async onboardingOwner(token: string) {
-    const record = await this.store.transaction((tx) =>
-      this.authenticated(tx, token, 'access'),
+    const record = await measurePerformance('authentication', () =>
+      this.store.transaction((tx) => this.authenticated(tx, token, 'access')),
     );
     if (!record) denied();
     return {
@@ -267,8 +269,8 @@ export class MemberSessionService {
     operation?: 'restore' | 'status',
     assertResponseOpen?: () => void,
   ) {
-    const record = await this.store.transaction((tx) =>
-      this.authenticated(tx, token, 'access'),
+    const record = await measurePerformance('authentication', () =>
+      this.store.transaction((tx) => this.authenticated(tx, token, 'access')),
     );
     assertResponseOpen?.();
     if (!record) denied();
@@ -283,14 +285,16 @@ export class MemberSessionService {
             record.accountId))
     )
       denied();
-    const current = await this.store.transaction(async (tx) => {
-      const current = await this.authenticated(tx, token, 'access');
-      if (!current) return;
-      if (!meaningfulActivity) return current;
-      const touched = { ...current, lastActivityAt: this.now() };
-      await tx.update(touched);
-      return touched;
-    });
+    const current = await measurePerformance('session_fence', () =>
+      this.store.transaction(async (tx) => {
+        const current = await this.authenticated(tx, token, 'access');
+        if (!current) return;
+        if (!meaningfulActivity) return current;
+        const touched = { ...current, lastActivityAt: this.now() };
+        await tx.update(touched);
+        return touched;
+      }),
+    );
     if (!current) denied();
     return {
       session: {
