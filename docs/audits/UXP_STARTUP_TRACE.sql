@@ -51,3 +51,25 @@ WHERE s.dur >= 0 AND (s.name GLOB 'IB HTTP *' OR s.name IN (
   'IB Capabilities decode', 'IB Discovery page decode'
 ))
 ORDER BY s.ts;
+
+-- Report the first visible Discover portrait independently of the projection TTFD.
+WITH launches AS (
+  SELECT ts, upid, LEAD(ts) OVER (ORDER BY ts) AS next_launch FROM ibeseech_audit_launch
+),
+first_portraits AS (
+  SELECT l.ts, l.upid, MIN(s.ts) AS first_draw
+  FROM launches l
+  JOIN thread th ON th.upid = l.upid AND th.is_main_thread
+  JOIN thread_track tt ON tt.utid = th.utid
+  JOIN slice s ON s.track_id = tt.id AND s.name = 'IB Discovery portrait first draw'
+  WHERE s.ts BETWEEN l.ts AND MIN(COALESCE(l.next_launch, l.ts + 15000000000), l.ts + 15000000000)
+  GROUP BY l.ts, l.upid
+)
+SELECT s.name, ROUND((s.ts - f.ts) / 1e6, 1) AS from_launch_ms, ROUND(s.dur / 1e6, 1) AS duration_ms
+FROM first_portraits f
+JOIN slice s ON s.ts BETWEEN f.ts AND f.first_draw
+WHERE s.dur >= 0 AND s.name IN (
+  'IB Discovery portrait authorization', 'IB Discovery portrait download',
+  'IB Discovery portrait decode', 'IB Discovery portrait first draw'
+)
+ORDER BY f.ts, s.ts;

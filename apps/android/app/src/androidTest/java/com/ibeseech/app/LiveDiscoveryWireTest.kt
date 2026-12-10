@@ -1,7 +1,9 @@
 package com.ibeseech.app
 
+import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ibeseech.app.core.designsystem.theme.IbeseechTheme
@@ -14,8 +16,10 @@ import com.ibeseech.app.feature.entry.DiscoveryCapabilities
 import com.ibeseech.app.feature.entry.DiscoveryDistance
 import com.ibeseech.app.feature.entry.DiscoveryFeedState
 import com.ibeseech.app.feature.entry.DiscoveryLocationLimits
+import com.ibeseech.app.feature.entry.DiscoveryMedia
 import com.ibeseech.app.feature.entry.DiscoveryPage
 import com.ibeseech.app.feature.entry.DiscoveryPaging
+import com.ibeseech.app.feature.entry.DiscoveryPhotoDownload
 import com.ibeseech.app.feature.entry.DiscoveryPolicy
 import com.ibeseech.app.feature.entry.DiscoveryPortraitPhotos
 import com.ibeseech.app.feature.entry.DiscoveryProfile
@@ -31,6 +35,7 @@ import com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager
 import com.ibeseech.app.feature.entry.realtime.RealtimeSocket
 import com.ibeseech.app.feature.entry.realtime.RealtimeTransport
 import com.ibeseech.app.feature.entry.realtime.SocketInput
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,6 +47,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
@@ -62,12 +68,19 @@ class LiveDiscoveryWireTest {
     @Test
     fun firstSearchPageRecoversWithoutRefetchingCapabilities() = exerciseDiscovery(searchMode = true, failInitialPage = true)
 
+    @Test
+    fun visiblePortraitDeliveryStartsBeforeHiddenSwipePreview() = exerciseDiscovery(searchMode = false, prioritizePortrait = true)
+
     private fun exerciseDiscovery(
         searchMode: Boolean,
         failInitialPage: Boolean = false,
+        prioritizePortrait: Boolean = false,
     ) {
         val instrument = InstrumentationRegistry.getInstrumentation()
-        val eligible = AtomicBoolean(searchMode || failInitialPage)
+        val eligible = AtomicBoolean(searchMode || failInitialPage || prioritizePortrait)
+        val firstPhotoStarted = AtomicBoolean()
+        val hiddenPhotoStarted = AtomicBoolean()
+        val releasePhoto = CompletableDeferred<Unit>()
         val initialPageFailure = AtomicBoolean(failInitialPage)
         val initialPageAttempts = AtomicInteger()
         val capabilityReads = AtomicInteger()
@@ -110,6 +123,28 @@ class LiveDiscoveryWireTest {
                     )
                 }
 
+                override suspend fun discoveryPhoto(
+                    access: String,
+                    memberId: String,
+                    mediaId: String,
+                    selectedSlot: Int?,
+                ): DiscoveryPhotoDownload {
+                    if (memberId == "candidate") {
+                        firstPhotoStarted.set(true)
+                        releasePhoto.await()
+                    } else {
+                        hiddenPhotoStarted.set(true)
+                    }
+                    val bytes = ByteArrayOutputStream()
+                    val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+                    try {
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)
+                    } finally {
+                        bitmap.recycle()
+                    }
+                    return DiscoveryPhotoDownload(bytes.toByteArray(), 60)
+                }
+
                 override suspend fun discoveryQuery(
                     access: String,
                     query: DiscoveryQuery,
@@ -123,6 +158,16 @@ class LiveDiscoveryWireTest {
                         throw AuthException(AuthFailure.Unavailable)
                     }
                     if (query.detailId == null) firstPages.incrementAndGet() else detailReads.incrementAndGet()
+                    if (prioritizePortrait) {
+                        return DiscoveryPage(
+                            1,
+                            listOf(
+                                DiscoveryProfile("candidate", "Live fixture", 35, listOf(DiscoveryMedia("primary-photo", "photo"))),
+                                DiscoveryProfile("next", "Next fixture", 35, listOf(DiscoveryMedia("preview-photo", "photo"))),
+                            ),
+                            null,
+                        )
+                    }
                     return DiscoveryPage(
                         1,
                         if (eligible.get()) listOf(DiscoveryProfile("candidate", "Live fixture", 35, emptyList())) else emptyList(),
@@ -192,7 +237,7 @@ class LiveDiscoveryWireTest {
                         {},
                         {},
                         {},
-                        realtime = realtime.takeUnless { searchMode || failInitialPage },
+                        realtime = realtime.takeUnless { searchMode || failInitialPage || prioritizePortrait },
                     )
                 }
             }
@@ -216,6 +261,17 @@ class LiveDiscoveryWireTest {
                             ),
                         ).isSuccess,
                 )
+            }
+            if (prioritizePortrait) {
+                compose.waitUntil(10_000) { firstPhotoStarted.get() }
+                compose.waitForIdle()
+                assertTrue(!hiddenPhotoStarted.get())
+                releasePhoto.complete(Unit)
+                compose.waitUntil(10_000) {
+                    compose.onAllNodesWithTag("discovery-portrait-photo").fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.waitUntil(10_000) { hiddenPhotoStarted.get() }
+                return
             }
             if (failInitialPage) {
                 waitFor("Live fixture")

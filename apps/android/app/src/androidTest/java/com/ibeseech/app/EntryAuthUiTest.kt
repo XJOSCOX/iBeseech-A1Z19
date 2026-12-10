@@ -1573,7 +1573,7 @@ class EntryAuthUiTest {
             allowLocationRead.complete(Unit)
             compose.waitUntil(10_000) { discoveryReads.get() > 0 }
             compose.waitUntil(10_000) { compose.hasEntryNode("discovery-refresh-location") }
-            compose.onNodeWithTag("discovery-loading-message").assertDoesNotExist()
+            compose.onNodeWithTag("discovery-initial-loading").assertDoesNotExist()
             compose.onNodeWithText("Refresh location").assertExists()
             compose.onNodeWithText("Conflict").assertDoesNotExist()
             compose.onNodeWithText("No profiles match right now.").assertDoesNotExist()

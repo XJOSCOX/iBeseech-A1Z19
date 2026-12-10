@@ -507,16 +507,8 @@ internal fun LoginPreview(
         EntryPanel(
             modifier = Modifier.testTag("entry-restoring"),
             contentAlignment = Alignment.CenterVertically,
-            showLoading = requiresAuthorizationCheck,
         ) {
-            if (!requiresAuthorizationCheck) {
-                Text(
-                    stringResource(R.string.auth_session_check),
-                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            EntryBusyIndicator(Modifier.align(Alignment.CenterHorizontally))
         }
         return
     }

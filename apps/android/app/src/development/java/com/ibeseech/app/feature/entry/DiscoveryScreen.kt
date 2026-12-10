@@ -52,7 +52,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -992,7 +991,7 @@ internal fun DiscoveryScreen(
             }
         }
     }
-    val showFeedLoadingMessage =
+    val showInitialFeedLoading =
         !searchMode && detail == null && page == null &&
             (waitingForLocation || (feed.loading && failure == null && capabilities?.locationReady != false))
     val timingModifier =
@@ -1051,8 +1050,8 @@ internal fun DiscoveryScreen(
             }
         },
         scrollState = if (detail == null) feedScroll else detailScroll,
-        contentAlignment = if (showFeedLoadingMessage) Alignment.CenterVertically else Alignment.Top,
-        showLoading = openingDetail || (feed.loading && page == null && !showFeedLoadingMessage),
+        contentAlignment = if (showInitialFeedLoading) Alignment.CenterVertically else Alignment.Top,
+        showLoading = openingDetail || (feed.loading && page == null && !showInitialFeedLoading),
         overlay = {
             likeBurst?.let { burst ->
                 key(burst) {
@@ -1063,18 +1062,8 @@ internal fun DiscoveryScreen(
             }
         },
     ) { compact ->
-        if (showFeedLoadingMessage) {
-            LocationGlyph(R.drawable.nav_discover, Modifier.align(Alignment.CenterHorizontally))
-            Text(
-                stringResource(R.string.discovery_loading_nearby),
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .testTag("discovery-loading-message")
-                        .semantics { liveRegion = LiveRegionMode.Polite },
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-            )
+        if (showInitialFeedLoading) {
+            EntryBusyIndicator(Modifier.align(Alignment.CenterHorizontally).testTag("discovery-initial-loading"))
             return@EntryPanel
         }
         capabilities?.let { config ->

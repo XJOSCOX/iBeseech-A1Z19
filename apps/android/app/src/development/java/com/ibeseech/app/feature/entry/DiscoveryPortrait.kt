@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -434,7 +435,9 @@ private suspend fun downloadLeasedDiscoveryPhoto(
             } ?: return@withContext null
         if (deadline <= SystemClock.elapsedRealtime()) return@withContext null
         val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-        BitmapFactory.decodeByteArray(download.bytes, 0, download.bytes.size, options)?.let {
+        traceStartup("IB Discovery portrait decode") {
+            BitmapFactory.decodeByteArray(download.bytes, 0, download.bytes.size, options)
+        }?.let {
             LeasedDiscoveryPhoto(it, deadline)
         }
     }
@@ -476,6 +479,9 @@ internal fun DiscoverySwipeProfile(
 ) {
     val photos = person.media.filter { it.kind == "photo" }
     var photoOpen by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf(false) }
+    var primaryPhotoSettled by remember(person.id, photos.firstOrNull()?.id, sessionId, selectedSlot, portraitPhotos) {
+        mutableStateOf(false)
+    }
     var preview by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
     var committed by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
     var settling by remember(person.id) { mutableStateOf(false) }
@@ -584,8 +590,8 @@ internal fun DiscoverySwipeProfile(
                     },
                 ),
         ) {
-            if (next != null) {
-                val showNext = preview != null || settling
+            val showNext = preview != null || settling
+            if (next != null && (primaryPhotoSettled || showNext)) {
                 val visible = if (showNext) profileCoordinates.visibleProfileBounds() else null
                 val previewHeight = with(LocalDensity.current) { visible?.height?.toDp()?.coerceAtMost(height) ?: height }
                 Box(
@@ -639,6 +645,7 @@ internal fun DiscoverySwipeProfile(
                         .testTag("discovery-portrait")
                         .onGloballyPositioned { portraitCoordinates = it },
                     renewWhileVisible = !photoOpen,
+                    onInitialPhotoSettled = { primaryPhotoSettled = true },
                 ) {
                     if (!settling) photoOpen = true
                 }
@@ -701,6 +708,7 @@ private fun DiscoveryPortraitCover(
     portraitPhotos: DiscoveryPortraitPhotos,
     modifier: Modifier,
     renewWhileVisible: Boolean = false,
+    onInitialPhotoSettled: (() -> Unit)? = null,
     onPhotoClick: (() -> Unit)? = null,
 ) {
     Surface(
@@ -720,6 +728,7 @@ private fun DiscoveryPortraitCover(
                 portraitPhotos,
                 onPhotoClick = onPhotoClick,
                 allowRetry = onPhotoClick != null,
+                onInitialPhotoSettled = onInitialPhotoSettled,
                 renewWhileVisible = renewWhileVisible,
             )
             DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
@@ -787,6 +796,7 @@ private fun DiscoveryPortraitPhoto(
     onPhotoClick: (() -> Unit)? = null,
     allowRetry: Boolean = true,
     renewWhileVisible: Boolean = false,
+    onInitialPhotoSettled: (() -> Unit)? = null,
 ) {
     var retry by remember(memberId, photo?.id) { mutableIntStateOf(0) }
     val state =
@@ -795,8 +805,24 @@ private fun DiscoveryPortraitPhoto(
         } else {
             discoveryPhotoState(sessions, sessionId, memberId, photo.id, selectedSlot, retry, portraitPhotos, renewWhileVisible)
         }
+    if (!state.loading && onInitialPhotoSettled != null) {
+        SideEffect { onInitialPhotoSettled() }
+    }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         state.bitmap?.let { bitmap ->
+            val firstDraw =
+                if (onInitialPhotoSettled != null) {
+                    val drawn = remember { booleanArrayOf(false) }
+                    Modifier.drawWithContent {
+                        drawContent()
+                        if (!drawn[0]) {
+                            drawn[0] = true
+                            markStartupTrace("IB Discovery portrait first draw")
+                        }
+                    }
+                } else {
+                    Modifier
+                }
             val actionLabel = stringResource(if (expanded) R.string.entry_back else R.string.discovery_open_photo)
             val interaction = if (onPhotoClick != null) Modifier.clickable(onClickLabel = actionLabel, onClick = onPhotoClick) else Modifier
             Image(
@@ -805,6 +831,7 @@ private fun DiscoveryPortraitPhoto(
                 modifier =
                     Modifier
                         .fillMaxSize()
+                        .then(firstDraw)
                         .then(interaction)
                         .then(
                             if (onPhotoClick != null) {

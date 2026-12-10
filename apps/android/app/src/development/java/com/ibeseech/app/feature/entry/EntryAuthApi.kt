@@ -529,40 +529,50 @@ internal class HttpEntryAuthApi(
         mediaId: String,
         selectedSlot: Int?,
     ): DiscoveryPhotoDownload? {
-        val grant = discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
+        val grant =
+            traceMediaDelivery("IB Discovery portrait authorization") {
+                discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
+            }
         val url = discoveryDownloadUrl(grant.url)
         return try {
-            storageClient
-                .newCall(
-                    Request
-                        .Builder()
-                        .url(url)
-                        .header("Cache-Control", "no-store")
-                        .apply {
-                            grant.downloadAuthorization?.headers()?.forEach { (key, value) -> header(key, value) }
-                        }.build(),
-                ).consumeCancellable { response ->
-                    if ((response.code == 401 || response.code == 404) && grant.downloadAuthorization != null) {
-                        val failure = classifyResponse("discovery/content", response.code, response.peekBody(16_384).string(), null)
-                        if (response.code == 401 || failure.reason == AuthFailure.DiscoveryMediaUnavailable) throw failure
+            traceMediaDelivery("IB Discovery portrait download") {
+                storageClient
+                    .newCall(
+                        Request
+                            .Builder()
+                            .url(url)
+                            .header("Cache-Control", "no-store")
+                            .apply {
+                                grant.downloadAuthorization?.headers()?.forEach { (key, value) -> header(key, value) }
+                            }.build(),
+                    ).consumeCancellable { response ->
+                        if ((response.code == 401 || response.code == 404) && grant.downloadAuthorization != null) {
+                            val failure = classifyResponse("discovery/content", response.code, response.peekBody(16_384).string(), null)
+                            if (response.code == 401 || failure.reason == AuthFailure.DiscoveryMediaUnavailable) throw failure
+                        }
+                        when (response.code) {
+                            408, 504 -> throw AuthException(AuthFailure.Timeout)
+                            500, 502, 503 -> throw AuthException(AuthFailure.Unavailable)
+                        }
+                        if (!response.isSuccessful) return@consumeCancellable null
+                        val payload = response.body ?: return@consumeCancellable null
+                        val maxBytes = 8_388_608L
+                        if (payload.contentLength() > maxBytes) return@consumeCancellable null
+                        val source = payload.source()
+                        if (source.request(maxBytes + 1)) null else DiscoveryPhotoDownload(source.readByteArray(), grant.expiresInSeconds)
                     }
-                    when (response.code) {
-                        408, 504 -> throw AuthException(AuthFailure.Timeout)
-                        500, 502, 503 -> throw AuthException(AuthFailure.Unavailable)
-                    }
-                    if (!response.isSuccessful) return@consumeCancellable null
-                    val payload = response.body ?: return@consumeCancellable null
-                    val maxBytes = 8_388_608L
-                    if (payload.contentLength() > maxBytes) return@consumeCancellable null
-                    val source = payload.source()
-                    if (source.request(maxBytes + 1)) null else DiscoveryPhotoDownload(source.readByteArray(), grant.expiresInSeconds)
-                }
+            }
         } catch (failure: AuthException) {
             throw failure
         } catch (failure: IOException) {
             throw AuthException(if (failure is InterruptedIOException) AuthFailure.Timeout else AuthFailure.Network)
         }
     }
+
+    private suspend fun <T> traceMediaDelivery(
+        section: String,
+        block: suspend () -> T,
+    ): T = if (traceStartupRequests) traceStartup(section, block) else block()
 
     override suspend fun discoveryMediaGrant(
         access: String,
