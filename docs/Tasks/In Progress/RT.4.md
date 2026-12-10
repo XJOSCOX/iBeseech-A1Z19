@@ -41,3 +41,5 @@ D368 records the provisional Build 20 acceptance and targeted readiness evidence
 D369 accepts the Build 20 readiness evidence for the exact hosted deployment and records the controlled cutover under the [Build 20 execution evidence](../../audits/RT_4/HOSTED_BUILD20_DEPLOYMENT.md). A physical session startup failure triggered exact Build 19 recovery. The response-lifecycle correction awaits independent review. The Android startup comparison and the open RT.4 campaign remain tracked separately.
 
 D370 accepts the Build 20 failure and recovery evidence and prepares exact Build 21 without a hosted cutover. Retain the separate physical startup, hosted security and authenticated acceptance gates. [Release readiness](../../audits/RT_4/HOSTED_BUILD21_RUNBOOK.md)
+
+D371 records the authorized Build 21 deployment and exact Build 19 recovery. The first Discover profile failed to load during the owner trial. RT.4 and the authenticated Build 21 acceptance gates remain open for independent review. [Deployment and recovery](../../audits/RT_4/HOSTED_BUILD21_DEPLOYMENT.md)
