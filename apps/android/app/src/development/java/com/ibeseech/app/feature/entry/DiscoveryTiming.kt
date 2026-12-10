@@ -18,6 +18,8 @@ internal object DiscoveryTiming {
         LiveRetry,
         ForegroundDetail,
         SearchAudit,
+        CapabilitiesStarted,
+        CapabilitiesFinished,
         RestStarted,
         RestFinished,
         ProjectionApplied,

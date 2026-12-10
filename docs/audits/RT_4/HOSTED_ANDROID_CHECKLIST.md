@@ -1,5 +1,7 @@
 # RT.4 hosted Android checks
 
+D363 tracks current status and owner actions in the [final hosted campaign](FINAL_HOSTED_CAMPAIGN.md). This checklist retains the original scenario detail.
+
 **D359 authorizes corrected activation on exact hosted Build 19.** Both origins are ready and the normal app verified authenticated admission on the canonical origin. Use the existing authorized accounts. [Build 19 activation evidence](HOSTED_BUILD19_ACTIVATION.md) · [Corrected gateway runbook](HOSTED_ADMISSION.md)
 
 Use Android Studio's normal `developmentDebug` target against the existing hosted Development API. Its runtime source matches `f375648e64f203d14d1a59ebfa9265f56fe78fc1`. Use the designated accounts and ordinary Android sign-in. Keep account identifiers, credentials, photographs and locations private.

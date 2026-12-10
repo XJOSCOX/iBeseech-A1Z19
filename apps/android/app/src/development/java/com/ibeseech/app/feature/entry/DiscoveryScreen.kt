@@ -513,7 +513,12 @@ internal fun DiscoveryScreen(
         suspend fun loadPage() {
             val existing = capabilities.takeUnless { refreshPolicy }
             val current =
-                existing ?: withContext(Dispatchers.IO) { sessions.discoveryCapabilities(sessionId, observeOnly = observe) }.also {
+                existing ?: withContext(Dispatchers.IO) {
+                    DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesStarted, timing)
+                    sessions.discoveryCapabilities(sessionId, observeOnly = observe).also {
+                        DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesFinished, timing)
+                    }
+                }.also {
                     capabilities = it
                     feed.verificationReadAt = SystemClock.elapsedRealtime()
                 }

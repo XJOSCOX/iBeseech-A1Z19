@@ -1,0 +1,3 @@
+{"cohort":"healthy","action":"reappearance","outcome":"observed","commitLower":0,"commitUpper":118,"dirtyMark":395,"wire":1495,"liveStart":1756,"restStart":2129,"restEnd":2837,"apply":2838,"draw":3011,"clockErrorMs":80}
+{"cohort":"healthy","action":"reappearance","outcome":"observed","commitLower":0,"commitUpper":166,"dirtyMark":835,"wire":1905,"liveStart":2167,"restStart":2546,"restEnd":3246,"apply":3247,"draw":3399,"clockErrorMs":100}
+{"cohort":"retry","action":"removal","outcome":"observed","commitLower":0,"commitUpper":715,"dirtyMark":1473,"wire":2600,"liveStart":2855,"restStart":2857,"restEnd":3979,"apply":3981,"draw":4050,"clockErrorMs":100}
