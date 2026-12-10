@@ -37,3 +37,5 @@ D366 submits the [startup architecture proposal](../../audits/UXP_STARTUP_ARCHIT
 D367 advances the bounded [Build 20 startup candidate](../../audits/UXP_STARTUP_BUILD20.md) for review. RT.4 remains In Progress with its existing campaign pause, correctness gates and hosted Build 19 baseline intact.
 
 D368 records the provisional Build 20 acceptance and targeted readiness evidence. The exact candidate awaits separate hosted deployment authorization. Preserve the active Build 19 settings, all outstanding RT.4 acceptance items and the pause on repetitive timing work. [Runbook](../../audits/RT_4/HOSTED_BUILD20_RUNBOOK.md)
+
+D369 accepts the Build 20 readiness evidence for the exact hosted deployment and records the controlled cutover under the [Build 20 execution evidence](../../audits/RT_4/HOSTED_BUILD20_DEPLOYMENT.md). A physical session startup failure triggered exact Build 19 recovery. The response-lifecycle correction awaits independent review. The Android startup comparison and the open RT.4 campaign remain tracked separately.

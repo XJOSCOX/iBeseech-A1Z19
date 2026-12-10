@@ -4,7 +4,8 @@ import test from 'node:test';
 import { performance } from 'node:perf_hooks';
 import process from 'node:process';
 import { setTimeout as wait } from 'node:timers/promises';
-import Fastify from 'fastify';
+import { readApiConfiguration } from '../dist/config/api-configuration.js';
+import { FoundationAdapter } from '../dist/common/errors/foundation-adapter.js';
 import { AuthController } from '../dist/auth/auth-controller.js';
 import { AdmissionMemberAuthority } from '../dist/auth/admission-member-authority.js';
 import { MemberSessionService } from '../dist/auth/member-session-service.js';
@@ -19,6 +20,7 @@ function fixture({
   transition,
   oversized = false,
   metadataFailure,
+  holdCapabilities,
 } = {}) {
   const now = Date.now();
   const id = randomUUID();
@@ -60,6 +62,7 @@ function fixture({
             },
           ];
         case 'discovery_capabilities':
+          await holdCapabilities?.();
           if (metadataFailure) throw new ApplicationError(metadataFailure);
           if (transition) record.state = transition;
           return [
@@ -97,7 +100,7 @@ function fixture({
     headers: { authorization: 'Bearer ' + token },
     signal: new globalThis.AbortController().signal,
   });
-  const reply = { hasHeader: () => true };
+  const reply = { hasHeader: () => true, raw: { destroyed: false } };
   const body = { locationPermission: 'approximate' };
   return {
     calls,
@@ -208,7 +211,7 @@ test('startup metadata saves two requests on matched loopback HTTP paths', async
   const sampleCount = 8;
   async function measure(candidate) {
     const f = fixture();
-    const server = Fastify();
+    const server = new FoundationAdapter().getInstance();
     try {
       for (const [method, path, handler] of [
         [
@@ -302,3 +305,76 @@ test('startup metadata saves two requests on matched loopback HTTP paths', async
     }),
   );
 });
+
+for (const disconnect of [false, true]) {
+  test(
+    'startup stops before its final read after ' +
+      (disconnect ? 'disconnect' : 'response deadline'),
+    { timeout: 5000 },
+    async () => {
+      const entered = Promise.withResolvers();
+      const release = Promise.withResolvers();
+      const closed = Promise.withResolvers();
+      const completed = Promise.withResolvers();
+      const fixtureState = fixture({
+        async holdCapabilities() {
+          entered.resolve();
+          await release.promise;
+        },
+      });
+      const configuration = readApiConfiguration({
+        APP_ENV: 'local',
+        APP_NAME: 'iBeseech',
+        PORT: '3000',
+      });
+      const app = new FoundationAdapter(undefined, false, {
+        ...configuration.httpResources,
+        HTTP_HANDLER_TIMEOUT_MS: 500,
+      }).getInstance();
+      app.post('/auth/startup/v1', async (request, reply) => {
+        reply.raw.once('close', closed.resolve);
+        try {
+          return await fixtureState.controller.startupContext(
+            request.body,
+            request,
+            reply,
+          );
+        } finally {
+          completed.resolve();
+        }
+      });
+      const origin = await app.listen({ port: 0, host: '127.0.0.1' });
+      const client = new globalThis.AbortController();
+      try {
+        const response = globalThis.fetch(origin + '/auth/startup/v1', {
+          method: 'POST',
+          headers: {
+            authorization: 'Bearer ' + fixtureState.access,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ locationPermission: 'approximate' }),
+          signal: client.signal,
+        });
+        response.catch(() => {});
+        await entered.promise;
+        if (disconnect) {
+          client.abort();
+          await assert.rejects(response, { name: 'AbortError' });
+        } else {
+          const unavailable = await response;
+          assert.equal(unavailable.status, 503);
+          assert.equal((await unavailable.json()).code, 'SERVICE_UNAVAILABLE');
+        }
+        await closed.promise;
+        release.resolve();
+        await completed.promise;
+        assert.equal(fixtureState.calls.at(-1), 'discovery_capabilities');
+        assert.equal(fixtureState.transactions, 2);
+      } finally {
+        release.resolve();
+        client.abort();
+        await app.close();
+      }
+    },
+  );
+}

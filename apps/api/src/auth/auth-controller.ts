@@ -481,7 +481,7 @@ export class AuthController {
                 ),
               )
             : undefined;
-        if (request.signal.aborted)
+        if (reply.sent || reply.raw.destroyed)
           throw new ApplicationError('SERVICE_UNAVAILABLE');
         const finalOwner = await sessions.onboardingOwner(token);
         if (

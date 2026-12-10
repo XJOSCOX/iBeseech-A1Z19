@@ -106,6 +106,19 @@ export class FoundationAdapter extends FastifyAdapter {
       ) {
         return done(new ApplicationError('PAYLOAD_TOO_LARGE'));
       }
+      if (
+        request.method === 'POST' &&
+        request.routeOptions.url === '/auth/startup/v1'
+      ) {
+        // Fastify clears its request timer when the incoming body closes.
+        // Keep the startup deadline in force until the response closes.
+        const timer = setTimeout(() => {
+          if (!reply.sent && !reply.raw.destroyed)
+            reply.send(new ApplicationError('SERVICE_UNAVAILABLE'));
+        }, limits.HTTP_HANDLER_TIMEOUT_MS);
+        timer.unref();
+        reply.raw.once('close', () => clearTimeout(timer));
+      }
       done();
     });
     if (complete) {
