@@ -1,6 +1,6 @@
 # Founder Center Foundation
 
-D140 keeps the private Founder Center in the existing iBeseech repository. The local Development preview is at **http://127.0.0.1:3200**. Port 3200 was free before startup. Local development and production-style local start both bound exclusively to IPv4 loopback. Hosting requires a separate security review and owner authorization. The hosted Android Development API and Supabase architecture remain independent.
+D140 keeps the private Founder Center in the existing iBeseech repository. The original local preview used port 3200. D372 moves the current preview to **http://127.0.0.1:3310**. Local development and production-style local start bind exclusively to IPv4 loopback. Hosting requires a separate security review and owner authorization. The hosted Android Development API and Supabase architecture remain independent.
 
 ## Workspace and commands
 
@@ -14,7 +14,7 @@ D248 applies in every development phase. When you need Founder Center, run this 
 npm run dev:founder
 ```
 
-Open [Founder Center](http://localhost:3200). The launcher binds to `127.0.0.1` and serves both loopback names directly. The staff gateway requires the request origin to match the exact loopback host in use. Keep using the same address throughout sign-in because each address has its own host-only session cookie.
+D372 moves the approved local listener to port 3310. Open [Founder Center](http://localhost:3310). The launcher binds to `127.0.0.1` and serves both loopback names directly. The staff gateway requires the request origin to match the exact loopback host in use. Keep using the same address throughout sign-in because each address has its own host-only session cookie.
 
 Keep the terminal open while you use Founder Center. Press Ctrl+C to stop the services started by that command. Leave the owner's terminal running after development tasks and use separate fixtures for tests. The supervisor allows one instance, leaves occupied ports to their existing owners and retries. Founder source edits use Next.js reloading. Changes to the Local profile, API or shared dependencies trigger a rebuild and managed restart. When the approved Local profile configures a loopback member database, the member API also runs on its configured loopback port. Founder staff routes run in the Founder Center web process.
 

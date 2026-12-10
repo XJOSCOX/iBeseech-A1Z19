@@ -10,6 +10,40 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val repositoryRoot = layout.projectDirectory.dir("../../..").asFile
+val developmentRevision =
+    if (repositoryRoot.resolve(".git").exists()) {
+        val revision =
+            providers.exec {
+                workingDir(repositoryRoot)
+                commandLine("git", "rev-parse", "--short=12", "HEAD")
+                isIgnoreExitValue = true
+            }
+        revision.standardOutput.asText
+            .get()
+            .trim()
+            .takeIf { it.matches(Regex("[0-9a-f]{12,40}")) }
+    } else {
+        null
+    }
+val developmentVersionSuffix =
+    if (developmentRevision == null) {
+        "-dev-unknown"
+    } else {
+        val status =
+            providers.exec {
+                workingDir(repositoryRoot)
+                environment("GIT_OPTIONAL_LOCKS", "0")
+                commandLine("git", "status", "--porcelain", "--untracked-files=normal", "--", "apps/android", "docs/legal")
+            }
+        val modifiedSources =
+            status.standardOutput.asText
+                .get()
+                .isNotBlank()
+        val stateSuffix = if (modifiedSources) "-modified" else ""
+        "-dev-$developmentRevision$stateSuffix"
+    }
+
 android {
     namespace = "com.ibeseech.app"
     compileSdk {
@@ -31,6 +65,7 @@ android {
         create("development") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
+            versionNameSuffix = developmentVersionSuffix
             buildConfigField("String", "APP_ENVIRONMENT", "\"development\"")
             buildConfigField("String", "API_BASE_URL", "\"https://api-dev.ibeseech.com\"")
         }

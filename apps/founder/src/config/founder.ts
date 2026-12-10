@@ -1,17 +1,19 @@
+const founderPort = 3310;
+
 export function localAddress(host: string, port: number) {
-  if (host !== '127.0.0.1' || port !== 3200) {
+  if (host !== '127.0.0.1' || port !== founderPort) {
     throw new Error(
       'Founder Center requires the approved loopback address and port.',
     );
   }
-  return Object.freeze({ host, port, origin: 'http://127.0.0.1:3200' });
+  return Object.freeze({ host, port, origin: `http://${host}:${port}` });
 }
 
 export const founderConfig = Object.freeze({
   product: 'iBeseech',
   application: 'Administration Center',
   environment: 'Local',
-  address: localAddress('127.0.0.1', 3200),
+  address: localAddress('127.0.0.1', founderPort),
   backend: 'disconnected',
   admin: 'unavailable',
 });

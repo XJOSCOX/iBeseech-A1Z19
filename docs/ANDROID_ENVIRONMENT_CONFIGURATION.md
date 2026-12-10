@@ -13,6 +13,8 @@ Development may show diagnostics and the showcase. Any authorized future Product
 
 From `apps/android` using JBR 21 and the existing SDK, run `.\gradlew.bat :app:assembleDevelopmentDebug`. In Android Studio sync the existing project, select `developmentDebug` for `:app` and run it on the authorized phone. The app ID and debug signing path remain compatible with the owner's existing Development installation. Appearance and locale are app data independent of the API environment.
 
+Development APKs include their Git revision in Android **Settings → Apps → iBeseech Dev → App info** and the existing in-app version text. The version name uses `1-dev-<git-revision>`, with `-modified` if the APK was built with local Android or bundled legal-source changes. An archive without Git metadata uses `1-dev-unknown`. This identifies the installed Android artifact independently of the hosted backend build. The Android version code, app ID, signing and API origin stay the same.
+
 ## Historical P3-T014 validation
 
 D132 supersedes the Local variant described in the [accepted P3-T014 record](Tasks/Completed/P3-T014.md). The original two APKs and Local cleartext exception were valid evidence for that task. Both variant-specific executions from later tasks remain historical evidence. The shared tests were retained and now run once against Development.

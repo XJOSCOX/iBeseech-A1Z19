@@ -33,7 +33,7 @@ const env = {
 
 if (process.argv.includes('--help')) {
   process.stdout.write(
-    'Run npm run dev:founder and open http://localhost:3200. Press Ctrl+C to stop.\n',
+    `Run npm run dev:founder and open http://localhost:${port}. Press Ctrl+C to stop.\n`,
   );
   process.exit(0);
 }
@@ -44,7 +44,9 @@ const locked = await new Promise((resolve, reject) => {
     if (error.code === 'EADDRINUSE') resolve(false);
     else reject(error);
   });
-  lock.listen('\\\\.\\pipe\\ibeseech-founder-center-3200', () => resolve(true));
+  lock.listen(`\\\\.\\pipe\\ibeseech-founder-center-${port}`, () =>
+    resolve(true),
+  );
 });
 if (!locked) {
   try {
@@ -55,7 +57,7 @@ if (!locked) {
     await response.body?.cancel();
     if (response.ok) {
       process.stdout.write(
-        'Founder Center is running. Open http://localhost:3200.\n',
+        `Founder Center is running. Open http://localhost:${port}.\n`,
       );
       process.exit(0);
     }
@@ -240,7 +242,7 @@ let retryAt = 0;
 let activeApi;
 try {
   log(
-    'Starting Founder Center at http://localhost:3200. Press Ctrl+C to stop.',
+    `Starting Founder Center at http://localhost:${port}. Press Ctrl+C to stop.`,
   );
   while (!stopping) {
     const nextApi = localApiSettings();

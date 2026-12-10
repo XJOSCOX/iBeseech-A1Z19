@@ -177,4 +177,4 @@ The Development app opens a one-time legal welcome and then resolves session sta
 
 ## Local Founder Center
 
-Run npm run dev --workspace @ibeseech/founder from the repository root. The preview listens at http://127.0.0.1:3200. Press Ctrl+C to stop it. [Setup and security boundaries](docs/FOUNDER_CENTER_FOUNDATION.md) · [Design system and owner review](docs/FOUNDER_CENTER_DESIGN_SYSTEM.md#owner-review).
+Run npm run dev --workspace @ibeseech/founder from the repository root. The preview listens at http://127.0.0.1:3310. Press Ctrl+C to stop it. [Setup and security boundaries](docs/FOUNDER_CENTER_FOUNDATION.md) · [Design system and owner review](docs/FOUNDER_CENTER_DESIGN_SYSTEM.md#owner-review).

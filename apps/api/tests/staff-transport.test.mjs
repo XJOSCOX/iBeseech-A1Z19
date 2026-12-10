@@ -147,7 +147,7 @@ test('HTTPS staff transport rejects tampering, duplicate use and browser traffic
       404,
     );
     assert.equal(
-      (await request({ authorization, origin: 'http://localhost:3200' }))
+      (await request({ authorization, origin: 'http://localhost:3310' }))
         .statusCode,
       404,
     );
