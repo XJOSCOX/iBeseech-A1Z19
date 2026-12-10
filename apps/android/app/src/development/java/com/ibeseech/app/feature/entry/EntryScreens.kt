@@ -80,6 +80,7 @@ internal fun EntryPanel(
     contentAlignment: Alignment.Vertical = Alignment.Top,
     showLoading: Boolean = false,
     overlay: (@Composable () -> Unit)? = null,
+    behindMemberNavigation: Boolean = false,
     content: @Composable ColumnScope.(compact: Boolean) -> Unit,
 ) {
     MaterialTheme(typography = entryTypography, shapes = entryShapes) {
@@ -110,7 +111,16 @@ internal fun EntryPanel(
                             .fillMaxWidth()
                             .verticalScroll(scrollState ?: rememberScrollState())
                             .heightIn(min = maxHeight)
-                            .padding(top = top, bottom = DesignTokens.inset),
+                            .padding(top = top, bottom = DesignTokens.inset)
+                            .then(
+                                if (behindMemberNavigation) {
+                                    Modifier
+                                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                                        .padding(bottom = MemberNavigationStyle.contentClearance)
+                                } else {
+                                    Modifier
+                                },
+                            ),
                         verticalArrangement = spacing,
                     ) {
                         content(compact)

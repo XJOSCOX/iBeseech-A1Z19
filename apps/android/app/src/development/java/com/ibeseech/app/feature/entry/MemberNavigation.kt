@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -95,11 +96,12 @@ internal fun MemberNavigationLayout(
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().background(colors.surface)) {
-        Box(Modifier.fillMaxWidth().weight(1f)) { content() }
+    Box(Modifier.fillMaxSize().background(colors.surface)) {
+        content()
         Box(
             modifier =
                 Modifier
+                    .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                     .padding(horizontal = MemberNavigationStyle.sideGap, vertical = MemberNavigationStyle.verticalGap),
@@ -108,7 +110,7 @@ internal fun MemberNavigationLayout(
             Surface(
                 modifier = Modifier.widthIn(max = MemberNavigationStyle.maxWidth).fillMaxWidth(),
                 shape = MemberNavigationStyle.barShape,
-                color = colors.surfaceContainer,
+                color = colors.surfaceContainer.copy(alpha = MemberNavigationStyle.BAR_ALPHA),
                 border = BorderStroke(MemberNavigationStyle.borderWidth, colors.outlineVariant),
                 shadowElevation = MemberNavigationStyle.elevation,
             ) {
@@ -134,7 +136,7 @@ internal fun MemberNavigationLayout(
                                     if (active) {
                                         colors.primary.copy(alpha = MemberNavigationStyle.ACTIVE_BACKGROUND_ALPHA)
                                     } else {
-                                        colors.surfaceContainer
+                                        Color.Transparent
                                     },
                                     MemberNavigationStyle.itemShape,
                                 ).selectable(
@@ -182,7 +184,7 @@ internal fun MemberNavigationLayout(
                                 Modifier
                                     .width(MemberNavigationStyle.indicatorWidth)
                                     .height(MemberNavigationStyle.indicatorHeight)
-                                    .background(if (active) colors.primary else colors.surfaceContainer, CircleShape),
+                                    .background(if (active) colors.primary else Color.Transparent, CircleShape),
                             )
                         }
                     }
@@ -203,6 +205,7 @@ internal fun MemberPlaceholder(
         modifier = Modifier.testTag("member-placeholder-${tab.name}"),
         contentAlignment = Alignment.CenterVertically,
         showBackdrop = false,
+        behindMemberNavigation = true,
     ) {
         Icon(
             painterResource(tab.icon(active = true)),

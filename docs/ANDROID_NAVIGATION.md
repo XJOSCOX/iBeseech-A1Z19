@@ -14,11 +14,13 @@ D135 authorizes a Development-only preview of the D046 order. The existing singl
 
 ## Authenticated member navigation
 
-D362 approves the floating, icon-only bottom bar for the existing Development member shell. The visible order remains Discover, Events, Likes, Chat and Profile. Each tab keeps its localized accessibility name and selected state. Search highlights Discover. The bar uses the active theme and sits above the system navigation inset with content space reserved above it. Entry routing and tab availability continue to follow the existing authorization and location gates.
+D362 approves the floating, icon-only bottom bar for the existing Development member shell. The visible order remains Discover, Events, Likes, Chat and Profile. Each tab keeps its localized accessibility name and selected state. Search highlights Discover. The translucent bar sits above the system navigation inset and over the screen content. Content scrolls beneath it and has enough trailing space to bring the last item above the bar. Entry routing and tab availability continue to follow the existing authorization and location gates.
 
 Local validation used `gradlew.bat :app:assembleDevelopmentDebug :app:assembleDevelopmentDebugAndroidTest :app:testDevelopmentDebugUnitTest :app:lintDevelopmentDebug :app:verifyDevelopmentDebugPermissions ktlintCheck --console=plain`. All tasks succeeded. JVM results were 181 passed and one existing skip. The four `NavigationStateTest` instrumentation cases passed on the existing Pixel 10 Pro API 36 emulator. The member bar test verified the destinations, localized accessibility names in English, icon-only presentation, light and dark colors, and press feedback.
 
 The native location permission case initially failed on the reused emulator. After resetting the test app location grants and request flags, the case passed and confirmed that the bar stays hidden at the location gate until permission is granted. Physical-device and TalkBack review remain open.
+
+The follow-up translucent overlay passed the same Gradle checks and five navigation instrumentation cases on the Pixel 10 Pro API 36 emulator. The new case verified that changing content behind the tray changes its visible pixels and that the final item can scroll above the overlay.
 
 ## Back and restoration
 

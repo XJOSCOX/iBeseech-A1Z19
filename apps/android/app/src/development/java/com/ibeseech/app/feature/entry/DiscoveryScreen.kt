@@ -313,6 +313,7 @@ internal fun DiscoveryScreen(
     location: LocationCoordinator? = null,
     onLocation: (() -> Unit)? = null,
     realtime: RealtimeConnectionManager? = null,
+    behindMemberNavigation: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     var capabilities by feed::capabilities
@@ -996,6 +997,7 @@ internal fun DiscoveryScreen(
         }
     EntryPanel(
         modifier = Modifier.testTag(if (searchMode) "discovery-search" else "discovery-cards").then(timingModifier),
+        behindMemberNavigation = behindMemberNavigation,
         header = {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = DesignTokens.pageToolbarHeight),

@@ -22,6 +22,7 @@ internal object MemberNavigationStyle {
     val verticalGap = 6.dp
     val maxWidth = 420.dp
     val barInset = 4.dp
+    val contentClearance = DesignTokens.touchTarget + (barInset + verticalGap) * 2
     val barShape = RoundedCornerShape(22.dp)
     val itemShape = RoundedCornerShape(17.dp)
     val borderWidth = 1.dp
@@ -31,6 +32,7 @@ internal object MemberNavigationStyle {
     val indicatorHeight = 2.dp
     val iconSize = 26.dp
     val placeholderIconSize = 32.dp
+    const val BAR_ALPHA = 0.88f
     const val ACTIVE_BACKGROUND_ALPHA = 0.12f
     val iconTravel = 18.dp
     val pressMotion = tween<Float>(durationMillis = 65)

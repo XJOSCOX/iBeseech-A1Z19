@@ -608,6 +608,7 @@ internal fun LoginPreview(
                                             onBack = discover,
                                             location = location,
                                             realtime = realtime,
+                                            behindMemberNavigation = true,
                                             onLocation = {
                                                 locationReturn = memberPage
                                                 memberPage = MemberPage.Location

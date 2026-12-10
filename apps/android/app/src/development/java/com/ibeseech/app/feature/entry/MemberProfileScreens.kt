@@ -365,7 +365,7 @@ private fun ProfileReviewRow(
 
 @Composable
 internal fun MemberDashboard(onOpen: (MemberPage) -> Unit) {
-    EntryPanel(Modifier.testTag("member-dashboard"), showBackdrop = false) { compact ->
+    EntryPanel(Modifier.testTag("member-dashboard"), showBackdrop = false, behindMemberNavigation = true) { compact ->
         MemberHeading(R.string.member_dashboard, compact)
         Text(stringResource(R.string.member_dashboard_ready))
         val actions =

@@ -1,8 +1,15 @@
 package com.ibeseech.app
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
@@ -18,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -30,6 +38,7 @@ import com.ibeseech.app.core.designsystem.tokens.DarkColors
 import com.ibeseech.app.core.designsystem.tokens.LightColors
 import com.ibeseech.app.core.localization.AppLanguage
 import com.ibeseech.app.core.localization.FoundationLocale
+import com.ibeseech.app.feature.entry.EntryPanel
 import com.ibeseech.app.feature.entry.MemberNavigationLayout
 import com.ibeseech.app.feature.entry.MemberPage
 import com.ibeseech.app.navigation.DiscoverHome
@@ -85,8 +94,6 @@ class NavigationStateTest {
 
         listOf(false to LightColors, true to DarkColors).forEach { (darkTheme, colors) ->
             compose.runOnIdle { dark.value = darkTheme }
-            val bar = compose.onNodeWithTag("member-navigation").captureToImage().toPixelMap()
-            assertEquals("Navigation background (dark=$darkTheme)", colors.surfaceContainer.toArgb(), bar[bar.width / 2, 0].toArgb())
             tabs.forEachIndexed { index, (tab, page) ->
                 compose
                     .onNodeWithTag("member-tab-$tab")
@@ -121,6 +128,42 @@ class NavigationStateTest {
             }
         assertTrue("The icon should compress while held", pressedArea in 1 until restingArea)
         assertTrue("The icon should return to its active size on release", iconArea("Discover", activeColor) > pressedArea)
+    }
+
+    @Test
+    fun memberNavShowsScrollingContentThroughTheBarAndClearsTheLastItem() {
+        val background = mutableStateOf(Color.Magenta)
+        val scroll = ScrollState(0)
+        compose.setContent {
+            IbeseechTheme(dark = false) {
+                MemberNavigationLayout(MemberPage.Discover, onSelect = {}) {
+                    EntryPanel(showBackdrop = false, scrollState = scroll, behindMemberNavigation = true) {
+                        Spacer(Modifier.fillMaxWidth().height(1600.dp).background(background.value))
+                        Text("Last member action", Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        }
+
+        val navigation = compose.onNodeWithTag("member-navigation")
+
+        fun trayPixel(): Int {
+            val pixels = navigation.captureToImage().toPixelMap()
+            return pixels[pixels.width / 2, 0].toArgb()
+        }
+
+        val first = trayPixel()
+        compose.runOnIdle { background.value = Color.Cyan }
+        val second = trayPixel()
+        assertTrue("The tray should show changes in content behind it", first != second)
+        assertTrue("The tray should tint the underlying content", second != Color.Cyan.toArgb())
+
+        compose.runOnIdle { scroll.dispatchRawDelta(scroll.maxValue.toFloat()) }
+        val lastAction = compose.onNodeWithText("Last member action")
+        assertTrue(
+            "The last item should scroll above the bar",
+            lastAction.fetchSemanticsNode().boundsInRoot.bottom <= navigation.fetchSemanticsNode().boundsInRoot.top,
+        )
     }
 
     @Test
