@@ -49,3 +49,7 @@ D374 accepts Build 21 recovery evidence and keeps release preparation paused. Th
 ### D375 Development-only backend capture
 
 D092 accepts D374 at `76973f5ac3c9bb9a9e6da85f2d9983483b373aa2` and the owner authorizes a reviewed diagnostic candidate under D360. Controlled failure mechanisms remain separate from unattributed hosted incidents. Local Build 22 preserves the context-first and legacy paths. Hosted Build 19 and all 63 migration artifacts are unchanged. Integrated RT.4 acceptance requirements remain open. Build 22 deployment and diagnostic activation are separately gated. [Implementation and findings](../../audits/RT_4/PERFORMANCE_CAPTURE_EVIDENCE.md) · [Capture runbook](../../audits/RT_4/HOSTED_BUILD22_CAPTURE_RUNBOOK.md)
+
+### D376 Build 22 rollout and rollback
+
+D092 accepts D375 at `665a6b85df3032d13c66c249f9e61964d46d6c10`. Deployed exact Build 22 in disabled mode after source and hosted preflight. Authenticated session-restore failure triggered the approved exact Build 19 rollback. Both origins returned ready on Build 19 and all 63 checksums and 47 protected fingerprints matched immediately after rollback. The settled recheck reconciled one ordinary accepted-Current refresh. Signed Founder rollback reads await owner sign-in. Build 22 functional acceptance failed. Diagnostic activation, hosted correctness and outstanding RT.4 acceptance remain gated. [Rollout and recovery](../../audits/RT_4/HOSTED_BUILD22_DEPLOYMENT.md)

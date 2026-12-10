@@ -4,6 +4,8 @@ D092 accepts the D374 investigation at `76973f5ac3c9bb9a9e6da85f2d9983483b373aa2
 
 **Exact candidate for independent review** `53a1abffdc06bc1ad5fd9467eb174e9d1ae6b53c`.
 
+D376 executed the disabled first stage and rolled back to exact Build 19 after an authenticated failure. The capture stage remains gated. [Execution and recovery evidence](HOSTED_BUILD22_DEPLOYMENT.md)
+
 ## What the capture measures
 
 | Field or stage | Definition |
