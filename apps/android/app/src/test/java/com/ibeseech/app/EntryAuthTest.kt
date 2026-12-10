@@ -9,6 +9,8 @@ import com.ibeseech.app.feature.entry.DiscoveryPhotoDownload
 import com.ibeseech.app.feature.entry.EmailContinuation
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.LocationPermission
+import com.ibeseech.app.feature.entry.LocationResult
 import com.ibeseech.app.feature.entry.MediaMutation
 import com.ibeseech.app.feature.entry.OnboardingDraft
 import com.ibeseech.app.feature.entry.OnboardingField
@@ -18,6 +20,7 @@ import com.ibeseech.app.feature.entry.PasswordRequirement
 import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
+import com.ibeseech.app.feature.entry.StartupContext
 import com.ibeseech.app.feature.entry.unmetPasswordRequirements
 import com.ibeseech.app.feature.entry.validEntryEmail
 import kotlinx.coroutines.CompletableDeferred
@@ -288,6 +291,48 @@ class EntryAuthTest {
             assertTrue(read.isCancelled)
             assertFalse(published)
             assertEquals(AuthFailure.SessionEnded, expectAuthFailure { sessions.discoveryPhoto(old.sessionId, "m", "p", null) }.reason)
+        }
+
+    @Test
+    fun delayedStartupContextCannotPublishAfterAccountSwitch() =
+        runBlocking<Unit> {
+            val auth = AuthFixture()
+            val old = auth.current
+            val storage = MemoryStorage(old)
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val api =
+                object : EntryAuthApi by auth {
+                    override suspend fun startupContext(
+                        access: String,
+                        permission: LocationPermission,
+                    ): StartupContext {
+                        val oldSession = auth.restore(access)
+                        return withContext(NonCancellable) {
+                            entered.complete(Unit)
+                            release.await()
+                            StartupContext(1, oldSession, LocationResult("ok"))
+                        }
+                    }
+                }
+            val sessions = EntrySessions(api, storage)
+            var published = false
+            val read =
+                async {
+                    sessions.restoreStartup(LocationPermission.Approximate)
+                    published = true
+                }
+            try {
+                withTimeout(2_000) { entered.await() }
+                auth.current = old.copy(sessionId = UUID.randomUUID().toString(), accessToken = "new-access", refreshToken = "new-refresh")
+                withTimeout(2_000) { EntrySessions(api, storage).signIn("other@example.test", "Synthetic") }
+            } finally {
+                release.complete(Unit)
+            }
+            withTimeout(2_000) { read.join() }
+            assertTrue(read.isCancelled)
+            assertFalse(published)
+            assertEquals(auth.current, storage.record)
         }
 
     @Test

@@ -101,6 +101,7 @@ import com.ibeseech.app.feature.entry.LegalRequirement
 import com.ibeseech.app.feature.entry.LegalRequirements
 import com.ibeseech.app.feature.entry.LocationCommand
 import com.ibeseech.app.feature.entry.LocationKind
+import com.ibeseech.app.feature.entry.LocationPermission
 import com.ibeseech.app.feature.entry.LocationPolicy
 import com.ibeseech.app.feature.entry.LocationQuality
 import com.ibeseech.app.feature.entry.LocationRadius
@@ -126,11 +127,13 @@ import com.ibeseech.app.feature.entry.ProfileReview
 import com.ibeseech.app.feature.entry.RegistrationSubmission
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
+import com.ibeseech.app.feature.entry.StartupContext
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
 import com.ibeseech.app.feature.entry.profileMediaCache
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -1487,6 +1490,185 @@ class EntryAuthUiTest {
     }
 
     @Test
+    fun bootstrapSeedsDiscoverAndPrioritizesTheFirstCompletePhoto() {
+        val instrument = InstrumentationRegistry.getInstrumentation()
+        val context = instrument.targetContext
+        instrument.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
+        val lifecycleOwner =
+            object : LifecycleOwner {
+                override val lifecycle = LifecycleRegistry.createUnsafe(this)
+            }
+        val account = UUID.randomUUID().toString()
+        val expires = Instant.now().plusSeconds(1_200).toString()
+        val credentials = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expires, expires)
+        val stored = AtomicReference<SessionCredentials?>(credentials)
+        val startup = AtomicInteger()
+        val restores = AtomicInteger()
+        val locationReads = AtomicInteger()
+        val capabilityReads = AtomicInteger()
+        val pageQueries = AtomicInteger()
+        val portraitStarted = CompletableDeferred<Unit>()
+        val allowPortrait = CompletableDeferred<Unit>()
+        val previewStarts = AtomicInteger()
+        val previewCancelled = AtomicBoolean()
+        val profileSession = ActiveSession("active", account, credentials.sessionId, expires, AccountRouting.Member)
+        val locationState =
+            LocationSnapshot(
+                LocationPolicy(15, false, true, true),
+                CurrentLocation(LocationQuality.Fresh, "Fixture area", 0, expires, "approximate"),
+                dating = DatingLocation(DatingMode.Ask, LocationKind.Current, "Fixture area"),
+                radius =
+                    LocationRadius(
+                        25,
+                        "mi",
+                        DatingPreferencePolicy(1, 5, 200, 5, 25, 1.609344, emptyList(), emptyList(), emptyList()),
+                    ),
+                remoteSlots = 0,
+                revisions = LocationRevisions(1, 1, 1),
+            )
+        val location = LocationResult("ok", location = locationState, observationProtocol = 3)
+        val capabilities =
+            DiscoveryCapabilities(
+                revision = 1,
+                policy =
+                    DiscoveryPolicy(
+                        "enabled",
+                        emptyList(),
+                        DiscoveryPaging(10, 20),
+                        DiscoveryProfileOrder(emptyList()),
+                        DiscoveryLocationLimits(emptyMap()),
+                        emptyMap(),
+                        DiscoveryDistance(listOf(5, 25)),
+                    ),
+                tier = "free",
+                selectedLocations = emptyList(),
+                locationReady = true,
+            )
+        val storage =
+            object : SessionStorage {
+                override fun read() = stored.get()
+
+                override fun replace(credentials: SessionCredentials) = stored.set(credentials)
+
+                override fun clear() = stored.set(null)
+            }
+        val portrait = Bitmap.createBitmap(48, 64, Bitmap.Config.ARGB_8888)
+        val bytes =
+            ByteArrayOutputStream().use { out ->
+                portrait.compress(Bitmap.CompressFormat.PNG, 100, out)
+                portrait.recycle()
+                out.toByteArray()
+            }
+        val api =
+            object : EntryAuthApi by SyntheticEntryAuth {
+                override suspend fun startupContext(
+                    access: String,
+                    permission: LocationPermission,
+                ): StartupContext {
+                    assertEquals(credentials.accessToken, access)
+                    assertTrue(permission != LocationPermission.None)
+                    startup.incrementAndGet()
+                    return StartupContext(1, profileSession, location, capabilities, Instant.now().toString())
+                }
+
+                override suspend fun restore(access: String): ActiveSession {
+                    restores.incrementAndGet()
+                    return profileSession
+                }
+
+                override suspend fun location(
+                    access: String,
+                    command: LocationCommand?,
+                ): LocationResult {
+                    locationReads.incrementAndGet()
+                    assertNull(command)
+                    return location
+                }
+
+                override suspend fun discoveryCapabilities(access: String): DiscoveryCapabilities {
+                    capabilityReads.incrementAndGet()
+                    return capabilities
+                }
+
+                override suspend fun discoveryQuery(
+                    access: String,
+                    query: DiscoveryQuery,
+                ): DiscoveryPage {
+                    assertEquals(10, query.pageSize)
+                    pageQueries.incrementAndGet()
+                    return DiscoveryPage(
+                        1,
+                        listOf("First", "Second", "Third").map {
+                            DiscoveryProfile(it, it, 35, listOf(DiscoveryMedia("photo-$it", "photo")))
+                        },
+                        null,
+                    )
+                }
+
+                override suspend fun discoveryPhoto(
+                    access: String,
+                    memberId: String,
+                    mediaId: String,
+                    selectedSlot: Int?,
+                ): DiscoveryPhotoDownload {
+                    if (memberId == "First") {
+                        portraitStarted.complete(Unit)
+                        allowPortrait.await()
+                        return DiscoveryPhotoDownload(bytes, 60)
+                    }
+                    assertEquals("Second", memberId)
+                    previewStarts.incrementAndGet()
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        previewCancelled.set(true)
+                    }
+                }
+
+                override suspend fun updatePresence(
+                    access: String,
+                    foreground: Boolean,
+                ) = PresenceSettings(60)
+            }
+        val sessions = EntrySessions(api, storage)
+        compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        compose.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
+                IbeseechTheme {
+                    LoginPreview(
+                        documentsAvailable = true,
+                        onPolicy = {},
+                        onOpenPreview = {},
+                        api = api,
+                        sessions = sessions,
+                    )
+                }
+            }
+        }
+        try {
+            compose.waitUntil(10_000) { portraitStarted.isCompleted }
+            compose.onNodeWithTag("member-navigation").assertIsDisplayed()
+            compose.onNodeWithContentDescription(context.getString(R.string.foundation_loading)).assertIsDisplayed()
+            compose.onNodeWithText("First, 35").assertDoesNotExist()
+            assertEquals(0, previewStarts.get())
+            allowPortrait.complete(Unit)
+            compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
+            compose.onNodeWithText("First, 35").assertIsDisplayed()
+            compose.waitUntil(10_000) { previewStarts.get() == 1 }
+            assertEquals(1, startup.get())
+            assertEquals(0, restores.get())
+            assertEquals(0, locationReads.get())
+            assertEquals(0, capabilityReads.get())
+            assertEquals(1, pageQueries.get())
+            compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED }
+            compose.waitUntil(10_000) { previewCancelled.get() }
+            assertEquals(1, previewStarts.get())
+        } finally {
+            allowPortrait.complete(Unit)
+        }
+    }
+
+    @Test
     fun aNewProcessRestoresTheSavedSessionWithItsExistingLocationGrant() {
         val phase = InstrumentationRegistry.getArguments().getString("memberColdPass")
         assumeTrue(phase == "seed" || phase == "restore")
@@ -1566,7 +1748,7 @@ class EntryAuthUiTest {
             compose.onNodeWithTag("member-tab-Discover").assertIsSelected()
             compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
             compose.waitUntil(10_000) { locationReadStarted.get() }
-            compose.onNodeWithText("Looking for people nearby…").assertIsDisplayed()
+            compose.onNodeWithTag("discovery-initial-loading").assertIsDisplayed()
             compose.onNodeWithText("Unavailable").assertDoesNotExist()
             compose.onNodeWithText("Refresh").assertDoesNotExist()
             assertEquals(0, discoveryReads.get())

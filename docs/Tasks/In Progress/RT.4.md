@@ -35,3 +35,5 @@ D365 records diagnostic acceptance of D364 and authorizes targeted Android start
 D366 submits the [startup architecture proposal](../../audits/UXP_STARTUP_ARCHITECTURE.md) for independent review under D360. RT.4 remains In Progress with its campaign paused. The startup proposal and its separate timing objective do not close or replace hosted RT.4 requirements.
 
 D367 advances the bounded [Build 20 startup candidate](../../audits/UXP_STARTUP_BUILD20.md) for review. RT.4 remains In Progress with its existing campaign pause, correctness gates and hosted Build 19 baseline intact.
+
+D368 records the provisional Build 20 acceptance and targeted readiness evidence. The exact candidate awaits separate hosted deployment authorization. Preserve the active Build 19 settings, all outstanding RT.4 acceptance items and the pause on repetitive timing work. [Runbook](../../audits/RT_4/HOSTED_BUILD20_RUNBOOK.md)

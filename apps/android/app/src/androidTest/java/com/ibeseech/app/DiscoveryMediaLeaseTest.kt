@@ -154,7 +154,7 @@ class DiscoveryMediaLeaseTest {
         val viewerLifecycle =
             compose.runOnUiThread {
                 object : LifecycleOwner {
-                    override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED }
+                    override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.STARTED }
                 }
             }
         compose.setContent {
@@ -180,7 +180,6 @@ class DiscoveryMediaLeaseTest {
         assertEquals(2, reads.get())
         compose.runOnIdle {
             assertNull(cache[DiscoveryPhotoKey("member", "photo", null)])
-            viewerLifecycle.lifecycle.currentState = Lifecycle.State.STARTED
             offline.set(false)
             viewerLifecycle.lifecycle.currentState = Lifecycle.State.RESUMED
         }
