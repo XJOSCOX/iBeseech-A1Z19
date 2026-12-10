@@ -45,8 +45,9 @@ SELECT
   ROUND(s.dur / 1e6, 1) AS duration_ms
 FROM slice s
 JOIN ibeseech_audit_launch l ON s.ts >= l.ts AND s.ts <= l.ts + COALESCE(l.ttfd, l.ttid + 1000000000)
-WHERE s.dur >= 0 AND s.name IN (
+WHERE s.dur >= 0 AND (s.name GLOB 'IB HTTP *' OR s.name IN (
   'IB bundled legal assets', 'IB session restore', 'IB auth availability',
-  'IB location state', 'IB Discovery capabilities', 'IB Discovery page'
-)
+  'IB location state', 'IB Discovery capabilities', 'IB Discovery page',
+  'IB Capabilities decode', 'IB Discovery page decode'
+))
 ORDER BY s.ts;

@@ -282,22 +282,59 @@ internal class HttpEntryAuthApi(
     private val origin: HttpUrl,
     client: OkHttpClient = HealthHttpClient.builder(origin).build(),
     private val storageClient: OkHttpClient = profileMediaClient,
+    private val traceStartupRequests: Boolean = false,
 ) : EntryAuthApi {
-    private class RequestProgress {
+    private class RequestProgress(
+        val operation: String?,
+    ) {
         @Volatile
         var sending = false
     }
 
+    private val requestProgressListener =
+        object : EventListener() {
+            override fun requestHeadersStart(call: Call) {
+                call.request().tag(RequestProgress::class.java)?.sending = true
+            }
+        }
+
     private val client =
         client
             .newBuilder()
-            .eventListener(
+            .eventListenerFactory { call ->
+                val progress = call.request().tag(RequestProgress::class.java)
+                val trace =
+                    progress?.operation?.takeIf { traceStartupRequests && android.os.Trace.isEnabled() }?.let(::StartupHttpTrace)
+                        ?: return@eventListenerFactory requestProgressListener
                 object : EventListener() {
-                    override fun requestHeadersStart(call: Call) {
-                        call.request().tag(RequestProgress::class.java)?.sending = true
+                    override fun callStart(call: Call) {
+                        trace.stage("dispatch")
                     }
-                },
-            ).build()
+
+                    override fun requestHeadersStart(call: Call) {
+                        progress?.sending = true
+                        trace.stage("headers wait")
+                    }
+
+                    override fun responseHeadersEnd(
+                        call: Call,
+                        response: Response,
+                    ) {
+                        trace.stage("body delivery")
+                    }
+
+                    override fun callEnd(call: Call) {
+                        trace.end()
+                    }
+
+                    override fun callFailed(
+                        call: Call,
+                        ioe: IOException,
+                    ) {
+                        trace.end()
+                    }
+                }
+            }.build()
 
     override suspend fun availability(): Availability {
         val payload = request("availability")
@@ -363,7 +400,7 @@ internal class HttpEntryAuthApi(
         suspendCancellableCoroutine { continuation ->
             command?.requireAuthorization()
             val path = "member/location"
-            val progress = RequestProgress()
+            val progress = RequestProgress("location".takeIf { command == null })
             val request = authRequest(path, command?.let { json.encodeToString(it) }, access, null, false, true, progress)
             val proofPermission = command?.stillAuthorized
             val body = request.body
@@ -449,7 +486,7 @@ internal class HttpEntryAuthApi(
         )
 
     override suspend fun discoveryCapabilities(access: String): DiscoveryCapabilities =
-        decode(request("discovery/capabilities", access = access))
+        decodeStartup("IB Capabilities decode", request("discovery/capabilities", access = access))
 
     override suspend fun discoveryCities(
         access: String,
@@ -483,7 +520,7 @@ internal class HttpEntryAuthApi(
             } else {
                 json.encodeToString(query)
             }
-        return decode(request("discovery/query", body = body, access = access))
+        return decodeStartup("IB Discovery page decode", request("discovery/query", body = body, access = access))
     }
 
     override suspend fun discoveryPhoto(
@@ -593,6 +630,11 @@ internal class HttpEntryAuthApi(
             throw AuthException(AuthFailure.Invalid)
         }
 
+    private suspend inline fun <reified T> decodeStartup(
+        section: String,
+        payload: String,
+    ): T = if (traceStartupRequests) traceStartup(section) { decode<T>(payload) } else decode(payload)
+
     private suspend fun request(
         path: String,
         body: String? = null,
@@ -602,7 +644,15 @@ internal class HttpEntryAuthApi(
         emptyPost: Boolean = false,
         authRoute: Boolean = true,
     ): String {
-        val progress = RequestProgress()
+        val operation =
+            when (path) {
+                "availability" -> "availability"
+                "session/restore" -> "restore"
+                "discovery/capabilities" -> "capabilities"
+                "discovery/query" -> "page"
+                else -> null
+            }
+        val progress = RequestProgress(operation)
         val request = authRequest(path, body, access, language, emptyPost, authRoute, progress)
         try {
             return try {
@@ -726,7 +776,8 @@ internal class HttpEntryAuthApi(
         private val json = Json { ignoreUnknownKeys = true }
         private val availabilityFields = listOf("email", "facebook", "google", "phone", "publicRegistrationAvailable")
 
-        fun create(configuration: AppConfiguration): EntryAuthApi = HttpEntryAuthApi(configuration.apiBaseUrl.toString().toHttpUrl())
+        fun create(configuration: AppConfiguration): EntryAuthApi =
+            HttpEntryAuthApi(configuration.apiBaseUrl.toString().toHttpUrl(), traceStartupRequests = true)
     }
 }
 

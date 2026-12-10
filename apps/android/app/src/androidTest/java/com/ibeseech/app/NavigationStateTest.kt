@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -98,7 +99,7 @@ class NavigationStateTest {
                 compose
                     .onNodeWithTag("member-tab-$tab")
                     .assertContentDescriptionEquals(tab)
-                    .performClick()
+                    .performTouchInput { click(center) }
                     .assertIsSelected()
                 compose.runOnIdle { assertEquals(page, selected.value) }
                 compose.onNodeWithText(tab).assertDoesNotExist()

@@ -98,6 +98,7 @@ internal fun LoginPreview(
     library: PolicyLibrary? = null,
     onboardingSections: OnboardingSectionStore? = null,
     realtime: com.ibeseech.app.feature.entry.realtime.RealtimeConnectionManager? = null,
+    onDocumentsRequired: (() -> Unit)? = null,
 ) {
     var step by remember { mutableStateOf(LoginStep.Methods) }
     var availability by remember { mutableStateOf<Availability?>(null) }
@@ -368,7 +369,11 @@ internal fun LoginPreview(
             }
         }
     }
-    LaunchedEffect(reload) {
+    val showAuthMethods =
+        step == LoginStep.Methods && !restoring && !requiresAuthorizationCheck && restoreFailure?.canCheckAgain() != true
+    LaunchedEffect(api, showAuthMethods, reload) {
+        if (!showAuthMethods) return@LaunchedEffect
+        onDocumentsRequired?.invoke()
         availability = null
         availabilityFailure = null
         try {
@@ -381,11 +386,12 @@ internal fun LoginPreview(
         }
     }
 
-    LaunchedEffect(step, legalAttempt, language) {
+    LaunchedEffect(step, legalAttempt, language, library) {
         if (step != LoginStep.Create) {
             registrationScroll.scrollTo(0)
             return@LaunchedEffect
         }
+        if (library == null && onDocumentsRequired != null) return@LaunchedEffect
         loadedPolicies = emptyList()
         legalError = null
         openDocument = null

@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
 import com.ibeseech.app.LocalMemberSystemNavigation
 import com.ibeseech.app.R
@@ -115,7 +116,7 @@ internal fun MemberNavigationLayout(
                 ),
             )
         }
-    Box(Modifier.fillMaxSize().background(colors.surface)) {
+    Box(Modifier.fillMaxSize().background(colors.surface).semantics { testTagsAsResourceId = true }) {
         content()
         Box(
             Modifier
@@ -170,7 +171,12 @@ internal fun MemberNavigationLayout(
                                     interactionSource = interactions,
                                     indication = null,
                                     role = Role.Tab,
-                                    onClick = { if (selected != tab.page) onSelect(tab.page) },
+                                    onClick = {
+                                        if (selected != tab.page) {
+                                            if (tab == MemberTab.Profile) markStartupTrace("IB Profile selected")
+                                            onSelect(tab.page)
+                                        }
+                                    },
                                 ),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(MemberNavigationStyle.indicatorGap, Alignment.CenterVertically),

@@ -69,15 +69,8 @@ internal fun EntryNavigation(
     val context = LocalContext.current.applicationContext
     val preference = remember(context) { WelcomePreference(context) }
     val completed by preference.completed.collectAsStateWithLifecycle(initialValue = null)
-    val policies by produceState<PolicyLibrary?>(null, context) {
-        value =
-            withContext(Dispatchers.IO) {
-                traceStartup("IB bundled legal assets") { PolicyLibrary.load { path -> context.assets.open(path).use { it.readBytes() } } }
-            }
-    }
     val saved = completed
-    val library = policies
-    if (saved == null || library == null) {
+    if (saved == null) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EntryBusyIndicator() }
         return
     }
@@ -94,7 +87,7 @@ internal fun EntryNavigation(
                 context.getSharedPreferences("onboarding.sections.v1." + configuration.environment.name, Context.MODE_PRIVATE),
             )
         }
-    EntryGraph(modifier, configuration, preference, library, saved, api, sessions, onboardingSections, runtime?.realtime)
+    EntryGraph(modifier, configuration, preference, saved, api, sessions, onboardingSections, runtime?.realtime)
 }
 
 @Composable
@@ -102,7 +95,6 @@ private fun EntryGraph(
     modifier: Modifier,
     configuration: AppConfiguration,
     preference: WelcomePreference,
-    library: PolicyLibrary,
     completed: Boolean,
     api: EntryAuthApi,
     sessions: EntrySessions?,
@@ -113,12 +105,30 @@ private fun EntryGraph(
     val current by controller.currentBackStackEntryAsState()
     val destination = current?.destination
     val initial = remember { if (completed) Login else Welcome }
+    val context = LocalContext.current.applicationContext
+    var documentsRequested by remember { mutableStateOf(false) }
+    val needsDocuments =
+        !completed || documentsRequested ||
+            destination?.hasRoute<ReadPolicy>() == true || destination?.hasRoute<DashboardPreview>() == true
+    val library by produceState<PolicyLibrary?>(null, context, needsDocuments) {
+        if (needsDocuments && value == null) {
+            value =
+                withContext(Dispatchers.IO) {
+                    traceStartup("IB bundled legal assets") {
+                        PolicyLibrary.load { path ->
+                            context.assets.open(path).use { it.readBytes() }
+                        }
+                    }
+                }
+        }
+    }
+    val documentsAvailable = library?.requiredAvailable == true
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf(false) }
 
     fun storeCompletion(value: Boolean) {
-        if (saving || (value && !library.requiredAvailable)) return
+        if (saving || (value && !documentsAvailable)) return
         saving = true
         scope.launch {
             try {
@@ -160,23 +170,33 @@ private fun EntryGraph(
         }
         NavHost(navController = controller, startDestination = initial, modifier = Modifier.weight(1f)) {
             composable<Welcome> {
-                if (library.requiredAvailable) ReportDrawn()
-                if (!completed) WelcomeScreen(library.requiredAvailable, saving, openPolicy) { storeCompletion(true) }
+                if (!completed) {
+                    if (library == null) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EntryBusyIndicator() }
+                    } else {
+                        if (documentsAvailable) ReportDrawn()
+                        WelcomeScreen(documentsAvailable, saving, openPolicy) { storeCompletion(true) }
+                    }
+                }
             }
             composable<Login> {
                 if (completed) {
-                    LoginPreview(library.requiredAvailable, openPolicy, {
+                    LoginPreview(documentsAvailable, openPolicy, {
                         if (controller.currentDestination?.hasRoute<Login>() == true) {
                             controller.navigate(DashboardPreview) { launchSingleTop = true }
                         }
-                    }, api, sessions, library, onboardingSections, realtime)
+                    }, api, sessions, library, onboardingSections, realtime, onDocumentsRequired = { documentsRequested = true })
                 }
             }
             composable<ReadPolicy> { entry ->
-                LegalViewer(entry.toRoute<ReadPolicy>().id, library) { controller.popBackStack() }
+                if (library == null) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EntryBusyIndicator() }
+                } else {
+                    LegalViewer(entry.toRoute<ReadPolicy>().id, library) { controller.popBackStack() }
+                }
             }
             composable<DashboardPreview> {
-                if (completed && library.requiredAvailable) {
+                if (completed && documentsAvailable) {
                     PreviewNavigation(Modifier, configuration, resetWelcome = { storeCompletion(false) })
                 }
             }

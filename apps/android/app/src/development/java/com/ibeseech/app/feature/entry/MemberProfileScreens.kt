@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -365,7 +366,18 @@ private fun ProfileReviewRow(
 
 @Composable
 internal fun MemberDashboard(onOpen: (MemberPage) -> Unit) {
-    EntryPanel(Modifier.testTag("member-dashboard"), showBackdrop = false, behindMemberNavigation = true) { compact ->
+    val recorded = remember { booleanArrayOf(false) }
+    EntryPanel(
+        Modifier.testTag("member-dashboard").drawWithContent {
+            drawContent()
+            if (!recorded[0]) {
+                recorded[0] = true
+                markStartupTrace("IB Profile first draw")
+            }
+        },
+        showBackdrop = false,
+        behindMemberNavigation = true,
+    ) { compact ->
         MemberHeading(R.string.member_dashboard, compact)
         Text(stringResource(R.string.member_dashboard_ready))
         val actions =

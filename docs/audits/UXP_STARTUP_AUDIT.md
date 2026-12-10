@@ -1,5 +1,7 @@
 # Android startup and responsiveness audit
 
+D365 records D092 acceptance of this diagnostic baseline at 36cb97a3f6642e27ac3312804f3c8e4a3eb33aa6. The targeted implementation and its evidence are tracked separately. [Implementation register](UXP_STARTUP_OPTIMIZATION.md)
+
 D364 authorizes a startup-first audit under D360. RT.4 remains In Progress and its repeated hosted timing campaign is paused. Startup testing uses normal Android authentication against the exact hosted Development service. The audit adds local measurement tools and does not start broad optimization, any UXP implementation phase, or P8.3.
 
 ## Critical path from the icon

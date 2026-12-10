@@ -18,3 +18,27 @@ internal suspend fun <T> traceStartup(
         Trace.endAsyncSection(section, cookie)
     }
 }
+
+internal class StartupHttpTrace(
+    private val operation: String,
+) {
+    private val cookie = startupTraceCookie.incrementAndGet()
+    private var phase: String? = null
+
+    fun stage(name: String) {
+        end()
+        phase = "IB HTTP $operation $name"
+        Trace.beginAsyncSection(checkNotNull(phase), cookie)
+    }
+
+    fun end() {
+        phase?.let { Trace.endAsyncSection(it, cookie) }
+        phase = null
+    }
+}
+
+internal fun markStartupTrace(section: String) {
+    if (!Trace.isEnabled()) return
+    Trace.beginSection(section)
+    Trace.endSection()
+}

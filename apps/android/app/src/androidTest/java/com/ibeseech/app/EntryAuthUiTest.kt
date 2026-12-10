@@ -1392,8 +1392,15 @@ class EntryAuthUiTest {
 
                 override fun clear() = stored.set(null)
             }
+        val publicReads = AtomicInteger()
+        val documentRequests = AtomicInteger()
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
+                override suspend fun availability(): Availability {
+                    publicReads.incrementAndGet()
+                    return SyntheticEntryAuth.availability()
+                }
+
                 override suspend fun restore(access: String): ActiveSession {
                     checks.incrementAndGet()
                     if (revoked.get()) throw AuthException(AuthFailure.Denied)
@@ -1415,7 +1422,14 @@ class EntryAuthUiTest {
         compose.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                 IbeseechTheme {
-                    LoginPreview(documentsAvailable = true, onPolicy = {}, onOpenPreview = {}, api = api, sessions = sessions)
+                    LoginPreview(
+                        documentsAvailable = true,
+                        onPolicy = {},
+                        onOpenPreview = {},
+                        api = api,
+                        sessions = sessions,
+                        onDocumentsRequired = { documentRequests.incrementAndGet() },
+                    )
                 }
             }
         }
@@ -1423,6 +1437,8 @@ class EntryAuthUiTest {
         compose.onNodeWithTag("discovery-location-access-required").assertDoesNotExist()
         compose.onNodeWithTag("member-tab-Events").performClick()
         compose.onNodeWithTag("member-placeholder-Events").assertExists()
+        assertEquals(0, publicReads.get())
+        assertEquals(0, documentRequests.get())
         if (switchNetwork) {
             val network = context.getSystemService(ConnectivityManager::class.java)
             val initial = checkNotNull(network.activeNetwork)
@@ -1467,6 +1483,7 @@ class EntryAuthUiTest {
         compose.waitUntil(15_000) { compose.hasEntryNode("entry-login") }
         compose.onNodeWithTag("member-navigation").assertDoesNotExist()
         assertTrue(stored.get() == null)
+        compose.waitUntil(5_000) { publicReads.get() == 1 && documentRequests.get() == 1 }
     }
 
     @Test

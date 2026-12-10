@@ -2,7 +2,7 @@
 
 D360 establishes UXP as planned work after accepted RT.5 and R3 and before P8.3. It improves all existing implemented Android functionality, including startup, sign-in, onboarding, Discover and Search, profile and media, settings, privacy, location, session recovery and implemented portions of every app destination. The inventory distinguishes functioning surfaces from placeholders. D363 records owner acceptance of this roadmap and its measurement standards as the permanent quality direction. Each phase requires separate authorization and independent review.
 
-D364 prioritizes the [startup and responsiveness audit](audits/UXP_STARTUP_AUDIT.md) now and pauses repeated hosted RT.4 timing. Use the audit to prioritize startup and interaction bottlenecks in the subsequent UXP work. UXP.1 still covers the complete Android application and startup improvements under UXP.3 require separate authorization. Every existing gate below stays in effect.
+D364 prioritizes the [startup and responsiveness audit](audits/UXP_STARTUP_AUDIT.md) now and pauses repeated hosted RT.4 timing. Use the audit to prioritize startup and interaction bottlenecks in the subsequent UXP work. UXP.1 still covers the complete Android application and startup improvements under UXP.3 require separate authorization. D365 accepts that audit as diagnostic evidence and authorizes the [bounded startup corrections and benchmarks](audits/UXP_STARTUP_OPTIMIZATION.md). Every existing gate below stays in effect.
 
 ## Sequential improvement phases
 
