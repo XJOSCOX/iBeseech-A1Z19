@@ -647,3 +647,5 @@ D363 records D092 partial acceptance of the D361 evidence at e7158b9062d8ed9941f
 D364 authorizes the startup-first D360 audit. RT.4 remains In Progress with its recurring hosted timing paused and all criteria retained. Broad Android optimization and subsequent UXP phases await separate authorization. [Startup audit](audits/UXP_STARTUP_AUDIT.md)
 
 D365 records D092 diagnostic acceptance of D364 and authorizes bounded startup and responsiveness corrections under D360. RT.4 stays In Progress and repeated Discovery timing remains paused. [Implementation register](audits/UXP_STARTUP_OPTIMIZATION.md)
+
+D366 submits the returning-member startup architecture for independent review. The context-first candidate consolidates verified route, location and capabilities while retaining separate initial Discovery and protected media operations. The 1–2-second physical target and original hosted failure attribution remain open. [Architecture and measurements](audits/UXP_STARTUP_ARCHITECTURE.md)

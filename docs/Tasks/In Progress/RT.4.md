@@ -31,3 +31,5 @@ D363 records D092 partial acceptance of the D361 evidence at e7158b9062d8ed9941f
 D364 pauses repeated hosted Discovery timing for the startup and responsiveness audit. RT.4 remains In Progress and every open criterion stays in the campaign matrix. [Startup audit](../../audits/UXP_STARTUP_AUDIT.md)
 
 D365 records diagnostic acceptance of D364 and authorizes targeted Android startup work under D360. The timing pause and outstanding RT.4 acceptance criteria remain in place.
+
+D366 submits the [startup architecture proposal](../../audits/UXP_STARTUP_ARCHITECTURE.md) for independent review under D360. RT.4 remains In Progress with its campaign paused. The startup proposal and its separate timing objective do not close or replace hosted RT.4 requirements.

@@ -4,6 +4,8 @@ D360 establishes UXP as planned work after accepted RT.5 and R3 and before P8.3.
 
 D364 prioritizes the [startup and responsiveness audit](audits/UXP_STARTUP_AUDIT.md) now and pauses repeated hosted RT.4 timing. Use the audit to prioritize startup and interaction bottlenecks in the subsequent UXP work. UXP.1 still covers the complete Android application and startup improvements under UXP.3 require separate authorization. D365 accepts that audit as diagnostic evidence and authorizes the [bounded startup corrections and benchmarks](audits/UXP_STARTUP_OPTIMIZATION.md). Every existing gate below stays in effect.
 
+D366 sets launch to first complete authorized Discovery profile with visible photograph as the startup measure and 1–2 seconds as the healthy returning-member objective. The context-first and full metadata options, evidence boundaries, and phased implementation and benchmark plan await independent review. This does not start any later UXP phase. [Startup architecture proposal](audits/UXP_STARTUP_ARCHITECTURE.md)
+
 ## Sequential improvement phases
 
 | Phase | Scope | Required exit evidence |
