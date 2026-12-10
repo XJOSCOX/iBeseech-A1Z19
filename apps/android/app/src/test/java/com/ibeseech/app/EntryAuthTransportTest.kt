@@ -284,6 +284,27 @@ class EntryAuthTransportTest {
         }
 
     @Test
+    fun protectedPhotoReusesTheConnectionThatAuthorizedIt() =
+        runBlocking<Unit> {
+            MockWebServer().use { server ->
+                server.enqueue(
+                    MockResponse()
+                        .setHeader("Content-Type", "application/json")
+                        .setBody("""{"url":"/auth/discovery/content/synthetic","expiresInSeconds":60}"""),
+                )
+                server.enqueue(MockResponse().setBody(Buffer().write(ByteArray(32_768))))
+                val api = HttpEntryAuthApi(server.url("/"), OkHttpClient())
+                assertEquals(32_768, api.discoveryPhoto("fixture-access", "member", "media", null)?.bytes?.size)
+                val grant = server.takeRequest()
+                val download = server.takeRequest()
+                assertEquals(0, grant.sequenceNumber)
+                assertEquals(1, download.sequenceNumber)
+                assertEquals("/auth/discovery/content/synthetic", download.path)
+                assertEquals("Bearer fixture-access", download.getHeader("Authorization"))
+            }
+        }
+
+    @Test
     fun signOutCancelsAnActivePhotoBodyAndRevokesWhileItIsBlocked() =
         runBlocking<Unit> {
             MockWebServer().use { server ->
@@ -304,11 +325,12 @@ class EntryAuthTransportTest {
                                     call: Call,
                                     response: Response,
                                 ) {
-                                    reading.complete(call)
+                                    val path = call.request().url.encodedPath
+                                    if (path == "/auth/discovery/content/synthetic") reading.complete(call)
                                 }
                             },
                         ).build()
-                val api = HttpEntryAuthApi(server.url("/"), OkHttpClient(), storageClient)
+                val api = HttpEntryAuthApi(server.url("/"), storageClient)
                 val expiry = Instant.now().plusSeconds(300).toString()
                 val initial = SessionCredentials("fixture-access", "fixture-refresh", UUID.randomUUID().toString(), expiry, expiry)
                 val storage =

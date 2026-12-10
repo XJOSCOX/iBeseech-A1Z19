@@ -161,12 +161,43 @@ class DiscoveryContractTest {
             var storageRequests = 0
             var downloadStatus = 200
             var apiGrant = false
+
+            fun download(chain: okhttp3.Interceptor.Chain): Response {
+                storageRequests++
+                val request = chain.request()
+                if (apiGrant) {
+                    assertEquals(origin.resolve(storageUrl), request.url)
+                    assertEquals("Bearer synthetic-access", request.header("Authorization"))
+                } else {
+                    assertEquals(storageUrl, request.url.toString())
+                    assertNull(request.header("Authorization"))
+                }
+                assertEquals("GET", request.method)
+                return Response
+                    .Builder()
+                    .request(request)
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(downloadStatus)
+                    .message("OK")
+                    .body(
+                        if (downloadStatus == 401) {
+                            """{"statusCode":401,"code":"AUTHENTICATION_REQUIRED","messageKey":"error.authentication_required"}"""
+                                .toResponseBody("application/json".toMediaType())
+                        } else {
+                            bytes.toResponseBody("image/jpeg".toMediaType())
+                        },
+                    ).build()
+            }
+
             val apiClient =
                 HealthHttpClient
                     .builder(origin)
                     .addInterceptor { chain ->
                         val request = chain.request()
-                        assertEquals("/auth/discovery/media", request.url.encodedPath)
+                        if (request.url.encodedPath != "/auth/discovery/media") {
+                            check(apiGrant)
+                            return@addInterceptor download(chain)
+                        }
                         assertEquals("Bearer synthetic-access", request.header("Authorization"))
                         Response
                             .Builder()
@@ -179,35 +210,7 @@ class DiscoveryContractTest {
                                     .toResponseBody("application/json".toMediaType()),
                             ).build()
                     }.build()
-            val mediaClient =
-                OkHttpClient
-                    .Builder()
-                    .addInterceptor { chain ->
-                        storageRequests++
-                        val request = chain.request()
-                        if (apiGrant) {
-                            assertEquals(origin.resolve(storageUrl), request.url)
-                            assertEquals("Bearer synthetic-access", request.header("Authorization"))
-                        } else {
-                            assertEquals(storageUrl, request.url.toString())
-                            assertNull(request.header("Authorization"))
-                        }
-                        assertEquals("GET", request.method)
-                        Response
-                            .Builder()
-                            .request(request)
-                            .protocol(Protocol.HTTP_1_1)
-                            .code(downloadStatus)
-                            .message("OK")
-                            .body(
-                                if (downloadStatus == 401) {
-                                    """{"statusCode":401,"code":"AUTHENTICATION_REQUIRED","messageKey":"error.authentication_required"}"""
-                                        .toResponseBody("application/json".toMediaType())
-                                } else {
-                                    bytes.toResponseBody("image/jpeg".toMediaType())
-                                },
-                            ).build()
-                    }.build()
+            val mediaClient = OkHttpClient.Builder().addInterceptor(::download).build()
             val api = HttpEntryAuthApi(origin, apiClient, mediaClient)
 
             assertArrayEquals(bytes, api.discoveryPhoto("synthetic-access", "member", "media", null)?.bytes)
@@ -261,6 +264,17 @@ class DiscoveryContractTest {
                 HealthHttpClient
                     .builder(origin)
                     .addInterceptor { chain ->
+                        val path = chain.request().url.encodedPath
+                        if (path == "/auth/discovery/content/lease") {
+                            return@addInterceptor Response
+                                .Builder()
+                                .request(chain.request())
+                                .protocol(Protocol.HTTP_1_1)
+                                .code(mediaStatus)
+                                .message("Fixture")
+                                .body(mediaBody.toResponseBody(mediaType.toMediaType()))
+                                .build()
+                        }
                         val payload =
                             if (grantStatus == 200) {
                                 """{"id":"photo","url":"/auth/discovery/content/lease","expiresInSeconds":60}"""
@@ -276,20 +290,7 @@ class DiscoveryContractTest {
                             .body(payload.toResponseBody("application/json".toMediaType()))
                             .build()
                     }.build()
-            val storage =
-                OkHttpClient
-                    .Builder()
-                    .addInterceptor { chain ->
-                        Response
-                            .Builder()
-                            .request(chain.request())
-                            .protocol(Protocol.HTTP_1_1)
-                            .code(mediaStatus)
-                            .message("Fixture")
-                            .body(mediaBody.toResponseBody(mediaType.toMediaType()))
-                            .build()
-                    }.build()
-            val api = HttpEntryAuthApi(origin, client, storage)
+            val api = HttpEntryAuthApi(origin, client)
 
             suspend fun read() = api.discoveryPhoto("fixture-access", "member", "photo", null)
 

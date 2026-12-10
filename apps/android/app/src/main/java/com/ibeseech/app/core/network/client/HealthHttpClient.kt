@@ -47,6 +47,11 @@ internal object HealthHttpClient {
                     }.build()
             }
 
+    // Preserve the API origin guard and pool. The protected media consumer
+    // enforces its own body limit while streaming.
+    internal fun mediaStreamBuilder(client: OkHttpClient): OkHttpClient.Builder =
+        client.newBuilder().apply { interceptors().remove(boundedResponse) }
+
     internal fun retrofit(
         origin: HttpUrl,
         client: OkHttpClient,

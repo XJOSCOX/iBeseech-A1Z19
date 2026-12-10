@@ -29,6 +29,7 @@ import java.io.InterruptedIOException
 import java.net.SocketException
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -298,6 +299,19 @@ internal class HttpEntryAuthApi(
             }
         }
 
+    private val protectedMediaClient =
+        HealthHttpClient
+            .mediaStreamBuilder(client)
+            .dispatcher(storageClient.dispatcher)
+            .connectTimeout(storageClient.connectTimeoutMillis.toLong(), TimeUnit.MILLISECONDS)
+            .readTimeout(storageClient.readTimeoutMillis.toLong(), TimeUnit.MILLISECONDS)
+            .writeTimeout(storageClient.writeTimeoutMillis.toLong(), TimeUnit.MILLISECONDS)
+            .callTimeout(storageClient.callTimeoutMillis.toLong(), TimeUnit.MILLISECONDS)
+            .retryOnConnectionFailure(storageClient.retryOnConnectionFailure)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .build()
+
     private val client =
         client
             .newBuilder()
@@ -536,7 +550,8 @@ internal class HttpEntryAuthApi(
         val url = discoveryDownloadUrl(grant.url)
         return try {
             traceMediaDelivery("IB Discovery portrait download") {
-                storageClient
+                val transport = if (grant.downloadAuthorization != null) protectedMediaClient else storageClient
+                transport
                     .newCall(
                         Request
                             .Builder()
