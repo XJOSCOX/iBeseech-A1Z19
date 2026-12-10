@@ -6,6 +6,8 @@ D364 prioritizes the [startup and responsiveness audit](audits/UXP_STARTUP_AUDIT
 
 D366 sets launch to first complete authorized Discovery profile with visible photograph as the startup measure and 1–2 seconds as the healthy returning-member objective. The context-first and full metadata options, evidence boundaries, and phased implementation and benchmark plan await independent review. This does not start any later UXP phase. [Startup architecture proposal](audits/UXP_STARTUP_ARCHITECTURE.md)
 
+D367 records architecture acceptance and authorizes the bounded [Build 20 context-first candidate](audits/UXP_STARTUP_BUILD20.md). The first-photo objective awaits matched physical testing. Full metadata bootstrap, release deployment and later UXP phases retain separate gates.
+
 ## Sequential improvement phases
 
 | Phase | Scope | Required exit evidence |

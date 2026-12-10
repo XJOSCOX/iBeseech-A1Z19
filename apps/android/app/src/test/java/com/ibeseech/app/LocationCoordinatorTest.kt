@@ -25,6 +25,7 @@ import com.ibeseech.app.feature.entry.LocationRevisions
 import com.ibeseech.app.feature.entry.LocationSnapshot
 import com.ibeseech.app.feature.entry.LocationTrip
 import com.ibeseech.app.feature.entry.RefreshAvailability
+import com.ibeseech.app.feature.entry.StartupLocationSeed
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -96,6 +97,36 @@ class LocationCoordinatorTest {
     private suspend fun waitFor(predicate: () -> Boolean) {
         withTimeout(4_000) { while (!predicate()) delay(5) }
     }
+
+    @Test
+    fun startupLocationIsOneShotAndPermissionScoped() =
+        runBlocking {
+            val state = fresh.copy(policy = fresh.policy.copy(coldLaunch = false))
+            for (permission in listOf(LocationPermission.Approximate, LocationPermission.Precise)) {
+                val device = Device().apply { allowed = permission }
+                var requests = 0
+                val coordinator =
+                    LocationCoordinator(
+                        device,
+                        transport = {
+                            requests++
+                            modern("ok", state)
+                        },
+                        clock = { System.nanoTime() / 1_000_000 },
+                        now = { now },
+                        startupSeed = StartupLocationSeed("fixture", LocationPermission.Approximate, modern("ok", state), null),
+                    )
+                val foreground = launch { coordinator.runForeground() }
+                waitFor { coordinator.hasCheckedServer && !coordinator.busy }
+                assertEquals(if (permission == LocationPermission.Approximate) 0 else 1, requests)
+                assertEquals(state, coordinator.snapshot)
+                foreground.cancelAndJoin()
+                val resumed = launch { coordinator.runForeground() }
+                waitFor { requests == if (permission == LocationPermission.Approximate) 1 else 2 }
+                resumed.cancelAndJoin()
+                assertEquals(0, device.acquisitions)
+            }
+        }
 
     @Test
     fun idleForegroundAndStoppedLocationWork() =

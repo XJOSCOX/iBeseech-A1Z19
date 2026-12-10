@@ -410,6 +410,117 @@ export class AuthController {
     );
   }
 
+  @Post('startup/v1')
+  @HttpCode(200)
+  startupContext(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'restore',
+      request,
+      reply,
+      async () => {
+        const { locationPermission } = exactBody(body, ['locationPermission']);
+        if (
+          locationPermission !== 'approximate' &&
+          locationPermission !== 'precise'
+        )
+          throw new ApplicationError('VALIDATION_FAILED', {
+            validationSection: 'body',
+          });
+        const token = bearer(request);
+        const sessions = this.sessions();
+        const { session, owner } = await sessions.startupAuthority(token);
+        const context = { version: 1, session };
+        if (
+          session.routing !== 'member_eligible' &&
+          session.routing !== 'dashboard_ready'
+        )
+          return context;
+        const onboarding = this.options.onboarding;
+        if (!onboarding) return context;
+        const location = await this.startupRead(
+          this.execute(
+            'onboarding',
+            request,
+            reply,
+            () => {
+              this.options.limits?.consume(
+                'onboarding',
+                'identity',
+                owner.accountId,
+              );
+              return onboarding.location(owner, {
+                action: 'state',
+                operationId: null,
+                payload: '{}',
+              });
+            },
+            true,
+          ),
+        );
+        const discovery = this.options.discovery;
+        const capabilities =
+          location && session.routing === 'member_eligible' && discovery
+            ? await this.startupRead(
+                this.execute(
+                  'discovery',
+                  request,
+                  reply,
+                  () => {
+                    this.options.limits?.consume(
+                      'discovery',
+                      'identity',
+                      owner.accountId,
+                    );
+                    return discovery.capabilities(owner);
+                  },
+                  true,
+                ),
+              )
+            : undefined;
+        if (request.signal.aborted)
+          throw new ApplicationError('SERVICE_UNAVAILABLE');
+        const finalOwner = await sessions.onboardingOwner(token);
+        if (
+          finalOwner.id !== owner.id ||
+          finalOwner.accountId !== owner.accountId ||
+          finalOwner.accessDigest !== owner.accessDigest
+        )
+          throw new ApplicationError('AUTHENTICATION_REQUIRED');
+        const response = {
+          ...context,
+          location,
+          capabilities,
+          observedAt: new Date().toISOString(),
+        };
+        // Match the normal Android JSON response cap. Only metadata reads have
+        // occurred, so the client can safely continue using existing endpoints.
+        return Buffer.byteLength(JSON.stringify(response)) <= 16_384
+          ? response
+          : context;
+      },
+      true,
+    );
+  }
+
+  private async startupRead<T>(read: Promise<T>): Promise<T | undefined> {
+    try {
+      return await read;
+    } catch (error) {
+      const safe = safeAuthError(error);
+      if (
+        safe.code !== 'DEPENDENCY_TIMEOUT' &&
+        safe.code !== 'DEPENDENCY_UNAVAILABLE' &&
+        safe.code !== 'SERVICE_UNAVAILABLE'
+      )
+        throw safe;
+      return undefined;
+    }
+  }
+
   @Post('session/refresh')
   @HttpCode(200)
   refresh(

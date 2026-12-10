@@ -1,6 +1,6 @@
 # Returning-member startup architecture proposal
 
-**D366 · December 10, 2026 · Submitted for D092 architecture review.** Hosted Development remains Backend Version 1 Build 19 at `1dea7599da6db4db4595afba0e5608060401e765` with the 63-migration baseline. This review inspected Android through `32c6fd48609926414166776a7a1532afea361085`. It changes no runtime contract. The primary performance milestone is the first complete authorized profile with a visible, validly leased photograph. The healthy returning-member target is 1–2 seconds. RT.4 remains In Progress with its recurring timing campaign paused.
+**D366 · December 10, 2026 · Architecture accepted by D092 under D367.** The bounded candidate is recorded separately. [Build 20 implementation and evidence](UXP_STARTUP_BUILD20.md) Hosted Development remains Backend Version 1 Build 19 at `1dea7599da6db4db4595afba0e5608060401e765` with the 63-migration baseline. This review inspected Android through `32c6fd48609926414166776a7a1532afea361085`. It changes no runtime contract. The primary performance milestone is the first complete authorized profile with a visible, validly leased photograph. The healthy returning-member target is 1–2 seconds. RT.4 remains In Progress with its recurring timing campaign paused.
 
 ## What the current startup pays for
 

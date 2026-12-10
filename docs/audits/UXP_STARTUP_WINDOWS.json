@@ -1,0 +1,107 @@
+{
+  "fixture": "20 synthetic members, exact migrations 1–63, isolated and rolled back",
+  "result": {
+    "1": {
+      "count": 1,
+      "bytes": 540,
+      "exposureCount": 1,
+      "continuationCount": 1,
+      "timing": [
+        {
+          "ms": 165.149,
+          "sharedHits": 10539,
+          "sharedDirtied": 4
+        },
+        {
+          "ms": 164.432,
+          "sharedHits": 10557,
+          "sharedDirtied": 3
+        },
+        {
+          "ms": 147.694,
+          "sharedHits": 10569,
+          "sharedDirtied": 1
+        },
+        {
+          "ms": 150.972,
+          "sharedHits": 10600,
+          "sharedDirtied": 3
+        },
+        {
+          "ms": 153.421,
+          "sharedHits": 10699,
+          "sharedDirtied": 1
+        }
+      ],
+      "medianMs": 153.421
+    },
+    "3": {
+      "count": 3,
+      "bytes": 1384,
+      "exposureCount": 3,
+      "continuationCount": 3,
+      "timing": [
+        {
+          "ms": 171.599,
+          "sharedHits": 10813,
+          "sharedDirtied": 1
+        },
+        {
+          "ms": 168.625,
+          "sharedHits": 10814,
+          "sharedDirtied": 1
+        },
+        {
+          "ms": 160.557,
+          "sharedHits": 10800,
+          "sharedDirtied": 1
+        },
+        {
+          "ms": 167.955,
+          "sharedHits": 10832,
+          "sharedDirtied": 0
+        },
+        {
+          "ms": 162.338,
+          "sharedHits": 10834,
+          "sharedDirtied": 2
+        }
+      ],
+      "medianMs": 167.955
+    },
+    "10": {
+      "count": 10,
+      "bytes": 4339,
+      "exposureCount": 10,
+      "continuationCount": 9,
+      "timing": [
+        {
+          "ms": 188.907,
+          "sharedHits": 11107,
+          "sharedDirtied": 0
+        },
+        {
+          "ms": 219.936,
+          "sharedHits": 11107,
+          "sharedDirtied": 0
+        },
+        {
+          "ms": 187.131,
+          "sharedHits": 11107,
+          "sharedDirtied": 0
+        },
+        {
+          "ms": 198.741,
+          "sharedHits": 11107,
+          "sharedDirtied": 0
+        },
+        {
+          "ms": 191.044,
+          "sharedHits": 11121,
+          "sharedDirtied": 2
+        }
+      ],
+      "medianMs": 191.044
+    }
+  }
+}

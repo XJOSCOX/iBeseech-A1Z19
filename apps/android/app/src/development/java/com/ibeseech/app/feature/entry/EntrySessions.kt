@@ -186,15 +186,30 @@ internal class EntrySessions(
             false
         }
 
-    suspend fun restore(): ActiveSession? =
+    suspend fun restore(): ActiveSession? = restoreUsing { StartupContext(version = 1, session = verify(it)) }?.session
+
+    suspend fun restoreStartup(permission: LocationPermission): StartupContext? =
+        restoreUsing { credentials ->
+            val context =
+                api.startupContext(credentials.accessToken, permission)
+                    ?: return@restoreUsing StartupContext(version = 1, session = verify(credentials))
+            if (context.version != 1 || !context.session.verifies(credentials)) throw AuthException(AuthFailure.Unavailable)
+            context
+        }
+
+    private suspend fun restoreUsing(read: suspend (SessionCredentials) -> StartupContext): StartupContext? =
         owned { owner ->
             val stored = custody { storage.read().also { if (it == null) clearRealtime() } } ?: return@owned null
             val credentials = current(stored.sessionId, owner)
             try {
-                verify(credentials).also { session ->
+                read(credentials).also { context ->
                     custody {
                         owner.ensureActive()
-                        if (storage.read() == credentials) publishRealtime(credentials, session.routing)
+                        if (storage.read() == credentials) {
+                            publishRealtime(credentials, context.session.routing)
+                        } else if (context.location != null || context.capabilities != null) {
+                            throw AuthException(AuthFailure.Unavailable)
+                        }
                     }
                 }
             } catch (failure: AuthException) {

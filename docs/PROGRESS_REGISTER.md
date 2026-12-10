@@ -649,3 +649,5 @@ D364 authorizes the startup-first D360 audit. RT.4 remains In Progress with its 
 D365 records D092 diagnostic acceptance of D364 and authorizes bounded startup and responsiveness corrections under D360. RT.4 stays In Progress and repeated Discovery timing remains paused. [Implementation register](audits/UXP_STARTUP_OPTIMIZATION.md)
 
 D366 submits the returning-member startup architecture for independent review. The context-first candidate consolidates verified route, location and capabilities while retaining separate initial Discovery and protected media operations. The 1–2-second physical target and original hosted failure attribution remain open. [Architecture and measurements](audits/UXP_STARTUP_ARCHITECTURE.md)
+
+D367 accepts the D366 architecture and prepares the local context-first Android and Build 20 backend candidate for independent source and release-readiness review. The existing Discovery window and media redemption contract remain in force. Physical latency and original hosted failure attribution remain open. [Build 20 evidence](audits/UXP_STARTUP_BUILD20.md)

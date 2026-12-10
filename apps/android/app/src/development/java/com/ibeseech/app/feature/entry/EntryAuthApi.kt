@@ -85,6 +85,17 @@ internal data class ActiveSession(
 }
 
 @Serializable
+internal data class StartupContext(
+    val version: Int,
+    val session: ActiveSession,
+    val location: LocationResult? = null,
+    val capabilities: DiscoveryCapabilities? = null,
+    val observedAt: String? = null,
+) {
+    override fun toString(): String = "StartupContext(redacted)"
+}
+
+@Serializable
 internal enum class AccountRouting {
     @kotlinx.serialization.SerialName("legal_required")
     Legal,
@@ -177,6 +188,11 @@ internal interface EntryAuthApi {
         address: String,
         password: String,
     ): SessionCredentials
+
+    suspend fun startupContext(
+        access: String,
+        permission: LocationPermission,
+    ): StartupContext? = null
 
     suspend fun restore(access: String): ActiveSession
 
@@ -391,6 +407,23 @@ internal class HttpEntryAuthApi(
         password: String,
     ): SessionCredentials = decode(request("password", json.encodeToString(mapOf("email" to address, "password" to password))))
 
+    @Volatile private var startupAvailable = true
+
+    override suspend fun startupContext(
+        access: String,
+        permission: LocationPermission,
+    ): StartupContext? {
+        if (!startupAvailable || permission == LocationPermission.None) return null
+        return try {
+            val body = json.encodeToString(mapOf("locationPermission" to permission.name.lowercase(java.util.Locale.ROOT)))
+            decode(request("startup/v1", body = body, access = access))
+        } catch (failure: AuthException) {
+            if (failure.reason != AuthFailure.Closed) throw failure
+            startupAvailable = false
+            null
+        }
+    }
+
     override suspend fun restore(access: String): ActiveSession = decode(request("session/restore", access = access, emptyPost = true))
 
     override suspend fun onboarding(access: String): OnboardingDraft = decode(request("onboarding", access = access))
@@ -561,6 +594,7 @@ internal class HttpEntryAuthApi(
                                 grant.downloadAuthorization?.headers()?.forEach { (key, value) -> header(key, value) }
                             }.build(),
                     ).consumeCancellable { response ->
+                        if (grant.downloadAuthorization != null) traceHostedResponse("portrait", response)
                         if ((response.code == 401 || response.code == 404) && grant.downloadAuthorization != null) {
                             val failure = classifyResponse("discovery/content", response.code, response.peekBody(16_384).string(), null)
                             if (response.code == 401 || failure.reason == AuthFailure.DiscoveryMediaUnavailable) throw failure
@@ -582,6 +616,15 @@ internal class HttpEntryAuthApi(
         } catch (failure: IOException) {
             throw AuthException(if (failure is InterruptedIOException) AuthFailure.Timeout else AuthFailure.Network)
         }
+    }
+
+    private fun traceHostedResponse(
+        operation: String?,
+        response: Response,
+    ) {
+        if (operation == null || !traceStartupRequests || !android.os.Trace.isEnabled()) return
+        val id = response.header("x-request-id") ?: return
+        if (requestIdPattern.matches(id)) markStartupTrace("IB response $operation ${response.code} $id")
     }
 
     private suspend fun <T> traceMediaDelivery(
@@ -673,15 +716,20 @@ internal class HttpEntryAuthApi(
             when (path) {
                 "availability" -> "availability"
                 "session/restore" -> "restore"
+                "startup/v1" -> "startup"
                 "discovery/capabilities" -> "capabilities"
                 "discovery/query" -> "page"
+                "discovery/media" -> "grant"
                 else -> null
             }
         val progress = RequestProgress(operation)
         val request = authRequest(path, body, access, language, emptyPost, authRoute, progress)
         try {
             return try {
-                client.newCall(request).consumeCancellable { response -> readResponse(path, response, expectedStatus) }
+                client.newCall(request).consumeCancellable { response ->
+                    traceHostedResponse(operation, response)
+                    readResponse(path, response, expectedStatus)
+                }
             } catch (failure: IOException) {
                 // Recover from a dropped transport connection for reads only.
                 // Credential rotation and other writes retain their own replay rules.
@@ -690,7 +738,10 @@ internal class HttpEntryAuthApi(
                         .take(4)
                         .any { it is SocketException || it is EOFException }
                 if (request.method != "GET" || !connectionDropped) throw failure
-                client.newCall(request).consumeCancellable { response -> readResponse(path, response, expectedStatus) }
+                client.newCall(request).consumeCancellable { response ->
+                    traceHostedResponse(operation, response)
+                    readResponse(path, response, expectedStatus)
+                }
             }
         } catch (failure: AuthException) {
             throw failure
@@ -786,6 +837,7 @@ internal class HttpEntryAuthApi(
                 status == 400 && matches("INVALID_REQUEST") -> if (registration) AuthFailure.Legal else AuthFailure.Invalid
                 status == 503 && matches("DEPENDENCY_TIMEOUT") -> AuthFailure.Timeout
                 status == 429 -> AuthFailure.RateLimited
+                path == "startup/v1" && status == 404 && matches("RESOURCE_NOT_FOUND") -> AuthFailure.Closed
                 mediaNotFound -> AuthFailure.DiscoveryMediaUnavailable
                 path == "discovery/media" && status in 400..499 -> AuthFailure.Invalid
                 else -> AuthFailure.Unavailable
@@ -799,6 +851,7 @@ internal class HttpEntryAuthApi(
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
+        private val requestIdPattern = Regex("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
         private val availabilityFields = listOf("email", "facebook", "google", "phone", "publicRegistrationAvailable")
 
         fun create(configuration: AppConfiguration): EntryAuthApi =

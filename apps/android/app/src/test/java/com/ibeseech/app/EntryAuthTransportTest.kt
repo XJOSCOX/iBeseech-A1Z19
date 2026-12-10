@@ -5,6 +5,7 @@ import com.ibeseech.app.feature.entry.AuthFailure
 import com.ibeseech.app.feature.entry.EntrySessions
 import com.ibeseech.app.feature.entry.HttpEntryAuthApi
 import com.ibeseech.app.feature.entry.LocationCommand
+import com.ibeseech.app.feature.entry.LocationPermission
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import kotlinx.coroutines.CompletableDeferred
@@ -40,6 +41,52 @@ import java.util.concurrent.TimeUnit
 class EntryAuthTransportTest {
     private val origin = "https://fixture.example.test/".toHttpUrl()
     private val allOff = """{"email":false,"facebook":false,"google":false,"phone":false,"publicRegistrationAvailable":false}"""
+
+    @Test
+    fun startupUsesVersionedContextAndFallsBackOnlyForAnUnsupportedRoute() =
+        runBlocking<Unit> {
+            MockWebServer().use { server ->
+                val sid = UUID.randomUUID().toString()
+                val expires = Instant.now().plusSeconds(300).toString()
+                val active =
+                    """{"state":"active","accountId":"${UUID.randomUUID()}","sessionId":"$sid","sessionExpiresAt":"$expires","routing":"member_eligible"}"""
+                val initial = SessionCredentials("fixture-access", "fixture-refresh", sid, expires, expires)
+                val store =
+                    object : SessionStorage {
+                        override fun read() = initial
+
+                        override fun replace(credentials: SessionCredentials) = error("Unexpected rotation")
+
+                        override fun clear() = error("Unexpected sign-out")
+                    }
+                val sessions = EntrySessions(HttpEntryAuthApi(server.url("/"), OkHttpClient()), store)
+
+                fun respond(
+                    status: Int,
+                    payload: String,
+                ) {
+                    server.enqueue(
+                        MockResponse().setResponseCode(status).setHeader("Content-Type", "application/json").setBody(payload),
+                    )
+                }
+                respond(200, """{"version":1,"session":$active}""")
+                assertEquals(sid, sessions.restoreStartup(LocationPermission.Approximate)?.session?.sessionId)
+                val startup = server.takeRequest()
+                assertEquals("/auth/startup/v1", startup.path)
+                assertEquals("Bearer fixture-access", startup.getHeader("Authorization"))
+                assertEquals("""{"locationPermission":"approximate"}""", startup.body.readUtf8())
+
+                respond(404, """{"statusCode":404,"code":"RESOURCE_NOT_FOUND","messageKey":"error.resource_not_found"}""")
+                respond(200, active)
+                assertEquals(sid, sessions.restoreStartup(LocationPermission.Precise)?.session?.sessionId)
+                assertEquals("/auth/startup/v1", server.takeRequest().path)
+                assertEquals("/auth/session/restore", server.takeRequest().path)
+                respond(200, active)
+                assertEquals(sid, sessions.restoreStartup(LocationPermission.Precise)?.session?.sessionId)
+                assertEquals("/auth/session/restore", server.takeRequest().path)
+                assertEquals(4, server.requestCount)
+            }
+        }
 
     @Test
     fun availabilityRequiresAllRealBooleans() =

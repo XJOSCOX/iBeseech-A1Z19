@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -486,9 +487,11 @@ internal fun DiscoverySwipeProfile(
     sectionSpacing: Dp,
     details: @Composable () -> Unit,
 ) {
+    val visibleLifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow
+        .collectAsState()
     val photos = person.media.filter { it.kind == "photo" }
     var photoOpen by remember(person.id, photos, sessionId, selectedSlot) { mutableStateOf(false) }
-    var primaryPhotoSettled by remember(person.id, photos.firstOrNull()?.id, sessionId, selectedSlot, portraitPhotos) {
+    var primaryPhotoReady by remember(person.id, photos.firstOrNull()?.id, sessionId, selectedSlot, portraitPhotos) {
         mutableStateOf(false)
     }
     var preview by remember(person.id) { mutableStateOf<DiscoveryReaction?>(null) }
@@ -600,7 +603,7 @@ internal fun DiscoverySwipeProfile(
                 ),
         ) {
             val showNext = preview != null || settling
-            if (next != null && (primaryPhotoSettled || showNext)) {
+            if (next != null && visibleLifecycle.isAtLeast(Lifecycle.State.RESUMED) && (primaryPhotoReady || showNext)) {
                 val visible = if (showNext) profileCoordinates.visibleProfileBounds() else null
                 val previewHeight = with(LocalDensity.current) { visible?.height?.toDp()?.coerceAtMost(height) ?: height }
                 Box(
@@ -654,7 +657,7 @@ internal fun DiscoverySwipeProfile(
                         .testTag("discovery-portrait")
                         .onGloballyPositioned { portraitCoordinates = it },
                     renewWhileVisible = !photoOpen,
-                    onInitialPhotoSettled = { primaryPhotoSettled = true },
+                    onInitialPhotoReady = { primaryPhotoReady = true },
                 ) {
                     if (!settling) photoOpen = true
                 }
@@ -717,9 +720,13 @@ private fun DiscoveryPortraitCover(
     portraitPhotos: DiscoveryPortraitPhotos,
     modifier: Modifier,
     renewWhileVisible: Boolean = false,
-    onInitialPhotoSettled: (() -> Unit)? = null,
+    onInitialPhotoReady: (() -> Unit)? = null,
     onPhotoClick: (() -> Unit)? = null,
 ) {
+    val photo = person.media.firstOrNull { it.kind == "photo" }
+    var initialPhotoSettled by remember(person.id, photo?.id, sessionId, selectedSlot) {
+        mutableStateOf(onInitialPhotoReady == null || photo == null)
+    }
     Surface(
         modifier,
         shape = DesignTokens.shapes.large,
@@ -732,15 +739,22 @@ private fun DiscoveryPortraitCover(
                 sessions,
                 sessionId,
                 person.id,
-                person.media.firstOrNull { it.kind == "photo" },
+                photo,
                 selectedSlot,
                 portraitPhotos,
                 onPhotoClick = onPhotoClick,
                 allowRetry = onPhotoClick != null,
-                onInitialPhotoSettled = onInitialPhotoSettled,
+                startupPlaceholder = !initialPhotoSettled,
+                onInitialPhotoSettled =
+                    onInitialPhotoReady?.let { ready ->
+                        { visible ->
+                            initialPhotoSettled = true
+                            if (visible) ready()
+                        }
+                    },
                 renewWhileVisible = renewWhileVisible,
             )
-            DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
+            if (initialPhotoSettled) DiscoveryPortraitSummary(person, Modifier.align(Alignment.BottomStart))
         }
     }
 }
@@ -805,7 +819,8 @@ private fun DiscoveryPortraitPhoto(
     onPhotoClick: (() -> Unit)? = null,
     allowRetry: Boolean = true,
     renewWhileVisible: Boolean = false,
-    onInitialPhotoSettled: (() -> Unit)? = null,
+    startupPlaceholder: Boolean = false,
+    onInitialPhotoSettled: ((Boolean) -> Unit)? = null,
 ) {
     var retry by remember(memberId, photo?.id) { mutableIntStateOf(0) }
     val state =
@@ -815,7 +830,7 @@ private fun DiscoveryPortraitPhoto(
             discoveryPhotoState(sessions, sessionId, memberId, photo.id, selectedSlot, retry, portraitPhotos, renewWhileVisible)
         }
     if (!state.loading && onInitialPhotoSettled != null) {
-        SideEffect { onInitialPhotoSettled() }
+        SideEffect { onInitialPhotoSettled(state.bitmap != null) }
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         state.bitmap?.let { bitmap ->
@@ -853,7 +868,11 @@ private fun DiscoveryPortraitPhoto(
             )
             if (!expanded) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(DiscoveryStyle.portraitScrim)))
         }
-        if (state.loading) {
+        if (state.loading && startupPlaceholder) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                StartupHeartPulse()
+            }
+        } else if (state.loading) {
             EntryBusyIndicator()
         } else if (state.bitmap == null) {
             val feedback =

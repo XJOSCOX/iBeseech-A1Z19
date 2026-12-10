@@ -4,7 +4,7 @@ import type { ApiConfiguration } from './config/api-configuration.js';
 
 export const VERSION = Symbol('VERSION');
 // Increment build once per new backend release. Version changes require approval.
-const release = Object.freeze({ version: 1, build: 19 });
+const release = Object.freeze({ version: 1, build: 20 });
 
 export function versionPayload(
   configuration: ApiConfiguration,

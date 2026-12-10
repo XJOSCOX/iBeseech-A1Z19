@@ -170,11 +170,14 @@ internal fun LoginPreview(
     var showDatingLocation by remember(datingPreferences) { mutableStateOf(false) }
     var preferencesVisited by remember(onboarding) { mutableStateOf(false) }
     val locationContext = LocalContext.current
+    val locationDevice = remember(locationContext) { AndroidForegroundLocation(locationContext) }
+    var startupSeed by remember(sessions) { mutableStateOf<StartupLocationSeed?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val location =
         remember(sessions, expectedSessionId, accountId) {
             if (sessions != null && expectedSessionId != null && accountId != null) {
-                LocationCoordinator(AndroidForegroundLocation(locationContext), transport = { command ->
+                val seed = startupSeed?.takeIf { it.sessionId == expectedSessionId }
+                LocationCoordinator(locationDevice, startupSeed = seed, transport = { command ->
                     if (command == null) {
                         traceStartup("IB location state") { sessions.location(expectedSessionId, null) }
                     } else {
@@ -186,6 +189,7 @@ internal fun LoginPreview(
             }
         }
     LaunchedEffect(location, lifecycle, step, routing) {
+        if (location != null) startupSeed = null
         if (location != null && step == LoginStep.Verified && (routing == AccountRouting.Onboarding || dashboardReady)) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { location.runForeground() }
         }
@@ -326,18 +330,41 @@ internal fun LoginPreview(
             val previousAccount = accountId
             val hasVisibleSession = step == LoginStep.Verified && previousSession != null && restoreFailure == null
             restoring = !hasVisibleSession
+            val startupPermission = if (previousSession == null) locationDevice.permission() else LocationPermission.None
+
+            suspend fun restoreContext(): StartupContext? =
+                traceStartup("IB session restore") {
+                    if (startupPermission == LocationPermission.None) {
+                        sessions.restore()?.let { StartupContext(version = 1, session = it) }
+                    } else {
+                        sessions.restoreStartup(startupPermission)
+                    }
+                }
             try {
-                val session =
+                val context =
                     try {
-                        traceStartup("IB session restore") { sessions.restore() }
+                        restoreContext()
                     } catch (failure: AuthException) {
                         if (hasVisibleSession || !failure.reason.recoverableSessionCheck) throw failure
                         delay(2_000.milliseconds)
-                        traceStartup("IB session restore") { sessions.restore() }
+                        restoreContext()
                     }
                 if (sessionId != previousSession || accountId != previousAccount || checkedVersion != authorizationVersion) continue
                 restoreFailure = null
                 requiresAuthorizationCheck = false
+                val session = context?.session
+                startupSeed =
+                    context?.location?.takeIf { it.outcome == "ok" && it.location != null }?.let { state ->
+                        val observed = context.observedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                        observed?.let {
+                            StartupLocationSeed(
+                                context.session.sessionId,
+                                startupPermission,
+                                state.copy(serverTime = observed),
+                                context.capabilities,
+                            )
+                        }
+                    }
                 if (session != null) {
                     verified(session)
                     sessionCheckedAt++
@@ -508,7 +535,7 @@ internal fun LoginPreview(
             modifier = Modifier.testTag("entry-restoring"),
             contentAlignment = Alignment.CenterVertically,
         ) {
-            EntryBusyIndicator(Modifier.align(Alignment.CenterHorizontally))
+            StartupHeartPulse(Modifier.align(Alignment.CenterHorizontally))
         }
         return
     }
@@ -795,7 +822,7 @@ internal fun LoginPreview(
                     }
 
                     else -> {
-                        EntryBusyIndicator(Modifier.align(Alignment.CenterHorizontally))
+                        StartupHeartPulse(Modifier.align(Alignment.CenterHorizontally))
                     }
                 }
                 if (logoutError) AuthMessage(R.string.auth_signout_uncertain)

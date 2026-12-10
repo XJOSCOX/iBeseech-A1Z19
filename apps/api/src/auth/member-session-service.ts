@@ -227,14 +227,18 @@ export class MemberSessionService {
   }
 
   async status(token: string, meaningfulActivity = false) {
-    return this.sessionStatus(token, meaningfulActivity, true);
+    return (await this.sessionStatus(token, meaningfulActivity, true)).session;
   }
 
   async routingStatus(
     token: string,
     operation: 'restore' | 'status' = 'status',
   ) {
-    return this.sessionStatus(token, false, false, operation);
+    return (await this.sessionStatus(token, false, false, operation)).session;
+  }
+
+  async startupAuthority(token: string) {
+    return this.sessionStatus(token, false, false, 'restore');
   }
 
   async onboardingOwner(token: string) {
@@ -280,11 +284,19 @@ export class MemberSessionService {
     });
     if (!current) denied();
     return {
-      accountId: current.accountId,
-      sessionId: current.id,
-      state: 'active' as const,
-      routing: route.routing,
-      sessionExpiresAt: new Date(deadline(current)).toISOString(),
+      session: {
+        accountId: current.accountId,
+        sessionId: current.id,
+        state: 'active' as const,
+        routing: route.routing,
+        sessionExpiresAt: new Date(deadline(current)).toISOString(),
+      },
+      owner: {
+        accountId: current.accountId,
+        id: current.id,
+        accessDigest: current.accessDigest,
+        environment: this.environment,
+      },
     };
   }
 

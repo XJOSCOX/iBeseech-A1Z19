@@ -37,7 +37,9 @@ const retention = [
 const rtShared = ['--rt-shared-upgrade', '--rt-shared-clean'].includes(
   process.argv[3],
 );
-const rtBuild19Live = process.argv[3] === '--rt-build19-live-clean';
+const startupWindows = process.argv[3] === '--startup-windows';
+const rtBuild19Live =
+  process.argv[3] === '--rt-build19-live-clean' || startupWindows;
 const rtLive =
   rtShared ||
   rtBuild19Live ||
@@ -552,7 +554,11 @@ try {
       AND extensions.st_dwithin(center,extensions.st_geogfromtext('POINT(-97.74 30.27)'),50000)
       ORDER BY extensions.st_distance(center,extensions.st_geogfromtext('POINT(-97.74 30.27)')) LIMIT 2`,
     };
-    if (rtShared) {
+    if (startupWindows) {
+      const { measureStartupWindows } =
+        await import('../UXP_STARTUP_WINDOWS.mjs');
+      measureStartupWindows({ folder, psql, owner, addMembers });
+    } else if (rtShared) {
       const port = docker(['port', container, '5432/tcp']).match(
         /^127[.]0[.]0[.]1:([0-9]+)$/,
       )?.[1];

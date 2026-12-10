@@ -252,11 +252,19 @@ private sealed interface LocationWork {
     ) : LocationWork
 }
 
+internal class StartupLocationSeed(
+    val sessionId: String,
+    val permission: LocationPermission,
+    val state: LocationResult,
+    val capabilities: DiscoveryCapabilities?,
+)
+
 internal class LocationCoordinator(
     private val device: ForegroundLocationDevice,
     private val transport: suspend (LocationCommand?) -> LocationResult,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
     private val now: () -> Instant = Instant::now,
+    startupSeed: StartupLocationSeed? = null,
     private val retryWait: (Int) -> Long = { retry -> (if (retry == 0) 2_000L else 8_000L) + Random.nextLong(-300, 301) },
 ) {
     var snapshot by mutableStateOf<LocationSnapshot?>(null)
@@ -283,6 +291,9 @@ internal class LocationCoordinator(
         private set
     var permission by mutableStateOf(device.permission())
         private set
+
+    private var startupSeed = startupSeed
+    private var startupCapabilities: Pair<LocationSnapshot, DiscoveryCapabilities>? = null
 
     private var foreground: Job? = null
     private var acquisition: Job? = null
@@ -325,6 +336,15 @@ internal class LocationCoordinator(
                 usable,
                 currentMovementVersion,
             )
+
+    fun takeStartupCapabilities(): DiscoveryCapabilities? {
+        val seed = startupCapabilities
+        startupCapabilities = null
+        return seed?.second?.takeIf {
+            seed.first === snapshot && usable && !waitingForDatingLocation &&
+                device.permission() == permission && permission != LocationPermission.None
+        }
+    }
 
     fun refresh() {
         if (busy) return
@@ -386,10 +406,23 @@ internal class LocationCoordinator(
                 checkPermission()
                 val permissionBeforeRead = permission
                 permissionChecked = true
+                val seed =
+                    startupSeed?.takeIf {
+                        it.permission == permission && permission != LocationPermission.None &&
+                            !(
+                                permission == LocationPermission.Approximate &&
+                                    it.state.location
+                                        ?.observation
+                                        ?.precision == "precise" &&
+                                    it.state.location.observation.belongsToSession
+                            )
+                    }
+                startupSeed = null
+                startupCapabilities = null
                 // A failed policy read leaves the available permission scopes unresolved.
                 busy = true
                 try {
-                    request(null)
+                    request(null, seed?.state)
                     if (!hasCheckedServer && issue in setOf(LocationIssue.Network, LocationIssue.Unavailable)) request(null)
                 } finally {
                     busy = false
@@ -401,6 +434,12 @@ internal class LocationCoordinator(
                     if (permission == LocationPermission.Approximate && current.precision == "precise") precisionDowngradePending = true
                 }
                 val state = snapshot
+                val seedCapabilities = seed?.capabilities
+                if (state != null && seedCapabilities != null && permission == seed.permission &&
+                    !permissionClearPending && !precisionDowngradePending
+                ) {
+                    startupCapabilities = state to seedCapabilities
+                }
                 val locallyGranted = permission != LocationPermission.None
                 val grantedDuringEntry = permission > (priorPermission ?: permissionBeforeRead)
                 val resumeLocationRecovery = !coldPending && waitingForDatingLocation
@@ -739,10 +778,13 @@ internal class LocationCoordinator(
             }
         }
 
-    private suspend fun request(command: LocationCommand?): LocationResult? {
+    private suspend fun request(
+        command: LocationCommand?,
+        initialState: LocationResult? = null,
+    ): LocationResult? {
         try {
             command?.requireAuthorization()
-            val response = transport(command)
+            val response = initialState ?: transport(command)
             command?.requireAuthorization()
             if (command == null && response.outcome == "ok") {
                 supportsOptionalPrecision = response.observationProtocol >= 3

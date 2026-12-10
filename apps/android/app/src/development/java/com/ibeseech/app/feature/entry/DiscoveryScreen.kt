@@ -514,15 +514,18 @@ internal fun DiscoveryScreen(
 
         suspend fun loadPage() {
             val existing = attemptedCapabilities ?: capabilities.takeUnless { refreshPolicy }
+            val seed = if (!searchMode && !refreshPolicy && !observe) location?.takeStartupCapabilities() else null
             val current =
-                existing ?: withContext(Dispatchers.IO) {
-                    DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesStarted, timing)
-                    traceStartup("IB Discovery capabilities") {
-                        sessions.discoveryCapabilities(sessionId, observeOnly = observe)
-                    }.also {
-                        DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesFinished, timing)
+                existing ?: (
+                    seed ?: withContext(Dispatchers.IO) {
+                        DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesStarted, timing)
+                        traceStartup("IB Discovery capabilities") {
+                            sessions.discoveryCapabilities(sessionId, observeOnly = observe)
+                        }.also {
+                            DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesFinished, timing)
+                        }
                     }
-                }.also {
+                ).also {
                     capabilities = it
                     feed.verificationReadAt = SystemClock.elapsedRealtime()
                 }
@@ -1066,7 +1069,7 @@ internal fun DiscoveryScreen(
         },
     ) { compact ->
         if (showInitialFeedLoading) {
-            EntryBusyIndicator(Modifier.align(Alignment.CenterHorizontally).testTag("discovery-initial-loading"))
+            StartupHeartPulse(Modifier.align(Alignment.CenterHorizontally).testTag("discovery-initial-loading"))
             return@EntryPanel
         }
         capabilities?.let { config ->
