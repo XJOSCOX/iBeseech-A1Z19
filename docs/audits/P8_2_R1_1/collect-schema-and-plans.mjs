@@ -37,8 +37,10 @@ const retention = [
 const rtShared = ['--rt-shared-upgrade', '--rt-shared-clean'].includes(
   process.argv[3],
 );
+const rtBuild19Live = process.argv[3] === '--rt-build19-live-clean';
 const rtLive =
   rtShared ||
+  rtBuild19Live ||
   ['--rt-live-upgrade', '--rt-live-clean'].includes(process.argv[3]);
 const rtLocation =
   rtLive ||
@@ -420,7 +422,7 @@ try {
     });
     if (rtUpgrade) owner(bytes.toString());
   }
-  if (rtShared) {
+  if (rtShared || rtBuild19Live) {
     const path =
       'database/migrations/20261205000400_realtime_shared_admission/migration.sql';
     assert.equal(commands.length, 62);
@@ -573,6 +575,7 @@ try {
         port,
         priorLocation,
         container,
+        candidateBuild: rtBuild19Live ? 19 : 18,
       });
     } else if (rtLocation) {
       const { verifyPersistentLocation } =

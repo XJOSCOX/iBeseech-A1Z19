@@ -25,6 +25,7 @@ export async function verifyApplications({
   port,
   expectedSavedLocation = false,
   liveDiscovery = false,
+  candidateBuild = 18,
   container,
 }) {
   const password = randomBytes(24).toString('hex');
@@ -66,11 +67,11 @@ export async function verifyApplications({
   const proof = {};
   for (const [build, variant] of [
     [baseline, 17],
-    [candidate, 18],
+    [candidate, candidateBuild],
   ]) {
     const settings = {
       ...input,
-      REALTIME_ENABLED: variant === 18 ? 'true' : 'false',
+      REALTIME_ENABLED: variant === candidateBuild ? 'true' : 'false',
     };
     const app = await build.createApiApplication(
       build.readApiConfiguration(settings),
@@ -118,7 +119,7 @@ export async function verifyApplications({
         discoveryProfiles: 1,
         ...(expectedSavedLocation ? { acceptedCurrent: 'saved' } : {}),
       };
-      if (variant === 18) {
+      if (variant === candidateBuild) {
         await app.listen(0, '127.0.0.1');
         if (process.env.IBESEECH_RT3_ANDROID_FIXTURE === 'true') {
           const { verifyAndroid } = await import('../RT_3/fixture.mjs');
