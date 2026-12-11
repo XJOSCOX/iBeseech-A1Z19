@@ -61,3 +61,7 @@ D092 accepts D376 at `8b25c3af69acc90940ec200ad0d7186d74a22cb4`. D377 replaces t
 ### D378 one controlled diagnostic window
 
 D092 accepts D377 at `e6a6b6367ba628b7abd1ef96c024a3d270f2b915`. One exact Build 22 diagnostic deployment and exact Build 19 recovery are authorized under the revised runbook. The operator must complete signed Founder rollback reads and verify all start gates before starting the 14-minute clock. Preserve existing security, resources, policies and migration history. [Execution and preflight](../../audits/RT_4/BUILD22_DIAGNOSTIC_EXECUTION.md)
+
+### D379 performance capture and Founder deferral
+
+The owner deferred formal signed Founder rollback acceptance to release acceptance or R3 and directed execution of the single already-authorized Build 22 diagnostic window. Preserve authorization, protected data, resource limits and exact Build 19 recovery. RT.4 remains In Progress. [Sanitized execution evidence](../../audits/RT_4/BUILD22_DIAGNOSTIC_EXECUTION.md)
