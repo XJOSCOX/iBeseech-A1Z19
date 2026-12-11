@@ -97,6 +97,7 @@ internal data class StartupContext(
     val location: LocationResult? = null,
     val capabilities: DiscoveryCapabilities? = null,
     val observedAt: String? = null,
+    @kotlinx.serialization.Transient val full: FullStartup? = null,
 ) {
     override fun toString(): String = "StartupContext(redacted)"
 }
@@ -194,6 +195,17 @@ internal interface EntryAuthApi {
         address: String,
         password: String,
     ): SessionCredentials
+
+    suspend fun fullStartup(
+        access: String,
+        intent: StartupIntent,
+        recovering: Boolean,
+    ): FullStartup? = null
+
+    suspend fun redeemStartupPortrait(
+        access: String,
+        grant: StartupPortraitGrant,
+    ): DiscoveryPhotoDownload? = null
 
     suspend fun startupContext(
         access: String,
@@ -479,6 +491,24 @@ internal class HttpEntryAuthApi(
 
     @Volatile private var startupAvailable = true
 
+    @Volatile private var fullStartupAvailable = true
+
+    override suspend fun fullStartup(
+        access: String,
+        intent: StartupIntent,
+        recovering: Boolean,
+    ): FullStartup? {
+        if (!fullStartupAvailable && !recovering) return null
+        val dispatch = android.os.SystemClock.elapsedRealtime()
+        return try {
+            decode<FullStartup>(request("startup/v2", body = json.encodeToString(intent), access = access)).copy(requestedAt = dispatch)
+        } catch (failure: AuthException) {
+            if (failure.reason != AuthFailure.Closed) throw failure
+            if (!recovering) fullStartupAvailable = false
+            null
+        }
+    }
+
     override suspend fun startupContext(
         access: String,
         permission: LocationPermission,
@@ -650,6 +680,19 @@ internal class HttpEntryAuthApi(
             traceMediaDelivery("IB Discovery portrait authorization") {
                 discoveryMediaGrant(access, memberId, mediaId, selectedSlot)
             }
+        return downloadDiscoveryGrant(grant)
+    }
+
+    override suspend fun redeemStartupPortrait(
+        access: String,
+        grant: StartupPortraitGrant,
+    ): DiscoveryPhotoDownload? {
+        val url = origin.resolve(grant.url)?.takeIf(::isDiscoveryContent) ?: throw AuthException(AuthFailure.Invalid)
+        if (grant.expiresInSeconds !in 1..60) throw AuthException(AuthFailure.Invalid)
+        return downloadDiscoveryGrant(DiscoveryPhotoGrant(url.toString(), grant.expiresInSeconds, DiscoveryDownloadAuthorization(access)))
+    }
+
+    private suspend fun downloadDiscoveryGrant(grant: DiscoveryPhotoGrant): DiscoveryPhotoDownload? {
         val url = discoveryDownloadUrl(grant.url)
         return try {
             traceMediaDelivery("IB Discovery portrait download") {
@@ -790,6 +833,7 @@ internal class HttpEntryAuthApi(
                 "availability" -> "availability"
                 "session/restore" -> "restore"
                 "startup/v1" -> "startup"
+                "startup/v2" -> "startup-full"
                 "discovery/capabilities" -> "capabilities"
                 "onboarding/preferences" -> if (body == null) "preferences" else null
                 "discovery/query" -> "page"
@@ -912,7 +956,7 @@ internal class HttpEntryAuthApi(
                 status == 400 && matches("INVALID_REQUEST") -> if (registration) AuthFailure.Legal else AuthFailure.Invalid
                 status == 503 && matches("DEPENDENCY_TIMEOUT") -> AuthFailure.Timeout
                 status == 429 -> AuthFailure.RateLimited
-                path == "startup/v1" && status == 404 && matches("RESOURCE_NOT_FOUND") -> AuthFailure.Closed
+                path in setOf("startup/v1", "startup/v2") && status == 404 && matches("RESOURCE_NOT_FOUND") -> AuthFailure.Closed
                 mediaNotFound -> AuthFailure.DiscoveryMediaUnavailable
                 path == "discovery/media" && status in 400..499 -> AuthFailure.Invalid
                 else -> AuthFailure.Unavailable

@@ -121,7 +121,8 @@ export class FoundationAdapter extends FastifyAdapter {
       }
       if (
         request.method === 'POST' &&
-        request.routeOptions.url === '/auth/startup/v1'
+        (request.routeOptions.url === '/auth/startup/v1' ||
+          request.routeOptions.url === '/auth/startup/v2')
       ) {
         // Fastify clears its request timer when the incoming body closes.
         // Keep the startup deadline in force until the response closes.

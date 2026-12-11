@@ -184,7 +184,10 @@ export function onboardingError(outcome: unknown): never {
 
 export class OnboardingDrafts {
   constructor(
-    private readonly client: () => DatabaseConnection['client'],
+    private readonly client: () => Pick<
+      DatabaseConnection['client'],
+      '$queryRaw'
+    >,
     private readonly locationCatalog?: string,
   ) {}
 

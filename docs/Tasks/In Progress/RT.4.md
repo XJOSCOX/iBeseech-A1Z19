@@ -81,3 +81,7 @@ D092 accepts D381 evidence at `99b9524c70be5a9b722ad33cff13ff9cbf82a2ad`, includ
 ### D383 durable full metadata startup review checkpoint
 
 D092 accepts the D382 Android scheduling correction and isolated metadata prototype at `33b8a2b9707500ed585f1d5c3c521ecd2c1f91a9`. The disposable actual HTTP adapter reproduced duplicate accounting when retrying a lost committed response. The proposed migration 65 design is required for durable retry and awaits independent review before implementation. The serving route, Android integration and matched release performance and security tests depend on that gate. Preserve the hosted baseline and all open RT.4 acceptance requirements. Founder remains deferred. [Design and loss evidence](../../audits/RT_4/DURABLE_STARTUP_RECEIPT_DESIGN.md)
+
+### D384 durable full startup candidate
+
+D092 accepted the D383 design at `dc4e0ee49c414ea49efee89ca7bc0f1754932ffc`. The local candidate adds migration 65, the bounded full startup endpoint and Android session-owned receipt recovery. Isolated testing verified commit-loss recovery, concurrent and restarted workers, protected receipt integrity, exact Build 19 compatibility and comparable HTTP request counts and times. Synthetic Android first-photo integration passed. Matched optimized Android first-photo results and independent implementation review remain open. Hosted Build 19 and all 63 applied migrations are preserved. Founder remains deferred. [Implementation and measurements](../../audits/RT_4/DURABLE_STARTUP_RELEASE_CANDIDATE.md)

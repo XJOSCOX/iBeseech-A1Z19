@@ -18,14 +18,17 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.time.Instant
+import java.util.UUID
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -39,6 +42,13 @@ internal interface SessionStorage {
     fun replace(credentials: SessionCredentials)
 
     fun clear()
+
+    val supportsStartupProgress: Boolean get() = false
+
+    fun <T> updateStartup(
+        expected: SessionCredentials,
+        transition: (StartupProgress?) -> Pair<StartupProgress?, T>,
+    ): T = error("Startup progress is unavailable")
 }
 
 internal class KeystoreSessionStorage(
@@ -47,30 +57,78 @@ internal class KeystoreSessionStorage(
 ) : SessionStorage {
     private val alias = "ibeseech.session.v1.$environment"
     private val file = AtomicFile(File(context.noBackupFilesDir, "session.v1.$environment"))
+    private val startupFile = AtomicFile(File(context.noBackupFilesDir, "startup.v1.$environment"))
+    private val startupAad = "$alias.startup.v1"
     override val custodyKey: Any = file.baseFile.absolutePath
     private val keyStore: KeyStore get() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
+    override val supportsStartupProgress: Boolean = true
+
+    @Serializable
+    private data class StartupRecord(
+        val sessionId: String,
+        val progress: StartupProgress?,
+    )
+
     override fun read(): SessionCredentials? =
         try {
-            val bytes =
-                file.openRead().use { input ->
-                    val size = input.channel.size()
-                    require(size in 29..16_384)
-                    ByteArray(size.toInt()).also { java.io.DataInputStream(input).readFully(it) }
-                }
-            require(bytes.size in 29..16_384)
-            val key = keyStore.getKey(alias, null) as? SecretKey ?: throw GeneralSecurityException()
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
-            cipher.updateAAD(alias.toByteArray())
-            val record = Json.decodeFromString<SessionCredentials>(cipher.doFinal(bytes, 12, bytes.size - 12).decodeToString())
+            val record = Json.decodeFromString<SessionCredentials>(decrypt(file, alias))
             record.takeIf(SessionCredentials::valid) ?: throw GeneralSecurityException()
         } catch (_: Exception) {
             clear()
             null
         }
 
+    private fun readStartupRecord(): StartupRecord? =
+        try {
+            Json.decodeFromString<StartupRecord>(decrypt(startupFile, startupAad))
+        } catch (missing: FileNotFoundException) {
+            if (hasFiles(startupFile)) throw missing
+            null
+        }
+
+    override fun <T> updateStartup(
+        expected: SessionCredentials,
+        transition: (StartupProgress?) -> Pair<StartupProgress?, T>,
+    ): T {
+        if (read() != expected) throw AuthException(AuthFailure.SessionEnded)
+        val current = readStartupRecord()?.takeIf { it.sessionId == expected.sessionId }?.progress
+        val (progress, result) = transition(current)
+        if (progress != current) {
+            val record = StartupRecord(expected.sessionId, progress)
+            encrypt(startupFile, startupAad, Json.encodeToString(record))
+            if (readStartupRecord() != record) throw IOException()
+        }
+        return result
+    }
+
+    private fun decrypt(
+        target: AtomicFile,
+        aad: String,
+    ): String {
+        val bytes =
+            target.openRead().use { input ->
+                val size = input.channel.size()
+                require(size in 29..16_384)
+                ByteArray(size.toInt()).also { java.io.DataInputStream(input).readFully(it) }
+            }
+        val key = keyStore.getKey(alias, null) as? SecretKey ?: throw GeneralSecurityException()
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, bytes.copyOfRange(0, 12)))
+        cipher.updateAAD(aad.toByteArray())
+        return cipher.doFinal(bytes, 12, bytes.size - 12).decodeToString()
+    }
+
     override fun replace(credentials: SessionCredentials) {
+        encrypt(file, alias, Json.encodeToString(credentials))
+        if (read() != credentials) throw IOException()
+    }
+
+    private fun encrypt(
+        target: AtomicFile,
+        aad: String,
+        body: String,
+    ) {
         val existing = keyStore.getKey(alias, null) as? SecretKey
         val key =
             existing ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
@@ -86,24 +144,26 @@ internal class KeystoreSessionStorage(
             }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key)
-        cipher.updateAAD(alias.toByteArray())
-        val payload = cipher.iv + cipher.doFinal(Json.encodeToString(credentials).toByteArray())
+        cipher.updateAAD(aad.toByteArray())
+        val payload = cipher.iv + cipher.doFinal(body.toByteArray())
         require(cipher.iv.size == 12 && payload.size <= 16_384)
-        val output = file.startWrite()
+        val output = target.startWrite()
         try {
             output.write(payload)
-            file.finishWrite(output)
+            target.finishWrite(output)
         } catch (failure: IOException) {
-            file.failWrite(output)
+            target.failWrite(output)
             throw failure
         }
-        // AtomicFile can log a rename failure internally. Confirm the stored record before proceeding.
-        if (read() != credentials) throw IOException()
     }
+
+    private fun hasFiles(target: AtomicFile): Boolean =
+        target.baseFile.exists() || File(target.baseFile.path + ".bak").exists() || File(target.baseFile.path + ".new").exists()
 
     override fun clear() {
         file.delete()
-        if (file.baseFile.exists() || File(file.baseFile.path + ".bak").exists()) {
+        startupFile.delete()
+        if (hasFiles(file) || hasFiles(startupFile)) {
             // Invalidate any ciphertext that the filesystem could not remove.
             keyStore.deleteEntry(alias)
             if (keyStore.containsAlias(alias)) throw IOException()
@@ -191,11 +251,84 @@ internal class EntrySessions(
     suspend fun restoreStartup(permission: LocationPermission): StartupContext? =
         restoreUsing { credentials ->
             val context =
-                api.startupContext(credentials.accessToken, permission)
+                restoreFull(credentials, permission) ?: api.startupContext(credentials.accessToken, permission)
                     ?: return@restoreUsing StartupContext(version = 1, session = verify(credentials))
             if (context.version != 1 || !context.session.verifies(credentials)) throw AuthException(AuthFailure.Unavailable)
             context
         }
+
+    private suspend fun restoreFull(
+        credentials: SessionCredentials,
+        permission: LocationPermission,
+    ): StartupContext? {
+        if (!storage.supportsStartupProgress) return null
+        val scope = permission.name.lowercase(java.util.Locale.ROOT)
+        val (intent, recovering) =
+            custody {
+                storage.updateStartup(credentials) { current ->
+                    val progress = current ?: StartupProgress()
+                    val pending = progress.pending
+                    when {
+                        pending != null -> {
+                            val action =
+                                if (pending.permission == scope &&
+                                    permission != LocationPermission.None
+                                ) {
+                                    "bootstrap"
+                                } else {
+                                    "abandon"
+                                }
+                            progress to (pending.copy(action = action) to true)
+                        }
+
+                        permission == LocationPermission.None || progress.ordinal == Int.MAX_VALUE -> {
+                            current to null
+                        }
+
+                        else -> {
+                            val created = StartupIntent(scope, progress.ordinal + 1, UUID.randomUUID().toString())
+                            progress.copy(pending = created) to (created to false)
+                        }
+                    }
+                }
+            } ?: return null
+
+        val full = api.fullStartup(credentials.accessToken, intent, recovering)
+        if (full == null && recovering) throw AuthException(AuthFailure.Unavailable)
+        if (full != null && (
+                full.version != 2 || full.context.version != 1 || !full.context.session.verifies(credentials) ||
+                    full.outcome !in setOf("page", "empty", "context_only", "history_unavailable", "sequence_conflict", "fallback_allowed")
+            )
+        ) {
+            throw AuthException(AuthFailure.Unavailable)
+        }
+        custody {
+            storage.updateStartup(credentials) { pending ->
+                if (pending?.pending?.operationId != intent.operationId) throw AuthException(AuthFailure.Unavailable)
+                val next =
+                    when (full?.outcome) {
+                        null -> {
+                            StartupProgress(pending.ordinal)
+                        }
+
+                        "context_only" -> {
+                            pending
+                        }
+
+                        else -> {
+                            val ordinal = full.ordinal ?: throw AuthException(AuthFailure.Unavailable)
+                            val delivered = full.outcome in setOf("page", "empty", "fallback_allowed")
+                            if (ordinal < pending.ordinal || (delivered && ordinal != intent.ordinal)) {
+                                throw AuthException(AuthFailure.Unavailable)
+                            }
+                            StartupProgress(ordinal)
+                        }
+                    }
+                next to Unit
+            }
+        }
+        return full?.context?.copy(full = full)
+    }
 
     private suspend fun restoreUsing(read: suspend (SessionCredentials) -> StartupContext): StartupContext? =
         owned { owner ->
@@ -212,7 +345,7 @@ internal class EntrySessions(
                         owner.ensureActive()
                         if (storage.read() == credentials) {
                             publishRealtime(credentials, context.session.routing)
-                        } else if (context.location != null || context.capabilities != null) {
+                        } else if (context.location != null || context.capabilities != null || context.full != null) {
                             throw AuthException(AuthFailure.Unavailable)
                         }
                     }
@@ -361,6 +494,11 @@ internal class EntrySessions(
         selectedSlot: Int?,
     ): DiscoveryPhotoDownload? =
         onboardingAccess(expectedSessionId) { access -> api.discoveryPhoto(access, memberId, mediaId, selectedSlot) }
+
+    suspend fun redeemStartupPortrait(
+        expectedSessionId: String,
+        grant: StartupPortraitGrant,
+    ): DiscoveryPhotoDownload? = onboardingAccess(expectedSessionId, renew = false) { access -> api.redeemStartupPortrait(access, grant) }
 
     suspend fun discoveryMediaGrant(
         expectedSessionId: String,

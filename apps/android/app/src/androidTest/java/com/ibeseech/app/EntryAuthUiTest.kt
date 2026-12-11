@@ -96,6 +96,7 @@ import com.ibeseech.app.feature.entry.DiscoveryQuery
 import com.ibeseech.app.feature.entry.DiscoverySettings
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.FullStartup
 import com.ibeseech.app.feature.entry.KeystoreSessionStorage
 import com.ibeseech.app.feature.entry.LegalRequirement
 import com.ibeseech.app.feature.entry.LegalRequirements
@@ -128,6 +129,9 @@ import com.ibeseech.app.feature.entry.RegistrationSubmission
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.StartupContext
+import com.ibeseech.app.feature.entry.StartupIntent
+import com.ibeseech.app.feature.entry.StartupPortraitGrant
+import com.ibeseech.app.feature.entry.StartupProgress
 import com.ibeseech.app.feature.entry.hasDatingLocationPermission
 import com.ibeseech.app.feature.entry.legal.PolicyId
 import com.ibeseech.app.feature.entry.legal.PolicyLibrary
@@ -1490,7 +1494,12 @@ class EntryAuthUiTest {
     }
 
     @Test
-    fun bootstrapSeedsDiscoverAndPrioritizesTheFirstCompletePhoto() {
+    fun bootstrapSeedsDiscoverAndPrioritizesTheFirstCompletePhoto() = exerciseStartup(fullMetadata = false)
+
+    @Test
+    fun durableBootstrapSeedsFirstPortraitWithoutASecondGrantOrPage() = exerciseStartup(fullMetadata = true)
+
+    private fun exerciseStartup(fullMetadata: Boolean) {
         val instrument = InstrumentationRegistry.getInstrumentation()
         val context = instrument.targetContext
         instrument.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -1546,6 +1555,19 @@ class EntryAuthUiTest {
             )
         val storage =
             object : SessionStorage {
+                private var progress: StartupProgress? = null
+                override val supportsStartupProgress = fullMetadata
+
+                override fun <T> updateStartup(
+                    expected: SessionCredentials,
+                    transition: (StartupProgress?) -> Pair<StartupProgress?, T>,
+                ): T {
+                    assertEquals(stored.get(), expected)
+                    val (replacement, result) = transition(progress)
+                    progress = replacement
+                    return result
+                }
+
                 override fun read() = stored.get()
 
                 override fun replace(credentials: SessionCredentials) = stored.set(credentials)
@@ -1561,6 +1583,43 @@ class EntryAuthUiTest {
             }
         val api =
             object : EntryAuthApi by SyntheticEntryAuth {
+                override suspend fun fullStartup(
+                    access: String,
+                    intent: StartupIntent,
+                    recovering: Boolean,
+                ): FullStartup {
+                    assertTrue(fullMetadata)
+                    assertFalse(recovering)
+                    assertEquals(1, intent.ordinal)
+                    startup.incrementAndGet()
+                    return FullStartup(
+                        2,
+                        StartupContext(1, profileSession, location, capabilities, Instant.now().toString()),
+                        "page",
+                        ordinal = intent.ordinal,
+                        page =
+                            DiscoveryPage(
+                                1,
+                                listOf(DiscoveryProfile("First", "First", 35, listOf(DiscoveryMedia("photo-First", "photo")))),
+                                null,
+                            ),
+                        filters = JsonObject(emptyMap()),
+                        traversalExpiresInMs = 300_000,
+                        grant = StartupPortraitGrant("photo-First", "/auth/discovery/content/fixture", 60),
+                        requestedAt = android.os.SystemClock.elapsedRealtime(),
+                    )
+                }
+
+                override suspend fun redeemStartupPortrait(
+                    access: String,
+                    grant: StartupPortraitGrant,
+                ): DiscoveryPhotoDownload {
+                    assertEquals("photo-First", grant.mediaId)
+                    portraitStarted.complete(Unit)
+                    allowPortrait.await()
+                    return DiscoveryPhotoDownload(bytes, 60)
+                }
+
                 override suspend fun startupContext(
                     access: String,
                     permission: LocationPermission,
@@ -1612,6 +1671,7 @@ class EntryAuthUiTest {
                     selectedSlot: Int?,
                 ): DiscoveryPhotoDownload {
                     if (memberId == "First") {
+                        assertFalse(fullMetadata)
                         portraitStarted.complete(Unit)
                         allowPortrait.await()
                         return DiscoveryPhotoDownload(bytes, 60)
@@ -1654,15 +1714,15 @@ class EntryAuthUiTest {
             allowPortrait.complete(Unit)
             compose.waitUntil(10_000) { compose.hasEntryNode("discovery-portrait-photo") }
             compose.onNodeWithText("First, 35").assertIsDisplayed()
-            compose.waitUntil(10_000) { previewStarts.get() == 1 }
+            if (!fullMetadata) compose.waitUntil(10_000) { previewStarts.get() == 1 }
             assertEquals(1, startup.get())
             assertEquals(0, restores.get())
             assertEquals(0, locationReads.get())
             assertEquals(0, capabilityReads.get())
-            assertEquals(1, pageQueries.get())
+            assertEquals(if (fullMetadata) 0 else 1, pageQueries.get())
             compose.runOnUiThread { lifecycleOwner.lifecycle.currentState = Lifecycle.State.STARTED }
-            compose.waitUntil(10_000) { previewCancelled.get() }
-            assertEquals(1, previewStarts.get())
+            if (!fullMetadata) compose.waitUntil(10_000) { previewCancelled.get() }
+            assertEquals(if (fullMetadata) 0 else 1, previewStarts.get())
         } finally {
             allowPortrait.complete(Unit)
         }

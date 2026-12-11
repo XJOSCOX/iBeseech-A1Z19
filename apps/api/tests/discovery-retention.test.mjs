@@ -31,7 +31,12 @@ test('Discovery sweeps are serial, isolate failures, and report bounded redacted
   let tick = 1;
   const worker = new OperationalRetention(
     () => ({
-      async $queryRaw(_sql, category = 'credential_attempts') {
+      async $queryRaw(
+        sql,
+        category = sql.join('').includes('prune_discovery_startup_recovery')
+          ? 'discovery_startup'
+          : 'credential_attempts',
+      ) {
         calls.push(category);
         if (category === 'query_budget') {
           if (tick === 1) return first.promise;
@@ -85,7 +90,12 @@ test('Discovery shutdown fences later categories and owns late failures after th
   const calls = [];
   const worker = new OperationalRetention(
     () => ({
-      async $queryRaw(_sql, category = 'credential_attempts') {
+      async $queryRaw(
+        sql,
+        category = sql.join('').includes('prune_discovery_startup_recovery')
+          ? 'discovery_startup'
+          : 'credential_attempts',
+      ) {
         calls.push(category);
         return pending.promise;
       },
@@ -120,7 +130,12 @@ test('repeated busy sweeps remain visible with bounded redacted counts and reset
   const calls = [];
   const worker = new OperationalRetention(
     () => ({
-      async $queryRaw(_sql, category = 'credential_attempts') {
+      async $queryRaw(
+        sql,
+        category = sql.join('').includes('prune_discovery_startup_recovery')
+          ? 'discovery_startup'
+          : 'credential_attempts',
+      ) {
         calls.push(category);
         if (category === 'query_budget' && tick !== 9)
           return [{ outcome: 'busy', detail: privateError.message }];
@@ -158,7 +173,8 @@ test('idle credential maintenance is isolated and drains a pending sweep during 
   const worker = new OperationalRetention(
     () => ({
       async $queryRaw(sql, category) {
-        if (category) return [healthy];
+        if (category || sql[0].includes('prune_discovery_startup_recovery'))
+          return [healthy];
         assert.match(sql[0], /auth_credential_attempt_sweep/);
         if (++attempt === 1) throw privateError;
         if (attempt === 2)

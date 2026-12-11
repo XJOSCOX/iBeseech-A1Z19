@@ -248,6 +248,7 @@ export class MemberSessionService {
     readContext: (
       routing: AccountRouting,
       owner: ReturnType<MemberSessionService['owner']>,
+      session: ReturnType<MemberSessionService['sessionSummary']>,
     ) => Promise<T>,
   ) {
     const { record, routing } = await this.routedSession(
@@ -257,7 +258,11 @@ export class MemberSessionService {
       assertResponseOpen,
     );
     assertResponseOpen();
-    const context = await readContext(routing, this.owner(record));
+    const context = await readContext(
+      routing,
+      this.owner(record),
+      this.sessionSummary(record, routing),
+    );
     assertResponseOpen();
     // The protected context routines independently enforce the live session.
     // Recheck once after their work, including for the session-only response.

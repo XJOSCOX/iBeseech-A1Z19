@@ -51,3 +51,4 @@ apps/android/gradlew text eol=lf
 /docs/P8_2_BUILD_14_MIGRATIONS.sha256 text eol=lf
 /database/migrations/20261203000300_location_market_geography_index/migration.sql text eol=lf
 /docs/P8_2_BUILD_14_CORRECTIVE_MIGRATIONS.sha256 text eol=lf
+/database/migrations/20261210000200_durable_discovery_startup/migration.sql text eol=lf

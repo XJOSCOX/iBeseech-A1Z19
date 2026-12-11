@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { DiscoveryStartup } from '../discovery/discovery-startup.js';
 import { DiscoveryService } from '../discovery/discovery-service.js';
 import {
   parseServerConfiguration,
@@ -145,6 +146,10 @@ export function createRuntimeAuthentication(
 
     // Nest opens the runtime pool during module initialization. Lazy access here
     // creates no additional connection or polling and only occurs after gates.
+    const discovery = new DiscoveryService(
+      database,
+      keyBytes(active.digestKey),
+    );
     let sessions: MemberSessionService | undefined;
     let registrations: RegistrationService | undefined;
     return {
@@ -161,7 +166,13 @@ export function createRuntimeAuthentication(
         keyBytes(ring.value.bindingKey),
       ),
       onboarding: new OnboardingDrafts(database, config.locationCatalog),
-      discovery: new DiscoveryService(database, keyBytes(active.digestKey)),
+      discovery,
+      startup: new DiscoveryStartup(
+        database,
+        discovery,
+        keyBytes(ring.value.bindingKey),
+        config.locationCatalog,
+      ),
       ...(sharedDevelopmentBudget
         ? { sharedDevelopmentBudget: true as const }
         : {

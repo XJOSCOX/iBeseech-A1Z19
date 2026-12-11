@@ -67,3 +67,7 @@ A clean, definitive pre-execution rejection of the initial full-metadata request
 | Compatibility | Rehearse the exact local 64-to-65 upgrade and exact Build 19 compatibility, then independently review runtime, migration, Android and release evidence. Production and hosted rollout remain separate. |
 
 No migration 65 artifact, serving backend endpoint, or dependent Android integration was created before the required review. Hosted Build 19 and its 63 applied migrations remain the baseline. Migration 64 remains local. TLS, connection reuse, database limits, serving REST authority, media SQL, and infrastructure remain unchanged. Founder verification remains deferred. RT.4 remains In Progress.
+
+## D092 disposition
+
+D092 accepted this design at `dc4e0ee49c414ea49efee89ca7bc0f1754932ffc`. The owner authorized local migration 65 implementation and the serving and Android candidate under D384. This acceptance applies to the design. The implementation and remaining validation are tracked separately. [D384 candidate evidence](DURABLE_STARTUP_RELEASE_CANDIDATE.md)

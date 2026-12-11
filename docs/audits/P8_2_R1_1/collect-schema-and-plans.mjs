@@ -37,9 +37,12 @@ const retention = [
 const rtShared = ['--rt-shared-upgrade', '--rt-shared-clean'].includes(
   process.argv[3],
 );
+const startupRelease = process.argv[3] === '--startup-release';
 const startupReceiptAudit = process.argv[3] === '--startup-receipt-audit';
 const fullBootstrap =
-  process.argv[3] === '--full-bootstrap' || startupReceiptAudit;
+  process.argv[3] === '--full-bootstrap' ||
+  startupReceiptAudit ||
+  startupRelease;
 const sessionObservation =
   process.argv[3] === '--session-observation' || fullBootstrap;
 const sessionLockStudy =
@@ -509,6 +512,22 @@ try {
       sha256: createHash('sha256').update(bytes).digest('hex'),
     });
   }
+  if (startupRelease) {
+    const path =
+      'database/migrations/20261210000200_durable_discovery_startup/migration.sql';
+    const bytes = Buffer.from(
+      readFileSync(path, 'utf8').replaceAll(/\r\n/g, '\n'),
+    );
+    const protectedBefore = owner(protectedLocationUpgradeFingerprint);
+    assert.equal(commands.length, 64);
+    owner(bytes.toString());
+    assert.equal(owner(protectedLocationUpgradeFingerprint), protectedBefore);
+    commands.push({
+      path,
+      bytes,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+  }
   if (!rtUpgrade)
     owner(commands.map(({ bytes }) => bytes.toString()).join('\n'));
   const schema = JSON.parse(local(pg));
@@ -631,6 +650,7 @@ try {
         sessionObservation,
         fullBootstrap,
         startupReceiptAudit,
+        startupRelease,
       });
     } else if (startupWindows) {
       const { measureStartupWindows } =

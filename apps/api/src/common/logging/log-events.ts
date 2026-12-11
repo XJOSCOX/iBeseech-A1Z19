@@ -61,6 +61,7 @@ export const operationalRetentionCategories = [
   'page_snapshots',
   'media_leases',
   'credential_attempts',
+  'discovery_startup',
 ] as const;
 export type OperationalRetentionCategory =
   (typeof operationalRetentionCategories)[number];

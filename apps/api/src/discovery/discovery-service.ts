@@ -12,13 +12,13 @@ import { ApplicationError } from '../common/errors/application-error.js';
 import { isRecord, uuidPattern } from '../auth/provider-contract.js';
 
 type Client = DatabaseConnection['client'];
-interface Owner {
+export interface Owner {
   accountId: string;
   id: string;
   accessDigest: string;
   environment: string;
 }
-interface QueryInput {
+export interface QueryInput {
   filters: Record<string, unknown>;
   pageSize: number;
   selectedSlot: number | null;
@@ -40,7 +40,7 @@ interface Cursor {
   key: number;
   expiresAt: number;
 }
-interface QueryResult {
+export interface QueryResult {
   outcome: string;
   revision?: number;
   items?: unknown[];
@@ -389,7 +389,18 @@ export class DiscoveryService {
         ${input.detailId}::uuid,${input.pageSize}::integer,${cursor?.snapshotId ?? null}::uuid,
         ${cursor?.key ?? null}::bigint,
         ${cursor?.revision ?? null}::integer) AS result`;
-    const result = row?.result;
+    return this.presentPage(owner, input, row?.result, cursor?.expiresAt);
+  }
+
+  presentPage(
+    owner: Owner,
+    input: QueryInput,
+    result: QueryResult | undefined,
+    expiresAt?: number,
+  ) {
+    const hash = createHash('sha256').update(canonicalFilters(input.filters));
+    if (input.omit?.length) hash.update(JSON.stringify(input.omit));
+    const filterHash = hash.digest('hex');
     if (input.live && result?.outcome === 'retryable')
       throw new ApplicationError('SERVICE_UNAVAILABLE');
     if (result?.outcome === 'invalid') throw invalid();
@@ -429,7 +440,7 @@ export class DiscoveryService {
             pageSize: input.pageSize,
             snapshotId: result.snapshotId,
             key: result.nextKey,
-            expiresAt: cursor?.expiresAt ?? Date.now() + 5 * 60_000,
+            expiresAt: expiresAt ?? Date.now() + 5 * 60_000,
           })
         : null;
     return { revision: result.revision, items: result.items, nextCursor };

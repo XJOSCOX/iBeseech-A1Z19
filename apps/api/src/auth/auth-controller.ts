@@ -10,6 +10,11 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import {
+  parseStartupIntent,
+  startupResponseLimit,
+  type DiscoveryStartup,
+} from '../discovery/discovery-startup.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { EnvironmentInput } from '@ibeseech/configuration/server';
 import { finished } from 'node:stream/promises';
@@ -73,6 +78,7 @@ export interface AuthenticationOptions {
   readonly onboarding?: OnboardingDrafts;
   readonly profileMedia?: ProfileMedia;
   readonly discovery?: DiscoveryService;
+  readonly startup?: DiscoveryStartup;
 }
 
 export interface IsolatedAuthenticationOptions {
@@ -509,6 +515,114 @@ export class AuthController {
         return Buffer.byteLength(JSON.stringify(response)) <= 16_384
           ? response
           : context;
+      },
+      true,
+    );
+  }
+
+  @Post('startup/v2')
+  @HttpCode(200)
+  startupFull(
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    return this.execute(
+      'restore',
+      request,
+      reply,
+      async () => {
+        const startup = this.options.startup;
+        if (!startup) throw new ApplicationError('RESOURCE_NOT_FOUND');
+        const intent = parseStartupIntent(body);
+        if (intent.action === 'bootstrap' && !this.options.profileMedia)
+          throw new ApplicationError('RESOURCE_NOT_FOUND');
+        const assertOpen = () => {
+          if (reply.sent || reply.raw.destroyed)
+            throw new ApplicationError('SERVICE_UNAVAILABLE');
+        };
+        const { session, context: result } =
+          await this.sessions().startupAuthority(
+            bearer(request),
+            assertOpen,
+            async (routing, owner, session) => {
+              const context = { version: 1, session };
+              const budget = <T>(
+                category: 'onboarding' | 'discovery',
+                read: () => Promise<T>,
+              ) =>
+                this.execute(
+                  category,
+                  request,
+                  reply,
+                  async () => {
+                    assertOpen();
+                    this.options.limits?.consume(
+                      category,
+                      'identity',
+                      owner.accountId,
+                    );
+                    return read();
+                  },
+                  true,
+                );
+              if (intent.action === 'abandon')
+                return startup.respond(
+                  owner,
+                  intent,
+                  context,
+                  assertOpen,
+                  budget,
+                );
+              const { onboarding, discovery } = this.options;
+              if (routing !== 'member_eligible' || !onboarding || !discovery)
+                return { version: 2, context, outcome: 'context_only' };
+              const location = await this.startupRead(
+                budget('onboarding', () =>
+                  measurePerformance('location_state', () =>
+                    onboarding.location(owner, {
+                      action: 'state',
+                      operationId: null,
+                      payload: '{}',
+                    }),
+                  ),
+                ),
+              );
+              const capabilities =
+                location?.outcome === 'ok'
+                  ? await this.startupRead(
+                      budget('discovery', () =>
+                        measurePerformance('discovery_capabilities', () =>
+                          discovery.capabilities(owner),
+                        ),
+                      ),
+                    )
+                  : undefined;
+              assertOpen();
+              return startup.respond(
+                owner,
+                intent,
+                {
+                  ...context,
+                  location,
+                  capabilities,
+                  observedAt: new Date().toISOString(),
+                },
+                assertOpen,
+                budget,
+              );
+            },
+          );
+        const resultWithFinalSession = {
+          ...result,
+          context: { ...result.context, session },
+        };
+        if (
+          Buffer.byteLength(JSON.stringify(resultWithFinalSession)) >
+          startupResponseLimit
+        )
+          throw new ApplicationError('SERVICE_UNAVAILABLE');
+        return resultWithFinalSession;
       },
       true,
     );

@@ -334,7 +334,7 @@ internal fun LoginPreview(
 
             suspend fun restoreContext(): StartupContext? =
                 traceStartup("IB session restore") {
-                    if (startupPermission == LocationPermission.None) {
+                    if (previousSession != null) {
                         sessions.restore()?.let { StartupContext(version = 1, session = it) }
                     } else {
                         sessions.restoreStartup(startupPermission)
@@ -354,15 +354,16 @@ internal fun LoginPreview(
                 requiresAuthorizationCheck = false
                 val session = context?.session
                 startupSeed =
-                    context?.location?.takeIf { it.outcome == "ok" && it.location != null }?.let { state ->
-                        val observed = context.observedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
-                        observed?.let {
-                            StartupLocationSeed(
-                                context.session.sessionId,
-                                startupPermission,
-                                state.copy(serverTime = observed),
-                                context.capabilities,
-                            )
+                    context?.let { restored ->
+                        val observed = restored.observedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                        val state =
+                            restored.location
+                                ?.takeIf { it.outcome == "ok" && it.location != null && observed != null }
+                                ?.copy(serverTime = observed)
+                        if (state != null || restored.full != null) {
+                            StartupLocationSeed(restored.session.sessionId, startupPermission, state, restored.capabilities, restored.full)
+                        } else {
+                            null
                         }
                     }
                 if (session != null) {

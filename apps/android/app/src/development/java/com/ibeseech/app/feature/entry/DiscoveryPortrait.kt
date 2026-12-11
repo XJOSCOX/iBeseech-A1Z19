@@ -130,6 +130,22 @@ internal class DiscoveryPortraitPhotos(
 ) {
     private val changes = Channel<Unit>(Channel.CONFLATED)
     private val users = mutableMapOf<DiscoveryPhotoKey, Int>()
+    private var startupGrant: Pair<DiscoveryPhotoKey, Pair<StartupPortraitGrant, Long>>? = null
+
+    fun prepareStartup(
+        key: DiscoveryPhotoKey,
+        grant: StartupPortraitGrant,
+        requestedAt: Long,
+    ) {
+        startupGrant = key to (grant to discoveryLeaseDeadline(requestedAt, grant.expiresInSeconds))
+    }
+
+    fun takeStartupGrant(key: DiscoveryPhotoKey): Pair<StartupPortraitGrant, Long>? {
+        val grant = startupGrant?.takeIf { it.first == key }?.second ?: return null
+        startupGrant = null
+        return grant.takeIf { it.second > SystemClock.elapsedRealtime() }
+    }
+
     private val mediaRevisions = mutableStateMapOf<DiscoveryPhotoKey, Int>()
     private var scopeRevision by mutableIntStateOf(0)
     var sessionRejected by mutableStateOf(false)
@@ -180,6 +196,7 @@ internal class DiscoveryPortraitPhotos(
     }
 
     fun clear() {
+        startupGrant = null
         scopeRevision++
         mediaRevisions.clear()
         photos.evictAll()
@@ -209,6 +226,7 @@ internal class DiscoveryPortraitPhotos(
     }
 
     private fun invalidatePhotos(matches: (DiscoveryPhotoKey) -> Boolean) {
+        if (startupGrant?.first?.let(matches) == true) startupGrant = null
         val removed = (photos.snapshot().keys + users.keys).filter(matches)
         if (removed.isEmpty()) return
         removed.forEach(::removePhoto)
@@ -397,7 +415,7 @@ private suspend fun fetchDiscoveryPhoto(
 ): LeasedDiscoveryPhoto? {
     portraitPhotos.begin(photoKey)
     try {
-        val leased = downloadLeasedDiscoveryPhoto(sessions, sessionId, photoKey) ?: return null
+        val leased = downloadLeasedDiscoveryPhoto(sessions, sessionId, photoKey, portraitPhotos.takeStartupGrant(photoKey)) ?: return null
         return leased.takeIf { portraitPhotos.store(photoKey, it, revision) }
     } catch (failure: AuthException) {
         if (failure.reason == AuthFailure.SessionEnded || failure.reason == AuthFailure.Denied) {
@@ -427,9 +445,17 @@ private suspend fun downloadLeasedDiscoveryPhoto(
     sessions: EntrySessions,
     sessionId: String,
     key: DiscoveryPhotoKey,
+    startupGrant: Pair<StartupPortraitGrant, Long>?,
 ): LeasedDiscoveryPhoto? =
     withContext(Dispatchers.IO) {
+        var prepared = startupGrant
+
         suspend fun download(): Pair<DiscoveryPhotoDownload, Long>? {
+            val seed = prepared
+            prepared = null
+            if (seed != null && seed.second > SystemClock.elapsedRealtime()) {
+                return sessions.redeemStartupPortrait(sessionId, seed.first)?.let { it to seed.second }
+            }
             val requestedAt = SystemClock.elapsedRealtime()
             return sessions.discoveryPhoto(sessionId, key.memberId, key.mediaId, key.slot)?.let {
                 it to discoveryLeaseDeadline(requestedAt, it.expiresInSeconds)

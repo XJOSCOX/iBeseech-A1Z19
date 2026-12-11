@@ -255,8 +255,9 @@ private sealed interface LocationWork {
 internal class StartupLocationSeed(
     val sessionId: String,
     val permission: LocationPermission,
-    val state: LocationResult,
+    val state: LocationResult?,
     val capabilities: DiscoveryCapabilities?,
+    val full: FullStartup? = null,
 )
 
 internal class LocationCoordinator(
@@ -293,6 +294,9 @@ internal class LocationCoordinator(
         private set
 
     private var startupSeed = startupSeed
+    private var startupFull = startupSeed?.full
+    private var startupFullSnapshot: LocationSnapshot? = null
+    val hasStartupFull: Boolean get() = startupFull != null
     private var startupCapabilities: Pair<LocationSnapshot, DiscoveryCapabilities>? = null
 
     private var foreground: Job? = null
@@ -336,6 +340,21 @@ internal class LocationCoordinator(
                 usable,
                 currentMovementVersion,
             )
+
+    fun takeStartupFull(): FullStartup? {
+        val full = startupFull ?: return null
+        startupFull = null
+        val ownedSnapshot = startupFullSnapshot
+        startupFullSnapshot = null
+        val usableScope =
+            ownedSnapshot != null && ownedSnapshot === snapshot && usable && !waitingForDatingLocation &&
+                permission != LocationPermission.None && device.permission() == permission
+        return if (usableScope || full.outcome == "fallback_allowed") {
+            full
+        } else {
+            full.copy(outcome = "history_unavailable", page = null, grant = null)
+        }
+    }
 
     fun takeStartupCapabilities(): DiscoveryCapabilities? {
         val seed = startupCapabilities
@@ -411,29 +430,48 @@ internal class LocationCoordinator(
                         it.permission == permission && permission != LocationPermission.None &&
                             !(
                                 permission == LocationPermission.Approximate &&
-                                    it.state.location
+                                    it.state
+                                        ?.location
                                         ?.observation
                                         ?.precision == "precise" &&
-                                    it.state.location.observation.belongsToSession
+                                    it.state
+                                        ?.location
+                                        ?.observation
+                                        ?.belongsToSession == true
                             )
                     }
                 startupSeed = null
                 startupCapabilities = null
                 // A failed policy read leaves the available permission scopes unresolved.
                 busy = true
-                try {
-                    request(null, seed?.state)
-                    if (!hasCheckedServer && issue in setOf(LocationIssue.Network, LocationIssue.Unavailable)) request(null)
-                } finally {
-                    busy = false
-                }
+                val firstState =
+                    try {
+                        val initial = request(null, seed?.state)
+                        if (!hasCheckedServer &&
+                            issue in setOf(LocationIssue.Network, LocationIssue.Unavailable)
+                        ) {
+                            request(null)
+                        } else {
+                            initial
+                        }
+                    } finally {
+                        busy = false
+                    }
                 checkPermission()
                 val current = snapshot?.current
                 if (current?.belongsToSession == true) {
                     if (permission == LocationPermission.None) permissionClearPending = true
-                    if (permission == LocationPermission.Approximate && current.precision == "precise") precisionDowngradePending = true
+                    if (permission == LocationPermission.Approximate && current.precision == "precise") {
+                        precisionDowngradePending = true
+                    }
                 }
                 val state = snapshot
+                if (state != null && seed?.state != null && firstState === seed.state &&
+                    seed.full != null && permission == seed.permission &&
+                    !permissionClearPending && !precisionDowngradePending
+                ) {
+                    startupFullSnapshot = state
+                }
                 val seedCapabilities = seed?.capabilities
                 if (state != null && seedCapabilities != null && permission == seed.permission &&
                     !permissionClearPending && !precisionDowngradePending

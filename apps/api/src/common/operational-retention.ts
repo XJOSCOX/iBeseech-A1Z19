@@ -47,7 +47,11 @@ export class OperationalRetention {
             ? await client.$queryRaw<
                 SweepResult[]
               >`SELECT * FROM ibeseech.auth_credential_attempt_sweep()`
-            : await client.$queryRaw<SweepResult[]>`
+            : category === 'discovery_startup'
+              ? await client.$queryRaw<
+                  SweepResult[]
+                >`SELECT * FROM ibeseech.prune_discovery_startup_recovery()`
+              : await client.$queryRaw<SweepResult[]>`
               SELECT * FROM ibeseech.discovery_retention_sweep(${category}::text)
             `;
         if (this.drainTimedOut) return;

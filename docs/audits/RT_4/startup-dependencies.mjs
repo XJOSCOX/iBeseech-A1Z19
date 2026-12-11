@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { fork } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import console from 'node:console';
@@ -9,7 +10,7 @@ import { request } from 'node:http';
 import { resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { Readable } from 'node:stream';
-import { pathToFileURL, URL } from 'node:url';
+import { fileURLToPath, pathToFileURL, URL } from 'node:url';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
 import { PerformancePrismaPg } from '@ibeseech/database';
@@ -28,6 +29,7 @@ const deadlines = {
 };
 const routes = new Map([
   ['/auth/startup/v1', 'startup'],
+  ['/auth/startup/v2', 'startup-full'],
   ['/auth/session/restore', 'restore'],
   ['/auth/member/location', 'location'],
   ['/auth/discovery/capabilities', 'capabilities'],
@@ -89,6 +91,10 @@ function instrumentPool(url, scope, challenges) {
         }
         const finish = (error, result) => {
           statements.push({
+            startedAt: start,
+            boundary: /^\s*(BEGIN|COMMIT|ROLLBACK)\b/i
+              .exec(sql ?? '')?.[1]
+              ?.toUpperCase(),
             label,
             operation,
             ms: rounded(performance.now() - start),
@@ -146,6 +152,69 @@ function instrumentPool(url, scope, challenges) {
     statements,
     summary: () => ({ queueHighWater, connectionsHighWater }),
   };
+}
+
+function startupTiming(statements) {
+  const claim = statements.findIndex(
+    (item) => item.operation === 'begin_discovery_startup',
+  );
+  if (claim < 0) return {};
+  const first = statements
+    .slice(0, claim)
+    .findLast((item) => item.boundary === 'BEGIN');
+  const last = statements
+    .slice(claim)
+    .find((item) => item.boundary === 'COMMIT' || item.boundary === 'ROLLBACK');
+  if (!first || !last) return {};
+  const lock = statements[claim];
+  return {
+    startupTransactionMs: rounded(last.startedAt + last.ms - first.startedAt),
+    startupLockLowerMs: rounded(
+      Math.max(0, last.startedAt - lock.startedAt - lock.ms),
+    ),
+    startupLockUpperMs: rounded(last.startedAt + last.ms - lock.startedAt),
+  };
+}
+
+async function withIndependentStartupWorker(input, action, legacy = false) {
+  const child = fork(
+    fileURLToPath(new URL('./startup-release-worker.mjs', import.meta.url)),
+    [],
+    {
+      stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+    },
+  );
+  try {
+    const ready = once(child, 'message', {
+      signal: globalThis.AbortSignal.timeout(20_000),
+    });
+    child.send({ input, legacy });
+    const [message] = await ready;
+    assert(
+      Number.isInteger(message.port),
+      'Independent startup worker did not become ready',
+    );
+    return await action((actor, method, path, body) =>
+      http(message.port, actor.token, method, path, body),
+    );
+  } finally {
+    await stopStartupWorker(child);
+  }
+}
+
+async function stopStartupWorker(child) {
+  if (!child.connected) return;
+  const exited = once(child, 'exit', {
+    signal: globalThis.AbortSignal.timeout(9_000),
+  });
+  child.send('stop');
+  try {
+    const [code] = await exited;
+    assert.equal(code, 0);
+  } catch (error) {
+    child.kill();
+    throw error;
+  }
 }
 
 function http(port, token, method, path, input) {
@@ -406,6 +475,7 @@ export async function reproduceStartup({
   sessionObservation = false,
   fullBootstrap = false,
   startupReceiptAudit = false,
+  startupRelease = false,
 }) {
   const environment = captureCandidate ? 'development' : 'local';
   if (sessionObservation) {
@@ -620,7 +690,12 @@ export async function reproduceStartup({
             fastify,
           )
         : undefined;
-      if (fullBootstrap && !receiptAudit) {
+      const releaseAudit = startupRelease
+        ? (
+            await import('./startup-release.mjs')
+          ).installStartupReleaseLossProbe(fastify)
+        : undefined;
+      if (fullBootstrap && !receiptAudit && !releaseAudit) {
         const authentication = app.get(auth.AUTHENTICATION);
         const sessions = authentication.sessions;
         const scopedSessions = new Proxy(sessions, {
@@ -681,6 +756,9 @@ export async function reproduceStartup({
         checkout: driver.checkout
           .filter((item) => item.label?.id === event.id)
           .map(({ ms, error }) => ({ ms, error })),
+        ...startupTiming(
+          driver.statements.filter((item) => item.label?.id === event.id),
+        ),
         statements: driver.statements
           .filter((item) => item.label?.id === event.id)
           .map(({ operation, ms, error }) => ({ operation, ms, error })),
@@ -759,6 +837,24 @@ export async function reproduceStartup({
       };
       let socket;
       try {
+        if (releaseAudit) {
+          const evidence = await releaseAudit({
+            actors,
+            requestFor,
+            control,
+            describe,
+            driver,
+            photo,
+            independent: (action, legacy) =>
+              withIndependentStartupWorker(input, action, legacy),
+            credentials: keys,
+          });
+          writeFileSync(
+            resolve(folder, 'startup-release-results.json'),
+            JSON.stringify(evidence, null, 2) + '\n',
+          );
+          return;
+        }
         if (receiptAudit) {
           const evidence = await receiptAudit({
             actor: actors[0],

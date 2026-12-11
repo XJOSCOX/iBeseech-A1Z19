@@ -9,6 +9,7 @@ import com.ibeseech.app.feature.entry.DiscoveryPhotoDownload
 import com.ibeseech.app.feature.entry.EmailContinuation
 import com.ibeseech.app.feature.entry.EntryAuthApi
 import com.ibeseech.app.feature.entry.EntrySessions
+import com.ibeseech.app.feature.entry.FullStartup
 import com.ibeseech.app.feature.entry.LocationPermission
 import com.ibeseech.app.feature.entry.LocationResult
 import com.ibeseech.app.feature.entry.MediaMutation
@@ -21,6 +22,8 @@ import com.ibeseech.app.feature.entry.ProfileMediaSnapshot
 import com.ibeseech.app.feature.entry.SessionCredentials
 import com.ibeseech.app.feature.entry.SessionStorage
 import com.ibeseech.app.feature.entry.StartupContext
+import com.ibeseech.app.feature.entry.StartupIntent
+import com.ibeseech.app.feature.entry.StartupProgress
 import com.ibeseech.app.feature.entry.unmetPasswordRequirements
 import com.ibeseech.app.feature.entry.validEntryEmail
 import kotlinx.coroutines.CompletableDeferred
@@ -320,6 +323,78 @@ class EntryAuthTest {
             val context = EntrySessions(api, observed).restoreStartup(LocationPermission.Approximate)
             assertEquals(auth.current.sessionId, context?.session?.sessionId)
             assertEquals(2, reads.get())
+        }
+
+    @Test
+    fun fullStartupRecoversSameIntentAndAbandonsItWhenPermissionChanges() =
+        runBlocking {
+            val auth = AuthFixture()
+            val storage = MemoryStorage(auth.current)
+            var progress: StartupProgress? = null
+            val durable =
+                object : SessionStorage by storage {
+                    override val supportsStartupProgress = true
+
+                    override fun <T> updateStartup(
+                        expected: SessionCredentials,
+                        transition: (StartupProgress?) -> Pair<StartupProgress?, T>,
+                    ): T {
+                        assertEquals(expected, storage.read())
+                        val (replacement, result) = transition(progress)
+                        progress = replacement
+                        return result
+                    }
+                }
+            val requests = mutableListOf<Pair<StartupIntent, Boolean>>()
+            var legacy = 0
+            val api =
+                object : EntryAuthApi by auth {
+                    override suspend fun fullStartup(
+                        access: String,
+                        intent: StartupIntent,
+                        recovering: Boolean,
+                    ): FullStartup? {
+                        requests += intent to recovering
+                        return when (requests.size) {
+                            1 -> throw AuthException(AuthFailure.Network)
+                            2 -> null
+                            3 -> FullStartup(2, StartupContext(1, auth.restore(access)), "history_unavailable", intent.ordinal)
+                            else -> FullStartup(2, StartupContext(1, auth.restore(access)), "empty", intent.ordinal)
+                        }
+                    }
+
+                    override suspend fun startupContext(
+                        access: String,
+                        permission: LocationPermission,
+                    ): StartupContext? {
+                        legacy++
+                        return null
+                    }
+                }
+
+            assertEquals(
+                AuthFailure.Network,
+                expectAuthFailure {
+                    EntrySessions(api, durable).restoreStartup(LocationPermission.Approximate)
+                }.reason,
+            )
+            assertEquals(
+                AuthFailure.Unavailable,
+                expectAuthFailure {
+                    EntrySessions(api, durable).restoreStartup(LocationPermission.Approximate)
+                }.reason,
+            )
+            assertEquals(0, legacy)
+            val abandoned = EntrySessions(api, durable).restoreStartup(LocationPermission.None)
+            assertEquals("history_unavailable", abandoned?.full?.outcome)
+            assertEquals(requests[0].first, requests[1].first)
+            assertEquals(requests[0].first.copy(action = "abandon"), requests[2].first)
+            assertEquals(listOf(false, true, true), requests.map { it.second })
+            assertEquals(StartupProgress(1), progress)
+            EntrySessions(api, durable).restoreStartup(LocationPermission.Precise)
+            assertEquals(2, requests.last().first.ordinal)
+            assertEquals("precise", requests.last().first.permission)
+            assertEquals(StartupProgress(2), progress)
         }
 
     @Test

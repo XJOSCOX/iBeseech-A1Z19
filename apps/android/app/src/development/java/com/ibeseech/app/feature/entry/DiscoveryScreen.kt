@@ -270,6 +270,8 @@ internal class DiscoveryFeedState(
     var lastVisibleCardId: String? = null
     var verificationReadAt: Long? = null
     var authorityReadAt = Long.MIN_VALUE
+    var startupFilters: JsonObject? = null
+    var startupBlocked = false
     val liveSignals = Channel<Long>(Channel.CONFLATED)
     var hasRealtimeScope = false
     var liveRetryAt = 0L
@@ -288,6 +290,7 @@ internal class DiscoveryFeedState(
         cardIndex = 0
         loadedAt = null
         refreshAtBoundary = false
+        startupFilters = null
         exclusions = emptyList()
         delivered.clear()
         portraitPhotos.clear()
@@ -495,7 +498,7 @@ internal fun DiscoveryScreen(
         reseed: Boolean = false,
         timing: Long = 0L,
     ) {
-        if (feed.loading || location?.waitingForDatingLocation == true) return
+        if (feed.loading || location?.waitingForDatingLocation == true || (!searchMode && location?.hasStartupFull == true)) return
         val exclusions =
             when {
                 cursor != null -> feed.exclusions
@@ -507,6 +510,7 @@ internal fun DiscoveryScreen(
         if (!live) failure = null
         val startedAt = SystemClock.elapsedRealtime()
         if (cursor == null && !live && !reseed) {
+            feed.startupFilters = null
             page = null
             feed.loadedAt = null
         }
@@ -566,6 +570,7 @@ internal fun DiscoveryScreen(
             activeFilters.putAll(verificationFilter())
             if (!searchMode) discoveryFeedExcludedFilterIds.forEach(activeFilters::remove)
             if (activeFilters["age"] == null && savedAge != null) activeFilters["age"] = savedAge
+            val startupFilters = feed.startupFilters.takeIf { cursor != null }
             val result =
                 withContext(Dispatchers.IO) {
                     DiscoveryTiming.record(DiscoveryTiming.Stage.RestStarted, timing)
@@ -573,9 +578,15 @@ internal fun DiscoveryScreen(
                         sessions.discoveryQuery(
                             sessionId,
                             DiscoveryQuery(
-                                activeFilters,
-                                current.policy.paging.defaultSize
-                                    .coerceIn(1, current.policy.paging.maxSize),
+                                startupFilters ?: activeFilters,
+                                if (startupFilters !=
+                                    null
+                                ) {
+                                    1
+                                } else {
+                                    current.policy.paging.defaultSize
+                                        .coerceIn(1, current.policy.paging.maxSize)
+                                },
                                 selectedSlot,
                                 cursor = cursor,
                                 live = observe,
@@ -651,7 +662,7 @@ internal fun DiscoveryScreen(
         periodicSearchCheck: Boolean = false,
         timing: Long = 0L,
     ) {
-        if (feed.loading || openingDetail || location?.waitingForDatingLocation == true) return
+        if (feed.loading || openingDetail || location?.waitingForDatingLocation == true || feed.startupBlocked) return
         val startedAt = SystemClock.elapsedRealtime()
         val oldPage = page
         if (oldPage == null || oldPage.items.isEmpty()) {
@@ -909,8 +920,43 @@ internal fun DiscoveryScreen(
     val waitingForLocation = location?.waitingForDatingLocation == true
     ReportDrawnWhen { page != null && !waitingForLocation }
     LaunchedEffect(feed, legacyIdentityFilter, waitingForLocation) {
-        if (!waitingForLocation && page == null && failure == null) {
-            feedScope.launch { load(refreshPolicy = capabilities?.locationReady == false, retryTransient = true) }
+        if (!waitingForLocation && page == null && failure == null && !feed.startupBlocked) {
+            val startup = if (searchMode) null else location?.takeStartupFull()
+            if (startup == null || startup.outcome == "fallback_allowed") {
+                feedScope.launch { load(refreshPolicy = capabilities?.locationReady == false, retryTransient = startup == null) }
+                return@LaunchedEffect
+            }
+            val projection = startup.page
+            val policy = startup.context.capabilities
+            val deadline = startup.requestedAt + startup.traversalExpiresInMs
+            val now = SystemClock.elapsedRealtime()
+            if (projection == null || policy == null || startup.selectedSlot != selectedSlot ||
+                startup.filters == null || projection.revision != policy.revision || deadline <= now ||
+                (startup.outcome != "page" && startup.outcome != "empty") || projection.items.size > 1 ||
+                (startup.outcome == "empty") != projection.items.isEmpty() ||
+                (policy.resultsIdentityOnly == null && legacyIdentityFilter)
+            ) {
+                feed.startupBlocked = true
+                failure = AuthFailure.Unavailable
+                return@LaunchedEffect
+            }
+            startup.grant?.let { grant ->
+                val profile = projection.items.firstOrNull()
+                if (profile?.media?.firstOrNull { it.kind == "photo" }?.id == grant.mediaId) {
+                    feed.portraitPhotos.prepareStartup(
+                        DiscoveryPhotoKey(profile.id, grant.mediaId, selectedSlot),
+                        grant,
+                        startup.requestedAt,
+                    )
+                }
+            }
+            capabilities = policy
+            feed.startupFilters = startup.filters
+            feed.authorityReadAt = startup.requestedAt
+            feed.verificationReadAt = startup.requestedAt
+            feed.loadedAt = deadline - 5.minutes.inWholeMilliseconds
+            feed.delivered.addAll(projection.items.map { it.id })
+            page = projection.copy(items = projection.items.map { it.copy(activityObservedAt = now) })
         }
     }
     LaunchedEffect(sessionCheckRevision) {
@@ -1148,7 +1194,11 @@ internal fun DiscoveryScreen(
             )
             FoundationTextButton(
                 stringResource(if (rateLimited) R.string.discovery_refresh else R.string.discovery_search_again),
-                onClick = { feedScope.launch { load(refreshPolicy = true) } },
+                onClick = {
+                    val blocked = feed.startupBlocked
+                    feed.startupBlocked = false
+                    feedScope.launch { load(refreshPolicy = true, retryTransient = !blocked) }
+                },
                 modifier = Modifier.testTag("discovery-search-again"),
             )
         }
