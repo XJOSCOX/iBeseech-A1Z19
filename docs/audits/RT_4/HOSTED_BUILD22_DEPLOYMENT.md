@@ -2,6 +2,8 @@
 
 D092 accepted D375 implementation evidence at `665a6b85df3032d13c66c249f9e61964d46d6c10`. The owner authorized only the disabled-mode first deployment stage for exact Backend Version 1 Build 22 `53a1abffdc06bc1ad5fd9467eb174e9d1ae6b53c`. The authenticated launch detected a functional failure and triggered the authorized exact Build 19 rollback. No diagnostic window was activated. Historical and new dependency causes remain unconfirmed. [Controlled capture runbook](HOSTED_BUILD22_CAPTURE_RUNBOOK.md)
 
+D092 accepted this deployment and rollback record at `8b25c3af69acc90940ec200ad0d7186d74a22cb4` under D377. The later decision replaces the disabled-first prerequisite for the next diagnostic attempt. The historical execution and results below are unchanged. [Revised diagnostic procedure](HOSTED_BUILD22_CAPTURE_RUNBOOK.md)
+
 ## Targeted source and preflight verification
 
 - Reviewed exact Build 22 versus the D375 evidence tree. Runtime, Android, database and package sources match. All 63 migration artifacts are byte-for-byte identical to exact Build 19. Redaction uses fixed operations and stages, server-generated correlation, an exact allowlisted Android build assertion, and fixed failure categories. No raw exception, parameter or credential is serialized. HTTP request scope is isolated with AsyncLocalStorage, including separate bound gateway admissions. Request close finalizes observations and discards late stage writes. The bounded pool adapter is selected only when the Development capture is armed. Scope and expiry checks, per-worker admission and stage caps, the event payload size ceiling and shutdown cleanup were verified. One timing limitation remains: interrupted samples may contain stages without an end time.

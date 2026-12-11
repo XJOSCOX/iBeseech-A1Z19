@@ -86,7 +86,7 @@ The profile was checked locally using documented dotenv syntax and the centraliz
 
 The new diagnostic profile fields stay disabled or blank by default. Transfer the dedicated operator key only for an approved diagnostic window and remove it from Render afterward. Both ingress values stay blank until the live matrix passes. [Operational diagnostic configuration](P4_T007_OPERATIONAL_INGRESS_DIAGNOSTICS.md#diagnostic-contract)
 
-The separate D375 request-stage capture uses `PERFORMANCE_CAPTURE_ENABLED=false`, blank `PERFORMANCE_CAPTURE_EXPIRES_AT` and blank `PERFORMANCE_CAPTURE_ANDROID_BUILD` outside a separately authorized capture window. It is Development-only and automatically expires. Keep these defaults in the private profiles and Render until the corresponding deployment and capture gates are met. [Build 22 capture runbook](audits/RT_4/HOSTED_BUILD22_CAPTURE_RUNBOOK.md)
+The separate D375 request-stage capture uses `PERFORMANCE_CAPTURE_ENABLED=false`, blank `PERFORMANCE_CAPTURE_EXPIRES_AT` and blank `PERFORMANCE_CAPTURE_ANDROID_BUILD` outside a separately authorized capture window. It is Development-only and automatically expires. Keep these defaults in the private profiles and Render outside the approved capture window. Under D377 the exact Build 22 diagnostic worker may start with capture armed only after independent review and separate owner authorization. [Build 22 capture runbook](audits/RT_4/HOSTED_BUILD22_CAPTURE_RUNBOOK.md)
 
 ## D293 Development capacity activation
 

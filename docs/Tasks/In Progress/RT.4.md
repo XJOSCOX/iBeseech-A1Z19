@@ -53,3 +53,7 @@ D092 accepts D374 at `76973f5ac3c9bb9a9e6da85f2d9983483b373aa2` and the owner au
 ### D376 Build 22 rollout and rollback
 
 D092 accepts D375 at `665a6b85df3032d13c66c249f9e61964d46d6c10`. Deployed exact Build 22 in disabled mode after source and hosted preflight. Authenticated session-restore failure triggered the approved exact Build 19 rollback. Both origins returned ready on Build 19 and all 63 checksums and 47 protected fingerprints matched immediately after rollback. The settled recheck reconciled one ordinary accepted-Current refresh. Signed Founder rollback reads await owner sign-in. Build 22 functional acceptance failed. Diagnostic activation, hosted correctness and outstanding RT.4 acceptance remain gated. [Rollout and recovery](../../audits/RT_4/HOSTED_BUILD22_DEPLOYMENT.md)
+
+### D377 controlled diagnostic redeployment procedure
+
+D092 accepts D376 at `8b25c3af69acc90940ec200ad0d7186d74a22cb4`. D377 replaces the complete functional acceptance prerequisite for a separately authorized bounded diagnostic capture. Preserve exact Build 22, hosted Build 19 and the 63 migrations. Let isolated baseline-pattern 503s provide evidence within the protected window. Persistent failure and any authorization, privacy, data or resource-safety regression require immediate recovery. No runtime work or rollout is authorized here. [Revised runbook](../../audits/RT_4/HOSTED_BUILD22_CAPTURE_RUNBOOK.md) · [Attribution of extra startup requests](../../audits/RT_4/BUILD22_STARTUP_REQUEST_ATTRIBUTION.md)
