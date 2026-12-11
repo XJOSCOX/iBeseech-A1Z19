@@ -68,7 +68,9 @@ import com.ibeseech.app.feature.entry.realtime.RealtimeFeatureWork
 import com.ibeseech.app.feature.entry.realtime.RealtimeScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
@@ -515,21 +517,45 @@ internal fun DiscoveryScreen(
         suspend fun loadPage() {
             val existing = attemptedCapabilities ?: capabilities.takeUnless { refreshPolicy }
             val seed = if (!searchMode && !refreshPolicy && !observe) location?.takeStartupCapabilities() else null
-            val current =
-                existing ?: (
-                    seed ?: withContext(Dispatchers.IO) {
-                        DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesStarted, timing)
-                        traceStartup("IB Discovery capabilities") {
-                            sessions.discoveryCapabilities(sessionId, observeOnly = observe)
-                        }.also {
-                            DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesFinished, timing)
+            val (current, savedAge) =
+                coroutineScope {
+                    // Cold Discover can hydrate its saved preference while policy is in flight.
+                    // This preparation cannot replay a pending preference mutation.
+                    val preparation =
+                        if (retryTransient && cursor == null && !searchMode && !observe &&
+                            existing == null && seed == null && filters["age"] == null
+                        ) {
+                            async { profilePreferences.prepareSavedAge() }
+                        } else {
+                            null
                         }
-                    }
-                ).also {
-                    capabilities = it
-                    feed.verificationReadAt = SystemClock.elapsedRealtime()
+                    val policy =
+                        existing ?: (
+                            seed ?: withContext(Dispatchers.IO) {
+                                DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesStarted, timing)
+                                traceStartup("IB Discovery capabilities") {
+                                    sessions.discoveryCapabilities(sessionId, observeOnly = observe)
+                                }.also {
+                                    DiscoveryTiming.record(DiscoveryTiming.Stage.CapabilitiesFinished, timing)
+                                }
+                            }
+                        ).also {
+                            capabilities = it
+                            feed.verificationReadAt = SystemClock.elapsedRealtime()
+                        }
+                    attemptedCapabilities = policy
+                    val canFilterAge = policy.policy.filters.any { it.filterId == "age" && it.enabled && policy.tier in it.allowedTiers }
+                    val age =
+                        if (policy.policy.status == "enabled" && policy.locationReady && filters["age"] == null && canFilterAge) {
+                            traceStartup("IB Discovery saved age") {
+                                profilePreferences.savedAgeFilter(prepared = preparation?.await() == true)
+                            }
+                        } else {
+                            preparation?.cancel()
+                            null
+                        }
+                    policy to age
                 }
-            attemptedCapabilities = current
             if (current.policy.status != "enabled") {
                 page = DiscoveryPage(current.revision, emptyList(), null)
                 feed.loadedAt = startedAt
@@ -539,10 +565,7 @@ internal fun DiscoveryScreen(
             val activeFilters = filters.toMutableMap()
             activeFilters.putAll(verificationFilter())
             if (!searchMode) discoveryFeedExcludedFilterIds.forEach(activeFilters::remove)
-            val canFilterAge = current.policy.filters.any { it.filterId == "age" && it.enabled && current.tier in it.allowedTiers }
-            if (activeFilters["age"] == null && canFilterAge) {
-                profilePreferences.savedAgeFilter()?.let { activeFilters["age"] = it }
-            }
+            if (activeFilters["age"] == null && savedAge != null) activeFilters["age"] = savedAge
             val result =
                 withContext(Dispatchers.IO) {
                     DiscoveryTiming.record(DiscoveryTiming.Stage.RestStarted, timing)

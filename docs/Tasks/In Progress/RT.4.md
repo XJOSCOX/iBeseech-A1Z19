@@ -73,3 +73,7 @@ D092 accepts D378 execution evidence at `568993c6b7718b01ba6893831b2c1b21383cef6
 ### D381 isolated session authority and Android startup
 
 D092 accepts the D380 runtime correction at `85ef790f5c3c02df0fc6b1379562b380965b0083`. Migration 64 adds read-only WebSocket preflight authority with unchanged atomic gateway and session mutation fences. The Android candidate removes a duplicate credential read. The protected media evaluation retains independent live checks and the current projection until exact parity is proven. The hosted baseline and outstanding campaign remain in place. Founder verification remains deferred. Local candidate and migration await independent review. [Implementation and measurements](../../audits/RT_4/SESSION_OBSERVATION_STARTUP.md)
+
+### D382 startup round trips and Android scheduling
+
+D092 accepts D381 evidence at `99b9524c70be5a9b722ad33cff13ff9cbf82a2ad`, including migration 64 and the custody correction for continued local validation. Isolated full bootstrap retains existing query and media authority and compares four exchanges with two. The Android candidate overlaps the saved preference read with capabilities on cold Discover. The REST observation trial preserved downstream locking. D382 awaits independent review. Hosted Build 19, all 63 applied migrations and outstanding RT.4 acceptance remain in place. Founder verification is deferred. [Implementation and measurements](../../audits/RT_4/FULL_BOOTSTRAP_TRIAL.md)

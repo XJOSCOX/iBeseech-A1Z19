@@ -53,4 +53,6 @@ On Build 19 the startup probe returns 404 before the app restores the legacy ses
 
 ## Release boundary
 
+D092 accepted D381 at `99b9524c70be5a9b722ad33cff13ff9cbf82a2ad`. Migration 64 and the Android custody correction are accepted for continued local validation under D382. Hosted execution remains gated. [D382 trial](FULL_BOOTSTRAP_TRIAL.md)
+
 Hosted Build 19 and the 63 applied migrations remain in service. Migration 64 and the backend and Android corrections remain local candidates for independent review. No deployment, hosted write, infrastructure or deadline change occurred. Founder verification remains deferred and RT.4 remains In Progress. Raw Perfetto traces and synthetic execution output remain private.

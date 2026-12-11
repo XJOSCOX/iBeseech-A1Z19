@@ -14,11 +14,14 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.Connection
 import okhttp3.EventListener
+import okhttp3.Handshake
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -27,6 +30,8 @@ import okio.BufferedSink
 import java.io.EOFException
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.net.SocketException
 import java.time.Instant
 import java.util.UUID
@@ -307,6 +312,9 @@ internal class HttpEntryAuthApi(
     ) {
         @Volatile
         var sending = false
+
+        @Volatile
+        var connectionTrace: StartupHttpTrace? = null
     }
 
     private val requestProgressListener =
@@ -332,18 +340,77 @@ internal class HttpEntryAuthApi(
     private val client =
         client
             .newBuilder()
-            .eventListenerFactory { call ->
+            .addInterceptor { chain ->
+                val request = chain.request()
+                val progress = request.tag(RequestProgress::class.java)
+                progress?.connectionTrace?.stage("route setup")
+                chain.proceed(request)
+            }.eventListenerFactory { call ->
                 val progress = call.request().tag(RequestProgress::class.java)
                 val trace =
                     progress?.operation?.takeIf { traceStartupRequests && android.os.Trace.isEnabled() }?.let(::StartupHttpTrace)
                         ?: return@eventListenerFactory requestProgressListener
+                val connection = StartupHttpTrace(checkNotNull(progress.operation))
+                progress.connectionTrace = connection
                 object : EventListener() {
                     override fun callStart(call: Call) {
                         trace.stage("dispatch")
+                        connection.stage("enqueue to interceptor")
+                    }
+
+                    override fun dnsStart(
+                        call: Call,
+                        domainName: String,
+                    ) {
+                        connection.stage("dns")
+                    }
+
+                    override fun dnsEnd(
+                        call: Call,
+                        domainName: String,
+                        inetAddressList: List<java.net.InetAddress>,
+                    ) {
+                        connection.stage("dns handoff")
+                    }
+
+                    override fun connectStart(
+                        call: Call,
+                        inetSocketAddress: InetSocketAddress,
+                        proxy: Proxy,
+                    ) {
+                        connection.stage("tcp")
+                    }
+
+                    override fun secureConnectStart(call: Call) {
+                        connection.stage("tls")
+                    }
+
+                    override fun secureConnectEnd(
+                        call: Call,
+                        handshake: Handshake?,
+                    ) {
+                        connection.stage("tls handoff")
+                    }
+
+                    override fun connectEnd(
+                        call: Call,
+                        inetSocketAddress: InetSocketAddress,
+                        proxy: Proxy,
+                        protocol: Protocol?,
+                    ) {
+                        connection.stage("connection acquisition")
+                    }
+
+                    override fun connectionAcquired(
+                        call: Call,
+                        acquiredConnection: Connection,
+                    ) {
+                        connection.stage("acquired to headers")
                     }
 
                     override fun requestHeadersStart(call: Call) {
-                        progress?.sending = true
+                        progress.sending = true
+                        connection.end()
                         trace.stage("headers wait")
                     }
 
@@ -355,6 +422,7 @@ internal class HttpEntryAuthApi(
                     }
 
                     override fun callEnd(call: Call) {
+                        connection.end()
                         trace.end()
                     }
 
@@ -362,6 +430,7 @@ internal class HttpEntryAuthApi(
                         call: Call,
                         ioe: IOException,
                     ) {
+                        connection.end()
                         trace.end()
                     }
                 }
@@ -722,6 +791,7 @@ internal class HttpEntryAuthApi(
                 "session/restore" -> "restore"
                 "startup/v1" -> "startup"
                 "discovery/capabilities" -> "capabilities"
+                "onboarding/preferences" -> if (body == null) "preferences" else null
                 "discovery/query" -> "page"
                 "discovery/media" -> "grant"
                 else -> null

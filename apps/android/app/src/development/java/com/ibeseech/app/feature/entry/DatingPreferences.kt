@@ -99,6 +99,12 @@ internal class DatingPreferenceEditor(
         if (snapshot == null || (pending != null && failure?.recoverableSessionCheck == true)) retry()
     }
 
+    suspend fun prepareRead(): Boolean {
+        if (snapshot != null || pending != null || busy) return false
+        retry()
+        return true
+    }
+
     suspend fun retry() {
         if (busy) return
         val mutation = pending

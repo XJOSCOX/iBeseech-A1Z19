@@ -404,6 +404,7 @@ export async function reproduceStartup({
   captureCandidate = false,
   sessionLockStudy = false,
   sessionObservation = false,
+  fullBootstrap = false,
 }) {
   const environment = captureCandidate ? 'development' : 'local';
   if (sessionObservation) {
@@ -416,6 +417,13 @@ export async function reproduceStartup({
     "UPDATE ibeseech.accounts SET eligible=true WHERE id IN (SELECT account_id FROM ibeseech.account_sessions WHERE provider_session_id IN ('audit-1','audit-3'));",
   );
   owner('ANALYZE;');
+  if (fullBootstrap) {
+    owner(`UPDATE ibeseech.accounts SET eligible=true
+      WHERE id IN (SELECT account_id FROM ibeseech.account_sessions WHERE provider_session_id LIKE 'audit-%');
+      UPDATE ibeseech.onboarding_drafts SET answers=answers||'{"sex":"man","datingPreference":"women"}'::jsonb
+      WHERE profile_id IN (SELECT p.id FROM ibeseech.member_profiles p
+        JOIN ibeseech.account_sessions s ON s.account_id=p.account_id WHERE s.provider_session_id='audit-2');`);
+  }
   const pw = randomBytes(24).toString('hex');
   psql(`ALTER ROLE ibeseech_runtime LOGIN PASSWORD '${pw}';`);
   const database =
@@ -439,31 +447,33 @@ export async function reproduceStartup({
     .jpeg()
     .toBuffer();
   try {
-    const variants = sessionObservation
-      ? [
-          [
-            19,
-            false,
-            'build19-compatibility',
-            '.tmp/d374-runtime/build19/apps/api/dist',
-          ],
-          [22, true, 'baseline', '.tmp/d381-runtime/d380/apps/api/dist'],
-          [22, true, 'candidate', 'apps/api/dist'],
-        ]
-      : sessionLockStudy
+    const variants = fullBootstrap
+      ? [[22, true, 'local-full-startup', 'apps/api/dist']]
+      : sessionObservation
         ? [
-            [22, true, 'baseline', '.tmp/d380-runtime/build22/apps/api/dist'],
+            [
+              19,
+              false,
+              'build19-compatibility',
+              '.tmp/d374-runtime/build19/apps/api/dist',
+            ],
+            [22, true, 'baseline', '.tmp/d381-runtime/d380/apps/api/dist'],
             [22, true, 'candidate', 'apps/api/dist'],
           ]
-        : captureCandidate
+        : sessionLockStudy
           ? [
-              [22, false],
-              [22, true],
+              [22, true, 'baseline', '.tmp/d380-runtime/build22/apps/api/dist'],
+              [22, true, 'candidate', 'apps/api/dist'],
             ]
-          : [
-              [19, false],
-              [21, false],
-            ];
+          : captureCandidate
+            ? [
+                [22, false],
+                [22, true],
+              ]
+            : [
+                [19, false],
+                [21, false],
+              ];
     for (const [version, captureEnabled, variant, runtime] of variants) {
       const load = (name) =>
         import(
@@ -537,7 +547,7 @@ export async function reproduceStartup({
         SUPABASE_URL: 'https://fixture.supabase.co',
         SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
         DATING_LOCATION_CATALOG_VERSION: 'audit-fixture',
-        REALTIME_ENABLED: 'true',
+        REALTIME_ENABLED: fullBootstrap ? 'false' : 'true',
         REALTIME_CONNECTION_LIMIT: '24',
       };
       const scope = new AsyncLocalStorage();
@@ -603,6 +613,53 @@ export async function reproduceStartup({
           done,
         ),
       );
+      let observeRestGrant = false;
+      if (fullBootstrap) {
+        const authentication = app.get(auth.AUTHENTICATION);
+        const sessions = authentication.sessions;
+        const scopedSessions = new Proxy(sessions, {
+          get(target, property) {
+            const member =
+              property === 'onboardingOwner' &&
+              observeRestGrant &&
+              scope.getStore()?.stage === 'grant'
+                ? target.realtimeAdmissionOwner
+                : Reflect.get(target, property, target);
+            return typeof member === 'function' ? member.bind(target) : member;
+          },
+        });
+        Object.defineProperty(authentication, 'sessions', {
+          value: scopedSessions,
+        });
+        const fixture = await import('./full-bootstrap-prototype.mjs');
+        const discoveryModule = await load('discovery/discovery-service.js');
+        const { OnboardingDrafts } = await load('auth/onboarding-drafts.js');
+        const { normalizeError } = await load(
+          'common/errors/normalize-error.js',
+        );
+        const prototype = {
+          controller: app.get(auth.AuthController),
+          authentication: app.get(auth.AUTHENTICATION),
+          prisma,
+          discoveryModule,
+          ProfileMedia: media.ProfileMedia,
+          OnboardingDrafts,
+          key,
+          normalizeError,
+        };
+        for (const path of [
+          fixture.fullStartupPath,
+          fixture.boundedStartupPath,
+        ])
+          routes.set(path, 'full-startup');
+        fixture.mountFullStartup(fastify, prototype);
+        fixture.mountFullStartup(
+          fastify,
+          prototype,
+          fixture.boundedStartupPath,
+          1024,
+        );
+      }
       await app.listen(0, '127.0.0.1');
       const address = app.getHttpServer().address().port;
       const requestFor = (actor, method, path, body) =>
@@ -696,6 +753,26 @@ export async function reproduceStartup({
       };
       let socket;
       try {
+        if (fullBootstrap) {
+          const { benchmarkFullStartup } =
+            await import('./full-bootstrap-prototype.mjs');
+          const evidence = await benchmarkFullStartup({
+            actors,
+            requestFor,
+            describe,
+            control,
+            photo,
+            driver,
+            switchRestObservation: (enabled) => {
+              observeRestGrant = enabled;
+            },
+          });
+          writeFileSync(
+            resolve(folder, 'full-bootstrap-results.json'),
+            JSON.stringify(evidence, null, 2) + '\n',
+          );
+          return;
+        }
         const normal = await first(actors[0]);
         socket = await openSocket(address, actors[4].token);
         const concurrent = [];

@@ -65,9 +65,11 @@ internal class DiscoveryPreferenceDraft(
         return true
     }
 
-    suspend fun savedAgeFilter(): JsonArray? {
+    suspend fun prepareSavedAge() = preferences.prepareRead()
+
+    suspend fun savedAgeFilter(prepared: Boolean): JsonArray? {
         if (preferences.snapshot == null) {
-            preferences.resume()
+            if (!prepared) preferences.resume()
             snapshotFlow { !preferences.busy }.first { it }
         }
         val age = saved("age") as? JsonArray ?: return null

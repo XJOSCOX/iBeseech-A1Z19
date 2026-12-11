@@ -46,6 +46,27 @@ class DatingPreferenceEditorTest {
         }
 
     @Test
+    fun startupPreparationReadsOnceAndDoesNotReplayPendingWrite() =
+        runBlocking {
+            val calls = mutableListOf<DatingPreferenceMutation?>()
+            val editor =
+                DatingPreferenceEditor { mutation ->
+                    calls.add(mutation)
+                    if (mutation != null) throw AuthException(AuthFailure.Timeout)
+                    draft()
+                }
+
+            assertTrue(editor.prepareRead())
+            assertFalse(editor.prepareRead())
+            assertEquals(listOf<DatingPreferenceMutation?>(null), calls)
+
+            editor.update("radius", JsonPrimitive(35))
+            assertFalse(editor.prepareRead())
+            assertEquals(listOf(null, "radius"), calls.map { it?.field })
+            assertFalse(editor.canEdit)
+        }
+
+    @Test
     fun conflictingChangeReloadsTheAuthoritativeRadius() =
         runBlocking {
             var saved = draft()
