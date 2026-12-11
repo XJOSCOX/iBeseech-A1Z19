@@ -280,6 +280,27 @@ export class MemberSessionService {
     return this.owner(record);
   }
 
+  /** Preliminary authority only. The gateway must finish atomic admission
+   * with the same session, account and digest before attaching a socket. */
+  async realtimeAdmissionOwner(token: string) {
+    const observe = this.store.observeAccess?.bind(this.store);
+    if (!observe) return this.onboardingOwner(token);
+    const id = this.credentials.identify(token);
+    if (!id) denied();
+    const observation = await measurePerformance('authentication', () =>
+      observe(id, this.environment, this.credentials.accessDigests(token)),
+    );
+    if (observation?.outcome === 'needs_locked_expiry_check')
+      return this.onboardingOwner(token);
+    if (observation?.outcome !== 'active') denied();
+    return {
+      accountId: observation.accountId,
+      id,
+      accessDigest: observation.accessDigest,
+      environment: this.environment,
+    };
+  }
+
   private owner(record: SessionRecord) {
     return {
       accountId: record.accountId,

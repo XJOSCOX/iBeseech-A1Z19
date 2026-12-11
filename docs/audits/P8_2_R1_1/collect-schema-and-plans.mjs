@@ -37,7 +37,9 @@ const retention = [
 const rtShared = ['--rt-shared-upgrade', '--rt-shared-clean'].includes(
   process.argv[3],
 );
-const sessionLockStudy = process.argv[3] === '--session-lock-study';
+const sessionObservation = process.argv[3] === '--session-observation';
+const sessionLockStudy =
+  process.argv[3] === '--session-lock-study' || sessionObservation;
 const captureCandidate =
   process.argv[3] === '--performance-capture' || sessionLockStudy;
 const dependencyInvestigation =
@@ -54,12 +56,13 @@ const rtLive =
 const rtLocation =
   rtLive ||
   ['--rt-location-upgrade', '--rt-location-clean'].includes(process.argv[3]);
-const rtUpgrade = [
-  '--rt-upgrade',
-  '--rt-location-upgrade',
-  '--rt-live-upgrade',
-  '--rt-shared-upgrade',
-].includes(process.argv[3]);
+const rtUpgrade =
+  [
+    '--rt-upgrade',
+    '--rt-location-upgrade',
+    '--rt-live-upgrade',
+    '--rt-shared-upgrade',
+  ].includes(process.argv[3]) || sessionObservation;
 const rtFoundation =
   rtLocation || ['--rt-upgrade', '--rt-clean'].includes(process.argv[3]);
 const rtDiscovery = rtFoundation || process.argv[3] === '--rt-discovery';
@@ -380,7 +383,7 @@ try {
     if (rtUpgrade) {
       owner(commands.map((migration) => migration.bytes.toString()).join('\n'));
       owner(seeds);
-      owner(addMembers(1, 2));
+      owner(sessionObservation ? addMembers(11, 12) : addMembers(1, 2));
       if (rtLocation) {
         owner(`UPDATE ibeseech.device_dating_location SET observed_at=statement_timestamp()-interval '1 year',
           expires_at=statement_timestamp()-interval '1 year'+interval '24 hours',
@@ -455,6 +458,47 @@ try {
       owner(bytes.toString());
       assert.equal(owner(protectedLocationUpgradeFingerprint), before);
     }
+    commands.push({
+      path,
+      bytes,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+  }
+  if (sessionObservation) {
+    assert.equal(commands.length, 63);
+    for (const migration of commands) {
+      assert.deepEqual(
+        migration.bytes,
+        execFileSync('git', [
+          'cat-file',
+          'blob',
+          '85ef790f5c3c02df0fc6b1379562b380965b0083:' + migration.path,
+        ]),
+      );
+    }
+    const path =
+      'database/migrations/20261210000100_session_access_observation/migration.sql';
+    const bytes = Buffer.from(
+      readFileSync(path, 'utf8').replaceAll(/\r\n/g, '\n'),
+    );
+    const before = JSON.parse(local(pg));
+    const protectedBefore = owner(protectedLocationUpgradeFingerprint);
+    owner(bytes.toString());
+    assert.equal(owner(protectedLocationUpgradeFingerprint), protectedBefore);
+    const after = JSON.parse(local(pg));
+    const matches = after.functions.filter(
+      (routine) => routine.name === 'observe_session_access',
+    );
+    assert.equal(matches.length, 1);
+    const [routine] = matches;
+    assert.equal(routine.owner, 'ibeseech_migrator');
+    assert.equal(routine.securityDefiner, true);
+    assert.deepEqual(routine.config, ['search_path=pg_catalog, pg_temp']);
+    assert.equal(routine.member, true);
+    assert.equal(routine.staff, false);
+    assert.equal(routine.public, false);
+    after.functions = after.functions.filter((item) => item !== routine);
+    assert.deepEqual(after, before);
     commands.push({
       path,
       bytes,
@@ -580,6 +624,7 @@ try {
         fixturePassword,
         captureCandidate,
         sessionLockStudy,
+        sessionObservation,
       });
     } else if (startupWindows) {
       const { measureStartupWindows } =

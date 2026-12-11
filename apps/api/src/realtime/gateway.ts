@@ -358,9 +358,9 @@ export class RealtimeGateway {
     const auth = this.auth.sessions;
     const admit = async () => {
       if (!live()) return;
-      let owner: Awaited<ReturnType<typeof auth.onboardingOwner>>;
+      let owner: Awaited<ReturnType<typeof auth.realtimeAdmissionOwner>>;
       try {
-        owner = await auth.onboardingOwner(authorization.slice(7));
+        owner = await auth.realtimeAdmissionOwner(authorization.slice(7));
       } catch (error) {
         const denied =
           typeof error === 'object' &&

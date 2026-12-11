@@ -36,6 +36,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 
 class EntryAuthTest {
     @Test
@@ -291,6 +292,34 @@ class EntryAuthTest {
             assertTrue(read.isCancelled)
             assertFalse(published)
             assertEquals(AuthFailure.SessionEnded, expectAuthFailure { sessions.discoveryPhoto(old.sessionId, "m", "p", null) }.reason)
+        }
+
+    @Test
+    fun unexpiredStartupReadsStoredCredentialsOnceBeforeDispatchAndRechecksAfterResponse() =
+        runBlocking {
+            val auth = AuthFixture()
+            val storage = MemoryStorage(auth.current)
+            val reads = AtomicInteger()
+            val observed =
+                object : SessionStorage by storage {
+                    override fun read(): SessionCredentials? {
+                        reads.incrementAndGet()
+                        return storage.read()
+                    }
+                }
+            val api =
+                object : EntryAuthApi by auth {
+                    override suspend fun startupContext(
+                        access: String,
+                        permission: LocationPermission,
+                    ): StartupContext {
+                        assertEquals(1, reads.get())
+                        return StartupContext(1, auth.restore(access))
+                    }
+                }
+            val context = EntrySessions(api, observed).restoreStartup(LocationPermission.Approximate)
+            assertEquals(auth.current.sessionId, context?.session?.sessionId)
+            assertEquals(2, reads.get())
         }
 
     @Test

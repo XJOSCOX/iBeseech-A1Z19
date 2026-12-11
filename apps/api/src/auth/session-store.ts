@@ -24,7 +24,18 @@ export interface SessionTransaction {
   update(record: SessionRecord): Promise<void>;
 }
 
+export interface SessionAccessObservation {
+  readonly accountId: string;
+  readonly accessDigest: string;
+  readonly outcome: 'active' | 'needs_locked_expiry_check';
+}
+
 export interface SessionStore {
+  observeAccess?(
+    id: string,
+    environment: ProviderIdentity['environment'],
+    digests: string[],
+  ): Promise<SessionAccessObservation | undefined>;
   /** Shared durable transactions. All conflicting operations must serialize
    * across API instances. Provider network operations never run in this block. */
   transaction<T>(work: (tx: SessionTransaction) => Promise<T>): Promise<T>;

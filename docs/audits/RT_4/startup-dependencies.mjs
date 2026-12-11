@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import console from 'node:console';
 import { once } from 'node:events';
@@ -73,7 +73,7 @@ function instrumentPool(url, scope, challenges) {
         const start = performance.now();
         const sql = typeof args[0] === 'string' ? args[0] : args[0]?.text;
         const functionName =
-          /^\s*SELECT\s+(?:record\s+FROM\s+)?ibeseech\.(\w+)/i.exec(
+          /^\s*SELECT\s+(?:[^;]+?\s+FROM\s+)?ibeseech\.(\w+)/i.exec(
             sql ?? '',
           )?.[1];
         const operation = functionName ?? 'driver-command';
@@ -254,6 +254,146 @@ async function sampleNestedPlan(control, query) {
   return plans.sort((a, b) => b.ms - a.ms).slice(0, 8);
 }
 
+async function verifySessionObservation(control, actor, credentials) {
+  const sid = credentials.identify(actor.token);
+  const [digest] = credentials.accessDigests(actor.token);
+  const other = credentials.create(sid, 'access').digest;
+  const observe = async (
+    digests = [digest],
+    environment = 'development',
+    session = sid,
+  ) =>
+    (
+      await control.query(
+        'SELECT account_id, matched_digest, outcome FROM ibeseech.observe_session_access($1,$2,$3)',
+        [session, environment, digests],
+      )
+    ).rows;
+
+  const admission = async () =>
+    (
+      await control.query(
+        'SELECT ibeseech.rt_connect_shared_development($1,$2,$3,$4) AS decision',
+        [sid, actor.account, digest, randomUUID()],
+      )
+    ).rows[0].decision;
+
+  const withinRollback = async (test) => {
+    await control.query('BEGIN');
+    try {
+      await control.query('SET LOCAL ROLE ibeseech_migrator');
+      await test();
+    } finally {
+      await control.query('ROLLBACK');
+    }
+  };
+  await withinRollback(async () => {
+    assert.deepEqual(await observe(), [
+      { account_id: actor.account, matched_digest: digest, outcome: 'active' },
+    ]);
+    assert.deepEqual(await observe([other]), []);
+    assert.deepEqual(await observe([digest], 'local'), []);
+    assert.deepEqual(await observe([digest], 'development', randomUUID()), []);
+    for (const invalid of [
+      [],
+      [digest, digest],
+      [digest, other],
+      [digest, null],
+      ['invalid', digest],
+      Array(5).fill(digest),
+    ])
+      assert.deepEqual(await observe(invalid), []);
+    assert.deepEqual(
+      await observe([digest, 'retired.' + 'a'.repeat(64)]),
+      await observe(),
+    );
+
+    // Rotate after obtaining the preliminary ownership snapshot. Only the new
+    // credential may be observed, and the old snapshot cannot admit a socket.
+    await control.query('SELECT ibeseech.lock_session_account($1)', [
+      actor.account,
+    ]);
+    await control.query(
+      'UPDATE ibeseech.account_sessions SET access_digest=$1 WHERE id=$2',
+      [other, sid],
+    );
+    assert.deepEqual(await observe(), []);
+    assert.equal((await observe([other]))[0]?.outcome, 'active');
+    assert.equal(await admission(), null);
+  });
+  await withinRollback(async () => {
+    assert.equal((await observe())[0]?.outcome, 'active');
+    await control.query('SELECT ibeseech.lock_session_account($1)', [
+      actor.account,
+    ]);
+    await control.query(
+      "UPDATE ibeseech.account_sessions SET state='REVOKED', sealed_provider=NULL, revoked_at=clock_timestamp() WHERE id=$1",
+      [sid],
+    );
+    assert.deepEqual(await observe(), []);
+    assert.equal(await admission(), null);
+  });
+  await withinRollback(async () => {
+    const second = randomUUID();
+    const key = credentials.create(second, 'access').digest;
+    const refresh = credentials.create(second, 'refresh').digest;
+    await control.query(
+      `
+      INSERT INTO ibeseech.account_sessions (
+        id, account_id, identity_id, provider_session_id, original_method, environment,
+        state, created_at, last_seen_at, expires_at, access_digest, refresh_digest,
+        sealed_provider, provider_expires_at, absolute_deadline, idle_deadline
+      )
+      SELECT $2, account_id, identity_id, 'second-observation-fixture',
+        original_method, environment, state, created_at, last_seen_at, expires_at,
+        $3, $4, sealed_provider, provider_expires_at, absolute_deadline, idle_deadline
+      FROM ibeseech.account_sessions WHERE id=$1
+    `,
+      [sid, second, key, refresh],
+    );
+    assert.deepEqual(await observe([digest], 'development', second), []);
+    assert.equal(
+      (await observe([key], 'development', second))[0]?.outcome,
+      'active',
+    );
+    await control.query('SELECT ibeseech.lock_session_account($1)', [
+      actor.account,
+    ]);
+    await control.query(
+      'UPDATE ibeseech.account_sessions SET access_digest=$1 WHERE id=$2',
+      [other, sid],
+    );
+    assert.equal(await admission(), null);
+    const { rows } = await control.query(
+      'SELECT ibeseech.rt_connect_shared_development($1,$2,$3,$4) AS decision',
+      [second, actor.account, key, randomUUID()],
+    );
+    assert(rows[0]?.decision?.lease > Date.now());
+  });
+  await withinRollback(async () => {
+    await control.query(
+      "INSERT INTO ibeseech.account_restrictions (account_id,scope) VALUES ($1,'account')",
+      [actor.account],
+    );
+    assert.equal((await observe())[0]?.outcome, 'active');
+    assert.equal(await admission(), null);
+  });
+  await withinRollback(async () => {
+    await control.query(
+      "UPDATE ibeseech.account_sessions SET expires_at=clock_timestamp()-interval '1 second' WHERE id=$1",
+      [sid],
+    );
+    assert.deepEqual(await observe(), []);
+    assert.equal(await admission(), null);
+    await control.query(
+      "UPDATE ibeseech.account_sessions SET refresh_reservation=$2,refresh_until=clock_timestamp()-interval '1 second' WHERE id=$1",
+      [sid, randomUUID()],
+    );
+    assert.equal((await observe())[0]?.outcome, 'needs_locked_expiry_check');
+    assert.equal(await admission(), null);
+  });
+}
+
 export async function reproduceStartup({
   folder,
   psql,
@@ -263,8 +403,14 @@ export async function reproduceStartup({
   fixturePassword,
   captureCandidate = false,
   sessionLockStudy = false,
+  sessionObservation = false,
 }) {
   const environment = captureCandidate ? 'development' : 'local';
+  if (sessionObservation) {
+    owner(`UPDATE ibeseech.admission_policy SET environment='development';
+      INSERT INTO ibeseech.discovery_active_markets(environment,country_code)
+      VALUES('development','US') ON CONFLICT DO NOTHING;`);
+  }
   owner(addMembers(1, 6).replaceAll("'local'", "'" + environment + "'"));
   owner(
     "UPDATE ibeseech.accounts SET eligible=true WHERE id IN (SELECT account_id FROM ibeseech.account_sessions WHERE provider_session_id IN ('audit-1','audit-3'));",
@@ -293,20 +439,31 @@ export async function reproduceStartup({
     .jpeg()
     .toBuffer();
   try {
-    const variants = sessionLockStudy
+    const variants = sessionObservation
       ? [
-          [22, true, 'baseline', '.tmp/d380-runtime/build22/apps/api/dist'],
+          [
+            19,
+            false,
+            'build19-compatibility',
+            '.tmp/d374-runtime/build19/apps/api/dist',
+          ],
+          [22, true, 'baseline', '.tmp/d381-runtime/d380/apps/api/dist'],
           [22, true, 'candidate', 'apps/api/dist'],
         ]
-      : captureCandidate
+      : sessionLockStudy
         ? [
-            [22, false],
-            [22, true],
+            [22, true, 'baseline', '.tmp/d380-runtime/build22/apps/api/dist'],
+            [22, true, 'candidate', 'apps/api/dist'],
           ]
-        : [
-            [19, false],
-            [21, false],
-          ];
+        : captureCandidate
+          ? [
+              [22, false],
+              [22, true],
+            ]
+          : [
+              [19, false],
+              [21, false],
+            ];
     for (const [version, captureEnabled, variant, runtime] of variants) {
       const load = (name) =>
         import(
@@ -349,6 +506,8 @@ export async function reproduceStartup({
         await control.query('RESET ROLE');
         actors.push({ account, token: access.token });
       }
+      if (sessionObservation && variant === 'candidate')
+        await verifySessionObservation(control, actors[0], keys);
       owner(
         'DELETE FROM ibeseech.discovery_page_snapshots; DELETE FROM ibeseech.discovery_query_budget; DELETE FROM ibeseech.discovery_exposure;',
       );
@@ -560,11 +719,25 @@ export async function reproduceStartup({
         if (sessionLockStudy) {
           const actor = actors[0];
           const { selection, url } = issuedMedia.get(actor);
+          const statementStart = driver.statements.length;
           const started = performance.now();
-          const admission = openSocket(address, actor.token).then((peer) => {
-            peer.close();
-            return rounded(performance.now() - started);
-          });
+          const admission = openSocket(address, actor.token).then(
+            async (peer) => {
+              const realtimeMs = rounded(performance.now() - started);
+              try {
+                if (sessionObservation) {
+                  const { rows } = await control.query(
+                    'SELECT generation IS NOT NULL AND lease_until>clock_timestamp() AS active FROM ibeseech.rt_connection WHERE session_id=$1',
+                    [keys.identify(actor.token)],
+                  );
+                  assert.equal(rows[0]?.active, true);
+                }
+                return realtimeMs;
+              } finally {
+                peer.close();
+              }
+            },
+          );
           const [events, realtimeMs] = await Promise.all([
             Promise.all([
               startup(actor),
@@ -580,8 +753,33 @@ export async function reproduceStartup({
             ]),
             admission,
           ]);
-          report.sameAccount = { requests: events.map(describe), realtimeMs };
-          assert(events.every((event) => event.status === 200));
+          const operationCounts = Object.fromEntries(
+            ['read_sessions', 'observe_session_access'].map((name) => [
+              name,
+              driver.statements
+                .slice(statementStart)
+                .filter((item) => !item.label && item.operation === name)
+                .length,
+            ]),
+          );
+          report.sameAccount = {
+            requests: events.map(describe),
+            realtimeMs,
+            operationCounts,
+          };
+          if (sessionObservation) {
+            const candidate = variant === 'candidate';
+            assert.equal(operationCounts.read_sessions, candidate ? 0 : 1);
+            assert.equal(
+              operationCounts.observe_session_access,
+              candidate ? 1 : 0,
+            );
+          }
+          assert.deepEqual(
+            events.map(({ status }) => status),
+            [version === 19 ? 404 : 200, 200, 200, 200, 200, 200],
+            variant,
+          );
         }
         await control.query('BEGIN');
         await control.query('SET LOCAL ROLE ibeseech_migrator');
@@ -636,6 +834,49 @@ export async function reproduceStartup({
                     item.error === '55P03',
                 ),
               );
+            }
+            if (sessionObservation) {
+              const sid = keys.identify(actors[0].token);
+              const beforeStatements = driver.statements.length;
+              const begin = performance.now();
+              let failure = null;
+              try {
+                await prisma.$transaction(
+                  async (tx) => {
+                    if (variant === 'candidate') {
+                      const digests = keys.accessDigests(actors[0].token);
+                      const result = await tx.$queryRaw`
+                      SELECT outcome FROM ibeseech.observe_session_access(${sid}::uuid,${environment},${digests}::text[])
+                    `;
+                      assert.deepEqual(result, [{ outcome: 'active' }]);
+                    } else {
+                      await tx.$queryRaw`
+                      SELECT record FROM ibeseech.read_sessions(NULL,${sid}::uuid) AS record
+                    `;
+                    }
+                  },
+                  { isolationLevel: 'ReadCommitted' },
+                );
+              } catch (error) {
+                failure = error;
+              }
+              const result = driver.statements
+                .slice(beforeStatements)
+                .find(
+                  (item) =>
+                    item.operation ===
+                    (variant === 'candidate'
+                      ? 'observe_session_access'
+                      : 'read_sessions'),
+                );
+              assert(result);
+              report.preflightUnderHeldLock = {
+                elapsedMs: rounded(performance.now() - begin),
+                postgres: result.error,
+              };
+              if (variant === 'candidate') assert.ifError(failure);
+              else
+                assert.equal(report.preflightUnderHeldLock.postgres, '55P03');
             }
             const arrival = performance.now();
             const blocked = new WebSocket(

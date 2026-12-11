@@ -1,6 +1,6 @@
 # D380 protected session authority proposal
 
-This design is for independent approval. It has no migration artifact or serving implementation. The existing account advisory lock remains authoritative for mutations and final fences. [D380 evidence](SESSION_LOCK_RELIABILITY.md)
+D381 authorizes isolated implementation of the observation design. Migration 64 applies locally for review with the first adoption limited to WebSocket preflight. The existing account advisory lock remains authoritative for mutations and final fences. [D381 implementation and validation](SESSION_OBSERVATION_STARTUP.md) [D380 evidence](SESSION_LOCK_RELIABILITY.md)
 
 ## Preliminary observation contract
 

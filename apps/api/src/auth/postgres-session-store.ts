@@ -1,6 +1,7 @@
 import type { DatabaseConnection } from '@ibeseech/database';
 import type { AuthAuditEvent } from './member-session-service.js';
 import type {
+  SessionAccessObservation,
   SessionRecord,
   SessionStore,
   SessionTransaction,
@@ -27,6 +28,23 @@ export class PostgresSessionStore implements SessionStore {
           insert: (record) => save(record, true),
           update: (record) => save(record, false),
         });
+      },
+      { isolationLevel: 'ReadCommitted' },
+    );
+  }
+
+  observeAccess(
+    id: string,
+    environment: SessionRecord['principal']['environment'],
+    digests: string[],
+  ): Promise<SessionAccessObservation | undefined> {
+    return this.client.$transaction(
+      async (tx) => {
+        const rows = await tx.$queryRaw<SessionAccessObservation[]>`
+          SELECT account_id AS "accountId", matched_digest AS "accessDigest", outcome
+          FROM ibeseech.observe_session_access(${id}::uuid, ${environment}::text, ${digests}::text[])
+        `;
+        return rows[0];
       },
       { isolationLevel: 'ReadCommitted' },
     );

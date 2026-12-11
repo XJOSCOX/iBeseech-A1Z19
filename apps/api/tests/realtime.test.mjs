@@ -94,7 +94,7 @@ async function harness(
     sweep: () => work('sweep', () => undefined),
   };
   const sessions = {
-    onboardingOwner: (token) =>
+    realtimeAdmissionOwner: (token) =>
       work('auth', () => {
         if (!['good', 'other', 'third'].includes(token))
           throw new ApplicationError('AUTHENTICATION_REQUIRED');

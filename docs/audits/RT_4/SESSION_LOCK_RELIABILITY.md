@@ -55,4 +55,6 @@ To rerun, archive `apps/api` and `tsconfig.base.json` from exact Build 22 into `
 
 ## Review boundary
 
+D092 accepted the D380 runtime correction at `85ef790f5c3c02df0fc6b1379562b380965b0083`. D381 authorizes isolated implementation of the protected observation candidate. [D381 evidence](SESSION_OBSERVATION_STARTUP.md)
+
 The current correction changes no migration, configuration, version identity or deadlines. Existing hosted Build 19, real-time, all 63 migrations and D192/D323/D342 remain the accepted baseline. A separate protected SQL proposal requires independent approval before any implementation. Founder verification remains deferred. RT.4 stays In Progress. [Protected SQL design for review](SESSION_AUTHORITY_SQL_PROPOSAL.md)

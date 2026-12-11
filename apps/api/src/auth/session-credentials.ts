@@ -87,6 +87,14 @@ export class SessionCredentials {
       return id;
   }
 
+  accessDigests(token: string): string[] {
+    return Array.from(
+      this.keys,
+      ([version, key]) =>
+        `${version}.${this.hmac(key.digest, 'access', token).toString('hex')}`,
+    );
+  }
+
   matches(token: string, digest: string, purpose: CredentialPurpose): boolean {
     const [version, hex, extra] = digest.split('.');
     if (!version || !hex || extra !== undefined || !/^[0-9a-f]{64}$/.test(hex))

@@ -199,8 +199,13 @@ internal class EntrySessions(
 
     private suspend fun restoreUsing(read: suspend (SessionCredentials) -> StartupContext): StartupContext? =
         owned { owner ->
-            val stored = custody { storage.read().also { if (it == null) clearRealtime() } } ?: return@owned null
-            val credentials = current(stored.sessionId, owner)
+            val stored =
+                custody {
+                    val saved = storage.read()
+                    if (saved == null) clearRealtime()
+                    saved?.let { requireUnexpiredSession(it, owner) }
+                } ?: return@owned null
+            val credentials = currentAccess(stored, owner)
             try {
                 read(credentials).also { context ->
                     custody {
@@ -421,6 +426,13 @@ internal class EntrySessions(
             if (socketCredential.value?.sessionId == expectedSessionId) clearRealtime(expectedSessionId)
             throw AuthException(AuthFailure.SessionEnded)
         }
+        return requireUnexpiredSession(stored, owner)
+    }
+
+    private fun requireUnexpiredSession(
+        stored: SessionCredentials,
+        owner: Job,
+    ): SessionCredentials {
         if (Instant.parse(stored.sessionExpiresAt) <= Instant.now()) {
             clearRealtime(stored.sessionId)
             storage.clear()
@@ -435,7 +447,15 @@ internal class EntrySessions(
         owner: Job,
     ): SessionCredentials {
         val stored = custody { checkedCredentials(expectedSessionId, owner) }
+        return currentAccess(stored, owner)
+    }
+
+    private suspend fun currentAccess(
+        stored: SessionCredentials,
+        owner: Job,
+    ): SessionCredentials {
         if (Instant.parse(stored.accessExpiresAt) > Instant.now()) return stored
+        val expectedSessionId = stored.sessionId
         return rotationMutex.withLock {
             val latest = custody { checkedCredentials(expectedSessionId, owner) }
             if (Instant.parse(latest.accessExpiresAt) > Instant.now()) return@withLock latest
