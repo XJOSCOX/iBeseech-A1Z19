@@ -77,3 +77,7 @@ D092 accepts the D380 runtime correction at `85ef790f5c3c02df0fc6b1379562b380965
 ### D382 startup round trips and Android scheduling
 
 D092 accepts D381 evidence at `99b9524c70be5a9b722ad33cff13ff9cbf82a2ad`, including migration 64 and the custody correction for continued local validation. Isolated full bootstrap retains existing query and media authority and compares four exchanges with two. The Android candidate overlaps the saved preference read with capabilities on cold Discover. The REST observation trial preserved downstream locking. D382 awaits independent review. Hosted Build 19, all 63 applied migrations and outstanding RT.4 acceptance remain in place. Founder verification is deferred. [Implementation and measurements](../../audits/RT_4/FULL_BOOTSTRAP_TRIAL.md)
+
+### D383 durable full metadata startup review checkpoint
+
+D092 accepts the D382 Android scheduling correction and isolated metadata prototype at `33b8a2b9707500ed585f1d5c3c521ecd2c1f91a9`. The disposable actual HTTP adapter reproduced duplicate accounting when retrying a lost committed response. The proposed migration 65 design is required for durable retry and awaits independent review before implementation. The serving route, Android integration and matched release performance and security tests depend on that gate. Preserve the hosted baseline and all open RT.4 acceptance requirements. Founder remains deferred. [Design and loss evidence](../../audits/RT_4/DURABLE_STARTUP_RECEIPT_DESIGN.md)

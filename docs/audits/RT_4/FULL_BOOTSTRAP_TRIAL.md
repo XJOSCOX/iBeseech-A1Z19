@@ -63,4 +63,6 @@ Build the local API with `npm run build:api`, then run `node docs/audits/P8_2_R1
 
 ## Release boundary
 
+D092 accepted the D382 Android correction and isolated bootstrap evidence at `33b8a2b9707500ed585f1d5c3c521ecd2c1f91a9`. D383 submits the durable startup receipt design for review before protected SQL implementation. [D383 design](DURABLE_STARTUP_RECEIPT_DESIGN.md)
+
 The exact two-request prototype remains isolated. The Android scheduling candidate and diagnostic markers are for review. Both hosted origins remained ready on exact Build 19 with real-time enabled. All 63 applied migrations and local migration 64 remain unchanged. Founder verification is deferred. RT.4 remains In Progress. [Hosted baseline custody](BUILD22_DIAGNOSTIC_EXECUTION.md)

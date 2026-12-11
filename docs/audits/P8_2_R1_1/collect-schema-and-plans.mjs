@@ -37,7 +37,9 @@ const retention = [
 const rtShared = ['--rt-shared-upgrade', '--rt-shared-clean'].includes(
   process.argv[3],
 );
-const fullBootstrap = process.argv[3] === '--full-bootstrap';
+const startupReceiptAudit = process.argv[3] === '--startup-receipt-audit';
+const fullBootstrap =
+  process.argv[3] === '--full-bootstrap' || startupReceiptAudit;
 const sessionObservation =
   process.argv[3] === '--session-observation' || fullBootstrap;
 const sessionLockStudy =
@@ -628,6 +630,7 @@ try {
         sessionLockStudy,
         sessionObservation,
         fullBootstrap,
+        startupReceiptAudit,
       });
     } else if (startupWindows) {
       const { measureStartupWindows } =

@@ -405,6 +405,7 @@ export async function reproduceStartup({
   sessionLockStudy = false,
   sessionObservation = false,
   fullBootstrap = false,
+  startupReceiptAudit = false,
 }) {
   const environment = captureCandidate ? 'development' : 'local';
   if (sessionObservation) {
@@ -614,7 +615,12 @@ export async function reproduceStartup({
         ),
       );
       let observeRestGrant = false;
-      if (fullBootstrap) {
+      const receiptAudit = startupReceiptAudit
+        ? (await import('./startup-receipt-audit.mjs')).installReceiptLossProbe(
+            fastify,
+          )
+        : undefined;
+      if (fullBootstrap && !receiptAudit) {
         const authentication = app.get(auth.AUTHENTICATION);
         const sessions = authentication.sessions;
         const scopedSessions = new Proxy(sessions, {
@@ -753,6 +759,18 @@ export async function reproduceStartup({
       };
       let socket;
       try {
+        if (receiptAudit) {
+          const evidence = await receiptAudit({
+            actor: actors[0],
+            requestFor,
+            control,
+          });
+          writeFileSync(
+            resolve(folder, 'startup-receipt-audit.json'),
+            JSON.stringify(evidence, null, 2) + '\n',
+          );
+          return;
+        }
         if (fullBootstrap) {
           const { benchmarkFullStartup } =
             await import('./full-bootstrap-prototype.mjs');
