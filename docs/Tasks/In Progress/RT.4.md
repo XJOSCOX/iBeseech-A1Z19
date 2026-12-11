@@ -57,3 +57,7 @@ D092 accepts D375 at `665a6b85df3032d13c66c249f9e61964d46d6c10`. Deployed exact 
 ### D377 controlled diagnostic redeployment procedure
 
 D092 accepts D376 at `8b25c3af69acc90940ec200ad0d7186d74a22cb4`. D377 replaces the complete functional acceptance prerequisite for a separately authorized bounded diagnostic capture. Preserve exact Build 22, hosted Build 19 and the 63 migrations. Let isolated baseline-pattern 503s provide evidence within the protected window. Persistent failure and any authorization, privacy, data or resource-safety regression require immediate recovery. No runtime work or rollout is authorized here. [Revised runbook](../../audits/RT_4/HOSTED_BUILD22_CAPTURE_RUNBOOK.md) · [Attribution of extra startup requests](../../audits/RT_4/BUILD22_STARTUP_REQUEST_ATTRIBUTION.md)
+
+### D378 one controlled diagnostic window
+
+D092 accepts D377 at `e6a6b6367ba628b7abd1ef96c024a3d270f2b915`. One exact Build 22 diagnostic deployment and exact Build 19 recovery are authorized under the revised runbook. The operator must complete signed Founder rollback reads and verify all start gates before starting the 14-minute clock. Preserve existing security, resources, policies and migration history. [Execution and preflight](../../audits/RT_4/BUILD22_DIAGNOSTIC_EXECUTION.md)
