@@ -65,3 +65,7 @@ D092 accepts D377 at `e6a6b6367ba628b7abd1ef96c024a3d270f2b915`. One exact Build
 ### D379 performance capture and Founder deferral
 
 The owner deferred formal signed Founder rollback acceptance to release acceptance or R3 and directed execution of the single already-authorized Build 22 diagnostic window. Preserve authorization, protected data, resource limits and exact Build 19 recovery. RT.4 remains In Progress. [Sanitized execution evidence](../../audits/RT_4/BUILD22_DIAGNOSTIC_EXECUTION.md)
+
+### D380 targeted lock reliability and startup performance
+
+D092 accepts D378 execution evidence at `568993c6b7718b01ba6893831b2c1b21383cef67`, including two protected `55P03` failures. Local context-first startup omits the redundant intermediate session fence and keeps the initial check and final fence. Real FoundationAdapter and disposable PostgreSQL comparisons verify reduced transaction work, preserved concurrent behavior and unchanged fail-closed lock deadlines. Other historical 503 causes remain unconfirmed. No hosted deployment or SQL implementation was authorized. Formal Founder verification remains deferred. RT.4 remains In Progress and the outstanding hosted acceptance campaign remains open. [Targeted evidence](../../audits/RT_4/SESSION_LOCK_RELIABILITY.md) · [Protected SQL proposal](../../audits/RT_4/SESSION_AUTHORITY_SQL_PROPOSAL.md)

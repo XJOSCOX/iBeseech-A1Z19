@@ -55,6 +55,8 @@ function fixture({
       await beforeRead?.(calls.length, (transition) => {
         if (transition === 'rotated') {
           record.accessDigest = credentials.create(id, 'access').digest;
+        } else if (transition === 'expired') {
+          record.accessUntil = now;
         } else {
           record.state = transition;
         }
@@ -160,13 +162,12 @@ test('startup composes the legacy protected reads with matching authority and bu
   assert.deepEqual(current.capabilities, old.capabilities);
   assert.deepEqual(candidate.allowances, baseline.allowances);
   assert.equal(baseline.transactions, 4);
-  assert.equal(candidate.transactions, 3);
+  assert.equal(candidate.transactions, 2);
   assert.equal(baseline.calls.length, 7);
-  assert.equal(candidate.calls.length, 6);
+  assert.equal(candidate.calls.length, 5);
   assert.deepEqual(candidate.calls, [
     'read_sessions',
     'password_account_routing',
-    'read_sessions',
     'member_location_command',
     'discovery_capabilities',
     'read_sessions',
@@ -310,9 +311,9 @@ test('startup metadata saves two requests on matched loopback HTTP paths', async
   const baseline = await measure(false);
   const candidate = await measure(true);
   assert.equal(baseline.protectedCalls, 7);
-  assert.equal(candidate.protectedCalls, 6);
+  assert.equal(candidate.protectedCalls, 5);
   assert.equal(baseline.transactions, 4);
-  assert.equal(candidate.transactions, 3);
+  assert.equal(candidate.transactions, 2);
   t.diagnostic(
     JSON.stringify({
       fixture: 'synthetic loopback with 2 ms injected per request',
@@ -326,7 +327,6 @@ test('startup metadata saves two requests on matched loopback HTTP paths', async
 const startupStages = [
   'read_sessions',
   'password_account_routing',
-  'read_sessions',
   'member_location_command',
   'discovery_capabilities',
   'read_sessions',
@@ -472,10 +472,9 @@ test('Nest startup admits complete bodies on both approved Development hosts and
 for (const [stage, name] of [
   [1, 'initial session read'],
   [2, 'account routing'],
-  [3, 'initial authority recheck'],
-  [4, 'location'],
-  [5, 'capabilities'],
-  [6, 'final session verification'],
+  [3, 'location'],
+  [4, 'capabilities'],
+  [5, 'final session verification'],
 ]) {
   for (const disconnect of [false, true]) {
     test(
@@ -494,7 +493,7 @@ for (const [stage, name] of [
           },
         });
         // One stalled operation uses the production-equivalent 7 s deadline.
-        const deadlineMs = stage === 6 && !disconnect ? 7000 : 750;
+        const deadlineMs = stage === 5 && !disconnect ? 7000 : 750;
         const { app, origin, closed, completions } = await listenForStartup(
           f,
           deadlineMs,
@@ -545,7 +544,7 @@ for (const [stage, name] of [
   }
 }
 
-for (const transition of ['rotated', 'revoked']) {
+for (const transition of ['rotated', 'revoked', 'expired']) {
   test(
     'Nest startup withholds context after a session is ' +
       transition +
@@ -553,7 +552,7 @@ for (const transition of ['rotated', 'revoked']) {
     async (t) => {
       const f = fixture({
         beforeRead(index, rotateOrRevoke) {
-          if (index === 6) rotateOrRevoke(transition);
+          if (index === startupStages.length) rotateOrRevoke(transition);
         },
       });
       const { app, origin } = await listenForStartup(f);
@@ -567,6 +566,25 @@ for (const transition of ['rotated', 'revoked']) {
     },
   );
 }
+
+test('Nest session-only startup still rechecks the session before replying', async (t) => {
+  const f = fixture({
+    initialRoute: 'legal_required',
+    beforeRead(index, transition) {
+      if (index === 3) transition('revoked');
+    },
+  });
+  const { app, origin } = await listenForStartup(f);
+  t.after(() => app.close());
+  const result = await sendStartup(origin, f.access);
+  assert.equal(result.status, 401);
+  assert.equal(result.body.code, 'AUTHENTICATION_REQUIRED');
+  assert.deepEqual(f.calls, [
+    'read_sessions',
+    'password_account_routing',
+    'read_sessions',
+  ]);
+});
 
 test(
   'concurrent startup holds restore slots until cancelled work settles',

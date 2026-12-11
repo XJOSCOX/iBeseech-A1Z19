@@ -440,79 +440,68 @@ export class AuthController {
             throw new ApplicationError('SERVICE_UNAVAILABLE');
         };
         assertResponseOpen();
-        const { session, owner } = await sessions.startupAuthority(
+        const { session, context: metadata } = await sessions.startupAuthority(
           token,
           assertResponseOpen,
-        );
-        assertResponseOpen();
-        const context = { version: 1, session };
-        if (
-          session.routing !== 'member_eligible' &&
-          session.routing !== 'dashboard_ready'
-        )
-          return context;
-        const onboarding = this.options.onboarding;
-        if (!onboarding) return context;
-        const location = await this.startupRead(
-          this.execute(
-            'onboarding',
-            request,
-            reply,
-            () => {
-              this.options.limits?.consume(
+          async (routing, owner) => {
+            if (routing !== 'member_eligible' && routing !== 'dashboard_ready')
+              return undefined;
+            const onboarding = this.options.onboarding;
+            if (!onboarding) return undefined;
+            const location = await this.startupRead(
+              this.execute(
                 'onboarding',
-                'identity',
-                owner.accountId,
-              );
-              return measurePerformance('location_state', () =>
-                onboarding.location(owner, {
-                  action: 'state',
-                  operationId: null,
-                  payload: '{}',
-                }),
-              );
-            },
-            true,
-          ),
-        );
-        assertResponseOpen();
-        const discovery = this.options.discovery;
-        const capabilities =
-          location && session.routing === 'member_eligible' && discovery
-            ? await this.startupRead(
-                this.execute(
-                  'discovery',
-                  request,
-                  reply,
-                  () => {
-                    this.options.limits?.consume(
+                request,
+                reply,
+                () => {
+                  this.options.limits?.consume(
+                    'onboarding',
+                    'identity',
+                    owner.accountId,
+                  );
+                  return measurePerformance('location_state', () =>
+                    onboarding.location(owner, {
+                      action: 'state',
+                      operationId: null,
+                      payload: '{}',
+                    }),
+                  );
+                },
+                true,
+              ),
+            );
+            assertResponseOpen();
+            const discovery = this.options.discovery;
+            const capabilities =
+              location && routing === 'member_eligible' && discovery
+                ? await this.startupRead(
+                    this.execute(
                       'discovery',
-                      'identity',
-                      owner.accountId,
-                    );
-                    return measurePerformance('discovery_capabilities', () =>
-                      discovery.capabilities(owner),
-                    );
-                  },
-                  true,
-                ),
-              )
-            : undefined;
-        assertResponseOpen();
-        const finalOwner = await measurePerformance('session_fence', () =>
-          sessions.onboardingOwner(token),
+                      request,
+                      reply,
+                      () => {
+                        this.options.limits?.consume(
+                          'discovery',
+                          'identity',
+                          owner.accountId,
+                        );
+                        return measurePerformance(
+                          'discovery_capabilities',
+                          () => discovery.capabilities(owner),
+                        );
+                      },
+                      true,
+                    ),
+                  )
+                : undefined;
+            return { location, capabilities };
+          },
         );
-        assertResponseOpen();
-        if (
-          finalOwner.id !== owner.id ||
-          finalOwner.accountId !== owner.accountId ||
-          finalOwner.accessDigest !== owner.accessDigest
-        )
-          throw new ApplicationError('AUTHENTICATION_REQUIRED');
+        const context = { version: 1, session };
+        if (!metadata) return context;
         const response = {
           ...context,
-          location,
-          capabilities,
+          ...metadata,
           observedAt: new Date().toISOString(),
         };
         // Match the normal Android JSON response cap. Only metadata reads have

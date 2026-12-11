@@ -2,6 +2,8 @@
 
 D092 accepts the D377 procedure and startup attribution at `e6a6b6367ba628b7abd1ef96c024a3d270f2b915`. The owner authorizes one controlled diagnostic window on exact Backend Version 1 Build 22 `53a1abffdc06bc1ad5fd9467eb174e9d1ae6b53c` and recovery to exact Build 19 `1dea7599da6db4db4595afba0e5608060401e765`. The authorization requires signed Founder verification and all preflight checks before the clock starts. [Approved runbook](HOSTED_BUILD22_CAPTURE_RUNBOOK.md)
 
+D092 accepts this execution evidence at `568993c6b7718b01ba6893831b2c1b21383cef67` under D380, including the two confirmed `55P03` session-verification failures. Other historical 503 causes remain unconfirmed. [Targeted follow-up](SESSION_LOCK_RELIABILITY.md)
+
 ## Preflight completed before owner sign-in
 
 - Both approved API origins reported exact Build 19 and readiness. Anonymous session, Discovery and media requests and anonymous or malformed-bearer WebSocket upgrades were denied. The legacy runtime returned 404 for the context-first route as expected. No authenticated diagnostic trial was started.

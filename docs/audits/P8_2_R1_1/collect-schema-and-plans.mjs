@@ -37,7 +37,9 @@ const retention = [
 const rtShared = ['--rt-shared-upgrade', '--rt-shared-clean'].includes(
   process.argv[3],
 );
-const captureCandidate = process.argv[3] === '--performance-capture';
+const sessionLockStudy = process.argv[3] === '--session-lock-study';
+const captureCandidate =
+  process.argv[3] === '--performance-capture' || sessionLockStudy;
 const dependencyInvestigation =
   process.argv[3] === '--startup-dependencies' || captureCandidate;
 const startupWindows = process.argv[3] === '--startup-windows';
@@ -577,6 +579,7 @@ try {
         port,
         fixturePassword,
         captureCandidate,
+        sessionLockStudy,
       });
     } else if (startupWindows) {
       const { measureStartupWindows } =

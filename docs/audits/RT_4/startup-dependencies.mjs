@@ -262,6 +262,7 @@ export async function reproduceStartup({
   port,
   fixturePassword,
   captureCandidate = false,
+  sessionLockStudy = false,
 }) {
   const environment = captureCandidate ? 'development' : 'local';
   owner(addMembers(1, 6).replaceAll("'local'", "'" + environment + "'"));
@@ -292,23 +293,29 @@ export async function reproduceStartup({
     .jpeg()
     .toBuffer();
   try {
-    const variants = captureCandidate
+    const variants = sessionLockStudy
       ? [
-          [22, false],
-          [22, true],
+          [22, true, 'baseline', '.tmp/d380-runtime/build22/apps/api/dist'],
+          [22, true, 'candidate', 'apps/api/dist'],
         ]
-      : [
-          [19, false],
-          [21, false],
-        ];
-    for (const [version, captureEnabled] of variants) {
+      : captureCandidate
+        ? [
+            [22, false],
+            [22, true],
+          ]
+        : [
+            [19, false],
+            [21, false],
+          ];
+    for (const [version, captureEnabled, variant, runtime] of variants) {
       const load = (name) =>
         import(
           pathToFileURL(
             resolve(
-              ...(captureCandidate
-                ? ['apps/api/dist']
-                : ['.tmp/d374-runtime', 'build' + version, 'apps/api/dist']),
+              runtime ??
+                (captureCandidate
+                  ? 'apps/api/dist'
+                  : '.tmp/d374-runtime/build' + version + '/apps/api/dist'),
               name,
             ),
           ).href
@@ -547,15 +554,42 @@ export async function reproduceStartup({
           normal,
           concurrent,
           realtimeSubscribed: true,
+          variant,
           pool: driver.summary(),
         };
+        if (sessionLockStudy) {
+          const actor = actors[0];
+          const { selection, url } = issuedMedia.get(actor);
+          const started = performance.now();
+          const admission = openSocket(address, actor.token).then((peer) => {
+            peer.close();
+            return rounded(performance.now() - started);
+          });
+          const [events, realtimeMs] = await Promise.all([
+            Promise.all([
+              startup(actor),
+              requestFor(actor, 'POST', '/auth/session/restore'),
+              requestFor(actor, 'GET', '/auth/member/location'),
+              requestFor(actor, 'POST', '/auth/discovery/query', {
+                pageSize: 10,
+                filters: {},
+                live: true,
+              }),
+              requestFor(actor, 'POST', '/auth/discovery/media', selection),
+              requestFor(actor, 'GET', url),
+            ]),
+            admission,
+          ]);
+          report.sameAccount = { requests: events.map(describe), realtimeMs };
+          assert(events.every((event) => event.status === 200));
+        }
         await control.query('BEGIN');
         await control.query('SET LOCAL ROLE ibeseech_migrator');
         await control.query('SELECT ibeseech.lock_session_account($1::uuid)', [
           actors[0].account,
         ]);
         try {
-          const [page, location] = await Promise.all([
+          const pendingReads = Promise.all([
             requestFor(actors[0], 'POST', '/auth/discovery/query', {
               pageSize: 10,
               filters: {},
@@ -563,6 +597,18 @@ export async function reproduceStartup({
             }),
             requestFor(actors[0], 'GET', '/auth/member/location'),
           ]);
+          if (sessionLockStudy) {
+            // Let both loopback handlers enter before observing the fixture holder's exact lock.
+            await wait(25);
+            const { rows } = await control.query(`
+              SELECT count(*)::int AS waiting FROM pg_catalog.pg_locks wanted
+              JOIN pg_catalog.pg_locks held USING (locktype, database, classid, objid, objsubid)
+              WHERE held.locktype='advisory' AND held.pid=pg_backend_pid() AND held.granted AND NOT wanted.granted
+            `);
+            report.observedAdvisoryWaiters = rows[0].waiting;
+          }
+          const [page, location] = await pendingReads;
+          if (sessionLockStudy) assert(report.observedAdvisoryWaiters > 0);
           report.sharedRouteLocks = [describe(page), describe(location)];
         } finally {
           await control.query('ROLLBACK');
@@ -618,7 +664,7 @@ export async function reproduceStartup({
             await control.query('ROLLBACK');
           }
         }
-        if (version !== 19) {
+        if (version !== 19 && !sessionLockStudy) {
           if (captureEnabled) await wait(2100);
           await control.query('BEGIN');
           await control.query('SET LOCAL ROLE ibeseech_migrator');
@@ -695,6 +741,30 @@ export async function reproduceStartup({
           control,
           `SELECT ibeseech.discovery_query_live(${context},'{}',NULL,NULL,10,NULL,NULL,NULL,'[]')`,
         );
+        if (sessionLockStudy) {
+          const { rows } = await control.query(`
+            SELECT proname AS routine
+            FROM pg_catalog.pg_proc
+            WHERE pronamespace='ibeseech'::regnamespace AND prosrc LIKE '%ibeseech.lock_session_account(%'
+            ORDER BY proname
+          `);
+          report.accountLockCallers = rows.map(({ routine }) => routine);
+          const { selection, url } = issuedMedia.get(actors[0]);
+          const { memberId, mediaId } = selection;
+          const lease = url.split('/').at(-1);
+          report.nestedMediaIssuePlan = await sampleNestedPlan(
+            control,
+            `SELECT ibeseech.discovery_media_issue(${context},'${memberId}'::uuid,'${mediaId}'::uuid,NULL)`,
+          );
+          report.nestedMediaRedeemPlan = await sampleNestedPlan(
+            control,
+            `SELECT ibeseech.discovery_media_redeem(${context},'${lease}'::uuid)`,
+          );
+          report.nestedLocationPlan = await sampleNestedPlan(
+            control,
+            `SELECT ibeseech.member_location_command(${context},'audit-fixture',NULL,'state','{}')`,
+          );
+        }
         report.pool = driver.summary();
         report.workerRoutineCalls = driver.statements.filter(
           (item) => !item.label && item.operation.startsWith('rt_'),
@@ -708,7 +778,7 @@ export async function reproduceStartup({
               event.statements.some((item) => item.error === '55P03'),
           ),
         );
-        if (version !== 19) {
+        if (version !== 19 && !sessionLockStudy) {
           assert.equal(report.lock?.status, 503);
           assert(report.lock.statements.some((item) => item.error === '55P03'));
           assert.equal(report.statement?.status, 503);
@@ -757,10 +827,14 @@ export async function reproduceStartup({
             const failures = captured
               .filter((event) => event.status === 503)
               .flatMap((event) => event.stages.map((item) => item.failure));
-            assert(failures.some((error) => error?.postgres === '55P03'));
-            assert(failures.some((error) => error?.postgres === '57014'));
-            assert(failures.some((error) => error?.prisma === 'P2028'));
-            assert(failures.some((error) => error?.transport === 'ECONNRESET'));
+            if (!sessionLockStudy) {
+              assert(failures.some((error) => error?.postgres === '55P03'));
+              assert(failures.some((error) => error?.postgres === '57014'));
+              assert(failures.some((error) => error?.prisma === 'P2028'));
+              assert(
+                failures.some((error) => error?.transport === 'ECONNRESET'),
+              );
+            }
             for (const actor of actors) {
               assert(!JSON.stringify(captured).includes(actor.token));
               assert(!JSON.stringify(captured).includes(actor.account));

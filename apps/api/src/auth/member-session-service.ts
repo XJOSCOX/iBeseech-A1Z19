@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { measurePerformance, startPerformanceStage } from '@ibeseech/database';
 import { ApplicationError } from '../common/errors/application-error.js';
-import type { MemberAuthority } from './admission-member-authority.js';
+import type {
+  AccountRouting,
+  MemberAuthority,
+} from './admission-member-authority.js';
 import {
   ProviderFailure,
   type AuthenticationEnvironment,
@@ -239,14 +242,34 @@ export class MemberSessionService {
     return (await this.sessionStatus(token, false, false, operation)).session;
   }
 
-  async startupAuthority(token: string, assertResponseOpen: () => void) {
-    return this.sessionStatus(
+  async startupAuthority<T>(
+    token: string,
+    assertResponseOpen: () => void,
+    readContext: (
+      routing: AccountRouting,
+      owner: ReturnType<MemberSessionService['owner']>,
+    ) => Promise<T>,
+  ) {
+    const { record, routing } = await this.routedSession(
       token,
-      false,
       false,
       'restore',
       assertResponseOpen,
     );
+    assertResponseOpen();
+    const context = await readContext(routing, this.owner(record));
+    assertResponseOpen();
+    // The protected context routines independently enforce the live session.
+    // Recheck once after their work, including for the session-only response.
+    const current = await this.sessionFence(token, false);
+    assertResponseOpen();
+    if (
+      current.id !== record.id ||
+      current.accountId !== record.accountId ||
+      current.accessDigest !== record.accessDigest
+    )
+      denied();
+    return { session: this.sessionSummary(current, routing), context };
   }
 
   async onboardingOwner(token: string) {
@@ -254,6 +277,10 @@ export class MemberSessionService {
       this.store.transaction((tx) => this.authenticated(tx, token, 'access')),
     );
     if (!record) denied();
+    return this.owner(record);
+  }
+
+  private owner(record: SessionRecord) {
     return {
       accountId: record.accountId,
       id: record.id,
@@ -265,6 +292,16 @@ export class MemberSessionService {
   private async sessionStatus(
     token: string,
     meaningfulActivity: boolean,
+    memberOnly: boolean,
+    operation?: 'restore' | 'status',
+  ) {
+    const { routing } = await this.routedSession(token, memberOnly, operation);
+    const current = await this.sessionFence(token, meaningfulActivity);
+    return { session: this.sessionSummary(current, routing) };
+  }
+
+  private async routedSession(
+    token: string,
     memberOnly: boolean,
     operation?: 'restore' | 'status',
     assertResponseOpen?: () => void,
@@ -285,6 +322,10 @@ export class MemberSessionService {
             record.accountId))
     )
       denied();
+    return { record, routing: route.routing };
+  }
+
+  private async sessionFence(token: string, meaningfulActivity: boolean) {
     const current = await measurePerformance('session_fence', () =>
       this.store.transaction(async (tx) => {
         const current = await this.authenticated(tx, token, 'access');
@@ -296,20 +337,16 @@ export class MemberSessionService {
       }),
     );
     if (!current) denied();
+    return current;
+  }
+
+  private sessionSummary(current: SessionRecord, routing: AccountRouting) {
     return {
-      session: {
-        accountId: current.accountId,
-        sessionId: current.id,
-        state: 'active' as const,
-        routing: route.routing,
-        sessionExpiresAt: new Date(deadline(current)).toISOString(),
-      },
-      owner: {
-        accountId: current.accountId,
-        id: current.id,
-        accessDigest: current.accessDigest,
-        environment: this.environment,
-      },
+      accountId: current.accountId,
+      sessionId: current.id,
+      state: 'active' as const,
+      routing,
+      sessionExpiresAt: new Date(deadline(current)).toISOString(),
     };
   }
 
